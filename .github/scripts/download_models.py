@@ -42,11 +42,18 @@ def main() -> int:
     print("Downloading Silero VAD onnx (~2.2 MB) ...", flush=True)
     vad_dir = APP_ROOT / "capture" / "models"
     vad_dir.mkdir(parents=True, exist_ok=True)
-    hf_hub_download(
-        "onnx-community/silero-vad",
-        "silero_vad.onnx",
-        local_dir=str(vad_dir),
+    # The repo has no silero_vad.onnx at its root; the model lives at
+    # onnx/model.onnx (verified: sha256 a4a068cd... matches the local
+    # capture/models/silero_vad.onnx). hf_hub_download keeps the repo
+    # layout, so rename it to where the app looks for it.
+    vad_file = Path(
+        hf_hub_download(
+            "onnx-community/silero-vad",
+            "onnx/model.onnx",
+            local_dir=str(vad_dir),
+        )
     )
+    vad_file.replace(vad_dir / "silero_vad.onnx")
 
     # Fail loudly if a download came back empty — a build without the
     # models would ship an app that cannot transcribe.
