@@ -235,8 +235,23 @@ def test_main_wiring() -> None:
     # capture/test_m1.py (22/22, real model on real audio).
     check("get_audio_source() is None without a mic (plain, no crash)",
           main_mod.get_audio_source() is None)
-    check("get_vad() is None without onnxruntime here (plain, no crash)",
-          main_mod.get_vad() is None)
+    # The check must match the env it runs in. Locally (./venv) there is
+    # no onnxruntime, so get_vad() is None. The CI build venv DOES install
+    # onnxruntime (requirements-mic.txt, via build-windows.bat) and the
+    # model ships in the repo, so get_vad() returns a real VAD there.
+    # Asserting None unconditionally failed run #3 (45/46) for a correct
+    # app - the VAD loading fine is the good outcome, not a failure.
+    try:
+        import onnxruntime  # noqa: F401
+        _has_ort = True
+    except Exception:
+        _has_ort = False
+    if _has_ort:
+        check("get_vad() returns a real VAD when onnxruntime is present",
+              main_mod.get_vad() is not None)
+    else:
+        check("get_vad() is None without onnxruntime here (plain, no crash)",
+              main_mod.get_vad() is None)
     from capture import SileroVAD
     import inspect as _inspect
     check("SileroVAD is a real class (not the old NotImplemented stub)",
