@@ -1,0 +1,283 @@
+# -*- mode: python ; coding: utf-8 -*-
+"""
+Voice Keyboard — PyInstaller spec.
+
+Build on WINDOWS ONLY (PyInstaller is not a cross-compiler: a Windows .exe
+must be built on Windows). Run from app/packaging/ via build-windows.bat /
+build-windows.ps1, or directly:
+
+    set BUILD_ENGINE=both   (or: faster-whisper | transformers)
+    pyinstaller app.spec
+
+BUILD_ENGINE selects the inference engine(s) bundled:
+  both           DEFAULT — the tiered setup the app actually runs:
+                 Bengali -> Qwen3-ASR (transformers + torch) AND
+                 English -> Distil-Whisper (faster-whisper + CTranslate2),
+                 plus the phone-as-mic path (aiortc + websockets).
+                 This is the only build that runs the app as configured;
+                 the single-engine builds below are for testing / fallback.
+  faster-whisper Small build: Distil-Whisper / V5 only (no torch, no
+                 Qwen, no phone mic). Bengali falls back to the V5
+                 placeholder, which is known-poor (76% WER).
+  transformers   Big build: Qwen Bengali only (no faster-whisper, no
+                 Distil English, no phone mic). English falls back to
+                 the Bengali V5 placeholder.
+
+Why "both" is the default (2026-11-28 universality audit): before this
+fix the spec bundled exactly ONE engine and EXCLUDED the other, so the
+tiered factory (Qwen for Bengali, Distil for English) could never be
+built as one .exe — whichever engine was excluded, one language had no
+working engine. The "both" build drops the mutual excludes and bundles
+both engines' hidden imports. The single-engine options are kept
+working for small / diagnostic builds.
+
+Layout assumptions (per the app plan):
+    app/
+      main.py                  <- entry point
+      ui/ engine/ vk_typing/ phone/   <- app packages
+      models/                  <- model files (optional at build time;
+                                  REQUIRED at runtime — see below)
+      packaging/
+        app.spec               <- this file
+
+Models bundled by the "both" build (see PACKAGING.md "The model"):
+  Qwen3-ASR Bengali (~1.5 GB) + Distil-Whisper CT2 (~332 MB) +
+  V5 placeholder CT2 (~238 MB int8). Point VOICE_KEYBOARD_MODELS_DIR
+  at a folder holding those three model dirs, or copy them next to
+  the .exe afterwards.
+
+Milestone 1 (2026-11-28): live mic capture + Silero VAD are in the
+app now. The VAD model (capture/models/silero_vad.onnx, 2.2 MB) is
+NOT bundled by this spec — it is found at runtime next to the app
+(capture/models/silero_vad.onnx), in ~/.cache/voice-keyboard/, or at
+config vad_model_path. onnxruntime is a hidden import on EVERY
+build (the transformers-only build used to exclude it — that would
+have broken the VAD there). sounddevice is in the shared hidden
+imports below; its PortAudio DLL comes inside its wheel.
+"""
+import os
+import sys
+
+# ---------------------------------------------------------------- engine --
+BUILD_ENGINE = os.environ.get("BUILD_ENGINE", "both").strip().lower()
+if BUILD_ENGINE not in ("faster-whisper", "transformers", "both"):
+    raise SystemExit(
+        "BUILD_ENGINE must be 'faster-whisper', 'transformers' or 'both', "
+        "got %r." % BUILD_ENGINE
+    )
+
+# ------------------------------------------------------------ paths ------
+# This spec lives in app/packaging/; the app root is its parent.
+SPEC_DIR = os.path.dirname(os.path.abspath(SPEC))
+APP_ROOT = os.path.dirname(SPEC_DIR)
+MAIN_PY = os.path.join(APP_ROOT, "main.py")
+if not os.path.isfile(MAIN_PY):
+    raise SystemExit("Entry point not found: %s (is main.py written yet?)" % MAIN_PY)
+
+# phone/ holds webrtc_pc.py, imported as a top-level module
+# ("from webrtc_pc import ..." in phone/phone_mic_source.py), so the
+# phone dir must be on the module search path for the "both" build.
+PHONE_DIR = os.path.join(APP_ROOT, "phone")
+PATHEX = [APP_ROOT]
+if BUILD_ENGINE == "both":
+    PATHEX.append(PHONE_DIR)
+
+# Model directory: VOICE_KEYBOARD_MODELS_DIR wins, else app/models/.
+MODELS_DIR = os.environ.get(
+    "VOICE_KEYBOARD_MODELS_DIR", os.path.join(APP_ROOT, "models")
+)
+datas = []
+if os.path.isdir(MODELS_DIR):
+    # Bundle the models INSIDE dist/ next to the exe. They are ~2 GB in
+    # total, so they are data files, not code — onedir (not onefile)
+    # keeps them as real files instead of re-unpacking ~2 GB to %TEMP%
+    # on every launch.
+    datas.append((MODELS_DIR, "models"))
+else:
+    print(
+        "WARNING: model directory not found at %s — building WITHOUT the "
+        "models. Copy the model folders next to VoiceKeyboard.exe "
+        "afterwards (Qwen3-ASR + Distil-Whisper CT2 + V5 fallback) or "
+        "the app will fail its first-run smoke test." % MODELS_DIR
+    )
+
+# Optional tray icon. Placeholder until the UI track supplies app.ico.
+ICON = os.path.join(SPEC_DIR, "app.ico")
+if not os.path.isfile(ICON):
+    ICON = None
+
+# ------------------------------------------------- engine-specific lists --
+# faster-whisper (English Distil-Whisper + V5 fallback) imports.
+_FASTER_WHISPER_IMPORTS = [
+    "faster_whisper",
+    "ctranslate2",
+    "av",
+    "av.audio",
+    "av.container",
+    "onnxruntime",
+    "tokenizers",
+    "huggingface_hub",
+]
+
+# transformers (Bengali Qwen3-ASR) imports. NOTE the qwen3_asr modules:
+# transformers 5.2.0 (the old pin) does NOT contain them at all, so the
+# old transformers build could never load the Bengali engine. The
+# combined build pins transformers 5.24.1 (see requirements-both.txt).
+# NOTE av is NOT excluded here: QwenEngine decodes non-wav audio via
+# av (engine/qwen_engine.py) and soundfile, so both must be bundled.
+_TRANSFORMERS_IMPORTS = [
+    "transformers",
+    "transformers.models.whisper",
+    "transformers.models.whisper.modeling_whisper",
+    "transformers.models.whisper.tokenization_whisper",
+    "transformers.models.whisper.feature_extraction_whisper",
+    "transformers.models.whisper.processing_whisper",
+    "transformers.models.qwen3_asr",
+    "transformers.models.qwen3_asr.configuration_qwen3_asr",
+    "transformers.models.qwen3_asr.feature_extraction_qwen3_asr",
+    "transformers.models.qwen3_asr.modeling_qwen3_asr",
+    "transformers.models.qwen3_asr.processing_qwen3_asr",
+    "torch",
+    "accelerate",
+    "safetensors",
+    "safetensors.torch",
+    "tokenizers",
+    "huggingface_hub",
+    "soundfile",
+    "av",
+    "av.audio",
+    "av.container",
+]
+
+# Phone-as-mic (aiortc WebRTC PC peer, phone/webrtc_pc.py). aiortc
+# 1.17.0 requires av>=14,<20 — the shared av==16.1.0 pin satisfies
+# it (verified bit-identical to av 19.0.2 on the WebRTC codec path,
+# phone/VERIFICATION-2026-11-28.md §4). Do NOT pull av 19: it breaks
+# faster-whisper 1.2.1 (ARCHITECTURE.md §3).
+_PHONE_MIC_IMPORTS = [
+    "aiortc",
+    "aiortc.codecs",
+    "aiortc.codecs.opus",
+    "aioice",
+    "websockets",
+    "webrtc_pc",
+    "phone_mic_source",
+]
+
+# Milestone 1 — live mic capture + Silero VAD (raw onnxruntime, NOT
+# the silero-vad package: that package pulls torch and would kill the
+# faster-whisper build's no-torch size advantage). onnxruntime is
+# needed on EVERY build, including transformers-only.
+_MIC_IMPORTS = [
+    "onnxruntime",
+]
+
+if BUILD_ENGINE == "faster-whisper":
+    hiddenimports = _FASTER_WHISPER_IMPORTS
+    # Keep torch / transformers OUT of the small build entirely.
+    excludes = ["torch", "transformers", "accelerate", "torchaudio", "torchvision",
+                "aiortc", "aioice"]
+elif BUILD_ENGINE == "transformers":
+    hiddenimports = _TRANSFORMERS_IMPORTS
+    # Keep the other engine OUT of the big build (av stays: Qwen needs it).
+    # onnxruntime is NOT excluded here anymore: the VAD needs it (M1).
+    excludes = ["faster_whisper", "ctranslate2",
+                "aiortc", "aioice"]
+else:  # both — the default: BOTH engines + phone mic, NO mutual excludes.
+    hiddenimports = (
+        _FASTER_WHISPER_IMPORTS
+        + _TRANSFORMERS_IMPORTS
+        + _PHONE_MIC_IMPORTS
+    )
+    excludes = []
+
+hiddenimports += _MIC_IMPORTS
+
+# Hidden imports needed whichever engine is chosen.
+hiddenimports += [
+    "PySide6",
+    "PySide6.QtWidgets",
+    "PySide6.QtGui",
+    "PySide6.QtCore",
+    "pynput",
+    "pynput.keyboard",
+    "sounddevice",
+    "numpy",
+    "legacy_font_converter",
+    # Global hotkey (main.py imports it lazily; tray works without it,
+    # but the shipped build must include it for the hotkey to exist).
+    "keyboard",
+    # Foreground-app detection + clipboard paste on Windows
+    # (vk_typing/target.py, vk_typing/typer.py). paste_text() has NO
+    # fallback when win32clipboard is missing, so these must ship.
+    "win32gui",
+    "win32process",
+    "win32api",
+    "win32con",
+    "win32clipboard",
+    "pythoncom",
+    "pywintypes",
+]
+
+# Trim the bundle: test suites, Tk, and developer tooling never ship.
+excludes += [
+    "tkinter",
+    "unittest",
+    "pytest",
+    "IPython",
+    "matplotlib",
+    "scipy",
+    "pandas",
+    "PIL",
+]
+
+block_cipher = None
+
+a = Analysis(
+    [MAIN_PY],
+    pathex=PATHEX,
+    binaries=[],
+    datas=datas,
+    hiddenimports=hiddenimports,
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=excludes,
+    win_no_prefer_redirects=False,
+    win_private_assemblies=False,
+    cipher=block_cipher,
+    noarchive=False,
+)
+
+pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name="VoiceKeyboard",
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=False,  # UPX is off: it breaks some signed Qt/torch DLLs and saves
+    # little on an already ~1 GB bundle. Revisit only if size forces it.
+    console=False,  # Tray app: no console window.
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon=ICON,
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name="VoiceKeyboard",
+)

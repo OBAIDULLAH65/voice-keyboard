@@ -1,0 +1,122 @@
+@echo off
+REM ========================================================================
+REM Voice Keyboard — one-command Windows build
+REM ------------------------------------------------------------------------
+REM Usage (from any folder; the script finds its own location):
+REM   build-windows.bat                (default engine: both)
+REM   build-windows.bat both
+REM   build-windows.bat faster-whisper
+REM   build-windows.bat transformers
+REM
+REM Engines:
+REM   both           DEFAULT — Qwen Bengali + Distil-Whisper English +
+REM                  phone-as-mic (aiortc). The only build that runs the
+REM                  app as configured. Needs ~10 GB free disk.
+REM   faster-whisper Small build: Distil-Whisper / V5 only (no torch,
+REM                  no Qwen, no phone mic).
+REM   transformers   Big build: Qwen Bengali only (no faster-whisper,
+REM                  no Distil English, no phone mic).
+REM
+REM No admin rights needed: the venv lives in the app folder, Python was
+REM installed for the current user, and nothing here writes outside the
+REM user's own folders. If Windows asks for admin, something is wrong —
+REM stop and check the step that asked.
+REM
+REM What it does:
+REM   1. Checks Python 3.12 is on PATH
+REM   2. Creates app\.venv-build (reused on later runs) and installs the
+REM      pinned requirements for the chosen engine
+REM   3. Runs PyInstaller with app.spec -> app\packaging\dist\VoiceKeyboard\
+REM
+REM First run downloads ~500-800 MB of wheels; allow 20-30 minutes.
+REM Rebuilds after that take a few minutes.
+REM ========================================================================
+setlocal EnableDelayedExpansion
+
+REM --- Engine argument (default: both) -------------------------------------
+set "ENGINE=%~1"
+if "%ENGINE%"=="" set "ENGINE=both"
+if /I not "%ENGINE%"=="both" if /I not "%ENGINE%"=="faster-whisper" if /I not "%ENGINE%"=="transformers" (
+    echo ERROR: engine must be "both", "faster-whisper" or "transformers", got "%ENGINE%".
+    exit /b 1
+)
+
+REM --- Resolve paths relative to this script -------------------------------
+set "PACKAGING_DIR=%~dp0"
+REM Strip trailing backslash for clean joins
+if "%PACKAGING_DIR:~-1%"=="\" set "PACKAGING_DIR=%PACKAGING_DIR:~0,-1%"
+set "APP_ROOT=%PACKAGING_DIR%\.."
+set "VENV_DIR=%APP_ROOT%\.venv-build"
+
+echo [1/4] Checking Python 3.12 ...
+python --version 2>nul | findstr /R /C:"^Python 3\.12\." >nul
+if errorlevel 1 (
+    echo ERROR: Python 3.12.x not found on PATH.
+    echo Install it from https://www.python.org/downloads/ ^(tick "Add python.exe to PATH" during setup^)
+    echo and re-run this script. Python 3.13+ is NOT supported yet.
+    exit /b 1
+)
+python --version
+
+echo [2/4] Creating virtual environment at %VENV_DIR% ...
+if not exist "%VENV_DIR%\Scripts\python.exe" (
+    python -m venv "%VENV_DIR%"
+    if errorlevel 1 (
+        echo ERROR: could not create the virtual environment.
+        exit /b 1
+    )
+)
+call "%VENV_DIR%\Scripts\activate.bat"
+python -m pip install --upgrade pip
+
+echo [3/4] Installing pinned dependencies for engine "%ENGINE%" ...
+pip install -r "%PACKAGING_DIR%\requirements.txt"
+if errorlevel 1 (
+    echo ERROR: core requirements failed to install. Check the error above.
+    exit /b 1
+)
+REM The combined set installs as ONE file so pip resolves all pins
+REM together (one av, one tokenizers — see requirements-both.txt).
+if /I "%ENGINE%"=="both" (
+    pip install -r "%PACKAGING_DIR%\requirements-both.txt"
+) else if /I "%ENGINE%"=="faster-whisper" (
+    pip install -r "%PACKAGING_DIR%\requirements-faster-whisper.txt"
+) else (
+    pip install -r "%PACKAGING_DIR%\requirements-transformers.txt"
+)
+if errorlevel 1 (
+    echo ERROR: engine requirements failed to install. Check the error above.
+    exit /b 1
+)
+REM Milestone 1 (live mic + Silero VAD): onnxruntime for the VAD, on
+REM every build — including transformers-only (which has no
+REM onnxruntime in its engine file). sounddevice is already in the
+REM core requirements.txt.
+pip install -r "%PACKAGING_DIR%\requirements-mic.txt"
+if errorlevel 1 (
+    echo ERROR: mic requirements failed to install. Check the error above.
+    exit /b 1
+)
+
+REM --- Warn (don't fail) if the model folder is missing --------------------
+if not exist "%APP_ROOT%\models" (
+    echo WARNING: %APP_ROOT%\models not found. The build will continue but the
+    echo app will NOT work until the model folders are copied next to the .exe.
+    echo See PACKAGING.md "The model" section.
+)
+
+echo [4/4] Building VoiceKeyboard.exe (engine: %ENGINE%) ...
+cd /d "%PACKAGING_DIR%"
+set "BUILD_ENGINE=%ENGINE%"
+pyinstaller --noconfirm app.spec
+if errorlevel 1 (
+    echo ERROR: PyInstaller build failed. Check the error above.
+    exit /b 1
+)
+
+echo.
+echo BUILD OK.
+echo   App folder: %PACKAGING_DIR%\dist\VoiceKeyboard\
+echo   Run:        %PACKAGING_DIR%\dist\VoiceKeyboard\VoiceKeyboard.exe
+echo   Next: follow the first-run smoke test in PACKAGING.md.
+endlocal

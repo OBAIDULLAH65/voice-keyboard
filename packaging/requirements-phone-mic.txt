@@ -1,0 +1,18 @@
+# Voice Keyboard — phone-as-mic dependencies (WebRTC PC peer)
+# ==============================================================
+# Install after requirements.txt + an engine file that pins av==16.1.0:
+#   pip install -r requirements-phone-mic.txt
+# (The combined build installs this automatically via
+# requirements-both.txt — this file exists so a single-engine build
+# can add the phone path too, if its av pin allows it.)
+#
+# aiortc 1.17.0 requires av>=14,<20, so the engine pin av==16.1.0 is
+# legal — verified bit-identical to av 19.0.2 on the WebRTC codec path
+# (phone/VERIFICATION-2026-11-28.md §4: same frames, same correlation
+# 0.9916, same mean abs diff 243.67 LSB on the 5 s clip).
+#
+# av is deliberately NOT pinned here: it must come from the engine
+# file (16.1.0). Installing av 19.0.2 breaks faster-whisper 1.2.1
+# (ARCHITECTURE.md §3) — never add an av pin to this file.
+aiortc==1.17.0
+websockets==17.4

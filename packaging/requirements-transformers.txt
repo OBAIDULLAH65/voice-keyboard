@@ -1,0 +1,59 @@
+# Voice Keyboard — transformers engine dependencies (ALTERNATE engine)
+# ======================================================================
+# Install after requirements.txt INSTEAD of requirements-faster-whisper.txt:
+#   pip install -r requirements-transformers.txt
+# Build with:  build-windows.bat transformers
+#              build-windows.ps1 -Engine transformers
+#
+# This is the BIG single-engine build: Qwen Bengali only (torch). Use it
+# only for a small/diagnostic build. English has NO working engine in
+# this build — it falls back to the Bengali V5 placeholder (known-poor).
+# For the app as configured, build the combined set instead:
+# requirements-both.txt (BUILD_ENGINE=both, the default).
+# Do NOT install both engine files into the same venv — the spec file
+# excludes the other engine's packages, but a venv with both installed
+# wastes ~1 GB and risks the wrong engine being imported at runtime.
+#
+# Pins are the versions VERIFIED with the Qwen Bengali engine
+# (venv-qwen, test_e2e_new_engines.py 26/26, 2026-11-28) — NOT the old
+# 2026-11-27 pins. The old file pinned transformers==5.2.0, which has
+# NO qwen3_asr module at all (404 on tag v5.2.0), so the old
+# transformers build could never load the Bengali engine; it also
+# pinned tokenizers==0.22.2, which transformers 5.24.1 refuses
+# (it requires tokenizers>=0.23.1,<0.24.0).
+
+# --- CPU-only torch. The +cpu wheel comes from the PyTorch CPU index, NOT
+# PyPI, so this file adds that index below. On PyPI, torch 2.9.1 for Windows
+# is also CPU-only (111 MB wheel, measured 2026-11-27) — but the +cpu build
+# from the PyTorch index is the supported CPU-only distribution and is what
+# the build scripts install. Never install CUDA torch for this app: there
+# is no GPU requirement and the CUDA build is ~2 GB larger for zero benefit.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+
+# --- Speech-to-text via Hugging Face transformers (torch backend).
+# Qwen3-ASR (Qwen3ASRForConditionalGeneration) needs transformers>=5.13
+# (engine/requirements-qwen.txt); 5.24.1 is the version the eval and the
+# app e2e test actually ran on.
+transformers==5.24.1
+accelerate==1.16.0
+
+# --- Shared with the faster-whisper build (same pins, same reason).
+# tokenizers==0.23.3: transformers 5.24.1 requires >=0.23.1,<0.24.0.
+# The old 0.22.2 pin is incompatible with this transformers version.
+# huggingface-hub==2.5.0: satisfies transformers (>=1.31.0,<3.0) and
+# faster-whisper (>=0.21). soundfile==0.14.0: QwenEngine decodes
+# non-wav audio with it (and falls back to av).
+tokenizers==0.23.3
+huggingface-hub==2.5.0
+safetensors==0.8.0
+pyyaml==6.0.4
+regex==2026.11.25
+tqdm==4.70.1
+soundfile==0.14.0
+
+# --- av==16.1.0: QwenEngine's non-wav decode path imports av
+# (engine/qwen_engine.py), so the transformers build MUST include it —
+# the old spec excluded it, which would have crashed that path. 16.1.0
+# (not 19.x) keeps this build consistent with the faster-whisper pin.
+av==16.1.0

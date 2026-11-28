@@ -1,0 +1,229 @@
+"""Settings window for VoiceKeyboard.
+
+Fields (all bound to ui.config.Config):
+  - model path      (file picker)
+  - language mode   Bengali / English / Auto
+  - font mode       Auto / SutonnyMJ / Unicode
+  - engine          Offline / Online
+  - hotkey          configurable text, default Ctrl+Alt+V
+  - VAD auto-stop   toggle
+  - phone mic       toggle
+  - translate mode  Off / Bengali→English / English→Bengali (Wave 4 #2)
+  - dictation mode  Push-to-talk / Continuous (Wave 4 #6)
+  - quiet mode      toggle (Wave 4 #3)
+  - screen context  toggle, opt-in (Wave 4 #4)
+  - microphone      device (empty = system default) (Milestone 1)
+  - VAD threshold   speech probability 0..1 (Milestone 1)
+
+Emits settings_saved(Config) on Save. Cancel discards edits.
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .config import (
+    Config, DICTATION_MODES, ENGINES, FONT_MODES, LANGUAGES,
+    TRANSLATE_MODES,
+)
+
+LANGUAGE_LABELS = {"bn": "Bengali", "en": "English", "auto": "Auto"}
+TRANSLATE_LABELS = {
+    "off": "Off",
+    "bn-en": "Bengali → English",
+    "en-bn": "English → Bengali",
+}
+DICTATION_LABELS = {
+    "push_to_talk": "Push-to-talk (hold the hotkey)",
+    "continuous": "Continuous (tap once, talk until you stop)",
+}
+FONT_LABELS = {
+    "auto": "Auto",
+    "sutonnymj": "SutonnyMJ",
+    "unicode": "Unicode",
+}
+ENGINE_LABELS = {"offline": "Offline", "online": "Online"}
+
+
+def _mic_device_value(text: str):
+    """Settings text -> config mic_device: "" = default, digits = index,
+    anything else = device-name substring."""
+    if not text:
+        return ""
+    try:
+        return int(text)
+    except ValueError:
+        return text
+
+
+class SettingsWindow(QDialog):
+    """Settings dialog. Construct with a Config; Save writes it to disk."""
+
+    settings_saved = Signal(Config)
+
+    def __init__(self, config: Config, parent: QWidget | None = None):
+        super().__init__(parent)
+        self._config = config
+        self.setWindowTitle("VoiceKeyboard — Settings")
+        self.setMinimumSize(460, 340)
+
+        form = QFormLayout()
+
+        # Model path + file picker
+        self.model_edit = QLineEdit(self)
+        self.model_edit.setPlaceholderText("Path to model file or folder (empty = default)")
+        browse_btn = QPushButton("Browse…", self)
+        browse_btn.clicked.connect(self._browse_model)
+        model_row = QHBoxLayout()
+        model_row.addWidget(self.model_edit)
+        model_row.addWidget(browse_btn)
+        model_widget = QWidget(self)
+        model_widget.setLayout(model_row)
+        form.addRow("Model path:", model_widget)
+
+        # Language mode
+        self.language_combo = QComboBox(self)
+        for code in LANGUAGES:
+            self.language_combo.addItem(LANGUAGE_LABELS[code], code)
+        form.addRow("Language:", self.language_combo)
+
+        # Font mode
+        self.font_combo = QComboBox(self)
+        for code in FONT_MODES:
+            self.font_combo.addItem(FONT_LABELS[code], code)
+        form.addRow("Font:", self.font_combo)
+
+        # Engine
+        self.engine_combo = QComboBox(self)
+        for code in ENGINES:
+            self.engine_combo.addItem(ENGINE_LABELS[code], code)
+        form.addRow("Engine:", self.engine_combo)
+
+        # Hotkey
+        self.hotkey_edit = QLineEdit(self)
+        self.hotkey_edit.setPlaceholderText("e.g. Ctrl+Alt+V")
+        form.addRow("Hotkey:", self.hotkey_edit)
+        form.addRow("", QLabel("Press the hotkey anywhere to start/stop dictation."))
+
+        # Toggles
+        self.vad_check = QCheckBox("Stop automatically when I stop speaking (VAD)", self)
+        form.addRow("VAD auto-stop:", self.vad_check)
+        self.phone_check = QCheckBox("Use phone as microphone", self)
+        form.addRow("Phone mic:", self.phone_check)
+
+        # Milestone 1 — microphone + VAD tuning
+        self.mic_edit = QLineEdit(self)
+        self.mic_edit.setPlaceholderText(
+            "Default microphone (empty = default; or device index / name)")
+        form.addRow("Microphone:", self.mic_edit)
+        self.vad_threshold_spin = QDoubleSpinBox(self)
+        self.vad_threshold_spin.setRange(0.0, 1.0)
+        self.vad_threshold_spin.setSingleStep(0.05)
+        self.vad_threshold_spin.setDecimals(2)
+        form.addRow("VAD threshold:", self.vad_threshold_spin)
+        form.addRow("", QLabel("Lower hears softer speech (more false "
+                               "starts); higher needs clearer speech."))
+
+        # Wave 4 controls
+        self.translate_combo = QComboBox(self)
+        for code in TRANSLATE_MODES:
+            self.translate_combo.addItem(TRANSLATE_LABELS[code], code)
+        form.addRow("Translate:", self.translate_combo)
+        self.dictation_combo = QComboBox(self)
+        for code in DICTATION_MODES:
+            self.dictation_combo.addItem(DICTATION_LABELS[code], code)
+        form.addRow("Dictation:", self.dictation_combo)
+        self.quiet_check = QCheckBox("Whisper / quiet mode (boost soft speech)", self)
+        form.addRow("Quiet mode:", self.quiet_check)
+        self.context_check = QCheckBox(
+            "Read the foreground window's text to fix names (on this PC only)",
+            self)
+        form.addRow("Screen context:", self.context_check)
+
+        # Buttons
+        btn_row = QHBoxLayout()
+        self.save_btn = QPushButton("Save", self)
+        self.save_btn.setDefault(True)
+        self.save_btn.clicked.connect(self._on_save)
+        self.cancel_btn = QPushButton("Cancel", self)
+        self.cancel_btn.clicked.connect(self.reject)
+        btn_row.addStretch(1)
+        btn_row.addWidget(self.cancel_btn)
+        btn_row.addWidget(self.save_btn)
+
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addStretch(1)
+        layout.addLayout(btn_row)
+
+        self._load_from_config()
+
+    # -- config binding -------------------------------------------------
+    def _load_from_config(self) -> None:
+        cfg = self._config
+        self.model_edit.setText(cfg.model_path)
+        self._set_combo(self.language_combo, cfg.language)
+        self._set_combo(self.font_combo, cfg.font_mode)
+        self._set_combo(self.engine_combo, cfg.engine)
+        self.hotkey_edit.setText(cfg.hotkey)
+        self.vad_check.setChecked(cfg.vad_auto_stop)
+        self.phone_check.setChecked(cfg.phone_mic_enabled)
+        mic_value = cfg.mic_device
+        self.mic_edit.setText("" if mic_value == "" else str(mic_value))
+        self.vad_threshold_spin.setValue(cfg.vad_threshold)
+        self._set_combo(self.translate_combo, cfg.translate_mode)
+        self._set_combo(self.dictation_combo, cfg.dictation_mode)
+        self.quiet_check.setChecked(cfg.quiet_mode)
+        self.context_check.setChecked(cfg.screen_context_enabled)
+
+    @staticmethod
+    def _set_combo(combo: QComboBox, value: str) -> None:
+        idx = combo.findData(value)
+        if idx >= 0:
+            combo.setCurrentIndex(idx)
+
+    def _collect(self) -> dict:
+        return {
+            "model_path": self.model_edit.text().strip(),
+            "language": self.language_combo.currentData(),
+            "font_mode": self.font_combo.currentData(),
+            "engine": self.engine_combo.currentData(),
+            "hotkey": self.hotkey_edit.text().strip() or "Ctrl+Alt+V",
+            "vad_auto_stop": self.vad_check.isChecked(),
+            "phone_mic_enabled": self.phone_check.isChecked(),
+            "mic_device": _mic_device_value(self.mic_edit.text().strip()),
+            "vad_threshold": round(self.vad_threshold_spin.value(), 2),
+            "translate_mode": self.translate_combo.currentData(),
+            "dictation_mode": self.dictation_combo.currentData(),
+            "quiet_mode": self.quiet_check.isChecked(),
+            "screen_context_enabled": self.context_check.isChecked(),
+        }
+
+    # -- slots ----------------------------------------------------------
+    def _browse_model(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Choose model file", self.model_edit.text() or "",
+            "All files (*)",
+        )
+        if path:
+            self.model_edit.setText(path)
+
+    def _on_save(self) -> None:
+        self._config.update(self._collect())
+        self._config.save()
+        self.settings_saved.emit(self._config)
+        self.accept()

@@ -1,0 +1,50 @@
+# Voice Keyboard — core dependencies (always installed)
+# ============================================================
+# Install order on the build PC:
+#   pip install -r requirements.txt
+#   pip install -r requirements-both.txt             (DEFAULT — both engines + phone mic)
+#   -- OR --
+#   pip install -r requirements-faster-whisper.txt   (small single-engine build)
+#   -- OR --
+#   pip install -r requirements-transformers.txt     (big single-engine build)
+#   pip install -r requirements-mic.txt              (later milestone only)
+#
+# Every version is pinned exactly (==). Pins were verified 2026-11-27 with
+# `pip install --dry-run` on Python 3.12.3 — both engine sets resolve cleanly.
+# Python: 3.12.x (CPython from python.org). Do NOT use 3.13+ yet: PySide6 6.12
+# supports it, but torch 2.9.1 + ctranslate2 4.9.1 wheels are validated here
+# for cp312 only.
+
+# --- Tray UI (Qt). Essentials only: the full PySide6 meta-package also pulls
+# WebEngine + Pdf (~500 MB extra) which this app never uses. If a future
+# feature needs WebEngine, swap this line for PySide6==6.12.0.
+PySide6-Essentials==6.12.0
+
+# --- Typing the recognised text at the cursor (Windows: SendInput backend).
+pynput==1.8.2
+
+# --- Legacy Bengali font conversion (SutonnyMJ <-> Unicode).
+legacy-font-converter==0.1.3
+
+# --- Numeric base used by sounddevice / onnxruntime / torch.
+numpy==2.5.5
+
+# --- Microphone capture (PortAudio DLL is bundled inside the wheel).
+# Included now so the tray UI can list input devices; live capture + VAD
+# arrive in a later milestone (see requirements-mic.txt).
+sounddevice==0.5.6
+
+# --- Build tool (build-time only; never shipped inside the app itself).
+PyInstaller==6.22.3
+
+# --- Global hotkey (Ctrl+Alt+V). main.py imports it lazily: if it is
+# missing the tray menu still works, but the shipped build must include
+# it or the hotkey silently does nothing. Runs as a normal user — no
+# admin needed; a failed registration is logged, never fatal.
+keyboard==0.13.5
+
+# --- Foreground-app detection + clipboard paste on Windows
+# (vk_typing/target.py, vk_typing/typer.py). paste_text() has NO
+# fallback when win32clipboard is missing, so this must ship.
+# Windows-only: the marker keeps Linux dry-runs resolving cleanly.
+pywin32==312; sys_platform == "win32"

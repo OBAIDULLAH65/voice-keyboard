@@ -1,0 +1,4 @@
+legacy-font-converter==0.1.3
+pynput==1.8.2
+# Windows only (installed on Mim's PC, not on this Linux VM):
+# pywin32

@@ -1,0 +1,62 @@
+# Voice Keyboard — COMBINED engine dependencies (DEFAULT build)
+# ================================================================
+# Install after requirements.txt INSTEAD of the single-engine files:
+#   pip install -r requirements-both.txt
+# Build with:  build-windows.bat          (default engine: both)
+#              build-windows.ps1
+#
+# This is the ONLY build that runs the app as configured: Bengali ->
+# Qwen3-ASR (transformers + torch) AND English -> Distil-Whisper
+# (faster-whisper + CTranslate2), plus the phone-as-mic path
+# (aiortc + websockets). The single-engine files are for small /
+# diagnostic builds only — each leaves one language without a
+# working engine (see app.spec).
+#
+# Every pin below is the combination VERIFIED running together:
+# venv-qwen (torch 2.15.0+cpu, transformers 5.24.1, faster-whisper
+# 1.2.1, av 16.1.0, tokenizers 0.23.3, ...) passed test_e2e_new_engines.py
+# 26/26 on 2026-11-28, and aiortc 1.17.0 on av 16.1.0 gave bit-identical
+# WebRTC codec-path results to av 19.0.2 (phone/VERIFICATION-2026-11-28.md §4).
+#
+# --- CPU-only torch. The +cpu wheel comes from the PyTorch CPU index,
+# NOT PyPI, so this file adds that index below. Never install CUDA torch
+# for this app: there is no GPU requirement and the CUDA build is ~2 GB
+# larger for zero benefit.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+
+# --- Bengali engine: Qwen3-ASR via transformers.
+# transformers==5.24.1, NOT 5.2.0: the old 5.2.0 pin has NO qwen3_asr
+# module at all (verified: modeling_qwen3_asr.py is a 404 on tag v5.2.0,
+# present on v5.24.1), so the old transformers build could never load
+# the Bengali engine. 5.24.1 requires tokenizers>=0.23.1,<0.24.0 — that
+# is why tokenizers is 0.23.3 here, not the old 0.22.2.
+transformers==5.24.1
+accelerate==1.16.0
+tokenizers==0.23.3
+huggingface-hub==2.5.0
+safetensors==0.8.0
+pyyaml==6.0.4
+regex==2026.11.25
+tqdm==4.70.1
+soundfile==0.14.0
+
+# --- English engine + V5 fallback: faster-whisper (CTranslate2).
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+onnxruntime==1.32.0
+
+# --- av: ONE pin for the whole venv, 16.1.0. It satisfies both
+# consumers at once: faster-whisper needs av>=11, aiortc needs
+# av>=14,<20. av 19.0.2 BREAKS faster-whisper 1.2.1 (av.open() dropped
+# the metadata_errors kwarg — proven 2026-11-28, ARCHITECTURE.md §3),
+# so 19.x must never be installed here. Do NOT "upgrade" this pin.
+av==16.1.0
+
+# --- Phone-as-mic: aiortc WebRTC PC peer + signaling client.
+# aiortc is a pure-Python wheel (py3-none-any); its compiled work is
+# done by av + aioice, both already pinned/resolved here. websockets is
+# the signaling transport. av is deliberately NOT re-pinned here — it
+# comes from the engine pin above (16.1.0).
+aiortc==1.17.0
+websockets==17.4

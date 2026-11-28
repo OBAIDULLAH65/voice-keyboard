@@ -1,0 +1,18 @@
+# Voice Keyboard — microphone / VAD dependencies (MILESTONE 1, 2026-11-28)
+# =========================================================================
+# Install after requirements.txt + one engine file, on EVERY build:
+#   pip install -r requirements-mic.txt
+# The build scripts (build-windows.bat / .ps1) already do this.
+#
+# DECIDED at Milestone 1 (this file's old warning is now resolved):
+# the Silero VAD model is loaded DIRECTLY through onnxruntime — the
+# `silero-vad` package is NOT installed (it declares torch>=1.12.0 as
+# a hard dependency, which would pull torch into the faster-whisper
+# build and erase that build's no-torch size advantage). The model
+# file itself is cached at capture/models/silero_vad.onnx (see
+# capture/models/README.md for provenance + SHA-256).
+#
+# sounddevice is NOT listed here — it is already in the core
+# requirements.txt (its PortAudio DLL comes inside the wheel on
+# Windows; on Linux it needs the system libportaudio2).
+onnxruntime==1.32.0

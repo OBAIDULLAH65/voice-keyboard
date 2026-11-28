@@ -1,0 +1,37 @@
+# Voice Keyboard — faster-whisper engine dependencies (DEFAULT engine)
+# =======================================================================
+# Install after requirements.txt:
+#   pip install -r requirements-faster-whisper.txt
+# Build with:  build-windows.bat faster-whisper
+#              build-windows.ps1 -Engine faster-whisper
+#
+# This is the SMALL build: no torch. CTranslate2 runs the Whisper model
+# directly and is the fastest option on CPU-only PCs.
+# Verified 2026-11-27: `pip install --dry-run` resolves this whole set
+# cleanly on Python 3.12.
+
+# --- Speech-to-text engine.
+faster-whisper==1.2.1
+
+# --- CTranslate2 inference backend (faster-whisper requires >=4.0, <5).
+ctranslate2==4.9.1
+
+# --- VAD / audio decoding support used by faster-whisper.
+onnxruntime==1.32.0
+# av==16.1.0, NOT 19.x. A fresh pip install once pulled av 19.0.2 and
+# EVERY faster-whisper transcribe() crashed: av 19 dropped the
+# metadata_errors kwarg that faster-whisper 1.2.1 passes to av.open()
+# (proven 2026-11-28, ARCHITECTURE.md §3). The old pin here (19.0.2)
+# was wrong and is fixed by this line. aiortc 1.17.0 also runs on
+# 16.1.0 (requires av>=14,<20), so one venv serves both engines.
+av==16.1.0
+
+# --- Model downloading / tokenisation (shared with the transformers build).
+# NOTE: tokenizers==0.22.2, NOT 0.23.x. transformers 5.2.0 caps tokenizers at
+# <=0.23.0, and 0.23.0 was never released as a stable version (the 0.23 line
+# went 0.23.0rc0 -> 0.23.1), so 0.22.2 is the highest stable version both
+# engines accept. Pinning 0.23.0 or 0.23.3 breaks the transformers build.
+tokenizers==0.22.2
+huggingface-hub==1.33.0
+safetensors==0.8.0
+tqdm==4.70.1
