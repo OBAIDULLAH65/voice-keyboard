@@ -233,10 +233,38 @@ excludes += [
 
 block_cipher = None
 
+# ------------------------------------------------------- MSVC runtime ----
+# The frozen app must run on a PC WITHOUT the Visual C++ Redistributable
+# installed. The owner's PC had none: build-5 failed there with "DLL load
+# failed while importing QtWidgets", because Qt6 needs MSVCP140.dll, which
+# PyInstaller does not bundle by itself. Collect the runtime DLLs from
+# the build machine's System32 into the bundle (_internal/). The GitHub
+# runner has the redist installed, so they are always present there; on a
+# dev PC without it, warn and continue (the app then needs the redist on
+# the target PC instead). (2026-11-28, build-6 fix.)
+_MSVC_DLL_NAMES = (
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "msvcp140_2.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll",
+    "concrt140.dll",
+)
+_MSVC_DLLS = []
+if os.name == "nt":
+    _system32 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
+    for _name in _MSVC_DLL_NAMES:
+        _p = os.path.join(_system32, _name)
+        if os.path.isfile(_p):
+            _MSVC_DLLS.append((_p, "."))
+        else:
+            print("WARNING: MSVC runtime DLL not found, not bundled: %s" % _p)
+    print("MSVC runtime DLLs bundled: %d of %d" % (len(_MSVC_DLLS), len(_MSVC_DLL_NAMES)))
+
 a = Analysis(
     [MAIN_PY],
     pathex=PATHEX,
-    binaries=[],
+    binaries=_MSVC_DLLS,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],

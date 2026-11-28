@@ -114,6 +114,30 @@ if errorlevel 1 (
     exit /b 1
 )
 
+REM --- Verify the bundle is complete (build-6: the owner's PC has no
+REM --- Visual C++ Redistributable, so the MSVC DLLs must be inside the
+REM --- bundle, and the Qt DLLs must be where PySide6 expects them).
+echo [4b/4] Checking bundled DLLs ...
+set "DIST_DIR=%PACKAGING_DIR%\dist\VoiceKeyboard"
+set "DLL_OK=1"
+if not exist "%DIST_DIR%\_internal\msvcp140.dll" set "DLL_OK=0"
+if not exist "%DIST_DIR%\_internal\vcruntime140_1.dll" set "DLL_OK=0"
+if not exist "%DIST_DIR%\_internal\PySide6\Qt6\bin\Qt6Core.dll" set "DLL_OK=0"
+if not exist "%DIST_DIR%\_internal\PySide6\Qt6\bin\Qt6Widgets.dll" set "DLL_OK=0"
+if "%DLL_OK%"=="0" (
+    echo ERROR: a required DLL is missing from the bundle. Listing _internal:
+    dir /b "%DIST_DIR%\_internal\*.dll"
+    dir /b "%DIST_DIR%\_internal\PySide6\Qt6\bin\*.dll"
+    exit /b 1
+)
+echo [4c/4] Smoke-testing the frozen exe (Qt import + QApplication) ...
+start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --smoke-test
+if errorlevel 1 (
+    echo ERROR: frozen-exe smoke test failed - the bundle does not start.
+    exit /b 1
+)
+echo Frozen-exe smoke test passed.
+
 echo.
 echo BUILD OK.
 echo   App folder: %PACKAGING_DIR%\dist\VoiceKeyboard\

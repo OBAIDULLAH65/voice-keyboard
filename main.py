@@ -865,6 +865,13 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName("VoiceKeyboard")
     app.setQuitOnLastWindowClosed(False)  # tray app: closing windows != quit
 
+    if "--smoke-test" in (argv or sys.argv):
+        # Frozen-exe smoke test (CI, build-6): Qt imported and a
+        # QApplication was created, so the bundle is complete. Exit at
+        # once - no tray, no engines, no mic. Exit code 0 is the pass.
+        print("SMOKE-TEST-OK")
+        return 0
+
     config = load_config()
     # First run from a shipped .exe: point empty model paths at the
     # models bundled next to the exe (see resolve_bundled_models).
