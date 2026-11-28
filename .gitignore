@@ -1,1 +1,31 @@
+# Voice Keyboard — git ignores (models are data, never committed)
 __pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+.venv-build/
+
+# PyInstaller outputs
+packaging/dist/
+packaging/build/
+dist/
+build/
+
+# Models — downloaded at build time (CI) or copied by hand (local).
+# Never commit ~2 GB of model weights to git.
+models/
+engine/ct2-*/
+features/models/
+capture/models/*.onnx
+*.wav
+
+# Phone companion: separate track, not part of this repo's Windows build.
+phone/android/
+phone/.venv*/
+phone/*.log
+
+# Local notes / OS files
+.DS_Store
+Thumbs.db

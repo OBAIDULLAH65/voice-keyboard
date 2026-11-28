@@ -1,0 +1,25 @@
+# Unified dev requirements — versions verified running on this VM (2026-11-27)
+# faster-whisper engine is the decided default; transformers is the fallback
+# (see packaging/requirements-transformers.txt). Install into one venv for
+# end-to-end work, e.g. the whisper venv used by test_e2e.py.
+PySide6-Essentials==6.12.0
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+av==16.1.0
+numpy==2.5.4
+tokenizers==0.23.3
+huggingface-hub==2.2.0
+tqdm==4.70.1
+onnxruntime==1.31.0
+pynput==1.8.2
+legacy-font-converter==0.1.3
+websockets==17.4
+# keyboard (global hotkey) — pinned; tray menu works without it.
+keyboard==0.13.5
+# NOTE: packaging/ pins ctranslate2==4.9.1 / av==16.1.0 / numpy==2.5.5 /
+# tokenizers==0.23.3 / transformers==5.24.1 / torch==2.15.0+cpu. The
+# versions above are the ones installed and verified running here; the
+# packaging set is the same combination, reconciled 2026-11-28
+# (av 19.0.2 and transformers 5.2.0 pins were both wrong — see
+# packaging/requirements-faster-whisper.txt and
+# packaging/requirements-transformers.txt).
