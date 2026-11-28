@@ -66,6 +66,16 @@ jobs:
           if (-not (Test-Path packaging\dist\VoiceKeyboard\VoiceKeyboard.exe)) { throw 'VoiceKeyboard.exe missing after build' }
           Get-ChildItem packaging\dist\VoiceKeyboard | Format-Table Name, Length
 
+      - name: Place downloaded models where the frozen app looks for them
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path packaging\dist\VoiceKeyboard\models | Out-Null
+          Copy-Item models\qwen3-asr-bn packaging\dist\VoiceKeyboard\models\qwen3-asr-bn -Recurse
+          Copy-Item models\distil-small-en packaging\dist\VoiceKeyboard\models\distil-small-en -Recurse
+          if (-not (Test-Path packaging\dist\VoiceKeyboard\models\qwen3-asr-bn\model.safetensors)) { throw 'Qwen model missing in dist' }
+          if (-not (Test-Path packaging\dist\VoiceKeyboard\models\distil-small-en\model.bin)) { throw 'Distil model missing in dist' }
+          Get-ChildItem packaging\dist\VoiceKeyboard\models | Format-Table Name
+
       - name: UI self-test (offscreen, build venv)
         shell: powershell
         run: |
