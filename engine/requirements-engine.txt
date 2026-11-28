@@ -1,0 +1,13 @@
+# Inference-engine dependencies (Windows app, Python 3.12).
+# Pinned to the versions measured in ENGINE.md on 2026-11-27.
+# Free libraries only, no paid services. Install with:
+#   pip install -r requirements-engine.txt
+#
+# Note: ctranslate2 and faster-whisper ship official Windows wheels
+# (pip install faster-whisper works on Windows). torch is NOT needed
+# for the chosen faster-whisper path.
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+numpy==2.5.4
+av==16.1.0
+# onnxruntime is a faster-whisper dependency (VAD support); pip resolves it.

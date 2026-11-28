@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-28",
+  "checks": {
+    "test audio present": {
+      "ok": true,
+      "detail": ""
+    },
+    "qwen model present": {
+      "ok": true,
+      "detail": ""
+    },
+    "omikhan ct2 present": {
+      "ok": true,
+      "detail": ""
+    },
+    "distil ct2 present": {
+      "ok": true,
+      "detail": ""
+    },
+    "english sample present": {
+      "ok": true,
+      "detail": ""
+    },
+    "english sample 2 present": {
+      "ok": true,
+      "detail": ""
+    },
+    "qwen transcript matches eval transcript": {
+      "ok": true,
+      "detail": "'আমি আজ সকালে দোকানের জন্য তিনটা নতুন প্রোডাক্ট দেখেছি। এই হেডফোনের দাম পঁয়তাল্লিশ ডলার, রেটিং 96 শতাংশ। সব মার্টিফাইতে এখন 49 টা প্রোডাক্ট আছে। আগামীকাল সকাল নয়টায় মিটিং আছে দেরি করো না। ভিডিও ইউটিউবে লাইভ হয়েছে, ফেসবুকেও শেয়ার করতে হবে।' vs eval 'আমি আজ সকালে দোকানের জন্য তিনটা নতুন প্রোডাক্ট দেখেছি। এই হেডফোনের দাম পঁয়তাল্লিশ ডলার, রেটিং 96 শতাংশ। সব মার্টিফাইতে এখন 49 টা প্রোডাক্ট আছে। আগামীকাল সকাল নয়টায় মিটিং আছে দেরি করো না। ভিডিও ইউটিউবে লাইভ হয়েছে, ফেসবুকেও শেয়ার করতে হবে।'"
+    },
+    "qwen 5-sentence WER < 25%": {
+      "ok": true,
+      "detail": "18.42%"
+    },
+    "qwen transcript covers all 5 sentences": {
+      "ok": true,
+      "detail": ""
+    },
+    "qwen transcribe_bytes matches transcribe_file": {
+      "ok": true,
+      "detail": "'আমি আজ সকালে দোকানের জন্য তিনটা নতুন প্রোডাক্ট দেখেছি। এই হেডফোনের দাম পঁয়তাল্লিশ ডলার, রেটিং 96 শতাংশ। সব মার্টিফাইতে এখন 49 টা প্রোডাক্ট আছে। আগামীকাল সকাল নয়টায় মিটিং আছে দেরি করো না। ভিডিও ইউটিউবে লাইভ হয়েছে, ফেসবুকেও শেয়ার করতে হবে।' vs 'আমি আজ সকালে দোকানের জন্য তিনটা নতুন প্রোডাক্ট দেখেছি। এই হেডফোনের দাম পঁয়তাল্লিশ ডলার, রেটিং 96 শতাংশ। সব মার্টিফাইতে এখন 49 টা প্রোডাক্ট আছে। আগামীকাল সকাল নয়টায় মিটিং আছে দেরি করো না। ভিডিও ইউটিউবে লাইভ হয়েছে, ফেসবুকেও শেয়ার করতে হবে।'"
+    },
+    "qwen desktop conversion differs (conversion happened)": {
+      "ok": true,
+      "detail": ""
+    },
+    "qwen browser returns Unicode unchanged": {
+      "ok": true,
+      "detail": ""
+    },
+    "qwen type_text runs (simulated)": {
+      "ok": true,
+      "detail": ""
+    },
+    "distil-en sample1 transcript non-empty": {
+      "ok": true,
+      "detail": ""
+    },
+    "distil-en sample1 output is Latin script (English typing needs Latin)": {
+      "ok": true,
+      "detail": "transcript='The meeting is at 9 tomorrow morning. Please do not be late. The shop has 49 products on sale this week.'"
+    },
+    "distil-en sample1 WER < 20%": {
+      "ok": true,
+      "detail": "18.18%"
+    },
+    "distil-en sample2 transcript non-empty": {
+      "ok": true,
+      "detail": ""
+    },
+    "distil-en sample2 output is Latin script (English typing needs Latin)": {
+      "ok": true,
+      "detail": "transcript='Please send the report before Friday and call the supplier about the delivery. The new headphones cost $45.'"
+    },
+    "distil-en sample2 WER < 20%": {
+      "ok": true,
+      "detail": "15.00%"
+    },
+    "omikhan-bn transcript non-empty": {
+      "ok": true,
+      "detail": ""
+    },
+    "omikhan-bn 5-sentence WER < 35%": {
+      "ok": true,
+      "detail": "10.53%"
+    },
+    "config round-trips new engine fields": {
+      "ok": true,
+      "detail": ""
+    },
+    "factory bengali selection is QwenEngine": {
+      "ok": true,
+      "detail": "QwenEngine"
+    },
+    "factory english selection is faster-whisper Engine": {
+      "ok": true,
+      "detail": "Engine lang=en"
+    },
+    "factory falls back to V5 on bad qwen path": {
+      "ok": true,
+      "detail": "Engine /home/hatch/workspace/goals/goal/app/engine/ct2-model"
+    },
+    "factory falls back to V5 on bad english path": {
+      "ok": true,
+      "detail": ""
+    }
+  },
+  "qwen_bengali": {
+    "model": "/home/hatch/workspace/goals/goal/hidden_files/data/cv-bn/ready-models/qwen3-asr-bn",
+    "dtype": "torch.bfloat16",
+    "load_seconds": 33.5,
+    "transcribe_file_seconds": 159.29,
+    "transcribe_bytes_seconds": 117.88,
+    "audio_seconds": 29.07,
+    "rtf": 5.48,
+    "transcript": "আমি আজ সকালে দোকানের জন্য তিনটা নতুন প্রোডাক্ট দেখেছি। এই হেডফোনের দাম পঁয়তাল্লিশ ডলার, রেটিং 96 শতাংশ। সব মার্টিফাইতে এখন 49 টা প্রোডাক্ট আছে। আগামীকাল সকাল নয়টায় মিটিং আছে দেরি করো না। ভিডিও ইউটিউবে লাইভ হয়েছে, ফেসবুকেও শেয়ার করতে হবে।",
+    "wer_5sent": 0.1842,
+    "eval_wer_5sent": 0.1842,
+    "eval_transcript_match": true
+  },
+  "distil_english": {
+    "model": "/home/hatch/workspace/goals/goal/app/engine/ct2-distil-small-en",
+    "language": "en",
+    "load_seconds": 4.14,
+    "samples": [
+      {
+        "sample": "sample1",
+        "audio": "/home/hatch/workspace/goals/goal/app/engine/english-sample-16k.wav",
+        "audio_seconds": 5.32,
+        "transcribe_seconds": 4.59,
+        "rtf": 0.86,
+        "transcript": "The meeting is at 9 tomorrow morning. Please do not be late. The shop has 49 products on sale this week.",
+        "reference": "The meeting is at nine tomorrow morning, please do not be late. The shop has forty nine products on sale this week.",
+        "wer": 0.1818,
+        "script": "Latin"
+      },
+      {
+        "sample": "sample2",
+        "audio": "/home/hatch/workspace/goals/goal/app/engine/english-sample2-16k.wav",
+        "audio_seconds": 5.6,
+        "transcribe_seconds": 3.36,
+        "rtf": 0.6,
+        "transcript": "Please send the report before Friday and call the supplier about the delivery. The new headphones cost $45.",
+        "reference": "Please send the report before Friday, and call the supplier about the delivery. The new headphones cost forty five dollars.",
+        "wer": 0.15,
+        "script": "Latin"
+      }
+    ]
+  },
+  "omikhan_bengali": {
+    "model": "/home/hatch/workspace/goals/goal/app/engine/ct2-omikhan-medium",
+    "language": "bn",
+    "load_seconds": 2.65,
+    "transcribe_seconds": 29.75,
+    "audio_seconds": 29.07,
+    "rtf": 1.02,
+    "transcript": "আমি আজ সকালে দোকানের জন্য তিনটা নতুন প্রোডাক্ট দেখেছি এই হেডফোনের দাম পয়তাল্লিশ ডলার রেটিং ছিয়ানব্বই শতাংশ সব মাটিফাইটে এখন ঊনপঞ্চাশটা প্রোডাক্ট আছে আগামীকাল সকাল নয়টায় মিটিং আছে দেরি করো না ভিডিও ইউটিউবে লাইভ হয়েছে ফেসবুকও শেয়ার করতে হবে",
+    "wer_5sent": 0.1053,
+    "eval_wer_5sent_fp32": 0.2368
+  }
+}

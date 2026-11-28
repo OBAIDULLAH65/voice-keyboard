@@ -1,0 +1,15 @@
+# Qwen3-ASR engine dependencies (Windows app, Python 3.12).
+# Pinned to the versions measured in ARCHITECTURE.md on 2026-11-28
+# (venv-qwen: transformers 5.24.1, torch 2.15.0+cpu).
+# Free libraries only, no paid services. Install with:
+#   pip install -r requirements-qwen.txt
+#
+# Note: this is the Bengali-engine track only. The faster-whisper
+# track (requirements-engine.txt) stays torch-free; the Qwen track
+# needs torch (CPU wheel is fine — no GPU on the target PC is assumed).
+# soundfile is needed for the Qwen processor's audio loading and for
+# duration measurement in qwen_engine.py.
+transformers>=5.13
+torch>=2.6
+soundfile>=0.12
+numpy>=2.0
