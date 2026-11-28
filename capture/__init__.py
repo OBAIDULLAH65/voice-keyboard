@@ -69,6 +69,7 @@ __all__ = [
     "VAD",
     "FileAudioSource",
     "EnergyVAD",
+    "pcm_level",
     "SileroVAD",
     "default_vad_model_path",
     "WindowsLoopbackAudioSource",
@@ -189,6 +190,22 @@ def _rms_dbfs(pcm_bytes: bytes) -> float:
     if mean_sq <= 0:
         return float("-inf")
     return 20.0 * math.log10(math.sqrt(mean_sq) / 32768.0)
+
+
+def pcm_level(pcm_bytes: bytes) -> float:
+    """Live mic level 0.0-1.0 from PCM16 bytes (-60..0 dBFS mapped).
+
+    Used by the main window's level bar (build-8): the recorder calls
+    the on_level callback with this value per frame. Silence is 0.0,
+    full-scale is 1.0. Never raises.
+    """
+    try:
+        dbfs = _rms_dbfs(pcm_bytes)
+    except Exception:
+        return 0.0
+    if dbfs == float("-inf"):
+        return 0.0
+    return max(0.0, min(1.0, (dbfs + 60.0) / 60.0))
 
 
 class EnergyVAD:

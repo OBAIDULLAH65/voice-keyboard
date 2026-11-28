@@ -11,6 +11,8 @@ Checks:
      without error, Start/Stop + font-toggle signals fire.
   4. SettingsWindow constructs, edits round-trip into Config.
   5. ReviewDialog: editable text, Type emits edited text, Discard emits.
+  6. MainWindow (build-8): constructs, status/button sync, level bar,
+     mic + models lines, close hides to tray (never quits).
 
 Exits 0 on success, 1 on any failure. No window is ever shown on screen.
 """
@@ -178,6 +180,68 @@ def test_qt() -> None:
         check("set_notes_recording(False) disables stop action",
               tray.notes_stop_action.isEnabled() is False)
 
+        # --- main window (build-8) ---
+        from ui.main_window import MainWindow
+        mwin = MainWindow(cfg)
+        check("main window constructs", mwin is not None)
+        check("window title is VoiceKeyboard",
+              mwin.windowTitle() == "VoiceKeyboard")
+        check("window starts Ready, not dictating",
+              mwin.status == "idle" and mwin.dictating is False
+              and mwin.status_label.text() == "Ready"
+              and mwin.action_button.text() == "Start dictation")
+        seen_win: dict = {}
+        mwin.start_requested.connect(lambda: seen_win.update(start=True))
+        mwin.stop_requested.connect(lambda: seen_win.update(stop=True))
+        mwin.action_button.click()
+        check("Start button emits start_requested",
+              seen_win.get("start") is True)
+        mwin.set_dictating(True)
+        check("set_dictating(True) switches button to Stop",
+              mwin.action_button.text() == "Stop dictation")
+        mwin.action_button.click()
+        check("Stop button emits stop_requested",
+              seen_win.get("stop") is True)
+        mwin.set_dictating(False)
+        mwin.set_status("listening")
+        check("listening status shows + starts elapsed timer",
+              mwin.status_label.text() == "Listening…"
+              and mwin._elapsed_timer.isActive())
+        mwin.set_level(0.5)
+        check("set_level(0.5) moves the bar to 50",
+              mwin.level_bar.value() == 50)
+        mwin.set_level(2.0)
+        check("set_level clamps above 1.0 to 100",
+              mwin.level_bar.value() == 100)
+        mwin.set_status("error", "test boom")
+        check("error status shows the message",
+              mwin.status_label.text() == "Error: test boom")
+        try:
+            mwin.set_status("bogus")
+            check("bad window status rejected", False, "no ValueError")
+        except ValueError:
+            check("bad window status rejected", True)
+        mwin.set_mic_status(False, "not found")
+        check("mic line shows a warning when no mic",
+              "not found" in mwin.mic_label.text()
+              and "✗" in mwin.mic_label.text())
+        mwin.set_models_status(True, "ready: Bengali + English")
+        check("models line shows ready",
+              "ready" in mwin.models_label.text()
+              and "✓" in mwin.models_label.text())
+        mwin.set_status("idle")
+        check("back to idle stops the elapsed timer",
+              mwin._elapsed_timer.isActive() is False)
+        # Close hides to tray, never quits.
+        mwin.show()
+        closed: dict = {}
+        mwin.closed_to_tray.connect(lambda: closed.update(yes=True))
+        mwin.close()
+        from PySide6.QtWidgets import QApplication as _QApp
+        check("close hides the window to tray (not quit)",
+              mwin.isHidden() and closed.get("yes") is True
+              and _QApp.instance() is not None)
+
         # --- settings ---
         win = SettingsWindow(cfg)
         check("settings window constructs", win is not None)
@@ -270,6 +334,22 @@ def test_main_wiring() -> None:
           and _inspect.isclass(PushToTalkRecorder))
     check("main has the cross-thread transcript emitter",
           hasattr(main_mod, "_TranscriptEmitter"))
+    check("main has the cross-thread level emitter (build-8)",
+          hasattr(main_mod, "_LevelEmitter"))
+    check("main has the single-instance guard (build-8)",
+          callable(getattr(main_mod, "_ensure_single_instance", None))
+          and main_mod._ensure_single_instance() is True)
+    from capture import pcm_level
+    import struct as _struct
+    check("pcm_level maps silence to 0 and full-scale near 1",
+          pcm_level(b"") == 0.0
+          and pcm_level(_struct.pack("<4h", 32767, 32767, -32768, 32767)) > 0.9)
+    from capture.session import ContinuousDictationSession
+    check("recorder + session take an on_level callback (build-8)",
+          "on_level" in _inspect.signature(
+              PushToTalkRecorder.__init__).parameters
+          and "on_level" in _inspect.signature(
+              ContinuousDictationSession.__init__).parameters)
 
     # The engine module itself must load and match the contract, even
     # though instantiation needs faster-whisper (engine track's dep).

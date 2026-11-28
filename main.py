@@ -54,6 +54,7 @@ from PySide6.QtCore import QObject, QTimer, Signal  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from ui.config import load_config  # noqa: E402
+from ui.main_window import MainWindow  # noqa: E402
 from ui.review import ReviewDialog  # noqa: E402
 from ui.settings import SettingsWindow  # noqa: E402
 from ui.tray import TrayApp  # noqa: E402
@@ -147,6 +148,23 @@ def get_mode_store(cfg=None):
     return _mode_store
 
 
+def _mic_present() -> bool:
+    """True when the system reports any input device (build-8).
+
+    Lightweight probe for the main window's mic line: it only lists
+    devices, it never opens the mic. False on this Linux VM (no
+    PortAudio) and on any PC with no mic. Never raises.
+    """
+    try:
+        from capture.mic import list_input_devices
+    except Exception:
+        return False
+    try:
+        return len(list_input_devices()) > 0
+    except Exception:
+        return False
+
+
 def get_audio_source(cfg=None):
     """Live microphone source for dictation / meeting notes (M1).
 
@@ -204,13 +222,14 @@ def get_vad(cfg=None):
         return None
 
 
-def _start_continuous_session(source, vad, tray: TrayApp):
+def _start_continuous_session(source, vad, tray: TrayApp, on_level=None):
     """Start a Wave 4 #6 continuous session on a worker thread.
 
     ``source`` is an AudioSource and ``vad`` the real Silero VAD —
     both supplied by Milestone 1. EnergyVAD is test-only and is
     never passed here. Returns the session, or None when it cannot
-    start (logged, never fatal).
+    start (logged, never fatal). ``on_level`` (build-8) feeds the
+    main window's live mic-level bar.
 
     FIX (M1, 2026-11-28): the Wave 4 version called session.start()
     but never ran session.run() — the read loop that actually
@@ -232,7 +251,7 @@ def _start_continuous_session(source, vad, tray: TrayApp):
 
         session = ContinuousDictationSession(
             source, vad=vad, transcribe_fn=engine.transcribe_file,
-            silence_gap_s=cfg.silence_gap_s)
+            silence_gap_s=cfg.silence_gap_s, on_level=on_level)
         session.start_in_thread()
         log.info("Continuous dictation session started.")
         return session
@@ -858,7 +877,55 @@ class _TranscriptEmitter(QObject):
     error = Signal(str)   # plain error message for the tray
 
 
+class _LevelEmitter(QObject):
+    """Worker threads report live mic levels to the GUI thread.
+
+    The recorder / continuous session call on_level(level) from the
+    audio worker thread; Qt delivers the signal queued, so the main
+    window's set_level always runs on the GUI thread.
+    """
+
+    level = Signal(float)  # 0.0-1.0 live mic level -> window level bar
+
+
 # -- app -----------------------------------------------------------------
+
+_single_instance_mutex = None
+
+
+def _ensure_single_instance() -> bool:
+    """Windows-only single-instance guard (build-8).
+
+    A second launch (e.g. double-clicking the exe again while the app
+    is already in the tray) must not start a second copy: on 2026-11-28
+    four VoiceKeyboard processes ran at once. The first instance holds
+    a named mutex for the life of the process; a later instance sees
+    ERROR_ALREADY_EXISTS and reports False. No-op on Linux/macOS (the
+    test rigs run there) and when pywin32 is missing - the tray still
+    starts. Returns True when this instance may continue.
+    """
+    global _single_instance_mutex
+    if sys.platform != "win32":
+        return True
+    try:
+        import win32api
+        import win32event
+        import winerror
+    except Exception as exc:
+        log.debug("pywin32 unavailable; single-instance guard off: %s", exc)
+        return True
+    try:
+        mutex = win32event.CreateMutex(
+            None, False, "VoiceKeyboardSingleInstance")
+    except Exception as exc:
+        log.warning("Single-instance mutex failed: %s", exc)
+        return True
+    if win32api.GetLastError() == winerror.ERROR_ALREADY_EXISTS:
+        return False
+    # Hold the handle for the life of the process: closing it frees it.
+    _single_instance_mutex = mutex
+    return True
+
 
 def main(argv: list[str] | None = None) -> int:
     app = QApplication(argv or sys.argv)
@@ -878,7 +945,44 @@ def main(argv: list[str] | None = None) -> int:
     resolve_bundled_models(config)
     tray = TrayApp(config)
     tray.show()
+    if not _ensure_single_instance():
+        # A copy is already running in the tray - tell the user and quit.
+        # The balloon needs a moment to render, so quit on a timer.
+        tray.show_warning("VoiceKeyboard", "VoiceKeyboard already running")
+        QTimer.singleShot(4000, app.quit)
+        return app.exec()
     check_sutonny_font(tray)
+
+    # Build-8: the main window opens on every launch so the user can
+    # SEE the app is running. Closing it only hides it to the tray.
+    window = MainWindow(config)
+    level_emitter = _LevelEmitter()
+    level_emitter.level.connect(window.set_level)
+    tray.status_changed.connect(window.set_status)
+    tray.dictating_changed.connect(window.set_dictating)
+    mic_ok = _mic_present()
+    window.set_mic_status(
+        mic_ok,
+        "ready" if mic_ok
+        else "not found — check the mic is connected and allowed")
+    qwen_ok = bool(config.qwen_model_path) and _is_qwen_dir(
+        Path(config.qwen_model_path))
+    distil_ok = bool(config.english_model_path) and _is_ct2_dir(
+        Path(config.english_model_path))
+    if qwen_ok and distil_ok:
+        window.set_models_status(True, "ready: Bengali + English")
+    elif qwen_ok:
+        window.set_models_status(
+            False, "Bengali ready, English missing — run the installer")
+    elif distil_ok:
+        window.set_models_status(
+            False, "English ready, Bengali missing — run the installer")
+    else:
+        window.set_models_status(
+            False, "missing — run the installer again")
+    window.show()
+    tray.show_info("VoiceKeyboard",
+                   "VoiceKeyboard চলছে — Start dictation চাপো")
 
     # Cross-thread handoff for finished transcriptions (see above).
     emitter = _TranscriptEmitter()
@@ -975,7 +1079,8 @@ def main(argv: list[str] | None = None) -> int:
                 tray.set_status("error", msg)
                 log.warning(msg)
                 return
-            session = _start_continuous_session(source, vad, tray)
+            session = _start_continuous_session(
+                source, vad, tray, on_level=level_emitter.level.emit)
             if session is None:
                 try:
                     source.close()
@@ -1008,7 +1113,8 @@ def main(argv: list[str] | None = None) -> int:
         recorder = PushToTalkRecorder(
             source, vad=vad,
             auto_stop_silence_s=(config.vad_auto_stop_silence_s
-                                 if config.vad_auto_stop else None))
+                                 if config.vad_auto_stop else None),
+            on_level=level_emitter.level.emit)
         recorder.start()
         state["recorder"] = recorder
         state["dictating"] = True
@@ -1056,6 +1162,14 @@ def main(argv: list[str] | None = None) -> int:
     tray.font_toggled.connect(
         lambda mode: log.info("Font mode switched to %s", mode))
     tray.quit_requested.connect(app.quit)
+    # Build-8: the main window drives the same actions as the tray.
+    window.start_requested.connect(start_dictation)
+    window.stop_requested.connect(stop_dictation)
+    window.settings_requested.connect(open_settings)
+    window.quit_requested.connect(app.quit)
+    window.closed_to_tray.connect(
+        lambda: tray.show_info(
+            "VoiceKeyboard", "VoiceKeyboard ট্রে-তে চলছে"))
 
     # No admin rights are needed or used: if the hotkey cannot be
     # registered (e.g. the `keyboard` package is missing, or the hook

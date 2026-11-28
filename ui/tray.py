@@ -59,6 +59,11 @@ class TrayApp(QObject):
     font_toggled = Signal(str)          # new font_mode: "sutonnymj" | "unicode"
     settings_requested = Signal()
     quit_requested = Signal()
+    # Build-8: the main window mirrors the tray, so status/dictating
+    # changes are signals too - main.py connects them to the window and
+    # every existing tray.set_status / set_dictating call stays valid.
+    status_changed = Signal(str, str)   # status, error_message
+    dictating_changed = Signal(bool)
 
     def __init__(self, config, parent=None):
         super().__init__(parent)
@@ -139,11 +144,13 @@ class TrayApp(QObject):
         if status == "error" and error_message:
             tip += f": {error_message}"
         self.tray.setToolTip(tip)
+        self.status_changed.emit(status, error_message)
 
     def set_dictating(self, dictating: bool) -> None:
         """Sync the Start/Stop menu label with the real dictation state."""
         self._dictating = dictating
         self.toggle_action.setText("Stop dictation" if dictating else "Start dictation")
+        self.dictating_changed.emit(dictating)
 
     def set_notes_recording(self, recording: bool) -> None:
         """Enable/disable the "Stop meeting notes" action (M1)."""
@@ -152,6 +159,10 @@ class TrayApp(QObject):
     def show_warning(self, title: str, message: str) -> None:
         """Show one non-blocking tray balloon. No-op where balloons are unsupported."""
         self.tray.showMessage(title, message, QSystemTrayIcon.MessageIcon.Warning)
+
+    def show_info(self, title: str, message: str) -> None:
+        """Show one non-blocking info balloon (build-8 launch notice)."""
+        self.tray.showMessage(title, message, QSystemTrayIcon.MessageIcon.Information)
 
     # -- slots ----------------------------------------------------------
     def _on_toggle_dictation(self) -> None:

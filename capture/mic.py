@@ -45,7 +45,7 @@ import queue
 import threading
 from dataclasses import dataclass
 
-from . import FRAME_SAMPLES, SAMPLE_RATE, AudioSource, VAD
+from . import FRAME_SAMPLES, SAMPLE_RATE, AudioSource, VAD, pcm_level
 
 __all__ = [
     "MicAudioSource",
@@ -283,13 +283,20 @@ class PushToTalkRecorder:
                  auto_stop_silence_s: float | None = 1.5,
                  max_duration_s: float = 120.0,
                  frame_samples: int = FRAME_SAMPLES,
-                 pre_speech_pad_s: float = 0.3):
+                 pre_speech_pad_s: float = 0.3,
+                 on_level=None):
+        """on_level (build-8): optional callable(level 0.0-1.0) fed a
+        live mic level per frame (throttled to ~10 Hz) for the main
+        window's level bar. Never blocks or breaks the recording:
+        a failing callback is swallowed. None = no level reporting."""
         self.source = source
         self.vad = vad
         self.auto_stop_silence_s = auto_stop_silence_s
         self.max_duration_s = max_duration_s
         self.frame_samples = frame_samples
         self.pre_speech_pad_s = pre_speech_pad_s
+        self.on_level = on_level
+        self._level_tick = 0
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._result: RecorderResult | None = None
@@ -351,6 +358,15 @@ class PushToTalkRecorder:
                 if not frame:
                     stopped_by = "eof"
                     break  # end of stream (file double)
+                if self.on_level is not None:
+                    # Live level for the main window bar: ~10 Hz, and a
+                    # slow/broken callback must never stall the audio.
+                    self._level_tick += 1
+                    if self._level_tick % 3 == 0:
+                        try:
+                            self.on_level(pcm_level(frame))
+                        except Exception:
+                            pass
                 elapsed_s += frame_s
                 if elapsed_s >= self.max_duration_s:
                     stopped_by = "max_duration"

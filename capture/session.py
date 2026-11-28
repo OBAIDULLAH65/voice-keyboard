@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import FRAME_SAMPLES, SAMPLE_RATE, AudioSource, VAD, write_pcm_wav
+from . import FRAME_SAMPLES, SAMPLE_RATE, AudioSource, VAD, pcm_level, write_pcm_wav
 
 __all__ = ["Segment", "ContinuousDictationSession"]
 
@@ -84,7 +84,11 @@ class ContinuousDictationSession:
                  silence_gap_s: float = 0.8,
                  frame_samples: int = FRAME_SAMPLES,
                  sample_rate: int = SAMPLE_RATE,
-                 keep_audio: bool = False):
+                 keep_audio: bool = False,
+                 on_level=None):
+        """on_level (build-8): optional callable(level 0.0-1.0) fed a
+        live mic level per frame (throttled to ~10 Hz) for the main
+        window's level bar. A failing callback is swallowed."""
         self.source = source
         self.vad = vad
         self.transcribe = transcribe
@@ -92,6 +96,8 @@ class ContinuousDictationSession:
         self.frame_samples = frame_samples
         self.sample_rate = sample_rate
         self.keep_audio = keep_audio
+        self.on_level = on_level
+        self._level_tick = 0
         self.segments: list[Segment] = []
         self._stop = threading.Event()
         self._lock = threading.Lock()  # segment buffer: run() vs stop()
@@ -168,6 +174,13 @@ class ContinuousDictationSession:
                 frame = self.source.read_frames(self.frame_samples)
                 if not frame:
                     break  # end of stream (file double; mic runs till stop)
+                if self.on_level is not None:
+                    self._level_tick += 1
+                    if self._level_tick % 3 == 0:
+                        try:
+                            self.on_level(pcm_level(frame))
+                        except Exception:
+                            pass
                 self._elapsed_s += frame_s
                 with self._lock:
                     if self._stop.is_set():
