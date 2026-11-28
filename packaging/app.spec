@@ -261,10 +261,46 @@ if os.name == "nt":
             print("WARNING: MSVC runtime DLL not found, not bundled: %s" % _p)
     print("MSVC runtime DLLs bundled: %d of %d" % (len(_MSVC_DLLS), len(_MSVC_DLL_NAMES)))
 
+# ------------------------------------------------------- Qt6 DLLs ------
+# PySide6-Essentials wheels ship the Qt6 DLLs at the PACKAGE ROOT
+# (PySide6/Qt6Core.dll, PySide6/Qt6Widgets.dll, ...). There is NO
+# PySide6/Qt6/bin/ directory in the wheel, and PyInstaller collects
+# them to _internal/PySide6/ (it preserves the site-packages-relative
+# path; qt_rel_dir is 'PySide6' on Windows). Do NOT rely on that
+# implicit bindepend step alone: run #6 (2026-11-28) proved the
+# bundle gate could not even tell whether the DLLs were there, because
+# it looked in the wrong directory. Collect the Qt6 DLLs explicitly,
+# at dest 'PySide6', so the frozen app finds them next to the Qt*.pyd
+# extensions — which is also where PySide6/__init__.py puts the
+# package dir on PATH at runtime. (2026-11-28, build-7 fix.)
+_QT_DLLS = []
+if os.name == "nt":
+    try:
+        import importlib.util as _ilu
+        import glob as _glob
+        _pyside6_spec = _ilu.find_spec("PySide6")
+        _pyside6_dir = None
+        if _pyside6_spec is not None:
+            if _pyside6_spec.origin:
+                _pyside6_dir = os.path.dirname(_pyside6_spec.origin)
+            elif _pyside6_spec.submodule_search_locations:
+                _pyside6_dir = _pyside6_spec.submodule_search_locations[0]
+        if _pyside6_dir and os.path.isdir(_pyside6_dir):
+            for _dll in sorted(_glob.glob(os.path.join(_pyside6_dir, "Qt6*.dll"))):
+                _QT_DLLS.append((_dll, "PySide6"))
+            print("Qt6 DLLs bundled: %d (from %s)" % (len(_QT_DLLS), _pyside6_dir))
+        if not _QT_DLLS:
+            print(
+                "WARNING: no Qt6*.dll found next to PySide6 — the frozen app "
+                "will rely on PyInstaller's implicit Qt collection."
+            )
+    except Exception as _e:  # Never fail the build on the explicit step.
+        print("WARNING: could not collect Qt6 DLLs explicitly: %s" % _e)
+
 a = Analysis(
     [MAIN_PY],
     pathex=PATHEX,
-    binaries=_MSVC_DLLS,
+    binaries=_MSVC_DLLS + _QT_DLLS,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],

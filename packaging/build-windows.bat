@@ -117,17 +117,41 @@ if errorlevel 1 (
 REM --- Verify the bundle is complete (build-6: the owner's PC has no
 REM --- Visual C++ Redistributable, so the MSVC DLLs must be inside the
 REM --- bundle, and the Qt DLLs must be where PySide6 expects them).
+REM --- Qt layout (PROVEN 2026-11-28 from the PySide6-Essentials 6.12.0
+REM --- win_amd64 wheel + PyInstaller 6.22.3 hook source): the Qt6 DLLs
+REM --- live at the package root, PySide6\Qt6Core.dll — there is NO
+REM --- PySide6\Qt6\bin\ directory in the wheel, and PyInstaller
+REM --- collects them to _internal\PySide6\. The old check tested
+REM --- _internal\PySide6\Qt6\bin\... (a Qt-SDK layout) and killed run
+REM --- #6 even though the DLLs were in the right place. Each check
+REM --- below names its own file, so a future failure says exactly
+REM --- what is missing; the failure branch searches recursively so
+REM --- the log shows where the DLLs actually landed.
 echo [4b/4] Checking bundled DLLs ...
 set "DIST_DIR=%PACKAGING_DIR%\dist\VoiceKeyboard"
 set "DLL_OK=1"
-if not exist "%DIST_DIR%\_internal\msvcp140.dll" set "DLL_OK=0"
-if not exist "%DIST_DIR%\_internal\vcruntime140_1.dll" set "DLL_OK=0"
-if not exist "%DIST_DIR%\_internal\PySide6\Qt6\bin\Qt6Core.dll" set "DLL_OK=0"
-if not exist "%DIST_DIR%\_internal\PySide6\Qt6\bin\Qt6Widgets.dll" set "DLL_OK=0"
+if not exist "%DIST_DIR%\_internal\msvcp140.dll" (
+    echo MISSING: _internal\msvcp140.dll
+    set "DLL_OK=0"
+)
+if not exist "%DIST_DIR%\_internal\vcruntime140_1.dll" (
+    echo MISSING: _internal\vcruntime140_1.dll
+    set "DLL_OK=0"
+)
+if not exist "%DIST_DIR%\_internal\PySide6\Qt6Core.dll" (
+    echo MISSING: _internal\PySide6\Qt6Core.dll
+    set "DLL_OK=0"
+)
+if not exist "%DIST_DIR%\_internal\PySide6\Qt6Widgets.dll" (
+    echo MISSING: _internal\PySide6\Qt6Widgets.dll
+    set "DLL_OK=0"
+)
 if "%DLL_OK%"=="0" (
-    echo ERROR: a required DLL is missing from the bundle. Listing _internal:
+    echo ERROR: a required DLL is missing from the bundle. Searching for the Qt6 DLLs:
+    dir /s /b "%DIST_DIR%\_internal\Qt6Core.dll"
+    dir /s /b "%DIST_DIR%\_internal\Qt6Widgets.dll"
     dir /b "%DIST_DIR%\_internal\*.dll"
-    dir /b "%DIST_DIR%\_internal\PySide6\Qt6\bin\*.dll"
+    dir /b "%DIST_DIR%\_internal\PySide6\*.dll"
     exit /b 1
 )
 echo [4c/4] Smoke-testing the frozen exe (Qt import + QApplication) ...
