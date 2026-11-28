@@ -1,0 +1,115 @@
+# Voice Keyboard â Windows .exe build (free GitHub Actions)
+#
+# Why this exists: PyInstaller is not a cross-compiler â a Windows .exe
+# can only be built on Windows. This repo has no Windows machine, so the
+# build runs on GitHub's free Windows runner (windows-latest) and the
+# finished app is published as a GitHub Release. Zero budget: the free
+# plan gives 2,000 Actions minutes/month; a Windows minute bills 2x,
+# and one build takes ~25-45 min, so ~50-90 billed minutes per build.
+#
+# Triggers: pushing a change to this file, or "Run workflow" by hand in
+# the GitHub Actions tab (workflow_dispatch). Code pushes alone do NOT
+# rebuild â the build is ~30 min, so it only runs when asked for.
+#
+# What the release contains (3 zips, each under GitHub's 2 GB/file limit):
+#   VoiceKeyboard-app.zip            the app folder (exe + libs, no models)
+#   VoiceKeyboard-models-qwen.zip    Bengali model (Qwen3-ASR, ~1.5 GB)
+#   VoiceKeyboard-models-distil.zip  English model (Distil-Whisper, ~332 MB)
+# Install: unzip the app, then unzip both model zips into
+# VoiceKeyboard\models\ â the app finds them on first launch
+# (main.py resolve_bundled_models). No admin, no Python needed to run.
+#
+# Deliberately NOT in the release: the V5 fallback model (local-only, no
+# public host) and the NLLB translate model (CC-BY-NC, personal use only;
+# translate.py says do not bundle it). The app runs on Qwen + Distil and
+# logs the missing fallback instead of crashing.
+name: Build Windows .exe
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install huggingface_hub (model downloads)
+        run: python -m pip install --upgrade pip huggingface_hub
+
+      - name: Download models (Qwen + Distil + Silero VAD)
+        run: python .github/scripts/download_models.py
+
+      - name: Build (PyInstaller, engine both)
+        run: packaging\build-windows.bat both
+
+      - name: Place Silero VAD model where the frozen app looks for it
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path packaging\dist\VoiceKeyboard\_internal\capture\models | Out-Null
+          New-Item -ItemType Directory -Force -Path packaging\dist\VoiceKeyboard\capture\models | Out-Null
+          Copy-Item capture\models\silero_vad.onnx packaging\dist\VoiceKeyboard\_internal\capture\models\silero_vad.onnx
+          Copy-Item capture\models\silero_vad.onnx packaging\dist\VoiceKeyboard\capture\models\silero_vad.onnx
+          if (-not (Test-Path packaging\dist\VoiceKeyboard\VoiceKeyboard.exe)) { throw 'VoiceKeyboard.exe missing after build' }
+          Get-ChildItem packaging\dist\VoiceKeyboard | Format-Table Name, Length
+
+      - name: UI self-test (offscreen, build venv)
+        shell: powershell
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          .venv-build\Scripts\python.exe ui\self_test.py
+
+      - name: Package release assets
+        shell: powershell
+        run: |
+          Push-Location packaging\dist
+          7z a -tzip -mx=9 ..\..\VoiceKeyboard-app.zip VoiceKeyboard -xr!VoiceKeyboard\models
+          Pop-Location
+          Push-Location packaging\dist\VoiceKeyboard\models
+          7z a -tzip -mx=9 ..\..\..\..\VoiceKeyboard-models-qwen.zip qwen3-asr-bn
+          7z a -tzip -mx=9 ..\..\..\..\VoiceKeyboard-models-distil.zip distil-small-en
+          Pop-Location
+          Get-FileHash VoiceKeyboard-app.zip -Algorithm SHA256 | ForEach-Object { "VoiceKeyboard-app.zip  $($_.Hash)" } | Out-File -Encoding utf8 sha256.txt
+          Get-FileHash VoiceKeyboard-models-qwen.zip -Algorithm SHA256 | ForEach-Object { "VoiceKeyboard-models-qwen.zip  $($_.Hash)" } | Out-File -Encoding utf8 -Append sha256.txt
+          Get-FileHash VoiceKeyboard-models-distil.zip -Algorithm SHA256 | ForEach-Object { "VoiceKeyboard-models-distil.zip  $($_.Hash)" } | Out-File -Encoding utf8 -Append sha256.txt
+          Get-ChildItem VoiceKeyboard-*.zip, sha256.txt | Format-Table Name, Length
+          @"
+          # VoiceKeyboard â Windows build #$env:GITHUB_RUN_NUMBER
+          Commit: $env:GITHUB_SHA
+          Built on GitHub Actions (windows-latest, Python 3.12, engine both).
+          "@ | Out-File -Encoding utf8 release-notes-head.md
+          Get-Content sha256.txt | Out-File -Encoding utf8 -Append release-notes-head.md
+          @"
+
+          ## Install
+          1. Download all three zips below.
+          2. Unzip VoiceKeyboard-app.zip â it holds a VoiceKeyboard\ folder.
+          3. Unzip VoiceKeyboard-models-qwen.zip and VoiceKeyboard-models-distil.zip INTO VoiceKeyboard\models\ (so the folders are VoiceKeyboard\models\qwen3-asr-bn and VoiceKeyboard\models\distil-small-en).
+          4. Run VoiceKeyboard\VoiceKeyboard.exe. No admin, no Python needed.
+          5. First launch is slow (models load). If SmartScreen warns, click "More info â Run anyway" (unsigned build, expected).
+          6. Bengali desktop typing needs the SutonnyMJ font installed once (right-click the .ttf â Install); browsers work in Unicode without it.
+
+          ## Not in this release
+          V5 fallback model (local-only, no public host) and the NLLB translate model (CC-BY-NC, personal use only â translate mode stays off). The app runs on Qwen Bengali + Distil English and logs the missing fallback.
+          "@ | Out-File -Encoding utf8 -Append release-notes-head.md
+          Move-Item release-notes-head.md release-notes.md -Force
+
+      - name: Create GitHub Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$env:GITHUB_RUN_NUMBER" --title "VoiceKeyboard Windows build #$env:GITHUB_RUN_NUMBER" --notes-file release-notes.md VoiceKeyboard-app.zip VoiceKeyboard-models-qwen.zip VoiceKeyboard-models-distil.zip sha256.txt
