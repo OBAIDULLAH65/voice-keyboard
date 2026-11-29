@@ -30,12 +30,27 @@ import os
 log = logging.getLogger("voicekeyboard.engine_factory")
 
 
+# Build-9: the full Qwen snapshot (same list as main.py
+# _QWEN_REQUIRED_FILES) — a dir missing tokenizer/processor files
+# fails at AutoProcessor.from_pretrained, so the build-8 two-file
+# check let a partial extraction reach the constructor.
+_QWEN_REQUIRED_FILES = (
+    "config.json",
+    "model.safetensors",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "processor_config.json",
+    "generation_config.json",
+    "chat_template.jinja",
+)
+
+
 def _is_qwen_dir(path: str) -> bool:
     return bool(
         path
         and os.path.isdir(path)
-        and os.path.isfile(os.path.join(path, "config.json"))
-        and os.path.isfile(os.path.join(path, "model.safetensors"))
+        and all(os.path.isfile(os.path.join(path, name))
+                for name in _QWEN_REQUIRED_FILES)
     )
 
 
@@ -112,8 +127,11 @@ def build_engine(config, language: str | None = None):
                              qwen_path, eng._dtype_used)
                     return eng
                 except Exception as exc:  # noqa: BLE001 - fall back to V5
-                    log.warning("Qwen engine failed to load (%s); "
-                                "falling back to V5 placeholder", exc)
+                    # Build-9: full traceback, not a one-liner — the
+                    # 2026-11-29 failure was unrecoverable because this
+                    # line (plus get_engine's) swallowed the exception.
+                    log.exception("Qwen engine failed to load (%s); "
+                                  "falling back to V5 placeholder", exc)
             else:
                 log.warning("qwen_model_path not a Qwen model dir: %r; "
                             "falling back to V5 placeholder", qwen_path)

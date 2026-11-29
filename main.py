@@ -53,7 +53,7 @@ sys.path.insert(0, str(_APP_DIR))
 from PySide6.QtCore import QObject, QTimer, Signal  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from ui.config import load_config  # noqa: E402
+from ui.config import default_config_path, load_config  # noqa: E402
 from ui.main_window import MainWindow  # noqa: E402
 from ui.review import ReviewDialog  # noqa: E402
 from ui.settings import SettingsWindow  # noqa: E402
@@ -61,6 +61,29 @@ from ui.tray import TrayApp  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("voicekeyboard.main")
+
+# Build-9 file logging (2026-11-29 "No speech engine loaded"): the
+# failure was silent by construction — stdout-only logging plus a
+# windowed exe (app.spec console=False) discards stdout, so no log
+# existed anywhere on the owner's PC and the exception X was
+# unrecoverable. The log lives next to the config file
+# (%APPDATA%\VoiceKeyboard\voicekeyboard.log on Windows), rotates
+# 5 MB x 3. Logging must never kill the app: any failure here is
+# swallowed and the stdout handler still works.
+try:
+    from logging.handlers import RotatingFileHandler
+
+    _log_file = default_config_path().parent / "voicekeyboard.log"
+    _log_file.parent.mkdir(parents=True, exist_ok=True)
+    _file_handler = RotatingFileHandler(
+        _log_file, maxBytes=5 * 1024 * 1024, backupCount=3,
+        encoding="utf-8")
+    _file_handler.setFormatter(logging.Formatter(
+        "%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    logging.getLogger().addHandler(_file_handler)
+    log.info("Logging to %s", _log_file)
+except Exception:
+    pass
 
 # -- lazy Engine / Typer ------------------------------------------------
 # Typer (landed 2026-11-27, renamed vk_typing on merge): app/vk_typing/
@@ -72,6 +95,9 @@ log = logging.getLogger("voicekeyboard.main")
 # the tray runs even if a model or a dependency is missing.
 
 _engine = None
+_engine_error: str | None = None  # one-line reason of the last build failure (build-9)
+_engine_lock = threading.Lock()  # serialise engine builds: the startup
+# check thread and the first dictation must not load the 1.5 GB model twice.
 _typer = None
 _dictionary = None
 _translator = None
@@ -504,11 +530,25 @@ def _app_base_dir() -> Path:
     return _APP_DIR
 
 
+# Build-9: the full Qwen snapshot — a dir missing tokenizer.json /
+# tokenizer_config.json / processor_config.json / generation_config.json
+# / chat_template.jinja fails at AutoProcessor.from_pretrained, so
+# checking only config.json + model.safetensors (build-8) hid a
+# partial extraction behind a green "Models: ready" line.
+_QWEN_REQUIRED_FILES = (
+    "config.json",
+    "model.safetensors",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "processor_config.json",
+    "generation_config.json",
+    "chat_template.jinja",
+)
+
+
 def _is_qwen_dir(path: Path) -> bool:
-    return (
-        path.is_dir()
-        and (path / "config.json").is_file()
-        and (path / "model.safetensors").is_file()
+    return path.is_dir() and all(
+        (path / name).is_file() for name in _QWEN_REQUIRED_FILES
     )
 
 
@@ -579,22 +619,31 @@ def get_engine():
     The factory picks the engine per language from config (Bengali ->
     Qwen3-ASR, English -> Distil-Whisper distil-small.en) and falls back to the
     V5 placeholder when the selected engine cannot load.
+    Build-9: failures are logged with the FULL traceback (log.exception,
+    not a one-liner) into the file log, and the one-line reason is kept
+    in _engine_error so the startup check can show it in the window.
     """
-    global _engine
+    global _engine, _engine_error
     if _engine is not None:
         return _engine
-    try:
-        from engine.factory import build_engine
-    except Exception as exc:  # missing dep must not kill the tray
-        log.warning("Engine factory failed to load: %s", exc)
-        return None
-    cfg = load_config()
-    try:
-        _engine = build_engine(cfg)
-    except Exception as exc:  # no engine at all must not kill the tray
-        log.error("Engine failed to start: %s", exc)
-        return None
-    return _engine
+    with _engine_lock:
+        if _engine is not None:
+            return _engine
+        try:
+            from engine.factory import build_engine
+        except Exception as exc:  # missing dep must not kill the tray
+            _engine_error = f"engine factory failed to load: {exc}"
+            log.warning("Engine factory failed to load: %s", exc)
+            return None
+        cfg = load_config()
+        try:
+            _engine = build_engine(cfg)
+        except Exception as exc:  # no engine at all must not kill the tray
+            _engine_error = f"engine failed to start: {exc}"
+            log.exception("Engine failed to start: %s", exc)
+            return None
+        _engine_error = None
+        return _engine
 
 
 def get_typer():
@@ -888,6 +937,17 @@ class _LevelEmitter(QObject):
     level = Signal(float)  # 0.0-1.0 live mic level -> window level bar
 
 
+class _EngineCheckEmitter(QObject):
+    """Startup engine check reports back to the GUI thread (build-9).
+
+    The check runs on a worker thread (model load takes ~10-20 s);
+    Qt delivers the signal queued, so the main window's
+    set_models_status always runs on the GUI thread.
+    """
+
+    done = Signal(bool, str)  # ok, one-line reason -> models status line
+
+
 # -- app -----------------------------------------------------------------
 
 _single_instance_mutex = None
@@ -927,7 +987,71 @@ def _ensure_single_instance() -> bool:
     return True
 
 
+def _run_engine_smoke_test(args: list[str]) -> int:
+    """--engine-smoke-test [wav] [qwen_dir] [distil_dir] (build-9).
+
+    CI-only check for the FROZEN exe (never the venv): construct
+    QwenEngine + the Distil faster-whisper Engine from the bundled
+    models and transcribe one wav with each; exit 0 only when BOTH
+    return non-empty text. This is the step that would have caught
+    the 2026-11-29 "No speech engine loaded" failure before it
+    shipped: no CI step had ever imported torch / transformers /
+    faster-whisper from the frozen bundle — the first attempt happened
+    on the owner's PC at dictation-stop time.
+
+    The wav is the in-repo SYNTHETIC English sample
+    (engine/english-sample-16k.wav, Chatterbox TTS, no person's
+    voice): the 5-sentence Bengali test wav is the owner's own voice
+    and must never be committed to the public repo. Qwen runs with
+    language="English" on it; the frozen import / load / inference
+    path exercised is identical — only the chat-template prefix
+    string differs. Prints ENGINE-SMOKE-TEST-OK / FAILED and the
+    full traceback on failure. No Qt, no mic. Returns the exit code.
+    """
+    base = _app_base_dir()
+    wav = Path(args[0]) if len(args) > 0 else base / "engine-smoke-test.wav"
+    qwen_dir = (Path(args[1]) if len(args) > 1
+                else base / "models" / "qwen3-asr-bn")
+    distil_dir = (Path(args[2]) if len(args) > 2
+                  else base / "models" / "distil-small-en")
+    print(f"ENGINE-SMOKE-TEST wav={wav} qwen={qwen_dir} "
+          f"distil={distil_dir}", flush=True)
+    try:
+        from engine.qwen_engine import QwenEngine
+
+        from engine import Engine
+
+        qwen = QwenEngine(model_path=str(qwen_dir), language="English")
+        text_qwen = (qwen.transcribe_file(str(wav)) or "").strip()
+        print(f"ENGINE-SMOKE-TEST qwen ({qwen._dtype_used}): "
+              f"{len(text_qwen)} chars: {text_qwen[:120]!r}", flush=True)
+        if not text_qwen:
+            print("ENGINE-SMOKE-TEST-FAILED: Qwen returned empty text",
+                  flush=True)
+            return 1
+        distil = Engine(model_path=str(distil_dir), language="en")
+        text_distil = (distil.transcribe_file(str(wav)) or "").strip()
+        print(f"ENGINE-SMOKE-TEST distil: {len(text_distil)} chars: "
+              f"{text_distil[:120]!r}", flush=True)
+        if not text_distil:
+            print("ENGINE-SMOKE-TEST-FAILED: Distil returned empty text",
+                  flush=True)
+            return 1
+    except Exception:
+        log.exception("ENGINE-SMOKE-TEST-FAILED")
+        print("ENGINE-SMOKE-TEST-FAILED (see traceback above)", flush=True)
+        return 1
+    print("ENGINE-SMOKE-TEST-OK", flush=True)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    args = list(argv if argv is not None else sys.argv)
+    if "--engine-smoke-test" in args:
+        # Build-9: frozen-exe engine check (CI) — before QApplication,
+        # so it also works headless; no Qt, no mic, no tray.
+        rest = args[args.index("--engine-smoke-test") + 1:]
+        return _run_engine_smoke_test(rest)
     app = QApplication(argv or sys.argv)
     app.setApplicationName("VoiceKeyboard")
     app.setQuitOnLastWindowClosed(False)  # tray app: closing windows != quit
@@ -983,6 +1107,37 @@ def main(argv: list[str] | None = None) -> int:
     window.show()
     tray.show_info("VoiceKeyboard",
                    "VoiceKeyboard চলছে — Start dictation চাপো")
+
+    # Build-9 fail-fast engine check: the engine loads LAZILY at the
+    # first transcription, so a broken engine used to hide behind the
+    # green "Models: ready" line until the user had already dictated
+    # (2026-11-29). A worker thread loads it once at startup; the
+    # result replaces the models line with the REAL state — red
+    # "engine failed: <reason>" when it fails — before any recording.
+    # Qt queued signal: the slot runs on the GUI thread.
+    engine_check = _EngineCheckEmitter()
+
+    def _on_engine_checked(ok: bool, reason: str) -> None:
+        if ok:
+            window.set_models_status(
+                True, "ready: Bengali + English (engine loaded)")
+        else:
+            window.set_models_status(
+                False, f"engine failed: {reason[:100]}")
+            log.error("Startup engine check failed: %s", reason)
+
+    engine_check.done.connect(_on_engine_checked)
+
+    def _startup_engine_check() -> None:
+        eng = get_engine()
+        if eng is not None:
+            engine_check.done.emit(True, "")
+        else:
+            engine_check.done.emit(
+                False,
+                _engine_error or "unknown error — see voicekeyboard.log")
+
+    threading.Thread(target=_startup_engine_check, daemon=True).start()
 
     # Cross-thread handoff for finished transcriptions (see above).
     emitter = _TranscriptEmitter()

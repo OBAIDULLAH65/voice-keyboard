@@ -63,7 +63,21 @@ VERSION_FILE = "version.txt"
 
 # Files the workflow itself checks after the build - if these are
 # present, the models are really there (a folder name alone is not proof).
-QWEN_MARKER = Path("models") / "qwen3-asr-bn" / "model.safetensors"
+# Build-9: the FULL Qwen snapshot, not just model.safetensors — a dir
+# missing tokenizer/processor files fails at AutoProcessor.from_pretrained
+# (2026-11-29), so is_complete() must require all seven files.
+QWEN_FILES = tuple(
+    Path("models") / "qwen3-asr-bn" / name
+    for name in (
+        "config.json",
+        "model.safetensors",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "processor_config.json",
+        "generation_config.json",
+        "chat_template.jinja",
+    )
+)
 DISTIL_MARKER = Path("models") / "distil-small-en" / "model.bin"
 
 USER_AGENT = "VoiceKeyboard-Setup/1.0"
@@ -246,10 +260,10 @@ def installed_version(install_dir: Path) -> str | None:
 
 
 def is_complete(install_dir: Path) -> bool:
-    """True when the exe + both model marker files are present."""
+    """True when the exe + both models (all marker files) are present."""
     return (
         (install_dir / APP_EXE).is_file()
-        and (install_dir / QWEN_MARKER).is_file()
+        and all((install_dir / marker).is_file() for marker in QWEN_FILES)
         and (install_dir / DISTIL_MARKER).is_file()
     )
 

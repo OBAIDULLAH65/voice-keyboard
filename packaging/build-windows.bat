@@ -162,6 +162,33 @@ if errorlevel 1 (
 )
 echo Frozen-exe smoke test passed.
 
+REM --- Build-9: frozen-exe ENGINE smoke test. The [4c/4] smoke test only
+REM --- proves Qt starts; it never imports torch / transformers /
+REM --- faster-whisper from the bundle. The 2026-11-29 "No speech engine
+REM --- loaded" failure shipped because of exactly that gap: the first
+REM --- frozen engine import happened on the owner's PC. This step runs
+REM --- the frozen exe with --engine-smoke-test against the bundled
+REM --- models when they are already in dist, else against the models
+REM --- downloaded to the repo root (CI downloads them before the bat
+REM --- runs). Either way it is the FROZEN exe, never the venv. If no
+REM --- models exist anywhere, the build FAILS loudly - never silently
+REM --- skip this check.
+echo [4d/4] Engine smoke-testing the frozen exe (Qwen + Distil) ...
+if exist "%DIST_DIR%\models\qwen3-asr-bn\model.safetensors" (
+    start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test
+) else if exist "%APP_ROOT%\models\qwen3-asr-bn\model.safetensors" (
+    start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test "%APP_ROOT%\engine\english-sample-16k.wav" "%APP_ROOT%\models\qwen3-asr-bn" "%APP_ROOT%\models\distil-small-en"
+) else (
+    echo ERROR: no Qwen model found for the frozen-exe engine smoke test.
+    echo Expected %DIST_DIR%\models\qwen3-asr-bn or %APP_ROOT%\models\qwen3-asr-bn.
+    exit /b 1
+)
+if errorlevel 1 (
+    echo ERROR: frozen-exe engine smoke test failed - see ENGINE-SMOKE-TEST-FAILED above.
+    exit /b 1
+)
+echo Frozen-exe engine smoke test passed.
+
 echo.
 echo BUILD OK.
 echo   App folder: %PACKAGING_DIR%\dist\VoiceKeyboard\
