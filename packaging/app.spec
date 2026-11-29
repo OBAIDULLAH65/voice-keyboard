@@ -199,6 +199,11 @@ hiddenimports += [
     "PySide6.QtWidgets",
     "PySide6.QtGui",
     "PySide6.QtCore",
+    # torch 2.15 (2026-11-29, build-10 run 46275887958): torch's
+    # torch/utils/_config_module.py does `import unittest` at import
+    # time, so `import torch` in the frozen exe fails with
+    # ModuleNotFoundError when unittest is excluded. It MUST ship.
+    "unittest",
     "pynput",
     "pynput.keyboard",
     "sounddevice",
@@ -220,9 +225,11 @@ hiddenimports += [
 ]
 
 # Trim the bundle: test suites, Tk, and developer tooling never ship.
+# NOTE: "unittest" must NOT be excluded — torch 2.15 imports it at
+# import time (torch/utils/_config_module.py:13); excluding it broke
+# `import torch` in the frozen exe (build-10 run 46275887958).
 excludes += [
     "tkinter",
-    "unittest",
     "pytest",
     "IPython",
     "matplotlib",
