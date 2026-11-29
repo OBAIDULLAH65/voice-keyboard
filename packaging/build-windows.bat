@@ -173,9 +173,30 @@ REM --- downloaded to the repo root (CI downloads them before the bat
 REM --- runs). Either way it is the FROZEN exe, never the venv. If no
 REM --- models exist anywhere, the build FAILS loudly - never silently
 REM --- skip this check.
+REM --- The smoke-test wav ships as base64 text (.wav.b64): push-files
+REM --- cannot carry binary files, so the repo holds the .b64 and the
+REM --- build decodes it here. The sha256 check proves the decode is
+REM --- byte-identical to the recorded sample.
 echo [4d/4] Engine smoke-testing the frozen exe (Qwen + Distil) ...
+if not exist "%APP_ROOT%\engine\english-sample-16k.wav" (
+    if not exist "%APP_ROOT%\engine\english-sample-16k.wav.b64" (
+        echo ERROR: smoke-test audio missing - neither the .wav nor the .b64 is in the checkout.
+        exit /b 1
+    )
+    echo Decoding the smoke-test wav from base64 ...
+    powershell -NoProfile -Command "[IO.File]::WriteAllBytes('%APP_ROOT%\engine\english-sample-16k.wav', [Convert]::FromBase64String([IO.File]::ReadAllText('%APP_ROOT%\engine\english-sample-16k.wav.b64')))"
+    if errorlevel 1 (
+        echo ERROR: base64 decode of the smoke-test wav failed.
+        exit /b 1
+    )
+)
+for /f "tokens=*" %%H in ('certutil -hashfile "%APP_ROOT%\engine\english-sample-16k.wav" SHA256 ^| findstr /I /R /C:"^[0-9a-f][0-9a-f]*$"') do set "WAV_SHA=%%H"
+if /I not "%WAV_SHA%"=="9f4ab2e6d180aca85fbce330e85924e0f83f40be825defeed10032fb7f77623a" (
+    echo ERROR: smoke-test wav sha256 mismatch: %WAV_SHA%
+    exit /b 1
+)
 if exist "%DIST_DIR%\models\qwen3-asr-bn\model.safetensors" (
-    start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test
+    start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test "%APP_ROOT%\engine\english-sample-16k.wav"
 ) else if exist "%APP_ROOT%\models\qwen3-asr-bn\model.safetensors" (
     start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test "%APP_ROOT%\engine\english-sample-16k.wav" "%APP_ROOT%\models\qwen3-asr-bn" "%APP_ROOT%\models\distil-small-en"
 ) else (
