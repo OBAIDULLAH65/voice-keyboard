@@ -81,6 +81,25 @@ jobs:
           if (-not (Test-Path packaging\dist\VoiceKeyboard\models\distil-small-en\model.bin)) { throw 'Distil model missing in dist' }
           Get-ChildItem packaging\dist\VoiceKeyboard\models | Format-Table Name
 
+      - name: Frozen-exe engine smoke test (build-9)
+        shell: powershell
+        run: |
+          # The bat's [4d/4] already ran the smoke test against the
+          # repo-root models; this runs it again against the models as
+          # PLACED in dist - the exact layout the release ships. The
+          # wav ships as base64 text (.wav.b64): push-files cannot
+          # carry binary files. The sha256 check proves the decode is
+          # byte-identical to the recorded sample. If this fails, the
+          # log names the exception (expand the step first, then
+          # re-set the log search query).
+          $wav = 'engine\english-sample-16k.wav'
+          if (-not (Test-Path $wav)) {
+            [IO.File]::WriteAllBytes($wav, [Convert]::FromBase64String([IO.File]::ReadAllText("$wav.b64")))
+          }
+          $sha = (Get-FileHash $wav -Algorithm SHA256).Hash.ToLower()
+          if ($sha -ne '9f4ab2e6d180aca85fbce330e85924e0f83f40be825defeed10032fb7f77623a') { throw "smoke-test wav sha256 mismatch: $sha" }
+          packaging\dist\VoiceKeyboard\VoiceKeyboard.exe --engine-smoke-test engine\english-sample-16k.wav packaging\dist\VoiceKeyboard\models\qwen3-asr-bn packaging\dist\VoiceKeyboard\models\distil-small-en
+
       - name: UI self-test (offscreen, build venv)
         shell: powershell
         run: |
