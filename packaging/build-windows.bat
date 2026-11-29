@@ -204,8 +204,24 @@ if exist "%DIST_DIR%\models\qwen3-asr-bn\model.safetensors" (
     echo Expected %DIST_DIR%\models\qwen3-asr-bn or %APP_ROOT%\models\qwen3-asr-bn.
     exit /b 1
 )
-if errorlevel 1 (
-    echo ERROR: frozen-exe engine smoke test failed - see ENGINE-SMOKE-TEST-FAILED above.
+REM The frozen exe is windowed, so its stdout vanishes under
+REM start /wait -- the exe writes every line to
+REM engine-smoke-test-result.txt next to the wav instead, and the
+REM result file (not stdout) is the record. Type it into the log
+REM on both paths so a failure names its exception here.
+REM NOTE: `if errorlevel 1` reads the LIVE value; `type` would
+REM reset it, so record the failure in a flag first.
+set "SMOKE_FAILED="
+if errorlevel 1 set "SMOKE_FAILED=1"
+if exist "%APP_ROOT%\engine\engine-smoke-test-result.txt" (
+    echo --- frozen-exe engine smoke test output ---
+    type "%APP_ROOT%\engine\engine-smoke-test-result.txt"
+) else (
+    echo ERROR: smoke-test result file missing - the frozen exe produced no output.
+    set "SMOKE_FAILED=1"
+)
+if defined SMOKE_FAILED (
+    echo ERROR: frozen-exe engine smoke test failed - see output above.
     exit /b 1
 )
 echo Frozen-exe engine smoke test passed.

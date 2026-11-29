@@ -1021,15 +1021,41 @@ def _run_engine_smoke_test(args: list[str]) -> int:
     path exercised is identical — only the chat-template prefix
     string differs. Prints ENGINE-SMOKE-TEST-OK / FAILED and the
     full traceback on failure. No Qt, no mic. Returns the exit code.
+
+    DIAGNOSABILITY (build-9 run 46272075786): the frozen exe is
+    windowed (console=False), and CI launches it via `start /wait`,
+    so its stdout -- including the traceback -- vanishes; the run
+    failed with exit 1 and the log held NO exception at all
+    ("Traceback" 0/0). So every line is ALSO written to
+    engine-smoke-test-result.txt next to the wav, and the bat types
+    that file into the CI log after the run. The file, not stdout,
+    is the record of what happened.
     """
+    import traceback
+
     base = _app_base_dir()
     wav = Path(args[0]) if len(args) > 0 else base / "engine-smoke-test.wav"
     qwen_dir = (Path(args[1]) if len(args) > 1
                 else base / "models" / "qwen3-asr-bn")
     distil_dir = (Path(args[2]) if len(args) > 2
                   else base / "models" / "distil-small-en")
-    print(f"ENGINE-SMOKE-TEST wav={wav} qwen={qwen_dir} "
-          f"distil={distil_dir}", flush=True)
+    result_path = wav.with_name("engine-smoke-test-result.txt")
+    lines: list[str] = []
+
+    def emit(msg: str) -> None:
+        print(msg, flush=True)
+        lines.append(msg)
+
+    def finish(code: int) -> int:
+        try:
+            result_path.write_text("\n".join(lines) + "\n",
+                                   encoding="utf-8")
+        except Exception:
+            pass
+        return code
+
+    emit(f"ENGINE-SMOKE-TEST wav={wav} qwen={qwen_dir} "
+         f"distil={distil_dir}")
     try:
         from engine.qwen_engine import QwenEngine
 
@@ -1037,26 +1063,25 @@ def _run_engine_smoke_test(args: list[str]) -> int:
 
         qwen = QwenEngine(model_path=str(qwen_dir), language="English")
         text_qwen = (qwen.transcribe_file(str(wav)) or "").strip()
-        print(f"ENGINE-SMOKE-TEST qwen ({qwen._dtype_used}): "
-              f"{len(text_qwen)} chars: {text_qwen[:120]!r}", flush=True)
+        emit(f"ENGINE-SMOKE-TEST qwen ({qwen._dtype_used}): "
+             f"{len(text_qwen)} chars: {text_qwen[:120]!r}")
         if not text_qwen:
-            print("ENGINE-SMOKE-TEST-FAILED: Qwen returned empty text",
-                  flush=True)
-            return 1
+            emit("ENGINE-SMOKE-TEST-FAILED: Qwen returned empty text")
+            return finish(1)
         distil = Engine(model_path=str(distil_dir), language="en")
         text_distil = (distil.transcribe_file(str(wav)) or "").strip()
-        print(f"ENGINE-SMOKE-TEST distil: {len(text_distil)} chars: "
-              f"{text_distil[:120]!r}", flush=True)
+        emit(f"ENGINE-SMOKE-TEST distil: {len(text_distil)} chars: "
+             f"{text_distil[:120]!r}")
         if not text_distil:
-            print("ENGINE-SMOKE-TEST-FAILED: Distil returned empty text",
-                  flush=True)
-            return 1
+            emit("ENGINE-SMOKE-TEST-FAILED: Distil returned empty text")
+            return finish(1)
     except Exception:
+        lines.append(traceback.format_exc())
         log.exception("ENGINE-SMOKE-TEST-FAILED")
-        print("ENGINE-SMOKE-TEST-FAILED (see traceback above)", flush=True)
-        return 1
-    print("ENGINE-SMOKE-TEST-OK", flush=True)
-    return 0
+        emit("ENGINE-SMOKE-TEST-FAILED (see traceback above)")
+        return finish(1)
+    emit("ENGINE-SMOKE-TEST-OK")
+    return finish(0)
 
 
 def main(argv: list[str] | None = None) -> int:
