@@ -229,6 +229,29 @@ def test_qt() -> None:
         check("models line shows ready",
               "ready" in mwin.models_label.text()
               and "✓" in mwin.models_label.text())
+        # --- update / repair note (build-9, Chrome-style launch) ---
+        check("update note hidden by default",
+              mwin._update_row.isHidden())
+        mwin.show_update_available("build-9")
+        check("update note shows for a newer release",
+              mwin._update_row.isHidden() is False
+              and "নতুন ভার্সন আছে" in mwin.update_label.text()
+              and "build-9" in mwin.update_label.text()
+              and mwin.update_button.text() == "Update")
+        seen_upd: dict = {}
+        mwin.update_requested.connect(lambda: seen_upd.update(yes=True))
+        mwin.update_button.click()
+        check("Update button emits update_requested",
+              seen_upd.get("yes") is True)
+        mwin.show_models_broken("models/qwen3-asr-bn/tokenizer.json")
+        check("repair note names the missing file",
+              mwin._update_row.isHidden() is False
+              and "মডেল অসম্পূর্ণ" in mwin.update_label.text()
+              and "tokenizer.json" in mwin.update_label.text()
+              and mwin.update_button.text() == "Repair")
+        mwin.clear_update_note()
+        check("clear_update_note hides the row again",
+              mwin._update_row.isHidden())
         mwin.set_status("idle")
         check("back to idle stops the elapsed timer",
               mwin._elapsed_timer.isActive() is False)
@@ -339,6 +362,44 @@ def test_main_wiring() -> None:
     check("main has the single-instance guard (build-8)",
           callable(getattr(main_mod, "_ensure_single_instance", None))
           and main_mod._ensure_single_instance() is True)
+    # Build-9: background update check (Chrome-style launch) — pure
+    # logic, no network in this test (fetch_latest_tag is live-only).
+    import update_check as _uc
+    check("main has the update-check emitter (build-9)",
+          hasattr(main_mod, "_UpdateCheckEmitter"))
+    with tempfile.TemporaryDirectory() as _td:
+        _root = Path(_td)
+        check("missing files listed when nothing installed",
+              len(_uc.missing_model_files(_root)) == 8)
+        check("no installed version without version.txt",
+              _uc.installed_version(_root) is None)
+        (_root / "version.txt").write_text("build-8\n", encoding="utf-8")
+        check("installed version reads version.txt",
+              _uc.installed_version(_root) == "build-8")
+        for _name in _uc.QWEN_FILES:
+            (_root / "models" / "qwen3-asr-bn").mkdir(
+                parents=True, exist_ok=True)
+            (_root / "models" / "qwen3-asr-bn" / _name).write_text("{}")
+        (_root / "models" / "distil-small-en").mkdir(
+            parents=True, exist_ok=True)
+        (_root / "models" / "distil-small-en" / "model.bin").write_bytes(b"x")
+        check("complete models report nothing missing",
+              _uc.missing_model_files(_root) == [])
+        (_root / "models" / "qwen3-asr-bn" / "tokenizer.json").unlink()
+        check("one missing file is named",
+              _uc.missing_model_files(_root)
+              == ["models/qwen3-asr-bn/tokenizer.json"])
+    check("decide: newer tag -> update",
+          _uc.decide("build-8", "build-9", []) == ("update", "build-9"))
+    check("decide: same tag -> ok",
+          _uc.decide("build-9", "build-9", []) == ("ok", ""))
+    check("decide: older latest -> ok (never downgrade)",
+          _uc.decide("build-9", "build-8", []) == ("ok", ""))
+    check("decide: no installed version -> ok (silent on dev runs)",
+          _uc.decide(None, "build-9", []) == ("ok", ""))
+    check("decide: missing file beats update (repair first)",
+          _uc.decide("build-8", "build-9", ["models/qwen3-asr-bn/x"])
+          == ("broken", "models/qwen3-asr-bn/x"))
     from capture import pcm_level
     import struct as _struct
     check("pcm_level maps silence to 0 and full-scale near 1",

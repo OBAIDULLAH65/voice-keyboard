@@ -11,8 +11,10 @@ Double-click VoiceKeyboard-Setup.exe and it does everything itself:
   3. Kills a running VoiceKeyboard.exe before replacing files.
   4. Writes version.txt (the release tag) so the next launch can skip
      work that is already done.
-  5. Copies itself into the install dir and puts a Desktop shortcut on
-     it, so every later launch re-checks for updates first.
+  5. Copies itself into the install dir (the app's Update / Repair
+     button launches it from there) and puts a Desktop shortcut on
+     VoiceKeyboard.exe itself — click opens the app directly, no
+     network check, no download, ever (build-9, Chrome-style launch).
   6. Launches VoiceKeyboard.exe and exits.
 
 Update check: the installer targets the newest release tag. It finds it
@@ -269,7 +271,7 @@ def is_complete(install_dir: Path) -> bool:
 
 
 def create_shortcut(target: Path, desktop_dir: Path) -> str:
-    """Desktop shortcut pointing at the installer itself.
+    """Desktop shortcut pointing at *target* (build-9: the app exe).
 
     Tries, in order: pywin32 winshell (.lnk) -> PowerShell WScript.Shell
     (.lnk) -> plain .bat launcher (last resort). Returns which path was
@@ -282,8 +284,7 @@ def create_shortcut(target: Path, desktop_dir: Path) -> str:
         import winshell  # pywin32; Windows only, may be absent
         with winshell.shortcut(str(lnk)) as link:
             link.path = str(target)
-            link.description = ("VoiceKeyboard installer - checks for "
-                                "updates, then launches the app")
+            link.description = "VoiceKeyboard"
             link.working_directory = str(target.parent)
         return "winshell .lnk"
     except Exception as exc:  # noqa: BLE001 - fall through to PowerShell
@@ -294,8 +295,7 @@ def create_shortcut(target: Path, desktop_dir: Path) -> str:
         f"'{str(lnk).replace(chr(39), chr(39) * 2)}'); "
         f"$s.TargetPath = '{str(target).replace(chr(39), chr(39) * 2)}'; "
         f"$s.WorkingDirectory = '{str(target.parent).replace(chr(39), chr(39) * 2)}'; "
-        "$s.Description = 'VoiceKeyboard installer - checks for updates, "
-        "then launches the app'; $s.Save()"
+        "$s.Description = 'VoiceKeyboard'; $s.Save()"
     )
     try:
         proc = subprocess.run(
@@ -330,19 +330,26 @@ def launch_app(install_dir: Path) -> bool:
 
 
 def _copy_or_download(source_dir: Path | None, tag: str,
-                      workdir: Path) -> tuple[dict[Path, str], dict[str, str]]:
-    """Get the 3 zips + sha256 map into workdir.
+                      workdir: Path,
+                      needed: set[str] | None = None
+                      ) -> tuple[dict[Path, str], dict[str, str]]:
+    """Get the needed zips + sha256 map into workdir.
 
-    Local mode (--source-dir): copy from disk, read its sha256.txt.
-    Network mode: fetch sha256.txt first (the connectivity probe),
-    then download each zip. Returns ({name: local path}, {name: hash}).
-    Raises SystemExit with a message on failure - before ANY install
-    file is touched, so a failed download never leaves a half install.
+    Build-9 (Chrome-style launch): only the assets in *needed* are
+    fetched — a repair downloads just the broken piece, never all
+    three zips. None means all (first install). Local mode
+    (--source-dir): copy from disk, read its sha256.txt. Network
+    mode: fetch sha256.txt first (the connectivity probe), then
+    download each needed zip. Returns ({name: local path},
+    {name: hash}). Raises SystemExit with a message on failure -
+    before ANY install file is touched, so a failed download never
+    leaves a half install.
     """
+    wanted = set(ASSET_NAMES) if needed is None else set(needed)
     local: dict[Path, str] = {}
     hashes: dict[str, str] = {}
     if source_dir is not None:
-        missing = [n for n in ASSET_NAMES
+        missing = [n for n in sorted(wanted)
                    if not (source_dir / n).is_file()]
         if missing:
             print(f"ERROR: --source-dir is missing: {', '.join(missing)}")
@@ -352,7 +359,7 @@ def _copy_or_download(source_dir: Path | None, tag: str,
             hashes = parse_sha256(sha_path.read_text(encoding="utf-8"))
         else:
             print("No sha256.txt in --source-dir; skipping hash checks.")
-        for name in ASSET_NAMES:
+        for name in sorted(wanted):
             dest = workdir / name
             shutil.copy2(source_dir / name, dest)
             local[Path(name)] = str(dest)
@@ -374,7 +381,7 @@ def _copy_or_download(source_dir: Path | None, tag: str,
               "Nothing was installed or changed.")
         raise SystemExit(1)
 
-    for name in ASSET_NAMES:
+    for name in sorted(wanted):
         dest = workdir / name
         print(f"Downloading {name} ...")
         try:
@@ -397,17 +404,46 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
     print(f"VoiceKeyboard installer - release {tag}")
     print(f"Install folder: {install_dir}")
     current = installed_version(install_dir)
-    if current == tag and is_complete(install_dir):
+    # Build-9 (Chrome-style launch): download ONLY what is actually
+    # missing. The app zip is needed when the release differs or the
+    # exe is gone; a model zip is needed only when its files are
+    # incomplete on disk — a new release never re-downloads the
+    # models, whose content does not change between releases. A
+    # repair (same tag, one file missing) fetches just that one zip.
+    need_app = current != tag or not (install_dir / APP_EXE).is_file()
+    need_qwen = not all((install_dir / marker).is_file()
+                        for marker in QWEN_FILES)
+    need_distil = not (install_dir / DISTIL_MARKER).is_file()
+    needed: set[str] = set()
+    if need_app:
+        needed.add(APP_ZIP)
+    if need_qwen:
+        needed.add(QWEN_ZIP)
+    if need_distil:
+        needed.add(DISTIL_ZIP)
+    if not needed:
         print(f"Already up to date ({tag}); skipping downloads.")
     else:
-        if current:
+        if current and current != tag:
             print(f"Installed version is {current}; updating to {tag}.")
+        elif current:
+            print(f"Installed version is already {tag}; repairing the "
+                  "missing files only.")
         else:
             print("First install.")
+        if not need_app:
+            print("App files are already there; skipping the app download.")
+        if not need_qwen:
+            print("Bengali model is complete; skipping its download.")
+        if not need_distil:
+            print("English model is complete; skipping its download.")
         workdir = Path(tempfile.mkdtemp(prefix="vk-setup-"))
         try:
-            zips, hashes = _copy_or_download(source_dir, tag, workdir)
+            zips, hashes = _copy_or_download(source_dir, tag, workdir,
+                                              needed)
             for name in ASSET_NAMES:
+                if Path(name) not in zips:
+                    continue
                 expected = hashes.get(name)
                 if expected:
                     print(f"Checking {name} ...", end=" ", flush=True)
@@ -424,9 +460,12 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
             kill_app()
             models_dir = install_dir / "models"
             try:
-                extract_app_zip(Path(zips[Path(APP_ZIP)]), install_dir)
-                extract_zip(Path(zips[Path(QWEN_ZIP)]), models_dir)
-                extract_zip(Path(zips[Path(DISTIL_ZIP)]), models_dir)
+                if APP_ZIP in needed:
+                    extract_app_zip(Path(zips[Path(APP_ZIP)]), install_dir)
+                if QWEN_ZIP in needed:
+                    extract_zip(Path(zips[Path(QWEN_ZIP)]), models_dir)
+                if DISTIL_ZIP in needed:
+                    extract_zip(Path(zips[Path(DISTIL_ZIP)]), models_dir)
             except OSError:
                 # A running app (or a locked file) blocked the replace:
                 # kill once more and retry a single time.
@@ -435,9 +474,13 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
                 kill_app()
                 time.sleep(2)
                 try:
-                    extract_app_zip(Path(zips[Path(APP_ZIP)]), install_dir)
-                    extract_zip(Path(zips[Path(QWEN_ZIP)]), models_dir)
-                    extract_zip(Path(zips[Path(DISTIL_ZIP)]), models_dir)
+                    if APP_ZIP in needed:
+                        extract_app_zip(Path(zips[Path(APP_ZIP)]),
+                                        install_dir)
+                    if QWEN_ZIP in needed:
+                        extract_zip(Path(zips[Path(QWEN_ZIP)]), models_dir)
+                    if DISTIL_ZIP in needed:
+                        extract_zip(Path(zips[Path(DISTIL_ZIP)]), models_dir)
                 except OSError as exc:
                     print(f"ERROR: install failed ({exc}). The old "
                           "version may be partly replaced; run the "
@@ -454,8 +497,11 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
 
-    # The installer itself lives in the install dir so the Desktop
-    # shortcut always points at a file that will not be deleted.
+    # Build-9 (Chrome-style launch): the Desktop shortcut points at
+    # VoiceKeyboard.exe DIRECTLY — click opens the app, no console,
+    # no network check, no download, ever. The installer copy in the
+    # install dir stays (the app's Update / Repair button launches
+    # it), but it is never on the everyday launch path again.
     if getattr(sys, "frozen", False):
         mine = Path(sys.executable).resolve()
         target = (install_dir / SETUP_EXE).resolve()
@@ -464,19 +510,19 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
                 shutil.copy2(mine, target)
         except OSError as exc:
             print(f"WARNING: could not copy the installer into "
-                  f"{install_dir} ({exc}); the Desktop shortcut will "
-                  "point at this copy instead.")
-            target = mine
+                  f"{install_dir} ({exc}); updates from the app "
+                  "will need a fresh Setup.exe download.")
+        shortcut_target = (install_dir / APP_EXE).resolve()
     else:
         # Dev / test run from a .py file: point the shortcut at it.
-        target = Path(__file__).resolve()
+        shortcut_target = Path(__file__).resolve()
 
     try:
-        method = create_shortcut(target, desktop_dir)
+        method = create_shortcut(shortcut_target, desktop_dir)
         print(f"Desktop shortcut created ({method}).")
     except Exception as exc:  # noqa: BLE001 - shortcut is not fatal
         print(f"WARNING: could not create the Desktop shortcut ({exc}). "
-              f"Run {target} directly to install / update.")
+              f"Run {shortcut_target} directly to open the app.")
 
     if launch_app(install_dir):
         print("VoiceKeyboard is starting.")

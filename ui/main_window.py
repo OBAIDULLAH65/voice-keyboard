@@ -5,7 +5,11 @@ icon is not a professional app - on launch the user saw nothing and
 could not tell the app was running. This window opens on EVERY launch
 and shows, in plain words: what the app is doing (Ready / Listening /
 Typing / Error), a big Start/Stop button, whether the mic and the
-models are OK, and the hotkey. Closing the window only hides it to
+models are OK, and the hotkey. Build-9 adds an update / repair note
+row (hidden until the background check has something to say): a newer
+release shows "নতুন ভার্সন আছে" with an Update button, a missing model
+file shows which file with a Repair button — either button just launches
+the installer; nothing ever downloads on launch. Closing the window only hides it to
 the tray - it never quits the app (Quit is a button, like the tray
 menu). While listening, a live mic-level bar and an elapsed timer run.
 
@@ -53,6 +57,7 @@ class MainWindow(QWidget):
     stop_requested = Signal()
     settings_requested = Signal()
     quit_requested = Signal()
+    update_requested = Signal()
     closed_to_tray = Signal()
 
     def __init__(self, config, parent=None):
@@ -126,6 +131,29 @@ class MainWindow(QWidget):
         self.models_label = QLabel("Models: checking…")
         self.models_label.setStyleSheet("font-size: 14px; color: #3d475c;")
         layout.addWidget(self.models_label)
+
+        # Build-9 update / repair note: hidden until the background
+        # check has something to say. Nothing downloads on launch —
+        # the note only appears when a newer release exists (Update
+        # button) or a model file is missing (Repair button); either
+        # button just launches the installer, which the user asked
+        # for by clicking it.
+        self._update_row = QWidget()
+        update_layout = QHBoxLayout(self._update_row)
+        update_layout.setContentsMargins(0, 0, 0, 0)
+        self.update_label = QLabel("")
+        self.update_label.setWordWrap(True)
+        self.update_label.setStyleSheet("font-size: 14px; color: #3d475c;")
+        self.update_button = QPushButton("Update")
+        self.update_button.setStyleSheet(
+            "QPushButton { background-color: #f1f3f4; color: #202124;"
+            " font-size: 14px; border: 1px solid #dadce0; }"
+            "QPushButton:hover { background-color: #e8eaed; }")
+        self.update_button.clicked.connect(self.update_requested.emit)
+        update_layout.addWidget(self.update_label, stretch=1)
+        update_layout.addWidget(self.update_button)
+        layout.addWidget(self._update_row)
+        self._update_row.hide()
 
         hotkey = getattr(config, "hotkey", "Ctrl+Alt+V") or "Ctrl+Alt+V"
         hint = QLabel(f"Hotkey: {hotkey}  —  or use the button above")
@@ -214,6 +242,38 @@ class MainWindow(QWidget):
         color = "#137333" if ok else "#d93025"
         self.models_label.setText(f"{mark} Models: {text}")
         self.models_label.setStyleSheet(f"font-size: 14px; color: {color};")
+
+    def show_update_available(self, tag: str) -> None:
+        """Build-9: a newer release exists — note + Update button.
+
+        Plain words, no download: the installer runs only if the
+        user clicks Update.
+        """
+        self.update_label.setText(
+            f"নতুন ভার্সন আছে ({tag}) — Update চাপলে নতুন ভার্সন নামবে")
+        self.update_label.setStyleSheet(
+            "font-size: 14px; color: #137333;")
+        self.update_button.setText("Update")
+        self.update_button.show()
+        self._update_row.show()
+
+    def show_models_broken(self, reason: str) -> None:
+        """Build-9: a model file is missing — name it, offer Repair.
+
+        Nothing downloads by itself: Repair just launches the
+        installer, which re-downloads only the broken asset.
+        """
+        self.update_label.setText(
+            f"✗ মডেল অসম্পূর্ণ: {reason} — Repair চাপলে ঠিক হবে")
+        self.update_label.setStyleSheet(
+            "font-size: 14px; color: #d93025;")
+        self.update_button.setText("Repair")
+        self.update_button.show()
+        self._update_row.show()
+
+    def clear_update_note(self) -> None:
+        """Hide the update / repair note row."""
+        self._update_row.hide()
 
     def set_level(self, level: float) -> None:
         """Mic level 0.0-1.0 -> the level bar (clamped)."""

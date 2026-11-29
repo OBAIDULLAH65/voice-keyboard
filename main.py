@@ -43,6 +43,7 @@ file-path loading workaround below is gone.
 from __future__ import annotations
 
 import logging
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -948,6 +949,19 @@ class _EngineCheckEmitter(QObject):
     done = Signal(bool, str)  # ok, one-line reason -> models status line
 
 
+class _UpdateCheckEmitter(QObject):
+    """Background update check reports back to the GUI thread (build-9).
+
+    The check runs on a worker thread (network fetch, seconds);
+    Qt delivers the signals queued, so the main window's update
+    note always changes on the GUI thread. Silence is normal:
+    no signal means nothing to say (up to date, models complete).
+    """
+
+    update_available = Signal(str)  # newer tag -> update note + button
+    models_broken = Signal(str)  # missing files -> repair note + button
+
+
 # -- app -----------------------------------------------------------------
 
 _single_instance_mutex = None
@@ -1138,6 +1152,68 @@ def main(argv: list[str] | None = None) -> int:
                 _engine_error or "unknown error — see voicekeyboard.log")
 
     threading.Thread(target=_startup_engine_check, daemon=True).start()
+
+    # Build-9 background update check (Chrome-style launch): the
+    # Desktop shortcut now opens the app directly, so no network
+    # check may run on the launch path. A worker thread asks GitHub
+    # for the newest release tag and checks the model files; it only
+    # REPORTS — a newer release shows the "নতুন ভার্সন আছে" note with
+    # an Update button, a missing model file shows which file with a
+    # Repair button. Nothing downloads until the user clicks.
+    update_check_emitter = _UpdateCheckEmitter()
+    update_check_emitter.update_available.connect(
+        window.show_update_available)
+    update_check_emitter.models_broken.connect(window.show_models_broken)
+
+    def _startup_update_check() -> None:
+        try:
+            from update_check import check as _check_updates
+        except Exception as exc:
+            log.debug("Update check unavailable: %s", exc)
+            return
+        try:
+            result = _check_updates(_app_base_dir())
+        except Exception as exc:  # never let the check kill the app
+            log.debug("Update check failed: %s", exc)
+            return
+        if result["kind"] == "broken":
+            update_check_emitter.models_broken.emit(result["detail"])
+        elif result["kind"] == "update":
+            update_check_emitter.update_available.emit(result["detail"])
+        else:
+            log.info("Update check: up to date (%s), models complete.",
+                     result["installed"])
+
+    threading.Thread(target=_startup_update_check, daemon=True).start()
+
+    def _on_update_requested() -> None:
+        """Update / Repair button: launch the installer, then quit.
+
+        The installer (Setup.exe, copied into the install dir) does
+        the download + install; the app quits first so its files can
+        be replaced. If Setup.exe is not there (dev run from source),
+        say so plainly instead of failing silently.
+        """
+        setup = _app_base_dir() / "VoiceKeyboard-Setup.exe"
+        if not setup.is_file():
+            window.show_models_broken(
+                "Setup.exe পাওয়া যায়নি — GitHub থেকে নতুন Setup "
+                "ডাউনলোড করো")
+            log.warning("Update requested but %s is missing.", setup)
+            return
+        try:
+            kwargs: dict = {}
+            if sys.platform == "win32":
+                kwargs["creationflags"] = subprocess.DETACHED_PROCESS
+            subprocess.Popen([str(setup)], **kwargs)
+        except Exception as exc:
+            window.show_models_broken(f"Setup.exe চালু হয়নি: {exc}")
+            log.warning("Could not launch installer: %s", exc)
+            return
+        log.info("Launching installer for update/repair; quitting app.")
+        app.quit()
+
+    window.update_requested.connect(_on_update_requested)
 
     # Cross-thread handoff for finished transcriptions (see above).
     emitter = _TranscriptEmitter()
