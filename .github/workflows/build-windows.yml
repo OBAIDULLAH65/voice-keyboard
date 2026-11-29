@@ -187,10 +187,29 @@ jobs:
         run: python -m pip install --upgrade pip pyinstaller
 
       - name: Build VoiceKeyboard-Setup.exe
-        run: pyinstaller --onefile --console --name VoiceKeyboard-Setup packaging/installer.py
+        # Build-13: --windowed, NOT --console -- the installer shows a
+        # Tkinter window with a progress bar, never a black console.
+        # (The --help smoke test below still works: installer.py
+        # points a missing stdout at devnull at import time.)
+        run: pyinstaller --onefile --windowed --name VoiceKeyboard-Setup packaging/installer.py
 
       - name: Smoke-test the installer
-        run: .\dist\VoiceKeyboard-Setup.exe --help
+        # Windowed exes do not block PowerShell, so wait for the
+        # process and check its exit code explicitly.
+        shell: powershell
+        run: |
+          $p = Start-Process -FilePath '.\dist\VoiceKeyboard-Setup.exe' -ArgumentList '--help' -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "installer --help exited $($p.ExitCode)" }
+
+      - name: GUI smoke-test the installer (non-blocking)
+        # Proves a Tk window can actually be created and drawn. A
+        # headless runner may legitimately have no display, so this
+        # never fails the build -- the result file carries the verdict.
+        continue-on-error: true
+        shell: powershell
+        run: |
+          $p = Start-Process -FilePath '.\dist\VoiceKeyboard-Setup.exe' -ArgumentList '--gui-smoke-test' -Wait -PassThru -NoNewWindow
+          if (Test-Path 'installer-gui-smoke-result.txt') { Get-Content 'installer-gui-smoke-result.txt' } else { Write-Warning 'gui smoke result file missing' }
 
       - name: Attach to the release
         shell: powershell
