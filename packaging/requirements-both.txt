@@ -40,6 +40,7 @@ pyyaml==6.0.4
 regex==2026.11.25
 tqdm==4.70.1
 soundfile==0.14.0
+soxr==1.1.0
 
 # --- English engine + V5 fallback: faster-whisper (CTranslate2).
 faster-whisper==1.2.1

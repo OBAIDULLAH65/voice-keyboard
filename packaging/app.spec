@@ -144,6 +144,7 @@ _TRANSFORMERS_IMPORTS = [
     "tokenizers",
     "huggingface_hub",
     "soundfile",
+    "soxr",
     "av",
     "av.audio",
     "av.container",
