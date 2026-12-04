@@ -13,11 +13,26 @@ change. The model directory must be a CTranslate2 directory produced by
 
 Inference parameters mirror the acceptance eval
 (``final_eval_phase3.py``): language Bengali, task transcribe. The eval
-used batched ``generate`` with ``max_new_tokens=225`` and float32; the
-faster-whisper path uses its default beam search (beam_size=5) instead,
-which is the equivalent decoding for this backend — the benchmark in
-ENGINE.md shows the two paths produce near-identical text on the test
-audio.
+used batched ``generate`` with ``max_new_tokens=444`` (raised 2026-12-01
+from 225: the 225-token budget truncated the 29 s test file mid-sentence
+— the full reference needs 487 tokens and the Whisper-small ceiling is
+448) and float32; the faster-whisper path uses its default beam search
+(beam_size=5) instead, which is the equivalent decoding for this
+backend — the benchmark in ENGINE.md shows the two paths produce
+near-identical text on the test audio.
+
+Long audio is split into ~10 s windows at silence pauses
+(``engine/chunking.py``, SileroVAD with an RMS fallback) before
+decoding, so no window can hit the token ceiling: chunking at real
+pauses completes all 5 sentences of the 29 s test file (diagnosed
+2026-12-01, WER 81.58% -> 57.89% on the transformers path).
+
+Decoding uses ``without_timestamps=True``: with timestamps on, the V5
+model ends the first timestamped segment early and the rest of the
+chunk is never decoded (diagnosed 2026-12-01: chunk 3 decoded to a
+single 0–5 s segment, sentence 5 lost; without timestamps the same
+chunk decodes fully). The app only needs plain text, so timestamps
+are never used.
 
 ``language`` is a constructor parameter (default ``"bn"``): the factory
 uses it to run the Distil-Whisper English model (``"en"``) as the
@@ -34,10 +49,24 @@ Usage:
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 
 import numpy as np
+
+log = logging.getLogger(__name__)
+
+try:  # package import (app root on sys.path): `from engine import Engine`
+    from engine.chunking import split_audio_at_pauses
+except ImportError:  # running as a script inside engine/
+    try:
+        from chunking import split_audio_at_pauses
+    except ImportError:
+        # Chunking unavailable: long audio falls back to a single
+        # transcribe call (the old truncating behaviour). Never crash
+        # engine load over it — _transcribe_audio logs a warning.
+        split_audio_at_pauses = None
 
 __all__ = ["Engine"]
 
@@ -47,6 +76,9 @@ __all__ = ["Engine"]
 # factory passes "en" when it builds the Distil-Whisper English engine.
 _LANGUAGE = "bn"
 _SAMPLE_RATE = 16000
+# Whisper window for the early-stop fix (2026-12-01): audio longer than
+# this is split at silence pauses (engine/chunking.py) before decoding.
+_CHUNK_WINDOW_S = 10.0
 
 
 class Engine:
@@ -110,12 +142,50 @@ class Engine:
 
         The file is decoded by faster-whisper (PyAV) and resampled to
         16 kHz internally. Returns the plain transcript (no timestamps).
+        Long files are decoded to samples first so they can be chunked
+        at silence pauses (early-stop fix); when the decode fails the
+        old single-shot path is used unchanged.
         """
         if not os.path.isfile(wav_path):
             raise FileNotFoundError(f"audio file not found: {wav_path}")
+        audio = _load_audio_float32(wav_path)
+        if audio is None:
+            segments, _info = self._model.transcribe(
+                wav_path, language=self.language, task="transcribe",
+                hotwords=self.hotwords, without_timestamps=True,
+            )
+            return "".join(seg.text for seg in segments).strip()
+        return self._transcribe_audio(audio)
+
+    def _transcribe_audio(self, audio: np.ndarray) -> str:
+        """Transcribe float32 16 kHz mono audio, chunking long input.
+
+        Audio longer than ``_CHUNK_WINDOW_S`` is split at silence
+        pauses and each window is decoded separately, then stitched —
+        no window can hit Whisper's 448-token ceiling. Short audio
+        takes the exact old single-shot path.
+        """
+        if (split_audio_at_pauses is not None
+                and len(audio) / _SAMPLE_RATE > _CHUNK_WINDOW_S):
+            chunks = split_audio_at_pauses(
+                audio, _SAMPLE_RATE, max_window_s=_CHUNK_WINDOW_S)
+            if len(chunks) > 1:
+                texts = []
+                for s0, s1 in chunks:
+                    segments, _info = self._model.transcribe(
+                        audio[s0:s1], language=self.language,
+                        task="transcribe", hotwords=self.hotwords,
+                        without_timestamps=True,
+                    )
+                    texts.append("".join(seg.text for seg in segments).strip())
+                return " ".join(t for t in texts if t).strip()
+        elif split_audio_at_pauses is None and len(audio) / _SAMPLE_RATE > _CHUNK_WINDOW_S:
+            log.warning("chunking unavailable (engine/chunking.py not "
+                        "importable): long audio transcribed in one call "
+                        "and may truncate at the token ceiling")
         segments, _info = self._model.transcribe(
-            wav_path, language=self.language, task="transcribe",
-            hotwords=self.hotwords,
+            audio, language=self.language, task="transcribe",
+            hotwords=self.hotwords, without_timestamps=True,
         )
         return "".join(seg.text for seg in segments).strip()
 
@@ -135,11 +205,28 @@ class Engine:
         audio /= 32768.0
         if sample_rate != _SAMPLE_RATE:
             audio = _resample(audio, sample_rate, _SAMPLE_RATE)
-        segments, _info = self._model.transcribe(
-            audio, language=self.language, task="transcribe",
-            hotwords=self.hotwords,
-        )
-        return "".join(seg.text for seg in segments).strip()
+        return self._transcribe_audio(audio)
+
+
+def _load_audio_float32(path: str) -> np.ndarray | None:
+    """Decode an audio file to float32 16 kHz mono, or None if undecodable.
+
+    Used only so long files can be chunked at silence pauses; any
+    failure (no soundfile, unsupported format) returns None and the
+    caller falls back to faster-whisper's own single-shot decode.
+    """
+    try:
+        import soundfile as sf
+    except ImportError:
+        return None
+    try:
+        audio, sr = sf.read(path, dtype="float32", always_2d=True)
+    except Exception:
+        return None
+    audio = audio.mean(axis=1)
+    if sr != _SAMPLE_RATE:
+        audio = _resample(audio, sr, _SAMPLE_RATE)
+    return np.ascontiguousarray(audio, dtype=np.float32)
 
 
 def _resample(audio: np.ndarray, src_rate: int, dst_rate: int) -> np.ndarray:

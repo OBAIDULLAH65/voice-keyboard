@@ -59,7 +59,7 @@ Bench machine: 4 vCPU, ~8 GB RAM, Python 3.12.3, Linux VM.
 Audio: `hidden_files/test-audio-16k.wav` — 5 Bengali sentences (Mim's
 voice), mono 16 kHz, 29.07 s. Reference = the 5 sentences (38 words).
 Decode params copied from `final_eval_phase3.py`: transformers =
-batched `generate`, `max_new_tokens=225`, `forced_decoder_ids=None`,
+batched `generate`, `max_new_tokens=444`, `forced_decoder_ids=None`,
 `language=bengali`, `task=transcribe`, float32. faster-whisper =
 default beam search (`beam_size=5`), `language="bn"`, int8.
 
@@ -106,6 +106,36 @@ transformers (float32) — same early stop, minor decode differences:
 Both stop early — **that is the placeholder model's state, not the
 engine's**. The model is known-poor (76% WER, stops early) and swaps
 later via the config path with no code change.
+
+### Early-stop fix (2026-12-01)
+
+Diagnosis (`diag_v8_results.json`, `diag_v8_results2.json`): the stop
+is a **generation-budget cap, not EOS**. The 225-token output ends
+exactly at the cap mid-word, 2 tokens into sentence 3; disabling EOS
+gives byte-identical output. The 5 sentences need 487 tokens while
+Whisper-small's ceiling is 448, so no single generate call can hold
+the whole 29 s file — raising the budget to 444 alone gives 73.68%
+(still truncated at 444).
+
+Fix, in the app (no retraining):
+- `max_new_tokens` 225 -> 444 in the eval scripts
+  (`final_eval_phase3.py`, `final_eval_phase3_v8.py`) and in this
+  doc / `engine.py`'s docstring.
+- `engine/chunking.py`: long audio is split into ~10 s windows at
+  silence pauses (SileroVAD, RMS fallback) before decoding, so no
+  window can hit the token ceiling. `Engine` (faster-whisper) chunks
+  audio over 10 s; `QwenEngine` chunks audio over 30 s into <=25 s
+  windows, each with its own ~30 tok/s budget. Chunking at real
+  pauses completes all 5 sentences of the 29 s test file (diagnosis:
+  WER 81.58% -> 57.89% on the transformers path).
+- ``without_timestamps=True`` on every faster-whisper call: with
+  timestamps on, the V5 model ends the first timestamped segment
+  early and the rest of the chunk is never decoded (chunk 3: one
+  0–5 s segment, sentence 5 lost; without timestamps the same chunk
+  decodes fully, sentences 4+5). The app needs plain text only, so
+  timestamps are never used.
+- Qwen3-ASR-0.6B-Bengali stays the Bengali engine (18.42% on the
+  same file); the Whisper/V5 path stays a fallback only.
 
 ## Conversion (HF → CTranslate2)
 
@@ -211,9 +241,10 @@ empty bytes -> ''
   (faster-whisper, ctranslate2, numpy, av), but no Windows run has
   happened yet. The Windows app track must run `engine.py` there.
 - **Not verified:** live microphone capture feeding `transcribe_bytes`,
-  audio longer than 30 s (Whisper's chunk window — the app should
-  chunk or use VAD before calling the engine), CUDA/`device="cuda"`,
-  and concurrent calls (one `Engine` per thread/process is the safe
-  assumption until tested).
+  CUDA/`device="cuda"`, and concurrent calls (one `Engine` per
+  thread/process is the safe assumption until tested). Audio longer
+  than 30 s is now chunked at silence pauses before decoding
+  (early-stop fix 2026-12-01); the 29 s / 90 s chunked results are
+  in the fix report, not re-measured here.
 - **Eval scripts / training / Kaggle V6 untouched.** Only read
   `final_eval_phase3.py` for its inference parameters.

@@ -44,6 +44,17 @@ import wave
 
 import numpy as np
 
+try:  # package import (app root on sys.path): `from engine import Engine`
+    from engine.chunking import split_audio_at_pauses
+except ImportError:  # running as a script inside engine/
+    try:
+        from chunking import split_audio_at_pauses
+    except ImportError:
+        # Chunking unavailable: long audio falls back to a single
+        # generate call (the old behaviour). Never crash engine load
+        # over it — _transcribe_wav degrades silently to single-shot.
+        split_audio_at_pauses = None
+
 __all__ = ["QwenEngine"]
 
 _SAMPLE_RATE = 16000
@@ -52,6 +63,12 @@ _SAMPLE_RATE = 16000
 _TOKENS_PER_SECOND = 30
 _MIN_BUDGET = 128
 _BUDGET_MARGIN = 64
+# Early-stop fix (2026-12-01): audio longer than this is split at
+# silence pauses before decoding (the serving layer chunks >30 s
+# natively); each chunk is at most _CHUNK_WINDOW_S and gets its own
+# duration-sized budget, so long dictation cannot truncate.
+_QWEN_CHUNK_S = 30.0
+_CHUNK_WINDOW_S = 25.0
 
 
 class QwenEngine:
@@ -202,6 +219,40 @@ class QwenEngine:
     # -- internals ------------------------------------------------------
 
     def _transcribe_wav(self, wav_path: str, duration_s: float) -> str:
+        """Transcribe a wav, chunking audio over 30 s at silence pauses.
+
+        Audio of 30 s or less takes the eval's exact single-shot path
+        (unchanged). Longer audio is split into <=25 s windows at
+        silence pauses (engine/chunking.py); each chunk gets its own
+        duration-sized budget and the texts are stitched, so long
+        dictation cannot truncate.
+        """
+        if duration_s > _QWEN_CHUNK_S and split_audio_at_pauses is not None:
+            audio = _load_audio_float32(wav_path)
+            if audio is not None:
+                chunks = split_audio_at_pauses(
+                    audio, _SAMPLE_RATE, max_window_s=_CHUNK_WINDOW_S)
+                if len(chunks) > 1:
+                    texts = []
+                    for s0, s1 in chunks:
+                        texts.append(self._transcribe_chunk(audio[s0:s1]))
+                    return " ".join(t for t in texts if t).strip()
+        return self._transcribe_single(wav_path, duration_s)
+
+    def _transcribe_chunk(self, audio: np.ndarray) -> str:
+        """Transcribe one float32 16 kHz mono chunk via a temp wav."""
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+            tmp_path = tf.name
+        try:
+            _write_wav(tmp_path, audio, _SAMPLE_RATE)
+            return self._transcribe_single(tmp_path, len(audio) / _SAMPLE_RATE)
+        finally:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+    def _transcribe_single(self, wav_path: str, duration_s: float) -> str:
         """The eval's exact usage: chat template + greedy generate."""
         budget = max(_MIN_BUDGET, int(duration_s * _TOKENS_PER_SECOND) + _BUDGET_MARGIN)
         conversation = [
@@ -275,6 +326,27 @@ class QwenEngine:
                 f"unsupported audio format (need wav, or soundfile/PyAV to "
                 f"decode it): {wav_path}: {exc}"
             ) from exc
+
+
+def _load_audio_float32(path: str) -> np.ndarray | None:
+    """Decode an audio file to float32 16 kHz mono, or None if undecodable.
+
+    Used only so long files can be chunked at silence pauses; any
+    failure (no soundfile, unsupported format) returns None and the
+    caller falls back to the single-shot path.
+    """
+    try:
+        import soundfile as sf
+    except ImportError:
+        return None
+    try:
+        audio, sr = sf.read(path, dtype="float32", always_2d=True)
+    except Exception:
+        return None
+    audio = audio.mean(axis=1)
+    if sr != _SAMPLE_RATE:
+        audio = _resample(audio, sr, _SAMPLE_RATE)
+    return np.ascontiguousarray(audio, dtype=np.float32)
 
 
 def _write_wav(path: str, audio: np.ndarray, sample_rate: int) -> None:
