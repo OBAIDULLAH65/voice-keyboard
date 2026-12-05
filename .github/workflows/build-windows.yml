@@ -122,7 +122,14 @@ jobs:
           # build-16's app zip shipped the 1.5 GB model weights (1.91 GB
           # instead of ~370 MB). -xr! is still wrong: it strips EVERY
           # models dir at any depth (build-15 lesson).
-          7z a -tzip -mx=9 ..\..\VoiceKeyboard-app.zip VoiceKeyboard -x!VoiceKeyboard/models
+          # Build-18: the spec ALSO bundles the weights into
+          # VoiceKeyboard/_internal/models/ (datas -> _internal/), which the
+          # top-level exclusion can never touch - that is where build-17's
+          # 1.78 GB came from. Exclude it too. The engine never reads
+          # _internal/models (it loads from VoiceKeyboard/models/, where
+          # the installer puts the separate model zips), and the gate's
+          # 4 files live outside it, so this is safe.
+          7z a -tzip -mx=9 ..\..\VoiceKeyboard-app.zip VoiceKeyboard -x!VoiceKeyboard/models -x!VoiceKeyboard/_internal/models
           Pop-Location
           Push-Location packaging\dist\VoiceKeyboard\models
           7z a -tzip -mx=9 ..\..\..\..\VoiceKeyboard-models-qwen.zip qwen3-asr-bn
@@ -181,6 +188,9 @@ jobs:
             if ($list -notmatch [regex]::Escape($f)) { throw "MISSING in VoiceKeyboard-app.zip: $f" }
             Write-Host "OK in zip: $f"
           }
+          # Build-18: the weights must NOT be in the app zip (they ship as
+          # separate model zips). Fail loudly if they leaked back in.
+          if ($list -match 'VoiceKeyboard/_internal/models/') { throw 'Weights leaked into VoiceKeyboard-app.zip: VoiceKeyboard/_internal/models/ present' }
 
       - name: Create GitHub Release
         shell: powershell
