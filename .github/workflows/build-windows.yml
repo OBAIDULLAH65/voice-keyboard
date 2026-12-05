@@ -116,10 +116,13 @@ jobs:
         shell: powershell
         run: |
           Push-Location packaging\dist
-          # Build-16: NO -r on the exclusion. The old -xr!VoiceKeyboard\models
-          # stripped EVERY models dir under VoiceKeyboard (transformers/models
-          # and capture/models/silero_vad.onnx), not just the top-level weights dir.
-          7z a -tzip -mx=9 ..\..\VoiceKeyboard-app.zip VoiceKeyboard -x!VoiceKeyboard\models
+          # Build-17: the exclusion path MUST use FORWARD slashes, and NO -r.
+          # 7z matches the pattern against archive paths (forward slashes),
+          # so the backslash -x!VoiceKeyboard\models matched NOTHING and
+          # build-16's app zip shipped the 1.5 GB model weights (1.91 GB
+          # instead of ~370 MB). -xr! is still wrong: it strips EVERY
+          # models dir at any depth (build-15 lesson).
+          7z a -tzip -mx=9 ..\..\VoiceKeyboard-app.zip VoiceKeyboard -x!VoiceKeyboard/models
           Pop-Location
           Push-Location packaging\dist\VoiceKeyboard\models
           7z a -tzip -mx=9 ..\..\..\..\VoiceKeyboard-models-qwen.zip qwen3-asr-bn
@@ -169,7 +172,11 @@ jobs:
             'VoiceKeyboard/capture/models/silero_vad.onnx',
             'VoiceKeyboard/_internal/legacy_font_converter/resources/sutonnymj.json'
           )
-          $list = & 7z l VoiceKeyboard-app.zip | Out-String
+          # Build-17: normalize slashes first. 7z on Windows lists paths
+          # with backslashes, which the forward-slash gate paths below
+          # would never match - build-16 failed here on a file that was
+          # in the bundle (false MISSING).
+          $list = (& 7z l VoiceKeyboard-app.zip | Out-String) -replace '\\', '/'
           foreach ($f in $need) {
             if ($list -notmatch [regex]::Escape($f)) { throw "MISSING in VoiceKeyboard-app.zip: $f" }
             Write-Host "OK in zip: $f"
