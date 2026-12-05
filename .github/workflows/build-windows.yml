@@ -116,7 +116,10 @@ jobs:
         shell: powershell
         run: |
           Push-Location packaging\dist
-          7z a -tzip -mx=9 ..\..\VoiceKeyboard-app.zip VoiceKeyboard -xr!VoiceKeyboard\models
+          # Build-16: NO -r on the exclusion. The old -xr!VoiceKeyboard\models
+          # stripped EVERY models dir under VoiceKeyboard (transformers/models
+          # and capture/models/silero_vad.onnx), not just the top-level weights dir.
+          7z a -tzip -mx=9 ..\..\VoiceKeyboard-app.zip VoiceKeyboard -x!VoiceKeyboard\models
           Pop-Location
           Push-Location packaging\dist\VoiceKeyboard\models
           7z a -tzip -mx=9 ..\..\..\..\VoiceKeyboard-models-qwen.zip qwen3-asr-bn
@@ -151,6 +154,26 @@ jobs:
           V5 fallback model (local-only, no public host) and the NLLB translate model (CC-BY-NC, personal use only - translate mode stays off). The app runs on Qwen Bengali + Distil English and logs the missing fallback.
           "@ | Out-File -Encoding utf8 -Append release-notes-head.md
           Move-Item release-notes-head.md release-notes.md -Force
+
+      - name: Verify release bundle contents (build-16)
+        shell: powershell
+        run: |
+          # Build-15 shipped WITHOUT transformers/models and silero_vad.onnx:
+          # the 7z exclusion stripped EVERY models dir, not just the top-level
+          # weights dir. The spec and the copy steps had placed the files
+          # correctly - the zip step removed them. Fail loudly if any required
+          # file is missing from the app zip, so a bad bundle never becomes a release.
+          $need = @(
+            'VoiceKeyboard/_internal/transformers/models/qwen3_asr/modeling_qwen3_asr.py',
+            'VoiceKeyboard/_internal/capture/models/silero_vad.onnx',
+            'VoiceKeyboard/capture/models/silero_vad.onnx',
+            'VoiceKeyboard/_internal/legacy_font_converter/resources/sutonnymj.json'
+          )
+          $list = & 7z l VoiceKeyboard-app.zip | Out-String
+          foreach ($f in $need) {
+            if ($list -notmatch [regex]::Escape($f)) { throw "MISSING in VoiceKeyboard-app.zip: $f" }
+            Write-Host "OK in zip: $f"
+          }
 
       - name: Create GitHub Release
         shell: powershell
