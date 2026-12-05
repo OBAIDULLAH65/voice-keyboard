@@ -47,13 +47,16 @@ Models bundled by the "both" build (see PACKAGING.md "The model"):
   the .exe afterwards.
 
 Milestone 1 (2026-11-28): live mic capture + Silero VAD are in the
-app now. The VAD model (capture/models/silero_vad.onnx, 2.2 MB) is
-NOT bundled by this spec — it is found at runtime next to the app
-(capture/models/silero_vad.onnx), in ~/.cache/voice-keyboard/, or at
-config vad_model_path. onnxruntime is a hidden import on EVERY
-build (the transformers-only build used to exclude it — that would
-have broken the VAD there). sounddevice is in the shared hidden
-imports below; its PortAudio DLL comes inside its wheel.
+app now. The VAD model (capture/models/silero_vad.onnx, 2.2 MB) IS
+bundled by this spec (build-15, 2026-12-05 — it used to be copied
+into dist only by a post-build step in the CI workflow, so a local
+build via build-windows.bat shipped without it). At runtime it is
+also found next to the app (capture/models/silero_vad.onnx), in
+~/.cache/voice-keyboard/, or at config vad_model_path. onnxruntime
+is a hidden import on EVERY build (the transformers-only build used
+to exclude it — that would have broken the VAD there). sounddevice
+is in the shared hidden imports below; its PortAudio DLL comes
+inside its wheel.
 """
 import os
 import sys
@@ -100,6 +103,74 @@ else:
         "afterwards (Qwen3-ASR + Distil-Whisper CT2 + V5 fallback) or "
         "the app will fail its first-run smoke test." % MODELS_DIR
     )
+
+# ------------------------------------------------- package data dirs ----
+# (build-15, 2026-12-05 — FIX: the frozen app needs these data
+# directories as REAL folders on disk under _internal/. PyInstaller
+# collects each package's .py files into the PYZ archive but NOT its
+# data directories, so code that opens them by filesystem path fails
+# on the PC with [WinError 3] "The system cannot find the path
+# specified". Verified on Mim's PC (build-13, 2026-11-30): the Qwen
+# engine failed to load because _internal/transformers/models did
+# not exist, and the V5 fallback could not start either.
+#   transformers/models             — transformers 5 resolves its
+#     model registry from this directory at import time.
+#   legacy_font_converter/resources — SutonnyMJ conversion tables
+#     (legacy-font-converter wheel data, not .py code).
+#   capture/models/silero_vad.onnx  — Silero VAD model. The spec's
+#     docstring used to say it is "NOT bundled by this spec" — it
+#     was only copied into dist by a post-build step in the CI
+#     workflow, so a local build via build-windows.bat shipped
+#     without it.
+# Each entry is added only when present at build time; a missing one
+# prints a WARNING and the build continues (the faster-whisper build
+# has no transformers at all, and a dev box may not have the VAD
+# model downloaded yet).
+def _pkg_dir(pkg_name):
+    """Site-packages directory of an installed package, or None."""
+    try:
+        import importlib.util as _ilu
+        _spec = _ilu.find_spec(pkg_name)
+        if _spec is None:
+            return None
+        if _spec.submodule_search_locations:
+            return _spec.submodule_search_locations[0]
+        if _spec.origin:
+            return os.path.dirname(_spec.origin)
+    except Exception as _e:  # Never fail the build on the lookup.
+        print("WARNING: could not locate package %s: %s" % (pkg_name, _e))
+    return None
+
+
+def _bundle_data_dir(src_dir, dest):
+    """Append (src_dir, dest) to datas when the dir exists, else warn."""
+    if src_dir and os.path.isdir(src_dir):
+        datas.append((src_dir, dest))
+        print("Bundling data dir: %s -> %s" % (src_dir, dest))
+    else:
+        print("WARNING: data dir not found, not bundled: %s" % src_dir)
+
+
+_transformers_dir = _pkg_dir("transformers")
+if _transformers_dir is not None:
+    _bundle_data_dir(
+        os.path.join(_transformers_dir, "models"), "transformers/models")
+
+_legacy_font_dir = _pkg_dir("legacy_font_converter")
+if _legacy_font_dir is not None:
+    _bundle_data_dir(
+        os.path.join(_legacy_font_dir, "resources"),
+        "legacy_font_converter/resources")
+
+_silero_onnx = os.path.join(APP_ROOT, "capture", "models", "silero_vad.onnx")
+if os.path.isfile(_silero_onnx):
+    datas.append((_silero_onnx, "capture/models"))
+    print("Bundling Silero VAD model: %s" % _silero_onnx)
+else:
+    print(
+        "WARNING: Silero VAD model not found, not bundled: %s "
+        "(the frozen app will look for it next to the exe or in "
+        "~/.cache/voice-keyboard/)" % _silero_onnx)
 
 # Optional tray icon. Placeholder until the UI track supplies app.ico.
 ICON = os.path.join(SPEC_DIR, "app.ico")
