@@ -307,7 +307,7 @@ def start_meeting_notes(tray: TrayApp, notes_state: dict | None = None) -> None:
         tray.set_status("error", msg)
         log.warning(msg)
         try:
-            tray.show_warning("VoiceKeyboard — meeting notes", msg)
+            tray.show_warning("Bolun — meeting notes", msg)
         except Exception:
             pass
         return
@@ -826,7 +826,7 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 tray.set_status("error", result["detail"])
                 log.warning("Typing blocked (%s): %s", status, result["detail"])
                 try:
-                    tray.show_warning("VoiceKeyboard did not type",
+                    tray.show_warning("Bolun did not type",
                                       result["detail"])
                 except Exception:
                     pass
@@ -1092,7 +1092,12 @@ def main(argv: list[str] | None = None) -> int:
         rest = args[args.index("--engine-smoke-test") + 1:]
         return _run_engine_smoke_test(rest)
     app = QApplication(argv or sys.argv)
-    app.setApplicationName("VoiceKeyboard")
+    app.setApplicationName("Bolun")
+    try:
+        from ui.icon_data import app_icon
+        app.setWindowIcon(app_icon())
+    except Exception:
+        pass
     app.setQuitOnLastWindowClosed(False)  # tray app: closing windows != quit
 
     if "--smoke-test" in (argv or sys.argv):
@@ -1111,7 +1116,7 @@ def main(argv: list[str] | None = None) -> int:
     if not _ensure_single_instance():
         # A copy is already running in the tray - tell the user and quit.
         # The balloon needs a moment to render, so quit on a timer.
-        tray.show_warning("VoiceKeyboard", "VoiceKeyboard already running")
+        tray.show_warning("Bolun", "Bolun already running")
         QTimer.singleShot(4000, app.quit)
         return app.exec()
     check_sutonny_font(tray)
@@ -1144,8 +1149,8 @@ def main(argv: list[str] | None = None) -> int:
         window.set_models_status(
             False, "missing — run the installer again")
     window.show()
-    tray.show_info("VoiceKeyboard",
-                   "VoiceKeyboard চলছে — Start dictation চাপো")
+    tray.show_info("Bolun",
+                   "Bolun চলছে — Start dictation চাপো")
 
     # Build-9 fail-fast engine check: the engine loads LAZILY at the
     # first transcription, so a broken engine used to hide behind the
@@ -1256,7 +1261,7 @@ def main(argv: list[str] | None = None) -> int:
         tray.set_status("error", msg)
         log.warning(msg)
         try:
-            tray.show_warning("VoiceKeyboard — no microphone", msg)
+            tray.show_warning("Bolun — no microphone", msg)
         except Exception:
             pass
 
@@ -1425,7 +1430,7 @@ def main(argv: list[str] | None = None) -> int:
     window.quit_requested.connect(app.quit)
     window.closed_to_tray.connect(
         lambda: tray.show_info(
-            "VoiceKeyboard", "VoiceKeyboard ট্রে-তে চলছে"))
+            "Bolun", "Bolun ট্রে-তে চলছে"))
 
     # No admin rights are needed or used: if the hotkey cannot be
     # registered (e.g. the `keyboard` package is missing, or the hook

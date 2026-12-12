@@ -1,4 +1,4 @@
-"""VoiceKeyboard main window (build-8).
+"""Bolun main window (build-8).
 
 Why this exists (owner, 2026-11-29): a tray-only app with a hidden
 icon is not a professional app - on launch the user saw nothing and
@@ -51,7 +51,7 @@ STATUS_COLORS = {
 
 
 class MainWindow(QWidget):
-    """The visible face of VoiceKeyboard."""
+    """The visible face of Bolun."""
 
     start_requested = Signal()
     stop_requested = Signal()
@@ -67,7 +67,7 @@ class MainWindow(QWidget):
         self._status = "idle"
         self._listen_started: float | None = None
 
-        self.setWindowTitle("VoiceKeyboard")
+        self.setWindowTitle("Bolun — বলুন")
         self.setMinimumSize(360, 400)
         self.setStyleSheet(
             "MainWindow { background-color: #ffffff; }"
@@ -79,7 +79,7 @@ class MainWindow(QWidget):
         layout.setContentsMargins(24, 20, 24, 20)
         layout.setSpacing(12)
 
-        title = QLabel("VoiceKeyboard")
+        title = QLabel("Bolun — বলুন")
         title.setStyleSheet(
             "font-size: 24px; font-weight: bold; color: #202124;")
         layout.addWidget(title)

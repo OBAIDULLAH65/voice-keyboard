@@ -1,4 +1,6 @@
-# VoiceKeyboard — Windows voice-typing keyboard (v1: Bengali + English)
+# Bolun (বলুন) — Windows voice-typing keyboard (v1: Bengali + English)
+
+Bolun is the app's name (owner, 2026-12-12). Internal file names (VoiceKeyboard.exe, release zip assets, install folder) keep the old name so the installer/updater paths stay stable.
 
 Speak Bengali (or English); the app types at the cursor in any Windows
 app. Default Bengali output is SutonnyMJ; browsers always get Unicode.

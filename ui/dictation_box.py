@@ -44,7 +44,7 @@ class DictationBox(ReviewDialog):
 
     def __init__(self, text: str = "", parent=None):
         super().__init__(text, parent)
-        self.setWindowTitle("VoiceKeyboard — Dictation Box")
+        self.setWindowTitle("Bolun — Dictation Box")
 
         row = QHBoxLayout()
         hint = QPushButton("Transfer", self)

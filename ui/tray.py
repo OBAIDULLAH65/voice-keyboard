@@ -74,7 +74,7 @@ class TrayApp(QObject):
 
         self.tray = QSystemTrayIcon(self)
         self.tray.setIcon(_status_icon("idle"))
-        self.tray.setToolTip("VoiceKeyboard — Idle")
+        self.tray.setToolTip("Bolun — Idle")
         self.tray.activated.connect(self._on_activated)
 
         self.menu = QMenu()
