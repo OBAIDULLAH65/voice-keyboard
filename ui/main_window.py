@@ -250,7 +250,8 @@ class MainWindow(QWidget):
         user clicks Update.
         """
         self.update_label.setText(
-            f"নতুন ভার্সন আছে ({tag}) — Update চাপলে নতুন ভার্সন নামবে")
+            f"নতুন ভার্সন ({tag}) নিজে থেকে বসছে — একটু পর "
+            "Bolun আবার খুলবে, কিছু করতে হবে না")
         self.update_label.setStyleSheet(
             "font-size: 14px; color: #137333;")
         self.update_button.setText("Update")

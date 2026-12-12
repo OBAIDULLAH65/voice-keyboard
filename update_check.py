@@ -31,7 +31,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = "OBAIDULLAH65/voice-keyboard"
-USER_AGENT = "VoiceKeyboard/1.0"
+USER_AGENT = "Bolun/1.0"
 
 QWEN_FILES = (
     "config.json",

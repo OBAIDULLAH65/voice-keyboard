@@ -2070,6 +2070,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--desktop-dir", default=None,
                         help="where the Desktop shortcut goes (default: "
                              "the user's Desktop)")
+    parser.add_argument("--auto-update", action="store_true",
+                        help="silent self-update: no window, download "
+                             "only what changed (models/settings "
+                             "kept), replace, relaunch Bolun. The "
+                             "app launches this itself when a new "
+                             "version exists; the owner never "
+                             "uninstalls/reinstalls.")
     parser.add_argument("--headless", action="store_true",
                         help="install without a window (log file + "
                              "console output only)")
@@ -2097,6 +2104,11 @@ def main(argv: list[str] | None = None) -> int:
     desktop_dir = (Path(args.desktop_dir) if args.desktop_dir
                    else default_desktop_dir())
     source_dir = Path(args.source_dir) if args.source_dir else None
+
+    if args.auto_update:
+        _info(f"Bolun auto-update to {tag} (silent).")
+        return install(tag, install_dir, desktop_dir, source_dir,
+                       reporter=_HeadlessReporter(), auto_launch=True)
 
     if args.headless:
         return install(tag, install_dir, desktop_dir, source_dir,

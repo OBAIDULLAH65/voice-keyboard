@@ -1183,17 +1183,65 @@ def main(argv: list[str] | None = None) -> int:
 
     threading.Thread(target=_startup_engine_check, daemon=True).start()
 
-    # Build-9 background update check (Chrome-style launch): the
-    # Desktop shortcut now opens the app directly, so no network
-    # check may run on the launch path. A worker thread asks GitHub
-    # for the newest release tag and checks the model files; it only
-    # REPORTS — a newer release shows the "নতুন ভার্সন আছে" note with
-    # an Update button, a missing model file shows which file with a
-    # Repair button. Nothing downloads until the user clicks.
+    # Background update check + AUTO-UPDATE (owner, 2026-12-12:
+    # "when a new version comes, Mim must never uninstall/reinstall").
+    # The shortcut opens the app directly (Chrome-style launch); a
+    # worker thread asks GitHub for the newest release tag. When a
+    # newer version exists (or a model file is missing), Bolun
+    # applies it ITSELF: after a short delay, once the user is not
+    # dictating, it launches the installer copy in --auto-update
+    # mode (silent: downloads only what changed, models/settings
+    # kept, replaces files, relaunches Bolun) and quits. Opening is
+    # never blocked; a failed download changes nothing and the next
+    # launch retries. The note + button remain as a manual fallback.
     update_check_emitter = _UpdateCheckEmitter()
-    update_check_emitter.update_available.connect(
-        window.show_update_available)
-    update_check_emitter.models_broken.connect(window.show_models_broken)
+    _auto_update = {"pending": False, "tries": 0}
+
+    def _launch_installer(auto: bool) -> bool:
+        setup = _app_base_dir() / "VoiceKeyboard-Setup.exe"
+        if not setup.is_file():
+            log.warning("Auto-update: %s missing; leaving note only.",
+                        setup)
+            return False
+        try:
+            kwargs: dict = {}
+            if sys.platform == "win32":
+                kwargs["creationflags"] = subprocess.DETACHED_PROCESS
+            args = [str(setup)] + (["--auto-update"] if auto else [])
+            subprocess.Popen(args, **kwargs)
+        except Exception as exc:
+            log.warning("Could not launch installer: %s", exc)
+            return False
+        log.info("Launching installer (%s); quitting app.",
+                 "auto-update" if auto else "manual")
+        app.quit()
+        return True
+
+    def _try_auto_update() -> None:
+        if not _auto_update["pending"]:
+            return
+        if getattr(window, "dictating", False):
+            _auto_update["tries"] += 1
+            if _auto_update["tries"] <= 60:  # retry ~30 min max
+                QTimer.singleShot(30_000, _try_auto_update)
+            return
+        _auto_update["pending"] = False
+        _launch_installer(auto=True)
+
+    def _on_update_available(tag: str) -> None:
+        window.show_update_available(tag)
+        _auto_update["pending"] = True
+        _auto_update["tries"] = 0
+        QTimer.singleShot(45_000, _try_auto_update)
+
+    def _on_models_broken(detail: str) -> None:
+        window.show_models_broken(detail)
+        _auto_update["pending"] = True
+        _auto_update["tries"] = 0
+        QTimer.singleShot(45_000, _try_auto_update)
+
+    update_check_emitter.update_available.connect(_on_update_available)
+    update_check_emitter.models_broken.connect(_on_models_broken)
 
     def _startup_update_check() -> None:
         try:
@@ -1215,6 +1263,14 @@ def main(argv: list[str] | None = None) -> int:
                      result["installed"])
 
     threading.Thread(target=_startup_update_check, daemon=True).start()
+    # Re-check every 6 hours while Bolun stays open, so a version
+    # released mid-day also lands by itself.
+    _update_recheck = QTimer()
+    _update_recheck.setInterval(6 * 60 * 60 * 1000)
+    _update_recheck.timeout.connect(
+        lambda: threading.Thread(target=_startup_update_check,
+                                 daemon=True).start())
+    _update_recheck.start()
 
     def _on_update_requested() -> None:
         """Update / Repair button: launch the installer, then quit.
