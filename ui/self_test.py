@@ -235,7 +235,8 @@ def test_qt() -> None:
         mwin.show_update_available("build-9")
         check("update note shows for a newer release",
               mwin._update_row.isHidden() is False
-              and "নতুন ভার্সন আছে" in mwin.update_label.text()
+              and "নতুন ভার্সন" in mwin.update_label.text()
+              and "নিজে থেকে বসছে" in mwin.update_label.text()
               and "build-9" in mwin.update_label.text()
               and mwin.update_button.text() == "Update")
         seen_upd: dict = {}
