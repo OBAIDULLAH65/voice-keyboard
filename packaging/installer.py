@@ -9,10 +9,13 @@ pathlib read_text() on a Windows runner (cp1252 default), so any
 non-ASCII character (e.g. Bengali) fails build-installer with
 UnicodeDecodeError (build-21, 2026-12-12).
 
-Double-click VoiceKeyboard-Setup.exe and it does everything itself:
+Double-click Bolun-Setup.exe and it does everything itself:
   1. Installs into %LOCALAPPDATA%\\VoiceKeyboard (no admin needed).
-  2. Downloads the app zip + both model zips from the GitHub release,
-     verifies them against sha256.txt, and extracts them so the layout is
+  2. The release installer EMBEDS the whole payload (app + both
+     models, owner order 2026-12-12: one professional installer file,
+     click -> installs inside, no visible zip downloads). It verifies
+     the embedded parts against sha256.txt and extracts them so the
+     layout is
          <install>\\VoiceKeyboard.exe
          <install>\\models\\qwen3-asr-bn\\...    (Bengali engine)
          <install>\\models\\distil-small-en\\... (English engine)
@@ -96,6 +99,36 @@ QWEN_FILES = tuple(
 DISTIL_MARKER = Path("models") / "distil-small-en" / "model.bin"
 
 USER_AGENT = "Bolun-Setup/1.0"
+
+PAYLOAD_DIRNAME = "payload"
+# The slim updater copy embedded inside the full installer, placed in
+# the install dir for Update/Repair + --auto-update (the full 1.9 GB
+# installer itself is never copied there).
+SLIM_SETUP_NAME = "VoiceKeyboard-Setup.exe"
+
+
+def embedded_payload_dir() -> Path | None:
+    """Folder holding the embedded payload, or None for a slim build.
+
+    PyInstaller onefile unpacks --add-data files under sys._MEIPASS;
+    a payload/ folder next to the exe (or this file, in dev) also
+    counts, which is how the offline test simulates the full
+    installer. The payload is complete only when all three parts and
+    sha256.txt are present.
+    """
+    candidates = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(Path(meipass) / PAYLOAD_DIRNAME)
+    if getattr(sys, "frozen", False):
+        candidates.append(Path(sys.executable).resolve().parent
+                          / PAYLOAD_DIRNAME)
+    candidates.append(Path(__file__).resolve().parent / PAYLOAD_DIRNAME)
+    for cand in candidates:
+        if all((cand / name).is_file()
+               for name in ASSET_NAMES + (SHA256_FILE,)):
+            return cand
+    return None
 
 
 def _ensure_stdio() -> None:
@@ -1630,9 +1663,9 @@ def _copy_or_download(source_dir: Path | None, tag: str,
 
     for name in sorted(wanted):
         dest = workdir / name
-        _phase(f"Downloading {name} ...")
+        _phase("Preparing Bolun ...")
         try:
-            download(asset_url(tag, name), dest, name)
+            download(asset_url(tag, name), dest, "Bolun")
         except urllib.error.HTTPError as exc:
             _error(f"Download of {name} failed (HTTP {exc.code}). "
                    "Nothing was installed or changed.")
@@ -1657,6 +1690,15 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
     """
     if reporter is not None:
         _set_reporter(reporter)
+    if source_dir is None:
+        payload = embedded_payload_dir()
+        if payload is not None:
+            source_dir = payload
+            if tag != DEFAULT_TAG:
+                _info(f"Embedded payload is {DEFAULT_TAG}; "
+                      f"installing it now, auto-update will "
+                      f"move to {tag} by itself.")
+                tag = DEFAULT_TAG
     _info(f"Bolun installer - release {tag}")
     _info(f"Install folder: {install_dir}")
     current = installed_version(install_dir)
@@ -1702,20 +1744,20 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
                     continue
                 expected = hashes.get(name)
                 if expected:
-                    _phase(f"Checking {name} ...")
+                    _phase("Checking files ...")
                     if verify_sha256(Path(zips[Path(name)]), expected):
-                        _info(f"{name}: SHA-256 OK")
+                        _info("File check OK.")
                     else:
                         _error(f"{name} failed its SHA-256 check. "
                                "The download may be corrupt; nothing was "
                                "installed or changed.")
                         return 1
                 else:
-                    _info(f"No hash listed for {name}; skipping check.")
+                    _info("No hash listed; skipping check.")
             kill_app()
             models_dir = install_dir / "models"
             try:
-                _phase("Installing files ...")
+                _phase("Installing Bolun ...")
                 if APP_ZIP in needed:
                     extract_app_zip(Path(zips[Path(APP_ZIP)]), install_dir)
                 if QWEN_ZIP in needed:
@@ -1761,9 +1803,22 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
     if getattr(sys, "frozen", False):
         mine = Path(sys.executable).resolve()
         target = (install_dir / SETUP_EXE).resolve()
+        # Full installer: place the embedded SLIM updater copy, never
+        # the 1.9 GB installer itself. Slim build: copy itself.
+        slim = None
+        payload = embedded_payload_dir()
+        if payload is not None and (payload / SLIM_SETUP_NAME).is_file():
+            slim = payload / SLIM_SETUP_NAME
         try:
-            if mine != target:
+            if slim is not None:
+                if slim.resolve() != target:
+                    shutil.copy2(slim, target)
+            elif mine != target and mine.stat().st_size < 200_000_000:
                 shutil.copy2(mine, target)
+            elif mine != target:
+                _info("WARNING: no slim updater copy embedded; "
+                      "updates from the app will need a fresh "
+                      "Bolun-Setup.exe download.")
         except OSError as exc:
             _info(f"WARNING: could not copy the installer into "
                   f"{install_dir} ({exc}); updates from the app "
