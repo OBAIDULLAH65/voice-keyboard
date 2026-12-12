@@ -1,8 +1,13 @@
 """Bolun - one-file Windows installer / updater.
 
-Bolun (বলুন) is the app's name (owner, 2026-12-12); internal file
+Bolun is the app's name (owner, 2026-12-12); internal file
 names (VoiceKeyboard.exe, zip assets, install folder) stay stable
 so updates keep working.
+
+KEEP THIS FILE PURE ASCII: the CI stamp step reads it with
+pathlib read_text() on a Windows runner (cp1252 default), so any
+non-ASCII character (e.g. Bengali) fails build-installer with
+UnicodeDecodeError (build-21, 2026-12-12).
 
 Double-click VoiceKeyboard-Setup.exe and it does everything itself:
   1. Installs into %LOCALAPPDATA%\\VoiceKeyboard (no admin needed).
