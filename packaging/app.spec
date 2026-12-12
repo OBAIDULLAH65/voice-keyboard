@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-Voice Keyboard — PyInstaller spec.
+Voice Keyboard -- PyInstaller spec.
 
 Build on WINDOWS ONLY (PyInstaller is not a cross-compiler: a Windows .exe
 must be built on Windows). Run from app/packaging/ via build-windows.bat /
@@ -10,7 +10,7 @@ build-windows.ps1, or directly:
     pyinstaller app.spec
 
 BUILD_ENGINE selects the inference engine(s) bundled:
-  both           DEFAULT — the tiered setup the app actually runs:
+  both           DEFAULT -- the tiered setup the app actually runs:
                  Bengali -> Qwen3-ASR (transformers + torch) AND
                  English -> Distil-Whisper (faster-whisper + CTranslate2),
                  plus the phone-as-mic path (aiortc + websockets).
@@ -26,7 +26,7 @@ BUILD_ENGINE selects the inference engine(s) bundled:
 Why "both" is the default (2026-11-28 universality audit): before this
 fix the spec bundled exactly ONE engine and EXCLUDED the other, so the
 tiered factory (Qwen for Bengali, Distil for English) could never be
-built as one .exe — whichever engine was excluded, one language had no
+built as one .exe -- whichever engine was excluded, one language had no
 working engine. The "both" build drops the mutual excludes and bundles
 both engines' hidden imports. The single-engine options are kept
 working for small / diagnostic builds.
@@ -36,7 +36,7 @@ Layout assumptions (per the app plan):
       main.py                  <- entry point
       ui/ engine/ vk_typing/ phone/   <- app packages
       models/                  <- model files (optional at build time;
-                                  REQUIRED at runtime — see below)
+                                  REQUIRED at runtime -- see below)
       packaging/
         app.spec               <- this file
 
@@ -48,13 +48,13 @@ Models bundled by the "both" build (see PACKAGING.md "The model"):
 
 Milestone 1 (2026-11-28): live mic capture + Silero VAD are in the
 app now. The VAD model (capture/models/silero_vad.onnx, 2.2 MB) IS
-bundled by this spec (build-15, 2026-12-05 — it used to be copied
+bundled by this spec (build-15, 2026-12-05 -- it used to be copied
 into dist only by a post-build step in the CI workflow, so a local
 build via build-windows.bat shipped without it). At runtime it is
 also found next to the app (capture/models/silero_vad.onnx), in
 ~/.cache/voice-keyboard/, or at config vad_model_path. onnxruntime
 is a hidden import on EVERY build (the transformers-only build used
-to exclude it — that would have broken the VAD there). sounddevice
+to exclude it -- that would have broken the VAD there). sounddevice
 is in the shared hidden imports below; its PortAudio DLL comes
 inside its wheel.
 """
@@ -92,20 +92,20 @@ MODELS_DIR = os.environ.get(
 datas = []
 if os.path.isdir(MODELS_DIR):
     # Bundle the models INSIDE dist/ next to the exe. They are ~2 GB in
-    # total, so they are data files, not code — onedir (not onefile)
+    # total, so they are data files, not code -- onedir (not onefile)
     # keeps them as real files instead of re-unpacking ~2 GB to %TEMP%
     # on every launch.
     datas.append((MODELS_DIR, "models"))
 else:
     print(
-        "WARNING: model directory not found at %s — building WITHOUT the "
+        "WARNING: model directory not found at %s -- building WITHOUT the "
         "models. Copy the model folders next to VoiceKeyboard.exe "
         "afterwards (Qwen3-ASR + Distil-Whisper CT2 + V5 fallback) or "
         "the app will fail its first-run smoke test." % MODELS_DIR
     )
 
 # ------------------------------------------------- package data dirs ----
-# (build-15, 2026-12-05 — FIX: the frozen app needs these data
+# (build-15, 2026-12-05 -- FIX: the frozen app needs these data
 # directories as REAL folders on disk under _internal/. PyInstaller
 # collects each package's .py files into the PYZ archive but NOT its
 # data directories, so code that opens them by filesystem path fails
@@ -113,12 +113,12 @@ else:
 # specified". Verified on Mim's PC (build-13, 2026-11-30): the Qwen
 # engine failed to load because _internal/transformers/models did
 # not exist, and the V5 fallback could not start either.
-#   transformers/models             — transformers 5 resolves its
+#   transformers/models             -- transformers 5 resolves its
 #     model registry from this directory at import time.
-#   legacy_font_converter/resources — SutonnyMJ conversion tables
+#   legacy_font_converter/resources -- SutonnyMJ conversion tables
 #     (legacy-font-converter wheel data, not .py code).
-#   capture/models/silero_vad.onnx  — Silero VAD model. The spec's
-#     docstring used to say it is "NOT bundled by this spec" — it
+#   capture/models/silero_vad.onnx  -- Silero VAD model. The spec's
+#     docstring used to say it is "NOT bundled by this spec" -- it
 #     was only copied into dist by a post-build step in the CI
 #     workflow, so a local build via build-windows.bat shipped
 #     without it.
@@ -260,10 +260,10 @@ _TRANSFORMERS_IMPORTS = [
 ]
 
 # Phone-as-mic (aiortc WebRTC PC peer, phone/webrtc_pc.py). aiortc
-# 1.17.0 requires av>=14,<20 — the shared av==16.1.0 pin satisfies
+# 1.17.0 requires av>=14,<20 -- the shared av==16.1.0 pin satisfies
 # it (verified bit-identical to av 19.0.2 on the WebRTC codec path,
-# phone/VERIFICATION-2026-11-28.md §4). Do NOT pull av 19: it breaks
-# faster-whisper 1.2.1 (ARCHITECTURE.md §3).
+# phone/VERIFICATION-2026-11-28.md section 4). Do NOT pull av 19: it breaks
+# faster-whisper 1.2.1 (ARCHITECTURE.md section 3).
 _PHONE_MIC_IMPORTS = [
     "aiortc",
     "aiortc.codecs",
@@ -274,7 +274,7 @@ _PHONE_MIC_IMPORTS = [
     "phone_mic_source",
 ]
 
-# Milestone 1 — live mic capture + Silero VAD (raw onnxruntime, NOT
+# Milestone 1 -- live mic capture + Silero VAD (raw onnxruntime, NOT
 # the silero-vad package: that package pulls torch and would kill the
 # faster-whisper build's no-torch size advantage). onnxruntime is
 # needed on EVERY build, including transformers-only.
@@ -293,7 +293,7 @@ elif BUILD_ENGINE == "transformers":
     # onnxruntime is NOT excluded here anymore: the VAD needs it (M1).
     excludes = ["faster_whisper", "ctranslate2",
                 "aiortc", "aioice"]
-else:  # both — the default: BOTH engines + phone mic, NO mutual excludes.
+else:  # both -- the default: BOTH engines + phone mic, NO mutual excludes.
     hiddenimports = (
         _FASTER_WHISPER_IMPORTS
         + _TRANSFORMERS_IMPORTS
@@ -335,7 +335,7 @@ hiddenimports += [
 ]
 
 # Trim the bundle: test suites, Tk, and developer tooling never ship.
-# NOTE: "unittest" must NOT be excluded — torch 2.15 imports it at
+# NOTE: "unittest" must NOT be excluded -- torch 2.15 imports it at
 # import time (torch/utils/_config_module.py:13); excluding it broke
 # `import torch` in the frozen exe (build-10 run 46275887958).
 excludes += [
@@ -388,7 +388,7 @@ if os.name == "nt":
 # bundle gate could not even tell whether the DLLs were there, because
 # it looked in the wrong directory. Collect the Qt6 DLLs explicitly,
 # at dest 'PySide6', so the frozen app finds them next to the Qt*.pyd
-# extensions — which is also where PySide6/__init__.py puts the
+# extensions -- which is also where PySide6/__init__.py puts the
 # package dir on PATH at runtime. (2026-11-28, build-7 fix.)
 _QT_DLLS = []
 if os.name == "nt":
@@ -408,7 +408,7 @@ if os.name == "nt":
             print("Qt6 DLLs bundled: %d (from %s)" % (len(_QT_DLLS), _pyside6_dir))
         if not _QT_DLLS:
             print(
-                "WARNING: no Qt6*.dll found next to PySide6 — the frozen app "
+                "WARNING: no Qt6*.dll found next to PySide6 -- the frozen app "
                 "will rely on PyInstaller's implicit Qt collection."
             )
     except Exception as _e:  # Never fail the build on the explicit step.

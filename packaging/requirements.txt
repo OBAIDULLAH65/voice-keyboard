@@ -1,8 +1,8 @@
-# Voice Keyboard — core dependencies (always installed)
+# Voice Keyboard -- core dependencies (always installed)
 # ============================================================
 # Install order on the build PC:
 #   pip install -r requirements.txt
-#   pip install -r requirements-both.txt             (DEFAULT — both engines + phone mic)
+#   pip install -r requirements-both.txt             (DEFAULT -- both engines + phone mic)
 #   -- OR --
 #   pip install -r requirements-faster-whisper.txt   (small single-engine build)
 #   -- OR --
@@ -10,7 +10,7 @@
 #   pip install -r requirements-mic.txt              (later milestone only)
 #
 # Every version is pinned exactly (==). Pins were verified 2026-11-27 with
-# `pip install --dry-run` on Python 3.12.3 — both engine sets resolve cleanly.
+# `pip install --dry-run` on Python 3.12.3 -- both engine sets resolve cleanly.
 # Python: 3.12.x (CPython from python.org). Do NOT use 3.13+ yet: PySide6 6.12
 # supports it, but torch 2.9.1 + ctranslate2 4.9.1 wheels are validated here
 # for cp312 only.
@@ -39,7 +39,7 @@ PyInstaller==6.22.3
 
 # --- Global hotkey (Ctrl+Alt+V). main.py imports it lazily: if it is
 # missing the tray menu still works, but the shipped build must include
-# it or the hotkey silently does nothing. Runs as a normal user — no
+# it or the hotkey silently does nothing. Runs as a normal user -- no
 # admin needed; a failed registration is logged, never fatal.
 keyboard==0.13.5
 

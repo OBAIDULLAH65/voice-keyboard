@@ -1,5 +1,5 @@
 # ============================================================================
-# Voice Keyboard — one-command Windows build (PowerShell)
+# Voice Keyboard -- one-command Windows build (PowerShell)
 # ----------------------------------------------------------------------------
 # Usage (from any folder; the script finds its own location):
 #   .\build-windows.ps1                        (default: both)
@@ -8,13 +8,13 @@
 #   .\build-windows.ps1 -Engine transformers
 #
 # Engines:
-#   both           DEFAULT — Qwen Bengali + Distil-Whisper English +
+#   both           DEFAULT -- Qwen Bengali + Distil-Whisper English +
 #                  phone-as-mic (aiortc). The only build that runs the
 #                  app as configured. Needs ~10 GB free disk.
 #   faster-whisper Small build: Distil-Whisper / V5 only.
 #   transformers   Big build: Qwen Bengali only.
 #
-# If PowerShell blocks the script, run once (current user only — no
+# If PowerShell blocks the script, run once (current user only -- no
 # admin needed):
 #   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 #
@@ -65,12 +65,12 @@ if (-not (Test-Path $VenvPython)) {
 
 # --- [3/4] Pinned dependencies ----------------------------------------------
 # The combined set installs as ONE file so pip resolves all pins together
-# (one av, one tokenizers — see requirements-both.txt).
+# (one av, one tokenizers -- see requirements-both.txt).
 Write-Host "[3/4] Installing pinned dependencies for engine '$Engine' ..."
 & $VenvPython -m pip install -r (Join-Path $PackagingDir "requirements.txt")
 & $VenvPython -m pip install -r (Join-Path $PackagingDir "requirements-$Engine.txt")
 # Milestone 1 (live mic + Silero VAD): onnxruntime for the VAD, on every
-# build — including transformers-only (no onnxruntime in its engine file).
+# build -- including transformers-only (no onnxruntime in its engine file).
 & $VenvPython -m pip install -r (Join-Path $PackagingDir "requirements-mic.txt")
 
 # --- Model warning (don't fail the build) ------------------------------------

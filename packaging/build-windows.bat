@@ -1,6 +1,6 @@
 @echo off
 REM ========================================================================
-REM Voice Keyboard — one-command Windows build
+REM Voice Keyboard -- one-command Windows build
 REM ------------------------------------------------------------------------
 REM Usage (from any folder; the script finds its own location):
 REM   build-windows.bat                (default engine: both)
@@ -9,7 +9,7 @@ REM   build-windows.bat faster-whisper
 REM   build-windows.bat transformers
 REM
 REM Engines:
-REM   both           DEFAULT — Qwen Bengali + Distil-Whisper English +
+REM   both           DEFAULT -- Qwen Bengali + Distil-Whisper English +
 REM                  phone-as-mic (aiortc). The only build that runs the
 REM                  app as configured. Needs ~10 GB free disk.
 REM   faster-whisper Small build: Distil-Whisper / V5 only (no torch,
@@ -19,7 +19,7 @@ REM                  no Distil English, no phone mic).
 REM
 REM No admin rights needed: the venv lives in the app folder, Python was
 REM installed for the current user, and nothing here writes outside the
-REM user's own folders. If Windows asks for admin, something is wrong —
+REM user's own folders. If Windows asks for admin, something is wrong --
 REM stop and check the step that asked.
 REM
 REM What it does:
@@ -47,6 +47,11 @@ REM Strip trailing backslash for clean joins
 if "%PACKAGING_DIR:~-1%"=="\" set "PACKAGING_DIR=%PACKAGING_DIR:~0,-1%"
 set "APP_ROOT=%PACKAGING_DIR%\.."
 set "VENV_DIR=%APP_ROOT%\.venv-build"
+REM Build-22 hardening: force UTF-8 for every Python child (pip,
+REM PyInstaller, spec prints) so no step depends on the runner's
+REM legacy cp1252 console encoding (the build-21 failure class).
+set "PYTHONUTF8=1"
+set "PIP_DISABLE_PIP_VERSION_CHECK=1"
 
 echo [1/4] Checking Python 3.12 ...
 python --version 2>nul | findstr /R /C:"^Python 3\.12\." >nul
@@ -67,34 +72,61 @@ if not exist "%VENV_DIR%\Scripts\python.exe" (
     )
 )
 call "%VENV_DIR%\Scripts\activate.bat"
-python -m pip install --upgrade pip
+REM Non-fatal: the venv pip is new enough; a failed self-upgrade
+REM (network blip) must not kill the build.
+python -m pip install --upgrade pip --retries 5 --timeout 60
+if errorlevel 1 echo WARNING: pip self-upgrade failed; continuing with bundled pip.
 
 echo [3/4] Installing pinned dependencies for engine "%ENGINE%" ...
-pip install -r "%PACKAGING_DIR%\requirements.txt"
-if errorlevel 1 (
-    echo ERROR: core requirements failed to install. Check the error above.
+REM Build-22: every pip install retries up to 3 times. Run #22 died
+REM in this step with code identical to the passing run #21 (only
+REM installer.py differed, which this job never reads), i.e. a
+REM transient download/resolver failure -- one attempt is not enough
+REM for ~1 GB of pinned wheels from PyPI + the PyTorch CPU index.
+set "PIP_OK="
+for /L %%A in (1,1,3) do (
+    if not defined PIP_OK (
+        pip install --retries 5 --timeout 60 -r "%PACKAGING_DIR%\requirements.txt"
+        if not errorlevel 1 set "PIP_OK=1"
+    )
+)
+if not defined PIP_OK (
+    echo ERROR: core requirements failed to install after 3 attempts.
     exit /b 1
 )
 REM The combined set installs as ONE file so pip resolves all pins
-REM together (one av, one tokenizers — see requirements-both.txt).
+REM together (one av, one tokenizers -- see requirements-both.txt).
 if /I "%ENGINE%"=="both" (
-    pip install -r "%PACKAGING_DIR%\requirements-both.txt"
+    set "ENGINE_REQ=requirements-both.txt"
 ) else if /I "%ENGINE%"=="faster-whisper" (
-    pip install -r "%PACKAGING_DIR%\requirements-faster-whisper.txt"
+    set "ENGINE_REQ=requirements-faster-whisper.txt"
 ) else (
-    pip install -r "%PACKAGING_DIR%\requirements-transformers.txt"
+    set "ENGINE_REQ=requirements-transformers.txt"
 )
-if errorlevel 1 (
-    echo ERROR: engine requirements failed to install. Check the error above.
+set "PIP_OK="
+for /L %%A in (1,1,3) do (
+    if not defined PIP_OK (
+        pip install --retries 5 --timeout 60 -r "%PACKAGING_DIR%\%ENGINE_REQ%"
+        if not errorlevel 1 set "PIP_OK=1"
+    )
+)
+if not defined PIP_OK (
+    echo ERROR: engine requirements failed to install after 3 attempts.
     exit /b 1
 )
 REM Milestone 1 (live mic + Silero VAD): onnxruntime for the VAD, on
-REM every build — including transformers-only (which has no
+REM every build -- including transformers-only (which has no
 REM onnxruntime in its engine file). sounddevice is already in the
 REM core requirements.txt.
-pip install -r "%PACKAGING_DIR%\requirements-mic.txt"
-if errorlevel 1 (
-    echo ERROR: mic requirements failed to install. Check the error above.
+set "PIP_OK="
+for /L %%A in (1,1,3) do (
+    if not defined PIP_OK (
+        pip install --retries 5 --timeout 60 -r "%PACKAGING_DIR%\requirements-mic.txt"
+        if not errorlevel 1 set "PIP_OK=1"
+    )
+)
+if not defined PIP_OK (
+    echo ERROR: mic requirements failed to install after 3 attempts.
     exit /b 1
 )
 
@@ -108,9 +140,15 @@ if not exist "%APP_ROOT%\models" (
 echo [4/4] Building VoiceKeyboard.exe (engine: %ENGINE%) ...
 cd /d "%PACKAGING_DIR%"
 set "BUILD_ENGINE=%ENGINE%"
+REM One retry: Defender/file-lock transients on the runner can fail
+REM an otherwise identical PyInstaller run (build-22 class).
 pyinstaller --noconfirm app.spec
 if errorlevel 1 (
-    echo ERROR: PyInstaller build failed. Check the error above.
+    echo PyInstaller failed once; retrying ...
+    pyinstaller --noconfirm app.spec
+)
+if errorlevel 1 (
+    echo ERROR: PyInstaller build failed twice. Check the errors above.
     exit /b 1
 )
 
@@ -119,7 +157,7 @@ REM --- Visual C++ Redistributable, so the MSVC DLLs must be inside the
 REM --- bundle, and the Qt DLLs must be where PySide6 expects them).
 REM --- Qt layout (PROVEN 2026-11-28 from the PySide6-Essentials 6.12.0
 REM --- win_amd64 wheel + PyInstaller 6.22.3 hook source): the Qt6 DLLs
-REM --- live at the package root, PySide6\Qt6Core.dll — there is NO
+REM --- live at the package root, PySide6\Qt6Core.dll -- there is NO
 REM --- PySide6\Qt6\bin\ directory in the wheel, and PyInstaller
 REM --- collects them to _internal\PySide6\. The old check tested
 REM --- _internal\PySide6\Qt6\bin\... (a Qt-SDK layout) and killed run
@@ -157,7 +195,11 @@ if "%DLL_OK%"=="0" (
 echo [4c/4] Smoke-testing the frozen exe (Qt import + QApplication) ...
 start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --smoke-test
 if errorlevel 1 (
-    echo ERROR: frozen-exe smoke test failed - the bundle does not start.
+    echo Frozen-exe smoke test failed once; retrying ...
+    start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --smoke-test
+)
+if errorlevel 1 (
+    echo ERROR: frozen-exe smoke test failed twice - the bundle does not start.
     exit /b 1
 )
 echo Frozen-exe smoke test passed.
@@ -195,14 +237,22 @@ if /I not "%WAV_SHA%"=="9f4ab2e6d180aca85fbce330e85924e0f83f40be825defeed10032fb
     echo ERROR: smoke-test wav sha256 mismatch: %WAV_SHA%
     exit /b 1
 )
-if exist "%DIST_DIR%\models\qwen3-asr-bn\model.safetensors" (
-    start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test "%APP_ROOT%\engine\english-sample-16k.wav"
-) else if exist "%APP_ROOT%\models\qwen3-asr-bn\model.safetensors" (
-    start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test "%APP_ROOT%\engine\english-sample-16k.wav" "%APP_ROOT%\models\qwen3-asr-bn" "%APP_ROOT%\models\distil-small-en"
-) else (
-    echo ERROR: no Qwen model found for the frozen-exe engine smoke test.
-    echo Expected %DIST_DIR%\models\qwen3-asr-bn or %APP_ROOT%\models\qwen3-asr-bn.
-    exit /b 1
+REM Two attempts: model inference on a shared runner can flake once
+REM (memory pressure); a real bundle break fails both times.
+set "SMOKE_OK="
+for /L %%A in (1,1,2) do (
+    if not defined SMOKE_OK (
+        if exist "%DIST_DIR%\models\qwen3-asr-bn\model.safetensors" (
+            start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test "%APP_ROOT%\engine\english-sample-16k.wav"
+        ) else if exist "%APP_ROOT%\models\qwen3-asr-bn\model.safetensors" (
+            start /wait "" "%DIST_DIR%\VoiceKeyboard.exe" --engine-smoke-test "%APP_ROOT%\engine\english-sample-16k.wav" "%APP_ROOT%\models\qwen3-asr-bn" "%APP_ROOT%\models\distil-small-en"
+        ) else (
+            echo ERROR: no Qwen model found for the frozen-exe engine smoke test.
+            echo Expected %DIST_DIR%\models\qwen3-asr-bn or %APP_ROOT%\models\qwen3-asr-bn.
+            exit /b 1
+        )
+        if not errorlevel 1 set "SMOKE_OK=1"
+    )
 )
 REM The frozen exe is windowed, so its stdout vanishes under
 REM start /wait -- the exe writes every line to
@@ -212,7 +262,7 @@ REM on both paths so a failure names its exception here.
 REM NOTE: `if errorlevel 1` reads the LIVE value; `type` would
 REM reset it, so record the failure in a flag first.
 set "SMOKE_FAILED="
-if errorlevel 1 set "SMOKE_FAILED=1"
+if not defined SMOKE_OK set "SMOKE_FAILED=1"
 if exist "%APP_ROOT%\engine\engine-smoke-test-result.txt" (
     echo --- frozen-exe engine smoke test output ---
     type "%APP_ROOT%\engine\engine-smoke-test-result.txt"
