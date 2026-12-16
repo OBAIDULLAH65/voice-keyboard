@@ -1545,6 +1545,10 @@ def main(argv: list[str] | None = None) -> int:
     widget.language_requested.connect(
         lambda lang: (config.update({"language": lang}), config.save(),
                       log.info("Language switched to %s", lang)))
+    widget.set_font_mode(config.font_mode)
+    widget.font_requested.connect(
+        lambda mode: (config.update({"font_mode": mode}), config.save(),
+                      log.info("Font switched to %s", mode)))
     emitter.auto_stop.connect(stop_dictation)
     tray.start_requested.connect(start_dictation)
     tray.stop_requested.connect(stop_dictation)

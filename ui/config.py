@@ -83,7 +83,7 @@ DEFAULTS = {
     "bengali_engine": "qwen",
     "english_engine": "distil",
     "language": "auto",
-    "font_mode": "auto",
+    "font_mode": "unicode",
     "engine": "offline",
     "hotkey": "Ctrl+Alt+V",
     "vad_auto_stop": True,

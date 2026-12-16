@@ -36,6 +36,7 @@ class FloatingWidget(QWidget):
     settings_requested = Signal()
     expand_requested = Signal()
     language_requested = Signal(str)
+    font_requested = Signal(str)
     quit_requested = Signal()
     moved = Signal(int, int)
 
@@ -52,6 +53,7 @@ class FloatingWidget(QWidget):
         self._hold_talk = False
         self._options = None
         self._language = 'auto'
+        self._font_mode = 'unicode'
         self._live_text = ''
 
         self.setWindowTitle("Bolun")
@@ -217,6 +219,13 @@ class FloatingWidget(QWidget):
     def set_language(self, lang: str) -> None:
         self._language = lang
 
+    def set_font_mode(self, mode: str) -> None:
+        self._font_mode = mode if mode in ("unicode", "sutonnymj") else "unicode"
+
+    def _choose_font(self, mode: str) -> None:
+        self._font_mode = mode
+        self.font_requested.emit(mode)
+
     def _show_menu(self, global_pos: QPoint) -> None:
         """Options live in the bubble: small panel grows from it."""
         if self._options is not None and self._options.isVisible():
@@ -241,8 +250,14 @@ class FloatingWidget(QWidget):
         lay.setSpacing(5)
         lang_names = {"auto": "Language: Auto", "bn": "ভাষা: বাংলা",
                       "en": "Language: English"}
+        uni = "✓ " if self._font_mode != "sutonnymj" else "   "
+        sut = "✓ " if self._font_mode == "sutonnymj" else "   "
         items = [
             (lang_names.get(self._language, "Language: Auto"), self._cycle_language),
+            (f"{uni}Font: Unicode (default)",
+             lambda: self._choose_font("unicode")),
+            (f"{sut}Font: SutonnyMJ",
+             lambda: self._choose_font("sutonnymj")),
             ("⚙  Settings", self.settings_requested.emit),
             ("⤢  Open Bolun", self.expand_requested.emit),
             ("Hide for 10 minutes", self._snooze),
