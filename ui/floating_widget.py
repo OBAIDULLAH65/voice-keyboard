@@ -17,7 +17,7 @@ app — one half of the "listening but no text" bug.)
 
 from __future__ import annotations
 
-from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -155,6 +155,19 @@ class FloatingWidget(QWidget):
 
     def _on_toggle_clicked(self) -> None:
         self.toggle_requested.emit(not self._on)
+
+    def contextMenuEvent(self, event):  # noqa: N802
+        """Right-click: snooze (hide 10 min, Aqua-style) or settings."""
+        from PySide6.QtWidgets import QMenu
+        menu = QMenu(self)
+        hide = menu.addAction("Hide for 10 minutes")
+        settings = menu.addAction("Settings")
+        chosen = menu.exec(event.globalPos())
+        if chosen is hide:
+            self.hide()
+            QTimer.singleShot(10 * 60 * 1000, self.show)
+        elif chosen is settings:
+            self.settings_requested.emit()
 
     # Drag anywhere on the pill (buttons still click normally).
     def mousePressEvent(self, event):  # noqa: N802 - Qt naming

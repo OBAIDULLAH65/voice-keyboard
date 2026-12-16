@@ -1346,6 +1346,10 @@ def main(argv: list[str] | None = None) -> int:
     widget.show()
     level_emitter.level.connect(widget.set_level)
     tray.dictating_changed.connect(widget.set_on)
+    tray.status_changed.connect(
+        lambda st, msg='': widget.set_status_text(
+            ('⚠ ' + msg[:34]) if st == 'error' and msg else
+            ('● Listening — বলুন' if st == 'listening' else 'Bolun — OFF')))
 
     def _widget_moved(x: int, y: int) -> None:
         try:
