@@ -52,9 +52,12 @@ DICTATION_LABELS = {
     "continuous": "Continuous (tap once, talk until you stop)",
 }
 FONT_LABELS = {
-    "auto": "Auto",
-    "sutonnymj": "SutonnyMJ",
-    "unicode": "Unicode",
+    "auto": "Auto", "sutonnymj": "SutonnyMJ (Bijoy)",
+    "unicode": "Unicode (default)", "nikosh": "Nikosh",
+    "solaimanlipi": "SolaimanLipi", "noto_sans_bengali": "Noto Sans Bengali",
+    "sonar_bangla": "Sonar Bangla", "calibri": "Calibri (English default)",
+    "arial": "Arial", "times_new_roman": "Times New Roman",
+    "cambria": "Cambria", "georgia": "Georgia",
 }
 ENGINE_LABELS = {"offline": "Offline", "online": "Online"}
 
