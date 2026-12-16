@@ -1174,9 +1174,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         window.set_models_status(
             False, "missing — run the installer again")
-    window.show()
+    # Owner order 2026-12-16: the small side widget is the primary
+    # surface — Bolun opens as the widget only; the full window opens
+    # from the widget expand button, never required for ON/OFF.
+    window.hide()
     tray.show_info("Bolun",
-                   "Bolun চলছে — Start dictation চাপো")
+                   "Bolun পাশে ছোট হয়ে আছে — ON চাপলেই লেখা শুরু")
 
     # Build-9 fail-fast engine check: the engine loads LAZILY at the
     # first transcription, so a broken engine used to hide behind the
