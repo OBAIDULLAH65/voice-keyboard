@@ -63,7 +63,7 @@ class FloatingWidget(QWidget):
         )
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setFixedSize(120, 112)
+        self.setFixedSize(64, 84)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip("Bolun — tap: ON/OFF, hold: talk, double-tap/right-click: options, drag: move")
 
@@ -102,6 +102,8 @@ class FloatingWidget(QWidget):
     def set_live_text(self, text: str) -> None:
         # Owner 17:31: recognised words visible immediately.
         self._live_text = (text or '').strip()[-42:]
+        if self._live_text:
+            self.setFixedSize(120, 112)  # grow only to show live words
         self.setToolTip(self._live_text or 'Bolun')
         self.update()
 
@@ -135,7 +137,7 @@ class FloatingWidget(QWidget):
     def paintEvent(self, event):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        cx, cy, r = 60.0, 30.0, 24.0
+        cx, cy, r = self.width()/2, 30.0, 24.0
 
         # soft shadow
         p.setPen(Qt.PenStyle.NoPen)
@@ -166,16 +168,16 @@ class FloatingWidget(QWidget):
                 p.drawRoundedRect(QRectF(cx - 14 + i * 6.5, cy - h / 2, 3.6, h), 1.8, 1.8)
             label = self._timer_text()
             p.setBrush(GREEN_DARK)
-            p.drawRoundedRect(QRectF(38, 60, 44, 18), 9, 9)
+            p.drawRoundedRect(QRectF(cx-22, 60, 44, 18), 9, 9)
             p.setPen(WHITE)
             font = QFont(); font.setPixelSize(11); font.setBold(True); p.setFont(font)
-            p.drawText(QRectF(38, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
+            p.drawText(QRectF(cx-22, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
             if self._live_text:
                 p.setBrush(WHITE)
-                p.drawRoundedRect(QRectF(4, 82, 112, 26), 8, 8)
+                p.drawRoundedRect(QRectF(4, 82, self.width()-8, 26), 8, 8)
                 p.setPen(INK)
                 f2 = QFont(); f2.setPixelSize(12); p.setFont(f2)
-                p.drawText(QRectF(8, 82, 104, 26),
+                p.drawText(QRectF(8, 82, self.width()-16, 26),
                            Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
                            self._live_text)
             p.end()
@@ -196,13 +198,13 @@ class FloatingWidget(QWidget):
         label = self._timer_text()
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(WHITE if not self._on else GREEN_DARK)
-        p.drawRoundedRect(QRectF(38, 60, 44, 18), 9, 9)
+        p.drawRoundedRect(QRectF(cx-22, 60, 44, 18), 9, 9)
         p.setPen(WHITE if self._on else INK)
         font = QFont()
         font.setPixelSize(11)
         font.setBold(True)
         p.setFont(font)
-        p.drawText(QRectF(38, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
+        p.drawText(QRectF(cx-22, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
         p.end()
 
     # -- interaction: tap toggles, drag moves, long-press opens menu -----
