@@ -266,6 +266,26 @@ def test_qt() -> None:
               mwin.isHidden() and closed.get("yes") is True
               and _QApp.instance() is not None)
 
+        # --- floating widget (2026-12-16 ON/OFF side pill) ---
+        from ui.floating_widget import FloatingWidget
+        from PySide6.QtCore import Qt as _Qt
+        fw = FloatingWidget()
+        check("floating widget starts OFF", fw.is_on is False
+              and fw.toggle_btn.text() == "OFF")
+        check("floating widget never takes focus",
+              bool(fw.windowFlags() & _Qt.WindowType.WindowDoesNotAcceptFocus)
+              and fw.toggle_btn.focusPolicy() == _Qt.FocusPolicy.NoFocus)
+        toggled: dict = {}
+        fw.toggle_requested.connect(lambda on: toggled.update(on=on))
+        fw.toggle_btn.click()
+        check("widget OFF click requests ON", toggled.get("on") is True)
+        fw.set_on(True)
+        check("widget ON shows listening",
+              fw.toggle_btn.text() == "ON" and "Listening" in fw.status_label.text())
+        fw.set_level(0.8)
+        check("widget level shows while ON", "Listening" in fw.status_label.text())
+        fw.set_on(False)
+
         # --- settings ---
         win = SettingsWindow(cfg)
         check("settings window constructs", win is not None)

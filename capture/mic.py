@@ -284,7 +284,7 @@ class PushToTalkRecorder:
                  max_duration_s: float = 120.0,
                  frame_samples: int = FRAME_SAMPLES,
                  pre_speech_pad_s: float = 0.3,
-                 on_level=None):
+                 on_level=None, on_auto_stop=None):
         """on_level (build-8): optional callable(level 0.0-1.0) fed a
         live mic level per frame (throttled to ~10 Hz) for the main
         window's level bar. Never blocks or breaks the recording:
@@ -296,6 +296,7 @@ class PushToTalkRecorder:
         self.frame_samples = frame_samples
         self.pre_speech_pad_s = pre_speech_pad_s
         self.on_level = on_level
+        self.on_auto_stop = on_auto_stop
         self._level_tick = 0
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -420,4 +421,10 @@ class PushToTalkRecorder:
         )
         with self._lock:
             self._result = result
+        if stopped_by in ("vad_auto_stop", "max_duration") \
+                and self.on_auto_stop is not None:
+            try:
+                self.on_auto_stop(result)
+            except Exception:
+                pass
         return result

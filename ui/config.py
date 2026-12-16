@@ -104,7 +104,10 @@ DEFAULTS = {
     "quiet_gain_db": 18.0,
     "quiet_vad_threshold_dbfs": -50.0,
     "quiet_noise_suppression": False,
-    "dictation_mode": "push_to_talk",
+    "dictation_mode": "continuous",
+    "review_before_type": False,
+    "widget_x": -1,
+    "widget_y": -1,
     "silence_gap_s": 0.8,
     "notes_dir": "",
     "notes_summary_sentences": 5,
@@ -256,6 +259,18 @@ class Config:
         return bool(self._data["quiet_noise_suppression"])
 
     @property
+    def review_before_type(self) -> bool:
+        return bool(self._data["review_before_type"])
+
+    @property
+    def widget_x(self) -> int:
+        return int(self._data["widget_x"])
+
+    @property
+    def widget_y(self) -> int:
+        return int(self._data["widget_y"])
+
+    @property
     def dictation_mode(self) -> str:
         return str(self._data["dictation_mode"])
 
@@ -339,7 +354,8 @@ class Config:
                        "password_guard", "paste_long_text",
                        "dictionary_enabled", "dictionary_hotwords",
                        "spelling_enabled", "quiet_mode",
-                       "quiet_noise_suppression", "screen_context_enabled"):
+                       "quiet_noise_suppression", "screen_context_enabled",
+                       "review_before_type"):
                 value = bool(value)
             if key in ("quiet_gain_db", "quiet_vad_threshold_dbfs",
                        "silence_gap_s"):
@@ -377,6 +393,9 @@ class Config:
                     raise ValueError(
                         "vocab_import_sources must be a list of str, "
                         "got %r" % (value,))
+            if key in ("widget_x", "widget_y"):
+                if not isinstance(value, int) or isinstance(value, bool):
+                    raise ValueError(f"{key} must be an int, got {value!r}")
             if key == "long_text_threshold":
                 if not isinstance(value, int) or isinstance(value, bool) \
                         or value < 0:

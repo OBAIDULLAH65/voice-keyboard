@@ -249,7 +249,7 @@ def get_vad(cfg=None):
         return None
 
 
-def _start_continuous_session(source, vad, tray: TrayApp, on_level=None):
+def _start_continuous_session(source, vad, tray: TrayApp, on_level=None, on_segment=None):
     """Start a Wave 4 #6 continuous session on a worker thread.
 
     ``source`` is an AudioSource and ``vad`` the real Silero VAD —
@@ -278,7 +278,8 @@ def _start_continuous_session(source, vad, tray: TrayApp, on_level=None):
 
         session = ContinuousDictationSession(
             source, vad=vad, transcribe_fn=engine.transcribe_file,
-            silence_gap_s=cfg.silence_gap_s, on_level=on_level)
+            silence_gap_s=cfg.silence_gap_s, on_level=on_level,
+            on_segment=on_segment)
         session.start_in_thread()
         log.info("Continuous dictation session started.")
         return session
@@ -801,7 +802,9 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 return
             cfg = load_config()
             result = safe_type(
-                edited, target=target, expected_hwnd=expected_hwnd,
+                edited, target=target,
+                expected_hwnd=(expected_hwnd
+                               if load_config().review_before_type else None),
                 password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
@@ -834,6 +837,14 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
         # app before any keystroke is sent (see docstring above).
         QTimer.singleShot(150, _inner)
 
+    # Owner order 2026-12-16: ON = text types at the cursor directly.
+    # The review dialog stole focus from the target app, so text never
+    # landed there ("listening but no text"). Review is now opt-in
+    # (Settings -> review_before_type, default off).
+    if not load_config().review_before_type:
+        _run(text if text.endswith((" ", "\n")) else text + " ",
+             allow_box=True)
+        return
     dlg = ReviewDialog(text)
     dlg.type_requested.connect(_do_type)
     dlg.discard_requested.connect(lambda: log.info("Transcript discarded by user"))
@@ -923,6 +934,8 @@ class _TranscriptEmitter(QObject):
     """
 
     ready = Signal(str)   # transcript text -> on_transcript_ready
+    segment = Signal(str)  # one continuous segment -> type at cursor now
+    auto_stop = Signal()   # VAD/max-duration ended push-to-talk by itself
     empty = Signal()      # nothing recorded / empty transcript
     error = Signal(str)   # plain error message for the tray
 
@@ -1086,6 +1099,19 @@ def _run_engine_smoke_test(args: list[str]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = list(argv if argv is not None else sys.argv)
+    if "--type-test" in args:
+        # Laptop proof path: type the given text at the cursor after a
+        # short delay (focus the target app meanwhile), then exit.
+        import time as _time
+        rest = args[args.index("--type-test") + 1:]
+        delay = 3.0
+        if rest and rest[0].replace(".", "", 1).isdigit():
+            delay = float(rest[0]); rest = rest[1:]
+        _time.sleep(delay)
+        from vk_typing import safe_type
+        result = safe_type(" ".join(rest) or "Bolun test")
+        print("TYPE-TEST", result, flush=True)
+        return 0 if result["status"] in ("typed", "pasted") else 1
     if "--engine-smoke-test" in args:
         # Build-9: frozen-exe engine check (CI) — before QApplication,
         # so it also works headless; no Qt, no mic, no tray.
@@ -1306,6 +1332,27 @@ def main(argv: list[str] | None = None) -> int:
     emitter.ready.connect(lambda text: on_transcript_ready(text, tray))
     emitter.empty.connect(lambda: tray.set_status("idle"))
     emitter.error.connect(lambda msg: tray.set_status("error", msg))
+    emitter.segment.connect(lambda text: on_transcript_ready(text, tray))
+
+    # Floating side widget (owner order 2026-12-16): small ON/OFF pill
+    # at the side of the screen, never steals focus from the target app.
+    from ui.floating_widget import FloatingWidget
+    widget = FloatingWidget()
+    widget.place_at_side(config.widget_x if config.widget_x >= 0 else None,
+                         config.widget_y if config.widget_y >= 0 else None)
+    widget.show()
+    level_emitter.level.connect(widget.set_level)
+    tray.dictating_changed.connect(widget.set_on)
+
+    def _widget_moved(x: int, y: int) -> None:
+        try:
+            config.update({"widget_x": x, "widget_y": y})
+            config.save()
+        except Exception:
+            pass
+    widget.moved.connect(_widget_moved)
+    widget.expand_requested.connect(
+        lambda: (window.show(), window.raise_(), window.activateWindow()))
 
     state = {"dictating": False, "session": None, "recorder": None,
              "notes": {}}
@@ -1362,7 +1409,9 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             log.warning("Continuous session stop failed: %s", exc)
             text = ""
-        if text:
+        # Segments were already typed at the cursor as they finished
+        # (on_segment). Only in review mode is the whole text shown.
+        if text and load_config().review_before_type:
             emitter.ready.emit(text)
         else:
             emitter.empty.emit()
@@ -1397,7 +1446,8 @@ def main(argv: list[str] | None = None) -> int:
                 log.warning(msg)
                 return
             session = _start_continuous_session(
-                source, vad, tray, on_level=level_emitter.level.emit)
+                source, vad, tray, on_level=level_emitter.level.emit,
+                on_segment=emitter.segment.emit)
             if session is None:
                 try:
                     source.close()
@@ -1431,7 +1481,8 @@ def main(argv: list[str] | None = None) -> int:
             source, vad=vad,
             auto_stop_silence_s=(config.vad_auto_stop_silence_s
                                  if config.vad_auto_stop else None),
-            on_level=level_emitter.level.emit)
+            on_level=level_emitter.level.emit,
+            on_auto_stop=lambda _r: emitter.auto_stop.emit())
         recorder.start()
         state["recorder"] = recorder
         state["dictating"] = True
@@ -1469,6 +1520,15 @@ def main(argv: list[str] | None = None) -> int:
         settings_win.raise_()
         settings_win.activateWindow()
 
+    def _widget_toggle(on: bool) -> None:
+        if on:
+            window.hide()  # shrink to the side widget; cursor stays put
+            start_dictation()
+        else:
+            stop_dictation()
+    widget.toggle_requested.connect(_widget_toggle)
+    widget.settings_requested.connect(open_settings)
+    emitter.auto_stop.connect(stop_dictation)
     tray.start_requested.connect(start_dictation)
     tray.stop_requested.connect(stop_dictation)
     tray.notes_requested.connect(

@@ -149,6 +149,10 @@ class SettingsWindow(QDialog):
         form.addRow("Dictation:", self.dictation_combo)
         self.quiet_check = QCheckBox("Whisper / quiet mode (boost soft speech)", self)
         form.addRow("Quiet mode:", self.quiet_check)
+        self.review_check = QCheckBox(
+            "Review text before typing (off = types at cursor directly)",
+            self)
+        form.addRow("Review:", self.review_check)
         self.context_check = QCheckBox(
             "Read the foreground window's text to fix names (on this PC only)",
             self)
@@ -189,6 +193,7 @@ class SettingsWindow(QDialog):
         self._set_combo(self.dictation_combo, cfg.dictation_mode)
         self.quiet_check.setChecked(cfg.quiet_mode)
         self.context_check.setChecked(cfg.screen_context_enabled)
+        self.review_check.setChecked(cfg.review_before_type)
 
     @staticmethod
     def _set_combo(combo: QComboBox, value: str) -> None:
@@ -211,6 +216,7 @@ class SettingsWindow(QDialog):
             "dictation_mode": self.dictation_combo.currentData(),
             "quiet_mode": self.quiet_check.isChecked(),
             "screen_context_enabled": self.context_check.isChecked(),
+            "review_before_type": self.review_check.isChecked(),
         }
 
     # -- slots ----------------------------------------------------------

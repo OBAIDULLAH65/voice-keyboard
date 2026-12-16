@@ -85,7 +85,7 @@ class ContinuousDictationSession:
                  frame_samples: int = FRAME_SAMPLES,
                  sample_rate: int = SAMPLE_RATE,
                  keep_audio: bool = False,
-                 on_level=None):
+                 on_level=None, on_segment=None):
         """on_level (build-8): optional callable(level 0.0-1.0) fed a
         live mic level per frame (throttled to ~10 Hz) for the main
         window's level bar. A failing callback is swallowed."""
@@ -97,6 +97,7 @@ class ContinuousDictationSession:
         self.sample_rate = sample_rate
         self.keep_audio = keep_audio
         self.on_level = on_level
+        self.on_segment = on_segment
         self._level_tick = 0
         self.segments: list[Segment] = []
         self._stop = threading.Event()
@@ -250,7 +251,13 @@ class ContinuousDictationSession:
             # One bad segment must not kill the session or lose the
             # segments already collected; record it as empty.
             text = ""
-        self.segments.append(Segment(
+        seg = Segment(
             index=index, text=text, start_s=start_s,
             duration_s=duration_s,
-            pcm_bytes=pcm if self.keep_audio else b""))
+            pcm_bytes=pcm if self.keep_audio else b"")
+        self.segments.append(seg)
+        if self.on_segment is not None and text:
+            try:
+                self.on_segment(text)
+            except Exception:
+                pass  # typing must never kill the session
