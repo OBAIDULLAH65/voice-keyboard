@@ -52,6 +52,7 @@ class FloatingWidget(QWidget):
         self._hold_talk = False
         self._options = None
         self._language = 'auto'
+        self._live_text = ''
 
         self.setWindowTitle("Bolun")
         self.setWindowFlags(
@@ -62,7 +63,7 @@ class FloatingWidget(QWidget):
         )
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setFixedSize(64, 84)
+        self.setFixedSize(120, 112)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip("Bolun — tap: ON/OFF, hold: talk, double-tap/right-click: options, drag: move")
 
@@ -98,6 +99,12 @@ class FloatingWidget(QWidget):
             self.setToolTip(text)
         self.update()
 
+    def set_live_text(self, text: str) -> None:
+        # Owner 17:31: recognised words visible immediately.
+        self._live_text = (text or '').strip()[-42:]
+        self.setToolTip(self._live_text or 'Bolun')
+        self.update()
+
     def set_level(self, level: float) -> None:
         if not self._on:
             return
@@ -128,7 +135,7 @@ class FloatingWidget(QWidget):
     def paintEvent(self, event):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        cx, cy, r = 32.0, 30.0, 24.0
+        cx, cy, r = 60.0, 30.0, 24.0
 
         # soft shadow
         p.setPen(Qt.PenStyle.NoPen)
@@ -159,10 +166,18 @@ class FloatingWidget(QWidget):
                 p.drawRoundedRect(QRectF(cx - 14 + i * 6.5, cy - h / 2, 3.6, h), 1.8, 1.8)
             label = self._timer_text()
             p.setBrush(GREEN_DARK)
-            p.drawRoundedRect(QRectF(10, 60, 44, 18), 9, 9)
+            p.drawRoundedRect(QRectF(38, 60, 44, 18), 9, 9)
             p.setPen(WHITE)
             font = QFont(); font.setPixelSize(11); font.setBold(True); p.setFont(font)
-            p.drawText(QRectF(10, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
+            p.drawText(QRectF(38, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
+            if self._live_text:
+                p.setBrush(WHITE)
+                p.drawRoundedRect(QRectF(4, 82, 112, 26), 8, 8)
+                p.setPen(INK)
+                f2 = QFont(); f2.setPixelSize(12); p.setFont(f2)
+                p.drawText(QRectF(8, 82, 104, 26),
+                           Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
+                           self._live_text)
             p.end()
             return
         # mic glyph (drawn, no emoji font dependence)
@@ -181,13 +196,13 @@ class FloatingWidget(QWidget):
         label = self._timer_text()
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(WHITE if not self._on else GREEN_DARK)
-        p.drawRoundedRect(QRectF(10, 60, 44, 18), 9, 9)
+        p.drawRoundedRect(QRectF(38, 60, 44, 18), 9, 9)
         p.setPen(WHITE if self._on else INK)
         font = QFont()
         font.setPixelSize(11)
         font.setBold(True)
         p.setFont(font)
-        p.drawText(QRectF(10, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
+        p.drawText(QRectF(38, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
         p.end()
 
     # -- interaction: tap toggles, drag moves, long-press opens menu -----

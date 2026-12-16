@@ -278,7 +278,7 @@ def _start_continuous_session(source, vad, tray: TrayApp, on_level=None, on_segm
 
         session = ContinuousDictationSession(
             source, vad=vad, transcribe_fn=engine.transcribe_file,
-            silence_gap_s=cfg.silence_gap_s, on_level=on_level,
+            silence_gap_s=min(cfg.silence_gap_s, 0.6), on_level=on_level,
             on_segment=on_segment)
         session.start_in_thread()
         log.info("Continuous dictation session started.")
@@ -808,7 +808,7 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
-                app_profiles=cfg.app_profiles)
+                app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
             status = result["status"]
             if status in ("typed", "pasted"):
                 tray.set_status("idle")
@@ -1345,6 +1345,7 @@ def main(argv: list[str] | None = None) -> int:
                          config.widget_y if config.widget_y >= 0 else None)
     widget.show()
     level_emitter.level.connect(widget.set_level)
+    emitter.segment.connect(widget.set_live_text)
     tray.dictating_changed.connect(widget.set_on)
     tray.status_changed.connect(
         lambda st, msg='': widget.set_status_text(
@@ -1423,7 +1424,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             emitter.empty.emit()
 
-    def start_dictation() -> None:
+    def start_dictation(force_continuous: bool = False) -> None:
         """Start recording (M1): live mic + Silero VAD.
 
         Push-to-talk (default): record until Stop (or VAD auto-stop
@@ -1440,7 +1441,7 @@ def main(argv: list[str] | None = None) -> int:
         if source is None:
             _mic_unavailable("dictation")
             return
-        if config.dictation_mode == "continuous":
+        if force_continuous or config.dictation_mode == "continuous":
             vad = get_vad()
             if vad is None:
                 try:
@@ -1530,7 +1531,10 @@ def main(argv: list[str] | None = None) -> int:
     def _widget_toggle(on: bool) -> None:
         if on:
             window.hide()  # shrink to the side widget; cursor stays put
-            start_dictation()
+            # Owner 17:31: words must appear as he speaks. Bubble ON
+            # is always continuous live segment typing, even if an old
+            # saved config says push_to_talk.
+            start_dictation(force_continuous=True)
         else:
             stop_dictation()
     widget.toggle_requested.connect(_widget_toggle)

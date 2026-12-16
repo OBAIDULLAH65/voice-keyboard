@@ -355,7 +355,7 @@ def type_for_target(text, target=None):
 def safe_type(text, target=None, expected_hwnd=None,
               password_guard=True, paste_long_text=True,
               long_text_threshold=LONG_TEXT_PASTE_THRESHOLD,
-              app_profiles=None):
+              app_profiles=None, font_mode="unicode"):
     """Type *text* at the cursor with the safety checks. Returns a dict:
 
       {"status": "typed" | "pasted" | "blocked-password" |
@@ -437,7 +437,12 @@ def safe_type(text, target=None, expected_hwnd=None,
     if profile["font"] == "unicode":
         target = "browser"
     elif profile["font"] == "sutonnymj":
-        target = "desktop"
+        target = "sutonny"
+    elif font_mode == "sutonnymj":
+        target = "sutonny"
+    else:
+        # auto/unicode: normal Unicode everywhere (owner rule).
+        target = "browser"
 
     prepared = prepare_text_for_class(text, cls)
     converted = convert_for_target(prepared, target)

@@ -91,16 +91,20 @@ def to_unicode(text):
 def convert_for_target(text, target):
     """Convert recognised (Unicode) text for the foreground app.
 
-    target in {"desktop", "browser"}:
-      - "desktop": SutonnyMJ (Word, Notepad, WhatsApp desktop, ...).
-      - "browser": Unicode, unchanged -- any browser, always.
+    target in {"desktop", "browser", "sutonny"}:
+      - "desktop"/"browser": Unicode, unchanged. Owner rule
+        2026-12-16: dictated text is normal editable Unicode
+        everywhere (Notepad/WhatsApp/Word/browser). The old
+        desktop->SutonnyMJ default typed Bijoy gibberish into
+        Unicode apps (log 17:16, 49 chars, no Bengali seen).
+      - "sutonny": SutonnyMJ, ONLY when explicitly chosen.
     """
     text = _require_text(text)
-    if target == "desktop":
+    if target == "sutonny":
         return to_sutonny(text)
-    if target == "browser":
+    if target in ("desktop", "browser"):
         return text
-    raise ValueError("target must be 'desktop' or 'browser', got %r" % (target,))
+    raise ValueError("target must be 'desktop', 'browser' or 'sutonny', got %r" % (target,))
 
 
 def is_sutonny_installed():

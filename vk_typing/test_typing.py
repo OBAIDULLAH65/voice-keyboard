@@ -114,7 +114,8 @@ def main():
     sample = SENTENCES[0]
     desktop = fonts.convert_for_target(sample, "desktop")
     browser = fonts.convert_for_target(sample, "browser")
-    check("desktop -> SutonnyMJ", desktop == fonts.to_sutonny(sample))
+    check("desktop -> Unicode (owner rule)", desktop == sample)
+    check("sutonny explicit", fonts.convert_for_target(sample, "sutonny") == fonts.to_sutonny(sample))
     check("browser -> Unicode unchanged", browser == sample)
     check("desktop != browser output", desktop != browser)
     try:
