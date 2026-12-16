@@ -13,11 +13,12 @@ CRITICAL: never steal keyboard focus from the dictation target app
 
 from __future__ import annotations
 
+import math
 import time
 
 from PySide6.QtCore import QPoint, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QPainter, QPen
-from PySide6.QtWidgets import QMenu, QWidget
+from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 GREEN = QColor("#1e9e4a")
 GREEN_DARK = QColor("#137333")
@@ -34,6 +35,8 @@ class FloatingWidget(QWidget):
     toggle_requested = Signal(bool)
     settings_requested = Signal()
     expand_requested = Signal()
+    language_requested = Signal(str)
+    quit_requested = Signal()
     moved = Signal(int, int)
 
     def __init__(self, parent=None):
@@ -46,6 +49,9 @@ class FloatingWidget(QWidget):
         self._drag_offset: QPoint | None = None
         self._dragging = False
         self._long_pressed = False
+        self._hold_talk = False
+        self._options = None
+        self._language = 'auto'
 
         self.setWindowTitle("Bolun")
         self.setWindowFlags(
@@ -58,7 +64,7 @@ class FloatingWidget(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setFixedSize(64, 84)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip("Bolun — tap: ON/OFF, drag: move, right-click: menu")
+        self.setToolTip("Bolun — tap: ON/OFF, hold: talk, double-tap/right-click: options, drag: move")
 
         self._tick = QTimer(self)
         self._tick.setInterval(500)
@@ -143,6 +149,22 @@ class FloatingWidget(QWidget):
         p.setBrush(body)
         p.drawEllipse(QRectF(cx - r, cy - r, 2 * r, 2 * r))
 
+        if self._on:
+            # subtle waveform bars + gentle pulse while listening
+            phase = time.monotonic() * 6
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(WHITE)
+            for i in range(5):
+                h = 6 + 14 * max(0.15, self._level) * abs(math.sin(phase + i * 0.9))
+                p.drawRoundedRect(QRectF(cx - 14 + i * 6.5, cy - h / 2, 3.6, h), 1.8, 1.8)
+            label = self._timer_text()
+            p.setBrush(GREEN_DARK)
+            p.drawRoundedRect(QRectF(10, 60, 44, 18), 9, 9)
+            p.setPen(WHITE)
+            font = QFont(); font.setPixelSize(11); font.setBold(True); p.setFont(font)
+            p.drawText(QRectF(10, 60, 44, 18), Qt.AlignmentFlag.AlignCenter, label)
+            p.end()
+            return
         # mic glyph (drawn, no emoji font dependence)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(WHITE)
@@ -170,23 +192,76 @@ class FloatingWidget(QWidget):
 
     # -- interaction: tap toggles, drag moves, long-press opens menu -----
     def _on_long_press(self) -> None:
-        if self._press_pos is not None and not self._dragging:
-            self._long_pressed = True
-            self._show_menu(self.mapToGlobal(QPoint(32, 30)))
+        # Hold-to-talk: press-and-hold starts, release stops (Wispr-style).
+        if self._press_pos is not None and not self._dragging and not self._on:
+            self._hold_talk = True
+            self.toggle_requested.emit(True)
+
+    def set_language(self, lang: str) -> None:
+        self._language = lang
 
     def _show_menu(self, global_pos: QPoint) -> None:
-        menu = QMenu(self)
-        settings = menu.addAction("⚙  Settings")
-        expand = menu.addAction("⤢  Open Bolun")
-        hide = menu.addAction("Hide for 10 minutes")
-        chosen = menu.exec(global_pos)
-        if chosen is settings:
-            self.settings_requested.emit()
-        elif chosen is expand:
-            self.expand_requested.emit()
-        elif chosen is hide:
-            self.hide()
-            QTimer.singleShot(10 * 60 * 1000, self.show)
+        """Options live in the bubble: small panel grows from it."""
+        if self._options is not None and self._options.isVisible():
+            self._options.hide()
+            return
+        panel = QWidget(None)
+        panel.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+            | Qt.WindowType.WindowDoesNotAcceptFocus)
+        panel.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        panel.setStyleSheet(
+            "QWidget { background: #ffffff; border: 1px solid #dadce0;"
+            " border-radius: 14px; }"
+            "QPushButton { background: #f1f3f4; color: #202124; border: none;"
+            " border-radius: 9px; padding: 7px 12px; font-size: 13px;"
+            " text-align: left; }"
+            "QPushButton:hover { background: #e8eaed; }")
+        lay = QVBoxLayout(panel)
+        lay.setContentsMargins(8, 8, 8, 8)
+        lay.setSpacing(5)
+        lang_names = {"auto": "Language: Auto", "bn": "ভাষা: বাংলা",
+                      "en": "Language: English"}
+        items = [
+            (lang_names.get(self._language, "Language: Auto"), self._cycle_language),
+            ("⚙  Settings", self.settings_requested.emit),
+            ("⤢  Open Bolun", self.expand_requested.emit),
+            ("Hide for 10 minutes", self._snooze),
+            ("Quit Bolun", self.quit_requested.emit),
+        ]
+        for label, fn in items:
+            btn = QPushButton(label)
+            btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            btn.clicked.connect(lambda _=False, f=fn: (panel.hide(), f()))
+            lay.addWidget(btn)
+        panel.adjustSize()
+        screen = QGuiApplication.primaryScreen()
+        geo = screen.availableGeometry() if screen else None
+        x = self.x() - panel.width() - 8
+        if geo is not None and x < geo.left():
+            x = self.x() + self.width() + 8
+        y = self.y()
+        if geo is not None:
+            y = max(geo.top(), min(y, geo.bottom() - panel.height()))
+        panel.move(x, y)
+        panel.show()
+        self._options = panel
+
+    def _cycle_language(self) -> None:
+        order = ["auto", "bn", "en"]
+        nxt = order[(order.index(self._language) + 1) % len(order)] \
+            if self._language in order else "bn"
+        self._language = nxt
+        self.language_requested.emit(nxt)
+
+    def _snooze(self) -> None:
+        self.hide()
+        QTimer.singleShot(10 * 60 * 1000, self.show)
+
+    def mouseDoubleClickEvent(self, event):  # noqa: N802
+        self._show_menu(event.globalPosition().toPoint())
 
     def contextMenuEvent(self, event):  # noqa: N802
         self._show_menu(event.globalPos())
@@ -214,8 +289,16 @@ class FloatingWidget(QWidget):
     def mouseReleaseEvent(self, event):  # noqa: N802
         self._long_press.stop()
         if event.button() == Qt.MouseButton.LeftButton:
-            if self._dragging:
-                self.moved.emit(self.x(), self.y())
+            if self._hold_talk:
+                self._hold_talk = False
+                self.toggle_requested.emit(False)
+            elif self._dragging:
+                screen = QGuiApplication.primaryScreen()
+                geo = screen.availableGeometry() if screen else None
+                if geo is not None and self.y() + self.height() >= geo.bottom() - 4:
+                    self._snooze()  # drag to bottom edge = hide
+                else:
+                    self.moved.emit(self.x(), self.y())
             elif not self._long_pressed:
                 self.toggle_requested.emit(not self._on)
             self._press_pos = None

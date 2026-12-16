@@ -1535,6 +1535,11 @@ def main(argv: list[str] | None = None) -> int:
             stop_dictation()
     widget.toggle_requested.connect(_widget_toggle)
     widget.settings_requested.connect(open_settings)
+    widget.quit_requested.connect(app.quit)
+    widget.set_language(config.language)
+    widget.language_requested.connect(
+        lambda lang: (config.update({"language": lang}), config.save(),
+                      log.info("Language switched to %s", lang)))
     emitter.auto_stop.connect(stop_dictation)
     tray.start_requested.connect(start_dictation)
     tray.stop_requested.connect(stop_dictation)
