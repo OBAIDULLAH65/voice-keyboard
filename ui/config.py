@@ -123,7 +123,7 @@ DEFAULTS = {
 }
 
 LANGUAGES = ("bn", "en", "auto")
-FONT_MODES = ("auto", "sutonnymj", "unicode")
+FONT_MODES = ("auto", "sutonnymj", "unicode", "nikosh", "solaimanlipi", "noto_sans_bengali", "sonar_bangla", "calibri", "arial", "times_new_roman", "cambria", "georgia")
 ENGINES = ("offline", "online")
 BENGALI_ENGINES = ("qwen", "whisper")
 ENGLISH_ENGINES = ("distil", "omikhan", "whisper")

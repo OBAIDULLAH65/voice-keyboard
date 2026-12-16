@@ -220,7 +220,7 @@ class FloatingWidget(QWidget):
         self._language = lang
 
     def set_font_mode(self, mode: str) -> None:
-        self._font_mode = mode if mode in ("unicode", "sutonnymj") else "unicode"
+        self._font_mode = mode
 
     def _choose_font(self, mode: str) -> None:
         self._font_mode = mode
@@ -250,14 +250,21 @@ class FloatingWidget(QWidget):
         lay.setSpacing(5)
         lang_names = {"auto": "Language: Auto", "bn": "ভাষা: বাংলা",
                       "en": "Language: English"}
-        uni = "✓ " if self._font_mode != "sutonnymj" else "   "
-        sut = "✓ " if self._font_mode == "sutonnymj" else "   "
-        items = [
-            (lang_names.get(self._language, "Language: Auto"), self._cycle_language),
-            (f"{uni}Font: Unicode (default)",
-             lambda: self._choose_font("unicode")),
-            (f"{sut}Font: SutonnyMJ",
-             lambda: self._choose_font("sutonnymj")),
+        fonts = [("unicode", "Unicode (default)"), ("nikosh", "Nikosh"),
+                 ("solaimanlipi", "SolaimanLipi"),
+                 ("noto_sans_bengali", "Noto Sans Bengali"),
+                 ("sonar_bangla", "Sonar Bangla"),
+                 ("sutonnymj", "SutonnyMJ (Bijoy)"),
+                 ("calibri", "Calibri (English default)"),
+                 ("arial", "Arial"), ("times_new_roman", "Times New Roman"),
+                 ("cambria", "Cambria"), ("georgia", "Georgia")]
+        items = [(lang_names.get(self._language, "Language: Auto"),
+                  self._cycle_language)]
+        for mode, label in fonts:
+            mark = "✓ " if self._font_mode == mode else "   "
+            items.append((f"{mark}Font: {label}",
+                          lambda m=mode: self._choose_font(m)))
+        items += [
             ("⚙  Settings", self.settings_requested.emit),
             ("⤢  Open Bolun", self.expand_requested.emit),
             ("🙈  Hide bubble (10 min)", self._snooze),
