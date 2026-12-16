@@ -1109,7 +1109,8 @@ def main(argv: list[str] | None = None) -> int:
             delay = float(rest[0]); rest = rest[1:]
         _time.sleep(delay)
         from vk_typing import safe_type
-        result = safe_type(" ".join(rest) or "Bolun test")
+        cfg = load_config()
+        result = safe_type(" ".join(rest) or "Bolun test", app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
         print("TYPE-TEST", result, flush=True)
         return 0 if result["status"] in ("typed", "pasted") else 1
     if "--engine-smoke-test" in args:
