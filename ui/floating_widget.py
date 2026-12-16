@@ -260,7 +260,7 @@ class FloatingWidget(QWidget):
              lambda: self._choose_font("sutonnymj")),
             ("⚙  Settings", self.settings_requested.emit),
             ("⤢  Open Bolun", self.expand_requested.emit),
-            ("Hide for 10 minutes", self._snooze),
+            ("🙈  Hide bubble (10 min)", self._snooze),
             ("Quit Bolun", self.quit_requested.emit),
         ]
         for label, fn in items:
@@ -271,15 +271,39 @@ class FloatingWidget(QWidget):
         panel.adjustSize()
         screen = QGuiApplication.primaryScreen()
         geo = screen.availableGeometry() if screen else None
-        x = self.x() - panel.width() - 8
-        if geo is not None and x < geo.left():
-            x = self.x() + self.width() + 8
-        y = self.y()
+        # Attached to the bubble circle itself (not the grown widget
+        # box): panel edge 6px from the circle, on the side with space.
+        cx = self.x() + self.width() // 2
+        cy = self.y() + 30
+        x = cx - 30 - panel.width()
+        if geo is not None and x < geo.left() + 4:
+            x = cx + 30
+        y = cy - panel.height() // 2
         if geo is not None:
-            y = max(geo.top(), min(y, geo.bottom() - panel.height()))
+            y = max(geo.top() + 4, min(y, geo.bottom() - panel.height() - 4))
+            x = max(geo.left() + 4, min(x, geo.right() - panel.width() - 4))
         panel.move(x, y)
         panel.show()
         self._options = panel
+        # Click outside panel+bubble closes it (poll, no focus steal).
+        self._outside_timer = QTimer(self)
+        self._outside_timer.setInterval(120)
+        def _check_outside():
+            if not panel.isVisible():
+                self._outside_timer.stop(); return
+            try:
+                import ctypes
+                down = ctypes.windll.user32.GetAsyncKeyState(0x01) & 0x8000
+            except Exception:
+                down = False
+            if down:
+                from PySide6.QtGui import QCursor
+                pos = QCursor.pos()
+                if not panel.frameGeometry().contains(pos) and \
+                        not self.frameGeometry().contains(pos):
+                    panel.hide(); self._outside_timer.stop()
+        self._outside_timer.timeout.connect(_check_outside)
+        QTimer.singleShot(350, self._outside_timer.start)
 
     def _cycle_language(self) -> None:
         order = ["auto", "bn", "en"]
