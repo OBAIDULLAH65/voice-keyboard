@@ -109,6 +109,28 @@ def test_bundled_dictionaries_load():
     assert checker.check("I received the message") == []
 
 
+def test_punct_cluster_not_flagged():
+    # Owner-side test 2026-12-21: "12345 !!!" was falsely flagged
+    # as punct-space. Clusters are emphasis/ellipsis, never flag.
+    c = _checker()
+    for text in ("12345 !!!", "সত্যি?!", "অপেক্ষা করো...", "শেষ।।",
+                 "wow !!", "কী?!"):
+        kinds = [i.kind for i in c.check(text)]
+        assert "punct-space" not in kinds, (text, kinds)
+    # A single mark after a space is still wrong.
+    kinds = [i.kind for i in c.check("আমি ভালো ।")]
+    assert "punct-space" in kinds, kinds
+
+
+def test_teh_suggests_the_first():
+    # Owner-side test 2026-12-21: "teh" top-3 lacked "the".
+    checker = get_checker()
+    assert checker.en.suggest("teh")[0] == "the", checker.en.suggest("teh")
+    assert checker.bn.suggest("বাংলাদেস")[0] == "বাংলাদেশ"
+    assert checker.en.suggest("recieve")[0] == "receive"
+
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -68,19 +68,28 @@ jobs:
         if: always()
         run: python ui/self_test.py
 
-      - name: PyInstaller bundle smoke (dictionaries + license)
+      - name: Bundle smoke script (ASCII only)
         if: always()
         shell: pwsh
         run: |
           @'
-          from features.bn_check import get_checker
-          issues = get_checker().check("আমি বাংলাদেস যাবো recieve")
+          from features.bn_check import get_checker, find_dic
+          print("bn dic:", find_dic("bn_BD.dic"))
+          text = "\u0986\u09ae\u09bf \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b8 \u09af\u09be\u09ac\u09cb recieve"
+          issues = get_checker().check(text)
           for i in issues:
               print(i.word, i.kind, i.suggestions[:3])
-          assert any("বাংলাদেশ" in i.suggestions for i in issues)
-          assert any("receive" in i.suggestions for i in issues)
+          want_bn = "\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6"
+          assert any(want_bn in i.suggestions for i in issues), issues
+          assert any("receive" in i.suggestions for i in issues), issues
           print("BUNDLE SMOKE OK")
-          '@ | Set-Content -Encoding utf8 bundle_smoke.py
+          '@ | Set-Content -Encoding ascii bundle_smoke.py
+          python bundle_smoke.py
+
+      - name: PyInstaller build (bundle)
+        if: always()
+        shell: pwsh
+        run: |
           python -m PyInstaller --noconfirm --onedir --name bn-smoke `
             --add-data "features/data/bn_BD.dic;features/data" `
             --add-data "features/data/bn_BD.aff;features/data" `
@@ -89,12 +98,21 @@ jobs:
             --add-data "features/data/LICENSE-GPL-2.0.txt;features/data" `
             --add-data "features/data/README.md;features/data" `
             bundle_smoke.py
+
+      - name: Bundle files present
+        if: always()
+        shell: pwsh
+        run: |
           foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','LICENSE-GPL-2.0.txt','README.md') {
             $p = "dist/bn-smoke/_internal/features/data/$f"
             if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
             Write-Host "OK in bundle: $p"
           }
-          Get-ChildItem -Recurse dist/bn-smoke -Filter *.dic | ForEach-Object { $_.FullName }
+
+      - name: Bundle exe runs
+        if: always()
+        shell: pwsh
+        run: |
           & dist/bn-smoke/bn-smoke.exe
           Write-Host "bundle smoke exit: $LASTEXITCODE"
           if ($LASTEXITCODE -ne 0) { throw "bundle smoke exe failed" }

@@ -66,12 +66,26 @@ BN_COMMON = {
     "হচ্ছেন", "হলো", "হলেন", "হবো", "হবেন", "গিয়ে", "গিয়েছে",
     "গিয়েছেন", "গিয়েছিলেন", "এসে", "এসেছে", "এসেছেন",
 }
-EN_COMMON = {
-    "is", "am", "are", "was", "were", "be", "been", "being", "i",
-    "you", "he", "she", "it", "we", "they", "a", "an", "the",
-    "and", "or", "but", "if", "of", "at", "by", "for", "with",
-    "to", "in", "on", "not", "no", "yes", "ok", "please", "thanks",
-}
+# Rough frequency order: also used to rank suggestions, so a typo
+# of a very common word ("teh") suggests that word first ("the"),
+# not an alphabetical neighbour ("meh", "tea", ...).
+EN_COMMON_ORDER = (
+    "the", "be", "to", "of", "and", "a", "in", "that", "it", "was",
+    "for", "on", "are", "with", "as", "i", "his", "they", "at",
+    "be", "this", "have", "from", "or", "one", "had", "by", "word",
+    "but", "not", "what", "all", "were", "we", "when", "your",
+    "can", "said", "there", "use", "an", "each", "which", "she",
+    "do", "how", "their", "will", "up", "other", "about", "out",
+    "many", "then", "them", "these", "so", "some", "her", "would",
+    "make", "like", "him", "into", "time", "has", "look", "two",
+    "more", "write", "go", "see", "number", "no", "way", "could",
+    "people", "my", "than", "first", "water", "been", "call",
+    "who", "oil", "its", "now", "find", "long", "down", "day",
+    "did", "get", "come", "made", "may", "is", "am", "you", "he",
+    "yes", "ok", "please", "thanks",
+)
+EN_COMMON = set(EN_COMMON_ORDER)
+EN_COMMON_RANK = {w: i for i, w in enumerate(EN_COMMON_ORDER)}
 # English suffixes handled the same way (stem must be a known word).
 EN_SUFFIXES = (
     "'s", "ingly", "edly", "ing", "edly", "ed", "ies", "es", "s",
@@ -177,6 +191,25 @@ def _edits1(word: str, alphabet: str) -> set[str]:
     replaces = [a + c + b[1:] for a, b in splits if b for c in alphabet]
     inserts = [a + c + b for a, b in splits for c in alphabet]
     return set(deletes + transposes + replaces + inserts)
+
+
+def _damerau(a: str, b: str) -> int:
+    """Damerau-Levenshtein distance (adjacent transposition = 1)."""
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 2:
+        return abs(la - lb)
+    prev2 = None
+    prev = list(range(lb + 1))
+    for i in range(1, la + 1):
+        cur = [i] + [0] * lb
+        for j in range(1, lb + 1):
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            if (i > 1 and j > 1 and a[i - 1] == b[j - 2]
+                    and a[i - 2] == b[j - 1]):
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+        prev2, prev = prev, cur
+    return prev[lb]
 
 
 BN_ALPHABET = ("অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ"
@@ -289,8 +322,9 @@ class SpellChecker:
 
     def suggest(self, w: str, limit: int = 5) -> list[str]:
         low = w.lower() if self.lang == "en" else w
+        common = EN_COMMON if self.lang == "en" else BN_COMMON
         cands = [c for c in _edits1(low, self.alphabet)
-                 if c in self.words]
+                 if c in self.words or c in common]
         if not cands and len(low) <= 9:
             # Two-edit search is quadratic in alphabet size; cap the
             # length and stop early so a long unknown word can never
@@ -303,8 +337,13 @@ class SpellChecker:
                 if len(seen) >= 40:
                     break
             cands = list(seen)
-        # Shorter edit distance first (length closeness), then alpha.
-        cands.sort(key=lambda c: (abs(len(c) - len(low)), c))
+        # Rank: Damerau-Levenshtein distance (transposition = 1, so
+        # "teh"->"the" beats two-edit neighbours), then common-word
+        # frequency, then length closeness, then alpha.
+        rank = EN_COMMON_RANK if self.lang == "en" else {}
+        cands.sort(key=lambda c: (
+            _damerau(low, c), rank.get(c, len(rank) + 1000),
+            abs(len(c) - len(low)), c))
         out = cands[:limit]
         if self.lang == "en" and w[:1].isupper():
             out = [c.capitalize() for c in out]
@@ -349,7 +388,11 @@ class BnEnChecker:
                 issues.append(Issue(m.start(), m.end(), w, "spelling",
                                     lang, checker.suggest(w)))
             prev = (w, m.start())
-        for m in re.finditer(r"\s+([।,;:?!])", text):
+        # Space before punctuation is wrong only for a SINGLE mark.
+        # Clusters ("!!!", "?!", "।।", "...!") are deliberate
+        # emphasis/ellipsis, never flag them (owner test 2026-12-21:
+        # "12345 !!!" was falsely flagged).
+        for m in re.finditer(r"\s+([।,;:?!])(?![।,;:?!.])", text):
             issues.append(Issue(m.start(), m.end(), m.group(),
                                 "punct-space", "bn", [m.group(1)]))
         for m in re.finditer(r"([।,])(?=[\u0980-\u09FFA-Za-z])", text):
