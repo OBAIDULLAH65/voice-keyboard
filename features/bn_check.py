@@ -304,6 +304,119 @@ def _damerau(a: str, b: str) -> int:
     return prev[lb]
 
 
+
+# --- Bengali weighted edit cost (2026-12-21, owner: "আরো শিখো") ---
+# Plain edit distance treats ণ->ন (classic confusion) the same as
+# ণ->ক (unrelated). Weighted cost makes confusable swaps cheap so
+# the correct standard spelling ranks first. Costs tuned on the
+# typo probe (400 generated confusion/deletion typos).
+_BN_CHEAP_PAIRS = [frozenset(p) for p in (
+    ("ণ", "ন"), ("শ", "ষ"), ("ষ", "স"), ("শ", "স"),
+    ("ি", "ী"), ("ু", "ূ"), ("ে", "ৈ"), ("ো", "ৌ"),
+    ("\u09dc", "\u09b0"), ("\u09dd", "\u09dc"), ("\u09df", "\u09af"), ("\u09df", "\u0987"),
+    ("ং", "ঙ"), ("ৎ", "ত"), ("জ", "য"), ("ব", "ভ"),
+)]
+_BN_MED_PAIRS = [frozenset(p) for p in (
+    ("ক", "খ"), ("গ", "ঘ"), ("চ", "ছ"), ("জ", "ঝ"), ("ট", "ঠ"),
+    ("ড", "ঢ"), ("ত", "থ"), ("দ", "ধ"), ("প", "ফ"), ("ব", "ভ"),
+    ("ক", "গ"), ("চ", "জ"), ("ট", "ড"), ("ত", "দ"), ("প", "ব"),
+    ("অ", "আ"), ("ই", "এ"), ("উ", "ও"), ("া", "ো"), ("ে", "া"),
+    ("ি", "ে"), ("ু", "ো"), ("র", "ল"), ("ন", "ম"), ("ঙ", "ন"),
+)]
+_BN_VOWEL_SIGNS = set("ািীুূৃেৈোৌ")
+
+
+def _bn_sub_cost(a: str, b: str) -> float:
+    if a == b:
+        return 0.0
+    pair = frozenset((a, b))
+    if pair in _BN_CHEAP_PAIRS:
+        return 0.25
+    if pair in _BN_MED_PAIRS:
+        return 0.55
+    if a in _BN_VOWEL_SIGNS and b in _BN_VOWEL_SIGNS:
+        return 0.6
+    return 1.0
+
+
+def _bn_indel_cost(ch: str) -> float:
+    if ch in "ঁ়":
+        return 0.2          # চন্দ্রবিন্দু / নুক্তা drop
+    if ch == "্":
+        return 0.3          # হসন্ত / conjunct variation
+    if ch in _BN_VOWEL_SIGNS:
+        return 0.6
+    return 1.0
+
+
+def _bn_cost(a: str, b: str) -> float:
+    """Weighted Bengali edit cost (confusions cheap, unrelated
+    changes expensive, first-letter change penalised extra)."""
+    la, lb = len(a), len(b)
+    prev2 = None
+    prev = [0.0] * (lb + 1)
+    for j in range(1, lb + 1):
+        prev[j] = prev[j - 1] + _bn_indel_cost(b[j - 1])
+    for i in range(1, la + 1):
+        cur = [prev[0] + _bn_indel_cost(a[i - 1])] + [0.0] * lb
+        for j in range(1, lb + 1):
+            cur[j] = min(
+                prev[j] + _bn_indel_cost(a[i - 1]),
+                cur[j - 1] + _bn_indel_cost(b[j - 1]),
+                prev[j - 1] + _bn_sub_cost(a[i - 1], b[j - 1]))
+            if (i > 1 and j > 1 and a[i - 1] == b[j - 2]
+                    and a[i - 2] == b[j - 1]):
+                cur[j] = min(cur[j], prev2[j - 2] + 0.7)
+        prev2, prev = prev, cur
+    cost = prev[lb]
+    if a and b and a[0] != b[0] and \
+            frozenset((a[0], b[0])) not in _BN_CHEAP_PAIRS:
+        cost += 0.3
+    return cost
+
+
+_BN_PHONETIC_MAP = {ord(k): v for k, v in {
+    "\u09a3": "\u09a8", "\u09b7": "\u09b8", "\u09b6": "\u09b8",
+    "\u09c0": "\u09bf", "\u09c2": "\u09c1", "\u09c8": "\u09c7",
+    "\u09cc": "\u09cb", "\u0982": "\u0999", "\u0981": "",
+    "\u09cd": "", "\u09ce": "\u09a4", "\u09dc": "\u09b0",
+    "\u09dd": "\u09b0", "\u09df": "\u09af",
+}.items()}
+
+
+def _bn_phonetic_key(w: str) -> str:
+    """Collapse confusable letters: words sharing a key are
+    candidate corrections for each other (multi-confusion typos
+    that one-edit generation misses)."""
+    return w.translate(_BN_PHONETIC_MAP)
+
+
+# Curated collocations for context re-ranking (own list, no corpus
+# text bundled: a clean small open bigram source was not available
+# without a multi-hundred-MB Wikipedia dump; see DATA notes).
+BN_COLLOCATIONS = {
+    ("আসসালামু", "আলাইকুম"), ("কেমন", "আছেন"), ("কেমন", "আছো"),
+    ("ভালো", "আছি"), ("ধন্যবাদ", "আপনাকে"), ("বাংলাদেশের", "রাজধানী"),
+    ("আগামীকাল", "যাব"), ("গতকাল", "গিয়েছিলাম"), ("এখন", "করছি"),
+    ("আজ", "হবে"), ("কাল", "হবে"), ("খুব", "ভালো"), ("অনেক", "ধন্যবাদ"),
+    ("দয়া", "করে"), ("মনে", "হয়"), ("জানি", "না"), ("পারি", "না"),
+    ("হতে", "পারে"), ("করা", "হবে"), ("করতে", "হবে"), ("যেতে", "হবে"),
+    ("বলা", "হয়েছে"), ("দেখা", "হবে"), ("কথা", "বলুন"), ("কাজ", "করুন"),
+    ("স্কুলে", "যাব"), ("বাড়িতে", "আছি"), ("অফিসে", "যাব"),
+    ("বাজারে", "যাব"), ("নামাজ", "পড়ব"), ("বই", "পড়ব"),
+    ("ভাত", "খাব"), ("চা", "খাব"), ("পানি", "খাব"),
+}
+# Person -> verb endings that agree (context bonus/penalty).
+BN_PERSON_ENDINGS = {
+    "আমি": ("ছি", "লাম", "তাম", "ব", "বো", "ি"),
+    "তুমি": ("ছো", "লে", "তে", "বে", "ো"),
+    "আপনি": ("ছেন", "লেন", "তেন", "বেন", "ুন"),
+    "সে": ("ছে", "ল", "ত", "বে", "ে"),
+    "তারা": ("ছে", "ল", "ত", "বে", "ে"),
+    "আমরা": ("ছি", "লাম", "তাম", "ব", "বো", "ি"),
+}
+
+
 BN_ALPHABET = ("অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ"
                "ািীুূৃেৈোৌ্ড়ঢ়য়ঁংঃ")
 EN_ALPHABET = "abcdefghijklmnopqrstuvwxyz'"
@@ -325,6 +438,10 @@ BN_COMMON = {_norm_bn(w) for w in BN_COMMON}
 # পরীক্ষায় and correct words were flagged (physical test 2026-12-21).
 BN_SUFFIXES = tuple(_norm_bn(s) for s in BN_SUFFIXES)
 BN_REDUPLICATION = {_norm_bn(w) for w in BN_REDUPLICATION}
+BN_COLLOCATIONS = {(_norm_bn(a), _norm_bn(b))
+                   for a, b in BN_COLLOCATIONS}
+BN_PERSON_ENDINGS = {_norm_bn(k): tuple(_norm_bn(e) for e in v)
+                     for k, v in BN_PERSON_ENDINGS.items()}
 
 
 class SpellChecker:
@@ -363,6 +480,7 @@ class SpellChecker:
         self.alphabet = BN_ALPHABET if lang == "bn" else EN_ALPHABET
         self._known_cache: dict[str, bool] = {}
         self._suggest_cache: dict[str, list[str]] = {}
+        self._phonetic_index: dict[str, list[str]] | None = None
 
     def _suffixes(self) -> tuple[str, ...]:
         return BN_SUFFIXES if self.lang == "bn" else EN_SUFFIXES
@@ -491,21 +609,59 @@ class SpellChecker:
                     return True
         return False
 
-    def suggest(self, w: str, limit: int = 5) -> list[str]:
+    def suggest(self, w: str, limit: int = 5,
+                prev_word: str | None = None,
+                next_word: str | None = None) -> list[str]:
         if self.lang == "bn":
             w = _norm_bn(w)
+            prev_word = _norm_bn(prev_word) if prev_word else None
+            next_word = _norm_bn(next_word) if next_word else None
         key = w.lower() if self.lang == "en" else w
+        if prev_word or next_word:
+            key = f"{key}|{prev_word or ''}|{next_word or ''}"
         if key in self._suggest_cache:
             return list(self._suggest_cache[key][:limit])
-        out = self._suggest_uncached(w, limit)
+        out = self._suggest_uncached(w, limit, prev_word, next_word)
         if len(self._suggest_cache) < 5000:
             self._suggest_cache[key] = list(out)
         return out
 
-    def _suggest_uncached(self, w: str, limit: int = 5) -> list[str]:
+    def _context_adjust(self, cand: str, prev_word, next_word) -> float:
+        """Negative = better. Curated collocations + pronoun-verb
+        agreement; only re-orders suggestions, never creates flags."""
+        adj = 0.0
+        if prev_word and (prev_word, cand) in BN_COLLOCATIONS:
+            adj -= 0.8
+        if next_word and (cand, next_word) in BN_COLLOCATIONS:
+            adj -= 0.8
+        if prev_word in BN_PERSON_ENDINGS and " " not in cand:
+            mine = BN_PERSON_ENDINGS[prev_word]
+            if any(cand.endswith(e) for e in mine):
+                adj -= 0.35
+            elif any(cand.endswith(e)
+                     for p, ends in BN_PERSON_ENDINGS.items()
+                     if p != prev_word for e in ends
+                     if e not in mine):
+                adj += 0.35
+        return adj
+
+    def _phonetic_candidates(self, low: str) -> list[str]:
+        if self._phonetic_index is None:
+            idx: dict[str, list[str]] = {}
+            for w in self.words | self.extra | BN_COMMON:
+                if len(w) >= 3:
+                    idx.setdefault(_bn_phonetic_key(w), []).append(w)
+            self._phonetic_index = idx
+        return [c for c in self._phonetic_index.get(
+            _bn_phonetic_key(low), [])
+            if c != low and _bn_cost(low, c) <= 1.6]
+
+    def _suggest_uncached(self, w: str, limit: int = 5,
+                          prev_word=None, next_word=None) -> list[str]:
         low = w.lower() if self.lang == "en" else w
         common = EN_COMMON if self.lang == "en" else BN_COMMON
         priority: list[str] = []
+        priority_bonus: dict[str, float] = {}
         if self.lang == "bn":
             # 1) Confusable-letter swaps (ণ/ন, ষ/স/শ, ি/ী, ু/ূ...):
             # the classic Bengali typo. কারনে->কারণে, পরিক্ষা->পরীক্ষা.
@@ -539,6 +695,9 @@ class SpellChecker:
                     if cand in self.words or cand in BN_COMMON \
                             or cand in self.extra:
                         priority.append(cand)
+                        # পিজা->পিজ্জা must beat পিঁজা (rare dic word
+                        # one cheap ঁ away).
+                        priority_bonus[cand] = -1.7
             # 2) Suffix-aware: strip বিভক্তি, fix the stem, reattach.
             # বাংলাদেসের -> বাংলাদেশ+এর, পরিক্ষার -> পরীক্ষা+র. Without
             # this, inflected typos got no/wrong suggestions because
@@ -550,6 +709,27 @@ class SpellChecker:
                         for s in self._suggest_uncached(stem, limit):
                             priority.append(s + suf)
                     break
+            # 2b) Phonetic-key candidates: multi-confusion typos
+            # (ণ+ষ+ী wrong at once) that one-edit generation misses.
+            priority.extend(self._phonetic_candidates(low))
+            # 2c) Split candidates: যাবোনা-type joined words where
+            # both halves are known words (যাব + না). Guarded: both
+            # parts direct-known, second part a common particle/
+            # verb ending word, so random splits don't appear.
+            _split_seconds = {"না", "নি", "তো", "ই", "ও", "কি",
+                              "হবে", "হয়", "করে", "গেছে", "আছে"}
+            _split_seconds = {_norm_bn(x) for x in _split_seconds}
+            for i in range(2, len(low) - 1):
+                a, b = low[:i], low[i:]
+                if b in _split_seconds and (
+                        a in self.words or a in BN_COMMON
+                        or a in self.extra):
+                    if a.endswith("ো") and (
+                            a[:-1] in self.words
+                            or a[:-1] in BN_COMMON
+                            or a[:-1] in self.extra):
+                        a = a[:-1]  # যাবো না -> যাব না (প্রমিত)
+                    priority.append(a + " " + b)
         cands = [c for c in _edits1(low, self.alphabet)
                  if c in self.words or c in common or c in self.extra
                  or (self.lang == "bn" and self._root_known(c))]
@@ -584,11 +764,26 @@ class SpellChecker:
                        for i in range(len(low) - 1))
         # Priority candidates also re-ranked by frequency among
         # themselves (confusable swaps can produce several).
-        priority.sort(key=lambda c: (_damerau(low, c), _rank(c), c))
-        cands.sort(key=lambda c: (
-            _damerau(low, c),
-            not _undoubled(c) if self.lang == "en" else False,
-            _rank(c), abs(len(c) - len(low)), c))
+        if self.lang == "bn":
+            import math as _math
+            def _score(c: str, bonus: float = 0.0) -> float:
+                if " " in c:
+                    base = 0.45
+                    r = 50
+                else:
+                    base = _damerau(low, c) + 0.35 * _bn_cost(low, c)
+                    r = min(_rank(c), 30000)
+                return (base + bonus
+                        + 0.18 * _math.log10(r + 10)
+                        + self._context_adjust(c, prev_word, next_word))
+            priority.sort(key=lambda c: (_score(c, priority_bonus.get(c, -0.55)), c))
+            cands.sort(key=lambda c: (_score(c), c))
+        else:
+            priority.sort(key=lambda c: (_damerau(low, c),
+                                         _rank(c), c))
+            cands.sort(key=lambda c: (
+                _damerau(low, c), not _undoubled(c),
+                _rank(c), abs(len(c) - len(low)), c))
         # Never suggest a known misspelling, even if the subtitle
         # frequency corpus contains it (হ্যা, কিন্ত, dont...).
         bad = BN_KNOWN_MISSPELLINGS if self.lang == "bn" \
@@ -605,18 +800,36 @@ class SpellChecker:
                 return c in self.words or c in common \
                     or c in self.extra or c in self.personal
             def _ok(c: str) -> bool:
+                if " " in c:
+                    return all(_direct(part) or part in BN_COMMON
+                               for part in c.split())
                 if _direct(c):
                     return True
-                return any(c.endswith(suf) and low.endswith(suf)
-                           and _direct(c[: -len(suf)])
-                           for suf in BN_SUFFIXES if len(c) > len(suf) + 1)
+                # Only real বিভক্তি suffixes: single vowel signs
+                # (ে/ো) let nonsense like কারাে through as a
+                # "suggestion" (robustness rule).
+                _bibhokti = ("গুলোকে", "গুলোর", "গুলো", "দেরকে",
+                             "দের", "টাকে", "টার", "টা", "টিকে",
+                             "টির", "টি", "কে", "এর", "গণ",
+                             "খানা", "খানি")
+                _bibhokti = tuple(_norm_bn(x) for x in _bibhokti)
+                if any(c.endswith(suf) and _direct(c[: -len(suf)])
+                       and (low.endswith(suf)
+                            or _bn_cost(low, c) <= 0.6)
+                       for suf in _bibhokti
+                       if len(c) > len(suf) + 1):
+                    return True
+                # Ambiguous endings (র/তে/য়/ে): only if the whole
+                # inflected form is attested in the frequency
+                # corpus (কারণে yes, কারাে/সরকারর no).
+                return self.freq_rank.get(c, 10 ** 9) < 30000
             priority = [c for c in priority if _ok(c)]
             cands = [c for c in cands if _ok(c)]
             # Drop inflected form when its root is also offered
             # (ব্রহ্মপুত্রর next to ব্রহ্মপুত্র is noise, not a fix).
             _all = set(priority) | set(cands)
             def _redundant(c: str) -> bool:
-                return not _direct(c) and any(
+                return " " not in c and not _direct(c) and any(
                     c.endswith(suf) and c[: -len(suf)] in _all
                     for suf in BN_SUFFIXES if len(c) > len(suf) + 1)
             priority = [c for c in priority if not _redundant(c)]
@@ -898,6 +1111,21 @@ BN_GRAMMAR_FIXES = {
     "কৌতুহল": "কৌতূহল", "মুহুর্ত": "মুহূর্ত",
     "নিরিক্ষণ": "নিরীক্ষণ", "উৎকর্ষতা": "উৎকর্ষ",
     "দারিদ্রতা": "দারিদ্র্য",
+    # উপসর্গ/প্রত্যয়/সমাসের প্রচলিত ভুল (2026-12-21, আরো শেখা)
+    "অনূদিত": "অনুদিত", "দুরাবস্থা": "দুরবস্থা",
+    "অপরাহ্ন": "অপরাহ্ণ", "পূর্বাহ্ন": "পূর্বাহ্ণ",
+    "উর্ধ্ব": "ঊর্ধ্ব", "উর্দ্ধ": "ঊর্ধ্ব", "আয়ত্ব": "আয়ত্ত",
+    "মহত্ব": "মহত্ত্ব", "সত্বা": "সত্তা", "তত্ব": "তত্ত্ব",
+    "সন্মান": "সম্মান", "অত্যাধিক": "অত্যধিক",
+    "ব্যাতিক্রম": "ব্যতিক্রম", "ব্যাবধান": "ব্যবধান",
+    "ব্যাবসা": "ব্যবসা", "দৈন্যতা": "দৈন্য",
+    "সৌন্দর্যতা": "সৌন্দর্য", "ঐক্যতা": "ঐক্য",
+    "পৌরহিত্য": "পৌরোহিত্য", "নির্দোষী": "নির্দোষ",
+    "নিরপরাধী": "নিরপরাধ", "শারিরীক": "শারীরিক",
+"অধ্যায়ন": "অধ্যয়ন",
+"ব্যাতীত": "ব্যতীত",
+    "সমীচিন": "সমীচীন", "অর্বাচিন": "অর্বাচীন",
+    "প্রাচিন": "প্রাচীন", "নবিন": "নবীন",
 }
 BN_GRAMMAR_FIXES = {_norm_bn(k): _norm_bn(v)
                     for k, v in BN_GRAMMAR_FIXES.items()}
@@ -1167,6 +1395,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                     start, nxt[2], text[start:nxt[2]], "spelling",
                     "bn", [nw + _norm_bn(nxt[0])],
                     explanation="ক্রিয়াপদটা একসঙ্গে লিখতে হয়।"))
+            # Join: classifier separated (এক টি -> একটি)
+            if nxt is not None and nxt[3] == "bn" and \
+                    _norm_bn(nxt[0]) in ("টি", "টা", "খানা", "খানি") \
+                    and bn_checker is not None and \
+                    bn_checker.known(nw + _norm_bn(nxt[0])):
+                issues.append(_issue(
+                    start, nxt[2], text[start:nxt[2]], "spelling",
+                    "bn", [nw + _norm_bn(nxt[0])],
+                    severity="warning",
+                    explanation="নির্দেশকটা শব্দের সঙ্গে জুড়ে "
+                                "লিখতে হয়।"))
             # Person-verb agreement: আমি যাবে / তুমি যাব / আপনি যাবে
             pron = next((t for t in reversed(tokens[:idx])
                          if t[3] == "bn"
@@ -1390,6 +1629,25 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(start, end, w, "collocation",
                                      "en", [_cap(fix)],
                                      severity="warning"))
+        # Missing article: "I am student" -> "a student"
+        # (profession/role nouns only; "go to school" untouched)
+        _EN_ROLES = {
+            "student", "teacher", "doctor", "engineer", "nurse",
+            "driver", "farmer", "writer", "singer", "player",
+            "manager", "officer", "lawyer", "judge", "cook",
+            "baker", "painter", "actor", "actress", "artist",
+            "scientist", "professor", "principal", "guard",
+            "worker", "leader", "member", "friend", "boy",
+            "girl", "man", "woman", "child", "baby", "king",
+            "queen", "prince", "princess", "hero", "poet",
+        }
+        if low in ("am", "is", "are", "was", "were", "become",
+                   "became") and nlow in _EN_ROLES:
+            art = "an" if nlow[:1] in "aeiou" else "a"
+            issues.append(_issue(
+                nxt[1], nxt[2], nxt[0], "article", "en",
+                [art + " " + nxt[0]], severity="warning",
+                explanation="পেশা/পরিচয়ের আগে a/an বসে।"))
         # Preposition pairs (curated, safe only)
         if (low, nlow) in EN_PREP_FIX:
             right = EN_PREP_FIX[(low, nlow)]
@@ -1604,7 +1862,7 @@ class BnEnChecker:
         # variant, ...) must not also get a spelling issue.
         covered = {i.start for i in issues}
         prev: tuple[str, int, int] | None = None
-        for w, start, end, lang in tokens:
+        for ti, (w, start, end, lang) in enumerate(tokens):
             checker = self.bn if lang == "bn" else self.en
             between = text[prev[2]:start] if prev else ""
             if (prev and prev[0].lower() == w.lower() and len(w) > 1
@@ -1617,8 +1875,14 @@ class BnEnChecker:
             elif lang == "bn" and _norm_bn(w) in BN_VARIANTS:
                 pass  # প্রচলিত রূপ: strict-only (rule above), else ok
             elif checker.words and not checker.known(w):
-                issues.append(_issue(start, end, w, "spelling", lang,
-                                     checker.suggest(w)))
+                prev_w = tokens[ti - 1][0] if ti and \
+                    tokens[ti - 1][3] == lang else None
+                next_w = tokens[ti + 1][0] if ti + 1 < len(tokens) \
+                    and tokens[ti + 1][3] == lang else None
+                issues.append(_issue(
+                    start, end, w, "spelling", lang,
+                    checker.suggest(w, prev_word=prev_w,
+                                    next_word=next_w)))
             prev = (w, start, end)
         # Space before punctuation is wrong only for a SINGLE mark.
         # Clusters ("!!!", "?!", "।।", "...!") are deliberate

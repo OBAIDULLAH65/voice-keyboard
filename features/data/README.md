@@ -34,3 +34,15 @@ so updated dictionary files can be dropped there without a rebuild.
   ণত্ব/ষত্ব/সন্ধি/প্রমিত বানান rules in `features/bn_check.py`,
   with license status. Rules implemented in own code/wording;
   no book text copied.
+
+- Context re-ranking (2026-12-21): no corpus bigram file bundled.
+  A clean, small, openly-licensed Bengali bigram source was not
+  available without downloading a multi-hundred-MB Wikipedia dump
+  and deriving pruned counts; dubious-license corpora were not
+  used. Instead `bn_check.py` carries a small hand-curated
+  collocation list + pronoun-verb agreement scoring (own list,
+  no external text), which only re-orders suggestions.
+- `bn_extra.txt` also contains চলিত verb paradigms (all
+  tenses/persons for common verbs), generated from standard
+  Bengali conjugation patterns and hand-corrected for irregular
+  perfect stems (রেখেছি, পেরেছি, এনেছি...), 2026-12-21.

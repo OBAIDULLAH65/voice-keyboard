@@ -537,6 +537,55 @@ def test_name_categories():
                    for i in issues), (wrong, right, issues)
 
 
+def test_weighted_cost_and_more_teaching():
+    """2026-12-21 'merge করার আগে আরো শিখো': weighted Bengali edit
+    cost, phonetic candidates, split/join, context re-ranking,
+    verb-paradigm teaching, English missing-article."""
+    from features.bn_check import _bn_cost, _norm_bn
+    # Confusions are cheaper than unrelated changes.
+    assert _bn_cost("কারনে", "কারণে") < _bn_cost("কারনে", "কারকে")
+    assert _bn_cost("পরিক্ষা", "পরীক্ষা") < 0.5
+    c = get_checker()
+    # Correct verb forms in all tenses/persons stay clean.
+    for text in (
+            "আমি কাল স্কুলে যাব।", "তুমি কোথায় যাবে?",
+            "আপনি কেমন আছেন?", "সে বই পড়ছে।",
+            "আমরা আগামীকাল ঢাকা যাব।", "তিনি অফিসে গিয়েছেন।",
+            "আমি ভাত খেয়েছি।", "তারা মাঠে খেলছিল।",
+            "আমি কাজটা করে ফেলেছি।", "সে চিঠি লিখেছিল।",
+            "আপনারা বসুন, আমি আসছি।", "তুই কোথায় যাবি?",
+            "আমি তাকে চিনি।", "সে গান গাইতে পারে।",
+            "একটি বই দাও।", "He is a teacher.",
+            "I go to school every day.",
+            "She became a doctor last year.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Planted errors: correct fix must be top-1.
+    for wrong, right in (
+            ("কারনে", "কারণে"), ("পরিক্ষার", "পরীক্ষার"),
+            ("বাংলাদেসের", "বাংলাদেশের"), ("শিক্ষকগন", "শিক্ষকগণ"),
+            ("অত্যাধিক", "অত্যধিক"), ("সন্মান", "সম্মান"),
+            ("ব্যাবসা", "ব্যবসা"), ("আয়ত্ব", "আয়ত্ত"),
+    ):
+        issues = c.check(wrong)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   for i in issues), (wrong, right, issues)
+    # Split: joined word -> two words; join: এক টি -> একটি.
+    assert c.bn.suggest("যাবোনা")[:1] == [_norm_bn("যাব না")]
+    issues = c.check("এক টি বই দাও।")
+    assert any(i.suggestions[:1] == [_norm_bn("একটি")]
+               for i in issues), issues
+    # English missing article (guarded).
+    issues = c.check("I am student.")
+    assert any(i.suggestions[:1] == ["a student"]
+               for i in issues), issues
+    # Every suggestion is itself a known/correct form.
+    for typo in ("কারনে", "পরিক্ষা", "মবাইল", "বিরিয়ানী",
+                 "শিক্ষকগন", "কতৃপক্ষ"):
+        for sug in c.bn.suggest(typo):
+            assert " " in sug or c.bn.known(sug), (typo, sug)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
