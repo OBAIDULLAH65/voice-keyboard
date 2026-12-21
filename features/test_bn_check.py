@@ -702,6 +702,43 @@ def test_training_95_round():
             assert " " in sug or checker.known(sug), (typo, sug)
 
 
+def test_context_bigram_round():
+    """Sentence-context round (2026-12-21 night): Wikipedia-derived
+    bigram re-ranking (CC BY-SA counts), inflected-form rescue,
+    English inflected candidates. Measured: wiki sentence dev
+    probe (250 bn + 150 en planted typos) top-1 86.5% -> ~93%;
+    fresh holdout bn top-1 95.0%. Correct text stays clean."""
+    from features.bn_check import _norm_bn
+    c = get_checker()
+    assert c.bn.bigrams and c.en.bigrams
+    for text, right in (
+            ("চতুর্ভুজ আকৃতির ভবনটরি মাঝখানে বাগান রয়েছে।", "ভবনটির"),
+            ("চরমপণ্থার বিরুদ্ধে হওয়া।", "চরমপন্থার"),
+            ("আর্থিভাবে স্বাধীন হওয়া দরকার।", "আর্থিকভাবে"),
+            ("শ্টুডিওস একটি সিরিজ প্রকাশ করে।", "স্টুডিওস"),
+            ("It can tae a possessive suffix.", "take"),
+            ("List of municipalitias in Carolina.", "municipalities"),
+            ("The island providess habitat.", "provides"),
+    ):
+        issues = c.check(text)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   or i.suggestions[:1] == [right]
+                   for i in issues), (text, right, issues)
+    for text in (
+            "আমি প্রতিদিন সকালে স্কুলে যাই এবং বই পড়ি।",
+            "বাংলাদেশের রাজধানী ঢাকা একটি বড় শহর।",
+            "তিনি গতকাল বাজারে গিয়ে ফল কিনেছেন।",
+            "The students are reading books in the library.",
+            "She will go to the market tomorrow morning.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for typo in ("ভবনটরি", "আর্থিভাবে", "কারনে", "providess"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        for sug in checker.suggest(typo):
+            assert " " in sug or checker.known(sug), (typo, sug)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

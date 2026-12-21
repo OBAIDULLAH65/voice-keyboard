@@ -473,6 +473,16 @@ BN_PERSON_ENDINGS = {_norm_bn(k): tuple(_norm_bn(e) for e in v)
                      for k, v in BN_PERSON_ENDINGS.items()}
 
 
+_EN_BASE_VERBS = frozenset(
+    "take make go come see get give find tell work call try ask "
+    "need feel become leave put mean keep let begin seem help talk "
+    "turn start show hear play run move live bring happen write sit "
+    "stand lose pay meet continue set learn change lead understand "
+    "watch follow stop create speak read allow add spend grow open "
+    "walk win offer remember love consider appear buy wait serve die "
+    "send build stay fall cut reach kill remain be have do say".split())
+
+
 class SpellChecker:
     """One language: wordlist + .aff rules + personal words.
 
@@ -511,6 +521,10 @@ class SpellChecker:
         self._suggest_cache: dict[str, list[str]] = {}
         self._phonetic_index: dict[str, list[str]] | None = None
         self._deletion_index: dict[str, list[str]] | None = None
+        # Bigram collocation counts (bn_bigrams.txt/en_bigrams.txt,
+        # derived from Wikipedia text, CC BY-SA 4.0): context
+        # re-ranking only, never creates flags.
+        self.bigrams: dict[tuple[str, str], int] = {}
 
     def _suffixes(self) -> tuple[str, ...]:
         return BN_SUFFIXES if self.lang == "bn" else EN_SUFFIXES
@@ -743,6 +757,14 @@ class SpellChecker:
         """Negative = better. Curated collocations + pronoun-verb
         agreement; only re-orders suggestions, never creates flags."""
         adj = 0.0
+        if self.bigrams and " " not in cand:
+            import math as _m
+            _pw = (prev_word or "").lower() if self.lang == "en" else prev_word
+            _nw = (next_word or "").lower() if self.lang == "en" else next_word
+            for _pair in ((_pw, cand), (cand, _nw)):
+                _c = self.bigrams.get(_pair, 0) if _pair[0] and _pair[1] else 0
+                if _c:
+                    adj -= min(0.95, 0.30 + 0.22 * _m.log10(_c + 1))
         if self.lang == "en":
             prev = (prev_word or "").lower()
             if prev in ("a", "an"):
@@ -757,6 +779,8 @@ class SpellChecker:
                         cand.endswith("s")
                         and not cand.endswith("ss")):
                     adj += 0.4  # to goes/going -> go
+                if cand in _EN_BASE_VERBS:
+                    adj -= 0.45  # can tae -> take, not tea
             if prev in ("i", "you", "we", "they"):
                 if cand.endswith("s") and not cand.endswith("ss"):
                     adj += 0.3  # I thinks -> think
@@ -834,7 +858,9 @@ class SpellChecker:
                         if i < 0:
                             break
                         cand = low[:i] + dst + low[i + len(src):]
-                        if cand != low and (self._root_known(cand) or self._attested(cand)):
+                        if cand != low and (self._root_known(cand)
+                                            or self._attested(cand)
+                                            or self.known(cand)):
                             priority.append(cand)
                         start = i + len(src)
             # 1b) Missing conjunct (যুক্তাক্ষর): কতৃপক্ষ -> কর্তৃপক্ষ
@@ -867,6 +893,12 @@ class SpellChecker:
                         for s in self._suggest_uncached(stem, limit):
                             priority.append(s + suf)
                     break
+            # 2a) Loanword plural স: শ্টুডিওস -> স্টুডিও + স.
+            if low.endswith("স") and len(low) > 4 \
+                    and not self.known(low[:-1]):
+                for s_ in self._suggest_uncached(low[:-1], limit):
+                    if " " not in s_:
+                        priority.append(s_ + "স")
             # 2b) Phonetic-key candidates: multi-confusion typos
             # (ণ+ষ+ী wrong at once) that one-edit generation misses.
             for _pc in self._phonetic_candidates(low):
@@ -897,7 +929,8 @@ class SpellChecker:
         cands = [c for c in _edits1(low, self.alphabet)
                  if c in self.words or c in common or c in self.extra
                  or self._attested(c)
-                 or (self.lang == "bn" and self._root_known(c))]
+                 or (self.lang == "bn" and self._root_known(c))
+                 or (self.lang == "en" and self.known(c))]
         # Deletion-index candidates (distance<=2, attested forms):
         # rescues inflected targets and empty-suggestion cases.
         for _dc in self._deletion_candidates(low):
@@ -932,6 +965,18 @@ class SpellChecker:
                 return self.freq_rank.get(c, 4000)
             if c in self.freq_rank:
                 return self.freq_rank[c]
+            if self.lang == "bn":
+                # Inflected form absent from corpus: rank by its
+                # stem (আর্থিকভাবে via আর্থিক beats nonsense
+                # আর্থলিভাবে via rare আর্থলি, measured 2026-12-21).
+                best = 10 ** 9
+                for suf in BN_SUFFIXES:
+                    if c.endswith(suf) and len(c) > len(suf) + 1:
+                        stem = c[: -len(suf)]
+                        if stem in self.freq_rank:
+                            best = min(best,
+                                       self.freq_rank[stem] + 8000)
+                return best
             return 10 ** 9
 
         def _undoubled(c: str) -> bool:
@@ -983,22 +1028,30 @@ class SpellChecker:
             # Swap/suffix priority is weaker for rare/name
             # candidates (মোসি->মাসি, not the name মোশি).
             bonus = priority_bonus.get(
-                c, (-0.8 if r < 10000 else -0.2)
+                c, (-0.8 if (r < 10000 and (c in self.freq_rank
+                        or c in common or c in self.extra)) else -0.05)
                 if c in _prio else 0.0)
             if " " in c:
                 return 0.45 + bonus + 0.16 * _math.log10(60)
             if self.lang == "bn":
                 s = (_damerau(low, c) + 0.55 * _bn_cost(low, c)
-                     + 0.22 * _math.log10(r + 10) + bonus
+                     + 0.30 * _math.log10(r + 10) + bonus
                      + self._context_adjust(c, prev_word,
                                             next_word))
+                if c not in self.words and c not in common \
+                        and c not in self.extra \
+                        and self.freq_rank.get(c, 10 ** 9) >= 30000:
+                    # Unattested inflected form (কারেনে, ভরিতে):
+                    # may rescue empty suggestions but must not
+                    # outrank a real attested/direct word.
+                    s += 0.30
                 if c[:1] != low[:1] and frozenset(
                         (c[:1], low[:1])) not in _BN_CHEAP_PAIRS \
                         and not _transposed(c):
                     s += 0.05
             else:
                 s = (_damerau(low, c)
-                     + 0.22 * _math.log10(r + 10) + bonus
+                     + 0.28 * _math.log10(r + 10) + bonus
                      + self._context_adjust(c, prev_word,
                                             next_word))
                 if c[:1] != low[:1] and not _transposed(c):
@@ -1007,6 +1060,14 @@ class SpellChecker:
                     s -= 0.15
                 if c == low + "e":
                     s -= 0.15
+                # Suffix inventions (providless, olympus's for
+                # providess/olympuss) must not outrank the plain
+                # inflected form.
+                if c.endswith(("less", "ness")) \
+                        and not low.endswith(("less", "ness")):
+                    s += 0.45
+                if c.endswith("'s") and "'" not in low:
+                    s += 0.35
             if len(c) == len(low) + 1 and _subseq(low, c):
                 s -= 0.65
                 if self.lang == "bn" and c.startswith(low) \
@@ -1070,8 +1131,21 @@ class SpellChecker:
                 # Ambiguous endings (র/তে/য়/ে): only if the whole
                 # inflected form is attested in the frequency
                 # corpus (কারণে yes, কারাে/সরকারর no).
-                return self.freq_rank.get(c, 10 ** 9) < 30000 \
-                    and self.known(c)
+                if self.freq_rank.get(c, 10 ** 9) < 30000 \
+                        and self.known(c):
+                    return True
+                # Known inflected form one edit from the typo
+                # (ভবনটরি->ভবনটির, চরমপণ্থার->চরমপন্থার): these
+                # were filtered out leaving NO suggestion at all
+                # (measured 2026-12-21 on Wikipedia sentence
+                # probe). Guard the nonsense pattern কারাে
+                # (root ending া + ে) so robustness holds.
+                if _damerau(low, c) <= 1 and self.known(c) \
+                        and not (c.endswith(("ে", "ো"))
+                                 and c[:-1].endswith(
+                                     ("া", "ো", "ে", "ি", "ী"))):
+                    return True
+                return False
             priority = [c for c in priority if _ok(c)]
             cands = [c for c in cands if _ok(c)]
             # Drop inflected form when its root is also offered
@@ -2584,6 +2658,35 @@ def _load_extra(name: str) -> set[str]:
             if w.strip() and not w.strip().startswith("#")}
 
 
+def _load_bigrams(name: str, lang: str) -> dict[tuple[str, str], int]:
+    """{(prev, next): count} from bn_bigrams.txt/en_bigrams.txt
+    (derived from Wikipedia article text, CC BY-SA 4.0; counts
+    only, no article text). Missing = {} (context falls back to
+    curated collocations)."""
+    path = find_dic(name)
+    if not path:
+        return {}
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}
+    out: dict[tuple[str, str], int] = {}
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 3 or line.startswith("#"):
+            continue
+        a, b, n = parts
+        if lang == "bn":
+            a, b = _norm_bn(a), _norm_bn(b)
+        else:
+            a, b = a.lower(), b.lower()
+        try:
+            out[(a, b)] = int(n)
+        except ValueError:
+            continue
+    return out
+
+
 def get_checker(personal: set[str] | None = None,
                 strict: bool = False,
                 long_sentence_words: int = 30) -> BnEnChecker:
@@ -2597,6 +2700,8 @@ def get_checker(personal: set[str] | None = None,
             bn_words, en_words, personal,
             bn_flags, en_flags, bn_affix, en_affix, strict,
             long_sentence_words)
+        _checker_cache.bn.bigrams = _load_bigrams("bn_bigrams.txt", "bn")
+        _checker_cache.en.bigrams = _load_bigrams("en_bigrams.txt", "en")
         _checker_cache.bn.freq_rank = _load_freq("bn_freq.txt", "bn")
         _checker_cache.en.freq_rank = _load_freq("en_freq.txt", "en")
         _checker_cache.bn.extra = {

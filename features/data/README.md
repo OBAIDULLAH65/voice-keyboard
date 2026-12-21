@@ -39,13 +39,16 @@ so updated dictionary files can be dropped there without a rebuild.
   with license status. Rules implemented in own code/wording;
   no book text copied.
 
-- Context re-ranking (2026-12-21): no corpus bigram file bundled.
-  A clean, small, openly-licensed Bengali bigram source was not
-  available without downloading a multi-hundred-MB Wikipedia dump
-  and deriving pruned counts; dubious-license corpora were not
-  used. Instead `bn_check.py` carries a small hand-curated
-  collocation list + pronoun-verb agreement scoring (own list,
-  no external text), which only re-orders suggestions.
+- `bn_bigrams.txt` / `en_bigrams.txt` — pruned word-pair counts
+  derived 2026-12-21 from Bengali/English Wikipedia article
+  introductions (https://bn.wikipedia.org, https://en.wikipedia.org),
+  licensed CC BY-SA 4.0 (see `LICENSE-CC-BY-SA-4.0.txt`); these
+  derived count lists are shared under the same license. Only
+  pair counts are bundled, no article text. Used ONLY to
+  re-rank suggestions by sentence context (both neighbours),
+  never to mark a word known or create flags. A small
+  hand-curated collocation list + pronoun-verb agreement in
+  `bn_check.py` remains as well.
 - `bn_extra.txt` also contains চলিত verb paradigms (all
   tenses/persons for common verbs), generated from standard
   Bengali conjugation patterns and hand-corrected for irregular
