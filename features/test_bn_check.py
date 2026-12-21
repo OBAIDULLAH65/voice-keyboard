@@ -1898,6 +1898,89 @@ def test_round15_confusables_inanimate_embedded():
             (text, hits)
 
 
+def test_round16_confusables_embedded2():
+    """Round 16 (2026-12-22): en fresh pairs ascent/assent,
+    bated/baited, canvas/canvass, caster/castor, cymbal/
+    symbol, gorilla/guerrilla, human/humane, incite/insight,
+    prophecy/prophesy, racket/racquet, sleight/slight,
+    rapt/wrapped; bn sadhu causative rows (লুকাই/গাওয়াই/
+    ধোয়াই/মোছাই), embedded case after বুঝলেন/দেখলেন/মনে
+    হলো/শোনা গেল, object+conjunctive guard (তাকে দেখে).
+    Dev bn 12 + en 24, tricky 42. Misses 25 -> 0, FP 3 -> 0."""
+    c = get_checker()
+    for text in (
+            "The ascent of the mountain took six hours.",
+            "The committee gave its assent to the plan.",
+            "We waited with bated breath for the result.",
+            "He baited the hook with a worm.",
+            "The tent is made of strong canvas.",
+            "Volunteers will canvass the village for votes.",
+            "She takes castor oil for her stomach.",
+            "Caster sugar is used in cakes.",
+            "The drummer hit the cymbal with a stick.",
+            "The dove is a symbol of peace.",
+            "A gorilla beat its chest in the zoo.",
+            "The guerrilla fighters hid in the jungle.",
+            "To err is human, to forgive divine.",
+            "Please be humane to the stray dogs.",
+            "His speech may incite violence in the town.",
+            "The book gives insight into village life.",
+            "The old man made a prophecy about the flood.",
+            "He bought a new tennis racquet for the match.",
+            "The children made a loud racket in the street.",
+            "It was a sleight of hand trick.",
+            "There is a slight chance of rain today.",
+            "The audience sat rapt with attention.",
+            "She wrapped the gift in colourful paper.",
+            "তিনি বইটা আলমারিতে লুকালেন।",
+            "শিক্ষক ছাত্রদের গান গাওয়াবেন।",
+            "মা বুঝলেন সে খুব অসুস্থ।",
+            "আমার মনে হলো সে কাল আসবে।",
+            "শোনা গেল সে পরীক্ষায় প্রথম হয়েছে।",
+            "বাবা দেখলেন সে মাঠে খেলছে।",
+            "চেয়ারটা ভেঙে গেছে।",
+            "দরজাটা খোলা আছে।",
+            "মা তাকে ডাকলেন।",
+            "সে ভাবল তাকে ডাকবে।",
+            "তাকে দেখে মা হাসলেন।",
+            "বাবা তাকে মাঠে দেখলেন।",
+    ):
+        bad = [i for i in c.check(text)
+               if i.severity == "error"]
+        assert not bad, (text, bad)
+    for text, word, right in (
+            ("We waited with baited breath.",
+             "baited", "bated"),
+            ("The tent is made of strong canvass.",
+             "canvass", "canvas"),
+            ("The dove is a cymbal of peace.",
+             "cymbal", "symbol"),
+            ("A guerrilla beat its chest in the zoo.",
+             "guerrilla", "gorilla"),
+            ("To err is humane, to forgive divine.",
+             "humane", "human"),
+            ("There is a sleight chance of rain.",
+             "sleight", "slight"),
+            ("The audience sat wrapped with attention.",
+             "wrapped", "rapt"),
+            ("Castor sugar is used in cakes.",
+             "Castor", "Caster"),
+            ("তিনি বইটা লুকাইলেন।", "লুকাইলেন", "লুকালেন"),
+            ("মা বুঝলেন তাকে খুব অসুস্থ।", "তাকে", "সে"),
+            ("আমার মনে হলো তাকে কাল আসবে।", "তাকে", "সে"),
+            ("শোনা গেল তাকে প্রথম হয়েছে।", "তাকে", "সে"),
+            ("চেয়ারটা ভেঙে গেছি।", "গেছি", "গেছে"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0].lower()) == \
+            _n(right.lower()), (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

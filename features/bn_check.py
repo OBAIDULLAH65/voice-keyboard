@@ -1743,6 +1743,16 @@ _BN_SADHU_VERBS = [
      "বানিয়েছে"),
     ("সাজাই", "সাজিয়ে", "সাজাল", "সাজাবে", "সাজাচ্ছে",
      "সাজিয়েছে"),
+    # Round 16: more causative rows (লুকাই/গাওয়াই/ধোয়াই/
+    # মোছাই class: লুকাইলেন->লুকালেন, গাওয়াইবেন->গাওয়াবেন).
+    ("লুকাই", "লুকিয়ে", "লুকাল", "লুকাবে", "লুকাচ্ছে",
+     "লুকিয়েছে"),
+    ("গাওয়াই", "গাওয়িয়ে", "গাওয়াল", "গাওয়াবে", "গাওয়াচ্ছে",
+     "গাওয়িয়েছে"),
+    ("ধোয়াই", "ধুইয়ে", "ধোয়াল", "ধোয়াবে", "ধোয়াচ্ছে",
+     "ধুইয়েছে"),
+    ("মোছাই", "মুছিয়ে", "মোছাল", "মোছাবে", "মোছাচ্ছে",
+     "মুছিয়েছে"),
 ]
 _BN_SADHU_PAST_EXC = {"হলো": ("হলেন", "হলাম"),
                       "এলো": ("এলেন", "আসলাম")}
@@ -7254,6 +7264,53 @@ def _rule_issues(text: str, tokens, strict: bool,
                     issues.append(_issue(
                         start, end, w, "confusable", "en",
                         [_fix15], severity="warning"))
+        # --- Round 16 confusables (slot-guarded, warning):
+        # ascent/assent, bated/baited, canvas/canvass,
+        # caster/castor, cymbal/symbol, gorilla/guerrilla,
+        # human/humane, incite/insight, prophecy/prophesy,
+        # racket/racquet, sleight/slight, rapt/wrapped.
+        for _typed, _fix, _prevs, _nexts, _sent in (
+                ('assent', 'ascent', ('the', 'a'), (), ('mountain', 'summit', 'steep', 'climb', 'hill', 'peak', 'icy')),
+                ('ascent', 'assent', ('its', 'their', 'his', 'her'), (), ('committee', 'plan', 'gave', 'consent', 'approval')),
+                ('baited', 'bated', (), ('breath',), ('waited', 'watch', 'watched', 'waiting')),
+                ('bated', 'baited', ('he', 'she', 'they'), (), ('hook', 'worm', 'fish', 'trap')),
+                ('canvass', 'canvas', ('strong', 'the', 'a'), (), ('tent', 'painters', 'pictures', 'cloth', 'oil', 'painting')),
+                ('canvas', 'canvass', ('will', 'to', 'they', 'we'), (), ('votes', 'village', 'election', 'door', 'support')),
+                ('castor', 'caster', (), ('sugar',), ()),
+                ('castor', 'caster', ('small', 'a', 'the'), (), ('chair', 'leg', 'wheel', 'furniture')),
+                ('symbol', 'cymbal', ('the', 'a'), (), ('drummer', 'stick', 'band', 'hit', 'crashed', 'drum', 'loudly')),
+                ('cymbal', 'symbol', ('a', 'the'), ('of',), ('dove', 'peace', 'national')),
+                ('guerrilla', 'gorilla', ('a', 'the', 'baby'), (), ('zoo', 'chest', 'beat', 'mother', 'animal', 'clung')),
+                ('gorilla', 'guerrilla', ('the',), ('fighters', 'warfare', 'attacks'), ('jungle', 'fighters')),
+                ('humane', 'human', ('is',), (), ('err', 'forgive', 'divine')),
+                ('human', 'humane', ('be', 'more'), (), ('dogs', 'animals', 'kind', 'treatment', 'stray')),
+                ('insight', 'incite', ('may', 'could', 'will', 'to'), (), ('violence', 'riot', 'speech', 'words', 'crowd', 'city')),
+                ('incite', 'insight', ('gives', 'give', 'gave'), (), ('book', 'life', 'into', 'deep')),
+                ('prophesy', 'prophecy', ('a', 'the'), (), ('made', 'old', 'flood', 'about')),
+                ('prophecy', 'prophesy', ('would', 'will', 'to'), (), ('saint', 'war', 'end')),
+                ('racquet', 'racket', ('loud', 'a', 'the'), (), ('children', 'street', 'noise', 'made')),
+                ('racket', 'racquet', ('tennis', 'his', 'her'), (), ('strung', 'strings')),
+                ('slight', 'sleight', ('a',), ('of',), ('hand', 'magician', 'trick')),
+                ('sleight', 'slight', ('a',), (), ('chance', 'rain', 'difference', 'small')),
+                ('wrapped', 'rapt', ('sat', 'listened'), (), ('attention', 'story', 'audience', 'students')),
+                ('rapt', 'wrapped', ('she', 'he', 'they'), (), ('gift', 'paper', 'colourful', 'box', 'colorful')),
+                ):
+            if low == _typed and \
+                    (not _prevs or _plow in _prevs) and \
+                    (not _nexts or nlow in _nexts) and \
+                    (not _sent or _sent_en & set(_sent)):
+                _fix16 = (_fix.capitalize()
+                          if w[:1].isupper() else _fix)
+                _exist16 = [i for i in issues
+                            if i.start == start]
+                if _exist16:
+                    if _fix16 in _exist16[0].suggestions:
+                        _exist16[0].suggestions.remove(_fix16)
+                    _exist16[0].suggestions.insert(0, _fix16)
+                else:
+                    issues.append(_issue(
+                        start, end, w, "confusable", "en",
+                        [_fix16], severity="warning"))
         # borne in mind is correct; was borne in <place>
         # is born (round 12).
         if low == "borne" and _plow in ("was", "were") and \
@@ -8806,7 +8863,11 @@ def _rule_issues(text: str, tokens, strict: bool,
             # Round 15: thought/report frames without যে
             # (সে ভাবল তাকে আসবে, খবর এলো তাকে পাস করেছে);
             # weak starts, intransitive guard below.
-            "ভাবল", "ভাবলেন", "ভেবেছে", "ভাবছে")}
+            "ভাবল", "ভাবলেন", "ভেবেছে", "ভাবছে",
+            # Round 16: বুঝলেন/দেখলেন frames (মা বুঝলেন তাকে
+            # অসুস্থ, বাবা দেখলেন তাকে খেলছে); also weak.
+            "বুঝল", "বুঝলেন", "বুঝেছে",
+            "দেখল", "দেখলেন", "দেখেছে")}
         _starts14 = [0]
         _weak15 = set()
         for _i14, _w14 in enumerate(_w13all):
@@ -8824,7 +8885,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _starts14.append(_st14)
                     if _w14 in {_norm_bn(x) for x in (
                             "ভাবল", "ভাবলেন", "ভেবেছে",
-                            "ভাবছে")}:
+                            "ভাবছে", "বুঝল", "বুঝলেন",
+                            "বুঝেছে", "দেখল", "দেখলেন",
+                            "দেখেছে")}:
                         _weak15.add(_st14)
             # খবর/সংবাদ এলো + clause (round 15)
             if _w14 == _norm_bn("এলো") and _i14 and \
@@ -8833,6 +8896,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                                               "খবর", "সংবাদ",
                                               "চিঠি")} and \
                     _i14 + 1 < len(_w13all):
+                _starts14.append(_i14 + 1)
+                _weak15.add(_i14 + 1)
+            # মনে হলো / শোনা গেল + clause (round 16):
+            # আমার মনে হলো তাকে আসবে, শোনা গেল তাকে প্রথম
+            # হয়েছে. Weak starts, intransitive guard below.
+            if _i14 and _i14 + 1 < len(_w13all) and (
+                    (_w14 == _norm_bn("হলো") and
+                     _w13all[_i14 - 1] == _norm_bn("মনে")) or
+                    (_w14 == _norm_bn("গেল") and
+                     _w13all[_i14 - 1] == _norm_bn("শোনা"))):
                 _starts14.append(_i14 + 1)
                 _weak15.add(_i14 + 1)
             if _w14 == _norm_bn("যে") and _i14 + 1 < len(_w13all):
@@ -8872,7 +8945,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                     for x in _rest13)
                 if _cond13 or _w13[1] in {_norm_bn(x) for x in (
                         "ছাড়া", "বিনা", "নিয়ে", "দিয়ে", "কাছে",
-                        "সাথে", "জন্য")}:
+                        "সাথে", "জন্য",
+                        # Round 16: object + conjunctive stays
+                        # correct (তাকে দেখে মা হাসলেন).
+                        "দেখে", "শুনে", "ভেবে", "বুঝে", "পেয়ে",
+                        "ছেড়ে", "রেখে", "ধরে")}:
                     pass
                 elif _w13[1] in _poss_nouns13 and \
                         not _has_imper13 and not _has_ami13 \
@@ -8885,11 +8962,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "আসবে", "আসে", "আসছি", "জিতবে",
                             "জিতব", "যাবে", "যাব", "হবে",
                             "পাস", "থাকবে", "থাকব", "হব",
-                            "আছি", "আছে", "ফিরবে", "ফিরব")}
+                            "আছি", "আছে", "ফিরবে", "ফিরব",
+                            # Round 16: state/intransitive
+                            # predicates (তাকে অসুস্থ, তাকে
+                            # খেলছে, তাকে প্রথম হয়েছে).
+                            "অসুস্থ", "খেলছে", "হয়েছে",
+                            "হয়েছেন", "কাঁদছে", "হাসছে",
+                            "ঘুমাচ্ছে", "করেছি")}
                         for x in _rest13):
                     # সে ভাবল তাকে ডাকবে: তাকে is the object
                     # of a transitive verb, stays correct.
                     pass
+                elif _seg0 in _weak15:
+                    # Weak frame + intransitive/state predicate:
+                    # embedded subject must be nominative
+                    # (মা বুঝলেন তাকে অসুস্থ -> সে অসুস্থ).
+                    _case_fix13 = _obj13[_w13[0]]
                 elif not _has_imper13 and not _infin13:
                     _nom13 = _obj13[_w13[0]]
                     _agree13 = (

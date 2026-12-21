@@ -540,3 +540,7 @@ favourably
 marvellous
 pretence
 eid
+# Round 16: correct confusable forms the .dic misses
+# (bated breath / tennis racquet false-flagged at baseline).
+bated
+racquet
