@@ -131,6 +131,24 @@ def test_teh_suggests_the_first():
 
 
 
+def test_nukta_normalization_and_common_forms():
+    # Probe 2026-12-21: decomposed nukta forms and common verb
+    # forms falsely flagged; URLs/emails spell-checked as words;
+    # repeated word flagged across a sentence boundary.
+    c = get_checker()
+    for text in ("সে প্রতিদিন সকালে ব্যায়াম করে।",
+                 "আজ আবহাওয়া খুব ভালো।",
+                 "তিনি ঢাকায় থাকেন এবং বিশ্ববিদ্যালয়ে পড়েন।",
+                 "আমরা সবাই মিলে বাজারে গিয়েছিলাম।",
+                 "কিনেছি খেয়েছি পড়ছি লিখব দেখব",
+                 "আমার email test@example.com, "
+                 "site https://shopmartify.com দেখো",
+                 "আমি। আমি যাব"):
+        assert c.check(text) == [], (text, c.check(text))
+    kinds = [i.kind for i in c.check("আমি আমি যাব")]
+    assert kinds == ["repeated"], kinds
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

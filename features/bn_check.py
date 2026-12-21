@@ -65,6 +65,9 @@ BN_COMMON = {
     "হয়", "হয়ে", "হয়েছে", "হয়েছেন", "হয়েছি", "হচ্ছে", "হচ্ছি",
     "হচ্ছেন", "হলো", "হলেন", "হবো", "হবেন", "গিয়ে", "গিয়েছে",
     "গিয়েছেন", "গিয়েছিলেন", "এসে", "এসেছে", "এসেছেন",
+    # Common forms the 2026-12-21 probe flagged:
+    "বিশ্ববিদ্যালয়", "পড়েন", "গিয়েছিলাম", "কিনেছি", "খেয়েছি",
+    "পড়ছি", "লিখব", "দেখব", "আছো", "করছিলাম",
 }
 # Rough frequency order: also used to rank suggestions, so a typo
 # of a very common word ("teh") suggests that word first ("the"),
@@ -217,6 +220,19 @@ BN_ALPHABET = ("অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞ�
 EN_ALPHABET = "abcdefghijklmnopqrstuvwxyz'"
 
 
+def _norm_bn(w: str) -> str:
+    """Typed/ASR Bengali writes the nukta letters decomposed
+    (U+09AF U+09BC etc.); the Hunspell .dic stores them precomposed
+    (U+09DF/U+09DC/U+09DD). NFC does NOT compose these, so map
+    explicitly or common words falsely flag."""
+    return (w.replace("\u09af\u09bc", "\u09df")
+             .replace("\u09a1\u09bc", "\u09dc")
+             .replace("\u09a2\u09bc", "\u09dd"))
+
+
+BN_COMMON = {_norm_bn(w) for w in BN_COMMON}
+
+
 class SpellChecker:
     """One language: wordlist + .aff rules + personal words.
 
@@ -236,6 +252,8 @@ class SpellChecker:
         self.affix = affix
         self.strict = strict
         self.alphabet = BN_ALPHABET if lang == "bn" else EN_ALPHABET
+        self._known_cache: dict[str, bool] = {}
+        self._suggest_cache: dict[str, list[str]] = {}
 
     def _suffixes(self) -> tuple[str, ...]:
         return BN_SUFFIXES if self.lang == "bn" else EN_SUFFIXES
@@ -296,6 +314,16 @@ class SpellChecker:
         return False
 
     def known(self, w: str) -> bool:
+        if self.lang == "bn":
+            w = _norm_bn(w)
+        if w in self._known_cache:
+            return self._known_cache[w]
+        result = self._known_uncached(w)
+        if len(self._known_cache) < 20000:
+            self._known_cache[w] = result
+        return result
+
+    def _known_uncached(self, w: str) -> bool:
         if not w:
             return True
         if w in BN_COMMON or w.lower() in EN_COMMON:
@@ -321,6 +349,17 @@ class SpellChecker:
         return False
 
     def suggest(self, w: str, limit: int = 5) -> list[str]:
+        if self.lang == "bn":
+            w = _norm_bn(w)
+        key = w.lower() if self.lang == "en" else w
+        if key in self._suggest_cache:
+            return list(self._suggest_cache[key][:limit])
+        out = self._suggest_uncached(w, limit)
+        if len(self._suggest_cache) < 5000:
+            self._suggest_cache[key] = list(out)
+        return out
+
+    def _suggest_uncached(self, w: str, limit: int = 5) -> list[str]:
         low = w.lower() if self.lang == "en" else w
         common = EN_COMMON if self.lang == "en" else BN_COMMON
         cands = [c for c in _edits1(low, self.alphabet)
@@ -376,18 +415,24 @@ class BnEnChecker:
 
     def check(self, text: str) -> list[Issue]:
         issues: list[Issue] = []
-        prev: tuple[str, int] | None = None
-        for m in TOKEN_RE.finditer(text):
+        # Mask URLs/emails (same length, offsets preserved).
+        masked = re.sub(
+            r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+",
+            lambda m: " " * len(m.group()), text)
+        prev: tuple[str, int, int] | None = None
+        for m in TOKEN_RE.finditer(masked):
             w = m.group()
             lang = "bn" if BN_WORD_RE.fullmatch(w) else "en"
             checker = self.bn if lang == "bn" else self.en
-            if prev and prev[0].lower() == w.lower() and len(w) > 1:
+            between = text[prev[2]:m.start()] if prev else ""
+            if (prev and prev[0].lower() == w.lower() and len(w) > 1
+                    and not re.search(r"[।.!?]", between)):
                 issues.append(Issue(prev[1], m.end(), w, "repeated",
                                     lang, [w]))
             elif checker.words and not checker.known(w):
                 issues.append(Issue(m.start(), m.end(), w, "spelling",
                                     lang, checker.suggest(w)))
-            prev = (w, m.start())
+            prev = (w, m.start(), m.end())
         # Space before punctuation is wrong only for a SINGLE mark.
         # Clusters ("!!!", "?!", "।।", "...!") are deliberate
         # emphasis/ellipsis, never flag them (owner test 2026-12-21:
