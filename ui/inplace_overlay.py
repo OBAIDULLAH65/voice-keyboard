@@ -62,8 +62,11 @@ class UnderlineMark(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setGeometry(int(rect.x), int(rect.bottom) - 7,
-                         max(8, int(rect.width)), self.STRIP_H)
+        # Fixed size: Windows otherwise clamps tiny top-level
+        # windows to a minimum track height, fattening the strip
+        # back over the word.
+        self.setFixedSize(max(8, int(rect.width)), self.STRIP_H)
+        self.move(int(rect.x), int(rect.bottom) - 7)
         self.setToolTip(
             f"“{mark.issue.word.strip()}” — ক্লিক করে ঠিক করুন")
 
@@ -130,6 +133,22 @@ class SuggestionCard(QDialog):
             expl.setWordWrap(True)
             layout.addWidget(expl)
         for sug in issue.suggestions[:5]:
+            if len(sug) > 28:
+                # QPushButton text does not wrap; a long phrase
+                # suggestion would force the card off-screen.
+                # A wrapping link label shows the full text the
+                # user is about to accept.
+                import html
+                link = QLabel(
+                    f'<a href="accept">✓ {html.escape(sug)}</a>', self)
+                link.setWordWrap(True)
+                link.setStyleSheet(
+                    "border:1px solid #d0d0d0;border-radius:6px;"
+                    "padding:6px")
+                link.linkActivated.connect(
+                    lambda _href, s=sug: self._accept(s))
+                layout.addWidget(link)
+                continue
             btn = QPushButton(f"✓ {sug}", self)
             btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             btn.setStyleSheet("text-align:left")
@@ -149,6 +168,8 @@ class SuggestionCard(QDialog):
         row2.addStretch(1)
         layout.addLayout(row2)
         self.adjustSize()
+        if self.width() > self.MAX_W:
+            self.resize(self.MAX_W, self.height())
         self._place(anchor if anchor is not None else mark.anchor)
 
     def _place(self, anchor: Rect) -> None:
