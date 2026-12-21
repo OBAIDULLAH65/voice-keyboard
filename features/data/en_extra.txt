@@ -163,3 +163,12 @@ likeable
 acknowledgement
 ageing
 bingeing
+
+# Round 9: correct words pattern rules must never flag
+bangla
+shear
+shears
+sheared
+shearing
+currant
+currants

@@ -4110,3 +4110,6 @@ Bazar
 
 # Round 8: correct বিসর্গ word missing from bn_BD.dic
 প্রাতঃরাশ
+
+# Round 9: কেনা verb honorific form missing from bn_BD.dic
+কেনেন

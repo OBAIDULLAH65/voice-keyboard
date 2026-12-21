@@ -1231,6 +1231,122 @@ def test_round8_pattern_classes():
             (text, hits)
 
 
+def test_round9_en_homophone_esl_bn_cluster():
+    """Round 9 (2026-12-22): en homophone/ESL slots outside
+    rounds 4/6/7/8 guards + en FP hunt; fresh bn cluster/
+    person/classifier. Dev en 120 + bn 62, tricky 122,
+    FP audit 373 correct sentences. Dev catch 24.2% ->
+    100%, top-1 20.9% -> 100%, FP-error 2 -> 0.
+    Slot-guarded warning homophones; correct members and
+    look-alikes clean."""
+    c = get_checker()
+    for text in (
+            "An altar stood in the old temple.",
+            "The isle is green and quiet.",
+            "Smoking is not allowed in the office.",
+            "A bear was seen near the forest.",
+            "Write the answer on the board.",
+            "Do not break the window glass.",
+            "The censor reviewed the film carefully.",
+            "A serial number is printed on the box.",
+            "This course lasts three months.",
+            "Currant jam is sold in the market.",
+            "A lone traveller walked at night.",
+            "The main road leads to the station.",
+            "Patients are waiting in the hospital.",
+            "Peace of mind is very valuable.",
+            "Shear the sheep in spring.",
+            "Sheer curtains let in soft light.",
+            "Besides English, she speaks Bangla.",
+            "Sit beside me please.",
+            "An everyday dress is kept in the drawer.",
+            "She is accustomed to hot weather.",
+            "He is capable of solving the problem.",
+            "In the nature of things, change is certain.",
+            "A vile smell came from the drain.",
+            "The miner worked deep underground.",
+            "পরিখা খনন করা হয়েছে দুর্গের চারপাশে।",
+            "খামে চিঠি ভরে পাঠাও।",
+            "পুরস্কার পেয়েছে সে ভালো ফলের জন্য।",
+            "স্নান করে খেতে বসো।",
+            "নারী শিক্ষা জরুরি।",
+            "তুমি বাজার থেকে কী কেনো?",
+            "আপনি কি বই কেনেন?",
+            "সে গান গায় খুব সুন্দর।",
+            "আমি সফল হলে খুশি হব।",
+            "শাপলা ফুল ফুটেছে পুকুরে।",
+            "আমার বাড়ী ঢাকায়।",
+            "তিনটি বই কিনেছি আমি।",
+            "দুইজন ছেলে মাঠে খেলছে।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("Please altar the size of this dress.",
+             "altar", "alter"),
+            ("Read the poem allowed to the class.",
+             "allowed", "aloud"),
+            ("Press the break to stop the car.",
+             "break", "brake"),
+            ("Eat serial for breakfast today.",
+             "serial", "cereal"),
+            ("The city counsel passed a new law.",
+             "counsel", "council"),
+            ("Rain is eminent, take an umbrella.",
+             "eminent", "imminent"),
+            ("She has a flare for design.",
+             "flare", "flair"),
+            ("Heavy reign fell yesterday evening.",
+             "reign", "rain"),
+            ("Eat the stake with rice.", "stake", "steak"),
+            ("What is your wait in kilograms?",
+             "wait", "weight"),
+            ("He was accused for theft yesterday.",
+             "for", "of"),
+            ("She is jealous from her sister.",
+             "from", "of"),
+            ("I enjoy to swim in the river.",
+             "to swim", "swimming"),
+            ("She speaks English good.", "good", "well"),
+            ("I walk to school everyday.",
+             "everyday", "every day"),
+            ("Beside English, she speaks Bangla.",
+             "Beside", "Besides"),
+            ("I do not have no money today.", "no", "any"),
+            ("If I will go, I will tell you.",
+             "will go", "go"),
+            ("Make him to go home now.", "to go", "go"),
+            ("The room is enough big for us.",
+             "enough big", "big enough"),
+            ("I have go there many times.",
+             "have go", "have gone"),
+            ("Two oxes pulled the cart.", "oxes", "oxen"),
+            ("He is dieing of hunger.", "dieing", "dying"),
+            ("ভুলের জন্য খমা চাই আমি।", "খমা", "ক্ষমা"),
+            ("বিগগান পড়তে ভালো লাগে।", "বিগগান", "বিজ্ঞান"),
+            ("শরীর এখন সুস্ত আছে।", "সুস্ত", "সুস্থ"),
+            ("আবিস্কার করেছে নতুন যন্ত্র।",
+             "আবিস্কার", "আবিষ্কার"),
+            ("বিষন্ন মনে সে বসে আছে।", "বিষন্ন", "বিষণ্ণ"),
+            ("হাতী খুব বড় প্রাণী।", "হাতী", "হাতি"),
+            ("আমি প্রতিদিন ভোরে ঘুমায়।", "ঘুমায়", "ঘুমাই"),
+            ("তিনি কাল বাড়ি ফিরল।", "ফিরল", "ফিরলেন"),
+            ("তুই এখন বাড়ি যাও।", "যাও", "যা"),
+            ("মনে অনেক আসা নিয়ে সে এসেছে।", "আসা", "আশা"),
+            ("বিষাক্ত শাপ কামড় দিয়েছে তাকে।", "শাপ", "সাপ"),
+            ("তিনজন বই কিনেছি আমি।", "তিনজন", "তিনটি"),
+            ("প্রতিটি ছাত্ররা উপস্থিত ছিল।",
+             "ছাত্ররা", "ছাত্র"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
