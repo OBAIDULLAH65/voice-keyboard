@@ -53,3 +53,12 @@ so updated dictionary files can be dropped there without a rebuild.
   tenses/persons for common verbs), generated from standard
   Bengali conjugation patterns and hand-corrected for irregular
   perfect stems (রেখেছি, পেরেছি, এনেছি...), 2026-12-21.
+- Round 2 (2026-12-21 night): `bn_extra.txt` gained curated
+  country/state, language and common loanword names (standard
+  Bengali spellings, factual names; gaps measured on fresh
+  Bengali Wikipedia sentences, CC BY-SA 4.0) and `en_extra.txt`
+  gained British spellings + demonym/language names measured
+  missing from en_US on fresh English Wikipedia sentences
+  (CC BY-SA 4.0). No article text is bundled, only the curated
+  word lists. Unknown likely-name words are warning-level in
+  `bn_check.py`, never hidden or auto-fixed.

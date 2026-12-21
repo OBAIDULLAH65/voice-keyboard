@@ -739,6 +739,56 @@ def test_context_bigram_round():
             assert " " in sug or checker.known(sug), (typo, sug)
 
 
+def test_unknown_name_round2():
+    """Round 2 (2026-12-21 night): unknown-name/loanword handling.
+    Measured on fresh Wikipedia sentences (CC BY-SA), DEV split:
+    raw correct-sentence error flags were bn 9.95% / en 7.24% of
+    words, mostly proper names and rare loanwords. Fixes are
+    general rules/data only: possessive র on known stems, গুলি
+    plurals, stacked emphatic ও/ই, য়ীয় adjectives, compound
+    second members, British-spelling derivation, taught
+    country/language/loanword vocabulary, and warning-level
+    (amber) instead of error for likely names — never hidden,
+    never auto-fixed; close-suggestion typos stay red errors."""
+    c = get_checker()
+    # Correct inflected/derived forms must not flag at all.
+    for text in (
+            "তিনি ইন্দোনেশিয়ার একজন গায়িকা।",
+            "উপজেলার সব দেশগুলির মধ্যে এটি বড়।",
+            "দশকেরও বেশি সময় ধরে তিনি স্পেনীয় ভাষা শেখেন।",
+            "কলম্বীয় কফি বিশ্বে বিখ্যাত, ডানহাতি ব্যাটসম্যান তিনি।",
+            "কখনও কখনও বৃষ্টি হয়, দাম ৩,৪৪০ টাকা।",
+            "The catalogue was authorised by the committee.",
+            "She travelled two kilometres to the centre.",
+            "Thomas was happy in the unincorporated town, i.e. small.",
+            "Germany played in 1960 in Rome.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Likely names: warning, not error (still shown).
+    for text, word in (
+            ("Rahim went to Dhaka yesterday.", "Rahim"),
+            ("Krisdayanti is a singer.", "Krisdayanti"),
+            ("কৃশদায়ান্তি একজন গায়িকা।", "কৃশদায়ান্তি"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "warning", (text, hits)
+    # Real typos with a close common suggestion stay errors.
+    for text, word, right in (
+            ("I recieve teh letter.", "recieve", "receive"),
+            ("Tha cat is here.", "Tha", "That"),
+            ("সে পরিক্ষার ফল পেল।", "পরিক্ষার", "পরীক্ষার"),
+            ("Dogs was happy.", "was", "were"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "error", (text, hits)
+        assert right in hits[0].suggestions[:3], (text, hits)
+    # Derivation guards: misspellings must not become known.
+    for typo in ("পরিক্ষার", "পাবর", "হেমো", "membre", "importent"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        assert not checker.known(typo), typo
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -45,7 +45,8 @@ TOKEN_RE = re.compile(r"[\u0980-\u09FF]+|[A-Za-z]+(?:'[A-Za-z]+)?")
 # বিভক্তি forms (বইটা, স্কুলে, মানুষের) are not false positives
 # even though the Hunspell .aff rules are not parsed in v1.
 BN_SUFFIXES = (
-    "গুলোকে", "গুলোর", "গুলো", "দেরকে", "দের", "টাকে", "টার", "টা",
+    "গুলোকে", "গুলোর", "গুলোতে", "গুলোয়", "গুলো", "গুলিকে",
+    "গুলির", "গুলিতে", "গুলি", "দেরকে", "দের", "টাকে", "টার", "টা",
     "টিকে", "টির", "টি", "খানা", "খানি", "ভাবে", "থেকে", "জন্য",
     "সাথে", "দিয়ে", "করে", "হয়ে", "দেরও", "গুলোও", "কেও", "কেই", "রা",
     "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো", "গণ",
@@ -98,6 +99,10 @@ BN_REDUPLICATION = {
     "সঙ্গে", "ধীরে", "আস্তে", "বার", "হাতে", "মনে", "একে", "নিজে",
     "আগে", "পিছে", "কাছে", "মাঝে", "পাশে", "অল্প", "দিন", "রাত",
     "বছর", "মাস", "ঘরে", "চোখে", "মুখে", "কানে", "পায়ে", "একটু",
+    # কখনও কখনও / যখন যখন / যেখানে যেখানে ... (measured
+    # false-flagged in correct Wikipedia sentences 2026-12-21)
+    "কখনও", "কখনো", "যখন", "তখন", "যেখানে", "সেখানে", "যেমন",
+    "তেমন", "কিছু", "কেউ", "যে", "সে", "যা", "তা", "যত", "তত",
 }
 # Rough frequency order: also used to rank suggestions, so a typo
 # of a very common word ("teh") suggests that word first ("the"),
@@ -123,6 +128,7 @@ EN_COMMON_RANK = {w: i for i, w in enumerate(EN_COMMON_ORDER)}
 EN_SUFFIXES = (
     "'s", "ingly", "edly", "ing", "edly", "ed", "ies", "es", "s",
     "ly", "er", "est", "ness", "ment", "ity", "ful", "less",
+    "able", "ible", "ist", "ism",
 )
 
 
@@ -640,7 +646,21 @@ class SpellChecker:
                     if self.lang == "bn" and self.freq_rank \
                             and suf in BN_AMBIG_SUFFIXES \
                             and w not in self.freq_rank \
-                            and stem not in BN_COMMON:
+                            and stem not in BN_COMMON \
+                            and not (suf == "র" and (
+                                stem in self.words
+                                or stem in self.extra
+                                or stem in self.personal
+                                or (self.known(stem) and not stem.endswith(
+                                    tuple(_norm_bn(s) for s in (
+                                        "এর", "তে", "কে", "য়", "দের",
+                                        "গুলো", "গুলি")))))):
+                        # Possessive র on a direct-known vowel-final
+                        # stem is regular grammar (ইন্দোনেশিয়ার,
+                        # উপজেলার, মির্জার) even when the inflected
+                        # form is absent from the frequency corpus;
+                        # the corpus guard stays for ো and for
+                        # stems that are not themselves known.
                         continue
                     if self.lang == "en" and self.freq_rank \
                             and suf in ("s", "es", "er", "est",
@@ -661,6 +681,86 @@ class SpellChecker:
                            or s in BN_COMMON or s in self.extra
                            for s in stems):
                         return True
+            if self.lang == "bn":
+                _direct = lambda x: (x in self.words or x in BN_COMMON
+                                     or x in self.extra
+                                     or x in self.personal)
+                # Emphatic ও/ই stacked on an inflected form:
+                # দশকেরও, দেশেও, বাড়িতেই (base must itself be a
+                # known inflected form, not just any stem).
+                if len(w) >= 5 and w[-1] in "ওই" and self.known(w[:-1]) \
+                        and w[:-1].endswith(tuple(
+                            _norm_bn(s) for s in (
+                                "এর", "তে", "য়", "কে", "দের", "গুলো",
+                                "গুলি", "টা", "টি", "রা", "ে", "র"))):
+                    return True
+                # Adjectival য়ীয়/ীয় derivation from a known stem:
+                # স্পেনীয় (স্পেন+ীয়), কলম্বীয় (কলম্বিয়া+ীয়),
+                # উসমানীয়, কোষীয়. Stem may lose its final া/ি.
+                if len(w) >= 5 and w.endswith("\u09df") \
+                        and w[-2] == "ী":
+                    _st = w[:-2]
+                    if _direct(_st) or _direct(_st + "া") \
+                            or _direct(_st + "ি"):
+                        return True
+                # Possessive র on a derived/known stem:
+                # গোলদাতার (গোলদাতা+র), স্বাদুপানির. Stem must
+                # itself be known and not already বিভক্তি-final
+                # (স্কুলেরর must stay flagged).
+                if w.endswith("র") and len(w) > 4 \
+                        and w[-2] in "ািীুূৃেৈোৌ\u09df" \
+                        and self.known(w[:-1]) \
+                        and not w[:-1].endswith(tuple(
+                            _norm_bn(s) for s in (
+                                "এর", "তে", "কে", "য়", "দের",
+                                "গুলো", "গুলি"))):
+                    return True
+                # Demonym িয়ান derivation: ইন্দোনেশিয়ান,
+                # কোরিয়ান (stem + য়া is the country name).
+                if w.endswith(_norm_bn("য়ান")) and len(w) > 7:
+                    _st = w[:-3]
+                    if _direct(_st) or _direct(_st + _norm_bn("য়া")) \
+                            or _direct(_st + "া"):
+                        return True
+                # Compound second members (প্রত্যয়/সমাস): stem is a
+                # known/common word — সরবরাহকারী, কফিভিত্তিক,
+                # হাতাবিহীন, দেশসমূহ, গোলদাতা.
+                for _suf in ("কারী", "কারিণী", "কেন্দ্রিক", "ভিত্তিক",
+                             "সংক্রান্ত", "মুখী", "প্রবণ", "পূর্ণ",
+                             "হীন", "যুক্ত", "বিহীন", "ময়", "দার",
+                             "ওয়ালা", "বাজ", "খোর", "গিরি", "পনা",
+                             "সমূহ", "দাতা", "বাহী", "ধারী", "শালী"):
+                    _suf = _norm_bn(_suf)
+                    if w.endswith(_suf) and len(w) > len(_suf) + 2:
+                        _st = w[:-len(_suf)]
+                        if _direct(_st) or self.freq_rank.get(
+                                _st, 99999) < 20000:
+                            return True
+            if self.lang == "en":
+                # British spellings derived from the US dictionary
+                # form (Bangladesh follows British English):
+                # authorised->authorized, catalogue->catalog,
+                # analyse->analyze. Direct-known US form required,
+                # so misspellings (membre, starre) stay flagged.
+                _lw = w.lower()
+                for _a, _b in (("isations", "izations"),
+                               ("isation", "ization"),
+                               ("ised", "ized"), ("ising", "izing"),
+                               ("ise", "ize"), ("ysed", "yzed"),
+                               ("yse", "yze"), ("ogues", "ogs"),
+                               ("ogue", "og")):
+                    if _lw.endswith(_a) and len(_lw) > len(_a) + 2:
+                        _us = _lw[:-len(_a)] + _b
+                        if _us in self.words or _us in self.extra:
+                            return True
+                # British double-l: travelled/travelling from
+                # traveled/traveling (single-l form must be known).
+                for _suf in ("lling", "lled", "ller", "llers"):
+                    if _lw.endswith(_suf) and len(_lw) > len(_suf) + 2:
+                        _us = _lw[:-len(_suf)] + "l" + _suf[2:]
+                        if _us in self.words or _us in self.extra \
+                                or self.known(_us):
+                            return True
             if self.lang == "bn" and len(w) >= 7:
                 # Compound (সমাস): অর্ধবার্ষিক = অর্ধ+বার্ষিক,
                 # নির্দেশক্রমে = নির্দেশ+ক্রমে — both parts known
@@ -671,10 +771,34 @@ class SpellChecker:
                     # the typo পরিক্ষার "known").
                     if len(b) >= 4 and \
                             (a in self.words or a in BN_COMMON
-                             or a in self.extra) and \
+                             or a in self.extra
+                             or a in BN_VARIANTS) and \
                             (b in self.words or b in BN_COMMON
-                             or b in self.extra):
+                             or b in self.extra or b in BN_VARIANTS
+                             # Second member inflected/derived but
+                             # corpus-common: সরকারব্যবস্থার =
+                             # সরকার + ব্যবস্থার, মধ্যমাঠের.
+                             or (self.freq_rank.get(b, 99999) < 25000
+                                 and self.known(b))):
                         return True
+                # Shorter first member (ডানহাতি = ডান+হাতি,
+                # শেষভাগ = শেষ+ভাগ): both parts direct-known AND
+                # corpus-common, first part not a prefix (পরি+ক্ষার
+                # must not rescue the typo পরিক্ষার). Measured on
+                # DEV sentences: rescues correct compounds, no
+                # planted typo became known.
+                a, b = w[:3], w[3:]
+                if len(b) >= 4 and a not in (
+                        "পরি", "অপ", "উপ", "নি", "বি", "সু", "কু",
+                        "প্র", "অনু", "অভি", "প্রতি", "অধি", "অতি",
+                        "নির") \
+                        and (a in self.words or a in BN_COMMON
+                             or a in self.extra) \
+                        and (b in self.words or b in BN_COMMON
+                             or b in self.extra) \
+                        and self.freq_rank.get(a, 99999) < 25000 \
+                        and self.freq_rank.get(b, 99999) < 25000:
+                    return True
         if self._affix_known(w):
             return True
         return False
@@ -1832,7 +1956,7 @@ def _grammar_word_fix(nw: str, bn_checker) -> tuple[str, str] | None:
 
 def _rule_issues(text: str, tokens, strict: bool,
                  long_sentence_words: int,
-                 bn_checker=None) -> list[Issue]:
+                 bn_checker=None, en_checker=None) -> list[Issue]:
     issues: list[Issue] = []
     words = [t[0] for t in tokens]
     bn_words = [_norm_bn(w) for w, _s, _e, lang in tokens
@@ -1942,8 +2066,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             continue
 
         # --- English rules -------------------------------------------
-        # Standalone i -> I
-        if w == "i":
+        # Standalone i -> I (not i.e. / Sher-i-Kashmir)
+        if w == "i" and text[start - 1:start] not in (".", "-") \
+                and text[end:end + 1] not in (".", "-"):
             issues.append(_issue(start, end, w, "capitalization",
                                  "en", ["I"]))
             continue
@@ -1974,8 +2099,12 @@ def _rule_issues(text: str, tokens, strict: bool,
         nlow = nxt[0].lower()
         # a/an agreement
         if low in ("a", "an") and nxt[3] == "en":
+            # "yoo"-sound uni- words take a (a university), but
+            # un- words take an (an unincorporated town).
             vowel_sound = nlow[:1] in "aeiou" and not nlow.startswith(
-                ("uni", "use", "usu", "euro", "one", "once"))
+                ("univ", "union", "uniq", "unit", "unif", "unisex",
+                 "unison", "unilater", "use", "usu", "euro",
+                 "one", "once"))
             if nlow.startswith(("hour", "honest", "heir", "honour",
                                 "honor")):
                 vowel_sound = True
@@ -2101,7 +2230,15 @@ def _rule_issues(text: str, tokens, strict: bool,
         # --- Subject-verb harder cases ----------------------------
         if low.endswith("s") and low not in EN_PLURAL_WAS_GUARD \
                 and nlow == "was" and len(low) > 3 \
-                and not low.endswith(("ss", "us", "is")):
+                and not low.endswith(("ss", "us", "is")) \
+                and not (w[:1].isupper() and en_checker is not None
+                         and en_checker.words
+                         and low[:-1] not in en_checker.words
+                         and low[:-2] not in en_checker.words):
+            # Capitalised s-final subject with no dictionary
+            # singular is a name (Thomas was..., Meggs was...),
+            # not a plural; real plurals (Dogs/Classes was,
+            # singular in the dictionary) still flag.
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en", ["were"]))
         if low in ("each", "everyone", "everybody", "someone",
@@ -2402,6 +2539,57 @@ def synonyms(word: str) -> list[str]:
 
 
 
+_BN_NAME_NEXT = {_norm_bn(x) for x in (
+    "সাহেব", "বেগম", "খান", "জেলা", "উপজেলা", "নদী",
+    "বিশ্ববিদ্যালয়", "কলেজ", "স্কুল", "মাদ্রাসা", "মসজিদ",
+    "গ্রাম", "শহর", "রাজ্য", "প্রদেশ", "দ্বীপ", "পর্বত",
+    "হ্রদ", "ভাষা", "বংশ", "সাম্রাজ্য")}
+
+
+def _unknown_severity(lang, w, sugs, checker, sentence_start,
+                      same_count, next_w):
+    """(severity, explanation) for an unknown word.
+
+    Round-2 measurement on fresh Wikipedia sentences (2026-12-21):
+    most unknown CORRECT words are proper names / rare loanwords
+    (en: 67% capitalised mid-sentence; bn: 28% have no suggestion
+    at all, ~50% no close suggestion), while planted typos almost
+    always have a close (distance-1) common suggestion. So a
+    likely-name unknown word is a WARNING (amber, still shown,
+    suggestions kept, accept-only) instead of a red error; a
+    close common suggestion keeps it an error. Nothing is hidden
+    and nothing is auto-fixed either way.
+    """
+    if lang == "bn":
+        nw = _norm_bn(w)
+        d = _damerau(nw, _norm_bn(sugs[0])) if sugs else 99
+        top_rank = checker.freq_rank.get(
+            _norm_bn(sugs[0]), 99999) if sugs else 99999
+        likely_name = (
+            not sugs
+            or (d >= 2 and len(nw) >= 5)
+            or (same_count >= 2
+                and not (d == 1 and top_rank < 3000))
+            or (next_w is not None
+                and _norm_bn(next_w) in _BN_NAME_NEXT))
+    else:
+        d = _damerau(w.lower(), sugs[0].lower()) if sugs else 99
+        top_rank = checker.freq_rank.get(
+            sugs[0].lower(), 99999) if sugs else 99999
+        likely_name = (
+            (w.isupper() and len(w) >= 2)
+            or (w[:1].isupper() and not sentence_start)
+            or (w[:1].isupper() and sentence_start
+                and (d >= 2 or top_rank > 3000))
+            or (w.islower() and len(w) >= 6 and d >= 2))
+    if likely_name:
+        return "warning", (
+            "নাম / বিদেশি শব্দ হতে পারে — অভিধানে পাওয়া যায়নি। "
+            "বানান ঠিক থাকলে personal dictionary-তে যোগ করে "
+            "নিতে পারেন।")
+    return "error", ""
+
+
 class BnEnChecker:
     """Bengali + English check over one text (mixed text is fine)."""
 
@@ -2450,7 +2638,8 @@ class BnEnChecker:
         tokens = _tokens(text)
         issues = _rule_issues(text, tokens, self.strict,
                               self.long_sentence_words,
-                              bn_checker=self.bn)
+                              bn_checker=self.bn,
+                              en_checker=self.en)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -2515,6 +2704,10 @@ class BnEnChecker:
         # A token already covered by a rule issue (contraction,
         # variant, ...) must not also get a spelling issue.
         covered = {i.start for i in issues}
+        # Same unknown word used consistently in one text is most
+        # often a name/term, not a repeated typo (round 2 measure).
+        from collections import Counter as _Counter
+        _same = _Counter(t[0].lower() for t in tokens)
         prev: tuple[str, int, int] | None = None
         for ti, (w, start, end, lang) in enumerate(tokens):
             checker = self.bn if lang == "bn" else self.en
@@ -2525,6 +2718,9 @@ class BnEnChecker:
                     # করতে করতে, যেতে যেতে, হাঁটতে হাঁটতে...
                     and not (lang == "bn"
                              and _norm_bn(w).endswith("তে"))
+                    # A number between the pair ("in 1960 in
+                    # Rome") means they are not adjacent words.
+                    and not any(ch.isdigit() for ch in between)
                     and not re.search(r"[।.!?]", between)):
                 issues.append(_issue(prev[1], end, w, "repeated",
                                      lang, [w]))
@@ -2532,15 +2728,32 @@ class BnEnChecker:
                 pass  # numbers (৫০০, 500, 10:30 parts) are not words
             elif lang == "bn" and _norm_bn(w) in BN_VARIANTS:
                 pass  # প্রচলিত রূপ: strict-only (rule above), else ok
+            elif lang == "bn" and not self.strict and any(
+                    _norm_bn(w).endswith(_norm_bn(suf))
+                    and _norm_bn(w)[:-len(_norm_bn(suf))]
+                    in BN_VARIANTS
+                    for suf in ("গুলো", "গুলি", "দের", "টার", "টির",
+                                "টা", "টি", "কে", "এর", "তে", "য়",
+                                "রা", "র", "ে")
+                    if len(_norm_bn(w)) > len(_norm_bn(suf)) + 2):
+                pass  # inflected প্রচলিত রূপ: শ্রেণীর, কাহিনীর
             elif checker.words and not checker.known(w):
                 prev_w = tokens[ti - 1][0] if ti and \
                     tokens[ti - 1][3] == lang else None
                 next_w = tokens[ti + 1][0] if ti + 1 < len(tokens) \
                     and tokens[ti + 1][3] == lang else None
+                _sugs = checker.suggest(w, prev_word=prev_w,
+                                        next_word=next_w)
+                _before = text[:start].rstrip(
+                    " \t\n\"'“”‘’()")
+                _sent_start = not _before or \
+                    _before[-1] in ".!?।"
+                _sev, _expl = _unknown_severity(
+                    lang, w, _sugs, checker, _sent_start,
+                    _same[w.lower()], next_w)
                 issues.append(_issue(
-                    start, end, w, "spelling", lang,
-                    checker.suggest(w, prev_word=prev_w,
-                                    next_word=next_w)))
+                    start, end, w, "spelling", lang, _sugs,
+                    severity=_sev, explanation=_expl))
             prev = (w, start, end)
         # Space before punctuation is wrong only for a SINGLE mark.
         # Clusters ("!!!", "?!", "।।", "...!") are deliberate
@@ -2554,7 +2767,9 @@ class BnEnChecker:
         # letter and the mark must be single).
         for m in re.finditer(
                 r"([।,?!;:])(?![।,?!;:.])"
-                r"(?=[\u0980-\u09FFA-Za-z])", text):
+                # Bengali digits ০-৯ (U+09E6-09EF) excluded:
+                # ৩,৪৪০ is a number, not missing-space punctuation.
+                r"(?=[\u0980-\u09e5\u09f0-\u09ffA-Za-z])", text):
             issues.append(_issue(m.start(), m.end(), m.group(),
                                  "punct-nospace", "bn",
                                  [m.group(1) + " "]))

@@ -89,3 +89,44 @@ gps
 usb
 wifi
 ok
+
+# --- round 2 (2026-12-21 night): British spellings + demonyms/
+#     language names measured missing from en_US on fresh
+#     Wikipedia sentences (CC BY-SA); standard spellings, facts.
+#     Only words verified unknown before adding are listed. ---
+kashmiri
+sinhala
+emirati
+catalogue
+catalogues
+cheque
+cheques
+kerb
+kerbs
+storey
+storeys
+pyjamas
+aeroplane
+aeroplanes
+kilometre
+kilometres
+millimetre
+millimetres
+centimetre
+centimetres
+sulphur
+mould
+moult
+plough
+encyclopaedia
+mediaeval
+foetus
+oestrogen
+leukaemia
+diarrhoea
+anaemia
+oesophagus
+haemoglobin
+paediatric
+gynaecology
+palaeontology
