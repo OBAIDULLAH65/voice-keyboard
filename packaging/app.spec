@@ -166,6 +166,17 @@ if _legacy_font_dir is not None:
         os.path.join(_legacy_font_dir, "resources"),
         "legacy_font_converter/resources")
 
+# বানান পরীক্ষা dictionaries (bn_BD + en_US Hunspell, GPL) -- data
+# files opened by path at runtime, bundle like the VAD model.
+for _dic in ("bn_BD.dic", "en_US.dic"):
+    _dic_path = os.path.join(APP_ROOT, "features", "data", _dic)
+    if os.path.isfile(_dic_path):
+        datas.append((_dic_path, "features/data"))
+        print("Bundling spell dictionary: %s" % _dic_path)
+    else:
+        print("WARNING: spell dictionary not found, not bundled: %s"
+              % _dic_path)
+
 _silero_onnx = os.path.join(APP_ROOT, "capture", "models", "silero_vad.onnx")
 if os.path.isfile(_silero_onnx):
     datas.append((_silero_onnx, "capture/models"))

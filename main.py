@@ -126,6 +126,90 @@ def get_dictionary(cfg=None):
     return _dictionary
 
 
+# বানান পরীক্ষা (2026-12-21): last dictated segment, so the bubble
+# menu can spell-check it (Bengali + English) and, only on the
+# user's accept, replace it at the cursor.
+_last_typed = {"text": ""}
+
+
+def _send_backspaces(count: int) -> bool:
+    """Send `count` Backspace keys (Windows; best-effort elsewhere)."""
+    try:
+        import ctypes
+        VK_BACK, KEYEVENTF_KEYUP = 0x08, 0x0002
+        for _ in range(count):
+            ctypes.windll.user32.keybd_event(VK_BACK, 0, 0, 0)
+            ctypes.windll.user32.keybd_event(
+                VK_BACK, 0, KEYEVENTF_KEYUP, 0)
+        return True
+    except Exception:
+        try:
+            import keyboard
+            for _ in range(count):
+                keyboard.press_and_release("backspace")
+            return True
+        except Exception as exc:
+            log.warning("Backspace failed: %s", exc)
+            return False
+
+
+def open_bn_check(tray) -> None:
+    """Open the বানান পরীক্ষা panel on the last dictated segment."""
+    cfg = load_config()
+    if not cfg.bn_check_enabled:
+        tray.show_info("Bolun", "বানান পরীক্ষা বন্ধ আছে (Settings)")
+        return
+    text = _last_typed["text"].strip()
+    if not text:
+        tray.show_info(
+            "Bolun",
+            "আগে কিছু বলুন — শেষ লেখাটাই বানান পরীক্ষা হবে।")
+        return
+    try:
+        from features.bn_check import get_checker
+        from ui.bn_check_panel import BnCheckPanel
+        personal = set()
+        d = get_dictionary(cfg)
+        if d is not None:
+            personal = {e["word"] for e in d.all_words()}
+        panel = BnCheckPanel(text, get_checker(personal))
+
+        def _apply(corrected: str) -> None:
+            if corrected.strip() == text:
+                return
+            # Cursor must still sit right after the dictated text
+            # (+ its trailing space); replace it in place.
+            if not _send_backspaces(len(text) + 1):
+                tray.set_status("error", "বানান প্রয়োগ হয়নি")
+                return
+            from vk_typing import safe_type
+            result = safe_type(
+                corrected.strip() + " ", password_guard=cfg.password_guard,
+                paste_long_text=cfg.paste_long_text,
+                long_text_threshold=cfg.long_text_threshold,
+                app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+            if result["status"] in ("typed", "pasted"):
+                _last_typed["text"] = corrected.strip()
+                tray.set_status("idle")
+                log.info("বানান পরীক্ষা applied: %r", corrected[:80])
+            else:
+                tray.set_status("error", result["detail"])
+
+        def _learn(word: str) -> None:
+            d2 = get_dictionary(cfg)
+            if d2 is not None:
+                d2.add(word, source="bn-check")
+                log.info("বানান পরীক্ষা learned: %r", word)
+
+        panel.apply_requested.connect(_apply)
+        panel.learn_requested.connect(_learn)
+        panel.show()
+        open_bn_check._panel = panel  # keep alive
+    except Exception as exc:
+        log.warning("বানান পরীক্ষা panel failed: %s", exc)
+        tray.set_status("error", "বানান পরীক্ষা খোলেনি")
+
+
 def get_translator(cfg=None):
     """Lazily load the Wave 4 Translator; None if off / no model / failure.
 
@@ -741,6 +825,8 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
     to type if the user switched to a different window mid-review.
     """
     text, consumed = process_transcript(text)
+    if not consumed and text.strip():
+        _last_typed["text"] = text.strip()
     if consumed:
         tray.set_status("idle")
         log.info("Transcript was a spreadsheet command; nothing to type.")
@@ -1540,6 +1626,7 @@ def main(argv: list[str] | None = None) -> int:
             stop_dictation()
     widget.toggle_requested.connect(_widget_toggle)
     widget.settings_requested.connect(open_settings)
+    widget.bn_check_requested.connect(lambda: open_bn_check(tray))
     widget.quit_requested.connect(app.quit)
     widget.set_language(config.language)
     widget.language_requested.connect(

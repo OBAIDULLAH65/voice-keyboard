@@ -42,6 +42,7 @@ Fields:
   dictionary_enabled bool  master switch for hotwords + post-processing
   dictionary_hotwords bool feed dictionary hotwords to faster-whisper
   spelling_enabled   bool  master switch for the "spell ..." command
+  bn_check_enabled   bool  Bengali+English spell check (bubble menu)
   vocab_import_sources list last-used vocabulary import file paths
   translate_mode     str   "off" | "bn-en" | "en-bn"
   translate_model_dir str  dir with the NLLB translation model ("" = none)
@@ -97,6 +98,7 @@ DEFAULTS = {
     "dictionary_enabled": True,
     "dictionary_hotwords": True,
     "spelling_enabled": True,
+    "bn_check_enabled": True,
     "vocab_import_sources": [],
     "translate_mode": "off",
     "translate_model_dir": "",
@@ -231,6 +233,10 @@ class Config:
         return bool(self._data["spelling_enabled"])
 
     @property
+    def bn_check_enabled(self) -> bool:
+        return bool(self._data.get("bn_check_enabled", True))
+
+    @property
     def vocab_import_sources(self) -> list:
         return list(self._data["vocab_import_sources"])
 
@@ -353,7 +359,7 @@ class Config:
             if key in ("vad_auto_stop", "phone_mic_enabled",
                        "password_guard", "paste_long_text",
                        "dictionary_enabled", "dictionary_hotwords",
-                       "spelling_enabled", "quiet_mode",
+                       "spelling_enabled", "bn_check_enabled", "quiet_mode",
                        "quiet_noise_suppression", "screen_context_enabled",
                        "review_before_type"):
                 value = bool(value)

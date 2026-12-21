@@ -38,6 +38,7 @@ class FloatingWidget(QWidget):
     language_requested = Signal(str)
     font_requested = Signal(str)
     quit_requested = Signal()
+    bn_check_requested = Signal()
     moved = Signal(int, int)
 
     def __init__(self, parent=None):
@@ -265,6 +266,8 @@ class FloatingWidget(QWidget):
             items.append((f"{mark}Font: {label}",
                           lambda m=mode: self._choose_font(m)))
         items += [
+            ("✓  বানান পরীক্ষা (বাংলা+English)",
+             self.bn_check_requested.emit),
             ("⚙  Settings", self.settings_requested.emit),
             ("⤢  Open Bolun", self.expand_requested.emit),
             ("🙈  Hide bubble (10 min)", self._snooze),
