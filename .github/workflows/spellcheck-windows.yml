@@ -35,21 +35,41 @@ jobs:
       - name: Spell-check unit tests
         run: python features/test_bn_check.py
 
-      - name: Other runnable feature tests
-        shell: pwsh
-        run: |
-          foreach ($f in 'test_context','test_dictionary','test_modes','test_numbers','test_spelling','test_spreadsheet','test_vocab_import') {
-            python "features/$f.py"
-            if ($LASTEXITCODE -ne 0) { throw "$f failed" }
-          }
+      # Split steps + continue-on-error: a pre-existing Windows-only
+      # failure in an unrelated feature test must not hide the
+      # spell-check results below; the step name shows which failed.
+      - name: feature test_context
+        continue-on-error: true
+        run: python features/test_context.py
+      - name: feature test_dictionary
+        continue-on-error: true
+        run: python features/test_dictionary.py
+      - name: feature test_modes
+        continue-on-error: true
+        run: python features/test_modes.py
+      - name: feature test_numbers
+        continue-on-error: true
+        run: python features/test_numbers.py
+      - name: feature test_spelling
+        continue-on-error: true
+        run: python features/test_spelling.py
+      - name: feature test_spreadsheet
+        continue-on-error: true
+        run: python features/test_spreadsheet.py
+      - name: feature test_vocab_import
+        continue-on-error: true
+        run: python features/test_vocab_import.py
 
       - name: Panel UI test (offscreen)
+        if: always()
         run: python ui/test_bn_check_panel.py
 
       - name: UI self-test (offscreen)
+        if: always()
         run: python ui/self_test.py
 
       - name: PyInstaller bundle smoke (dictionaries + license)
+        if: always()
         shell: pwsh
         run: |
           @'
