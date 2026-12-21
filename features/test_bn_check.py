@@ -1347,6 +1347,135 @@ def test_round9_en_homophone_esl_bn_cluster():
             (text, hits)
 
 
+def test_round10_bn_en_unseen_slots():
+    """Round 10 (2026-12-22): bn new homograph pairs, verb
+    paradigms/person, classifier, cluster classes; en unseen
+    homophone pairs + ESL slots. Dev bn 96 + en 94, tricky
+    182, FP audit 342 correct sentences. Dev misses
+    134 -> 0, top-1 misses 143 -> 0, FP-error 2 -> 0.
+    Slot-guarded warnings; correct members clean. বাড়ী-class
+    stays strict-only by design."""
+    c = get_checker()
+    for text in (
+            "ক্ষেতে পাকা ধান হলুদ হয়েছে।",
+            "হাটে বাজার বসে শুক্রবারে।",
+            "হাতে কলম ধরে লিখছি।",
+            "আমি বাংলা ভাষা শিখছি।",
+            "পাখির বাসা গাছের ডালে।",
+            "নদীর পাড়ে বসে আছি।",
+            "গোলাপের কাঁটা হাতে লাগল।",
+            "রাস্তায় কাদা জমেছে বৃষ্টিতে।",
+            "বিনা অনুমতি ছাড়া ভিতরে যেও না।",
+            "সাপের বিষ প্রাণঘাতী।",
+            "তার বিশ বছর বয়স হয়েছে।",
+            "বাগানে লাল ফুল ফুটেছে।",
+            "থালায় ভাত বেড়ে দাও।",
+            "দরজায় তালা লাগিয়ে যাও।",
+            "আমি বসে চা খাই সকালে।",
+            "আমি বসে আছি চেয়ারে।",
+            "আপনি এখানে বসুন দয়া করে।",
+            "তাকে আমি চিনি অনেক দিন ধরে।",
+            "বুড়ো মানুষটি হাঁটছেন ধীরে।",
+            "বই কিনলাম বাজার থেকে।",
+            "তিনটি গরু মাঠে চরছে।",
+            "দুইজন ছেলে এসেছে আজ।",
+            "একখানা বই টেবিলে আছে।",
+            "কয়েকজন ছেলে মাঠে খেলছে।",
+            "আনন্দ পেলাম খবর শুনে।",
+            "কম্বল গায়ে দিলাম শীতে।",
+            "উদ্দেশ্য ভালো ছিল তার।",
+            "অন্ন খেলাম আমি।",
+            "কূল পেলাম না নদীর।",
+            "নদীর কূলে বসে আছি।",
+            "সংখ্যা গুনে দেখো কতগুলো।",
+            "আমার বাড়ী ঢাকায়।",
+            "I have seen this film before.",
+            "The scene was beautiful in the play.",
+            "His soul is at peace now.",
+            "The sole of my shoe is torn.",
+            "We booked a suite at the hotel.",
+            "Our team won the match.",
+            "The king sat on his throne.",
+            "Blood flows through a vein.",
+            "Please bury the box in the garden.",
+            "He sat in a prison cell.",
+            "My dear friend wrote to me.",
+            "The bill is due tomorrow.",
+            "It is not fair to cheat.",
+            "Come here please.",
+            "I can hear the bell.",
+            "The knight rode a horse.",
+            "She led the team yesterday.",
+            "Nice to meet you.",
+            "Good morning to you all.",
+            "She is married to a doctor.",
+            "He is good at English.",
+            "Each student has a book.",
+            "One of the students is absent.",
+            "Physics is a hard subject.",
+            "Can he speak English?",
+            "If I were you, I would go.",
+            "The bus fare is ten taka.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("ক্ষেতে পাকা দান হলুদ হয়েছে।", "দান", "ধান"),
+            ("তিনি মসজিদে ধান করলেন।", "ধান", "দান"),
+            ("আমি বাংলা বাসা শিখছি।", "বাসা", "ভাষা"),
+            ("সাপের বিশ প্রাণঘাতী।", "বিশ", "বিষ"),
+            ("নদীর উপর ফুল তৈরি হয়েছে।", "ফুল", "পুল"),
+            ("তালায় ভাত বেড়ে দাও।", "তালায়", "থালায়"),
+            ("আমি রোজ সকালে ওঠে।", "ওঠে", "উঠি"),
+            ("তুমি রোজ কখন ওঠি?", "ওঠি", "ওঠো"),
+            ("আপনি কখন বসে?", "বসে", "বসেন"),
+            ("শিশুটি কাঁদি।", "কাঁদি", "কাঁদে"),
+            ("আমি চিঠি পাঠাবে।", "পাঠাবে", "পাঠাব"),
+            ("তিনজন গরু মাঠে চরছে।", "তিনজন", "তিনটি"),
+            ("দুইখানা ছেলে এসেছে।", "দুইখানা", "দুইজন"),
+            ("কয়েকটি ছেলে মাঠে খেলছে।",
+             "কয়েকটি", "কয়েকজন"),
+            ("বন্দু আমার বাড়ি এসেছে।", "বন্দু", "বন্ধু"),
+            ("লক্ষী পূজা আজ।", "লক্ষী", "লক্ষ্মী"),
+            ("নিচ্ছয় সে আসবে।", "নিচ্ছয়", "নিশ্চয়"),
+            ("কন্না বিদায় নিল।", "কন্না", "কন্যা"),
+            ("মুল্ল বেশি এই বইয়ের।", "মুল্ল", "মূল্য"),
+            ("সব্ব সমাজ চাই আমরা।", "সব্ব", "সভ্য"),
+            ("গুন দেখে মুগ্ধ হলাম।", "গুন", "গুণ"),
+            ("সস্কার কাজ চলছে।", "সস্কার", "সংস্কার"),
+            ("I have scene this film before.",
+             "scene", "seen"),
+            ("His sole is at peace now.", "sole", "soul"),
+            ("We booked a sweet at the hotel.",
+             "sweet", "suite"),
+            ("Our teem won the match.", "teem", "team"),
+            ("The king sat on his thrown.",
+             "thrown", "throne"),
+            ("Blood flows through a vain.", "vain", "vein"),
+            ("He sat in a prison sell.", "sell", "cell"),
+            ("Come hear please.", "hear", "here"),
+            ("The night rode a horse.", "night", "knight"),
+            ("Nice to meat you.", "meat", "meet"),
+            ("I am interested about music.",
+             "about", "in"),
+            ("The bottle is full with water.",
+             "with", "of"),
+            ("Each students has a book.",
+             "students", "student"),
+            ("One of the student is absent.",
+             "student", "students"),
+            ("Can he speaks English?",
+             "speaks", "speak"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

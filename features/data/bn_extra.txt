@@ -4113,3 +4113,11 @@ Bazar
 
 # Round 9: কেনা verb honorific form missing from bn_BD.dic
 কেনেন
+
+# Round 10: correct words missing from bn_BD.dic
+ক্ষেত
+শুকর
+দরজি
+গুম
+অন্ন
+কূল

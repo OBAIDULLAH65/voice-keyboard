@@ -172,3 +172,4 @@ sheared
 shearing
 currant
 currants
+taka
