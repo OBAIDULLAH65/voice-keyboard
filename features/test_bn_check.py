@@ -789,6 +789,59 @@ def test_unknown_name_round2():
         assert not checker.known(typo), typo
 
 
+def test_round3_vocab_and_ranking():
+    """Round 3 (2026-12-21 night): remaining bn red false-flags
+    + top-1 recovery, measured on fresh Wikipedia sentences
+    (CC BY-SA, articles disjoint from round 2), DEV tuning /
+    HOLDOUT final, identical frozen planted-typo set.
+    General rules only: Bengali-script acronym letter-names,
+    তা/ত্ব + েরা + টিতে derivation, foreign স্ত loanwords,
+    প্রচলিত variants warning-only, unknown-neighbour name
+    phrases amber, ZWNJ/Latin-accent tokenisation, British
+    our->or + synthesised, mixed-case/acronym names, and
+    ranking (shorter root/singular and unattested inventions
+    must not beat the same-length real form)."""
+    c = get_checker()
+    for text in (
+            "সঙ্গীত ও ইসলামি যুগে শহরটিতে শেষভাগে দেবদূতেরা এলেন।",
+            "নিষ্পাপতা ও পেশাদারত্ব ভালো, এলটিটিই জিবিই সিভি ভিএআর।",
+            "লক্ষ লক্ষ মানুষ হাজার হাজার স্থানে স্থানে নিজ নিজ গেল।",
+            "খ্রিস্টপূর্বে খ্রিস্টের কথা ইস্ট ইন্ডিয়া কোম্পানি জানে।",
+            "যাদুঘরে চিত্রায়ন ও সহধর্মিনী দেখা গেল।",
+            "র‍্যাম ও র‍্যাঙ্কিং নিয়ে কথা হলো।",
+            "It is synthesised with demeanour onwards anteriorly.",
+            "He became an IEEE Fellow.",
+            "Many orphans had coverage of their living costs.",
+            "Adults were recorded from late April to early July.",
+            "The peoples of the world speak many languages.",
+            "She works as a utility infielder, an historic town.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Likely names: warning, not error (still shown).
+    for text, word in (
+            ("Siti Kasim is a lawyer.", "Siti"),
+            ("Séamus Gorman was an actor.", "Séamus"),
+            ("The Dutchess Company house is here.", "Dutchess"),
+            ("The station is owned by iHeartMedia.", "iHeartMedia"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "warning", (text, hits)
+    # Real typos stay red errors with the fix first.
+    for text, word, right in (
+            ("সে পরিক্ষার ফল পেল।", "পরিক্ষার", "পরীক্ষার"),
+            ("I recieve teh letter.", "recieve", "receive"),
+            ("The editiong came.", "editiong", "editions"),
+            ("আমি যাবোনা।", "যাবোনা", "যাব না"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "error", (text, hits)
+        assert hits[0].suggestions[:1] == [right], (text, hits)
+    for typo in ("পরিক্ষার", "বইটিি", "membre", "importent"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        assert not checker.known(typo), typo
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

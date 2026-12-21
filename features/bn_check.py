@@ -37,9 +37,14 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-BN_WORD_RE = re.compile(r"[\u0980-\u09FF]+")
-EN_WORD_RE = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
-TOKEN_RE = re.compile(r"[\u0980-\u09FF]+|[A-Za-z]+(?:'[A-Za-z]+)?")
+BN_WORD_RE = re.compile(r"[\u0980-\u09FF\u200c\u200d]+")
+EN_WORD_RE = re.compile(
+    r"[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+"
+    r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+)?")
+TOKEN_RE = re.compile(
+    r"[\u0980-\u09FF\u200c\u200d]+|"
+    r"[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+"
+    r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+)?")
 
 # Bengali inflection suffixes stripped before lookup, so common
 # বিভক্তি forms (বইটা, স্কুলে, মানুষের) are not false positives
@@ -47,7 +52,7 @@ TOKEN_RE = re.compile(r"[\u0980-\u09FF]+|[A-Za-z]+(?:'[A-Za-z]+)?")
 BN_SUFFIXES = (
     "গুলোকে", "গুলোর", "গুলোতে", "গুলোয়", "গুলো", "গুলিকে",
     "গুলির", "গুলিতে", "গুলি", "দেরকে", "দের", "টাকে", "টার", "টা",
-    "টিকে", "টির", "টি", "খানা", "খানি", "ভাবে", "থেকে", "জন্য",
+    "টিকে", "টির", "টি", "টিতে", "টায়", "খানা", "খানি", "খানায়", "এরা", "েরা", "ভাবে", "থেকে", "জন্য",
     "সাথে", "দিয়ে", "করে", "হয়ে", "দেরও", "গুলোও", "কেও", "কেই", "রা",
     "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো", "গণ",
     "য়েরা", "য়ের", "য়ে", "য়েই", "য়েও", "ছিলো",
@@ -103,6 +108,11 @@ BN_REDUPLICATION = {
     # false-flagged in correct Wikipedia sentences 2026-12-21)
     "কখনও", "কখনো", "যখন", "তখন", "যেখানে", "সেখানে", "যেমন",
     "তেমন", "কিছু", "কেউ", "যে", "সে", "যা", "তা", "যত", "তত",
+    # Round 3 (2026-12-21): measured correct reduplications in
+    # fresh Wikipedia sentences — লক্ষ লক্ষ, হাজার হাজার,
+    # স্থানে স্থানে, নিজ নিজ, পৃথক পৃথক, সাথে সাথে.
+    "লক্ষ", "হাজার", "কোটি", "শত", "স্থানে", "জায়গায়", "নিজ",
+    "পৃথক", "সাথে", "দিকে", "পথে",
 }
 # Rough frequency order: also used to rank suggestions, so a typo
 # of a very common word ("teh") suggests that word first ("the"),
@@ -459,7 +469,8 @@ def _norm_bn(w: str) -> str:
     (U+09AF U+09BC etc.); the Hunspell .dic stores them precomposed
     (U+09DF/U+09DC/U+09DD). NFC does NOT compose these, so map
     explicitly or common words falsely flag."""
-    return (w.replace("\u09af\u09bc", "\u09df")
+    return (w.replace("\u200c", "").replace("\u200d", "")
+             .replace("\u09af\u09bc", "\u09df")
              .replace("\u09a1\u09bc", "\u09dc")
              .replace("\u09a2\u09bc", "\u09dd"))
 
@@ -669,7 +680,15 @@ class SpellChecker:
                             and stem not in EN_COMMON \
                             and min(self.freq_rank.get(stem, 99999),
                                     self.freq_rank.get(
-                                        stem + "e", 99999)) > 15000:
+                                        stem + "e", 99999)) > 15000 \
+                            and not (len(stem) >= 5 and (
+                                stem in self.words
+                                or stem + "e" in self.words)):
+                        # Round 3: a long direct-known stem takes
+                        # regular suffixes however rare it is
+                        # (anteriorly, clades, usurpations,
+                        # psychometrics, onwards); the guard
+                        # stays for short stems (cass, lonly).
                         continue
                     stems = [stem, stem + "e",
                              stem.capitalize(),
@@ -722,6 +741,45 @@ class SpellChecker:
                     if _direct(_st) or _direct(_st + _norm_bn("য়া")) \
                             or _direct(_st + "া"):
                         return True
+                # Abstract তা/ত্ব on a known stem: নিষ্পাপতা,
+                # পেশাদারত্ব (stem direct-known or common).
+                for _suf in ("ত্ব", "তা"):
+                    if w.endswith(_suf) and len(w) > len(_suf) + 3:
+                        _st = w[: -len(_suf)]
+                        if _direct(_st) or self.freq_rank.get(
+                                _st, 99999) < 15000:
+                            return True
+                # ি-adjective from a taught stem: ইসলামি
+                # (ইসলাম in extra). Restricted to extra/common
+                # stems so স্কুলি-type typos stay flagged.
+                if w.endswith("ি") and len(w) >= 5 and (
+                        w[:-1] in self.extra
+                        or w[:-1] in BN_COMMON):
+                    return True
+                # Bengali-script acronym: a sequence of English
+                # letter names (এলটিটিই = এল+টি+টি+ই, জিবিই,
+                # সিভি), optionally + বিভক্তি (এফজিএমের).
+                _core = w
+                for _suf in ("এর", "তে", "কে", "র", "ে"):
+                    _suf = _norm_bn(_suf)
+                    if _core.endswith(_suf) and len(_core) > len(_suf) + 3:
+                        _core = _core[: -len(_suf)]
+                        break
+                _letters = {_norm_bn(x) for x in (
+                    "এ", "বি", "সি", "ডি", "ই", "এফ", "জি", "এইচ",
+                    "আই", "জে", "কে", "এল", "এম", "এন", "ও", "পি", "আর",
+                    "কিউ", "আর", "এস", "টি", "ইউ", "ভি", "ডব্লিউ",
+                    "এক্স", "ওয়াই", "জেড")}
+                for _cand_core in {_core, w}:
+                    _reach = {0}
+                    for _i in range(len(_cand_core)):
+                        if _i in _reach:
+                            for _ln in _letters:
+                                if _cand_core.startswith(_ln, _i):
+                                    _reach.add(_i + len(_ln))
+                    if len(_cand_core) >= 4 and \
+                            len(_cand_core) in _reach:
+                        return True
                 # Compound second members (প্রত্যয়/সমাস): stem is a
                 # known/common word — সরবরাহকারী, কফিভিত্তিক,
                 # হাতাবিহীন, দেশসমূহ, গোলদাতা.
@@ -748,10 +806,15 @@ class SpellChecker:
                                ("ised", "ized"), ("ising", "izing"),
                                ("ise", "ize"), ("ysed", "yzed"),
                                ("yse", "yze"), ("ogues", "ogs"),
-                               ("ogue", "og")):
+                               ("ogue", "og"),
+                               # demeanour->demeanor, honour-type
+                               ("ours", "ors"), ("our", "or")):
                     if _lw.endswith(_a) and len(_lw) > len(_a) + 2:
                         _us = _lw[:-len(_a)] + _b
-                        if _us in self.words or _us in self.extra:
+                        if _us in self.words or _us in self.extra \
+                                or self.known(_us):
+                            # synthesised: synthesized is itself
+                            # only suffix-known, not a .dic root.
                             return True
                 # British double-l: travelled/travelling from
                 # traveled/traveling (single-l form must be known).
@@ -795,7 +858,12 @@ class SpellChecker:
                         and (a in self.words or a in BN_COMMON
                              or a in self.extra) \
                         and (b in self.words or b in BN_COMMON
-                             or b in self.extra) \
+                             or b in self.extra
+                             # Inflected second member: শেষভাগে
+                             # = শেষ + ভাগে (known + attested).
+                             or (self.known(b)
+                                 and self.freq_rank.get(
+                                     b, 99999) < 25000)) \
                         and self.freq_rank.get(a, 99999) < 25000 \
                         and self.freq_rank.get(b, 99999) < 25000:
                     return True
@@ -987,6 +1055,20 @@ class SpellChecker:
                                             or self.known(cand)):
                             priority.append(cand)
                         start = i + len(src)
+            # 1a) Adjacent transposition / stray nukta:
+            # পউকূলরক্ষী -> উপকূলরক্ষী, মুক্তিপ্রা্পত ->
+            # মুক্তিপ্রাপ্ত, কারখানা় -> কারখানায়-type repairs.
+            for i in range(len(low) - 1):
+                cand = low[:i] + low[i + 1] + low[i] + low[i + 2:]
+                if cand != low and (self._root_known(cand)
+                                    or self._attested(cand)
+                                    or self.known(cand)):
+                    priority.append(cand)
+            if "\u09bc" in low:
+                cand = low.replace("\u09bc", "")
+                if self._root_known(cand) or self._attested(cand) \
+                        or self.known(cand):
+                    priority.append(cand)
             # 1b) Missing conjunct (যুক্তাক্ষর): কতৃপক্ষ -> কর্তৃপক্ষ
             # (insert র্), also generic virama insertion before a
             # consonant. Dictionary-root candidates only.
@@ -1036,21 +1118,33 @@ class SpellChecker:
             # both halves are known words (যাব + না). Guarded: both
             # parts direct-known, second part a common particle/
             # verb ending word, so random splits don't appear.
-            _split_seconds = {"না", "নি", "তো", "ই", "ও", "কি",
+            _split_seconds = {"না", "নি", "তো",
                               "হবে", "হয়", "করে", "গেছে", "আছে"}
             _split_seconds = {_norm_bn(x) for x in _split_seconds}
             for i in range(2, len(low) - 1):
                 a, b = low[:i], low[i:]
+                # First part must look like a verb form
+                # (যাব/যাবে/হবে না): প্রতিষ্ঠান -> প্রতিষ্ঠ না
+                # and শ্রমিক -> শ্রম কি were false splits that
+                # outranked the real fix (round 3 measure).
                 if b in _split_seconds and (
                         a in self.words or a in BN_COMMON
-                        or a in self.extra):
+                        or a in self.extra) and (
+                        b not in ("না", "নি") or a.endswith(tuple(
+                            _norm_bn(e) for e in (
+                                "ব", "বে", "বো", "বেন", "ছি", "ছে",
+                                "ছেন", "তে", "লাম", "লেন", "য়", "ই",
+                                "হবে", "আছে", "গেছে")))):
                     if a.endswith("ো") and (
                             a[:-1] in self.words
                             or a[:-1] in BN_COMMON
                             or a[:-1] in self.extra):
                         a = a[:-1]  # যাবো না -> যাব না (প্রমিত)
                     priority.append(a + " " + b)
-        cands = [c for c in _edits1(low, self.alphabet)
+        _transp = [low[:i] + low[i + 1] + low[i] + low[i + 2:]
+                   for i in range(len(low) - 1)] \
+            if self.lang == "en" else []
+        cands = [c for c in list(_edits1(low, self.alphabet)) + _transp
                  if c in self.words or c in common or c in self.extra
                  or self._attested(c)
                  or (self.lang == "bn" and self._root_known(c))
@@ -1086,7 +1180,7 @@ class SpellChecker:
                 # they have one (name entries like মিনা/তামিম in
                 # bn_extra must not outrank common words on an
                 # artificial cap); absent from corpus -> 4000.
-                return self.freq_rank.get(c, 4000)
+                return self.freq_rank.get(c, 12000)
             if c in self.freq_rank:
                 return self.freq_rank[c]
             if self.lang == "bn":
@@ -1156,26 +1250,28 @@ class SpellChecker:
                         or c in common or c in self.extra)) else -0.05)
                 if c in _prio else 0.0)
             if " " in c:
-                return 0.45 + bonus + 0.16 * _math.log10(60)
+                return 0.85 + bonus + 0.16 * _math.log10(60)
             if self.lang == "bn":
                 s = (_damerau(low, c) + 0.55 * _bn_cost(low, c)
-                     + 0.30 * _math.log10(r + 10) + bonus
+                     + 0.42 * _math.log10(r + 10) + bonus
                      + self._context_adjust(c, prev_word,
                                             next_word))
                 if c not in self.words and c not in common \
                         and c not in self.extra \
                         and self.freq_rank.get(c, 10 ** 9) >= 30000:
-                    # Unattested inflected form (কারেনে, ভরিতে):
-                    # may rescue empty suggestions but must not
-                    # outrank a real attested/direct word.
-                    s += 0.30
+                    # Unattested inflected form (কারেনে, ভরিতে,
+                    # গুডছেন, উচ্চাকাঙ্ক্ষাএ): may rescue empty
+                    # suggestions but must not outrank a real
+                    # attested/direct word (round 3: 0.30 was
+                    # not enough).
+                    s += 0.55
                 if c[:1] != low[:1] and frozenset(
                         (c[:1], low[:1])) not in _BN_CHEAP_PAIRS \
                         and not _transposed(c):
                     s += 0.05
             else:
                 s = (_damerau(low, c)
-                     + 0.28 * _math.log10(r + 10) + bonus
+                     + 0.42 * _math.log10(r + 10) + bonus
                      + self._context_adjust(c, prev_word,
                                             next_word))
                 if c[:1] != low[:1] and not _transposed(c):
@@ -1192,20 +1288,39 @@ class SpellChecker:
                     s += 0.45
                 if c.endswith("'s") and "'" not in low:
                     s += 0.35
+                if c not in self.words and c not in common \
+                        and c not in self.extra \
+                        and self.freq_rank.get(c, 10 ** 9) >= 30000 \
+                        and not any(
+                            c.endswith(_s) and len(c) > len(_s) + 2
+                            and (c[: -len(_s)] in self.words
+                                 or c[: -len(_s)] + "e"
+                                 in self.words)
+                            for _s in ("ing", "ed", "es", "s",
+                                       "ly", "er", "est")):
+                    # hdqrses/molely/leers: suffix-invented,
+                    # unattested — must not beat horses/model/less.
+                    # Regular inflections (scaled) are exempt.
+                    s += 0.55
             if len(c) == len(low) + 1 and _subseq(low, c):
-                s -= 0.65
+                s -= 0.45 if self.lang == "bn" else 0.40
                 if self.lang == "bn" and c.startswith(low) \
                         and r < 10000:
                     s -= 0.25
             if len(c) == len(low) \
                     and _skeleton(c) == _skeleton(low) and c != low:
-                s -= 0.4
+                s -= 0.25
             if _transposed(c):
-                s -= 0.65
+                # English: fork/weed must not beat the common
+                # from/were on transposition alone (round 3).
+                s -= 0.15 if self.lang == "bn" else 0.35
             if _undoubled(c):
                 s -= 0.5
             elif len(c) < len(low):
-                s += 0.0
+                # editions/buildings, কাজয->কাজে: the shorter
+                # root/singular must not beat the same-length
+                # inflected/plural form (round 3).
+                s += 0.55 if self.lang == "en" else 0.40
             return s
 
         # Priority (confusable-swap / suffix-aware / phonetic /
@@ -1325,6 +1440,11 @@ BN_VARIANTS = {
     "বাড়ী": "বাড়ি", "গাড়ী": "গাড়ি", "পাখী": "পাখি",
     "কাহিনী": "কাহিনি", "শ্রেণী": "শ্রেণি", "তৈরী": "তৈরি",
     "পোষাক": "পোশাক", "সহযোগীতা": "সহযোগিতা",
+    # Round 3: প্রচলিত forms measured red-flagged in correct
+    # Wikipedia text — variant (strict warning), never error.
+    "যাদুঘর": "জাদুঘর", "চিত্রায়ন": "চিত্রায়ণ",
+    "সহধর্মিনী": "সহধর্মিণী", "রাণি": "রানি",
+    "দীর্ঘমেয়াদী": "দীর্ঘমেয়াদি", "মরোক্কো": "মরক্কো",
 }
 BN_VARIANTS = {_norm_bn(k): _norm_bn(v) for k, v in BN_VARIANTS.items()}
 
@@ -1545,7 +1665,7 @@ EN_UNCOUNTABLE = {  # wrong plural -> singular
     "advices": "advice", "equipments": "equipment",
     "luggages": "luggage", "homeworks": "homework",
     "knowledges": "knowledge", "traffics": "traffic",
-    "peoples": "people", "childrens": "children",
+    "childrens": "children",
     "mans": "men", "womans": "women", "foots": "feet",
     "tooths": "teeth", "mouses": "mice",
 }
@@ -1740,6 +1860,10 @@ BN_NATWA_EXCEPTIONS = {
     "ঝরনা", "রানী", "রানি", "দুর্নীতি", "দুর্নাম", "ত্রিনয়ন",
     "সর্বনাম", "দর্শন", "অর্চনা", "বর্জন", "রান্না", "রতন",
     "রসুন", "রজনী", "ভবন", "রঙিন", "প্রেরণা",
+    # Foreign স্ত clusters keep স (round 3): খ্রিস্ট, ইস্ট,
+    # পোস্ট — ষত্ব does not apply to loanwords.
+    "খ্রিস্ট", "খ্রিস্টীয়", "খ্রিস্টধর্ম", "খ্রিস্টপূর্ব",
+    "খ্রিস্টাব্দ", "ইস্ট", "পোস্ট", "টেস্ট", "লিস্ট",
 }
 BN_NATWA_EXCEPTIONS = {_norm_bn(w) for w in BN_NATWA_EXCEPTIONS}
 # ণত্ব: ঋ/র/ষ-এর পর ন -> ণ; মাঝে এই বর্ণ এলে নিয়ম খাটে না।
@@ -1903,13 +2027,25 @@ def _grammar_word_fix(nw: str, bn_checker) -> tuple[str, str] | None:
             if any(rest.startswith(s) for s in BN_IN_SUFFIXES):
                 return stem[:-1] + "ি" + rest, \
                     "সমাস/প্রত্যয়ে ঈ-কার হ্রস্ব (ি) হয়ে যায়।"
-    if bn_checker is None or nw in BN_NATWA_EXCEPTIONS:
+    if bn_checker is None or nw in BN_NATWA_EXCEPTIONS or any(
+            nw.startswith(_e) and nw[len(_e):] in (
+                "র", "এর", "ের", "তে", "কে", "য়", "ে", "রা", "দের",
+                "গুলো", "টা", "টি", "ধর্ম", "ধর্মের")
+            for _e in BN_NATWA_EXCEPTIONS):
+        # Inflected exception: খ্রিস্টপূর্বে, খ্রিস্টের.
         return None
     # Curated taught forms are correct by definition: করুন (verb
     # paradigm in bn_extra) must not become করুণ via ণত্ব, even
     # though করুণ is a dictionary word. Explicit fix tables
     # above still win; only context rules are exempted.
-    if nw in bn_checker.extra or nw in BN_COMMON:
+    if nw in bn_checker.extra or nw in BN_COMMON \
+            or nw in BN_VARIANTS or any(
+                nw.startswith(_v) and nw[len(_v):] in (
+                    "র", "এর", "ের", "তে", "কে", "য়", "ে",
+                    "রা", "দের", "গুলো", "গুলি", "টা", "টি")
+                for _v in BN_VARIANTS):
+        # প্রচলিত variant (চিত্রায়ন/সহধর্মিনী): strict-mode
+        # warning via BN_VARIANTS, never a grammar error.
         return None
     known = bn_checker._root_known
     # ট-বর্গের আগে ণ/ষ: ঘন্টা -> ঘণ্টা, পুস্টি -> পুষ্টি
@@ -1982,9 +2118,16 @@ def _rule_issues(text: str, tokens, strict: bool,
             # Grammar-book rules (ণত্ব/ষত্ব/সন্ধি/রেফ/প্রমিত...)
             gfix = _grammar_word_fix(nw, bn_checker)
             if gfix and not any(i.start == start for i in issues):
+                # Both forms dictionary-known = প্রচলিত variant
+                # choice (পুরানো/চিত্রায়ন/সহধর্মিনী), warning
+                # only — correct text is never red-flagged.
+                _sev = "warning" if (
+                    nw in BN_FINAL_VISARGA
+                    or (bn_checker is not None
+                        and bn_checker._root_known(nw))) else "error"
                 issues.append(_issue(
                     start, end, w, "grammar", "bn", [gfix[0]],
-                    explanation=gfix[1]))
+                    severity=_sev, explanation=gfix[1]))
             elif nw in BN_PROMITO_FIXES and not any(
                     i.start == start for i in issues):
                 issues.append(_issue(
@@ -2103,12 +2246,14 @@ def _rule_issues(text: str, tokens, strict: bool,
             # un- words take an (an unincorporated town).
             vowel_sound = nlow[:1] in "aeiou" and not nlow.startswith(
                 ("univ", "union", "uniq", "unit", "unif", "unisex",
-                 "unison", "unilater", "use", "usu", "euro",
+                 "unison", "unilater", "use", "usu", "euro", "util", "utensil",
                  "one", "once"))
             if nlow.startswith(("hour", "honest", "heir", "honour",
                                 "honor")):
                 vowel_sound = True
             want = "an" if vowel_sound else "a"
+            if nlow in ("historic", "historical", "hotel"):
+                want = low  # an historic / a historic both used
             if low != want and nxt[0][:1].islower():
                 sug = want.capitalize() if w[:1].isupper() else want
                 issues.append(_issue(start, end, w, "article",
@@ -2144,7 +2289,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("there")]))
         elif low == "their" and nlow.endswith("ing") \
-                and len(nlow) > 4:
+                and len(nlow) > 4 and not (
+                    idx + 2 < len(tokens)
+                    and tokens[idx + 2][0].lower().endswith("s")):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("they're")]))
         elif low == "your" and (nlow == "welcome"
@@ -2194,7 +2341,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  ["there"]))
         elif low == "to" and nlow in ("much", "many", "late",
                                       "early", "far", "big", "small",
-                                      "hot", "cold", "expensive"):
+                                      "hot", "cold", "expensive") \
+                and not (prev is not None
+                         and prev[0][:1].isupper()):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  ["too"]))
         # go/come ... their at sentence end handled above via nxt;
@@ -2547,7 +2696,7 @@ _BN_NAME_NEXT = {_norm_bn(x) for x in (
 
 
 def _unknown_severity(lang, w, sugs, checker, sentence_start,
-                      same_count, next_w):
+                      same_count, next_w, prev_w=None):
     """(severity, explanation) for an unknown word.
 
     Round-2 measurement on fresh Wikipedia sentences (2026-12-21):
@@ -2567,21 +2716,48 @@ def _unknown_severity(lang, w, sugs, checker, sentence_start,
             _norm_bn(sugs[0]), 99999) if sugs else 99999
         likely_name = (
             not sugs
+            # Round 3: one edit from only a RARE word is the
+            # foreign-name pattern (বেনারস->বেনারসি, ফ্রেডেরিক->
+            # ফ্রেড্রিক): most dev red flags were this class,
+            # while planted typos usually neighbour a common
+            # word. Amber warning, still shown with suggestions.
+            or (d == 1 and len(nw) >= 5 and top_rank >= 30000
+                and _norm_bn(sugs[0]) not in checker.words
+                and _norm_bn(sugs[0]) not in checker.extra
+                and _norm_bn(sugs[0]) not in BN_COMMON)
+            or (d == 1 and len(nw) >= 7 and top_rank >= 30000
+                and _norm_bn(sugs[0]) not in BN_COMMON)
             or (d >= 2 and len(nw) >= 5)
             or (same_count >= 2
                 and not (d == 1 and top_rank < 3000))
             or (next_w is not None
-                and _norm_bn(next_w) in _BN_NAME_NEXT))
+                and _norm_bn(next_w) in _BN_NAME_NEXT)
+            # Unknown word beside another unknown word is a
+            # name phrase (সোনু গৌড়া, রন গিসিন), not a typo —
+            # planted typos sit beside known words. A close
+            # common suggestion still keeps it red.
+            or (any(_n and len(_n) >= 3 and not checker.known(_n)
+                    for _n in (prev_w, next_w))
+                and not (d == 1 and top_rank < 3000)))
     else:
         d = _damerau(w.lower(), sugs[0].lower()) if sugs else 99
         top_rank = checker.freq_rank.get(
             sugs[0].lower(), 99999) if sugs else 99999
         likely_name = (
-            (w.isupper() and len(w) >= 2)
+            # Mixed-case brand/acronym (iHeartMedia, iHM).
+            (any(ch.isupper() for ch in w[1:])
+             and any(ch.islower() for ch in w))
+            or (w.isupper() and len(w) >= 2)
             or (w[:1].isupper() and not sentence_start)
             or (w[:1].isupper() and sentence_start
-                and (d >= 2 or top_rank > 3000))
-            or (w.islower() and len(w) >= 6 and d >= 2))
+                and (d >= 2 or top_rank > 3000
+                     # Siti Kasim: capitalised neighbour = name
+                     or (next_w is not None
+                         and next_w[:1].isupper())))
+            or (w.islower() and len(w) >= 6 and d >= 2)
+            or (len(w) >= 7 and prev_w is not None
+                and prev_w[:1].isupper()
+                and not checker.known(prev_w)))
     if likely_name:
         return "warning", (
             "নাম / বিদেশি শব্দ হতে পারে — অভিধানে পাওয়া যায়নি। "
@@ -2686,7 +2862,11 @@ class BnEnChecker:
                     self.bn.suggest(w), severity="warning",
                     explanation="প্রমিত রূপে শেষে ছি/ছে/ছো/ছেন "
                                 "হয়, শুধু ছ নয়।"))
-            elif lang == "en" and (
+            elif lang == "en" and not (
+                    w.isupper() or w[:1].isupper()
+                    or any(ch.isupper() for ch in w[1:])) and (
+                    # IEEE (EEE) / Dutchess (ss) are names, not
+                    # triple-letter typos (round 3 measure).
                     re.search(r"(.)\1\1", w.lower())
                     or (w.lower().endswith("ss")
                         and w.lower() not in self.en.freq_rank
@@ -2724,7 +2904,9 @@ class BnEnChecker:
                     and not re.search(r"[।.!?]", between)):
                 issues.append(_issue(prev[1], end, w, "repeated",
                                      lang, [w]))
-            elif start in covered or any(ch.isdigit() for ch in w):
+            elif start in covered or any(ch.isdigit() for ch in w) \
+                    or (start > 0 and text[start - 1].isdigit()) \
+                    or (end < len(text) and text[end].isdigit()):
                 pass  # numbers (৫০০, 500, 10:30 parts) are not words
             elif lang == "bn" and _norm_bn(w) in BN_VARIANTS:
                 pass  # প্রচলিত রূপ: strict-only (rule above), else ok
@@ -2750,7 +2932,7 @@ class BnEnChecker:
                     _before[-1] in ".!?।"
                 _sev, _expl = _unknown_severity(
                     lang, w, _sugs, checker, _sent_start,
-                    _same[w.lower()], next_w)
+                    _same[w.lower()], next_w, prev_w)
                 issues.append(_issue(
                     start, end, w, "spelling", lang, _sugs,
                     severity=_sev, explanation=_expl))

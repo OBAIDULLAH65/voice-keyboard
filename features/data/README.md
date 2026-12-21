@@ -62,3 +62,13 @@ so updated dictionary files can be dropped there without a rebuild.
   (CC BY-SA 4.0). No article text is bundled, only the curated
   word lists. Unknown likely-name words are warning-level in
   `bn_check.py`, never hidden or auto-fixed.
+
+- Round 3 (2026-12-21 night): `bn_extra.txt` gained standard
+  science/loanword/place vocabulary (সঙ্গীত, বেরেট, পাণ্ডা,
+  বেরিয়াম, ক্যাফেইন, লিপিড, ন্যানো, ব্যান্ড, টকশো, র্যাম…)
+  and `en_extra.txt` gained foreign name particles
+  (de/des/et/der/van/von…) + British/science spellings
+  (gelatine, esker, pion, muon), gaps measured on fresh
+  Bengali/English Wikipedia sentences disjoint from round 2
+  (CC BY-SA 4.0). No article text is bundled, only the
+  curated word lists.
