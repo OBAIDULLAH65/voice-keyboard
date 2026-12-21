@@ -83,8 +83,12 @@ class BnCheckPanel(QDialog):
         # Rebuild the issue rows.
         while self.issues_layout.count():
             item = self.issues_layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            widget = item.widget()
+            if widget is not None:
+                # Detach now, not just deleteLater: a stale row must
+                # never stay clickable (or findable) after a refresh.
+                widget.setParent(None)
+                widget.deleteLater()
         if not issues:
             self.issues_layout.addWidget(QLabel(
                 "✅ কোনো ভুল পাওয়া যায়নি (বাংলা + English)।"))

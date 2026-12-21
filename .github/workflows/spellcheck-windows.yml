@@ -1,0 +1,78 @@
+# Bolun বানান পরীক্ষা - Windows test (free GitHub-hosted runner).
+# Real Windows (windows-latest), not the owner's laptop: proves the
+# spell-check code, panel UI and dictionary bundling work on Windows.
+# Live dictation / bubble-at-cursor still needs the owner's laptop.
+name: Spellcheck Windows test
+
+on:
+  push:
+    branches:
+      - 'feature/bn-spell-check'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spellcheck-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install free deps (PySide6, PyInstaller)
+        run: python -m pip install --upgrade pip PySide6 pyinstaller
+
+      - name: Spell-check unit tests
+        run: python features/test_bn_check.py
+
+      - name: Other runnable feature tests
+        shell: pwsh
+        run: |
+          foreach ($f in 'test_context','test_dictionary','test_modes','test_numbers','test_spelling','test_spreadsheet','test_vocab_import') {
+            python "features/$f.py"
+            if ($LASTEXITCODE -ne 0) { throw "$f failed" }
+          }
+
+      - name: Panel UI test (offscreen)
+        run: python ui/test_bn_check_panel.py
+
+      - name: UI self-test (offscreen)
+        run: python ui/self_test.py
+
+      - name: PyInstaller bundle smoke (dictionaries + license)
+        shell: pwsh
+        run: |
+          @'
+          from features.bn_check import get_checker
+          issues = get_checker().check("আমি বাংলাদেস যাবো recieve")
+          for i in issues:
+              print(i.word, i.kind, i.suggestions[:3])
+          assert any("বাংলাদেশ" in i.suggestions for i in issues)
+          assert any("receive" in i.suggestions for i in issues)
+          print("BUNDLE SMOKE OK")
+          '@ | Set-Content -Encoding utf8 bundle_smoke.py
+          python -m PyInstaller --noconfirm --onedir --name bn-smoke `
+            --add-data "features/data/bn_BD.dic;features/data" `
+            --add-data "features/data/bn_BD.aff;features/data" `
+            --add-data "features/data/en_US.dic;features/data" `
+            --add-data "features/data/en_US.aff;features/data" `
+            --add-data "features/data/LICENSE-GPL-2.0.txt;features/data" `
+            --add-data "features/data/README.md;features/data" `
+            bundle_smoke.py
+          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','LICENSE-GPL-2.0.txt','README.md') {
+            $p = "dist/bn-smoke/_internal/features/data/$f"
+            if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
+            Write-Host "OK in bundle: $p"
+          }
+          & dist/bn-smoke/bn-smoke.exe
+          if ($LASTEXITCODE -ne 0) { throw "bundle smoke exe failed" }
