@@ -1547,7 +1547,7 @@ BN_SADHU_TO_CHOLITO = {
     "করিয়া": "করে", "হইয়া": "হয়ে", "গিয়া": "গিয়ে",
     "করিতেছি": "করছি", "হইতেছে": "হচ্ছে", "তাহার": "তার",
     "তাহারা": "তারা", "উহা": "ওটা", "ইহা": "এটা",
-    "যাহা": "যেটা", "করিব": "করব", "হইবে": "হবে", "খাইয়া": "খেয়ে", "দেখিয়া": "দেখে", "বলিয়া": "বলে",
+    "যাহা": "যা", "তাহা": "তা", "করিব": "করব", "হইবে": "হবে", "খাইয়া": "খেয়ে", "দেখিয়া": "দেখে", "বলিয়া": "বলে",
     "আসিয়া": "এসে", "লইয়া": "নিয়ে", "হইল": "হলো",
     "করিল": "করল", "বলিল": "বলল", "থাকিয়া": "থেকে",
     "করিতেছে": "করছে", "হইতেছি": "হচ্ছি", "যাইয়া": "গিয়ে",
@@ -1579,6 +1579,15 @@ BN_SADHU_TO_CHOLITO = {
     "কাঁদিল": "কাঁদল", "নাচিল": "নাচল", "পাইল": "পেল",
     "গাহিল": "গাইল", "বসিলাম": "বসলাম", "চলিলাম": "চললাম",
     "হইলেন": "হলেন", "গেলেন2": "গেলেন",
+    # Round 11: আসিল/যাইব/পারিবে/হইতে + সাধু perfect
+    # -য়াছে forms (flagged only in চলিত-mixed text).
+    "আসিল": "এলো", "যাইব": "যাব", "পারিবে": "পারবে",
+    "পারিব": "পারব", "হইতে": "থেকে",
+    "আসিয়াছে": "এসেছে", "করিয়াছে": "করেছে",
+    "বলিয়াছে": "বলেছে", "গিয়াছে": "গিয়েছে",
+    "আসিয়াছেন": "এসেছেন", "করিয়াছেন": "করেছেন",
+    "শুনিয়াছি": "শুনেছি", "দেখিয়াছি": "দেখেছি",
+    "করিয়াছি": "করেছি", "বলিয়াছি": "বলেছি",
 }
 BN_SADHU_TO_CHOLITO = {k.rstrip("2"): v
                        for k, v in BN_SADHU_TO_CHOLITO.items()
@@ -2160,6 +2169,8 @@ _BN_VERB_QUADS = [
     ("পারি", "পারো", "পারে", "পারেন"), ("চাই", "চাও", "চায়", "চান"),
     ("দিই", "দাও", "দেয়", "দেন"), ("নিই", "নাও", "নেয়", "নেন"),
     ("হই", "হও", "হয়", "হন"), ("আছি", "আছো", "আছে", "আছেন"),
+    # Round 11 য়/ই verbs: পাওয়া/রওয়া present paradigms.
+    ("পাই", "পাও", "পায়", "পান"), ("রই", "রও", "রয়", "রন"),
     ("গেলাম", "গেলে", "গেল", "গেলেন"),
     ("করলাম", "করলে", "করল", "করলেন"),
     ("খেলাম", "খেলে", "খেল", "খেলেন"),
@@ -2277,6 +2288,8 @@ for _pron in BN_PERSON_VERB:
     # হাসি is also the noun 'laughter' (সে হাসি মুখে এল):
     # never flag it as a wrong verb form.
     BN_PERSON_VERB[_pron].pop("হাসি", None)
+    # পান is also the noun 'betel leaf' (সে পান খায়).
+    BN_PERSON_VERB[_pron].pop("পান", None)
 # হওয়া past: সে হলাম -> হলো, তিনি হলো -> হলেন. হলে is the
 # conditional (আমি সফল হলে...), so it is never mapped.
 for _pron, _wrong, _right in (
@@ -2295,6 +2308,13 @@ for _pron, _right in (("আমি", "কিনি"), ("আমরা", "কিন
                       ("আপনারা", "কেনেন"),
                       ("তিনি", "কেনেন"), ("তাঁরা", "কেনেন")):
     BN_PERSON_VERB[_pron]["কিনে"] = _right
+# Round 11: দেই is the colloquial আমি-form of দেওয়া; after
+# সে/তুমি/আপনি it must be দেয়/দাও/দেন (সে টাকা দেই -> দেয়).
+for _pron, _right in (("তুমি", "দাও"), ("সে", "দেয়"),
+                      ("তারা", "দেয়"), ("আপনি", "দেন"),
+                      ("আপনারা", "দেন"), ("তিনি", "দেন"),
+                      ("তাঁরা", "দেন")):
+    BN_PERSON_VERB[_pron]["দেই"] = _right
 # Round 10 আপনি/তিনি imperative: আপনি বসো -> বসুন,
 # আপনি বলো -> বলুন (তুমি-form after আপনি/তিনি is wrong).
 for _wrong, _right in (
@@ -3441,6 +3461,115 @@ def _rule_issues(text: str, tokens, strict: bool,
     words = [t[0] for t in tokens]
     bn_words = [_norm_bn(w) for w, _s, _e, lang in tokens
                 if lang == "bn"]
+
+
+    # --- Round 11 BN confusables (warning, slot-guarded) -----
+    # চন্দ্রবিন্দু homographs + নেই/নেয়: the correct member in
+    # its own semantic slot is never flagged.
+    _bn_all = {_norm_bn(t[0]) for t in tokens if t[3] == "bn"}
+    for _i, (_w, _st, _en, _lang) in enumerate(tokens):
+        if _lang != "bn":
+            continue
+        _nw = _norm_bn(_w)
+        _prev = _norm_bn(tokens[_i - 1][0]) if _i else ""
+        _next = (_norm_bn(tokens[_i + 1][0])
+                 if _i + 1 < len(tokens) else "")
+        _fix = None
+        if _nw == _norm_bn("বাঁশে") and (
+                _next == _norm_bn("করে")
+                or _bn_all & {_norm_bn(x) for x in (
+                    "অফিস", "স্কুলে", "বাজারে", "ঢাকা", "যাত্রী",
+                    "স্টেশন", "চড়ে", "উঠে")}):
+            _fix = "বাসে"
+        elif _nw == _norm_bn("বাঁস") and _bn_all & {
+                _norm_bn(x) for x in (
+                    "ছাড়লে", "যাত্রী", "স্টেশন", "চলবে",
+                    "থামবে", "আসবে")}:
+            _fix = "বাস"
+        elif _nw in (_norm_bn("হাস"), _norm_bn("হাসের")) and (
+                _next in {_norm_bn(x) for x in (
+                    "পুকুরে", "নদীতে", "ডিম", "সাঁতার",
+                    "মাংস", "পালক")}
+                or _bn_all & {_norm_bn(x) for x in (
+                    "পুকুরে", "সাঁতার", "ডিম")}):
+            _fix = "হাঁস" if _nw == _norm_bn("হাস") else "হাঁসের"
+        elif _nw == _norm_bn("শাখা") and _bn_all & {
+                _norm_bn(x) for x in (
+                    "পরে", "হাতে", "পরেছে", "সাজল", "নববধূ",
+                    "মেয়েটি", "বধূ")}:
+            _fix = "শাঁখা"
+        elif _nw in (_norm_bn("শাঁখা"), _norm_bn("শাঁখায়")) and (
+                _prev == _norm_bn("গাছের")
+                or _bn_all & {_norm_bn(x) for x in (
+                    "গাছের", "গাছে", "ডালে")}):
+            _fix = ("শাখা" if _nw == _norm_bn("শাঁখা")
+                    else "শাখায়")
+        elif _nw in (_norm_bn("আধার"), _norm_bn("আধারে")) and (
+                _next in {_norm_bn(x) for x in (
+                    "রাতে", "ঘন", "কিছুই", "দেখা")}
+                or _bn_all & {_norm_bn(x) for x in (
+                    "রাতে", "অন্ধকার", "কিছুই")}):
+            _fix = ("আঁধার" if _nw == _norm_bn("আধার")
+                    else "আঁধারে")
+        elif _nw == _norm_bn("গায়ের") and _next in {
+                _norm_bn(x) for x in (
+                    "মানুষ", "লোক", "পথ", "রাস্তা", "বাড়ি",
+                    "মাঠ", "স্কুল", "হাট", "বাজার", "ছেলে",
+                    "মেয়ে", "মানুষের")}:
+            _fix = "গাঁয়ের"
+        elif _nw in (_norm_bn("তাত"), _norm_bn("তাতের")) and (
+                _next in {_norm_bn(x) for x in (
+                    "বুনে", "শাড়ি", "কাপড়", "বোনা")}
+                or _bn_all & {_norm_bn(x) for x in (
+                    "বুনে", "শাড়ি", "কাপড়")}):
+            _fix = "তাঁত" if _nw == _norm_bn("তাত") else "তাঁতের"
+        elif _nw.startswith(_norm_bn("হাঁস")) and _nw[
+                len(_norm_bn("হাঁস")):] in {
+                _norm_bn(x) for x in (
+                    "তে", "ছি", "ছে", "ছেন", "ছো", "ল",
+                    "লাম", "লেন", "বে", "ব", "তাম")}:
+            # হাঁসতে/হাঁসছে: duck + verb suffix is not a word;
+            # laughing is হাসতে/হাসছে.
+            _fix = _norm_bn("হাস") + _nw[len(_norm_bn("হাঁস")):]
+        elif _nw == _norm_bn("নেয়") and (
+                _bn_all & {_norm_bn(x) for x in ("কেউ", "কিছু")}
+                or _norm_bn("কাছে") in _bn_all) and not (
+                _bn_all & {_norm_bn(x) for x in (
+                    "সে", "তিনি", "তারা", "তুমি", "আপনি",
+                    "আমি", "আমরা")}):
+            # Existential slot: ঘরে কেউ নেয় / আমার কাছে টাকা
+            # নেয় -> নেই (সে আমার কাছে বই নেয় stays correct).
+            _fix = "নেই"
+        elif _nw == _norm_bn("নেই"):
+            _subj = next(
+                (_norm_bn(t[0]) for t in tokens[:_i]
+                 if t[3] == "bn" and _norm_bn(t[0]) in {
+                     _norm_bn(x) for x in (
+                         "সে", "তিনি", "তারা", "তুমি",
+                         "আপনি", "আপনারা", "তাঁরা")}), None)
+            if _subj and _prev and _prev not in {
+                    _norm_bn(x) for x in (
+                        "এখন", "আজ", "কাল", "আর", "ভালো",
+                        "ঠিক", "সুস্থ", "ব্যস্ত", "রাজি", "খুশি",
+                        "সেখানে", "এখানে", "কোথাও", "বাড়িতে",
+                        "অফিসে", "স্কুলে")} \
+                    and not _prev.endswith(
+                    tuple(_norm_bn(x) for x in (
+                        "তে", "য়ে", "য়", "খানে"))) and _prev not in {
+                    _norm_bn(x) for x in ("কেউ", "কিছু")}:
+                # সে বইটা নেই -> নেয় (taking); সে বাড়িতে নেই
+                # (locative before নেই) stays correct.
+                _fix = {
+                    _norm_bn("সে"): "নেয়",
+                    _norm_bn("তারা"): "নেয়",
+                    _norm_bn("তুমি"): "নাও",
+                }.get(_subj, "নেন")
+        if _fix:
+            issues.append(_issue(
+                _st, _en, _w, "confusable", "bn", [_fix],
+                severity="warning",
+                explanation="এই জায়গায় অন্য শব্দটা বসে — "
+                            "বানান কাছাকাছি হলেও অর্থ আলাদা।"))
 
     for idx, (w, start, end, lang) in enumerate(tokens):
         low = w.lower()
@@ -5212,6 +5341,298 @@ def _rule_issues(text: str, tokens, strict: bool,
                     issues.append(_issue(
                         start, end, w, "homophone", "en",
                         [_fix10], severity="warning"))
+        # --- Round 11 confusables (slot-guarded, warning) ----
+        # affect/effect, accept/except, advice/advise,
+        # loose/lose, quiet/quite/quit, than/then and pairs.
+        # Every non-empty guard must match; the correct member
+        # in its own slot is never flagged.
+        for _typed, _fix, _prevs, _nexts, _sent in (
+                ("affects", "effects", ("side",), (), ()),
+                ("affects", "effects", (), ("of",), ()),
+                ("affect", "effect", ("the", "its", "his", "her",
+                 "their", "my", "your", "our", "this", "that",
+                 "an", "no", "any", "adverse", "positive",
+                 "negative"), ("of", "on", "was", "is"), ()),
+                ("effects", "affects", (),
+                 ("everyone", "everybody", "me", "you", "him",
+                  "her", "us", "them", "it", "people",
+                  "students", "children", "health", "sleep",
+                  "work", "life", "all", "many", "the", "my",
+                  "your", "his", "their", "our"), ()),
+                ("effected", "affected", (),
+                 ("our", "my", "your", "his", "her", "their",
+                  "the", "me", "him", "us", "them", "it"), ()),
+                ("effect", "affect",
+                 ("will", "would", "can", "could", "may",
+                  "might", "must", "should", "to"),
+                 ("your", "my", "his", "her", "their", "our",
+                  "the", "this", "that", "me", "him", "us",
+                  "them", "it", "everyone", "people"), ()),
+                ("accept", "except",
+                 ("everyone", "everybody", "all", "anyone",
+                  "anybody", "nobody", "someone", "somebody",
+                  "none", "everything", "anything"), (), ()),
+                ("except", "accept",
+                 ("please", "will", "would", "can", "could",
+                  "shall", "should", "must", "to", "gladly",
+                  "happily"),
+                 ("my", "your", "his", "her", "their", "our",
+                  "the", "this", "that", "an", "a", "it"), ()),
+                ("excepted", "accepted", (),
+                 ("the", "my", "your", "his", "her", "our",
+                  "their", "this", "that", "an", "a"),
+                 ("offer", "invitation", "gift", "apology",
+                  "proposal", "job", "award")),
+                ("advise", "advice",
+                 ("of", "your", "my", "his", "her", "their",
+                  "our", "the", "this", "that", "some", "good",
+                  "useful", "medical", "legal"), (), ()),
+                ("advice", "advise",
+                 ("please", "will", "would", "can", "could",
+                  "should", "must", "to"),
+                 ("me", "you", "him", "her", "us", "them",
+                  "people", "students"), ()),
+                ("loosing", "losing", (),
+                 ("weight", "money", "time", "hope", "control",
+                  "interest", "patience", "focus", "faith",
+                  "ground", "speed", "hair"), ()),
+                ("lose", "loose",
+                 ("is", "are", "was", "were", "be", "feels",
+                  "feel", "too", "very", "so", "a", "an",
+                  "the", "this", "that", "my", "your", "his",
+                  "her", "their", "our"), (), ()),
+                ("loose", "lose",
+                 ("not", "never", "might", "may", "could",
+                  "will", "would", "can", "should", "must",
+                  "to", "don't", "dont"),
+                 ("your", "my", "his", "her", "their", "our",
+                  "the", "this", "that", "it", "money",
+                  "weight", "time", "hope", "control"), ()),
+                ("quite", "quit", ("to",),
+                 ("smoking", "drinking", "job", "work",
+                  "school", "playing"), ()),
+                ("quite", "quiet",
+                 ("be", "is", "are", "was", "were", "keep",
+                  "stay", "remained", "remains", "please"),
+                 ("in", "and", "please", "now", "here",
+                  "there", ""), ()),
+                ("quiet", "quite", ("is", "are", "was", "were",
+                 "seems", "looks", "feels"),
+                 ("hot", "cold", "good", "bad", "big", "small",
+                  "happy", "sad", "tired", "busy", "easy",
+                  "hard", "difficult", "interesting",
+                  "beautiful", "important", "sure", "right",
+                  "wrong", "ready", "well", "far", "long",
+                  "short", "fast", "slow", "old", "young",
+                  "new", "full", "empty", "clean", "dirty",
+                  "safe", "dangerous", "serious", "funny",
+                  "strange", "different", "similar"), ()),
+                ("compliment", "complement",
+                 ("will", "would", "can", "could", "to"),
+                 ("your", "my", "his", "her", "their", "our",
+                  "the", "this", "that"),
+                 ("dress", "outfit", "meal", "room", "decor",
+                  "colour", "color", "shirt", "saree",
+                  "food", "design", "style", "look")),
+                ("desert", "dessert",
+                 ("for", "favourite", "favorite", "delicious",
+                  "sweet", "after"), (), ()),
+                ("dessert", "desert", (),
+                 ("sand", "heat", "climate", "region", "area",
+                  "land", "storm"),
+                 ("sahara", "africa", "sand", "camel", "oasis",
+                  "arabian", "thar", "gobi", "hot", "dry")),
+                ("dessert", "desert",
+                 ("hot", "dry", "vast", "sandy"), ("",),
+                 ("sahara", "africa", "camel", "oasis",
+                  "arabian", "thar", "gobi", "sand")),
+                ("guerrilla", "gorilla",
+                 ("a", "an", "the", "this", "that"),
+                 ("at", "in", "from"),
+                 ("zoo", "banana", "bananas")),
+                ("passed", "past",
+                 ("walked", "walk", "walks", "drove", "drive",
+                  "drives", "sailed", "sail", "sails", "went",
+                  "go", "goes", "ran", "run", "runs", "rode",
+                  "ride", "rides", "flew", "fly", "flies",
+                  "hurried", "rushed", "moved", "travelled",
+                  "traveled", "came", "come", "comes", "swam",
+                  "marched", "strolled", "jogged", "cycled"),
+                 (), ()),
+                ("past", "passed",
+                 ("she", "he", "they", "we", "you", "i"),
+                 ("the", "my", "your", "his", "her", "their",
+                  "our", "an", "a"),
+                 ("exam", "test", "exams", "tests",
+                  "examination")),
+                ("past", "passed", (), ("away",), ()),
+                ("who's", "whose", (),
+                 ("book", "coat", "car", "house", "bag",
+                  "phone", "pen", "key", "keys", "idea",
+                  "turn", "fault", "responsibility", "dog",
+                  "cat", "child", "son", "daughter", "money",
+                  "home", "room", "office", "name", "hat",
+                  "shoes", "bicycle", "computer", "watch",
+                  "wallet", "umbrella", "notebook", "paper",
+                  "letter", "work", "job", "land", "property",
+                  "voice", "face", "hand", "hands"), ()),
+                ("site", "cite",
+                 ("please", "to", "will", "should", "must",
+                  "can", "could"),
+                 ("your", "my", "the", "all", "sources",
+                  "references", "source", "reference"), ()),
+                ("cite", "site",
+                 ("construction", "building", "work", "web",
+                  "camp", "archaeological", "historical",
+                  "excavation"), (), ()),
+                ("cite", "site", ("the", "this", "that"),
+                 ("is", "was", "has", "had"), ()),
+                ("moral", "morale",
+                 ("team", "worker", "workers", "staff",
+                  "employee", "employees", "student",
+                  "students", "company", "army", "soldier",
+                  "soldiers", "public", "group", "player",
+                  "players"), (), ()),
+                ("morale", "moral", ("good", "a", "the", "this"),
+                 (), ("story", "fable", "tale", "lesson")),
+                ("personal", "personnel",
+                 ("new", "army", "military", "company",
+                  "security", "medical", "hired", "trained",
+                  "qualified", "naval", "air", "hospital"),
+                 (), ()),
+                ("personnel", "personal",
+                 ("my", "your", "his", "her", "their", "our",
+                  "this", "that"), (), ()),
+                ("personnel", "personal", (),
+                 ("diary", "life", "matter", "opinion",
+                  "belongings", "computer", "phone", "account",
+                  "information", "details", "experience",
+                  "choice", "preference", "use", "reason",
+                  "reasons", "problem", "problems", "space",
+                  "growth", "development", "finance",
+                  "finances", "hygiene", "safety"), ()),
+                ("precede", "proceed",
+                 ("not", "please", "will", "can", "could",
+                  "should", "must", "to", "never", "may"),
+                 ("with", "to"), ()),
+                ("proceed", "precede", (),
+                 ("spring", "summer", "autumn", "winter",
+                  "fall"), ("spring", "summer", "autumn",
+                  "winter", "fall", "january", "february",
+                  "march", "april", "may", "june", "july",
+                  "august", "september", "october",
+                  "november", "december")),
+                ("bazaar", "bizarre", ("the", "a", "this", "that"),
+                 ("weather", "dream", "story", "behaviour",
+                  "behavior", "incident", "situation", "idea",
+                  "event", "scene", "sight", "feeling",
+                  "experience", "result", "accident"), ()),
+                ("bizarre", "bazaar",
+                 ("the", "a", "this", "that", "local", "old"),
+                 ("", "in", "at", "near", "yesterday",
+                  "today", "tomorrow"), ()),
+                ("coarse", "course",
+                 ("a", "an", "the", "this", "that", "computer",
+                  "english", "language", "training", "online",
+                  "short", "full", "new"),
+                 ("in", "on", "of", "starts", "begins", "for",
+                  "at", "will", "is"), ()),
+                ("course", "coarse",
+                 ("feels", "feel", "is", "looks", "seems"),
+                 ("and", "rough", ""), ()),
+                ("currant", "current", (),
+                 ("situation", "price", "prices", "time",
+                  "state", "affairs", "account", "rate",
+                  "rates", "level", "trend", "events", "year",
+                  "month", "system", "government", "president",
+                  "address", "job", "location", "weather",
+                  "news", "version", "policy", "market",
+                  "demand", "supply", "status", "position",
+                  "condition", "conditions", "population",
+                  "generation", "crisis", "problem"), ()),
+                ("imminent", "eminent", ("an", "a", "the"),
+                 ("scientist", "professor", "doctor",
+                  "scholar", "writer", "artist", "leader",
+                  "politician", "lawyer", "physician",
+                  "historian", "poet", "author", "thinker",
+                  "figure", "person", "man", "woman",
+                  "surgeon", "judge", "economist"), ()),
+                ("envelope", "envelop",
+                 ("will", "would", "can", "could", "to",
+                  "must", "should"),
+                 ("the", "a", "this", "that", "city", "town",
+                  "village", "area", "region", "building",
+                  "house", "land", "world", "valley",
+                  "mountain"), ()),
+                ("envelop", "envelope",
+                 ("an", "a", "the", "this", "that"), (), ()),
+                ("gorilla", "guerrilla", (),
+                 ("fighters", "fighter", "warfare", "war",
+                  "group", "groups", "attack", "attacks",
+                  "forces", "leader", "leaders", "movement",
+                  "tactics", "campaign"), ()),
+                ("guerrilla", "gorilla",
+                 ("a", "an", "the", "this", "that"),
+                 ("ate", "eats", "sat", "sits", "swung",
+                  "climbed", "slept", "stood", "looked",
+                  "lives", "lived"), ("zoo", "banana",
+                  "bananas", "tree", "jungle", "forest",
+                  "animal", "animals")),
+                ("lightening", "lightning", (),
+                 ("struck", "flashed", "hit", "lit",
+                  "flashes", "strikes"), ()),
+                ("miner", "minor", (),
+                 ("problem", "problems", "issue", "issues",
+                  "injury", "injuries", "damage", "error",
+                  "errors", "change", "changes", "difference",
+                  "role", "part", "detail", "details",
+                  "setback", "accident", "offence", "offense",
+                  "crime", "illness", "matter", "matters",
+                  "fault", "faults"), ()),
+                ("poured", "pored", (), ("over",),
+                 ("book", "books", "document", "documents",
+                  "map", "maps", "letter", "letters",
+                  "report", "reports", "paper", "papers",
+                  "notes", "records", "files", "page",
+                  "pages")),
+                ("pore", "pour", (),
+                 ("water", "tea", "coffee", "milk", "juice",
+                  "oil"), ()),
+                ("stationary", "stationery", (),
+                 ("shop", "store", "items", "supplies",
+                  "products", "seller"), ()),
+                ("then", "than",
+                 ("more", "less", "better", "worse", "older",
+                  "younger", "bigger", "smaller", "heavier",
+                  "lighter", "faster", "slower", "taller",
+                  "shorter", "higher", "lower", "greater",
+                  "earlier", "later", "stronger", "weaker",
+                  "richer", "poorer", "hotter", "colder",
+                  "longer", "larger", "wider", "narrower",
+                  "deeper", "shallower", "brighter",
+                  "darker", "louder", "quieter", "softer",
+                  "harder", "easier", "busier", "happier",
+                  "sadder", "angrier", "hungrier", "thirstier",
+                  "healthier", "wealthier", "prettier",
+                  "uglier", "cleverer", "other", "rather",
+                  "sooner", "further", "farther"), (), ()),
+                ):
+            if low == _typed and \
+                    (not _prevs or _plow in _prevs) and \
+                    (not _nexts or nlow in _nexts) and \
+                    (not _sent or _sent_en & set(_sent)):
+                _fix11 = (_fix.capitalize()
+                          if w[:1].isupper() else _fix)
+                _exist11 = [i for i in issues
+                            if i.start == start]
+                if _exist11:
+                    if _fix11 in _exist11[0].suggestions:
+                        _exist11[0].suggestions.remove(_fix11)
+                    _exist11[0].suggestions.insert(0, _fix11)
+                else:
+                    issues.append(_issue(
+                        start, end, w, "confusable", "en",
+                        [_fix11], severity="warning"))
         # --- Round 9 ESL rules (warning unless certain) ---
         # patients is a virtue -> patience (sentence start)
         if low == "patients" and idx == 0 and \
@@ -5569,6 +5990,14 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en", [fix]))
         elif low in ("he", "she", "it") and nlow in EN_VERBS \
+                and nlow not in (
+                    # past == base spelling: He read/put/cut
+                    # is correct past, never flag (round 11 FP).
+                    "read", "put", "set", "cut", "hit", "shut",
+                    "let", "cost", "hurt", "split", "spread",
+                    "broadcast", "forecast", "bet", "bid",
+                    "burst", "cast", "fit", "quit", "rid",
+                    "shed", "slit", "thrust", "upset", "wed") \
                 and not _aux_before and not _past_time:
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en",
@@ -5968,6 +6397,35 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif not _plural and low not in _COLLECTIVE \
                     and low not in EN_UNCOUNTABLE_BASE \
                     and nlow in EN_VERBS and not _past_time \
+                    and not _pprev.endswith("ed") \
+                    and not (nlow in (
+                        # noun-verb ambiguous head of a noun
+                        # compound: the job offer letter, the
+                        # work plan meeting (round 11 FP)
+                        "offer", "answer", "question", "plan",
+                        "work", "play", "call", "visit",
+                        "report", "change", "form", "group",
+                        "point", "place", "part", "side",
+                        "kind", "case", "number", "order",
+                        "level", "rate", "state", "view",
+                        "hope", "care", "help", "need", "rest",
+                        "show", "sign", "step", "talk", "test",
+                        "turn", "use", "watch", "wish",
+                        "wonder", "letter", "paper", "book")
+                        and _alow and _alow not in (
+                            "in", "on", "at", "to", "for", "with",
+                            "from", "by", "of", "the", "a", "an",
+                            "my", "his", "her", "their", "our",
+                            "your", "this", "that", "me", "him",
+                            "us", "them", "it", "you", "is",
+                            "are", "was", "were", "has", "have",
+                            "had", "will", "would", "can",
+                            "could", "and", "but", "or", "not",
+                            "very", "so", "too", "now", "then",
+                            "today", "yesterday", "tomorrow",
+                            "here", "there", "well", "fast",
+                            "hard", "loudly", "quickly",
+                            "slowly", "carefully")) \
                     and _alow not in ("is", "are", "was", "were",
                                       "has", "have") \
                     and not low.endswith(("able", "ible", "ous",
@@ -6661,6 +7119,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             return True
         if tw in BN_SADHU_TO_CHOLITO:
             return False
+        if tw.endswith(("য়াছে", "য়াছি", "য়াছেন", "য়াছিল",
+                        "য়াছিলাম")):
+            return False  # সাধু perfect, not a চলিত marker
         if tw.endswith(("লিল", "লিলাম", "লিলেন", "তেছি", "তেছে",
                         "তেছেন", "ইবে", "ইল", "ইয়া", "ইলাম",
                         "ইলেন", "ইলে", "ছিলাম", "ছিলেন")):

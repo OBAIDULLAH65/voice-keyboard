@@ -766,7 +766,7 @@ def test_unknown_name_round2():
         assert c.check(text) == [], (text, c.check(text))
     # Likely names: warning, not error (still shown).
     for text, word in (
-            ("Rahim went to Dhaka yesterday.", "Rahim"),
+            ("Zoravar went to Dhaka yesterday.", "Zoravar"),
             ("Krisdayanti is a singer.", "Krisdayanti"),
             ("কৃশদায়ান্তি একজন গায়িকা।", "কৃশদায়ান্তি"),
     ):
@@ -1465,6 +1465,80 @@ def test_round10_bn_en_unseen_slots():
              "student", "students"),
             ("Can he speaks English?",
              "speaks", "speak"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+
+def test_round11_confusables_and_raw_fp():
+    """Round 11 (2026-12-22): bn য়/ই verb slots, সাধু/চলিত
+    mixing, চন্দ্রবিন্দু homographs, নেই/নেয়; en affect/effect
+    class confusables; raw-text FP guards (He read, job offer,
+    Bangladeshi names). Dev bn 66 + en 69, tricky 165, FP audit
+    147. Dev misses 59 -> 0, FP-error 1 -> 0."""
+    c = get_checker()
+    for text in (
+            "আমি বইটা নিই।", "সে বইটা নেয়।", "ঘরে কেউ নেই।",
+            "সে এখন বাড়িতে নেই।", "সে ভালো নেই আজ।",
+            "আমি ভাত খাই।", "সে গান গায়।", "সে পান খায়।",
+            "তিনি করিয়া বলিলেন যে তাহারা আসিবে।",
+            "সে খাইয়া দাইয়া শুইয়া পড়িল।",
+            "বাঁশের বেড়া শক্ত।", "আমি বাসে করে অফিস যাই।",
+            "হাঁস পুকুরে সাঁতার কাটে।", "সে হাসতে হাসতে বলল।",
+            "শাঁখা পরে মেয়েটি সাজল।", "গাছের শাখা ভেঙে পড়ল।",
+            "গাঁয়ের মানুষ সবাই চেনে।", "আমার গায়ে জ্বর।",
+            "The effect of rain was clear.",
+            "Smoking will affect your health.",
+            "Everyone except Rahim came.",
+            "Please accept my gift.",
+            "Please advise me on this matter.",
+            "I need your advice today.",
+            "Do not lose your keys again.",
+            "The screw is loose now.",
+            "Please be quiet in the library.",
+            "It is quite hot today.",
+            "He wants to quit smoking.",
+            "He is taller than his brother.",
+            "First eat, then go to school.",
+            "He read verses from the poem.",
+            "He accepted the job offer.",
+            "The job offer letter arrived.",
+            "Rahim Uddin lives in Dhaka.",
+            "Sharmin Akter teaches at school.",
+            "The Padma Bridge opened recently.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("আমি বইটা নেয়।", "নেয়", "নিই"),
+            ("সে পুরস্কার পাই।", "পাই", "পায়"),
+            ("সে আমাকে টাকা দেই।", "দেই", "দেয়"),
+            ("ঘরে কেউ নেয়।", "নেয়", "নেই"),
+            ("সে বইটা নেই।", "নেই", "নেয়"),
+            ("আমি কাজটা করিয়া বাড়ি যাব।", "করিয়া", "করে"),
+            ("সে কাল বাড়ি আসিল।", "আসিল", "এলো"),
+            ("আমি বাঁশে করে অফিস যাই।", "বাঁশে", "বাসে"),
+            ("হাস পুকুরে সাঁতার কাটে।", "হাস", "হাঁস"),
+            ("শাখা পরে মেয়েটি সাজল।", "শাখা", "শাঁখা"),
+            ("The side affects are mild.", "affects", "effects"),
+            ("Everyone accept Rahim came.", "accept", "except"),
+            ("Please except my gift.", "except", "accept"),
+            ("A piece of advise helped me.", "advise", "advice"),
+            ("He is loosing weight fast.", "loosing", "losing"),
+            ("She wears a lose shirt.", "lose", "loose"),
+            ("He wants to quite smoking.", "quite", "quit"),
+            ("He is taller then his brother.", "then", "than"),
+            ("We ate cake for desert.", "desert", "dessert"),
+            ("He walked passed the shop.", "passed", "past"),
+            ("Team moral was high.", "moral", "morale"),
+            ("The currant situation is difficult.",
+             "currant", "current"),
     ):
         hits = [i for i in c.check(text) if i.word == word]
         assert hits, (text, c.check(text))
