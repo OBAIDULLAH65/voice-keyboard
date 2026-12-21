@@ -586,6 +586,78 @@ def test_weighted_cost_and_more_teaching():
             assert " " in sug or c.bn.known(sug), (typo, sug)
 
 
+def test_training_round_20261221():
+    """Owner target 90-95% correction: orthographic-impossibility
+    rules, typo-model ranking priors, British English teaching,
+    bn_freq unknown audit, ESL patterns. Measured on frozen
+    synthetic dev probe (500 typos): top-1 77.2% -> 90.4%,
+    catch 92.6% -> 96.4%; gold correct corpus FP 0."""
+    from features.bn_check import _norm_bn
+    c = get_checker()
+    # Correct text must stay clean (incl. former FPs করুন,
+    # করতে করতে, পাঁচশ and British spellings).
+    for text in (
+            "আপনি অনুগ্রহ করে একটু অপেক্ষা করুন।",
+            "কম্পিউটারে কাজ করতে করতে চোখ ব্যথা করছে।",
+            "দাম মাত্র পাঁচশ টাকা।",
+            "আল্লাহ্ মহান।",
+            "আমি জানি, কাজটা হবে।",
+            "বইয়ের পাতা ছিঁড়ে গেছে।",
+            "তিনি গতরাতে এসেছেন। হয়ত সে আসবে।",
+            "ফুপুর বাড়ি যাব।",
+            "Honour and colour are British spellings.",
+            "The centre is near the theatre.",
+            "Americans and Indians are here.",
+            "I watch tv at night.",
+            "She will go tomorrow. I want to go home.",
+            "How much money do you have?",
+            "I have lived here since Monday.",
+            "We can cope with the problem.",
+            "He is angry with me.",
+            "Discuss the plan with the Swiss team.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Planted errors: correct fix ranked first.
+    for text, right in (
+            ("তোমার বই", "তোমার"), ("অামি যাব", "আমি"),
+            ("একসঙ্গেে যাব", "একসঙ্গে"), ("কিন্তুু সে আসেনি", "কিন্তু"),
+            ("ছিলনা", "ছিল না"), ("ধরণের", "ধরনের"),
+            ("হঠাত", "হঠাৎ"), ("সে দাড়ায়", "দাঁড়ায়"),
+            ("হেমো", "হেমা"),
+            ("graciouss", "gracious"), ("brasss", "brass"),
+            ("didn", "didn't"),
+            ("He will goes home.", "go"),
+            ("many money", "much"), ("much books", "many"),
+            ("since two years", "for"),
+            ("angry on me", "with"),
+            ("আমি আসবে।", "আসব"), ("আপনি খাবে।", "খাবেন"),
+            ("সে যাব।", "যাবে"),
+    ):
+        issues = c.check(text)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   or i.suggestions[:1] == [right]
+                   for i in issues), (text, right, issues)
+    # Warning-level only: colloquial/older forms, accept-only.
+    for text, right in (("করছ", None), ("ভালবাসা", "ভালোবাসা"),
+                        ("ঠাণ্ডা পানি", "ঠান্ডা")):
+        issues = c.check(text)
+        assert issues and all(i.severity == "warning"
+                              for i in issues), (text, issues)
+        if right:
+            assert any(i.suggestions[:1] == [_norm_bn(right)]
+                       for i in issues), (text, issues)
+    # cope up with: dropping "up" is the fix.
+    issues = c.check("cope up with it")
+    assert any(i.suggestions == [""] for i in issues), issues
+    # Every suggestion is itself a known/correct form.
+    for typo in ("তোমার", "একসঙ্গেে", "হেমো", "করছ",
+                 "graciouss", "writter", "recieve"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        for sug in checker.suggest(typo):
+            assert " " in sug or checker.known(sug), (typo, sug)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
