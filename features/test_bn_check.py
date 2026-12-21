@@ -877,6 +877,11 @@ def test_round4_esl_and_bn_grammar():
             "কন্যা সন্তান পরিবারের আশীর্বাদ।",
             "কাজটা করুন মন দিয়ে সবাই।",
             "সে হয়তো কাল আসতে পারে।",
+            # Raw Wikipedia FP audit guards (round 4).
+            "His love interest is the right one for him.",
+            "His goal was to found a religious institution.",
+            "It is open to horses, age three or older.",
+            "The state that would prepare educated priests.",
     ):
         assert c.check(text) == [], (text, c.check(text))
     # Seeded errors: caught with the right fix first.

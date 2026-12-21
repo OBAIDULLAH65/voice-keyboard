@@ -2866,7 +2866,8 @@ def _rule_issues(text: str, tokens, strict: bool,
         # did/modal/to + past or 3rd-person form -> base form.
         # did can sit two tokens back in questions (Did you went?)
         _prev_lows = [t[0].lower() for t in tokens[max(0, idx - 2):idx]]
-        if low in _EN_PAST_TO_BASE and (
+        if low in _EN_PAST_TO_BASE and not (
+                low == "found" and nlow in ("a", "an", "the")) and (
                 "did" in _prev_lows
                 or (prev is not None and prev[0].lower() in (
                     "will", "can", "could", "may", "might", "must",
@@ -3024,7 +3025,12 @@ def _rule_issues(text: str, tokens, strict: bool,
         _DET = ("the", "a", "an", "my", "his", "her", "their",
                 "our", "your", "this", "that")
         _IRREG_PLURAL = {"children", "men", "women", "people",
-                         "feet", "teeth", "mice", "geese"}
+                         "feet", "teeth", "mice", "geese",
+                         "larva", "media", "data", "criteria",
+                         "phenomena", "bacteria", "alumni",
+                         "fungi", "nuclei", "foci", "indices",
+                         "matrices", "vertices", "analyses",
+                         "appendices", "syllabi", "cacti"}
         _COLLECTIVE = {"team", "family", "government", "police",
                        "committee", "class", "group", "company",
                        "public", "staff", "audience"}
@@ -3039,7 +3045,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                 and low not in EN_VERB_3SG \
                 and low not in EN_SUPERLATIVES \
                 and low not in EN_COMPARATIVES \
-                and low not in EN_MORE_ADJ:
+                and low not in EN_MORE_ADJ \
+                and low not in (
+                    "his", "her", "their", "our", "your", "my",
+                    "its", "this", "that", "these", "those",
+                    "he", "she", "it", "they", "we", "you", "i",
+                    "me", "him", "them", "us", "will", "would",
+                    "can", "could", "may", "might", "must",
+                    "shall", "should", "is", "are", "was",
+                    "were", "has", "have", "had", "do", "does",
+                    "did", "be", "been", "being", "am"):
             _plural = low in _IRREG_PLURAL or (
                 low.endswith("s") and not low.endswith(
                     ("ss", "us", "is"))
@@ -3136,7 +3151,8 @@ def _rule_issues(text: str, tokens, strict: bool,
         # Noun subjects skipped (The book is read = passive).
         if low in ("am", "is", "are", "was", "were") \
                 and _plow in ("i", "he", "she", "it", "we",
-                              "they", "you") and nlow in EN_VERBS:
+                              "they", "you") and nlow in EN_VERBS \
+                and nlow not in ("open", "close", "fit"):
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "tense", "en",
                 [_en_ing(nlow)], severity="warning"))
