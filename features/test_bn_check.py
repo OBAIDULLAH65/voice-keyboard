@@ -1658,6 +1658,86 @@ def test_round12_generalisation_and_raw_fp():
             (text, hits)
 
 
+def test_round13_possessive_case_confusables_fp():
+    """Round 13 (2026-12-22): bn possessive/plural bare
+    subjects, pronoun-case slots, সাধু new verb rows,
+    চন্দ্রবিন্দু গাঁয়ে/গাঁদা/হাঁক; en fresh confusable pairs;
+    news/application/exam FP audit. Dev bn 88 + en 144,
+    tricky 110, FP audit 244. Dev misses 173 -> 0, FP 0.
+    Also: খেলে/বাড়িতে/data-are/তাকে-ছাড়া never flagged."""
+    c = get_checker()
+    for text in (
+            "আমার ভাই প্রতিদিন স্কুলে যায়।",
+            "ছাত্ররা মাঠে ফুটবল খেলে।",
+            "শিক্ষকরা সভায় বসেন।",
+            "আমাদের শিক্ষক ক্লাসে বলেন।",
+            "আমাকে বইটা দাও।",
+            "সে আমাকে বাজারে দেখল।",
+            "আমার নাম রহিম, আমার বাড়ি গ্রামে।",
+            "আমাকে আজ বাজারে যেতে হবে।",
+            "আমাকে একটি সাক্ষাৎকারের সুযোগ দিলে কৃতজ্ঞ থাকব।",
+            "তাকে ছাড়া যাবে না এখন।",
+            "সে সারাদিন বাড়িতে থাকল।",
+            "আমি এখন বাড়িতে থাকছি।",
+            "কুকুরটা ঘেউ ঘেউ করে ডাকছে।",
+            "আমার দাঁত ব্যথা করছে।",
+            "বাগানে গাঁদা ফুল ফুটেছে।",
+            "আমাদের গাঁয়ে অনেক পুকুর আছে।",
+            "গায়ে জ্বর আছে, বিশ্রাম নাও।",
+            "ঘণ্টা বাজল, ছাত্ররা ক্লাসে ঢুকল।",
+            "বরফ গলে পানি হলো।",
+            "The data falls into discrete groups.",
+            "The data are clear on this point.",
+            "The media is reporting the story widely.",
+            "Please appraise the house before buying it.",
+            "Rain is imminent this evening.",
+            "Lightning struck the tall tree.",
+            "Buy stationery from the school shop.",
+            "Whose book is this on the table?",
+            "I hope you will consider my application "
+            "favourably.",
+            "My address is village Palashpur, district "
+            "Tangail.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("আমার ভাই স্কুলে যাই।", "যাই", "যায়"),
+            ("শিক্ষকরা সভায় বসি।", "বসি", "বসেন"),
+            ("ছেলেরা রাস্তায় দৌড়াই।", "দৌড়াই", "দৌড়ায়"),
+            ("আমি বইটা দাও।", "আমি", "আমাকে"),
+            ("তাকে স্কুলে যায়।", "তাকে", "সে"),
+            ("আমাকে নাম রহিম।", "আমাকে", "আমার"),
+            ("সে আমি বাজারে দেখল।", "আমি", "আমাকে"),
+            ("ঘণ্টা বাজিল, ছাত্ররা ক্লাসে ঢুকল।",
+             "বাজিল", "বাজল"),
+            ("বরফ গলিয়া পানি হলো।", "গলিয়া", "গলে"),
+            ("আমার দাত ব্যথা করছে।", "দাত", "দাঁত"),
+            ("বাগানে গাদা ফুল ফুটেছে।", "গাদা", "গাঁদা"),
+            ("Please apprise the house before buying it.",
+             "apprise", "appraise"),
+            ("Rain is eminent this evening.",
+             "eminent", "imminent"),
+            ("Lightening struck the tall tree.",
+             "Lightening", "Lightning"),
+            ("Buy stationary from the school shop.",
+             "stationary", "stationery"),
+            ("Whose coming to dinner tonight?",
+             "Whose", "Who's"),
+            ("The principle of the school is kind.",
+             "principle", "principal"),
+            ("Do not waist your time on games.",
+             "waist", "waste"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

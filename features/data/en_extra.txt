@@ -529,3 +529,13 @@ sristi
 sriti
 srobona
 sroboni
+# Round 13: Bangladeshi place names + British spellings
+# from FP audit (news/application/exam domains).
+palashpur
+coxsbazar
+chapainawabganj
+bagerhat
+jhalokathi
+favourably
+marvellous
+pretence
