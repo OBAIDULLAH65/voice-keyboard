@@ -99,7 +99,8 @@ class BnCheckPanel(QDialog):
         lay = QVBoxLayout(box)
         kind_bn = {"spelling": "বানান", "repeated": "একই শব্দ দুবার",
                    "punct-space": "যতিচিহ্নের আগে ফাঁক",
-                   "punct-nospace": "যতিচিহ্নের পরে ফাঁক নেই"}.get(
+                   "punct-nospace": "যতিচিহ্নের পরে ফাঁক নেই",
+                   "double-space": "দুইবার ফাঁক"}.get(
                        issue.kind, issue.kind)
         lay.addWidget(QLabel(
             f"❌ “{issue.word.strip()}” — {kind_bn}"))

@@ -17,6 +17,17 @@ Dictionary files ship in features/data/ (bundled by packaging) and
 are also looked up in <exe-dir>/models/ like the ASR models.
 Personal words (features/dictionary.py learned words) count as
 known, so names/brands are not flagged.
+
+Affix handling: the Hunspell .aff rules ARE parsed (parse_aff) and
+checked in reverse — a candidate word has a known affix stripped
+and the reconstructed root must exist in the .dic carrying that
+affix flag, with the rule condition matching the root. Expanding
+bn_BD forward would produce ~4.4M forms (~25 s), so reverse
+checking is what makes বিভক্তি forms (স্কুলগুলো, স্কুলে) pass
+without a huge load. A small suffix heuristic remains as a
+fallback for forms the .aff flags do not generate (বইটা: বই has
+no L flag); strict mode (bn_check_strict) turns that heuristic
+off and trusts only dictionary + affix rules.
 """
 from __future__ import annotations
 
@@ -49,6 +60,11 @@ BN_COMMON = {
     "আমি", "তুমি", "আপনি", "সে", "তারা", "আমরা", "এটা", "ওটা",
     "এই", "ওই", "কী", "কি", "না", "হ্যাঁ", "আছে", "নেই", "হবে",
     "করবো", "করবে", "যাবো", "যাবে", "আসবো", "বলুন", "ধন্যবাদ",
+    # হওয়া/যাওয়া/আসা verb forms the .dic lacks as roots
+    # (হয়/হয়ে are not in bn_BD.dic at all — measured 2026-12-21).
+    "হয়", "হয়ে", "হয়েছে", "হয়েছেন", "হয়েছি", "হচ্ছে", "হচ্ছি",
+    "হচ্ছেন", "হলো", "হলেন", "হবো", "হবেন", "গিয়ে", "গিয়েছে",
+    "গিয়েছেন", "গিয়েছিলেন", "এসে", "এসেছে", "এসেছেন",
 }
 EN_COMMON = {
     "is", "am", "are", "was", "were", "be", "been", "being", "i",
@@ -75,15 +91,83 @@ class Issue:
 
 def load_dic(path: str | Path) -> set[str]:
     """Load a Hunspell .dic wordlist (flags after '/' dropped)."""
-    words: set[str] = set()
+    return set(load_dic_flags(path))
+
+
+def load_dic_flags(path: str | Path) -> dict[str, frozenset[str]]:
+    """Load a Hunspell .dic as {word: affix flags} (single-char
+    flags; morphological fields after whitespace are ignored)."""
+    out: dict[str, set[str]] = {}
     with open(path, encoding="utf-8", errors="replace") as f:
         for i, line in enumerate(f):
-            w = line.strip().split("/")[0].strip().lstrip("*")
-            if i == 0 and w.isdigit():
+            line = line.strip()
+            if not line or (i == 0 and line.isdigit()):
                 continue
-            if w:
-                words.add(w)
-    return words
+            if "/" in line:
+                word, rest = line.split("/", 1)
+                flags = (rest.split() or [""])[0]
+            else:
+                word, flags = line, ""
+            word = word.strip().lstrip("*")
+            if word:
+                out.setdefault(word, set()).update(flags)
+    return {w: frozenset(fl) for w, fl in out.items()}
+
+
+@dataclass
+class AffixRule:
+    strip: str                 # removed from root ('0' = nothing)
+    add: str                   # added to root ('' = nothing)
+    add_flags: frozenset[str]  # continuation flags on the derived form
+    cond: re.Pattern | None    # condition regex on the root
+
+
+@dataclass
+class AffixRules:
+    # flag -> (cross-product allowed, [rules])
+    pfx: dict[str, tuple[bool, list[AffixRule]]] = field(default_factory=dict)
+    sfx: dict[str, tuple[bool, list[AffixRule]]] = field(default_factory=dict)
+
+
+def parse_aff(path: str | Path) -> AffixRules:
+    """Parse Hunspell .aff PFX/SFX rules (stdlib only).
+
+    Handles the tab/space-mixed bn_BD.aff (some lines carry example
+    words after the condition; only the first fields are read) and
+    the plain en_US.aff. Malformed lines are skipped, never fatal.
+    """
+    rules = AffixRules()
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            parts = line.strip().split()
+            if len(parts) < 4 or parts[0] not in ("PFX", "SFX"):
+                continue
+            kind, flag = parts[0], parts[1]
+            table = rules.pfx if kind == "PFX" else rules.sfx
+            if parts[2] in ("Y", "N") and parts[3].rstrip("$").isdigit():
+                cross, lst = table.get(flag, (True, []))
+                table[flag] = (parts[2] == "Y", lst)
+                continue
+            strip, add = parts[2], parts[3]
+            cond_raw = parts[4] if len(parts) > 4 else "."
+            add_flags = frozenset()
+            if "/" in add:
+                add, fl = add.split("/", 1)
+                add_flags = frozenset(fl)
+            if add == "0":
+                add = ""
+            cond = None
+            if cond_raw not in (".", ".$", ""):
+                pattern = cond_raw.rstrip("$")
+                try:
+                    cond = re.compile(
+                        pattern + "$" if kind == "SFX" else pattern)
+                except re.error:
+                    cond = None  # broken condition in file: don't block
+            cross, lst = table.get(flag, (True, []))
+            lst.append(AffixRule(strip, add, add_flags, cond))
+            table[flag] = (cross, lst)
+    return rules
 
 
 def _edits1(word: str, alphabet: str) -> set[str]:
@@ -95,20 +179,88 @@ def _edits1(word: str, alphabet: str) -> set[str]:
     return set(deletes + transposes + replaces + inserts)
 
 
+BN_ALPHABET = ("অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ"
+               "ািীুূৃেৈোৌ্ড়ঢ়য়ঁংঃ")
+EN_ALPHABET = "abcdefghijklmnopqrstuvwxyz'"
+
+
 class SpellChecker:
-    """One language: wordlist + personal words + suffix tolerance."""
+    """One language: wordlist + .aff rules + personal words.
+
+    strict=True trusts only dictionary + affix rules (the suffix
+    heuristic fallback is off).
+    """
 
     def __init__(self, words: set[str], lang: str = "bn",
-                 personal: set[str] | None = None):
+                 personal: set[str] | None = None,
+                 flags: dict[str, frozenset[str]] | None = None,
+                 affix: AffixRules | None = None,
+                 strict: bool = False):
         self.words = words
         self.lang = lang
         self.personal = {w.lower() for w in (personal or set())}
-        sample = list(words)[:8000]
-        self.alphabet = "".join(sorted({c for w in sample for c in w
-                                        if c.isalpha()}))
+        self.flags = flags or {}
+        self.affix = affix
+        self.strict = strict
+        self.alphabet = BN_ALPHABET if lang == "bn" else EN_ALPHABET
 
     def _suffixes(self) -> tuple[str, ...]:
         return BN_SUFFIXES if self.lang == "bn" else EN_SUFFIXES
+
+    # -- reverse affix checking -------------------------------------
+    def _undo(self, word: str, kind: str):
+        """Yield (root_candidate, flag, rule) undoing one affix."""
+        table = self.affix.pfx if kind == "PFX" else self.affix.sfx
+        for flag, (_cross, rules) in table.items():
+            for rule in rules:
+                if not rule.add:
+                    continue
+                if kind == "SFX" and word.endswith(rule.add) \
+                        and len(word) > len(rule.add):
+                    root = word[: -len(rule.add)] + (
+                        "" if rule.strip == "0" else rule.strip)
+                elif kind == "PFX" and word.startswith(rule.add) \
+                        and len(word) > len(rule.add):
+                    root = ("" if rule.strip == "0" else rule.strip) \
+                        + word[len(rule.add):]
+                else:
+                    continue
+                yield root, flag, rule
+
+    def _root_ok(self, root: str, flag: str, rule: AffixRule) -> bool:
+        return flag in self.flags.get(root, frozenset()) and (
+            rule.cond is None or rule.cond.search(root) is not None)
+
+    def _affix_known(self, w: str) -> bool:
+        if not self.affix or not self.flags:
+            return False
+        forms = [w, w.lower()] if self.lang == "en" else [w]
+        for word in forms:
+            for kind in ("SFX", "PFX"):
+                for root, flag, rule in self._undo(word, kind):
+                    if self._root_ok(root, flag, rule):
+                        return True
+                    # Continuation: root is itself derived by a rule
+                    # whose add_flags allow this flag.
+                    for kind2 in ("SFX", "PFX"):
+                        for root2, flag2, rule2 in self._undo(root, kind2):
+                            if flag in rule2.add_flags and \
+                                    self._root_ok(root2, flag2, rule2):
+                                return True
+                    # Cross product: prefix + suffix on one root.
+                    other = "PFX" if kind == "SFX" else "SFX"
+                    table = self.affix.pfx if kind == "PFX" \
+                        else self.affix.sfx
+                    if not table.get(flag, (False, []))[0]:
+                        continue
+                    for root2, flag2, rule2 in self._undo(root, other):
+                        otable = self.affix.pfx if other == "PFX" \
+                            else self.affix.sfx
+                        if otable.get(flag2, (False, []))[0] and \
+                                flag in self.flags.get(root2, frozenset()) \
+                                and self._root_ok(root2, flag2, rule2):
+                            return True
+        return False
 
     def known(self, w: str) -> bool:
         if not w:
@@ -119,6 +271,10 @@ class SpellChecker:
         for c in cands:
             if c in self.words or c.lower() in self.personal:
                 return True
+        if self._affix_known(w):
+            return True
+        if self.strict:
+            return False
         low = w.lower()
         for suf in self._suffixes():
             if low.endswith(suf) and len(low) > len(suf) + 1:
@@ -135,12 +291,17 @@ class SpellChecker:
         low = w.lower() if self.lang == "en" else w
         cands = [c for c in _edits1(low, self.alphabet)
                  if c in self.words]
-        if not cands and len(low) <= 12:
+        if not cands and len(low) <= 9:
+            # Two-edit search is quadratic in alphabet size; cap the
+            # length and stop early so a long unknown word can never
+            # hang the panel.
             seen: set[str] = set()
             for e in _edits1(low, self.alphabet):
                 for c in _edits1(e, self.alphabet):
                     if c in self.words:
                         seen.add(c)
+                if len(seen) >= 40:
+                    break
             cands = list(seen)
         # Shorter edit distance first (length closeness), then alpha.
         cands.sort(key=lambda c: (abs(len(c) - len(low)), c))
@@ -155,9 +316,24 @@ class BnEnChecker:
 
     def __init__(self, bn_words: set[str] | None = None,
                  en_words: set[str] | None = None,
-                 personal: set[str] | None = None):
-        self.bn = SpellChecker(bn_words or set(), "bn", personal)
-        self.en = SpellChecker(en_words or set(), "en", personal)
+                 personal: set[str] | None = None,
+                 bn_flags: dict[str, frozenset[str]] | None = None,
+                 en_flags: dict[str, frozenset[str]] | None = None,
+                 bn_affix: AffixRules | None = None,
+                 en_affix: AffixRules | None = None,
+                 strict: bool = False):
+        self.bn = SpellChecker(bn_words or set(), "bn", personal,
+                               bn_flags, bn_affix, strict)
+        self.en = SpellChecker(en_words or set(), "en", personal,
+                               en_flags, en_affix, strict)
+
+    @property
+    def strict(self) -> bool:
+        return self.bn.strict
+
+    @strict.setter
+    def strict(self, value: bool) -> None:
+        self.bn.strict = self.en.strict = bool(value)
 
     def check(self, text: str) -> list[Issue]:
         issues: list[Issue] = []
@@ -179,6 +355,9 @@ class BnEnChecker:
         for m in re.finditer(r"([।,])(?=[\u0980-\u09FFA-Za-z])", text):
             issues.append(Issue(m.start(), m.end(), m.group(),
                                 "punct-nospace", "bn", [m.group(1) + " "]))
+        for m in re.finditer(r"(?<=\S) {2,}(?=\S)", text):
+            issues.append(Issue(m.start(), m.end(), m.group(),
+                                "double-space", "bn", [" "]))
         return sorted(issues, key=lambda i: i.start)
 
 
@@ -213,17 +392,41 @@ def find_dic(name: str) -> Path | None:
 _checker_cache: BnEnChecker | None = None
 
 
-def get_checker(personal: set[str] | None = None) -> BnEnChecker:
-    """Lazily load bn_BD.dic + en_US.dic once; missing file = that
-    language simply reports no spelling issues (never a crash)."""
+def _load_language(stem: str):
+    """(words, flags, affix) for one dictionary stem, e.g. bn_BD.
+    Missing .dic = empty (that language reports nothing); missing
+    .aff = wordlist-only checking. Never raises."""
+    dic_path = find_dic(stem + ".dic")
+    if not dic_path:
+        return set(), {}, None
+    try:
+        flags = load_dic_flags(dic_path)
+    except OSError:
+        return set(), {}, None
+    affix = None
+    aff_path = find_dic(stem + ".aff")
+    if aff_path:
+        try:
+            affix = parse_aff(aff_path)
+        except OSError:
+            affix = None
+    return set(flags), flags, affix
+
+
+def get_checker(personal: set[str] | None = None,
+                strict: bool = False) -> BnEnChecker:
+    """Lazily load bn_BD + en_US (.dic + .aff) once; missing file =
+    that language simply reports no spelling issues (never a crash)."""
     global _checker_cache
     if _checker_cache is None:
-        bn_path, en_path = find_dic("bn_BD.dic"), find_dic("en_US.dic")
+        bn_words, bn_flags, bn_affix = _load_language("bn_BD")
+        en_words, en_flags, en_affix = _load_language("en_US")
         _checker_cache = BnEnChecker(
-            load_dic(bn_path) if bn_path else set(),
-            load_dic(en_path) if en_path else set(),
-            personal)
-    elif personal:
-        _checker_cache.bn.personal |= {w.lower() for w in personal}
-        _checker_cache.en.personal |= {w.lower() for w in personal}
+            bn_words, en_words, personal,
+            bn_flags, en_flags, bn_affix, en_affix, strict)
+    else:
+        if personal:
+            _checker_cache.bn.personal |= {w.lower() for w in personal}
+            _checker_cache.en.personal |= {w.lower() for w in personal}
+        _checker_cache.strict = strict
     return _checker_cache

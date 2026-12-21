@@ -172,7 +172,8 @@ def open_bn_check(tray) -> None:
         d = get_dictionary(cfg)
         if d is not None:
             personal = {e["word"] for e in d.all_words()}
-        panel = BnCheckPanel(text, get_checker(personal))
+        panel = BnCheckPanel(
+            text, get_checker(personal, strict=cfg.bn_check_strict))
 
         def _apply(corrected: str) -> None:
             if corrected.strip() == text:
