@@ -459,6 +459,82 @@ def test_grammar_book_rules():
         issues = c.check(text)
         assert any(i.suggestions[:1] == [right] for i in issues), \
             (text, right, issues)
+    # Robustness criteria (owner, 2026-12-21): correct text must
+    # never be flagged, and every suggestion offered must itself
+    # be a correctly-spelled known word (never a non-word or a
+    # known misspelling), with the intended fix ranked first.
+    for text in (
+            "তৃণভূমিতে গরু চরে।", "উচ্ছ্বাসভরে তিনি বক্তৃতা দিলেন।",
+            "রান্না শেষ হলে খেতে বসব।", "রসুন ও পেঁয়াজ কিনলাম।",
+            "কেবল পরিশ্রমেই সাফল্য আসে।", "ঝরনার পানি ঠান্ডা।",
+            "দুর্নীতি আর দুর্নাম দুটোই খারাপ।",
+            "নিস্তেজ হয়ে পড়লেন তিনি।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    from features.bn_check import BN_GRAMMAR_FIXES, \
+        BN_KNOWN_MISSPELLINGS
+    for text in (
+            "ঘন্টা বাজল, কন্ঠ শুকাল।", "বানিজ্যে মুহুর্ত বদলে যায়।",
+            "teh writter recieve mesage tomorow.",
+            "বাংলাদেস আমার দেশ।",
+    ):
+        for issue in c.check(text):
+            for sug in issue.suggestions:
+                assert sug not in BN_KNOWN_MISSPELLINGS, (text, sug)
+                assert sug not in BN_GRAMMAR_FIXES, (text, sug)
+                for tok in sug.split():
+                    checker = c.bn if any(
+                        "\u0980" <= ch <= "\u09ff" for ch in tok) \
+                        else c.en
+                    assert checker.known(tok), (text, issue.word, sug)
+
+
+def test_name_categories():
+    """Owner instruction 2026-12-21: teach names of things --
+    flowers/fruits/birds/rivers/food and everyday categories,
+    incl. English names written in Bengali script (অর্কিড, পিজ্জা).
+    Correct sentences stay clean; misspellings get the correct
+    name as the top-1 suggestion."""
+    c = get_checker()
+    for text in (
+            "গোলাপ আর রজনীগন্ধা দিয়ে মালা গাঁথলাম।",
+            "বাগানে অর্কিড টিউলিপ আর ডালিয়া ফুটেছে।",
+            "শাপলা পুকুরে ভাসছে, কদম গাছে ফুল এসেছে।",
+            "আম কাঁঠাল লিচু গ্রীষ্মের ফল।",
+            "স্ট্রবেরি আর অ্যাভোকাডো এখন বাজারে পাওয়া যায়।",
+            "দোয়েল শালিক ময়না আমাদের পরিচিত পাখি।",
+            "পেঙ্গুইন বরফের দেশে থাকে, উটপাখি মরুভূমিতে।",
+            "পদ্মা মেঘনা যমুনা বাংলাদেশের বড় নদী।",
+            "কর্ণফুলী নদীর তীরে চট্টগ্রাম বন্দর।",
+            "ইলিশ রুই কাতলা বাজারে উঠেছে।",
+            "বিরিয়ানি আর কাবাব খেয়ে কোক খেলাম।",
+            "পিজ্জা বার্গার আর নুডলস বাচ্চাদের পছন্দ।",
+            "কেক আইসক্রিম আর চকলেট জন্মদিনে ছিল।",
+            "হলুদ মরিচ জিরা ধনে দিয়ে রান্না হলো।",
+            "আলু বেগুন টমেটো আর ফুলকপি কিনলাম।",
+            "শাড়ি সালোয়ার কামিজ আর পাঞ্জাবি পরলাম।",
+            "বাস ট্রেন আর লঞ্চে করে ঢাকা গেলাম।",
+            "ক্রিকেট ফুটবল আর ব্যাডমিন্টন খেলি।",
+            "জ্বর সর্দি কাশি হলে প্যারাসিটামল খাও।",
+            "মোবাইল ল্যাপটপ আর ইন্টারনেট এখন সবার কাছে।",
+            "ঈদ আর পহেলাবৈশাখে সবাই আনন্দ করে।",
+            "লাল নীল সবুজ আর হলুদ রং পছন্দ।",
+            "বাবা মা ভাই বোন সবাই একসাথে থাকি।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for wrong, right in (
+            ("রজনিগন্ধা", "রজনীগন্ধা"), ("সূর্যমুখি", "সূর্যমুখী"),
+            ("ষ্ট্রবেরি", "স্ট্রবেরি"), ("ব্রম্মপুত্র", "ব্রহ্মপুত্র"),
+            ("কৃষ্ণচুড়া", "কৃষ্ণচূড়া"), ("বিরিয়ানী", "বিরিয়ানি"),
+            ("পিজা", "পিজ্জা"), ("বারগার", "বার্গার"),
+            ("নুডুলস", "নুডলস"), ("আইসক্রীম", "আইসক্রিম"),
+            ("চকোলেট", "চকলেট"), ("ডেংগু", "ডেঙ্গু"),
+            ("মোবায়েল", "মোবাইল"),
+    ):
+        issues = c.check(wrong)
+        from features.bn_check import _norm_bn
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   for i in issues), (wrong, right, issues)
 
 
 if __name__ == "__main__":

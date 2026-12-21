@@ -65,3 +65,23 @@ In `features/bn_check.py` (`_grammar_word_fix` + tables):
   expression, not copied. All test sentences are our own.
 - **ঈদ vs ইদ**: both are in wide standard use; neither is
   flagged.
+
+## Name/vocabulary teaching lists (2026-12-21, owner instruction)
+
+`bn_extra.txt` gained curated name lists so correct names are
+never flagged and misspellings suggest the correct name first:
+flowers, fruits, birds, rivers, fish, trees, animals,
+professions, foods/dishes, drinks, spices, vegetables, clothing,
+vehicles, sports, household items, school subjects,
+illness/medicine, technology, countries/cities, festivals,
+colours, kinship and common place nouns (~1,050 new entries).
+English-origin names are written in Bengali script as actually
+used (অর্কিড, টিউলিপ, পিজ্জা, বার্গার, স্ট্রবেরি, পেঙ্গুইন).
+
+Names themselves are facts, not copyrightable expression. Lists
+were curated by us, cross-checked against Bengali Wikipedia
+category/list pages (CC BY-SA 4.0), e.g. বাংলাদেশের নদ-নদীর
+তালিকা. No article text or example sentences were copied.
+Rare/obscure words were deliberately left out: every word added
+as "known" can mask a real misspelling, so lists stay to names a
+dictation user plausibly says.

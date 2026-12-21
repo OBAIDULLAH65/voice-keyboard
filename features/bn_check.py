@@ -52,7 +52,7 @@ BN_SUFFIXES = (
     # dependent vowel signs + verb endings (স্কুলে, এসেছি, যাবো)
     "েছিলাম", "েছিলেন", "েছিল", "েছি", "েছে", "েছেন", "ছিলাম",
     "ছিলেন", "ছিল", "ছি", "ছে", "ছেন", "বো", "বে", "বেন", "লাম",
-    "লেন", "তাম", "তেন", "ের", "ে", "ির", "িতে", "ুন", "ো",
+    "লেন", "তাম", "তেন", "ের", "ে", "ির", "িতে", "ুন", "ো", "েই", "ভরে",
 )
 # Very common words the raw .dic wordlist misses (affix-generated
 # forms in real Hunspell); never flag these.
@@ -67,6 +67,7 @@ BN_COMMON = {
     "গিয়েছেন", "গিয়েছিলেন", "এসে", "এসেছে", "এসেছেন",
     # Common forms the 2026-12-21 probe flagged:
     "বিশ্ববিদ্যালয়", "পড়েন", "গিয়েছিলাম", "কিনেছি", "খেয়েছি",
+    "বসব", "কিনলাম", "তৃণভূমি", "উচ্ছ্বাস",
     "পড়ছি", "লিখব", "দেখব", "আছো", "করছিলাম", "ফিরব", "ফিরবো",
     "আসব", "আসবো", "বলব", "খাব", "খাবো", "পড়ব", "শুনব", "চাই",
     # Realistic-document probe 2026-12-21 (paragraph/দরখাস্ত/notice):
@@ -530,6 +531,14 @@ class SpellChecker:
                     cand = low[:i] + ins + low[i:]
                     if self._root_known(cand):
                         priority.append(cand)
+            # 1c) Missing doubled conjunct: পিজা -> পিজ্জা,
+            # বাচা -> বাচ্চা. Direct-root candidates only.
+            for i, ch in enumerate(low):
+                if ch in "কখগঘঙচছজঝটঠডঢণতথদধনপফবভমযরলশষসহড়ঢ়য়":
+                    cand = low[:i + 1] + "্" + ch + low[i + 1:]
+                    if cand in self.words or cand in BN_COMMON \
+                            or cand in self.extra:
+                        priority.append(cand)
             # 2) Suffix-aware: strip বিভক্তি, fix the stem, reattach.
             # বাংলাদেসের -> বাংলাদেশ+এর, পরিক্ষার -> পরীক্ষা+র. Without
             # this, inflected typos got no/wrong suggestions because
@@ -543,7 +552,6 @@ class SpellChecker:
                     break
         cands = [c for c in _edits1(low, self.alphabet)
                  if c in self.words or c in common or c in self.extra
-                 or c in self.freq_rank
                  or (self.lang == "bn" and self._root_known(c))]
         if not cands and not priority and len(low) <= 10:
             # Two-edit search is quadratic in alphabet size; cap the
@@ -551,8 +559,7 @@ class SpellChecker:
             seen: set[str] = set()
             for e in _edits1(low, self.alphabet):
                 for c in _edits1(e, self.alphabet):
-                    if c in self.words or c in self.extra \
-                            or c in self.freq_rank:
+                    if c in self.words or c in self.extra or c in common:
                         seen.add(c)
             cands = list(seen)
         # Rank: Damerau-Levenshtein distance first (transposition
@@ -588,6 +595,32 @@ class SpellChecker:
             else EN_CONTRACTIONS
         priority = [c for c in priority if c not in bad]
         cands = [c for c in cands if c not in bad]
+        if self.lang == "bn":
+            # Robustness (owner rule 2026-12-21: correction must be
+            # the correct spelling): drop candidates that are only
+            # "known" via suffix-stripping (ব্রহ্মপুত্রর, বিরিয়ানই)
+            # unless the typed word itself ends with that suffix
+            # (inflected typo -> inflected fix stays allowed).
+            def _direct(c: str) -> bool:
+                return c in self.words or c in common \
+                    or c in self.extra or c in self.personal
+            def _ok(c: str) -> bool:
+                if _direct(c):
+                    return True
+                return any(c.endswith(suf) and low.endswith(suf)
+                           and _direct(c[: -len(suf)])
+                           for suf in BN_SUFFIXES if len(c) > len(suf) + 1)
+            priority = [c for c in priority if _ok(c)]
+            cands = [c for c in cands if _ok(c)]
+            # Drop inflected form when its root is also offered
+            # (ব্রহ্মপুত্রর next to ব্রহ্মপুত্র is noise, not a fix).
+            _all = set(priority) | set(cands)
+            def _redundant(c: str) -> bool:
+                return not _direct(c) and any(
+                    c.endswith(suf) and c[: -len(suf)] in _all
+                    for suf in BN_SUFFIXES if len(c) > len(suf) + 1)
+            priority = [c for c in priority if not _redundant(c)]
+            cands = [c for c in cands if not _redundant(c)]
         # Priority (confusable-swap / suffix-aware) candidates first,
         # de-duplicated, then the ranked edit candidates.
         out: list[str] = []
@@ -996,6 +1029,18 @@ def _grammar_word_fix(nw: str, bn_checker) -> tuple[str, str] | None:
     if nw in BN_GRAMMAR_FIXES:
         return BN_GRAMMAR_FIXES[nw], \
             "সন্ধি/যুক্তাক্ষরের নিয়মে এই রূপটি শুদ্ধ নয়।"
+    # Inflected form of a grammar fix: বানিজ্যে -> বাণিজ্যে,
+    # সরকারীর -> সরকারির (stem fix + বিভক্তি reattached).
+    for table in (BN_GRAMMAR_FIXES, BN_PROMITO_FIXES):
+        for wrong, right in table.items():
+            if nw.startswith(wrong) and len(nw) > len(wrong):
+                rest = nw[len(wrong):]
+                if rest in BN_SUFFIXES or rest in (
+                        "র", "এর", "তে", "কে", "য়", "ে", "রা",
+                        "দের", "গুলো", "টা", "টি"):
+                    return right + rest, \
+                        "ব্যাকরণ/প্রমিত বানানের নিয়মে মূল শব্দের" \
+                        " এই রূপটি শুদ্ধ নয়।"
     if nw in BN_FINAL_VISARGA:
         return BN_FINAL_VISARGA[nw], \
             "প্রমিত বানানে শব্দের শেষে বিসর্গ (ঃ) থাকে না।"
