@@ -169,7 +169,7 @@ if _legacy_font_dir is not None:
 # বানান পরীক্ষা dictionaries (bn_BD + en_US Hunspell, GPL) -- data
 # files opened by path at runtime, bundle like the VAD model.
 for _dic in ("bn_BD.dic", "bn_BD.aff", "en_US.dic", "en_US.aff",
-             "bn_freq.txt", "en_freq.txt", "bn_extra.txt",
+             "bn_freq.txt", "en_freq.txt", "bn_extra.txt", "en_extra.txt",
              "LICENSE-GPL-2.0.txt", "LICENSE-CC-BY-SA-4.0.txt",
              "README.md"):
     _dic_path = os.path.join(APP_ROOT, "features", "data", _dic)
@@ -346,6 +346,10 @@ hiddenimports += [
     "win32clipboard",
     "pythoncom",
     "pywintypes",
+    # UI Automation for in-place বানান পরীক্ষা marks
+    # (features/uia_focus.py, lazy import; panel fallback if absent).
+    "comtypes",
+    "comtypes.client",
 ]
 
 # Trim the bundle: test suites, Tk, and developer tooling never ship.

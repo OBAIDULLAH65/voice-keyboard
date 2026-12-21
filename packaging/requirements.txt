@@ -48,3 +48,8 @@ keyboard==0.13.5
 # fallback when win32clipboard is missing, so this must ship.
 # Windows-only: the marker keeps Linux dry-runs resolving cleanly.
 pywin32==312; sys_platform == "win32"
+
+# --- UI Automation (in-place বানান পরীক্ষা underline in Word/Excel/
+# browser, features/uia_focus.py; also screen context). Free, MIT.
+# Missing it only loses in-place marks -> panel fallback, never fatal.
+comtypes==1.4.11; sys_platform == "win32"

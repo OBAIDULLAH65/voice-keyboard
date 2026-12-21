@@ -47,6 +47,10 @@ Fields:
   bn_check_auto      bool  auto-open check panel after dictation
                            (only when issues found; default OFF,
                            owner decides)
+  bn_check_inplace   bool  Grammarly-style underline + card in the
+                           app being written in (Word/Excel/...)
+                           via UI Automation; panel fallback when
+                           the app exposes no geometry
   bn_check_hotkey    str   global hotkey opening the check panel
                            ("" = off; never registered silently)
   bn_check_long_sentence_words int  long-sentence warning threshold
@@ -108,6 +112,7 @@ DEFAULTS = {
     "bn_check_enabled": True,
     "bn_check_strict": False,
     "bn_check_auto": False,
+    "bn_check_inplace": True,
     "bn_check_hotkey": "",
     "bn_check_long_sentence_words": 30,
     "vocab_import_sources": [],
@@ -256,6 +261,10 @@ class Config:
         return bool(self._data.get("bn_check_auto", False))
 
     @property
+    def bn_check_inplace(self) -> bool:
+        return bool(self._data.get("bn_check_inplace", True))
+
+    @property
     def bn_check_hotkey(self) -> str:
         return str(self._data.get("bn_check_hotkey", ""))
 
@@ -387,7 +396,7 @@ class Config:
                        "password_guard", "paste_long_text",
                        "dictionary_enabled", "dictionary_hotwords",
                        "spelling_enabled", "bn_check_enabled", "bn_check_strict",
-                       "bn_check_auto",
+                       "bn_check_auto", "bn_check_inplace",
                        "quiet_mode",
                        "quiet_noise_suppression", "screen_context_enabled",
                        "review_before_type"):
