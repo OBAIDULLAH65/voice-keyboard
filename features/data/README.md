@@ -72,3 +72,12 @@ so updated dictionary files can be dropped there without a rebuild.
   Bengali/English Wikipedia sentences disjoint from round 2
   (CC BY-SA 4.0). No article text is bundled, only the
   curated word lists.
+
+- Round 4 (2026-12-21 night): English ESL/grammar + Bengali
+  grammar gold probe (original sentences written for the
+  round, no copied text). `en_extra.txt` gained British
+  spellings measured flagged on correct text (maths,
+  jewellery, favourite, behaviour); `bn_extra.txt` gained
+  তুমি perfect verb forms (করেছ, গিয়েছ, খেয়েছ…). Grammar
+  rules are general guarded rules in `bn_check.py`, risky
+  ones warning-level, accept-only.

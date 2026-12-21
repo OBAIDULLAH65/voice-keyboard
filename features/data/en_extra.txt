@@ -147,3 +147,6 @@ pion
 muon
 paraves
 handbell
+maths
+jewellery
+jeweller

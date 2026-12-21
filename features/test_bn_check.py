@@ -842,6 +842,106 @@ def test_round3_vocab_and_ranking():
         assert not checker.known(typo), typo
 
 
+def test_round4_esl_and_bn_grammar():
+    """Round 4 (2026-12-21 night): English ESL/grammar +
+    Bengali grammar gold probe. Dev 335 seeded errors
+    (bn 166, en 169) catch/top-1 38.5/35.2% -> 100/100%,
+    fresh holdout 245 (bn 119, en 126) 35.9/31.4% ->
+    97.1/96.3%, correct-sentence FP 0 on dev + tricky set.
+    General guarded rules only, risky ones warning-level."""
+    c = get_checker()
+    # Correct tricky sentences stay completely clean.
+    for text in (
+            "He studies at a university in Dhaka.",
+            "We waited an hour for the bus.",
+            "She is an honest woman.",
+            "The team is ready for the match.",
+            "Mathematics is my favourite subject.",
+            "Each of the students has a book.",
+            "A number of students are absent today.",
+            "The list of items is on the desk.",
+            "I have lived here since 2020.",
+            "Did she go to the market?",
+            "We saw many children yesterday.",
+            "Their house is near the school.",
+            "He is good at English and maths.",
+            "আপনি কি কাল আসবেন আমাদের বাড়ি?",
+            "কী সুন্দর এই বাগানটা!",
+            "এটা কি তোমার বই?",
+            "কোন বইটা তুমি পড়তে চাও?",
+            "কোনো সমস্যা নেই এই কাজে।",
+            "না গেলে কাজটা হবে না।",
+            "আমি জানি, কাজটা কাল হবে।",
+            "আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+            "তিনি গতরাতে এসেছেন। হয়ত সে আসবে।",
+            "কন্যা সন্তান পরিবারের আশীর্বাদ।",
+            "কাজটা করুন মন দিয়ে সবাই।",
+            "সে হয়তো কাল আসতে পারে।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Seeded errors: caught with the right fix first.
+    for text, word, right in (
+            ("The dog bark loudly at night.", "bark", "barks"),
+            ("The students is ready.", "is", "are"),
+            ("There is many people here.", "is", "are"),
+            ("One of my friends are a doctor.", "are", "is"),
+            ("He goes to school yesterday.", "goes", "went"),
+            ("Did you went to the fair?", "went", "go"),
+            ("I will went home tomorrow.", "went", "go"),
+            ("She can to swim well.", "to swim", "swim"),
+            ("I want go home now.", "want go", "want to go"),
+            ("I am go to school now.", "go", "going"),
+            ("He is honest teacher.", "honest teacher",
+             "an honest teacher"),
+            ("I need a software for this.", "a software",
+             "software"),
+            ("Please listen me carefully.", "listen me",
+             "listen to me"),
+            ("We arrived to the station late.", "to", "at"),
+            ("She has worked here for 2020.", "for", "since"),
+            ("You're book is on the desk.", "You're", "Your"),
+            ("Its raining outside now.", "Its", "It's"),
+            ("Please advice me on this.", "advice", "advise"),
+            ("Do not loose hope.", "loose", "lose"),
+            ("She made her homework quickly.", "made", "did"),
+            ("She is knowing the answer.", "knowing", "knows"),
+            ("We met today morning.", "today morning",
+             "this morning"),
+            ("I do not have nothing to eat.", "nothing",
+             "anything"),
+            ("He is the most tallest boy.", "most tallest",
+             "tallest"),
+            ("This road is more wide than that.", "more wide",
+             "wider"),
+            ("We received many softwares.", "softwares",
+             "software"),
+            ("কি নাম তোমার ছোট ভাইয়ের?", "কি", "কী"),
+            ("কী তুমি কাল আসবে?", "কী", "কি"),
+            ("ছাত্রদের গননা করে তালিকা বানাও।", "গননা", "গণনা"),
+            ("স্বর্নের দাম বেড়েছে।", "স্বর্নের", "স্বর্ণের"),
+            ("সে বই পড়িয়া আমাকে বলল।", "পড়িয়া", "পড়ে"),
+            ("আপনি কাল কাজটা যাবে তো?", "যাবে", "যাবেন"),
+            ("তারা রোজ মাঠে যান বিকেলে।", "যান", "যায়"),
+            ("আগামীকাল আমি ঢাকায় গিয়েছিলাম।", "গিয়েছিলাম",
+             "যাব"),
+            ("গতকাল সে আমাদের বাড়ি আসবে।", "আসবে", "এসেছিল"),
+            ("আমি ভাতকে খেয়ে যাব।", "ভাতকে", "ভাত"),
+            ("কোন সমস্যা নেই এই কাজে।", "কোন", "কোনো"),
+            ("আমি না যাব কাল বাজারে।", "না যাব", "যাব না"),
+            ("ছেলেরারা মাঠে খেলছে।", "ছেলেরারা", "ছেলেরা"),
+            ("আমি পড়ে যাব তোমার বাড়ি।", "পড়ে", "পরে"),
+            ("ইদ উপলক্ষে সবাই বাড়ি ফিরেছে।", "ইদ", "ঈদ"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
