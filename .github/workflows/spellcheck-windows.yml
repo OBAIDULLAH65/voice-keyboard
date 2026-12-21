@@ -30,7 +30,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install free deps (PySide6, PyInstaller)
-        run: python -m pip install --upgrade pip PySide6 pyinstaller
+        run: python -m pip install --upgrade pip PySide6 pyinstaller numpy
 
       - name: Spell-check unit tests
         run: python features/test_bn_check.py
@@ -94,5 +94,7 @@ jobs:
             if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
             Write-Host "OK in bundle: $p"
           }
+          Get-ChildItem -Recurse dist/bn-smoke -Filter *.dic | ForEach-Object { $_.FullName }
           & dist/bn-smoke/bn-smoke.exe
+          Write-Host "bundle smoke exit: $LASTEXITCODE"
           if ($LASTEXITCODE -ne 0) { throw "bundle smoke exe failed" }
