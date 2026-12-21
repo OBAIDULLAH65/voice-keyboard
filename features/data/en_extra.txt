@@ -150,3 +150,16 @@ handbell
 maths
 jewellery
 jeweller
+
+# Round 7: correct variants pattern rules must never flag
+collectable
+sailer
+slyly
+dryly
+wryly
+dependant
+discussable
+likeable
+acknowledgement
+ageing
+bingeing

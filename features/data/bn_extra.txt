@@ -4104,3 +4104,6 @@ Bazar
 পড়েছ
 লিখেছ
 খেলেছ
+
+# Round 7: correct common word missing from bn_BD.dic (freq-attested)
+তীক্ষ্ণ

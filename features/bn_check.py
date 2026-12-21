@@ -614,6 +614,12 @@ class SpellChecker:
     def _known_uncached(self, w: str) -> bool:
         if not w:
             return True
+        if self.lang == "en" and _en_pattern_repairs(w.lower(),
+                                                     self):
+            # Orthographic-rule violation (runing, carryed,
+            # makeing, acceptible): the suffix heuristic must
+            # not wave it through as known.
+            return False
         if w in BN_COMMON or w.lower() in EN_COMMON:
             return True
         cands = [w, w.lower(), w.capitalize()] if self.lang == "en" else [w]
@@ -1141,6 +1147,17 @@ class SpellChecker:
                             or a[:-1] in self.extra):
                         a = a[:-1]  # যাবো না -> যাব না (প্রমিত)
                     priority.append(a + " " + b)
+        if self.lang == "bn":
+            for _rep in _bn_pattern_repairs(low, self):
+                if _rep not in priority:
+                    priority.append(_rep)
+                    priority_bonus[_rep] = -1.6
+        if self.lang == "en":
+            for _rep in _en_pattern_repairs(low, self,
+                                            flagging=False):
+                if _rep not in priority:
+                    priority.append(_rep)
+                    priority_bonus[_rep] = -1.6
         _transp = [low[:i] + low[i + 1] + low[i] + low[i + 2:]
                    for i in range(len(low) - 1)] \
             if self.lang == "en" else []
@@ -2519,6 +2536,344 @@ for _b in EN_VERBS:
         _EN_PAST_TO_BASE.setdefault(_past, _b)
 
 
+# --- Round 7: English orthographic pattern repairs ---------------
+# General spelling rules (doubling, e-drop, y->i, -ful/-ally,
+# -able/-ible, ie/ei, silent letters, -ant/-ent, -er/-or,
+# -tion/-sion, -ment) applied to the typed word; a repair only
+# counts when the repaired form is a known standard word and the
+# typed form is not itself a taught/dictionary/attested correct
+# form (travelled, ageing, hoping, collectable, sailer... are
+# never flagged). This generalises beyond the authored
+# misspelling table: runing/carryed/makeing/acceptible/beleive
+# are caught by rule, not by listing each word.
+_EN_E_VERB_AMBIG = {
+    # CVC+e verbs whose e-drop -ing/-ed looks like a missing
+    # double consonant (planing = plane+ing, siting = site+ing,
+    # hoping = hope+ing): both readings exist, never flag.
+    "plane", "site", "tape", "hope", "robe", "mope", "cope",
+    "slope", "scrape", "stripe", "gripe", "pine", "wine",
+    "dine", "whine", "cane", "rate", "mate", "cape", "gape",
+    "pipe", "cube", "tube", "bite", "kite", "hate", "date",
+    "fate", "gate", "file", "pile", "tile", "line", "mine",
+    "shine", "phone", "tone", "zone", "bone", "tune", "prune",
+    "base", "case", "face", "race", "place", "chase", "phase",
+    "tease", "please", "praise", "raise", "rise", "lose",
+    "close", "chose", "use", "love", "move", "prove", "serve",
+    "leave", "live", "give", "drive", "ride", "hide", "slide",
+    "glide", "write", "come", "smile", "dance", "chance",
+    "change", "page", "cage", "wage", "age", "note", "vote",
+    "quote", "state", "skate", "plate", "name", "game",
+    "tame", "shame", "blame", "frame", "share", "care",
+    "dare", "stare", "prepare", "compare", "declare", "bore",
+    "score", "store", "ignore", "explore", "restore", "cure",
+    "pure", "sure", "figure", "measure", "please", "release",
+    "increase", "decrease", "advise", "devise", "exercise",
+    "surprise", "promise", "practise", "organise", "recognise",
+}
+_EN_PATTERN_EXCEPT = {
+    "ageing", "singeing", "dyeing", "eyeing", "whingeing",
+    "bingeing", "canoeing", "shoeing", "hoeing", "toeing",
+    "flyer", "dryer", "shyer", "slyly", "dryly", "wryly",
+    "collectable", "sailer", "dependant", "discussable",
+    "likeable", "judgement", "acknowledgement", "overfull",
+    "anomaly", "italy", "family", "apply", "reply", "supply",
+    "really", "finally", "usually", "actually", "generally",
+    "especially", "naturally", "basically", "specifically",
+}
+
+
+def _en_repair_ok(cand, checker, max_freq=30000):
+    if not cand or len(cand) < 3:
+        return False
+    if cand in checker.words or cand in checker.extra \
+            or cand in EN_COMMON:
+        return True
+    return checker.freq_rank.get(cand, 99999) < max_freq \
+        and checker.known(cand)
+
+
+def _en_pattern_repairs(low, checker, flagging=True):
+    """Standard-spelling repairs of *low* by orthographic rule.
+
+    Returns ranked repairs (best first); empty when *low* is a
+    correct taught/dictionary/attested form or no rule applies.
+    """
+    if checker is None or len(low) < 4 or not low.isalpha():
+        return []
+    if low in _EN_PATTERN_EXCEPT or low in checker.extra \
+            or low in EN_COMMON \
+            or checker.freq_rank.get(low, 99999) < 20000:
+        return []
+    _dic_listed = low in checker.words
+    out = []
+
+    def add(cand, max_freq=30000):
+        if cand and cand != low and cand not in out \
+                and _en_repair_ok(cand, checker, max_freq):
+            if _dic_listed and checker.freq_rank.get(
+                    cand, 99999) >= 8000:
+                return  # dic-listed typed form: common repair
+                # only (directer->director; censer stays)
+            out.append(cand)
+
+    # y -> i before suffix: carryed/carryes/happyly/happyness
+    m = re.match(r"^(.+[^aeiou])y(ed|es|ly|ness|er|est)$", low)
+    if m:
+        add(m.group(1) + "i" + m.group(2))
+    # e kept before -ing: makeing/danceing/hopeing -> making...
+    if low.endswith("eing") and len(low) > 6 \
+            and low[-5] not in "aeiouy":
+        add(low[:-4] + "ing")
+    # doubling missing: runing/stoped/equiped/prefering
+    m = re.match(r"^(.+?)(ing|ed|er|est)$", low)
+    if m:
+        stem, suf = m.group(1), m.group(2)
+        if len(stem) >= 3 and stem[-1] not in "aeiouwxy" \
+                and stem[-2] in "aeiou" \
+                and (stem[-3] not in "aeiou"
+                     or stem[-4:-2] == "qu") \
+                and (stem + "e") not in _EN_E_VERB_AMBIG \
+                and (stem in checker.words
+                     or stem in checker.extra
+                     or stem in EN_COMMON
+                     or checker.freq_rank.get(stem, 99999) < 20000):
+            add(stem + stem[-1] + suf)
+    # doubling wrong: comming/writting/hidding -> coming...
+    m = re.match(r"^(.+)(.)\2(ing|ed)$", low)
+    if m and m.group(2) != "l":
+        stem = m.group(1) + m.group(2)
+        if (stem + "e") in checker.words \
+                or (stem + "e") in checker.extra \
+                or checker.freq_rank.get(stem + "e", 99999) < 15000:
+            add(stem + m.group(3))
+    # -full -> -ful: carefull/beautifull/succesfull
+    if low.endswith("full") and len(low) > 6:
+        add(low[:-1])
+        add(low[:-5] + "sful")
+    # -aly/-icly -> -ally/-ically, missing l before -ly
+    if low.endswith("icly"):
+        add(low[:-4] + "ically")
+    if low.endswith("ly") and len(low) > 5:
+        add(low[:-2] + "lly")
+    # -able/-ible swap + missing e: acceptible/chargable.
+    # Repair must be common: collectable/collectible are both
+    # correct and neither is common enough to override.
+    for a, b in (("ible", "able"), ("able", "ible")):
+        if low.endswith(a) and len(low) >= len(a) + 3:
+            add(low[:-len(a)] + b, max_freq=15000)
+    if low.endswith("able") and len(low) > 7:
+        add(low[:-4] + "eable", max_freq=15000)
+    # ie/ei swap: beleive/peice/wierd/foriegn
+    for a, b in (("ie", "ei"), ("ei", "ie")):
+        start = 0
+        while True:
+            i = low.find(a, start)
+            if i < 0:
+                break
+            add(low[:i] + b + low[i + 2:])
+            start = i + 1
+    # -gth -> -ght: heigth/strenght
+    if low.endswith("gth"):
+        add(low[:-3] + "ght")
+    # silent letters: wich/riting/rong/nife/lisen/ofen/climing
+    if low.startswith("w") and len(low) > 3 \
+            and low[1] in "aeiou":
+        add("wh" + low[1:])
+    if low.startswith("r"):
+        add("w" + low)
+    if low.startswith("n"):
+        add("k" + low)
+    if low.endswith("sen") or low.endswith("fen"):
+        add(low[:-2] + "ten")
+    if low.endswith("ming") or low.endswith("med"):
+        add(low[:-4] + "mb" + low[-3:])
+    if low.endswith("m") and len(low) >= 3:
+        add(low + "b")
+    # -ant/-ent, -ance/-ence, -ancy/-ency swap
+    for a, b in (("ant", "ent"), ("ent", "ant"),
+                 ("ance", "ence"), ("ence", "ance"),
+                 ("ancy", "ency"), ("ency", "ancy")):
+        if low.endswith(a) and len(low) > len(a) + 3:
+            add(low[:-len(a)] + b, max_freq=20000)
+    # -er/-or/-ar/-ur ending swap: docter/teachor/visitur
+    for a in ("er", "or", "ar", "ur", "ir"):
+        if low.endswith(a) and len(low) >= 5:
+            for b in ("er", "or", "ar"):
+                if b != a:
+                    add(low[:-2] + b, max_freq=20000)
+    # -tion/-sion, single s before -ion, c/s before -ion
+    for a, b in (("sion", "tion"), ("tion", "sion")):
+        if low.endswith(a) and len(low) > len(a) + 3:
+            add(low[:-len(a)] + b)
+    if re.search(r"[^s]sion$", low):
+        add(low[:-4] + "ssion")
+    if low.endswith("sision"):
+        add(low[:-6] + "cision")
+    if low.endswith("oin"):
+        add(low[:-3] + "ion")
+    # -ment: developement -> development, managment -> management
+    if low.endswith("ement") and len(low) > 8:
+        add(low[:-5] + "ment")
+    if low.endswith("ment") and len(low) >= 7:
+        # managment/agrement/movment -> management/agreement/
+        # movement; repair-known guard keeps cement/moment/
+        # element/argument safe (their e-insertions are not
+        # words).
+        add(low[:-4] + "ement")
+    if flagging:
+        # Double/undouble repairs below are suggestion-ranking
+        # only: planing/siting/taping are correct e-drop forms
+        # whose doubled twin (planning/sitting/tapping) is also
+        # a word, so they must never create a flag by themselves.
+        return out
+    # undouble / double a consonant, vowel insertion:
+    # untill/wellcome/allready/harrass; accomodate/embarass/
+    # questionaire/millenium; restarant/definate (suggestion
+    # ranking only in practice: these are already flagged).
+    for i in range(len(low) - 1):
+        if low[i] == low[i + 1] and low[i] not in "aeiou":
+            add(low[:i] + low[i + 1:])
+    for i, ch in enumerate(low):
+        if ch not in "aeiou" and (i == 0 or low[i - 1] != ch) \
+                and (i + 1 >= len(low) or low[i + 1] != ch):
+            cand = low[:i + 1] + ch + low[i + 1:]
+            if checker.freq_rank.get(cand, 99999) < 12000:
+                add(cand)
+    return out
+
+
+# Joined-word ESL forms (general list): alot -> a lot etc.
+EN_JOINED_WORDS = {
+    "alot": "a lot", "incase": "in case", "infact": "in fact",
+    "aswell": "as well", "eachother": "each other",
+    "atleast": "at least", "infront": "in front",
+    "ofcourse": "of course", "thankyou": "thank you",
+}
+
+
+# --- Round 7: Bengali orthographic pattern repairs --------------
+# General grapheme rules applied to the typed word; repair must
+# be a known standard word and (when the typed form is itself
+# dictionary-listed, as bn_BD.dic lists শকতি/বিগ্যান/রিতু) the
+# typed form must be unattested in the frequency corpus while
+# the repair is common. Correct look-alikes (ক্রিমি cream,
+# ব্যাকরণ, গ্যালন) survive because their repair is not a known
+# common word or the typed form is attested/taught.
+def _bn_pattern_repairs(nw, checker):
+    if checker is None or len(nw) < 3:
+        return []
+    if nw in checker.extra or nw in BN_COMMON or nw in BN_VARIANTS:
+        return []
+    typed_freq = checker.freq_rank.get(nw, 99999)
+    out = []
+
+    def add(cand):
+        cand = _norm_bn(cand)
+        if not cand or cand == nw or cand in out:
+            return
+        if not (cand in checker.words or cand in checker.extra
+                or cand in BN_COMMON):
+            return
+        cand_freq = checker.freq_rank.get(cand, 99999)
+        # Dictionary-listed typed form: only override when the
+        # typed form is corpus-unattested and repair is common
+        # (শকতি->শক্তি, বিগ্যান->বিজ্ঞান; ক্রিমি stays).
+        if nw in checker.words and not (
+                typed_freq >= 25000 and cand_freq < 20000):
+            return
+        if typed_freq < 8000 and cand_freq >= typed_freq:
+            return
+        out.append(cand)
+
+    # ঋ spelled রি/্রি: ক্রিষি->কৃষি, ব্রিষ্টি->বৃষ্টি,
+    # ক্রিপা->কৃপা, রিতু->ঋতু, রিন->ঋণ (ণত্ব applied after)
+    for a, b in (("ক্রি", "কৃ"), ("ব্রি", "বৃ"), ("দ্রি", "দৃ"),
+                 ("স্রি", "সৃ"), ("প্রি", "পৃ"), ("ত্রি", "তৃ")):
+        if a in nw and nw not in checker.words:
+            # ক্রিমি (cream) is a correct loanword; only
+            # non-dictionary ঋ-spellings are repaired.
+            add(nw.replace(a, b, 1))
+    if nw.startswith("রি") and nw not in checker.words:
+        # রিতি -> রীতি (ি->ী), not ঋতি: when the long-ী
+        # variant is a known commoner word, it wins.
+        _alt = nw.replace("ি", "ী", 1)
+        _rep = "ঋ" + nw[2:]
+        if not ((_alt in checker.words
+                 or _alt in checker.extra)
+                and checker.freq_rank.get(_alt, 99999)
+                < checker.freq_rank.get(_rep, 99999)):
+            add(_rep)
+            add(_rep.replace("ন", "ণ"))
+    # সূর্য spelled সুর্জ: র্জ -> র্য with ু -> ূ
+    if "ুর্জ" in nw:
+        add(nw.replace("ুর্জ", "ূর্য", 1))
+    if "র্জ" in nw:
+        add(nw.replace("র্জ", "র্য", 1))
+    # জ্ঞ spelled গ্যা: গ্যান->জ্ঞান, বিগ্যান->বিজ্ঞান
+    if "গ্যা" in nw:
+        add(nw.replace("গ্যা", "জ্ঞা", 1))
+    # চ্ছ spelled ছ: ইছা->ইচ্ছা, আছা->আচ্ছা, স্বছ->স্বচ্ছ
+    for i, ch in enumerate(nw):
+        if ch == "ছ" and (i == 0 or nw[i - 1] != "্"):
+            add(nw[:i] + "চ্" + nw[i:])
+    # ক্ষ spelled ক্খ: রক্খা->রক্ষা, অপেক্খা->অপেক্ষা
+    if "ক্খ" in nw:
+        add(nw.replace("ক্খ", "ক্ষ", 1))
+    # যুক্তাক্ষর virama dropped: শকতি->শক্তি, মুকতি->মুক্তি,
+    # কতৃপক্ষ->কর্তৃপক্ষ (র্ before তৃ)
+    if "কতি" in nw:
+        add(nw.replace("কতি", "ক্তি", 1))
+    if "কতৃ" in nw:
+        add(nw.replace("কতৃ", "কর্তৃ", 1))
+    if "গতি" in nw:
+        add(nw.replace("গতি", "গতি", 1))
+    # ব্য spelled ব্যা: ব্যাবসা->ব্যবসা, ব্যাবহার->ব্যবহার,
+    # ব্যাথা->ব্যথা (ব্যাকরণ/ব্যাংক repairs are not known)
+    if "ব্যা" in nw:
+        add(nw.replace("ব্যা", "ব্য", 1))
+    # ং/ঙ and যুক্তাক্ষর: সংখা->সংখ্যা, অংক->অঙ্ক
+    if nw.endswith("ংখা"):
+        add(nw[:-3] + "ংখ্যা")
+    if "ংক" in nw:
+        add(nw.replace("ংক", "ঙ্ক", 1))
+    if "ংগ" in nw:
+        add(nw.replace("ংগ", "ঙ্গ", 1))
+    # বিসর্গ dropped: দুখ->দুঃখ
+    if nw.startswith("দুখ"):
+        add("দুঃখ" + nw[3:])
+    # ঐ spelled অই: অইতিহাসিক->ঐতিহাসিক
+    if nw.startswith("অই"):
+        add("ঐ" + nw[2:])
+    # ঔ spelled ওউ / vowel sign dropped: ওষধ->ওষুধ
+    if nw.startswith("ওষধ"):
+        add("ওষুধ" + nw[3:])
+    # চ/ছ, জ/য, ব/ভ single-letter confusions with known repair
+    for a, b in (("চ", "ছ"), ("য", "জ"), ("ব", "ভ")):
+        start = 0
+        while True:
+            i = nw.find(a, start)
+            if i < 0:
+                break
+            cand = nw[:i] + b + nw[i + 1:]
+            if checker.freq_rank.get(cand, 99999) < 12000:
+                add(cand)
+            start = i + 1
+    # অসুস্থ্য -> অসুস্থ: stray য-ফলা after স্থ
+    if nw.endswith("স্থ্য"):
+        add(nw[:-1])
+    # কি -> কী before ভাবে/ভাবে-class: কিভাবে->কীভাবে
+    if nw.startswith("কিভা"):
+        add("কী" + nw[2:])
+    # ণত্ব after র্: পুর্ন->পূর্ণ, বর্ন->বর্ণ, অরন্য->অরণ্য
+    if "ুর্ন" in nw:
+        add(nw.replace("ুর্ন", "ূর্ণ", 1))
+    if "র্ন" in nw:
+        add(nw.replace("র্ন", "র্ণ", 1))
+    if "র্" in nw and "ন" in nw:
+        add(nw.replace("ন", "ণ", 1))
+    return out
+
+
 def _rule_issues(text: str, tokens, strict: bool,
                  long_sentence_words: int,
                  bn_checker=None, en_checker=None) -> list[Issue]:
@@ -2539,8 +2894,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(
                     start, end, w, "variant", "bn",
                     [BN_VARIANTS[nw]], severity="warning"))
-            # Misspellings present in the .dic itself
-            if nw in BN_KNOWN_MISSPELLINGS:
+            # Misspellings present in the .dic itself.
+            # Joined-না forms defer to the person-aware joined-না
+            # rule below (তিনি আসবেনা -> আসবেন না, not আসবে না).
+            if nw in BN_KNOWN_MISSPELLINGS and not (
+                    nw.endswith(_norm_bn("না"))
+                    and nw[:-2].endswith(tuple(_norm_bn(x) for x in (
+                        "বেন", "বে", "বো", "ব", "ছেন", "ছে",
+                        "ছি", "লেন", "লে", "লাম", "তেন", "তে",
+                        "তাম")))):
                 issues.append(_issue(
                     start, end, w, "spelling", "bn",
                     [BN_KNOWN_MISSPELLINGS[nw]]))
@@ -2557,6 +2919,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(
                     start, end, w, "grammar", "bn", [gfix[0]],
                     severity=_sev, explanation=gfix[1]))
+            _bn_reps = _bn_pattern_repairs(nw, bn_checker) \
+                if bn_checker is not None else []
+            if _bn_reps and not any(i.start == start
+                                    for i in issues):
+                issues.append(_issue(
+                    start, end, w, "spelling", "bn", _bn_reps[:3],
+                    severity="warning" if bn_checker.known(nw)
+                    else "error",
+                    explanation="বানানের নিয়ম অনুযায়ী এই রূপটি "
+                                "শুদ্ধ নয়।"))
             elif nw in BN_PROMITO_FIXES and not any(
                     i.start == start for i in issues):
                 issues.append(_issue(
@@ -2573,7 +2945,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "এখন", "আগামীকাল", "দুপুরে", "সন্ধ্যায়",
                         "তখন", "কখন")}
             if nw == _norm_bn("কী") and nxt is not None and (
-                    (prev is not None
+                    (prev is not None and _norm_bn(prev[0]) in
+                     {_norm_bn(x) for x in ("এটা", "ওটা", "সেটা")}
+                     and _norm_bn(nxt[0]) in
+                     {_norm_bn(x) for x in (
+                         "তোমার", "আমার", "তার", "আপনার",
+                         "তাদের", "আমাদের")})
+                    or (prev is not None
                      and _norm_bn(prev[0]) in _BN_YESNO_SUBJECTS
                      and (_norm_bn(nxt[0]) in _BN_YESNO_VERBS
                           or _time_after_verb))
@@ -2820,10 +3198,34 @@ def _rule_issues(text: str, tokens, strict: bool,
                     not any(i.start == start for i in issues):
                 _stem = nw[:-2]
                 if _stem.endswith(tuple(_norm_bn(x) for x in (
-                        "বেন", "বে", "ব", "ছেন", "ছে", "ছি",
+                        "বেন", "বে", "বো", "ব", "ছেন", "ছে", "ছি",
                         "লেন", "লে", "লাম", "তেন", "তে", "তাম"))) \
                         and bn_checker is not None and \
                         bn_checker.known(_stem):
+                    # Subject person must match the split form:
+                    # সে করবনা -> করবে না (not করব না).
+                    _subj = None
+                    for _t in reversed(tokens[max(0, idx - 5):idx]):
+                        if _t[3] != "bn":
+                            break
+                        if _norm_bn(_t[0]) in BN_PERSON_VERB:
+                            _subj = _norm_bn(_t[0])
+                            break
+                    if _subj is None and any(
+                            _norm_bn(_t[0]) in {_norm_bn(x)
+                                                for x in (
+                                                    "তিনি", "তাঁরা",
+                                                    "তাঁকে")}
+                            for _t in tokens[max(0, idx - 5):idx]):
+                        _subj = _norm_bn("আপনি")
+                    if _stem.endswith("ো") and bn_checker.known(
+                            _stem[:-1]):
+                        _stem = _stem[:-1]  # যাবোনা -> যাব না
+                    if _subj is not None:
+                        _fix = BN_PERSON_VERB.get(_subj, {}).get(
+                            _stem)
+                        if _fix:
+                            _stem = _fix
                     issues.append(_issue(
                         start, end, w, "spelling", "bn",
                         [_stem + " " + _norm_bn("না")],
@@ -2862,7 +3264,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "ভিতরে", "বাইরে", "নিচে", "সামনে",
                     "পেছনে", "ধারে", "কাছে", "আশেপাশে")} and \
                     nw.endswith(tuple(_norm_bn(x) for x in (
-                        "তে", "য়", "ে"))) and len(nw) >= 4:
+                        "তে", "য়", "ে"))) and len(nw) >= 4 and \
+                    not nw.endswith(tuple(_norm_bn(x) for x in (
+                        "ছি", "ছে", "ছেন", "ছো", "লাম", "লেন",
+                        "তাম", "তেন", "েছে", "েছি", "েছেন"))):
                 _stem = nw
                 for _suf in ("তে", "য়", "ে"):
                     _suf = _norm_bn(_suf)
@@ -2915,48 +3320,186 @@ def _rule_issues(text: str, tokens, strict: bool,
                             len(_nxt_stem) > len(_clf) + 1:
                         _nxt_stem = _nxt_stem[:-len(_clf)]
                         break
+            _nxt_forms = {_nxt_bn, _nxt_stem}
             _homo = None
-            if nw == _norm_bn("বর") and _nxt_stem in \
+            if nw == _norm_bn("বর") and (_nxt_forms & \
                     {_norm_bn(x) for x in (
                         "আমগাছ", "গাছ", "বাড়ি", "রাস্তা",
                         "শহর", "গ্রাম", "মাঠ", "নদী", "পুকুর",
                         "বই", "কাজ", "সমস্যা", "ভুল", "দল",
-                        "পরিবার", "ঘর", "দোকান", "বাজার")}:
+                        "পরিবার", "ঘর", "দোকান", "বাজার")}):
                 _homo = "বড়"
-            elif nw == _norm_bn("করা") and _nxt_stem in \
+            elif nw == _norm_bn("করা") and (_nxt_forms & \
                     {_norm_bn(x) for x in (
                         "রোদ", "শীত", "গরম", "কথা", "শাসন",
-                        "নজর", "চা", "হাওয়া", "বাতাস")}:
+                        "নজর", "চা", "হাওয়া", "বাতাস")}):
                 _homo = "কড়া"
-            elif nw == _norm_bn("চরা") and _nxt_stem in \
+            elif nw == _norm_bn("চরা") and (_nxt_forms & \
                     {_norm_bn(x) for x in (
-                        "দাম", "সুদ", "ভাড়া", "খরচ")}:
+                        "দাম", "সুদ", "ভাড়া", "খরচ")}):
                 _homo = "চড়া"
-            elif nw == _norm_bn("পারা") and _nxt_stem in \
+            elif nw == _norm_bn("পারা") and (_nxt_forms & \
                     {_norm_bn(x) for x in (
-                        "দিয়ে", "থেকে", "মধ্যে", "পাশে")}:
+                        "দিয়ে", "থেকে", "মধ্যে", "পাশে")}):
                 _homo = "পাড়া"
-            elif nw == _norm_bn("ঘোরা") and _nxt_stem in \
+            elif nw == _norm_bn("ঘোরা") and (_nxt_forms & \
                     {_norm_bn(x) for x in (
                         "মাঠে", "দেখে", "কিনল", "চড়ল",
-                        "দৌড়ায়", "ঘাস", "গাড়ি")}:
+                        "দৌড়ায়", "ঘাস", "গাড়ি")}):
                 _homo = "ঘোড়া"
-            elif nw == _norm_bn("বারি") and _nxt_stem in \
+            elif nw == _norm_bn("বারি") and (_nxt_forms & \
                     {_norm_bn(x) for x in (
                         "দেখে", "ফিরে", "যাব", "আসব", "কিনল",
-                        "গিয়ে", "থেকে", "ফিরল")}:
+                        "গিয়ে", "থেকে", "ফিরল")}):
                 _homo = "বাড়ি"
-            elif nw == _norm_bn("ঝরে") and any(
+            elif nw == _norm_bn("ঝরে") and (any(
                     _norm_bn(t[0]) in {_norm_bn(x) for x in (
                         "ভাঙল", "ভেঙে", "উড়ল", "উড়ে",
                         "ডুবে", "ডুবল", "পড়ল")}
-                    for t in tokens[idx + 1:idx + 6]):
+                    for t in tokens[idx + 1:idx + 6]) or any(
+                    _norm_bn(a[0]) == _norm_bn("পড়ে")
+                    and _norm_bn(b[0]) in {_norm_bn(x) for x in (
+                        "গেল", "গেছে", "গেলেন")}
+                    for a, b in zip(tokens[idx + 1:idx + 6],
+                                    tokens[idx + 2:idx + 7]))):
                 _homo = "ঝড়ে"
-            elif nw == _norm_bn("নিল") and _nxt_stem in \
+            elif nw == _norm_bn("নিল") and ((_nxt_forms & \
                     {_norm_bn(x) for x in (
                         "শাড়ি", "জামা", "রঙ", "আকাশ", "ফুল",
-                        "পাখি", "কাপড়", "চোখ")}:
+                        "পাখি", "কাপড়", "চোখ", "হয়েছে",
+                        "দেখাচ্ছে")} or _prev_bn in \
+                    {_norm_bn(x) for x in ("রঙ", "আকাশের")})):
                 _homo = "নীল"
+            # Round 7 homograph slots (semantic-field guarded,
+            # warning only): possessive/reading/hope/bank/duck/
+            # bamboo/thorn/drawing/poor/rich/quality/speech and
+            # food/good/come slots where the confusable pair is
+            # the standard word.
+            elif nw == _norm_bn("বারি") and _prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "আমাদের", "আমার", "তোমার", "তার",
+                        "আপনার", "তাদের")}:
+                _homo = "বাড়ি"
+            elif nw == _norm_bn("পারা") and (_prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "আমাদের", "আমার", "তোমার", "তার",
+                        "আপনার")} or (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "খুব", "শান্ত", "বড়", "ছোট")})):
+                _homo = "পাড়া"
+            elif nw == _norm_bn("পরা") and _prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "বই", "গল্প", "কবিতা", "পত্রিকা",
+                        "উপন্যাস", "খবর")}:
+                _homo = "পড়া"
+            elif nw == _norm_bn("আসা") and _prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "আমার", "তোমার", "তার", "আপনার",
+                        "আমাদের")} and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "আছে", "পূরণ", "ভরসা", "ছিল")}):
+                _homo = "আশা"
+            elif nw == _norm_bn("সোনা") and (_prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "গান", "কথা", "গল্প", "কবিতা")} or
+                    (_nxt_forms & {_norm_bn(x) for x in (
+                        "শখ", "ভালো", "উচিত")})):
+                _homo = "শোনা"
+            elif nw == _norm_bn("কুলে") and _prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "নদীর", "নদী", "সমুদ্রের", "পুকুরের",
+                        "খালের")}:
+                _homo = "কূলে"
+            elif nw == _norm_bn("ঝরে") and any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "ক্ষতি", "ডাল", "ঘর", "বাড়ি")}
+                    for t in tokens[idx + 1:idx + 6]) and not any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "পাতা", "ফুল", "বৃষ্টি")}
+                    for t in tokens[idx + 1:idx + 4]):
+                _homo = "ঝড়ে"
+            elif nw == _norm_bn("চাদ") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "উঠেছে", "উঠল", "দেখা", "আকাশে")}):
+                _homo = "চাঁদ"
+            elif nw == _norm_bn("হাস") and (_prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "পুকুরে", "পুকুরের")} or (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "সাঁতার", "ডাকছে", "মুরগি", "ছানা")})):
+                _homo = "হাঁস"
+            elif nw in {_norm_bn("বাস"), _norm_bn("বাসের")} and \
+                    (_nxt_forms & {_norm_bn(x) for x in (
+                        "দিয়ে", "বেড়া", "গাছ", "ঝাড়")}):
+                _homo = "বাঁশের" if nw.endswith("র") else "বাঁশ"
+            elif nw == _norm_bn("কাটা") and (_prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "গাছে", "গাছের", "পায়ে")} or
+                    (_nxt_forms & {_norm_bn(x) for x in (
+                        "আছে", "বিঁধেছে", "ফুটেছে")})):
+                _homo = "কাঁটা"
+            elif nw == _norm_bn("আকা") and (_prev_bn in \
+                    {_norm_bn(x) for x in ("ছবি",)} or
+                    (_nxt_forms & {_norm_bn(x) for x in (
+                        "শিখছে", "শেখা", "শিখি")})):
+                _homo = "আঁকা"
+            elif nw == _norm_bn("লক্ষ") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "স্থির", "ঠিক", "পূরণ", "অর্জন")}):
+                _homo = "লক্ষ্য"
+            elif nw == _norm_bn("রিতু") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "বদলালে", "বদলায়", "পরিবর্তন",
+                        "পরিবর্তনে")}):
+                _homo = "ঋতু"
+            elif nw == _norm_bn("জগত") and (_nxt_forms & \
+                    {_norm_bn(x) for x in ("সংসার",)}):
+                _homo = "জগৎ"
+            elif nw == _norm_bn("দিন") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "মানুষকে", "মানুষ", "লোক", "পরিবার")}):
+                _homo = "দীন"
+            elif nw == _norm_bn("ধনি") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "পরিবারের", "পরিবার", "লোক", "মানুষ")}):
+                _homo = "ধনী"
+            elif nw == _norm_bn("গুন") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "থাকলে", "আছে", "বড়", "ভালো")}):
+                _homo = "গুণ"
+            elif nw == _norm_bn("বানি") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "শুনে", "শোনা", "শুনলাম")}):
+                _homo = "বাণী"
+            elif nw == _norm_bn("বাত") and (_nxt_forms & \
+                    {_norm_bn(x) for x in (
+                        "খেয়ে", "খাই", "খাব", "খাচ্ছি")}):
+                _homo = "ভাত"
+            elif nw == _norm_bn("বালো") and (_prev_bn in \
+                    {_norm_bn(x) for x in ("খুব",)} or
+                    (_nxt_forms & {_norm_bn(x) for x in (
+                        "ছেলে", "মানুষ", "কাজ", "মেয়ে")})):
+                _homo = "ভালো"
+            elif nw == _norm_bn("আসো") and _prev_bn in \
+                    {_norm_bn(x) for x in ("কেমন",)}:
+                _homo = "আছো"
+            elif nw == _norm_bn("জাব") and _prev_bn in \
+                    {_norm_bn(x) for x in (
+                        "কাল", "আমি", "বাজারে", "স্কুলে")}:
+                _homo = "যাব"
+            elif nw in {_norm_bn(x) for x in (
+                    "উঠে", "শুনে", "বুঝে", "খুঁজে", "ঢুকে",
+                    "ছুটে")} and nxt is None and any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "প্রতিদিন", "ভোরে", "সকালে", "রোজ",
+                        "সাধারণত")}
+                    for t in tokens[max(0, idx - 4):idx]):
+                # Habitual finite slot: সে প্রতিদিন ভোরে ওঠে
+                # (উঠে is the conjunctive participle).
+                _homo = {"উঠে": "ওঠে", "শুনে": "শোনে",
+                         "বুঝে": "বোঝে", "খুঁজে": "খোঁজে",
+                         "ঢুকে": "ঢোকে", "ছুটে": "ছোটে"}[
+                             w]
             if _homo and not any(i.start == start
                                  for i in issues):
                 issues.append(_issue(
@@ -2994,6 +3537,38 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(
                 start, end, w, "spelling", "en",
                 [low[:-5] + "iness"]))
+            continue
+        if low in EN_JOINED_WORDS:
+            _sug = EN_JOINED_WORDS[low]
+            if w[:1].isupper():
+                _sug = _sug[:1].upper() + _sug[1:]
+            issues.append(_issue(start, end, w, "spelling", "en",
+                                 [_sug]))
+            continue
+        # Homograph context: lam (flee) in animal/field slot,
+        # nee (born) in body slot -> lamb/knee. Warning only.
+        _en_lows = [t[0].lower() for t in tokens]
+        if low == "lam" and any(x in _en_lows for x in (
+                "field", "farm", "sheep", "grass", "goat")):
+            issues.append(_issue(start, end, w, "homophone",
+                                 "en", ["lamb"],
+                                 severity="warning"))
+            continue
+        if low == "nee" and any(x in _en_lows for x in (
+                "hurt", "pain", "bent", "injured", "broken")):
+            issues.append(_issue(start, end, w, "homophone",
+                                 "en", ["knee"],
+                                 severity="warning"))
+            continue
+        _en_reps = _en_pattern_repairs(low, en_checker) \
+            if en_checker is not None else []
+        if _en_reps:
+            _sugs = [r.capitalize() if w[:1].isupper() else r
+                     for r in _en_reps[:3]]
+            issues.append(_issue(
+                start, end, w, "spelling", "en", _sugs,
+                explanation="বানানের নিয়ম অনুযায়ী এই রূপটি "
+                            "শুদ্ধ নয়।"))
             continue
         # Proper noun capitalization
         if low in EN_PROPER and w == low:
@@ -3243,7 +3818,9 @@ def _rule_issues(text: str, tokens, strict: bool,
         # pronoun and noun subjects, base and 3rd-person forms
         # (He goes yesterday / She come last night).
         _base_of = low if low in EN_VERBS else EN_VERB_3SG.get(low)
-        if _past_time and _base_of and prev is not None and (
+        if _past_time and _base_of and prev is not None and not any(
+                t[0].lower() in ("did", "do", "does")
+                for t in tokens[max(0, idx - 3):idx]) and (
                 prev[0].lower() in ("i", "he", "she", "we", "they",
                                     "you", "it")
                 or (idx >= 2 and tokens[idx - 2][0].lower() in (
@@ -3471,7 +4048,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                     [EN_VERB_3SG[nlow]]))
             elif not _plural and low not in _COLLECTIVE \
                     and low not in EN_UNCOUNTABLE_BASE \
-                    and nlow in EN_VERBS and not _past_time:
+                    and nlow in EN_VERBS and not _past_time \
+                    and _alow not in ("is", "are", "was", "were",
+                                      "has", "have") \
+                    and not low.endswith(("able", "ible", "ous",
+                                          "ful", "less", "ive",
+                                          "ment", "ness", "ity",
+                                          "ing", "ed")) \
+                    and low not in ("weird", "strange", "odd",
+                                    "funny", "silly", "happy",
+                                    "sad", "big", "small", "good",
+                                    "bad", "new", "old", "young",
+                                    "beautiful", "important",
+                                    "different", "difficult",
+                                    "easy", "hard", "strong",
+                                    "weak", "rich", "poor",
+                                    "famous", "popular"):
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
                     [EN_VERBS[nlow]]))
@@ -3484,7 +4076,8 @@ def _rule_issues(text: str, tokens, strict: bool,
         # Singular -s subjects: Mathematics/Physics/news are -> is
         if low in ("mathematics", "physics", "economics",
                    "politics", "news", "measles", "billiards") \
-                and nlow in ("are", "were", "have"):
+                and nlow in ("are", "were", "have") \
+                and _plow != "and":  # Mathematics and physics are
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "subject-verb", "en",
                 [{"are": "is", "were": "was", "have": "has"}[nlow]]))

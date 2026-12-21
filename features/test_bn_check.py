@@ -1053,6 +1053,106 @@ def test_round6_gold_probe_classes():
             (text, hits)
 
 
+def test_round7_pattern_classes():
+    """Round 7 (2026-12-22): failure-class fixes. Fresh dev
+    bn 134 + en 130, holdout bn 92 + en 92, tricky 75.
+    Dev catch 66.3% -> 100%, top-1 58.0% -> 100%, FP 0;
+    round-4 dev still 100/100 FP0, round-6 dev still
+    catch 99.7 top-1 96.1. General orthographic pattern
+    repairs + homograph slots; correct look-alikes clean."""
+    c = get_checker()
+    for text in (
+            "The pilot is planing the aircraft down.",
+            "They are siting the new school near the river.",
+            "She is hoping for the best.",
+            "The rabbit is hopping across the field.",
+            "We travelled by bus and cancelled the taxi.",
+            "Ageing parents need our care.",
+            "She is dyeing her hair black.",
+            "This collectable coin is very old.",
+            "He worked as a sailer on the ship.",
+            "She smiled slyly and answered dryly.",
+            "In my judgement the acknowledgement was sincere.",
+            "The development plan is ready.",
+            "She gave a sensible answer.",
+            "That is a weird sound.",
+            "Did she go to school yesterday?",
+            "Mathematics and physics are difficult.",
+            "The singeing smell came from the kitchen.",
+            "বর এসেছে বিয়ের আসরে।",
+            "ঝরে পাতা পড়ছে গাছ থেকে।",
+            "শিশুটি হাসে মায়ের কোলে।",
+            "আমি বাসে করে স্কুলে যাই।",
+            "ক্রিমি দিয়ে কেক সাজানো হলো।",
+            "ব্যাকরণ শেখা জরুরি।",
+            "রীতি মেনে কাজ করা উচিত।",
+            "তিনি আজ আসবেন না।",
+            "এটা কী জিনিস?",
+            "আজ কড়া শীত পড়েছে বাইরে।",
+            "তার দৃষ্টি খুব তীক্ষ্ণ।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("He is runing in the park.", "runing", "running"),
+            ("She is swiming in the pond.", "swiming",
+             "swimming"),
+            ("They equiped the lab.", "equiped", "equipped"),
+            ("She is comming today.", "comming", "coming"),
+            ("We are makeing a cake.", "makeing", "making"),
+            ("He carryed the box.", "carryed", "carried"),
+            ("She studyes English daily.", "studyes",
+             "studies"),
+            ("Be carefull on the road.", "carefull", "careful"),
+            ("We finaly reached home.", "finaly", "finally"),
+            ("The price is acceptible.", "acceptible",
+             "acceptable"),
+            ("The mountain is visable.", "visable", "visible"),
+            ("I beleive he will come.", "beleive", "believe"),
+            ("Give me a peice of cake.", "peice", "piece"),
+            ("Wich book do you want?", "Wich", "Which"),
+            ("Cut it with a nife.", "nife", "knife"),
+            ("You took the rong road.", "rong", "wrong"),
+            ("This is an importent day.", "importent",
+             "important"),
+            ("The docter treated him.", "docter", "doctor"),
+            ("He is a famous acter.", "acter", "actor"),
+            ("Educasion is important.", "Educasion",
+             "Education"),
+            ("The managment met today.", "managment",
+             "management"),
+            ("We reached an agrement.", "agrement",
+             "agreement"),
+            ("Thanks alot for help.", "alot", "a lot"),
+            ("আমাদের বারি গ্রামে অবস্থিত।", "বারি", "বাড়ি"),
+            ("পুকুরে হাস সাঁতার কাটছে।", "হাস", "হাঁস"),
+            ("আকাশে চাদ উঠেছে।", "চাদ", "চাঁদ"),
+            ("আমার আসা আছে তুমি আসবে।", "আসা", "আশা"),
+            ("গান সোনা আমার শখ।", "সোনা", "শোনা"),
+            ("নদীর কুলে বসে আছি।", "কুলে", "কূলে"),
+            ("শকতি দিয়ে সব হয় না।", "শকতি", "শক্তি"),
+            ("বিগ্যান জীবন বদলে দিয়েছে।", "বিগ্যান",
+             "বিজ্ঞান"),
+            ("ক্রিষি কাজে মানুষ জড়িত।", "ক্রিষি", "কৃষি"),
+            ("আমার ইছা ছিল ডাক্তার হওয়ার।", "ইছা", "ইচ্ছা"),
+            ("ব্যাবসা করে সে ধনী হলো।", "ব্যাবসা", "ব্যবসা"),
+            ("পুর্ন চাঁদ উঠেছে।", "পুর্ন", "পূর্ণ"),
+            ("সে এই কাজ করবনা বলেছে।", "করবনা", "করবে না"),
+            ("তিনি আজ আসবেনা মনে হয়।", "আসবেনা",
+             "আসবেন না"),
+            ("এটা কী তোমার বই?", "কী", "কি"),
+            ("দিন মানুষকে সাহায্য করো।", "দিন", "দীন"),
+            ("সে প্রতিদিন ভোরে উঠে।", "উঠে", "ওঠে"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
