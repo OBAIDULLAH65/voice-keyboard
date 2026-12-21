@@ -28,7 +28,7 @@ def buttons(panel, needle):
 
 def main() -> int:
     app = QApplication(sys.argv)
-    text = "আমি বাংলাদেস যাবো কীবোর্ড recieve"
+    text = "আমি বাংলাদেস যাবো বলুনক্স recieve"
     panel = BnCheckPanel(text, get_checker())
     panel.show()
     app.processEvents()
@@ -69,8 +69,8 @@ def main() -> int:
     assert keep, "learn button missing"
     keep[0].click()
     app.processEvents()
-    assert learned and "কীবোর্ড" in learned[0], learned
-    assert "কীবোর্ড" in panel.corrected_text()  # word itself kept
+    assert learned and "বলুনক্স" in learned[0], learned
+    assert "বলুনক্স" in panel.corrected_text()  # word itself kept
     assert not buttons(panel, "এই বানান ঠিক আছে"), \
         "learned word still flagged"
     print("PASS learn adds to personal dictionary, recheck clean")
