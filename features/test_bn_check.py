@@ -267,6 +267,31 @@ def test_correct_sentences_stay_clean():
         assert c.check(text) == [], (text, c.check(text))
 
 
+def test_physical_document_cases():
+    # Realistic-document physical test 2026-12-21 (paragraph,
+    # দরখাস্ত, notice, mixed note): correct official Bengali must
+    # stay clean, inflected typos must suggest the inflected fix.
+    c = get_checker(personal={"ShopMartify", "Bolun"})
+    for text in (
+            "এটি একটি পুরনো বিদ্যালয়। আমরা সহজ ভাষায় পড়ি।",
+            "আমি যথাসময়ে পরীক্ষায় অংশ নিতে চাই।",
+            "এতদ্বারা জানানো যাচ্ছে। নির্দেশক্রমে, প্রধান শিক্ষক।",
+            "আমাদের অর্ধবার্ষিক পরীক্ষা শুরু হবে।",
+            "আমি সঙ্গে সঙ্গে উত্তর দিলাম। সে ধীরে ধীরে হাঁটে।",
+            "আমি একটি স্মার্টওয়াচ কিনেছি।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for wrong, right in (
+            ("বাংলাদেসের", "বাংলাদেশের"), ("বাংলাদেসে", "বাংলাদেশে"),
+            ("শিক্ষকগন", "শিক্ষকগণ"), ("পরিক্ষার", "পরীক্ষার"),
+            ("কারনে", "কারণে"), ("কতৃপক্ষ", "কর্তৃপক্ষ"),
+            ("ব্যাবহার", "ব্যবহার"),
+    ):
+        issues = c.check(wrong)
+        assert issues and right in issues[0].suggestions[:3], \
+            (wrong, issues)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

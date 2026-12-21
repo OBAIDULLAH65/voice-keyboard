@@ -48,7 +48,7 @@ BN_SUFFIXES = (
     "গুলোকে", "গুলোর", "গুলো", "দেরকে", "দের", "টাকে", "টার", "টা",
     "টিকে", "টির", "টি", "খানা", "খানি", "ভাবে", "থেকে", "জন্য",
     "সাথে", "দিয়ে", "করে", "হয়ে", "দেরও", "গুলোও", "কেও", "কেই",
-    "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো",
+    "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো", "গণ",
     # dependent vowel signs + verb endings (স্কুলে, এসেছি, যাবো)
     "েছিলাম", "েছিলেন", "েছিল", "েছি", "েছে", "েছেন", "ছিলাম",
     "ছিলেন", "ছিল", "ছি", "ছে", "ছেন", "বো", "বে", "বেন", "লাম",
@@ -69,6 +69,19 @@ BN_COMMON = {
     "বিশ্ববিদ্যালয়", "পড়েন", "গিয়েছিলাম", "কিনেছি", "খেয়েছি",
     "পড়ছি", "লিখব", "দেখব", "আছো", "করছিলাম", "ফিরব", "ফিরবো",
     "আসব", "আসবো", "বলব", "খাব", "খাবো", "পড়ব", "শুনব", "চাই",
+    # Realistic-document probe 2026-12-21 (paragraph/দরখাস্ত/notice):
+    # correct words the .dic misses — pronouns, প্রচলিত রূপ, official
+    # formulae and common loanwords. Never flag these.
+    "এটি", "সেটি", "ওটি", "যেটি", "পুরনো", "এতদ্বারা",
+    "নির্দেশক্রমে", "অর্ধবার্ষিক", "স্মার্টওয়াচ", "স্মার্টফোন",
+}
+# Bengali reduplication is correct usage, not a repeated-word error
+# (সঙ্গে সঙ্গে = immediately, ধীরে ধীরে = slowly). Physical-test
+# probe 2026-12-21 flagged সঙ্গে সঙ্গে in a correct sentence.
+BN_REDUPLICATION = {
+    "সঙ্গে", "ধীরে", "আস্তে", "বার", "হাতে", "মনে", "একে", "নিজে",
+    "আগে", "পিছে", "কাছে", "মাঝে", "পাশে", "অল্প", "দিন", "রাত",
+    "বছর", "মাস", "ঘরে", "চোখে", "মুখে", "কানে", "পায়ে", "একটু",
 }
 # Rough frequency order: also used to rank suggestions, so a typo
 # of a very common word ("teh") suggests that word first ("the"),
@@ -282,6 +295,11 @@ def _norm_bn(w: str) -> str:
 
 
 BN_COMMON = {_norm_bn(w) for w in BN_COMMON}
+# Suffixes/reduplication must be normalized too: _norm_bn composes
+# য় to U+09DF, so a decomposed "য়" suffix never matched ভাষায় /
+# পরীক্ষায় and correct words were flagged (physical test 2026-12-21).
+BN_SUFFIXES = tuple(_norm_bn(s) for s in BN_SUFFIXES)
+BN_REDUPLICATION = {_norm_bn(w) for w in BN_REDUPLICATION}
 
 
 class SpellChecker:
@@ -384,19 +402,48 @@ class SpellChecker:
         for c in cands:
             if c in self.words or c.lower() in self.personal:
                 return True
+        if not self.strict:
+            # Cheap suffix heuristic first (also keeps suggest()'s
+            # many known() probes fast); affix rules after.
+            low = w.lower()
+            for suf in self._suffixes():
+                if low.endswith(suf) and len(low) > len(suf) + 1:
+                    stem = low[: -len(suf)]
+                    stems = [stem, stem + "e"] if self.lang == "en" \
+                        else [stem]
+                    if self.lang == "en" and suf == "ies":
+                        stems.append(stem + "y")
+                    if any(s in self.words or s in self.personal
+                           or s in BN_COMMON for s in stems):
+                        return True
+            if self.lang == "bn" and len(w) >= 7:
+                # Compound (সমাস): অর্ধবার্ষিক = অর্ধ+বার্ষিক,
+                # নির্দেশক্রমে = নির্দেশ+ক্রমে — both parts known
+                # words, so the compound is not a spelling error.
+                for i in range(4, len(w) - 3):
+                    a, b = w[:i], w[i:]
+                    # Both parts substantial (পরি+ক্ষার must not make
+                    # the typo পরিক্ষার "known").
+                    if len(b) >= 4 and \
+                            (a in self.words or a in BN_COMMON) and \
+                            (b in self.words or b in BN_COMMON):
+                        return True
         if self._affix_known(w):
             return True
-        if self.strict:
-            return False
-        low = w.lower()
-        for suf in self._suffixes():
-            if low.endswith(suf) and len(low) > len(suf) + 1:
-                stem = low[: -len(suf)]
-                stems = [stem, stem + "e"] if self.lang == "en" else [stem]
-                if self.lang == "en" and suf == "ies":
-                    stems.append(stem + "y")
-                if any(s in self.words or s in self.personal
-                       for s in stems):
+        return False
+
+    def _root_known(self, c: str) -> bool:
+        """Dictionary-root known (word/common/personal, or বিভক্তি
+        suffix on a dictionary root). Stricter + far cheaper than
+        known() for filtering suggestion candidates: full known()
+        let nonsense compounds (ছ্যাবহার) outrank ব্যবহার and made
+        suggest() take seconds (physical test 2026-12-21)."""
+        if c in self.words or c in BN_COMMON or c in self.personal:
+            return True
+        for suf in BN_SUFFIXES:
+            if c.endswith(suf) and len(c) > len(suf) + 1:
+                stem = c[: -len(suf)]
+                if stem in self.words or stem in BN_COMMON:
                     return True
         return False
 
@@ -414,19 +461,54 @@ class SpellChecker:
     def _suggest_uncached(self, w: str, limit: int = 5) -> list[str]:
         low = w.lower() if self.lang == "en" else w
         common = EN_COMMON if self.lang == "en" else BN_COMMON
+        priority: list[str] = []
+        if self.lang == "bn":
+            # 1) Confusable-letter swaps (ণ/ন, ষ/স/শ, ি/ী, ু/ূ...):
+            # the classic Bengali typo. কারনে->কারণে, পরিক্ষা->পরীক্ষা.
+            swaps = (("ণ", "ন"), ("ষ", "স"), ("শ", "স"), ("ষ", "শ"),
+                     ("ি", "ী"), ("ু", "ূ"), ("ে", "ৈ"), ("ো", "ৌ"),
+                     ("ড়", "র"), ("য়", "য"), ("ৎ", "ত"), ("ং", "ঙ"))
+            for a, b in swaps:
+                for src, dst in ((a, b), (b, a)):
+                    start = 0
+                    while True:
+                        i = low.find(src, start)
+                        if i < 0:
+                            break
+                        cand = low[:i] + dst + low[i + len(src):]
+                        if cand != low and self._root_known(cand):
+                            priority.append(cand)
+                        start = i + len(src)
+            # 1b) Missing conjunct (যুক্তাক্ষর): কতৃপক্ষ -> কর্তৃপক্ষ
+            # (insert র্), also generic virama insertion before a
+            # consonant. Dictionary-root candidates only.
+            for i in range(1, len(low)):
+                for ins in ("র্", "্"):
+                    cand = low[:i] + ins + low[i:]
+                    if self._root_known(cand):
+                        priority.append(cand)
+            # 2) Suffix-aware: strip বিভক্তি, fix the stem, reattach.
+            # বাংলাদেসের -> বাংলাদেশ+এর, পরিক্ষার -> পরীক্ষা+র. Without
+            # this, inflected typos got no/wrong suggestions because
+            # the correct inflected form is not a dictionary root.
+            for suf in sorted(BN_SUFFIXES, key=len, reverse=True):
+                if low.endswith(suf) and len(low) > len(suf) + 2:
+                    stem = low[: -len(suf)]
+                    if not self.known(stem):
+                        for s in self._suggest_uncached(stem, limit):
+                            priority.append(s + suf)
+                    break
         cands = [c for c in _edits1(low, self.alphabet)
-                 if c in self.words or c in common]
-        if not cands and len(low) <= 9:
+                 if c in self.words or c in common
+                 or (self.lang == "bn" and self._root_known(c))]
+        if not cands and not priority and len(low) <= 10:
             # Two-edit search is quadratic in alphabet size; cap the
-            # length and stop early so a long unknown word can never
-            # hang the panel.
+            # length so a long unknown word can never hang the panel.
             seen: set[str] = set()
             for e in _edits1(low, self.alphabet):
                 for c in _edits1(e, self.alphabet):
                     if c in self.words:
                         seen.add(c)
-                if len(seen) >= 40:
-                    break
             cands = list(seen)
         # Rank: Damerau-Levenshtein distance (transposition = 1, so
         # "teh"->"the" beats two-edit neighbours), then common-word
@@ -435,7 +517,13 @@ class SpellChecker:
         cands.sort(key=lambda c: (
             _damerau(low, c), rank.get(c, len(rank) + 1000),
             abs(len(c) - len(low)), c))
-        out = cands[:limit]
+        # Priority (confusable-swap / suffix-aware) candidates first,
+        # de-duplicated, then the ranked edit candidates.
+        out: list[str] = []
+        for c in priority + cands:
+            if c not in out and c != low:
+                out.append(c)
+        out = out[:limit]
         if self.lang == "en" and w[:1].isupper():
             out = [c.capitalize() for c in out]
         return out
@@ -926,6 +1014,7 @@ class BnEnChecker:
             checker = self.bn if lang == "bn" else self.en
             between = text[prev[2]:start] if prev else ""
             if (prev and prev[0].lower() == w.lower() and len(w) > 1
+                    and _norm_bn(w) not in BN_REDUPLICATION
                     and not re.search(r"[।.!?]", between)):
                 issues.append(_issue(prev[1], end, w, "repeated",
                                      lang, [w]))
