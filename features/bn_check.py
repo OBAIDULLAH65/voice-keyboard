@@ -1732,6 +1732,17 @@ _BN_SADHU_VERBS = [
      "খেলিয়েছে"),
     ("ঘুমাই", "ঘুমিয়ে", "ঘুমাল", "ঘুমাবে", "ঘুমাচ্ছে",
      "ঘুমিয়েছে"),
+    # Round 15: more causative rows (লিখাই/শিখাই/পাঠাই class).
+    ("লিখাই", "লিখিয়ে", "লেখাল", "লেখাবে", "লেখাচ্ছে",
+     "লিখিয়েছে"),
+    ("শিখাই", "শিখিয়ে", "শেখাল", "শেখাবে", "শেখাচ্ছে",
+     "শিখিয়েছে"),
+    ("পাঠাই", "পাঠিয়ে", "পাঠাল", "পাঠাবে", "পাঠাচ্ছে",
+     "পাঠিয়েছে"),
+    ("বানাই", "বানিয়ে", "বানাল", "বানাবে", "বানাচ্ছে",
+     "বানিয়েছে"),
+    ("সাজাই", "সাজিয়ে", "সাজাল", "সাজাবে", "সাজাচ্ছে",
+     "সাজিয়েছে"),
 ]
 _BN_SADHU_PAST_EXC = {"হলো": ("হলেন", "হলাম"),
                       "এলো": ("এলেন", "আসলাম")}
@@ -1955,7 +1966,10 @@ BN_INANIMATE_NOUNS = {_norm_bn(w) for w in (
     "দরজা", "জানালা", "আলমারি", "টেবিল", "চেয়ার", "মোবাইল",
     "ঘড়ি", "বিছানা", "বালিশ", "আয়না", "বাতি", "পাখা",
     "চুলা", "হাঁড়ি", "থালা", "গ্লাস", "বোতল", "বাক্স",
-    "ঝুড়ি", "সাইকেল", "নৌকা")}
+    "ঝুড়ি", "সাইকেল", "নৌকা",
+    # Round 15: transport nouns (বাসটা ... আছি -> আছে).
+    "বাস", "ট্রেন", "রিকশা", "জাহাজ", "বিমান", "লঞ্চ",
+    "ট্রাক")}
 
 EN_CONTRACTIONS = {
     "dont": "don't", "isnt": "isn't", "arent": "aren't",
@@ -4537,6 +4551,50 @@ def _rule_issues(text: str, tokens, strict: bool,
                             else:
                                 continue
                             break
+            # Round 15: inanimate classifier subject takes
+            # সে-form (বইটা টেবিলে আছি -> আছে, গাড়িটা চলি ->
+            # চলে, আমার বইটা হারিয়ে গেছি -> গেছে). Verb set is
+            # existential/intransitive only, so pro-drop আমি
+            # with an object (বইটা পড়ি) stays clean.
+            _inan_verb15 = {_norm_bn(k): _norm_bn(v)
+                            for k, v in (
+                                ("আছি", "আছে"),
+                                ("আছেন", "আছে"),
+                                ("চলি", "চলে"),
+                                ("গেছি", "গেছে"),
+                                ("হচ্ছি", "হচ্ছে"),
+                                ("থাকি", "থাকে"),
+                                ("যাচ্ছি", "যাচ্ছে"),
+                                ("আসছি", "আসছে"))}
+            if nw in _inan_verb15 and not any(
+                    i.start == start for i in issues) and \
+                    not any(_norm_bn(t[0]) in {
+                        _norm_bn(x) for x in (
+                            "আমি", "আমরা", "তুমি", "আপনি",
+                            "আপনারা", "তুই", "তোমরা")}
+                        for t in tokens[:idx]):
+                for _t15 in tokens[max(0, idx - 3):idx]:
+                    if _t15[3] != "bn":
+                        continue
+                    _tw15 = _norm_bn(_t15[0])
+                    for _clf15 in ("গুলো", "গুলি", "খানা",
+                                   "টা", "টি"):
+                        _c15 = _norm_bn(_clf15)
+                        if _tw15.endswith(_c15) and \
+                                _tw15[:-len(_c15)] in \
+                                BN_INANIMATE_NOUNS:
+                            issues.append(_issue(
+                                start, end, w,
+                                "subject-verb", "bn",
+                                [_inan_verb15[nw]],
+                                severity="warning",
+                                explanation="কর্তা অনুযায়ী "
+                                            "ক্রিয়ার রূপ "
+                                            "মিলছে না।"))
+                            break
+                    else:
+                        continue
+                    break
             # --- Round 4 BN syntax (all warning, accept-only) ---
             # অপ্রাণীবাচক কর্মে কে নয়: ভাতকে -> ভাত
             _inan_stem = nw[:-2] if nw.endswith(
@@ -7145,6 +7203,57 @@ def _rule_issues(text: str, tokens, strict: bool,
                     issues.append(_issue(
                         start, end, w, "confusable", "en",
                         [_fix14], severity="warning"))
+        # --- Round 15 confusables (slot-guarded, warning):
+        # bough/bow, cache/cash, cellar/seller, chute/shoot,
+        # aisle/isle, cereal/serial, coarse/course, council/
+        # counsel, device/devise, dye/die, earn/urn, envelope/
+        # envelop, capital/capitol, fate/fete.
+        for _typed, _fix, _prevs, _nexts, _sent in (
+                ('bow', 'bough', ('the', 'a'), ('of',), ('tree', 'branch', 'mango', 'bird', 'sat', 'leaves')),
+                ('bough', 'bow', ('deep', 'a', 'his', 'her'), (), ('king', 'archer', 'aimed', 'arrow', 'took', 'raised', 'target', 'respect')),
+                ('cash', 'cache', ('a', 'the'), ('of',), ('weapons', 'forest', 'police', 'found', 'hidden', 'arms')),
+                ('cache', 'cash', ('in', 'some'), (), ('pay', 'wallet', 'counter', 'bus', 'fare', 'money', 'keep')),
+                ('seller', 'cellar', ('the', 'a'), (), ('stored', 'potatoes', 'house', 'wine', 'cold', 'dark', 'under', 'basement')),
+                ('cellar', 'seller', ('the', 'a'), (), ('sold', 'market', 'fish', 'fresh', 'shop', 'price')),
+                ('shoot', 'chute', ('the', 'a'), (), ('rubbish', 'laundry', 'down', 'building', 'basement', 'garbage')),
+                ('chute', 'shoot', ('not', 'to'), (), ('birds', 'park', 'aim', 'target', 'gun')),
+                ('isle', 'aisle', ('the', 'an'), (), ('supermarket', 'shop', 'shoppers', 'walked', 'clear', 'store', 'shelves')),
+                ('aisle', 'isle', ('small', 'a', 'the'), (), ('sea', 'sailed', 'island', 'boat', 'shore')),
+                ('cereal', 'serial', ('the', 'a'), (), ('episode', 'television', 'watched', 'drama', 'tv', 'last')),
+                ('serial', 'cereal', (), ('with', 'is'), ('breakfast', 'milk', 'eats', 'boxes', 'bowl', 'morning')),
+                ('course', 'coarse', ('the', 'a'), ('cloth', 'fabric', 'sand', 'paper'), ()),
+                ('coarse', 'course', ('a', 'the', 'of'), (), ('computer', 'science', 'joined', 'can', 'come', 'training', 'english')),
+                ('counsel', 'council', ('city', 'village', 'the', 'town'), (), ('passed', 'rule', 'meets', 'monday', 'members', 'elected')),
+                ('council', 'counsel', ('sought', 'seek', 'seeks'), (), ('teacher', 'advice', 'signing', 'lawyer', 'legal')),
+                ('devise', 'device', ('small', 'this', 'a', 'the'), (), ('measures', 'pressure', 'blood', 'machine', 'electronic')),
+                ('device', 'devise', ('will', 'to', 'must'), (), ('plan', 'school', 'new', 'way', 'method')),
+                ('die', 'dye', ('red', 'blue', 'green', 'black', 'hair'), (), ('colour', 'color', 'cloth', 'fabric')),
+                ('dye', 'die', ('will', 'plants', 'plant'), (), ('water', 'summer', 'season', 'dry', 'without', 'winter')),
+                ('urn', 'earn', ('to',), (), ('money', 'salary', 'family', 'works', 'living', 'income')),
+                ('earn', 'urn', ('brass', 'a', 'the'), (), ('ashes', 'kept', 'funeral')),
+                ('envelop', 'envelope', ('an', 'the', 'a'), (), ('letter', 'post', 'address', 'write', 'stamp')),
+                ('envelope', 'envelop', ('will', 'would'), (), ('fog', 'valley', 'whole', 'tonight', 'darkness', 'flames')),
+                ('capitol', 'capital', (), (), ('dhaka', 'bangladesh', 'city', 'country', 'london', 'delhi')),
+                ('capital', 'capitol', ('the',), ('building',), ('lawmakers', 'met', 'senators', 'congress')),
+                ('fete', 'fate', ('his', 'her', 'the', 'my'), (), ('meet', 'again', 'destiny', 'believed')),
+                ('fate', 'fete', ('school', 'village', 'church', 'charity'), (), ('raised', 'money', 'books', 'fair', 'stalls')),
+                ):
+            if low == _typed and \
+                    (not _prevs or _plow in _prevs) and \
+                    (not _nexts or nlow in _nexts) and \
+                    (not _sent or _sent_en & set(_sent)):
+                _fix15 = (_fix.capitalize()
+                          if w[:1].isupper() else _fix)
+                _exist15 = [i for i in issues
+                            if i.start == start]
+                if _exist15:
+                    if _fix15 in _exist15[0].suggestions:
+                        _exist15[0].suggestions.remove(_fix15)
+                    _exist15[0].suggestions.insert(0, _fix15)
+                else:
+                    issues.append(_issue(
+                        start, end, w, "confusable", "en",
+                        [_fix15], severity="warning"))
         # borne in mind is correct; was borne in <place>
         # is born (round 12).
         if low == "borne" and _plow in ("was", "were") and \
@@ -8693,8 +8802,13 @@ def _rule_issues(text: str, tokens, strict: bool,
             "বলল", "বললেন", "বলেছে", "বলেছেন", "বললাম",
             "জানাল", "জানালেন", "জানিয়েছে", "জানিয়েছেন",
             "শুনলাম", "শুনেছি", "শুনল", "জানি", "জানেন",
-            "বলবে", "বলবেন", "জিজ্ঞেস")}
+            "বলবে", "বলবেন", "জিজ্ঞেস",
+            # Round 15: thought/report frames without যে
+            # (সে ভাবল তাকে আসবে, খবর এলো তাকে পাস করেছে);
+            # weak starts, intransitive guard below.
+            "ভাবল", "ভাবলেন", "ভেবেছে", "ভাবছে")}
         _starts14 = [0]
+        _weak15 = set()
         for _i14, _w14 in enumerate(_w13all):
             if _w14 in _report14 and _i14 + 1 < len(_w13all):
                 _st14 = _i14 + 1
@@ -8708,6 +8822,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _st14 += 1
                 if _st14 < len(_w13all):
                     _starts14.append(_st14)
+                    if _w14 in {_norm_bn(x) for x in (
+                            "ভাবল", "ভাবলেন", "ভেবেছে",
+                            "ভাবছে")}:
+                        _weak15.add(_st14)
+            # খবর/সংবাদ এলো + clause (round 15)
+            if _w14 == _norm_bn("এলো") and _i14 and \
+                    _w13all[_i14 - 1] in {_norm_bn(x)
+                                          for x in (
+                                              "খবর", "সংবাদ",
+                                              "চিঠি")} and \
+                    _i14 + 1 < len(_w13all):
+                _starts14.append(_i14 + 1)
+                _weak15.add(_i14 + 1)
             if _w14 == _norm_bn("যে") and _i14 + 1 < len(_w13all):
                 _starts14.append(_i14 + 1)
             if _i14 and "," in text[_bn_toks13[_i14 - 1][2]:
@@ -8753,6 +8880,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  and len(_w13) > 2 and
                                  _w13[2] == _norm_bn("দিয়ে")):
                     _case_fix13 = _poss13[_w13[0]]
+                elif _seg0 in _weak15 and not any(
+                        x in {_norm_bn(y) for y in (
+                            "আসবে", "আসে", "আসছি", "জিতবে",
+                            "জিতব", "যাবে", "যাব", "হবে",
+                            "পাস", "থাকবে", "থাকব", "হব",
+                            "আছি", "আছে", "ফিরবে", "ফিরব")}
+                        for x in _rest13):
+                    # সে ভাবল তাকে ডাকবে: তাকে is the object
+                    # of a transitive verb, stays correct.
+                    pass
                 elif not _has_imper13 and not _infin13:
                     _nom13 = _obj13[_w13[0]]
                     _agree13 = (

@@ -1818,6 +1818,86 @@ def test_round14_embedded_classifier_causative_confusables():
             (text, hits)
 
 
+
+def test_round15_confusables_inanimate_embedded():
+    """Round 15 (2026-12-22): en fresh pairs bough/bow,
+    cache/cash, cellar/seller, chute/shoot, aisle/isle,
+    cereal/serial, coarse/course, council/counsel,
+    device/devise, dye/die, earn/urn, envelope/envelop,
+    capital/capitol, fate/fete; bn sadhu causative rows
+    (লিখাই/শিখাই/পাঠাই), inanimate classifier subjects
+    (বইটা আছি -> আছে), embedded case after ভাবল/খবর এলো.
+    Dev bn 12 + en 28, tricky 42. Misses 27 -> 0, FP 0."""
+    c = get_checker()
+    for text in (
+            "The bird sat on the bough of the mango tree.",
+            "He took a deep bow before the king.",
+            "Police found a cache of weapons in the forest.",
+            "Please pay in cash at the counter.",
+            "We stored potatoes in the cellar under the house.",
+            "The seller sold us fresh fish at the market.",
+            "Do not shoot the birds in the park.",
+            "She walked down the aisle of the supermarket.",
+            "They sailed to a small isle in the sea.",
+            "He eats cereal with milk for breakfast.",
+            "The coarse cloth felt rough on his skin.",
+            "She joined a course in computer science.",
+            "Of course, you can come with us.",
+            "The city council passed a new rule yesterday.",
+            "He sought counsel from his teacher.",
+            "This small device measures blood pressure.",
+            "They will devise a new plan for the school.",
+            "She used red dye to colour the cloth.",
+            "Plants die without water in summer.",
+            "He works hard to earn money for his family.",
+            "The ashes were kept in a brass urn.",
+            "Put the letter in an envelope and post it.",
+            "Fog will envelop the whole valley tonight.",
+            "Dhaka is the capital of Bangladesh.",
+            "The school fete raised money for new books.",
+            "তিনি আমাকে দিয়ে চিঠি লেখালেন।",
+            "শিক্ষক ছাত্রদের অঙ্ক শেখালেন।",
+            "বইটা টেবিলে আছে।",
+            "গাড়িটা রাস্তায় চলে।",
+            "আমার বইটা হারিয়ে গেছে।",
+            "বইটা আমি পড়ি।",
+            "সে ভাবল সে কাল আসবে।",
+            "সে ভাবল তাকে ডাকবে।",
+            "আমি তাকে বইটা দিলাম।",
+    ):
+        bad = [i for i in c.check(text)
+               if i.severity == "error"]
+        assert not bad, (text, bad)
+    for text, word, right in (
+            ("The bird sat on the bow of the tree.",
+             "bow", "bough"),
+            ("Police found a cash of weapons.",
+             "cash", "cache"),
+            ("Please pay in cache at the counter.",
+             "cache", "cash"),
+            ("Do not chute the birds.", "chute", "shoot"),
+            ("He eats serial with milk.",
+             "serial", "cereal"),
+            ("Of coarse, you can come.",
+             "coarse", "course"),
+            ("Dhaka is the capitol of Bangladesh.",
+             "capitol", "capital"),
+            ("বইটা টেবিলে আছি।", "আছি", "আছে"),
+            ("গাড়িটা রাস্তায় চলি।", "চলি", "চলে"),
+            ("সে ভাবল তাকে কাল আসবে।", "তাকে", "সে"),
+            ("খবর এলো তাকে পাস করেছে।", "তাকে", "সে"),
+            ("তিনি চিঠি লিখাইলেন।", "লিখাইলেন", "লেখালেন"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
