@@ -44,7 +44,8 @@ def main():
         42, "আমি কারন জানি", [mark]) and overlay.marks_visible)
     check("one mark widget", len(overlay._marks) == 1)
     widget = overlay._marks[0]
-    check("mark at word rect", widget.x() == 200 and widget.y() == 300
+    check("mark at word rect", widget.x() == 200
+          and 300 < widget.y() <= 300 + 22
           and widget.width() >= 60)
 
     widget.clicked.emit(mark)
@@ -74,6 +75,61 @@ def main():
     # No marks -> nothing shown (panel fallback is caller's job).
     check("empty marks no show",
           not overlay.show_marks(42, "সব ঠিক", []))
+
+    # Round 5: underline is a strip under the word (word itself
+    # stays clickable), marks/card never take keyboard focus.
+    from PySide6.QtCore import Qt
+    overlay.show_marks(42, "আমি কারন জানি", [mark])
+    widget = overlay._marks[0]
+    check("mark is underline strip",
+          widget.y() >= 300 + 22 - 8 and widget.y() + widget.height()
+          <= 300 + 22 + 5)
+    check("mark no-focus flag",
+          bool(widget.windowFlags()
+               & Qt.WindowType.WindowDoesNotAcceptFocus))
+    widget.clicked.emit(mark)
+    app.processEvents()
+    check("card no-focus flag",
+          bool(overlay._card.windowFlags()
+               & Qt.WindowType.WindowDoesNotAcceptFocus))
+    check("timeout paused while card open",
+          not overlay._timeout.isActive())
+    overlay._card.close()
+    app.processEvents()
+    check("card esc-close keeps marks, timeout resumes",
+          overlay.marks_visible and overlay._card is None
+          and overlay._timeout.isActive())
+    overlay.hide_marks()
+
+    # Round 5: dismissing one mark leaves the other up.
+    issue2 = Issue(9, 13, "word", "spelling", suggestions=["words"])
+    mark2 = Mark(issue=issue2, rects=[Rect(300, 300, 50, 22)])
+    overlay.show_marks(42, "আমি কারন word", [mark, mark2])
+    check("two marks shown", len(overlay._marks) == 2)
+    overlay._marks[0].clicked.emit(mark)
+    app.processEvents()
+    dismiss = [b for b in overlay._card.findChildren(QPushButton)
+               if "বাদ দাও" in b.text()]
+    dismiss[0].click()
+    app.processEvents()
+    check("dismiss one leaves other",
+          overlay.marks_visible and len(overlay._marks) == 1
+          and overlay._marks[0]._mark is mark2)
+    overlay.hide_marks()
+
+    # Round 5: long explanation/suggestions wrap inside the card.
+    long_issue = Issue(
+        0, 4, "কারন", "spelling",
+        suggestions=["কারণে অনেক লম্বা একটি প্রস্তাবিত বাক্যাংশ এখানে"],
+        explanation="এটি একটি অনেক লম্বা ব্যাখ্যা যা কার্ডের ভিতরে "
+                    "ভেঙে ভেঙে দেখানো উচিত যাতে কার্ড পর্দার "
+                    "বাইরে চলে না যায় এবং পড়া যায়।")
+    long_mark = Mark(issue=long_issue, rects=[Rect(200, 300, 60, 22)])
+    overlay.show_marks(42, "কারন", [long_mark])
+    overlay._marks[0].clicked.emit(long_mark)
+    app.processEvents()
+    check("card width capped", overlay._card.width() <= 400)
+    overlay.hide_marks()
     print(f"\nALL PASS ({len(PASS)} checks)")
 
 

@@ -6,13 +6,30 @@ and, for any character range, its bounding rectangles on screen
 (GetBoundingRectangles). Grammarly-style, no clipboard, no text
 injection, read-only.
 
-Honest limits (prototype, owner-laptop verification still needed):
+Robustness rules (round 5):
+  * Paragraph scope first: the caret's paragraph is read, not the
+    whole document (faster, more private, and an identical
+    sentence elsewhere cannot be mistaken for the dictated one).
+    Whole-document fallback only when the segment is not in the
+    caret paragraph. The caret position is read from the UIA
+    selection so callers can refuse in-place when the caret has
+    moved away from the segment (accept backspaces from the
+    caret — wrong caret would delete wrong text).
+  * Rects are verified: the sub-range's own text must equal the
+    expected document substring before its rects are trusted.
+    Endpoint-move quirks, character-unit differences (combining
+    marks, emoji) or a stale snapshot then yield NO rects and the
+    caller falls back to the panel — never a mark on a wrong word.
+  * App-normalised text (CRLF, smart quotes, …) is located via
+    the alignment in features/inplace.py.
+
+Honest limits (owner-laptop verification still needed):
   * Works only where the app exposes UIA TextPattern with real
     geometry — Word/Excel/modern browsers generally do; some apps
     expose text without rects, or nothing at all. Every failure
     returns None and the caller falls back to the Bolun panel.
   * Rects are a snapshot: scrolling/moving makes them stale, which
-    is why OverlayState hides marks on drift/focus change.
+    is why OverlayState hides marks on drift/focus/caret change.
   * Late-bound COM via comtypes (same approach as
     features/context.py); comtypes/pywin32 are Windows packaging
     deps, imported lazily, never required on Linux/CI import.
@@ -23,43 +40,83 @@ Nothing here modifies text. Accept/replace stays in main.py
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from features.inplace import Rect, find_segment_offset
+from features.inplace import Rect, find_segment_alignment
 
 _UIA_CLSID = "{ff48dba4-60ef-4201-aa87-54103eef594e}"
 _TEXT_PATTERN_ID = 10014
 # TextPatternRangeEndpoint: Start=0, End=1
 _ENDPOINT_START, _ENDPOINT_END = 0, 1
-# TextUnit: Character=0
+# TextUnit: Character=0, Format=1, Word=2, Line=3, Paragraph=4,
+# Page=5, Document=6
 _UNIT_CHARACTER = 0
+_UNIT_PARAGRAPH = 4
 
 
 @dataclass
 class FocusedText:
-    """Snapshot of the focused control's text + geometry source."""
+    """Snapshot of the focused control's text + geometry source.
+
+    ``document_text`` is the paragraph text when paragraph scope
+    succeeded, else the whole document; ``segment_offset`` and
+    ``alignment`` are relative to it. ``caret_offset()`` re-reads
+    the live selection when possible (poll use), else returns the
+    snapshot value, else None (unknown).
+    """
     hwnd: int
     document_text: str
     segment_offset: int          # where the dictated segment starts
-    _range: object = None        # UIA TextRange (document), Windows only
+    _range: object = None        # UIA TextRange (base), Windows only
+    alignment: list | None = None
+    _pattern: object = field(default=None, repr=False)
+    _caret: int | None = field(default=None, repr=False)
+
+    def caret_offset(self) -> int | None:
+        """Caret index relative to document_text, or None."""
+        if self._pattern is not None and self._range is not None:
+            try:
+                sel = _first_selection(self._pattern)
+                if sel is None:
+                    return None
+                return _range_offset_of(self._range, sel)
+            except Exception:
+                return None
+        return self._caret
 
     def rects_for_range(self, start: int, end: int) -> list[Rect]:
-        """Screen rects for segment-relative [start, end)."""
-        if self._range is None or end <= start:
+        """Screen rects for segment-relative [start, end).
+
+        Verified: returns [] unless the provider sub-range's text
+        is exactly the expected substring.
+        """
+        if self._range is None or end <= start or start < 0:
             return []
+        if self.alignment is not None and end < len(self.alignment):
+            doc_start = self.alignment[start]
+            doc_end = self.alignment[end]
+        else:
+            doc_start = self.segment_offset + start
+            doc_end = self.segment_offset + end
+        if (doc_start < 0 or doc_end > len(self.document_text)
+                or doc_end <= doc_start):
+            return []
+        expected = self.document_text[doc_start:doc_end]
         try:
             sub = self._range.Clone()
-            # Move start endpoint forward to segment_offset+start,
-            # then end endpoint to segment_offset+end.
+            # Move start endpoint forward to doc_start, then end
+            # endpoint back to doc_end (base range spans
+            # document_text). Counts are advisory — providers may
+            # count character units differently — the text check
+            # below is the authoritative verification.
             sub.MoveEndpointByUnit(
-                _ENDPOINT_START, _UNIT_CHARACTER,
-                self.segment_offset + start)
+                _ENDPOINT_START, _UNIT_CHARACTER, doc_start)
             sub.MoveEndpointByUnit(
                 _ENDPOINT_END, _UNIT_CHARACTER,
-                -(len(self.document_text)
-                  - (self.segment_offset + end)))
-            raw = sub.GetBoundingRectangles()
-            return _rects_from_flat(raw)
+                -(len(self.document_text) - doc_end))
+            if (sub.GetText(-1) or "") != expected:
+                return []
+            return _rects_from_flat(sub.GetBoundingRectangles())
         except Exception:
             return []
 
@@ -76,6 +133,77 @@ def _rects_from_flat(raw) -> list[Rect]:
     return [r for r in rects if r.is_valid()]
 
 
+def _first_selection(pattern):
+    """First selection range from a TextPattern, or None."""
+    try:
+        selection = pattern.GetSelection()
+    except Exception:
+        return None
+    if selection is None:
+        return None
+    try:
+        if len(selection) == 0:
+            return None
+        return selection[0]
+    except Exception:
+        return selection
+
+
+def _range_offset_of(base_range, target_range) -> int:
+    """Character offset of target start within base range text."""
+    clone = base_range.Clone()
+    clone.MoveEndpointByRange(
+        _ENDPOINT_END, target_range, _ENDPOINT_START)
+    return len(clone.GetText(-1) or "")
+
+
+def _focused_from_pattern(pattern, segment: str,
+                          hwnd: int = 0) -> FocusedText | None:
+    """Build a FocusedText from a UIA TextPattern (testable seam)."""
+    seg = segment.strip()
+    if not seg:
+        return None
+    try:
+        doc_range = pattern.DocumentRange
+        document_text = doc_range.GetText(-1) or ""
+    except Exception:
+        return None
+    sel = _first_selection(pattern)
+
+    # Paragraph scope: read only the caret's paragraph.
+    if sel is not None:
+        try:
+            para = sel.Clone()
+            para.ExpandToEnclosingUnit(_UNIT_PARAGRAPH)
+            para_text = para.GetText(-1) or ""
+            caret_para = _range_offset_of(para, sel)
+            alignment = find_segment_alignment(
+                para_text, seg, caret_offset=caret_para)
+            if alignment is not None:
+                return FocusedText(
+                    hwnd=hwnd, document_text=para_text,
+                    segment_offset=alignment[0], _range=para,
+                    alignment=alignment, _pattern=pattern,
+                    _caret=caret_para)
+        except Exception:
+            pass
+
+    caret_doc = None
+    if sel is not None:
+        try:
+            caret_doc = _range_offset_of(doc_range, sel)
+        except Exception:
+            caret_doc = None
+    alignment = find_segment_alignment(
+        document_text, seg, caret_offset=caret_doc)
+    if alignment is None:
+        return None
+    return FocusedText(
+        hwnd=hwnd, document_text=document_text,
+        segment_offset=alignment[0], _range=doc_range,
+        alignment=alignment, _pattern=pattern, _caret=caret_doc)
+
+
 def foreground_hwnd() -> int:
     """Foreground window handle (0 when unavailable / non-Windows)."""
     if sys.platform != "win32":
@@ -85,6 +213,48 @@ def foreground_hwnd() -> int:
         return int(ctypes.windll.user32.GetForegroundWindow())
     except Exception:
         return 0
+
+
+def primary_monitor_physical_origin() -> tuple[int, int]:
+    """Primary monitor top-left in physical pixels ((0,0) fallback).
+
+    Needed to convert UIA physical rects to Qt logical pixels
+    under display scaling when another monitor sits left/above
+    the primary. Read-only EnumDisplayMonitors; any failure is
+    (0, 0), which is exact for single-monitor setups.
+    """
+    if sys.platform != "win32":
+        return (0, 0)
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class MONITORINFO(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.DWORD),
+                        ("rcMonitor", wintypes.RECT),
+                        ("rcWork", wintypes.RECT),
+                        ("dwFlags", wintypes.DWORD)]
+
+        result = [(0, 0)]
+        proc_type = ctypes.WINFUNCTYPE(
+            ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.POINTER(wintypes.RECT), ctypes.c_void_p)
+
+        def _cb(hmonitor, _hdc, _rect, _data):
+            info = MONITORINFO()
+            info.cbSize = ctypes.sizeof(MONITORINFO)
+            if ctypes.windll.user32.GetMonitorInfoW(
+                    hmonitor, ctypes.byref(info)):
+                if info.dwFlags & 1:  # MONITORINFOF_PRIMARY
+                    result[0] = (info.rcMonitor.left,
+                                 info.rcMonitor.top)
+            return True
+
+        ctypes.windll.user32.EnumDisplayMonitors(
+            None, None, proc_type(_cb), None)
+        return result[0]
+    except Exception:
+        return (0, 0)
 
 
 def read_focused_segment(segment: str) -> FocusedText | None:
@@ -107,15 +277,7 @@ def read_focused_segment(segment: str) -> FocusedText | None:
         pattern = element.GetCurrentPattern(_TEXT_PATTERN_ID)
         if pattern is None:
             return None
-        doc_range = pattern.DocumentRange
-        document_text = doc_range.GetText(-1) or ""
-        offset = find_segment_offset(document_text, segment)
-        if offset < 0:
-            return None
-        return FocusedText(
-            hwnd=foreground_hwnd(),
-            document_text=document_text,
-            segment_offset=offset,
-            _range=doc_range)
+        return _focused_from_pattern(
+            pattern, segment, hwnd=foreground_hwnd())
     except Exception:
         return None

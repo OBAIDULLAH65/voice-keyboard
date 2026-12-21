@@ -10,10 +10,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(
 
 from features.bn_check import Issue
 from features.inplace import (
-    Mark, OverlayState, Rect, card_position, find_segment_offset,
-    map_issues_to_marks, wavy_points,
+    Mark, OverlayState, Rect, card_position, caret_allows_inplace,
+    find_segment_alignment, find_segment_offset, map_issues_to_marks,
+    marks_cover_issues, physical_to_logical_rect, wavy_points,
 )
-from features.uia_focus import _rects_from_flat, read_focused_segment
+from features.uia_focus import (
+    FocusedText, _focused_from_pattern, _rects_from_flat,
+    read_focused_segment,
+)
 
 PASS = []
 
@@ -105,6 +109,135 @@ def test_uia_helpers():
               read_focused_segment("আমি কারন জানি") is None)
 
 
+def test_round5_alignment():
+    # App-normalised document text must still locate the segment,
+    # with issue offsets mapping to the right characters.
+    seg = "I don't recieve it."
+    doc = "Note: I don’t recieve it. End"
+    a = find_segment_alignment(doc, seg)
+    i = seg.index("recieve")
+    check("smart quote alignment", doc[a[i]:a[i + 7]] == "recieve")
+    seg2 = "প্রথম লাইন\nআমি কারন জানি।"
+    doc2 = "ভূমিকা\r\nপ্রথম লাইন\r\nআমি কারন জানি। শেষ"
+    a2 = find_segment_alignment(doc2, seg2)
+    check("crlf alignment end", doc2[a2[-1] - 1] == "।")
+    seg3 = "আমি কারন জানি।"
+    doc3 = seg3 + " মাঝখানে। " + seg3
+    check("caret-near occurrence",
+          find_segment_offset(doc3, seg3, caret_offset=len(seg3) + 1) == 0)
+    check("caret before all -> panel",
+          find_segment_offset("আগে। " + seg3, seg3, caret_offset=2) == -1)
+    check("alignment missing", find_segment_alignment(doc, "নেই এখানে")
+          is None)
+
+
+def test_round5_marks_and_state():
+    issues = [Issue(0, 4, "কারন", "grammar", severity="warning"),
+              Issue(0, 4, "কারন", "spelling", suggestions=["কারণ"]),
+              Issue(5, 9, "word", "spelling")]
+    marks = map_issues_to_marks(
+        issues, lambda a, b: [Rect(10, 10, 50, 18)])
+    check("exact-span dedupe keeps error",
+          len(marks) == 2 and marks[0].issue.severity == "error")
+    check("huge cell rect dropped", map_issues_to_marks(
+        issues[:1], lambda a, b: [Rect(0, 0, 900, 28)]) == [])
+    check("coverage partial false",
+          not marks_cover_issues(issues, marks[:1])
+          and marks_cover_issues(issues, marks))
+    check("dpi 150% conversion",
+          physical_to_logical_rect(Rect(1500, 750, 90, 30), 1.5)
+          == Rect(1000, 500, 60, 20))
+    st = OverlayState()
+    m1, m2 = marks
+    st.show(123, "কারন word", [m1, m2], segment_offset=20)
+    check("own card hwnd no hide",
+          not st.should_hide(777, own_hwnds={777}))
+    check("hwnd 0 unknown no hide", not st.should_hide(0))
+    check("caret at end stays",
+          not st.should_hide(123, caret_offset=20 + 9 + 1))
+    check("caret moved hides", st.should_hide(123, caret_offset=40))
+    check("caret inside hides", st.should_hide(123, caret_offset=22))
+    check("caret_allows unknown", caret_allows_inplace(0, "কারন", None))
+    check("remove one leaves other",
+          st.remove_mark(m1) == 1 and st.visible)
+    check("remove last hides", st.remove_mark(m2) == 0
+          and not st.visible)
+
+
+class _FakeRange:
+    """Minimal UIA TextRange stand-in (see round-5 notes)."""
+
+    def __init__(self, doc, start=0, end=None, text_override=None):
+        self.doc, self.start = doc, start
+        self.end = len(doc) if end is None else end
+        self.text_override = text_override
+
+    def Clone(self):
+        return type(self)(self.doc, self.start, self.end,
+                          self.text_override)
+
+    def MoveEndpointByUnit(self, endpoint, unit, count):
+        if endpoint == 0:
+            new = max(0, min(len(self.doc), self.start + count))
+            moved, self.start = new - self.start, new
+        else:
+            new = max(0, min(len(self.doc), self.end + count))
+            moved, self.end = new - self.end, new
+        return moved
+
+    def MoveEndpointByRange(self, endpoint, target, target_ep):
+        pos = target.start if target_ep == 0 else target.end
+        if endpoint == 0:
+            self.start = pos
+        else:
+            self.end = pos
+
+    def GetText(self, _max):
+        if self.text_override is not None:
+            return self.text_override
+        return self.doc[self.start:self.end]
+
+    def GetBoundingRectangles(self):
+        return [10, 10, 50, 18]
+
+
+def test_round5_uia_verification():
+    doc = "আমি কারন জানি"
+    ft = FocusedText(hwnd=1, document_text=doc, segment_offset=0,
+                     _range=_FakeRange(doc))
+    check("verified rects returned", len(ft.rects_for_range(4, 8)) == 1)
+    bad = FocusedText(hwnd=1, document_text=doc, segment_offset=0,
+                      _range=_FakeRange(doc, text_override="অন্য লেখা"))
+    check("text mismatch -> no rects", bad.rects_for_range(4, 8) == [])
+    check("out of bounds -> no rects",
+          ft.rects_for_range(4, 999) == [])
+
+    seg = "আমি কারন জানি।"
+    full = "আগের অনুচ্ছেদ।\n" + seg + " \nপরের অনুচ্ছেদ।"
+    p_start = full.index(seg)
+
+    class _Sel(_FakeRange):
+        def ExpandToEnclosingUnit(self, unit):
+            self.start, self.end = p_start, p_start + len(seg) + 1
+
+    class _Pattern:
+        @property
+        def DocumentRange(self):
+            return _FakeRange(full)
+
+        def GetSelection(self):
+            caret = p_start + len(seg) + 1
+            return [_Sel(full, caret, caret)]
+
+    focused = _focused_from_pattern(_Pattern(), seg, hwnd=9)
+    check("paragraph scope snapshot",
+          focused is not None
+          and focused.document_text == seg + " "
+          and focused.segment_offset == 0)
+    check("caret from selection",
+          focused.caret_offset() == len(seg) + 1)
+
+
 if __name__ == "__main__":
     test_rect_and_wave()
     test_card_position()
@@ -112,4 +245,7 @@ if __name__ == "__main__":
     test_segment_offset()
     test_overlay_state()
     test_uia_helpers()
+    test_round5_alignment()
+    test_round5_marks_and_state()
+    test_round5_uia_verification()
     print(f"\nALL PASS ({len(PASS)} checks)")

@@ -215,26 +215,34 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
 
         # In-place first (owner: correction where they write,
         # Grammarly-style underline + card in Word/Excel/browser).
-        # UIA geometry unavailable -> fall through to the panel.
+        # Fall through to the panel when UIA geometry is
+        # unavailable, covers only some issues (never silently
+        # drop one), or the caret has left the segment end
+        # (accept backspaces from the caret — wrong caret would
+        # delete wrong text).
         if cfg.bn_check_inplace:
             try:
-                from features.inplace import map_issues_to_marks
+                from features.inplace import (
+                    caret_allows_inplace, map_issues_to_marks,
+                    marks_cover_issues)
                 from features.uia_focus import read_focused_segment
                 from ui.inplace_overlay import InplaceOverlay
                 focused = read_focused_segment(text)
                 if focused is not None:
+                    issues = checker.check(text)
                     marks = map_issues_to_marks(
-                        checker.check(text), focused.rects_for_range)
-                    if marks:
+                        issues, focused.rects_for_range)
+                    if marks and marks_cover_issues(issues, marks) \
+                            and caret_allows_inplace(
+                                focused.segment_offset, text,
+                                focused.caret_offset()):
                         overlay = getattr(
                             open_bn_check, "_overlay", None)
                         if overlay is None:
                             overlay = InplaceOverlay()
                             open_bn_check._overlay = overlay
 
-                        def _inplace_accept(issue, suggestion):
-                            from features.bn_check import apply_fix
-                            _apply(apply_fix(text, issue, suggestion))
+                        def _recheck_remaining():
                             # Re-mark any remaining issues in place.
                             try:
                                 from PySide6.QtCore import QTimer
@@ -243,6 +251,15 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
                                         tray, only_if_issues=True))
                             except Exception:
                                 pass
+
+                        def _inplace_accept(issue, suggestion):
+                            from features.bn_check import apply_fix
+                            _apply(apply_fix(text, issue, suggestion))
+                            _recheck_remaining()
+
+                        def _inplace_learn(word):
+                            _learn(word)
+                            _recheck_remaining()
 
                         try:
                             overlay.accept_requested.disconnect()
@@ -254,7 +271,7 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
                             pass
                         overlay.accept_requested.connect(
                             _inplace_accept)
-                        overlay.learn_requested.connect(_learn)
+                        overlay.learn_requested.connect(_inplace_learn)
                         if overlay.show_marks(
                                 focused.hwnd, text, marks,
                                 focused=focused):
