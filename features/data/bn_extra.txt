@@ -4107,3 +4107,6 @@ Bazar
 
 # Round 7: correct common word missing from bn_BD.dic (freq-attested)
 তীক্ষ্ণ
+
+# Round 8: correct বিসর্গ word missing from bn_BD.dic
+প্রাতঃরাশ

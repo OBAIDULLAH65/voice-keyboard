@@ -1153,6 +1153,84 @@ def test_round7_pattern_classes():
             (text, hits)
 
 
+
+def test_round8_pattern_classes():
+    """Round 8 (2026-12-22): bn gap outside guarded slots +
+    en FP hunt. Fresh dev bn 127 + en 117, tricky 119,
+    FP audit 153 correct sentences. Dev catch 64.8% ->
+    100%, top-1 51.6% -> 99.6%, FP-error 1 -> 0.
+    General grapheme repairs + homograph slots; correct
+    look-alikes clean."""
+    c = get_checker()
+    for text in (
+            "বরফ পড়েছে পাহাড়ে।",
+            "অন্ন খেয়ে সে বাঁচে।",
+            "বাস্তব জীবন কঠিন।",
+            "কাদা মাটিতে হাঁটতে কষ্ট।",
+            "বাধা পেরিয়ে এগিয়ে চলো।",
+            "তার বইটা আমার কাছে।",
+            "হাটে যাচ্ছি সকালে।",
+            "সারা দেশে আনন্দ।",
+            "ডাক শুনে সাড়া দিলাম।",
+            "আমি কাল যাবো।",
+            "তিনি কাল যাবেন।",
+            "তুই কাল যাবি।",
+            "সে স্কুলে পড়ে।",
+            "নথিতে লেখা ছিল।",
+            "দুটি খাতা নিয়ে এসো।",
+            "খ্রিস্টধর্মের অনুসারীরা গির্জায় যান।",
+            "ধর্ম যার যার, উৎসব সবার।",
+            "The campus is large and green.",
+            "She can phone me later.",
+            "He went to school yesterday.",
+            "We learned a lot today.",
+            "The peoples of the world want peace.",
+            "Whose book is this?",
+            "The colours complement each other.",
+            "The desert is very hot.",
+            "Lead is a heavy metal.",
+            "The plain is flat and wide.",
+            "A pair of shoes is missing.",
+            "The capitol building is old.",
+            "This is a definite answer.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("ভালো করম মানুষকে সম্মান দেয়।", "করম", "কর্ম"),
+            ("বিদদা মানুষের সম্পদ।", "বিদদা", "বিদ্যা"),
+            ("সত্ত কথা বলা উচিত।", "সত্ত", "সত্য"),
+            ("কাজটার গুরুত্ত অনেক।", "গুরুত্ত", "গুরুত্ব"),
+            ("জাতিয় সংগীত গাওয়া হলো।", "জাতিয়", "জাতীয়"),
+            ("নিশ্বাস নিতে কষ্ট হচ্ছে।", "নিশ্বাস", "নিঃশ্বাস"),
+            ("বড বাড়িটা আমাদের।", "বড", "বড়"),
+            ("কাচের গ্লাসটা ভেঙে গেছে।", "কাচের", "কাঁচের"),
+            ("সে সাড়া দিন কাজ করেছে।", "সাড়া", "সারা"),
+            ("আমি কাল স্কুলে যাবেন।", "যাবেন", "যাব"),
+            ("আমারকে একটা কলম দাও।", "আমারকে", "আমাকে"),
+            ("ছেলেগুলা মাঠে খেলছে।", "ছেলেগুলা",
+             "ছেলেগুলো"),
+            ("সে স্কুলতে পড়ে।", "স্কুলতে", "স্কুলে"),
+            ("He goed to school yesterday.", "goed", "went"),
+            ("She buyed a new dress.", "buyed", "bought"),
+            ("The road is dangerus at night.", "dangerus",
+             "dangerous"),
+            ("Take a foto of the garden.", "foto", "photo"),
+            ("She gave him a nice complement.", "complement",
+             "compliment"),
+            ("Your house is over their.", "their", "there"),
+            ("She has few money left.", "few", "little"),
+            ("Does he goes to school daily?", "goes", "go"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
