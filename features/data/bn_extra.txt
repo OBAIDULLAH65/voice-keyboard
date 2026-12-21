@@ -4123,3 +4123,17 @@ Bazar
 কূল
 # round 11 raw-FP audit
 দাইয়া
+# Round 12: correct words the dictionary misses (চন্দ্রবিন্দু
+# nouns, য়-verb form, honorific loanword).
+কাঁচ
+বয়
+সাহিব
+তাঁতি
+বাঁশঝাড়
+চাঁপা
+দাঁড়ি
+বাঁশি
+কাঁটা
+গাঁথা
+পাঁক
+বাঁক

@@ -1550,6 +1550,114 @@ def test_round11_confusables_and_raw_fp():
             (text, hits)
 
 
+def test_round12_generalisation_and_raw_fp():
+    """Round 12 (2026-12-22): bn য়/ই generalisation (তোমরা/
+    ওরা/এরা, bare name/noun subjects, শোয়া/বওয়া/সওয়া/ধাওয়া,
+    নেই slots), সাধু paradigm generation, চন্দ্রবিন্দু new
+    pairs + inflected forms; en fresh confusable pairs;
+    521-sentence raw FP audit. Dev bn 84 + en 120, tricky
+    215. Dev misses 185 -> 0, FP-error 3 -> 0."""
+    c = get_checker()
+    for text in (
+            "তোমরা বইটা নাও।", "ওরা রাতে ভাত খায়।",
+            "রহিম প্রতিদিন বাজারে যায়।", "মা সকালে চা খায়।",
+            "বাবা অফিসে যান।", "শিক্ষক ক্লাসে আসেন।",
+            "আমি রাতে তাড়াতাড়ি শুই।", "সে ভারী বোঝা বয়।",
+            "আমি সব কষ্ট সই।", "সে বই পড়ে।", "সে সই করল।",
+            "আমার পকেটে টাকা নেই।", "সে পকেটে টাকা নেয়।",
+            "রহিম পকেটে টাকা নেয়।", "তাঁরা কাল এলেন।",
+            "তারা কাল এলো।", "আমি ও সে একসঙ্গে যাই।",
+            "মা, আমি স্কুলে যাই।", "আমি বইটা কিনে বাড়ি যাব।",
+            "মাছ কিনলাম বাজার থেকে।", "রহিম দেখলাম কাল।",
+            "তিনি বইটা কিনিয়া পড়িলেন।",
+            "তাহারা হাঁটিয়া গিয়া বাড়ি ফিরিল।",
+            "ইহারা কেহই আসিল না।",
+            "আমি বইটা কিনে বাড়ি যাব।", "সে বইটা পড়ল।",
+            "জানালার কাঁচ ভেঙে গেছে।", "ভাত পাক হচ্ছে।",
+            "হাটে সপ্তাহে দুই দিন বাজার বসে।",
+            "সে রোজ সকালে হাঁটা করে।", "মাঠে কাদা জমে আছে।",
+            "পথে বাধা পেয়ে থামতে হলো।",
+            "গরুটা গাছের সঙ্গে বাঁধা আছে।",
+            "চাঁপা ফুলের গন্ধ মিষ্টি।", "কথাটা চাপা পড়ে গেল।",
+            "তিনি মুখে দাড়ি রেখেছেন।",
+            "বাক্যের শেষে দাঁড়ি দাও।",
+            "সে বাঁশি বাজিয়ে গান গায়।", "বাসি ভাত খেয়ো না।",
+            "হাঁসগুলো পুকুরে সাঁতার কাটে।",
+            "The aisle in the shop was narrow.",
+            "We sailed to a small isle.",
+            "She was born in Dhaka in 1990.",
+            "The cost was borne by the company.",
+            "Keep it borne in mind please.",
+            "He paid in cash at the shop.",
+            "The browser cache stores old pages.",
+            "Plant the seed in wet soil.",
+            "A seed needs water and light.",
+            "The sight of the mountains was beautiful.",
+            "A group of students was present.",
+            "His conscience would not let him lie.",
+            "The patient is conscious after surgery.",
+            "She put flour in the cake batter.",
+            "A red flower bloomed in the garden.",
+            "The tenant pays rent every month.",
+            "The tenet of the theory is simple.",
+            "A poll was held last week.",
+            "A tall pole held the flag.",
+            "Rafiqul Islam lives in Khulna.",
+            "Nusrat Jahan came to the office today.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("তোমরা বইটা নেয়।", "নেয়", "নাও"),
+            ("ওরা রাতে ভাত খাই।", "খাই", "খায়"),
+            ("রহিম প্রতিদিন বাজারে যাই।", "যাই", "যায়"),
+            ("বাবা অফিসে যাই।", "যাই", "যান"),
+            ("শিক্ষক ক্লাসে আসি।", "আসি", "আসেন"),
+            ("আপা আমাকে বই দেই।", "দেই", "দেন"),
+            ("সে রাতে তাড়াতাড়ি শুই।", "শুই", "শোয়"),
+            ("সে ভারী বোঝা বই।", "বই", "বয়"),
+            ("সে সব কষ্ট সই।", "সই", "সয়"),
+            ("আমি বইটা নেই।", "নেই", "নিই"),
+            ("আমার পকেটে টাকা নেয়।", "নেয়", "নেই"),
+            ("তারা কাল সকালে এলেন।", "তারা", "তাঁরা"),
+            ("আমি বইটা কিনিয়া বাড়ি যাব।", "কিনিয়া", "কিনে"),
+            ("সে বইটা পড়িল।", "পড়িল", "পড়ল"),
+            ("তিনি চিঠিটা লিখিলেন।", "লিখিলেন", "লিখলেন"),
+            ("সে এখন চিঠি লিখিতেছে।", "লিখিতেছে", "লিখছে"),
+            ("সে ভাত খাইয়াছে।", "খাইয়াছে", "খেয়েছে"),
+            ("ইহারা আমার বন্ধু।", "ইহারা", "এরা"),
+            ("জানালার কাচ ভেঙে গেছে।", "কাচ", "কাঁচ"),
+            ("হাঁটে সপ্তাহে দুই দিন বাজার বসে।",
+             "হাঁটে", "হাটে"),
+            ("শিশুটি কাদতে কাদতে ঘুমাল।", "কাদতে", "কাঁদতে"),
+            ("সে বাসি বাজিয়ে গান গায়।", "বাসি", "বাঁশি"),
+            ("হাসগুলো পুকুরে সাঁতার কাটে।",
+             "হাসগুলো", "হাঁসগুলো"),
+            ("The isle in the shop was narrow.",
+             "isle", "aisle"),
+            ("She was borne in Dhaka in 1990.",
+             "borne", "born"),
+            ("He paid in cache at the shop.", "cache", "cash"),
+            ("The sealing of the room is white.",
+             "sealing", "ceiling"),
+            ("His conscious would not let him lie.",
+             "conscious", "conscience"),
+            ("She put flower in the cake batter.",
+             "flower", "flour"),
+            ("The tenet pays rent every month.",
+             "tenet", "tenant"),
+            ("Oxen wear a yolk on their necks.",
+             "yolk", "yoke"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

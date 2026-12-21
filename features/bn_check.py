@@ -1589,6 +1589,118 @@ BN_SADHU_TO_CHOLITO = {
     "শুনিয়াছি": "শুনেছি", "দেখিয়াছি": "দেখেছি",
     "করিয়াছি": "করেছি", "বলিয়াছি": "বলেছি",
 }
+
+# Round 12: সাধু paradigm generation. One authored verb row
+# (সাধু base, চলিত conjunctive/past/future/continuous/perfect
+# 3rd-person) generates the whole সাধু paradigm — -ইয়া, -ইল/
+# -ইলেন/-ইলাম, -ইবে/-ইব, -িতেছে/-িতেছি/-িতেছেন, -য়াছে/
+# -য়াছি/-য়াছেন/-য়াছিল — so a new verb generalises instead
+# of needing every form listed. Forms are flagged only in
+# চলিত-mixed text (see the mixing rule); in consistent সাধু
+# text they are correct and count as known words.
+_BN_SADHU_VERBS = [
+    # (base, conj, past3, fut3, cont3, perf3)
+    ("কিনি", "কিনে", "কিনল", "কিনবে", "কিনছে", "কিনেছে"),
+    ("রাঁধি", "রেঁধে", "রাঁধল", "রাঁধবে", "রাঁধছে", "রেঁধেছে"),
+    ("ঘুমাই", "ঘুমিয়ে", "ঘুমাল", "ঘুমাবে", "ঘুমাচ্ছে", "ঘুমিয়েছে"),
+    ("হাঁটি", "হেঁটে", "হাঁটল", "হাঁটবে", "হাঁটছে", "হেঁটেছে"),
+    ("আঁকি", "এঁকে", "আঁকল", "আঁকবে", "আঁকছে", "এঁকেছে"),
+    ("কাটি", "কেটে", "কাটল", "কাটবে", "কাটছে", "কেটেছে"),
+    ("ছাড়ি", "ছেড়ে", "ছাড়ল", "ছাড়বে", "ছাড়ছে", "ছেড়েছে"),
+    ("ডাকি", "ডেকে", "ডাকল", "ডাকবে", "ডাকছে", "ডেকেছে"),
+    ("ভাবি", "ভেবে", "ভাবল", "ভাববে", "ভাবছে", "ভেবেছে"),
+    ("মানি", "মেনে", "মানল", "মানবে", "মানছে", "মেনেছে"),
+    ("জানি", "জেনে", "জানল", "জানবে", "জানছে", "জেনেছে"),
+    ("বুঝি", "বুঝে", "বুঝল", "বুঝবে", "বুঝছে", "বুঝেছে"),
+    ("শিখি", "শিখে", "শিখল", "শিখবে", "শিখছে", "শিখেছে"),
+    ("ফিরি", "ফিরে", "ফিরল", "ফিরবে", "ফিরছে", "ফিরেছে"),
+    ("পাঠাই", "পাঠিয়ে", "পাঠাল", "পাঠাবে", "পাঠাচ্ছে", "পাঠিয়েছে"),
+    ("বানাই", "বানিয়ে", "বানাল", "বানাবে", "বানাচ্ছে", "বানিয়েছে"),
+    ("শেখাই", "শিখিয়ে", "শেখাল", "শেখাবে", "শেখাচ্ছে", "শিখিয়েছে"),
+    ("দেখাই", "দেখিয়ে", "দেখাল", "দেখাবে", "দেখাচ্ছে", "দেখিয়েছে"),
+    ("তুলি", "তুলে", "তুলল", "তুলবে", "তুলছে", "তুলেছে"),
+    ("ফেলি", "ফেলে", "ফেলল", "ফেলবে", "ফেলছে", "ফেলেছে"),
+    ("ভাঙি", "ভেঙে", "ভাঙল", "ভাঙবে", "ভাঙছে", "ভেঙেছে"),
+    ("জিতি", "জিতে", "জিতল", "জিতবে", "জিতছে", "জিতেছে"),
+    ("হারি", "হেরে", "হারল", "হারবে", "হারছে", "হেরেছে"),
+    ("বাঁচি", "বেঁচে", "বাঁচল", "বাঁচবে", "বাঁচছে", "বেঁচেছে"),
+    ("মরি", "মরে", "মরল", "মরবে", "মরছে", "মরেছে"),
+    ("লড়ি", "লড়ে", "লড়ল", "লড়বে", "লড়ছে", "লড়েছে"),
+    ("খাটি", "খেটে", "খাটল", "খাটবে", "খাটছে", "খেটেছে"),
+    ("গড়ি", "গড়ে", "গড়ল", "গড়বে", "গড়ছে", "গড়েছে"),
+    ("পড়ি", "পড়ে", "পড়ল", "পড়বে", "পড়ছে", "পড়েছে"),
+    ("লিখি", "লিখে", "লিখল", "লিখবে", "লিখছে", "লিখেছে"),
+    ("খেলি", "খেলে", "খেলল", "খেলবে", "খেলছে", "খেলেছে"),
+    ("শুনি", "শুনে", "শুনল", "শুনবে", "শুনছে", "শুনেছে"),
+    ("থাকি", "থেকে", "থাকল", "থাকবে", "থাকছে", "থেকেছে"),
+    ("হাসি", "হেসে", "হাসল", "হাসবে", "হাসছে", "হেসেছে"),
+    ("কাঁদি", "কেঁদে", "কাঁদল", "কাঁদবে", "কাঁদছে", "কেঁদেছে"),
+    ("নাচি", "নেচে", "নাচল", "নাচবে", "নাচছে", "নেচেছে"),
+    ("বসি", "বসে", "বসল", "বসবে", "বসছে", "বসেছে"),
+    ("চলি", "চলে", "চলল", "চলবে", "চলছে", "চলেছে"),
+    ("উঠি", "উঠে", "উঠল", "উঠবে", "উঠছে", "উঠেছে"),
+    ("নামি", "নেমে", "নামল", "নামবে", "নামছে", "নেমেছে"),
+    ("ধরি", "ধরে", "ধরল", "ধরবে", "ধরছে", "ধরেছে"),
+    ("রাখি", "রেখে", "রাখল", "রাখবে", "রাখছে", "রেখেছে"),
+    ("খাই", "খেয়ে", "খেল", "খাবে", "খাচ্ছে", "খেয়েছে"),
+    ("হই", "হয়ে", "হলো", "হবে", "হচ্ছে", "হয়েছে"),
+    ("আসি", "এসে", "এলো", "আসবে", "আসছে", "এসেছে"),
+    ("করি", "করে", "করল", "করবে", "করছে", "করেছে"),
+    ("বলি", "বলে", "বলল", "বলবে", "বলছে", "বলেছে"),
+    ("দেখি", "দেখে", "দেখল", "দেখবে", "দেখছে", "দেখেছে"),
+    ("গাহি", "গেয়ে", "গাইল", "গাইবে", "গাইছে", "গেয়েছে"),
+    ("চাহি", "চেয়ে", "চাইল", "চাইবে", "চাইছে", "চেয়েছে"),
+    ("পাই", "পেয়ে", "পেল", "পাবে", "পাচ্ছে", "পেয়েছে"),
+    ("শুই", "শুয়ে", "শুল", "শোবে", "শুচ্ছে", "শুয়েছে"),
+    ("ধুই", "ধুয়ে", "ধুল", "ধুবে", "ধুচ্ছে", "ধুয়েছে"),
+    ("আনি", "এনে", "আনল", "আনবে", "আনছে", "এনেছে"),
+]
+_BN_SADHU_PAST_EXC = {"হলো": ("হলেন", "হলাম"),
+                      "এলো": ("এলেন", "আসলাম")}
+for _base, _conj, _past, _fut, _cont, _perf in _BN_SADHU_VERBS:
+    _stem12 = {"এলো": "আস"}.get(
+        _past, _past[:-2] if _past.endswith("লো")
+        else _past[:-1])
+    _phon, _p1 = _BN_SADHU_PAST_EXC.get(
+        _past, (_past + "েন", _past + "াম"))
+    for _sadhu, _cholito in (
+            (_base + "য়া", _conj), (_base + "ল", _past),
+            (_base + "লেন", _phon), (_base + "লাম", _p1),
+            (_base + "বে", _fut), (_base + "ব", _fut[:-1]),
+            (_base + "তেছে", _cont),
+            (_base + "তেছি", _cont[:-1] + "ি"),
+            (_base + "তেছেন", _cont[:-1] + "েন"),
+            (_base + "য়াছে", _perf),
+            (_base + "য়াছি", _perf[:-1] + "ি"),
+            (_base + "য়াছেন", _perf[:-1] + "েন"),
+            (_base + "য়াছিল", _perf[:-1] + "িল"),
+            (_base + "বেন", _fut[:-1] + "েন"),
+            (_base + "বি", _fut[:-1] + "ি"),
+            (_base + "তে", _stem12 + "তে"),
+            (_base + "তাম", _stem12 + "তাম"),
+            (_base + "তেন", _stem12 + "তেন")):
+        BN_SADHU_TO_CHOLITO.setdefault(_sadhu, _cholito)
+# দেওয়া/নেওয়া: দিয়া/নিয়া/দিল/নিল are চলিত too, so only the
+# unambiguous সাধু forms are taught.
+BN_SADHU_TO_CHOLITO.update({
+    "দিয়াছে": "দিয়েছে", "দিয়াছি": "দিয়েছি",
+    "দিয়াছেন": "দিয়েছেন", "দিতেছে": "দিচ্ছে",
+    "দিতেছি": "দিচ্ছি", "দিতেছেন": "দিচ্ছেন",
+    "দিবে": "দেবে", "দিবেন": "দেবেন", "দিব": "দেব",
+    "নিয়াছে": "নিয়েছে", "নিয়াছি": "নিয়েছি",
+    "নিয়াছেন": "নিয়েছেন", "নিতেছে": "নিচ্ছে",
+    "নিতেছি": "নিচ্ছি", "নিতেছেন": "নিচ্ছেন",
+    "নিবে": "নেবে", "নিবেন": "নেবেন", "নিব": "নেব",
+    "লইল": "নিল", "লইলেন": "নিলেন", "লইয়াছে": "নিয়েছে",
+    # Round 12 সাধু pronouns / imperative -হ forms.
+    "ইহারা": "এরা", "উহারা": "ওরা", "কাহারা": "কারা",
+    "যাহারা": "যারা", "ইহাদের": "এদের", "উহাদের": "ওদের",
+    "কাহাদের": "কাদের", "যাহাদের": "যাদের", "কেহ": "কেউ",
+    "করহ": "করো", "বলহ": "বলো", "দেখহ": "দেখো",
+    "শুনহ": "শোনো", "পড়হ": "পড়ো", "লিখহ": "লেখো",
+    "খেলহ": "খেলো", "থাকহ": "থাকো", "আসহ": "এসো",
+    "হউক": "হোক",
+})
 BN_SADHU_TO_CHOLITO = {k.rstrip("2"): v
                        for k, v in BN_SADHU_TO_CHOLITO.items()
                        if k.rstrip("2") != v}
@@ -2136,7 +2248,11 @@ _BN_FUTURE_TRIPLES = [
 ]
 BN_PERSON_VERB = {"আমি": {}, "আমরা": {}, "তুমি": {},
                   "সে": {}, "তারা": {}, "আপনি": {}, "আপনারা": {},
-                  "তুই": {}, "তিনি": {}, "তাঁরা": {}}
+                  "তুই": {}, "তিনি": {}, "তাঁরা": {},
+                  # Round 12: তোমরা (তুমি-forms), ওরা/এরা/যারা/
+                  # ও/এ (সে-forms) were missing entirely.
+                  "তোমরা": {}, "ওরা": {}, "এরা": {}, "যারা": {},
+                  "ও": {}, "এ": {}}
 for _f1, _f2, _f3 in _BN_FUTURE_TRIPLES:
     # আমি-form also spelled with ো (যাবো), তুই-form stem+বি
     # (যাবি), তিনি/তাঁরা take the আপনি-form (যাবেন).
@@ -2145,7 +2261,8 @@ for _f1, _f2, _f3 in _BN_FUTURE_TRIPLES:
         BN_PERSON_VERB[_pron][_f2] = _f1
         BN_PERSON_VERB[_pron][_f3] = _f1
         BN_PERSON_VERB[_pron][_ftui] = _f1
-    for _pron in ("তুমি", "সে", "তারা"):
+    for _pron in ("তুমি", "তোমরা", "সে", "তারা", "ওরা",
+                  "এরা", "যারা", "ও", "এ"):
         BN_PERSON_VERB[_pron][_f1] = _f2
         BN_PERSON_VERB[_pron][_f1o] = _f2
         BN_PERSON_VERB[_pron][_f3] = _f2
@@ -2171,6 +2288,11 @@ _BN_VERB_QUADS = [
     ("হই", "হও", "হয়", "হন"), ("আছি", "আছো", "আছে", "আছেন"),
     # Round 11 য়/ই verbs: পাওয়া/রওয়া present paradigms.
     ("পাই", "পাও", "পায়", "পান"), ("রই", "রও", "রয়", "রন"),
+    # Round 12 য়-verbs: শোয়া/বওয়া/সওয়া/ধাওয়া. আপনি-form =
+    # সে-form (colloquial-neutral; শোন is 'listen!', ধান is
+    # 'paddy', বন is 'forest' — never suggested here).
+    ("শুই", "শোও", "শোয়", "শোয়"), ("বই", "বও", "বয়", "বয়"),
+    ("সই", "সও", "সয়", "সয়"), ("ধাই", "ধাও", "ধায়", "ধায়"),
     ("গেলাম", "গেলে", "গেল", "গেলেন"),
     ("করলাম", "করলে", "করল", "করলেন"),
     ("খেলাম", "খেলে", "খেল", "খেলেন"),
@@ -2273,8 +2395,9 @@ _BN_VERB_QUADS = [
 ]
 for _quad in _BN_VERB_QUADS:
     for _prons, _form in ((("আমি", "আমরা"), _quad[0]),
-                          (("তুমি",), _quad[1]),
-                          (("সে", "তারা"), _quad[2]),
+                          (("তুমি", "তোমরা"), _quad[1]),
+                          (("সে", "তারা", "ওরা", "এরা", "যারা",
+                            "ও", "এ"), _quad[2]),
                           (("আপনি", "আপনারা", "তিনি", "তাঁরা"),
                            _quad[3])):
         for _pron in _prons:
@@ -2290,6 +2413,11 @@ for _pron in BN_PERSON_VERB:
     BN_PERSON_VERB[_pron].pop("হাসি", None)
     # পান is also the noun 'betel leaf' (সে পান খায়).
     BN_PERSON_VERB[_pron].pop("পান", None)
+    # বই 'book' / সই 'signature' are nouns in most slots
+    # (সে বই পড়ে, সে সই করল): only the slot rules below
+    # (বোঝা বই, কষ্ট সই sentence-final) may flag them.
+    BN_PERSON_VERB[_pron].pop("বই", None)
+    BN_PERSON_VERB[_pron].pop("সই", None)
 # হওয়া past: সে হলাম -> হলো, তিনি হলো -> হলেন. হলে is the
 # conditional (আমি সফল হলে...), so it is never mapped.
 for _pron, _wrong, _right in (
@@ -2303,14 +2431,18 @@ for _pron, _wrong, _right in (
 # আপনি বই কিনে -> কেনেন): কিনে is the conjunctive form,
 # so it is not a quad member and needs its own map.
 for _pron, _right in (("আমি", "কিনি"), ("আমরা", "কিনি"),
-                      ("তুমি", "কেনো"), ("সে", "কেনে"),
+                      ("তুমি", "কেনো"), ("তোমরা", "কেনো"),
+                      ("সে", "কেনে"), ("ওরা", "কেনে"),
+                      ("এরা", "কেনে"), ("ও", "কেনে"),
                       ("তারা", "কেনে"), ("আপনি", "কেনেন"),
                       ("আপনারা", "কেনেন"),
                       ("তিনি", "কেনেন"), ("তাঁরা", "কেনেন")):
     BN_PERSON_VERB[_pron]["কিনে"] = _right
 # Round 11: দেই is the colloquial আমি-form of দেওয়া; after
 # সে/তুমি/আপনি it must be দেয়/দাও/দেন (সে টাকা দেই -> দেয়).
-for _pron, _right in (("তুমি", "দাও"), ("সে", "দেয়"),
+for _pron, _right in (("তুমি", "দাও"), ("তোমরা", "দাও"),
+                      ("সে", "দেয়"), ("ওরা", "দেয়"),
+                      ("এরা", "দেয়"), ("ও", "দেয়"),
                       ("তারা", "দেয়"), ("আপনি", "দেন"),
                       ("আপনারা", "দেন"), ("তিনি", "দেন"),
                       ("তাঁরা", "দেন")):
@@ -2363,6 +2495,43 @@ for _pron, _right in (("তুমি", "ওঠো"), ("সে", "ওঠে"),
 BN_PERSON_VERB = {
     _norm_bn(k): {_norm_bn(a): _norm_bn(b) for a, b in v.items()}
     for k, v in BN_PERSON_VERB.items()}
+# Round 12 bare-subject agreement: আমি/তুমি verb forms after a
+# bare name/noun subject (রহিম যাই, বাবা যাই, শিক্ষক আসি).
+# সে-form after a bare subject is never flagged (রহিম যায় /
+# রহিম যান are both acceptable); honorific subjects take the
+# আপনি-form as the suggested fix.
+_BN_QUAD_BY_FORM = {}
+for _q in _BN_VERB_QUADS:
+    for _f in (_q[0], _q[1]):
+        _BN_QUAD_BY_FORM.setdefault(_norm_bn(_f), _q)
+_BN_FUTURE_BY_FORM = {}
+for _t in _BN_FUTURE_TRIPLES:
+    for _f in (_t[0], _t[1]):
+        _BN_FUTURE_BY_FORM.setdefault(_norm_bn(_f), _t)
+_BN_BARE_HON = {_norm_bn(x) for x in (
+    "বাবা", "দাদা", "দাদি", "নানা", "নানি", "শিক্ষক", "আপা",
+    "ভাইয়া", "স্যার", "ম্যাডাম", "চাচা", "চাচি", "মামা", "মামি",
+    "খালা", "ফুফু", "ডাক্তার", "অধ্যাপক", "প্রধানশিক্ষক")}
+_BN_BARE_SUBJECTS = _BN_BARE_HON | {_norm_bn(x) for x in (
+    "মা", "রহিম", "করিম", "আরিফ", "তানভীর", "ইমরান", "হাসান",
+    "মাহমুদ", "রফিক", "শরীফ", "জামাল", "কামাল", "সেলিম",
+    "নাসির", "মনির", "সুমন", "রুবেল", "শাকিল", "সাকিব",
+    "তামিম", "লিটন", "মুশফিক", "মাশরাফি", "ফাতেমা", "শারমিন",
+    "নুসরাত", "ফারজানা", "রোকেয়া", "শাহানা", "আয়েশা",
+    "মরিয়ম", "খাদিজা", "ছাত্র", "ছাত্রী", "কৃষক", "শ্রমিক",
+    "লোক", "মহিলা", "পুরুষ", "বন্ধু", "ভাই", "বোন", "শিশু",
+    "ছেলে", "মেয়ে", "মানুষ", "গায়ক", "লেখক", "কবি", "নারী",
+    "অতিথি", "রোগী", "যাত্রী", "কর্মী", "সদস্য", "নাগরিক",
+    "বৃদ্ধ", "রাজা", "রানী", "জেলে", "দোকানদার", "চালক",
+    "পুলিশ", "সৈনিক", "খেলোয়াড়", "অভিনেতা", "শিল্পী",
+    "প্রকৌশলী", "নার্স", "রাঁধুনি", "কামার", "কুমার", "তাঁতি",
+    "মাঝি", "রাখাল", "পিয়ন", "দারোয়ান", "মালি", "ধোপা",
+    "নাপিত", "মুচি", "কসাই", "কুকুর", "বিড়াল", "পাখি",
+    "গরু", "ছাগল", "মুরগি", "হাঁস", "ঘোড়া", "বাঘ", "সিংহ",
+    "হাতি", "মাছ")}
+# Noun readings of আমি/তুমি forms: never verb-flag these.
+_BN_BARE_EXCLUDE = {_norm_bn(x) for x in (
+    "হাসি", "গান", "পান", "বই", "সই", "বলি", "মানব", "দেব")}
 # Every future paradigm form counts as a future verb for the
 # না-order and tense rules (খেলব was missing: না খেলব unflagged).
 BN_FUTURE_VERBS |= {_norm_bn(f) for _t in _BN_FUTURE_TRIPLES
@@ -3533,10 +3702,26 @@ def _rule_issues(text: str, tokens, strict: bool,
             _fix = _norm_bn("হাস") + _nw[len(_norm_bn("হাঁস")):]
         elif _nw == _norm_bn("নেয়") and (
                 _bn_all & {_norm_bn(x) for x in ("কেউ", "কিছু")}
-                or _norm_bn("কাছে") in _bn_all) and not (
+                or _norm_bn("কাছে") in _bn_all
+                # Round 12 existential frame: possessive/
+                # locative opening + inanimate noun + নেয়
+                # (আমার পকেটে টাকা নেয়, এখানে জায়গা নেয়).
+                # A name/pronoun subject opening (রহিম পকেটে
+                # টাকা নেয় = taking) never matches.
+                or (tokens and _norm_bn(tokens[0][0]) in {
+                    _norm_bn(x) for x in (
+                        "আমার", "তোমার", "তার", "আপনার",
+                        "তাদের", "আমাদের", "এখানে", "সেখানে",
+                        "ঘরে", "বাড়িতে", "টেবিলে", "ব্যাগে",
+                        "পকেটে")}
+                    and _prev in {_norm_bn(x) for x in (
+                        "টাকা", "জায়গা", "বই", "কলম", "খাবার",
+                        "পানি", "চাল", "সময়", "সুযোগ", "আসন",
+                        "সিট", "কিছু", "কেউ")})) and not (
                 _bn_all & {_norm_bn(x) for x in (
                     "সে", "তিনি", "তারা", "তুমি", "আপনি",
-                    "আমি", "আমরা")}):
+                    "আমি", "আমরা", "তোমরা", "ওরা", "এরা",
+                    "তাঁরা")}):
             # Existential slot: ঘরে কেউ নেয় / আমার কাছে টাকা
             # নেয় -> নেই (সে আমার কাছে বই নেয় stays correct).
             _fix = "নেই"
@@ -3546,7 +3731,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                  if t[3] == "bn" and _norm_bn(t[0]) in {
                      _norm_bn(x) for x in (
                          "সে", "তিনি", "তারা", "তুমি",
-                         "আপনি", "আপনারা", "তাঁরা")}), None)
+                         "আপনি", "আপনারা", "তাঁরা",
+                         # Round 12: আমি/আমরা/তোমরা/ওরা/এরা
+                         # taking slots (আমি বইটা নেই -> নিই).
+                         "আমি", "আমরা", "তোমরা", "ওরা",
+                         "এরা", "যারা", "ও", "এ")}), None)
             if _subj and _prev and _prev not in {
                     _norm_bn(x) for x in (
                         "এখন", "আজ", "কাল", "আর", "ভালো",
@@ -3562,8 +3751,154 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _fix = {
                     _norm_bn("সে"): "নেয়",
                     _norm_bn("তারা"): "নেয়",
+                    _norm_bn("ওরা"): "নেয়",
+                    _norm_bn("এরা"): "নেয়",
+                    _norm_bn("যারা"): "নেয়",
+                    _norm_bn("ও"): "নেয়",
+                    _norm_bn("এ"): "নেয়",
                     _norm_bn("তুমি"): "নাও",
+                    _norm_bn("তোমরা"): "নাও",
+                    _norm_bn("আমি"): "নিই",
+                    _norm_bn("আমরা"): "নিই",
                 }.get(_subj, "নেন")
+        if _fix is None:
+            # --- Round 12 BN slots (warning, slot-guarded) ---
+            _final = _i == len(tokens) - 1
+            _ctx = _bn_all
+            def _has(*ws):
+                return bool(_ctx & {_norm_bn(x) for x in ws})
+            if _nw == _norm_bn("বই") and _final and _has(
+                    "বোঝা", "ভার", "মাল") and _has(
+                    "সে", "তারা", "ওরা", "এরা", "তিনি", "তাঁরা"):
+                _fix = "বয়"  # সে বোঝা বই -> বয় (বওয়া)
+            elif _nw == _norm_bn("সই") and _final and _prev in {
+                    _norm_bn(x) for x in (
+                        "কষ্ট", "ব্যথা", "যন্ত্রণা")} and _has(
+                    "সে", "তারা", "ওরা", "এরা", "তিনি", "তাঁরা"):
+                _fix = "সয়"  # সে কষ্ট সই -> সয় (সওয়া)
+            elif _nw == _norm_bn("তারা") and _has(
+                    "এলেন", "গেলেন", "বললেন", "করলেন", "আসেন",
+                    "যান", "বলেন", "করেন", "দেন", "নেন", "খান",
+                    "পড়েন", "লেখেন", "শোনেন", "দেখেন", "থাকেন",
+                    "হবেন", "যাবেন", "আসবেন", "করবেন", "খাবেন",
+                    "বলবেন", "দেবেন", "নেবেন"):
+                _fix = "তাঁরা"  # তারা এলেন -> তাঁরা এলেন
+            elif _nw == _norm_bn("তাঁরা") and _has(
+                    "এলো", "গেল", "বলল", "করল", "আসে", "যায়",
+                    "বলে", "করে", "দেয়", "নেয়", "খায়", "পড়ে"):
+                _fix = "তারা"
+            elif _nw == _norm_bn("হাঁটে") and (
+                    _next in {_norm_bn(x) for x in (
+                        "সপ্তাহে", "কাল", "আজ", "সকালে")}
+                    or _has("বসবে", "বসে", "মেলা")) and not _has(
+                    "সে", "আমি", "তুমি", "আপনি", "তারা", "ওরা"):
+                _fix = "হাটে"  # হাঁটে বাজার বসে -> হাটে
+            elif _nw == _norm_bn("হাটা") and _has(
+                    "সকালে", "রোজ", "প্রতিদিন", "ব্যায়াম",
+                    "করে", "করি", "করো"):
+                _fix = "হাঁটা"
+            elif _nw == _norm_bn("কাঁদা") and _has(
+                    "মাঠে", "রাস্তায়", "জমে", "জমেছে", "মাটি",
+                    "পায়ে", "কাদা"):
+                _fix = "কাদা"
+            elif _nw.startswith(_norm_bn("কাদ")) and _nw[
+                    len(_norm_bn("কাদ")):] in {
+                    _norm_bn(x) for x in (
+                        "তে", "ছে", "ছি", "ছেন", "ল", "লাম",
+                        "লেন", "বে", "ব")} and (
+                    _has("শিশু", "শিশুটি", "বাচ্চা", "বাচ্চাটা",
+                         "মেয়ে", "ছেলে", "কাঁদতে")
+                    or _next == _nw or _prev == _nw):
+                _fix = _norm_bn("কাঁদ") + _nw[len(_norm_bn("কাদ")):]
+            elif _nw == _norm_bn("বাঁধা") and _has(
+                    "পথে", "পেয়ে", "এলে", "আসে", "দিল",
+                    "দেওয়া", "বিপদ", "বাধা"):
+                _fix = "বাধা"
+            elif _nw == _norm_bn("বাধা") and _has(
+                    "গরু", "গরুটা", "ছাগল", "গাছে", "গাছের",
+                    "খুঁটি", "দড়ি", "নৌকা", "বোঝা"):
+                _fix = "বাঁধা"
+            elif _nw == _norm_bn("চাপা") and _has(
+                    "ফুল", "ফুলের", "গাছে", "ফুটেছে", "গন্ধ"):
+                _fix = "চাঁপা"
+            elif _nw == _norm_bn("চাঁপা") and _has(
+                    "পড়ে", "পড়ল", "কথা", "কথাটা", "গেল",
+                    "দিয়ে", "রাখা"):
+                _fix = "চাপা"
+            elif _nw == _norm_bn("দাঁড়ি") and _has(
+                    "মুখে", "মুখের", "রেখেছেন", "রাখে", "সাদা",
+                    "পাকা", "গোঁফ"):
+                _fix = "দাড়ি"
+            elif _nw == _norm_bn("দাড়ি") and _has(
+                    "বাক্যের", "বাক্য", "শেষে", "দাও", "চিহ্ন",
+                    "যতি"):
+                _fix = "দাঁড়ি"
+            elif _nw == _norm_bn("বাসি") and _has(
+                    "বাজিয়ে", "বাজায়", "বাজানো", "সুর"):
+                _fix = "বাঁশি"
+            elif _nw == _norm_bn("বাঁশি") and _next in {
+                    _norm_bn(x) for x in (
+                        "ভাত", "খাবার", "রুটি", "তরকারি")}:
+                _fix = "বাসি"
+            elif _nw == _norm_bn("কাটা") and _has(
+                    "গাছে", "গাছের", "সাবধানে", "লাগবে",
+                    "বিঁধে", "পায়ে"):
+                _fix = "কাঁটা"
+            elif _nw == _norm_bn("গাথা") and _has(
+                    "মালা", "মালাটা", "ফুল", "সুতা", "সুঁই"):
+                _fix = "গাঁথা"
+            elif _nw == _norm_bn("পাক") and _has(
+                    "কাদা", "কাদায়", "মাটি", "আটকে", "পাঁক"):
+                _fix = "পাঁক"
+            elif _nw == _norm_bn("পাঁক") and _has(
+                    "ভাত", "আম", "ফল", "রান্না", "হচ্ছে",
+                    "ধরেছে", "কাঁঠাল"):
+                _fix = "পাক"
+            else:
+                # Inflected চন্দ্রবিন্দু stems: typed stem +
+                # suffix, semantic context decides.
+                for _stem, _fstem, _sufs, _words in (
+                        ("কাচ", "কাঁচ",
+                         ("", "ের", "টা", "ে", "গুলো", "া"),
+                         ("জানালা", "জানালার", "গ্লাস", "বোতল",
+                          "ভেঙে", "ভেঙেছে", "আয়না", "আম",
+                          "মরিচ", "সবজি")),
+                        ("বাক", "বাঁক", ("", "টা", "ে", "ের"),
+                         ("নদী", "নদীর", "রাস্তা", "পথ", "ঘুরে",
+                          "মোড়", "গেছে")),
+                        ("হাস", "হাঁস",
+                         ("গুলো", "গুলোর", "গুলোকে", "েরা"),
+                         ("পুকুরে", "ডিম", "সাঁতার", "পাড়ে",
+                          "নদীতে")),
+                        ("শাখা", "শাঁখা", ("গুলো", "গুলোর"),
+                         ("পরে", "পরেছে", "হাতে", "সাজল",
+                          "মেয়েটি", "বধূ")),
+                        ("বাসঝাড়", "বাঁশঝাড়", ("", "ে", "ের"),
+                         ("পাখি", "ডাকে", "গাছ", "বাগান")),
+                        ("বাসবাগান", "বাঁশবাগান", ("", "ে", "ের"),
+                         ("পাখি", "ডাকে", "গাছ")),
+                        ("চাদ", "চাঁদ", ("টা", "ের", "ে"),
+                         ("আকাশে", "উঠেছে", "মেঘে", "আলো",
+                          "ঢাকা", "রাত")),
+                        ("ফাক", "ফাঁক", ("টা", "গুলো", "ে"),
+                         ("দিয়ে", "আলো", "বাতাস", "ঢোকে",
+                          "আসে")),
+                        ("বাধ", "বাঁধ", ("টা", "ের", "ে"),
+                         ("ভেঙে", "পানি", "নদী", "ঢুকল",
+                          "ভেঙেছে")),
+                        ("হাড়ি", "হাঁড়ি",
+                         ("গুলোতে", "টা", "তে", "র", "গুলো"),
+                         ("ভাত", "রান্না", "দুধ", "পানি",
+                          "চুলা", "হচ্ছে")),
+                        ("তাতি", "তাঁতি", ("", "রা", "র", "দের"),
+                         ("কাপড়", "বোনে", "শাড়ি", "তাঁত",
+                          "বুনে"))):
+                    _ns, _nf = _norm_bn(_stem), _norm_bn(_fstem)
+                    if _nw.startswith(_ns) and _nw[len(_ns):] in {
+                            _norm_bn(x) for x in _sufs} and _has(
+                            *_words):
+                        _fix = _nf + _nw[len(_ns):]
+                        break
         if _fix:
             issues.append(_issue(
                 _st, _en, _w, "confusable", "bn", [_fix],
@@ -3719,6 +4054,27 @@ def _rule_issues(text: str, tokens, strict: bool,
                     break
                 tw = _norm_bn(t[0])
                 if tw in BN_PERSON_VERB:
+                    if tw in (_norm_bn("ও"), _norm_bn("এ")):
+                        # ও is also 'and' (রসুন ও পেঁয়াজ
+                        # কিনলাম) and এ a demonstrative
+                        # (এ মাসে যাব, এ বইটা পড়ি): only a
+                        # sentence-initial ও/এ with no
+                        # classifier object before the verb
+                        # is a pronoun subject (round 12).
+                        _ti = tokens.index(t)
+                        _between = [_norm_bn(x[0]) for x in
+                                    tokens[_ti + 1:idx]]
+                        if _ti != 0 or any(
+                                x.endswith(tuple(
+                                    _norm_bn(y) for y in (
+                                        "টা", "টি", "খানা")))
+                                for x in _between) or (
+                                tw == _norm_bn("এ") and
+                                _between and _between[0]
+                                .endswith(tuple(
+                                    _norm_bn(y) for y in (
+                                        "তে", "য়ে", "ে", "য়")))):
+                            continue
                     pron = t
                     break
                 if tw in BN_PAST_VERBS or tw in BN_FUTURE_VERBS \
@@ -3773,12 +4129,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _pore_fix = True
             if pron is not None:
                 fix = BN_PERSON_VERB.get(_norm_bn(pron[0]), {}).get(nw)
+                # Compound subject আমি ও সে যাই / তুমি ও সে
+                # যাও: either person form is acceptable.
+                _pre_lows = [_norm_bn(t[0])
+                             for t in tokens[max(0, idx - 6):idx]]
+                if any(a in {_norm_bn(x) for x in (
+                        "আমি", "আমরা", "তুমি", "আপনি")}
+                       and b in {_norm_bn(x) for x in ("ও", "এবং")}
+                       for a, b in zip(_pre_lows, _pre_lows[1:])):
+                    fix = None
                 # করে/হয়ে/বলে-type forms are usually conjunctive
                 # participles (অনুগ্রহ করে, কাজ করে): only flag
                 # when the pronoun is immediately before the verb.
                 if _pore_fix:
                     fix = None
                 if fix and nw in {_norm_bn(x) for x in (
+                        "কিনে",
                         "করে", "হয়", "বলে", "দেখে", "শুনে",
                         "পড়ে", "লেখে", "খেলে", "থাকে", "জানে",
                         "বোঝে", "শেখে", "পারে", "বসে", "চলে",
@@ -3829,11 +4195,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     "মিলছে না।"))
             # Round 10: animate noun subject takes সে-form
             # (শিশুটি কাঁদি -> কাঁদে, ছেলেটা বসছি -> বসছে).
-            # Pro-drop first person (বই কিনলাম) is safe: the
-            # subject must be an animate noun + টি/টা/রা and
-            # no আমি/তুমি/আপনি may precede.
-            if pron is None and not any(
-                    i.start == start for i in issues):
+            # Round 12: bare name/noun subject at sentence
+            # start too (রহিম যাই -> যায়, বাবা যাই -> যান,
+            # শিক্ষক আসি -> আসেন). Pro-drop first person
+            # (বই কিনলাম) is safe: an explicit subject is
+            # required and no আমি/তুমি/আপনি may precede.
+            if pron is None and nw not in _BN_BARE_EXCLUDE \
+                    and not any(i.start == start for i in issues):
                 _hon10 = {_norm_bn(q[3])
                           for q in _BN_VERB_QUADS} | {
                     _norm_bn(t[2]) for t in _BN_FUTURE_TRIPLES}
@@ -3843,7 +4211,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                 if _fix10 and not any(
                         _norm_bn(t[0]) in {_norm_bn(x) for x in (
                             "আমি", "আমরা", "তুমি", "আপনি",
-                            "আপনারা", "তুই")}
+                            "আপনারা", "তুই", "তোমরা")}
                         for t in tokens[max(0, idx - 4):idx]):
                     _anim = {_norm_bn(x) for x in (
                         "শিশু", "ছেলে", "মেয়ে", "মানুষ", "শিক্ষক",
@@ -3852,27 +4220,126 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "শ্রমিক", "খেলোয়াড়", "গায়ক", "লেখক",
                         "কবি", "নারী", "অতিথি", "রোগী", "যাত্রী",
                         "কর্মী", "সদস্য", "নাগরিক", "বৃদ্ধ",
-                        "রাজা", "রানী", "মা", "বাবা")}
-                    for _t in tokens[max(0, idx - 3):idx]:
-                        if _t[3] != "bn":
+                        "রাজা", "রানী", "মা", "বাবা", "কুকুর",
+                        "বিড়াল", "পাখি", "গরু", "ছাগল",
+                        "মুরগি", "হাঁস", "ঘোড়া")}
+                    _bare_fix = None
+                    # Bare subject: sentence-initial (or after
+                    # a time adverb), verb within 4 tokens.
+                    for _si in (0, 1):
+                        if _si >= idx or idx - _si > 4:
                             continue
-                        _tw = _norm_bn(_t[0])
-                        for _clf in ("টি", "টা", "রা", "গুলো"):
-                            _clf = _norm_bn(_clf)
-                            if _tw.endswith(_clf) and \
-                                    _tw[:-len(_clf)] in _anim:
-                                issues.append(_issue(
-                                    start, end, w,
-                                    "subject-verb", "bn",
-                                    [_fix10],
-                                    severity="warning",
-                                    explanation="কর্তা অনুযায়ী "
-                                                "ক্রিয়ার রূপ "
-                                                "মিলছে না।"))
-                                break
-                        else:
+                        if _si == 1 and _norm_bn(
+                                tokens[0][0]) not in {
+                                _norm_bn(x) for x in (
+                                    "কাল", "আজ", "সকালে", "রাতে",
+                                    "প্রতিদিন", "এখন", "রোজ")}:
                             continue
-                        break
+                        _subj_w = _norm_bn(tokens[_si][0])
+                        if _subj_w not in _BN_BARE_SUBJECTS:
+                            continue
+                        if "," in text[tokens[_si][2]:start]:
+                            continue  # vocative: মা, আমি যাই
+                        # Object-fronting guard: মাছ কিনলাম /
+                        # রহিম দেখলাম (pro-drop আমি, bare noun
+                        # is the object). A transitive আমি/
+                        # তুমি form needs a complement between
+                        # subject and verb (মা চা খাই, আপা বই
+                        # দেই); intransitives (রহিম যাই,
+                        # শিক্ষক আসি) flag on their own.
+                        _intrans = {_norm_bn(x) for x in (
+                            "যাই", "যাও", "আসি", "আসো", "থাকি",
+                            "থাকো", "হই", "হও", "আছি", "আছো",
+                            "শুই", "শোও", "বসি", "বসো", "চলি",
+                            "চলো", "উঠি", "ওঠো", "নামি", "নামো",
+                            "ফিরি", "ফেরো", "ঘুমাই", "ঘুমাও",
+                            "কাঁদি", "কাঁদো", "নাচি", "নাচো",
+                            "হাঁটি", "হাঁটো", "খেলি", "খেলো",
+                            "গেলাম", "গেলে", "আসলাম", "আসলে",
+                            "বসলাম", "উঠলাম", "চললাম", "নামলাম",
+                            "ঘুমালাম", "কাঁদলাম", "নাচলাম",
+                            "যাচ্ছি", "আসছি", "হচ্ছি", "থাকছি",
+                            "বসছি", "চলছি", "উঠছি", "নামছি",
+                            "ফিরছি", "ঘুমাচ্ছি", "কাঁদছি",
+                            "নাচছি", "হাঁটছি", "খেলছি", "যাব",
+                            "যাবে", "আসব", "থাকব", "হব", "বসব",
+                            "চলব", "উঠব", "নামব", "ফিরব",
+                            "ঘুমাব", "কাঁদব", "নাচব", "হাঁটব",
+                            "খেলব", "রই", "রও", "ধাই", "ধাও")}
+                        if nw not in _intrans:
+                            _between = [
+                                _norm_bn(t[0]) for t in
+                                tokens[_si + 1:idx]]
+                            _compl = [t for t in _between
+                                      if t in {_norm_bn(x)
+                                               for x in (
+                                          "আমাকে", "তাকে", "কাকে",
+                                          "আমাদের", "তোমাকে",
+                                          "আপনাকে")}
+                                      or (t not in {
+                                          _norm_bn(x) for x in (
+                                              "কাল", "আজ",
+                                              "প্রতিদিন", "রোজ",
+                                              "এখন", "তাড়াতাড়ি",
+                                              "খুব", "আর", "ও",
+                                              "এবং")}
+                                          and not t.endswith(
+                                              tuple(_norm_bn(x)
+                                                    for x in (
+                                                  "তে", "য়ে",
+                                                  "ে", "য়"))))]
+                            if not _compl:
+                                continue
+                        _quad = _BN_QUAD_BY_FORM.get(nw)
+                        _trip = _BN_FUTURE_BY_FORM.get(nw)
+                        if nw in {_norm_bn("দেই"),
+                                  _norm_bn("কিনে")} and \
+                                nxt is None:
+                            _bare_fix = (
+                                "দেন" if nw == _norm_bn("দেই")
+                                else "কেনেন") if \
+                                _subj_w in _BN_BARE_HON else (
+                                "দেয়" if nw == _norm_bn("দেই")
+                                else "কেনে")
+                            break
+                        if _subj_w in _BN_BARE_HON:
+                            if _quad:
+                                _bare_fix = _quad[3]
+                            elif _trip:
+                                _bare_fix = _trip[2]
+                        elif _quad:
+                            _bare_fix = _quad[2]
+                        elif _trip:
+                            _bare_fix = _trip[1]
+                        if _bare_fix:
+                            break
+                    if _bare_fix and _norm_bn(_bare_fix) != nw:
+                        issues.append(_issue(
+                            start, end, w, "subject-verb", "bn",
+                            [_bare_fix], severity="warning",
+                            explanation="কর্তা অনুযায়ী ক্রিয়ার "
+                                        "রূপ মিলছে না।"))
+                    else:
+                        for _t in tokens[max(0, idx - 3):idx]:
+                            if _t[3] != "bn":
+                                continue
+                            _tw = _norm_bn(_t[0])
+                            for _clf in ("টি", "টা", "রা", "গুলো"):
+                                _clf = _norm_bn(_clf)
+                                if _tw.endswith(_clf) and \
+                                        _tw[:-len(_clf)] in _anim:
+                                    issues.append(_issue(
+                                        start, end, w,
+                                        "subject-verb", "bn",
+                                        [_fix10],
+                                        severity="warning",
+                                        explanation="কর্তা অনুযায়ী "
+                                                    "ক্রিয়ার রূপ "
+                                                    "মিলছে না।"))
+                                    break
+                            else:
+                                continue
+                            break
             # --- Round 4 BN syntax (all warning, accept-only) ---
             # অপ্রাণীবাচক কর্মে কে নয়: ভাতকে -> ভাত
             _inan_stem = nw[:-2] if nw.endswith(
@@ -4356,7 +4823,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _homo = "তাঁর"
             elif _homo is None and nw == _norm_bn("সই") and \
                     _prev_bn in {_norm_bn(x) for x in (
-                        "কষ্ট", "ব্যথা", "যন্ত্রণা")}:
+                        "কষ্ট", "ব্যথা", "যন্ত্রণা")} and \
+                    _nxt_bn in {_norm_bn(x) for x in (
+                        "হয়", "হবে", "করা", "করতে", "হচ্ছে")}:
+                # কষ্ট সই হয় না -> সহ্য; sentence-final
+                # আমি/সে কষ্ট সই is the verb সওয়া (round 12).
                 _homo = "সহ্য"
             elif _homo is None and nw == _norm_bn("চালা") and \
                     _prev_bn in {_norm_bn(x) for x in (
@@ -4829,7 +5300,11 @@ def _rule_issues(text: str, tokens, strict: bool,
         # runned/sitted -> went/bought/taught/ran/sat. The
         # stem must be a known irregular verb whose real past
         # is not the regular -ed form (walked/played safe).
-        if low.endswith("ed") and len(low) > 3:
+        if low.endswith("ed") and len(low) > 3 and not (
+                # seed/deed-type known words are nouns, not
+                # see+ed (round 12 raw-FP audit).
+                en_checker is not None
+                and en_checker._root_known(low)):
             _stems = [low[:-2], low[:-1]]
             if len(low) > 4 and low[-3] == low[-4]:
                 _stems.append(low[:-3])
@@ -5633,6 +6108,500 @@ def _rule_issues(text: str, tokens, strict: bool,
                     issues.append(_issue(
                         start, end, w, "confusable", "en",
                         [_fix11], severity="warning"))
+        # --- Round 12 confusables (slot-guarded, warning) ----
+        # Fresh pairs not in the round 9/11 tables: aisle/isle,
+        # ascent/assent, berth/birth, bloc/block, boarder/
+        # border, born/borne, bridal/bridle, cache/cash,
+        # canvas/canvass, casual/causal, cede/seed, ceiling/
+        # sealing, cellar/seller, chute/shoot, sight/site,
+        # colonel/kernel, conscience/conscious, corps/corpse,
+        # creak/creek, cue/queue, dairy/diary, device/devise,
+        # elicit/illicit, eligible/illegible, emigrate/
+        # immigrate, faint/feint, faze/phase, flour/flower,
+        # hangar/hanger, hoarse/horse, imply/infer, knead/
+        # need, leak/leek, loath/loathe, palate/palette,
+        # pedal/petal, plum/plumb, pole/poll, populace/
+        # populous, prescribe/proscribe, prostate/prostrate,
+        # quay/key, raise/raze, read/reed, right/write, rout/
+        # route, scull/skull, serf/surf, sleight/slight,
+        # stair/stare, stile/style, summary/summery, tenet/
+        # tenant, verses/versus, tire/tyre, wail/whale, weigh/
+        # way, wet/whet, wreak/reek, yolk/yoke. Every non-empty
+        # guard must match; the correct member in its own
+        # semantic slot is never flagged.
+        for _typed, _fix, _prevs, _nexts, _sent in (
+                ("isle", "aisle", ("the", "a", "this", "that"),
+                 ("in", "between", "was", "is"),
+                 ("shop", "store", "supermarket", "plane",
+                  "seat", "shelves", "theatre", "church",
+                  "library", "market")),
+                ("aisle", "isle", (), (),
+                 ("coast", "sea", "island", "sailed", "sail",
+                  "boat", "ocean", "shore", "beach")),
+                ("assent", "ascent",
+                 ("his", "her", "the", "my", "your", "their"),
+                 ("to", "of", "was", "is"),
+                 ("hill", "mountain", "climb", "climbing",
+                  "slow", "steep", "peak", "quick", "safe")),
+                ("ascent", "assent",
+                 ("her", "his", "the", "my", "your", "their"),
+                 ("to", "for"),
+                 ("plan", "agreement", "proposal", "gave",
+                  "give", "given", "consent", "approval",
+                  "nodded")),
+                ("berth", "birth", (), ("was", "is", "in", "of",
+                 "on"),
+                 ("baby", "baby's", "born", "date",
+                  "certificate", "birthday", "celebrated",
+                  "yesterday")),
+                ("birth", "berth",
+                 ("lower", "upper", "the", "my", "her", "his"),
+                 ("on", "in", "was", "is", "near"),
+                 ("train", "ship", "boat", "slept", "sleep",
+                  "cabin", "ferry", "window", "comfortable")),
+                ("block", "bloc", ("voting", "the", "a", "this"),
+                 ("opposed", "voted", "votes", "oppose",
+                  "agreed"),
+                 ("voting", "vote", "law", "party", "countries",
+                  "nations", "trade")),
+                ("bloc", "block", ("a", "the", "this", "that"),
+                 ("of", "was", "is", "blocked"),
+                 ("wood", "road", "stone", "concrete", "ice",
+                  "door", "move")),
+                ("border", "boarder", ("the", "a", "this"),
+                 ("at", "in", "pays", "lives", "eats"),
+                 ("hostel", "room", "rent", "house", "school",
+                  "family", "monthly")),
+                ("boarder", "border", ("the", "a", "this"),
+                 ("into", "across", "was", "is", "closed"),
+                 ("crossed", "cross", "india", "country",
+                  "closed", "night", "passport")),
+                ("born", "borne", ("was", "were", "been"),
+                 ("by",),
+                 ("cost", "loss", "burden", "expenses",
+                  "weight")),
+                ("bridle", "bridal", ("the", "a", "this", "her"),
+                 ("dress", "shop", "party", "gown", "shoes",
+                  "veil", "bouquet"), ()),
+                ("bridal", "bridle", ("the", "a", "this"),
+                 ("on", "of", "was", "wore"),
+                 ("horse", "pony", "mare")),
+                ("cache", "cash", ("in", "with", "the"),
+                 ("at", "for", "please", ""),
+                 ("paid", "pay", "shop", "bill", "money",
+                  "price", "pocket")),
+                ("cash", "cache", ("browser", "the", "a"),
+                 ("stores", "store", "cleared", "clear", "is",
+                  "today"),
+                 ("browser", "pages", "computer", "phone",
+                  "app", "website")),
+                ("canvass", "canvas", ("of", "the", "a"),
+                 ("", "bag", "shoes", "tent"),
+                 ("tent", "bag", "made", "shoes", "painting",
+                  "artist", "bags", "last")),
+                ("canvas", "canvass",
+                 ("will", "to", "can", "must", "should"),
+                 ("the", "a", "for"),
+                 ("votes", "village", "area", "election",
+                  "opinion", "support", "week")),
+                ("casual", "causal", (),
+                 ("link", "relationship", "relation",
+                  "effect", "connection", "chain", "theory"),
+                 ()),
+                ("causal", "casual", (),
+                 ("clothes", "dress", "shirt", "friday",
+                  "wear", "leave", "meeting", "look"), ()),
+                ("seed", "cede", (),
+                 ("the", "land", "control", "power",
+                  "territory"),
+                 ("government", "board", "control", "power",
+                  "territory", "authority")),
+                ("cede", "seed", ("the", "a", "this", "plant"),
+                 ("in", "of", "needs", ""),
+                 ("soil", "plant", "water", "light", "garden",
+                  "field", "wet")),
+                ("sealing", "ceiling", ("the", "a", "this"),
+                 ("of", "fan", "is", "was", "hangs"),
+                 ("room", "fan", "high", "white", "above",
+                  "house")),
+                ("ceiling", "sealing", (),
+                 ("the", "an", "a", "envelope", "wax"),
+                 ("envelope", "wax", "letter", "minute",
+                  "takes")),
+                ("seller", "cellar", ("the", "a", "this"),
+                 ("below", "in", "is", "was", ""),
+                 ("wine", "house", "potatoes", "stored",
+                  "cool", "dark", "below")),
+                ("cellar", "seller", ("the", "a", "this"),
+                 ("sold", "was", "is", "sells"),
+                 ("sold", "sells", "phone", "shop", "honest",
+                  "market")),
+                ("shoot", "chute", ("the", "a", "this"),
+                 ("to", "for", "is"),
+                 ("clothes", "laundry", "garbage", "rubbish",
+                  "coal", "slide", "blocked")),
+                ("chute", "shoot", ("not", "to", "will", "can"),
+                 ("the", "a", "it", "him"),
+                 ("bird", "ball", "net", "gun", "arrow",
+                  "photo")),
+                ("site", "sight", ("the", "a", "this"),
+                 ("of", "was", "is", "pleased"),
+                 ("mountains", "sea", "beautiful", "pleased",
+                  "eyes", "view", "scene")),
+                ("sight", "site", ("the", "a", "this"),
+                 ("for", "of", "is", "was", "near"),
+                 ("school", "building", "construction",
+                  "ready", "river", "new", "project")),
+                ("kernel", "colonel", (),
+                 ("led", "ordered", "retired", "commanded",
+                  "said", "was"),
+                 ("army", "soldiers", "unit", "officer",
+                  "military")),
+                ("colonel", "kernel", ("a", "the", "this"),
+                 ("of", "fell", "was"),
+                 ("corn", "rice", "nut", "wheat", "grain",
+                  "teeth", "floor")),
+                ("conscious", "conscience",
+                 ("his", "her", "my", "your", "their", "the"),
+                 ("would", "was", "is", "clear"),
+                 ("lie", "clear", "guilt", "moral", "would")),
+                ("conscience", "conscious",
+                 ("is", "are", "was", "were", "be", "became"),
+                 ("after", "of", "and", "now", "again"),
+                 ("surgery", "patient", "talking", "risk",
+                  "aware", "again", "now")),
+                ("corps", "corpse", ("press", "the", "a"),
+                 ("lay", "was", "found", "in"),
+                 ("coffin", "dead", "body", "found", "road",
+                  "grave")),
+                ("corpse", "corps", ("a", "the", "this"),
+                 ("of", "waited", "performed"),
+                 ("engineers", "dancers", "press", "army",
+                  "medical", "diplomatic", "ballet", "outside",
+                  "stage")),
+                ("creak", "creek", ("a", "the", "this", "small"),
+                 ("in", "of", "was", "dried"),
+                 ("forest", "small", "water", "stream",
+                  "dried", "summer", "played")),
+                ("creek", "creak", ("to", "will", "began"),
+                 ("loudly", "", "at"),
+                 ("door", "loudly", "floor", "stair", "old",
+                  "night", "underfoot")),
+                ("queue", "cue", ("a", "the", "my", "this"),
+                 ("to", "for", "was"),
+                 ("start", "speaking", "leave", "actor",
+                  "stage", "gave")),
+                ("cue", "queue", ("the", "a", "this"),
+                 ("for", "at", "moved", "was"),
+                 ("tickets", "bank", "wait", "slowly", "line",
+                  "people")),
+                ("dairy", "diary", ("her", "his", "my", "the", "a"),
+                 ("every", "under", "is", "was"),
+                 ("night", "notes", "pillow", "wrote",
+                  "writes", "keeps", "full")),
+                ("diary", "dairy", ("the", "a", "this"),
+                 ("farm", "sells", "is", "was"),
+                 ("milk", "farm", "fresh", "cows", "products")),
+                ("devise", "device", ("this", "the", "a", "that"),
+                 ("to", "helps", "is", "was"),
+                 ("measure", "heat", "helps", "read", "time",
+                  "money", "electronic", "blind")),
+                ("device", "devise",
+                 ("will", "to", "can", "must"),
+                 ("a", "the", "new", "better"),
+                 ("plan", "method", "way", "system",
+                  "solution")),
+                ("elicit", "illicit", ("is", "are", "was", "the"),
+                 ("here", "trade", "drug"),
+                 ("drug", "trade", "country", "harms",
+                  "illegal")),
+                ("illicit", "elicit",
+                 ("can", "could", "to", "will"),
+                 ("honest", "a", "an", "the", "reply",
+                  "answers"),
+                 ("answers", "reply", "honest", "questions",
+                  "office", "response")),
+                ("illegible", "eligible",
+                 ("is", "are", "was", "be"), ("for", "to"),
+                 ("scholarship", "licence", "license", "vote",
+                  "job", "admission", "driving")),
+                ("eligible", "illegible", ("is", "are", "was"),
+                 ("and", "here", "hard"),
+                 ("handwriting", "writing", "read", "hard",
+                  "notes")),
+                ("immigrate", "emigrate", (), ("out",), ()),
+                ("emigrate", "immigrate", (), ("into",), ()),
+                ("faint", "feint", ("a", "the", "this"),
+                 ("to", "in", "fooled"),
+                 ("left", "match", "defender", "fooled",
+                  "right")),
+                ("feint", "faint", ("felt", "feel", "feels"),
+                 ("in", "and", ""),
+                 ("hot", "sun", "heat", "dizzy")),
+                ("phase", "faze",
+                 ("not", "never", "cannot", "can't", "could"),
+                 ("him", "her", "me", "us", "them", "you"),
+                 ("noise", "at", "all", "today")),
+                ("faze", "phase", ("first", "the", "this", "a"),
+                 ("of", "begins", "ended", "will"),
+                 ("project", "tomorrow", "ended", "begins",
+                  "pass", "soon")),
+                ("flower", "flour", (),
+                 ("in", "and", "is", "to"),
+                 ("cake", "batter", "dough", "wheat", "bread",
+                  "add", "water", "put")),
+                ("flour", "flower", ("a", "the", "red", "this"),
+                 ("bloomed", "opened", "smells", "in", "was"),
+                 ("garden", "spring", "sweet", "red", "bloomed",
+                  "opened")),
+                ("hanger", "hangar", ("a", "the", "large", "this"),
+                 ("", "holds"),
+                 ("planes", "plane", "airport", "holds",
+                  "kept")),
+                ("hangar", "hanger", ("the", "a", "this"),
+                 ("", "for"),
+                 ("coat", "shirt", "hang", "clothes")),
+                ("horse", "hoarse", ("was", "is", "turned", "very"),
+                 ("after", "by", "and", ""),
+                 ("voice", "shouting", "evening", "worried")),
+                ("hoarse", "horse", ("a", "the", "this"),
+                 ("every", "ran", "in", "was"),
+                 ("rides", "ride", "morning", "field", "ran")),
+                ("infer", "imply", ("you", "they", "he", "she"),
+                 ("by", "that", "nothing"),
+                 ("remark", "mean", "silence", "words")),
+                ("imply", "infer", ("i", "we", "you", "they"),
+                 ("that", "the", "from"),
+                 ("words", "angry", "meaning", "context",
+                  "from")),
+                ("need", "knead", ("you", "they", "we"),
+                 ("the", "flour", "dough"),
+                 ("dough", "flour", "minutes", "into")),
+                ("knead", "need", ("i", "we", "you", "they"),
+                 ("your", "a", "more", "help", "time"),
+                 ("help", "today", "pen", "time", "now")),
+                ("leek", "leak", ("to", "began", "will"),
+                 ("from", "at", "in", ""),
+                 ("pipe", "water", "roof", "night", "kitchen",
+                  "flooded")),
+                ("leak", "leek", ("cooked", "a", "the", "green"),
+                 ("soup", "is", "for"),
+                 ("soup", "dinner", "vegetable", "green")),
+                ("loathe", "loath", ("is", "are", "was", "am"),
+                 ("to",),
+                 ("speak", "public", "admit", "leave")),
+                ("loath", "loathe", ("i", "we", "they", "you"),
+                 ("cruelty", "dishonest", "it", "them"),
+                 ("cruelty", "animals", "dishonest",
+                  "behaviour", "behavior")),
+                ("palate", "palette", ("a", "the", "her", "his"),
+                 ("", "held"),
+                 ("artist", "colours", "colors", "mixed",
+                  "cleaned", "bright")),
+                ("palette", "palate", ("my", "his", "her", "the"),
+                 ("", "prefers"),
+                 ("spicy", "food", "burns", "mild", "prefers")),
+                ("petal", "pedal", ("the", "a", "this"),
+                 ("to", "gently", "broke", "of"),
+                 ("bicycle", "stop", "press", "foot", "road",
+                  "broke")),
+                ("pedal", "petal", ("a", "rose", "one"),
+                 ("of", "fell", "floated", "on"),
+                 ("flower", "fell", "water", "rose", "floated")),
+                ("plumb", "plum", ("the", "a", "ripe", "this"),
+                 ("hung", "fell", "is", "was"),
+                 ("tree", "branch", "ripe", "sweet", "heavy",
+                  "fell")),
+                ("plum", "plumb", ("is", "are", "was", "post"),
+                 ("with", "and", ""),
+                 ("wall", "line", "check", "straight", "post")),
+                ("poll", "pole", ("a", "the", "tall", "this"),
+                 ("held", "stands", "was", "by"),
+                 ("flag", "gate", "tall", "stands")),
+                ("pole", "poll", ("opinion", "the", "a"),
+                 ("shows", "was", "held"),
+                 ("opinion", "race", "published", "week",
+                  "held")),
+                ("populous", "populace", ("the", "a", "this"),
+                 ("cheered", "demanded", "was"),
+                 ("streets", "cheered", "demanded", "water",
+                  "clean")),
+                ("populace", "populous", ("a", "the", "this"),
+                 ("city", "district", "area", "town"),
+                 ("dhaka", "city", "district", "area",
+                  "services")),
+                ("proscribe", "prescribe", (),
+                 ("medicine", "rest", "warm", "food"),
+                 ("doctors", "doctor", "patients", "medicine",
+                  "rest")),
+                ("prescribe", "proscribe", ("will", "to", "must"),
+                 ("the", "unfair", "a"),
+                 ("law", "group", "unfair", "trade",
+                  "practices")),
+                ("prostate", "prostrate", ("lay", "fell", "lies"),
+                 ("on", "before", "in"),
+                 ("ground", "king", "floor")),
+                ("prostrate", "prostate", ("the", "a", "this"),
+                 ("gland", "checks", "can"),
+                 ("gland", "swell", "age", "checks", "older")),
+                ("key", "quay", ("the", "a", "this"),
+                 ("", "along"),
+                 ("ship", "boats", "boat", "tied", "along",
+                  "wait")),
+                ("quay", "key", ("this", "the", "a"),
+                 ("", "fits"),
+                 ("door", "open", "lock", "fits")),
+                ("raze", "raise", ("will", "to", "must", "can"),
+                 ("their", "your", "his", "her", "voice",
+                  "hands", "hand"),
+                 ("hands", "hand", "voice", "ask", "little")),
+                ("raise", "raze", ("will", "to", "must"),
+                 ("the", "unsafe", "old"),
+                 ("ground", "building", "wall", "unsafe",
+                  "today")),
+                ("reed", "read", ("he", "she", "they", "we", "i"),
+                 ("the", "a", "this", "neatly"),
+                 ("book", "notice", "day", "carefully",
+                  "notebook")),
+                ("read", "reed", ("a", "the", "this"),
+                 ("grew", "bends", "in", "beside"),
+                 ("pond", "wind", "bends", "grew", "beside")),
+                ("right", "write", ("please", "to", "will", "must"),
+                 ("your", "the", "neatly", "name", "answer"),
+                 ("name", "here", "notebook", "book", "answer",
+                  "neatly")),
+                ("write", "right", ("turn", "the", "a", "this"),
+                 ("at", "answer", "is", "was"),
+                 ("corner", "answer", "here", "turn")),
+                ("route", "rout", ("to", "the", "a"),
+                 ("by", "ended", ""),
+                 ("army", "enemy", "battle", "ended",
+                  "defeat")),
+                ("rout", "route", ("the", "a", "shortest",
+                 "different"),
+                 ("home", "to", "passes", "was"),
+                 ("home", "school", "villages", "passes",
+                  "shortest", "different")),
+                ("scull", "skull", ("his", "her", "the", "my"),
+                 ("was", "is", "hurt"),
+                 ("accident", "hurt", "healed", "fully")),
+                ("skull", "scull", ("the", "a", "this"),
+                 ("across", "needs", "in"),
+                 ("row", "river", "oars", "needs", "two")),
+                ("surf", "serf", ("the", "a", "this"),
+                 ("worked", "paid", "was"),
+                 ("lord", "rent", "grain", "worked")),
+                ("serf", "surf", ("good", "big", "the"),
+                 ("for", "was", "is"),
+                 ("waves", "riders", "storm", "high", "good")),
+                ("slight", "sleight", ("a", "the", "this"),
+                 ("of", "is"),
+                 ("hand", "magician", "fooled", "crowd",
+                  "skill")),
+                ("sleight", "slight", ("a", "the", "this"),
+                 ("delay", "pain", "was"),
+                 ("delay", "train", "pain", "remained")),
+                ("stair", "stare", ("not", "to", "never"),
+                 ("at",),
+                 ("strangers", "sun", "board", "think")),
+                ("stare", "stair", ("the", "a", "this"),
+                 ("", "creaks"),
+                 ("fell", "down", "creaks", "underfoot")),
+                ("style", "stile", ("the", "a", "this"),
+                 ("into", "crosses", "over"),
+                 ("field", "fence", "climb", "crosses",
+                  "over")),
+                ("stile", "style", ("her", "his", "the", "a"),
+                 ("of", "matters", "is"),
+                 ("writing", "simple", "matters", "good")),
+                ("summery", "summary", ("a", "the", "this"),
+                 ("of", "saves", "was"),
+                 ("story", "lesson", "reading", "time",
+                  "saves", "write")),
+                ("summary", "summery", ("a", "the", "this"),
+                 ("day", "weather", "was"),
+                 ("day", "warm", "sun", "weather", "cheered")),
+                ("tenant", "tenet", ("the", "a", "this"),
+                 ("of",),
+                 ("theory", "faith", "simple", "kindness",
+                  "belief", "rule")),
+                ("tenet", "tenant", ("the", "a", "this"),
+                 ("pays", "signed", "cleaned", "is"),
+                 ("rent", "agreement", "flat", "month",
+                  "house", "signed")),
+                ("verses", "versus", (), ("the", "strong"),
+                 ("champions", "team", "lost", "won", "strong",
+                  "practise", "practice")),
+                ("versus", "verses", ("read", "the", "a"),
+                 ("from", "fill", "in"),
+                 ("poem", "aloud", "book", "fill", "small")),
+                ("tire", "tyre", ("the", "a", "this"),
+                 ("of", "needs", "was", "is"),
+                 ("bicycle", "car", "flat", "air", "needs",
+                  "wheel")),
+                ("tyre", "tire", ("to", "will", "began"),
+                 ("after", "and", ""),
+                 ("running", "long", "work", "began",
+                  "after")),
+                ("wail", "whale", ("a", "the", "this"),
+                 ("in", "near", "surfaced"),
+                 ("sea", "ship", "surfaced", "near", "saw")),
+                ("whale", "wail", ("the", "a", "this"),
+                 ("of", "rose", "was"),
+                 ("grief", "crowd", "rose", "room", "filled")),
+                ("way", "weigh", ("please", "to", "will", "must"),
+                 ("the", "this", "rice", "bag", "parcel"),
+                 ("rice", "scale", "bag", "flight", "parcel",
+                  "once")),
+                ("weigh", "way", ("which", "the", "this", "that"),
+                 ("should", "home", "is", "was", ""),
+                 ("go", "home", "short", "which")),
+                ("wet", "whet", (), ("the", "a"),
+                 ("knife", "blade", "stone", "cutting",
+                  "before")),
+                ("whet", "wet", ("is", "are", "was", "were"),
+                 ("after", "in", "and", ""),
+                 ("ground", "rain", "clothes", "dry", "sun")),
+                ("reek", "wreak", ("will", "to", "can"),
+                 ("havoc", "damage"),
+                 ("havoc", "storm", "floods", "crops",
+                  "damage", "year")),
+                ("wreak", "reek", ("to", "began", "will"),
+                 ("of", "in"),
+                 ("smoke", "room", "bins", "weather", "hot")),
+                ("yolk", "yoke", ("a", "the", "this"),
+                 ("on", "joins", "was"),
+                 ("oxen", "necks", "neck", "joins", "two")),
+                ("yoke", "yolk", ("the", "a", "this"),
+                 ("of", "is", "was"),
+                 ("egg", "yellow", "protein", "rich")),
+                ):
+            if low == _typed and \
+                    (not _prevs or _plow in _prevs) and \
+                    (not _nexts or nlow in _nexts) and \
+                    (not _sent or _sent_en & set(_sent)):
+                _fix12 = (_fix.capitalize()
+                          if w[:1].isupper() else _fix)
+                _exist12 = [i for i in issues
+                            if i.start == start]
+                if _exist12:
+                    if _fix12 in _exist12[0].suggestions:
+                        _exist12[0].suggestions.remove(_fix12)
+                    _exist12[0].suggestions.insert(0, _fix12)
+                else:
+                    issues.append(_issue(
+                        start, end, w, "confusable", "en",
+                        [_fix12], severity="warning"))
+        # borne in mind is correct; was borne in <place>
+        # is born (round 12).
+        if low == "borne" and _plow in ("was", "were") and \
+                nlow in ("in", "on") and not (
+                    idx + 2 < len(tokens) and
+                    tokens[idx + 2][0].lower() == "mind") and \
+                not any(i.start == start for i in issues):
+            issues.append(_issue(
+                start, end, w, "confusable", "en", ["born"],
+                severity="warning"))
         # --- Round 9 ESL rules (warning unless certain) ---
         # patients is a virtue -> patience (sentence start)
         if low == "patients" and idx == 0 and \
@@ -6130,6 +7099,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  "subject-verb", "en", ["has"]))
         # --- Subject-verb harder cases ----------------------------
         if low.endswith("s") and low not in EN_PLURAL_WAS_GUARD \
+                and not (
+                    # Head noun + of + plural: the sight of
+                    # the mountains was (round 12 FP audit).
+                    (_plow == "of" and idx >= 2 and not
+                     tokens[idx - 2][0].lower().endswith("s"))
+                    or (idx >= 3 and tokens[idx - 2][0].lower()
+                        == "of" and not tokens[idx - 3][0]
+                        .lower().endswith("s"))) \
                 and nlow == "was" and len(low) > 3 \
                 and not low.endswith(("ss", "us", "is")) \
                 and not (w[:1].isupper() and en_checker is not None
@@ -7731,6 +8708,9 @@ def get_checker(personal: set[str] | None = None,
         _checker_cache.en.freq_rank = _load_freq("en_freq.txt", "en")
         _checker_cache.bn.extra = {
             _norm_bn(w) for w in _load_extra("bn_extra.txt")}
+        # সাধু forms are correct words in সাধু register; the
+        # mixing rule alone flags them in চলিত text.
+        _checker_cache.bn.extra |= set(BN_SADHU_TO_CHOLITO)
         _checker_cache.en.extra = {
             w.lower() for w in _load_extra("en_extra.txt")}
         # Latin-script names taught in bn_extra (Chattogram,
