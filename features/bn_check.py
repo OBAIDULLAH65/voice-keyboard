@@ -67,7 +67,8 @@ BN_COMMON = {
     "গিয়েছেন", "গিয়েছিলেন", "এসে", "এসেছে", "এসেছেন",
     # Common forms the 2026-12-21 probe flagged:
     "বিশ্ববিদ্যালয়", "পড়েন", "গিয়েছিলাম", "কিনেছি", "খেয়েছি",
-    "পড়ছি", "লিখব", "দেখব", "আছো", "করছিলাম",
+    "পড়ছি", "লিখব", "দেখব", "আছো", "করছিলাম", "ফিরব", "ফিরবো",
+    "আসব", "আসবো", "বলব", "খাব", "খাবো", "পড়ব", "শুনব", "চাই",
 }
 # Rough frequency order: also used to rank suggestions, so a typo
 # of a very common word ("teh") suggests that word first ("the"),
@@ -101,9 +102,59 @@ class Issue:
     start: int
     end: int
     word: str
-    kind: str            # spelling | repeated | punct-space | punct-nospace
+    kind: str            # spelling | repeated | punct-space | ...
     lang: str = "bn"     # bn | en
     suggestions: list[str] = field(default_factory=list)
+    explanation: str = ""   # short Bengali "কেন ভুল" for the panel
+    severity: str = "error"  # error | warning | info
+
+
+# Bengali label + explanation per issue kind (panel shows both).
+KIND_INFO = {
+    "spelling": ("বানান", "শব্দটা অভিধানে পাওয়া যায়নি — বানান ভুল হতে পারে।"),
+    "repeated": ("একই শব্দ দুবার", "একই শব্দ পরপর দুবার এসেছে।"),
+    "punct-space": ("যতিচিহ্নের আগে ফাঁক",
+                    "যতিচিহ্নের আগে ফাঁক (space) থাকে না।"),
+    "punct-nospace": ("যতিচিহ্নের পরে ফাঁক নেই",
+                      "যতিচিহ্নের পরে একটা ফাঁক থাকা উচিত।"),
+    "double-space": ("দুইবার ফাঁক", "পরপর দুইবার ফাঁক পড়েছে।"),
+    "capitalization": ("বড় হাতের অক্ষর",
+                       "বাক্যের শুরুতে / নামের ক্ষেত্রে বড় হাতের অক্ষর হয়।"),
+    "contraction": ("Apostrophe নেই",
+                    "সংক্ষিপ্ত রূপে apostrophe (') লাগে।"),
+    "article": ("a/an ভুল", "স্বরধ্বনির আগে an, ব্যঞ্জনধ্বনির আগে a বসে।"),
+    "subject-verb": ("Subject-verb মিল নেই",
+                     "Subject অনুযায়ী verb-এর রূপ মিলছে না।"),
+    "preposition": ("Preposition ভুল",
+                    "এই শব্দের সঙ্গে এই preposition বসে না।"),
+    "variant": ("প্রমিত বানান (strict)",
+                "প্রচলিত রূপ, তবে প্রমিত বানান আলাদা (strict mode)।"),
+    "sadhu-cholito": ("সাধু/চলিত মিশ্রণ",
+                      "একই লেখায় সাধু ও চলিত রূপ মিশে গেছে।"),
+    "pronoun-mix": ("তুমি/আপনি/তুই অসঙ্গতি",
+                    "একই লেখায় সম্বোধনের রূপ বদলে গেছে।"),
+    "tense-mix": ("কালের অসঙ্গতি",
+                  "সময়ের শব্দের সঙ্গে ক্রিয়ার কাল মিলছে না।"),
+    "bracket": ("বন্ধনী/উদ্ধৃতি মেলেনি",
+                "খোলা বন্ধনী বা উদ্ধৃতি চিহ্ন বন্ধ হয়নি (বা উল্টোটা)।"),
+    "long-sentence": ("লম্বা বাক্য",
+                      "বাক্যটা অনেক লম্বা — ভেঙে লিখলে পড়তে সহজ হবে।"),
+    "wordiness": ("অপ্রয়োজনীয় শব্দ",
+                  "কম শব্দে একই কথা বলা যায়।"),
+    "word-choice": ("শব্দ বদল (ঐচ্ছিক)",
+                    "চাইলে এই শব্দের বদলে অন্য শব্দ ব্যবহার করা যায়।"),
+}
+
+
+def kind_label(kind: str) -> str:
+    return KIND_INFO.get(kind, (kind, ""))[0]
+
+
+def _issue(start, end, word, kind, lang, suggestions=(),
+           severity="error", explanation=""):
+    return Issue(start, end, word, kind, lang, list(suggestions),
+                 explanation or KIND_INFO.get(kind, ("", ""))[1],
+                 severity)
 
 
 def load_dic(path: str | Path) -> set[str]:
@@ -390,6 +441,433 @@ class SpellChecker:
         return out
 
 
+# ---------------------------------------------------------------------
+# Phase 1 (2026-12-21): offline rule grammar/style, Bengali + English.
+# Every rule is conservative: uncertain cases are warning-level or
+# strict-only, and correct sentences must stay clean (probe-tested).
+# ---------------------------------------------------------------------
+
+# প্রমিত বানান variants: প্রচলিত -> প্রমিত. Only flagged in strict
+# mode; in normal mode these count as known (never spelling-flagged).
+BN_VARIANTS = {
+    "বর্ননা": "বর্ণনা", "ধারনা": "ধারণা", "কারন": "কারণ",
+    "মরন": "মরণ", "চরন": "চরণ", "পূর্ন": "পূর্ণ", "বর্ন": "বর্ণ",
+    "প্রান": "প্রাণ", "ঘ্রান": "ঘ্রাণ", "ত্রান": "ত্রাণ",
+    "নির্মান": "নির্মাণ", "প্রমান": "প্রমাণ", "কৃপন": "কৃপণ",
+    "লবন": "লবণ", "বিশয়": "বিষয়", "সেষ": "শেষ",
+    "সান্তি": "শান্তি", "সিক্ষা": "শিক্ষা", "সুরু": "শুরু",
+    "কস্ট": "কষ্ট", "নস্ট": "নষ্ট", "স্পস্ট": "স্পষ্ট",
+    "দৃস্টি": "দৃষ্টি", "সৃস্টি": "সৃষ্টি", "বৃস্টি": "বৃষ্টি",
+    "মিস্টি": "মিষ্টি", "পোষাক": "পোশাক", "সিসু": "শিশু",
+    "সিক্ষক": "শিক্ষক", "সহর": "শহর", "বাড়ী": "বাড়ি",
+    "গাড়ী": "গাড়ি", "পাখী": "পাখি", "মূহুর্ত": "মুহূর্ত",
+    "কাহিনী": "কাহিনি", "শ্রেনী": "শ্রেণি", "তৈরী": "তৈরি",
+}
+BN_VARIANTS = {_norm_bn(k): _norm_bn(v) for k, v in BN_VARIANTS.items()}
+
+# সাধু -> চলিত. Flagged only when চলিত markers are also present
+# (a consistently সাধু text is left alone).
+BN_SADHU_TO_CHOLITO = {
+    "করিয়া": "করে", "হইয়া": "হয়ে", "গিয়া": "গিয়ে",
+    "করিতেছি": "করছি", "হইতেছে": "হচ্ছে", "তাহার": "তার",
+    "তাহারা": "তারা", "উহা": "ওটা", "ইহা": "এটা",
+    "যাহা": "যেটা", "করিব": "করব", "হইবে": "হবে",
+    "খাইয়া": "খেয়ে", "দেখিয়া": "দেখে", "বলিয়া": "বলে",
+    "আসিয়া": "এসে", "লইয়া": "নিয়ে", "হইল": "হলো",
+    "করিল": "করল", "বলিল": "বলল", "থাকিয়া": "থেকে",
+    "করিতেছে": "করছে", "হইতেছি": "হচ্ছি", "যাইয়া": "গিয়ে",
+    "দেখিতেছি": "দেখছি", "বলিতেছি": "বলছি",
+}
+BN_CHOLITO_MARKERS = {
+    "করে", "হয়ে", "গিয়ে", "করছি", "হচ্ছে", "তার", "তারা",
+    "এটা", "সেটা", "ওটা", "যেটা", "করব", "হবে", "খেয়ে",
+    "দেখে", "বলে", "এসে", "নিয়ে", "হলো", "করল", "বলল",
+    "করছে", "দেখছি", "বলছি",
+}
+
+# সম্বোধন: role-aligned forms per register.
+BN_PRONOUN_SETS = (
+    ("আপনি", "আপনার", "আপনাকে", "আপনারা", "আপনাদের"),
+    ("তুমি", "তোমার", "তোমাকে", "তোমরা", "তোমাদের"),
+    ("তুই", "তোর", "তোকে", "তোরা", "তোদের"),
+)
+
+BN_PAST_VERBS = {
+    "গিয়েছিলাম", "গিয়েছিল", "করেছিলাম", "করেছিল", "খেয়েছিলাম",
+    "দেখেছিলাম", "বলেছিলাম", "এসেছিলাম", "গিয়েছি", "করেছি",
+    "খেয়েছি", "দেখেছি", "বলেছি", "এসেছি", "হয়েছে", "হয়েছিল",
+}
+BN_FUTURE_VERBS = {
+    "যাব", "যাবো", "করব", "করবো", "খাব", "খাবো", "দেখব",
+    "বলব", "আসব", "আসবো", "হবে", "যাবে", "করবে",
+}
+
+BN_SADHU_TO_CHOLITO = {_norm_bn(k): _norm_bn(v)
+                       for k, v in BN_SADHU_TO_CHOLITO.items()}
+BN_CHOLITO_MARKERS = {_norm_bn(w) for w in BN_CHOLITO_MARKERS}
+BN_PRONOUN_SETS = tuple(tuple(_norm_bn(w) for w in forms)
+                        for forms in BN_PRONOUN_SETS)
+BN_PAST_VERBS = {_norm_bn(w) for w in BN_PAST_VERBS}
+BN_FUTURE_VERBS = {_norm_bn(w) for w in BN_FUTURE_VERBS}
+
+EN_CONTRACTIONS = {
+    "dont": "don't", "isnt": "isn't", "arent": "aren't",
+    "wasnt": "wasn't", "werent": "weren't", "hasnt": "hasn't",
+    "havent": "haven't", "hadnt": "hadn't", "doesnt": "doesn't",
+    "didnt": "didn't", "couldnt": "couldn't", "shouldnt": "shouldn't",
+    "wouldnt": "wouldn't", "im": "I'm", "ive": "I've",
+    "youre": "you're", "theyre": "they're", "weve": "we've",
+    "thats": "that's", "whats": "what's", "heres": "here's",
+    "theres": "there's", "youve": "you've", "theyve": "they've",
+    "weve": "we've", "isn": "isn't",
+}
+EN_PROPER = {
+    "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
+    "thursday": "Thursday", "friday": "Friday", "saturday": "Saturday",
+    "sunday": "Sunday", "january": "January", "february": "February",
+    "april": "April", "june": "June", "july": "July",
+    "september": "September", "october": "October",
+    "november": "November", "december": "December",
+    "english": "English", "bengali": "Bengali", "bangla": "Bangla",
+    "hindi": "Hindi", "arabic": "Arabic", "bangladesh": "Bangladesh",
+    "dhaka": "Dhaka", "india": "India",
+}
+# base -> 3rd person singular, common verbs only (false-positive guard)
+EN_VERBS = {
+    "go": "goes", "do": "does", "have": "has", "play": "plays",
+    "work": "works", "live": "lives", "like": "likes",
+    "want": "wants", "need": "needs", "know": "knows",
+    "think": "thinks", "see": "sees", "come": "comes",
+    "take": "takes", "make": "makes", "say": "says",
+    "get": "gets", "give": "gives", "find": "finds",
+    "tell": "tells", "call": "calls", "try": "tries",
+    "ask": "asks", "feel": "feels", "leave": "leaves",
+    "put": "puts", "mean": "means", "keep": "keeps",
+    "let": "lets", "begin": "begins", "help": "helps",
+    "talk": "talks", "turn": "turns", "start": "starts",
+    "show": "shows", "hear": "hears", "run": "runs",
+    "move": "moves", "believe": "believes", "bring": "brings",
+    "write": "writes", "sit": "sits", "stand": "stands",
+    "lose": "loses", "pay": "pays", "meet": "meets",
+    "read": "reads", "speak": "speaks", "eat": "eats",
+    "drink": "drinks", "sleep": "sleeps", "buy": "buys",
+    "sell": "sells", "send": "sends", "learn": "learns",
+    "watch": "watches", "teach": "teaches", "study": "studies",
+    "love": "loves", "hate": "hates", "wish": "wishes",
+    "hope": "hopes", "look": "looks", "seem": "seems",
+}
+EN_VERB_3SG = {v: k for k, v in EN_VERBS.items()}
+EN_BE_FIX = {
+    ("i", "is"): "am", ("i", "are"): "am",
+    ("he", "are"): "is", ("she", "are"): "is", ("it", "are"): "is",
+    ("they", "is"): "are", ("we", "is"): "are", ("you", "is"): "are",
+    ("he", "don't"): "doesn't", ("she", "don't"): "doesn't",
+    ("it", "don't"): "doesn't", ("they", "doesn't"): "don't",
+    ("we", "doesn't"): "don't", ("you", "doesn't"): "don't",
+    ("i", "doesn't"): "don't",
+}
+EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
+    ("depend", "in"): "on", ("married", "with"): "to",
+    ("discuss", "about"): "", ("discussed", "about"): "",
+    ("comprise", "of"): "", ("comprises", "of"): "",
+    ("depends", "in"): "on", ("depended", "in"): "on",
+    ("interested", "for"): "in", ("afraid", "from"): "of",
+    ("proud", "from"): "of", ("different", "with"): "from",
+}
+# Wordiness: phrase -> shorter (warning level, accept-only)
+WORDINESS = {
+    "in order to": "to",
+    "due to the fact that": "because",
+    "at this point in time": "now",
+    "in the event that": "if",
+    "has the ability to": "can",
+    "is able to": "can",
+    "are able to": "can",
+    "in spite of the fact that": "although",
+    "a large number of": "many",
+    "return back": "return",
+    "repeat again": "repeat",
+    "free gift": "gift",
+    "past history": "history",
+    "end result": "result",
+    "আবার পুনরায়": "আবার",
+    "খুবই বেশি": "খুব",
+    "সবাই মিলে একসাথে": "সবাই মিলে",
+    "করার উদ্দেশ্যে": "করতে",
+}
+BN_SYNONYMS_RAW = {
+    "ভালো": ["উত্তম", "চমৎকার"], "বড়": ["বিশাল", "বৃহৎ"],
+    "ছোট": ["ক্ষুদ্র", "সামান্য"], "সুন্দর": ["মনোরম", "আকর্ষণীয়"],
+    "কঠিন": ["দুর্বোধ্য", "জটিল"], "সহজ": ["সরল", "অনায়াস"],
+    "দ্রুত": ["তাড়াতাড়ি", "শীঘ্র"], "অনেক": ["প্রচুর", "বহু"],
+    "কাজ": ["কর্ম", "দায়িত্ব"], "বই": ["গ্রন্থ", "পুস্তক"],
+    "বাড়ি": ["বাসা", "গৃহ"], "রাস্তা": ["পথ", "সড়ক"],
+    "খুশি": ["আনন্দিত", "সন্তুষ্ট"], "দুঃখ": ["কষ্ট", "বেদনা"],
+    "গুরুত্বপূর্ণ": ["জরুরি", "তাৎপর্যপূর্ণ"],
+    "ব্যবহার": ["প্রয়োগ", "চালনা"], "শুরু": ["আরম্ভ", "সূচনা"],
+    "শেষ": ["সমাপ্তি", "অন্ত"],
+}
+BN_SYNONYMS = {_norm_bn(k): v for k, v in BN_SYNONYMS_RAW.items()}
+EN_SYNONYMS = {
+    "good": ["great", "excellent"], "big": ["large", "huge"],
+    "small": ["tiny", "little"], "fast": ["quick", "rapid"],
+    "happy": ["glad", "pleased"], "sad": ["unhappy", "sorry"],
+    "important": ["key", "vital"], "use": ["apply", "utilize"],
+    "help": ["assist", "support"], "buy": ["purchase", "get"],
+    "show": ["display", "present"], "start": ["begin", "launch"],
+    "end": ["finish", "complete"], "hard": ["difficult", "tough"],
+    "easy": ["simple", "effortless"], "beautiful": ["lovely", "pretty"],
+}
+
+
+def _tokens(text: str):
+    masked = re.sub(
+        r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+",
+        lambda m: " " * len(m.group()), text)
+    out = []
+    for m in TOKEN_RE.finditer(masked):
+        w = m.group()
+        lang = "bn" if BN_WORD_RE.fullmatch(w) else "en"
+        out.append((w, m.start(), m.end(), lang))
+    return out
+
+
+def _rule_issues(text: str, tokens, strict: bool,
+                 long_sentence_words: int) -> list[Issue]:
+    issues: list[Issue] = []
+    words = [t[0] for t in tokens]
+    bn_words = [_norm_bn(w) for w, _s, _e, lang in tokens
+                if lang == "bn"]
+
+    for idx, (w, start, end, lang) in enumerate(tokens):
+        low = w.lower()
+        prev = tokens[idx - 1] if idx else None
+        nxt = tokens[idx + 1] if idx + 1 < len(tokens) else None
+
+        if lang == "bn":
+            nw = _norm_bn(w)
+            # Strict প্রমিত variant
+            if nw in BN_VARIANTS and strict:
+                issues.append(_issue(
+                    start, end, w, "variant", "bn",
+                    [BN_VARIANTS[nw]], severity="warning"))
+            continue
+
+        # --- English rules -------------------------------------------
+        # Standalone i -> I
+        if w == "i":
+            issues.append(_issue(start, end, w, "capitalization",
+                                 "en", ["I"]))
+            continue
+        # Contraction missing apostrophe
+        if low in EN_CONTRACTIONS and "'" not in w:
+            sug = EN_CONTRACTIONS[low]
+            if w[:1].isupper():
+                sug = sug[:1].upper() + sug[1:]
+            issues.append(_issue(start, end, w, "contraction",
+                                 "en", [sug]))
+            continue
+        # Proper noun capitalization
+        if low in EN_PROPER and w == low:
+            issues.append(_issue(start, end, w, "capitalization",
+                                 "en", [EN_PROPER[low]]))
+        # Sentence-start capitalization (guard: abbreviation "e.g. x",
+        # single-letter previous token, or previous char is a digit)
+        if w[:1].islower() and len(w) > 1:
+            before = text[:start].rstrip()
+            after_end = bool(before) and before[-1] in ".!?।"
+            abbrev = prev is not None and len(prev[0]) == 1
+            if after_end and not abbrev:
+                issues.append(_issue(
+                    start, end, w, "capitalization", "en",
+                    [w[:1].upper() + w[1:]]))
+        if nxt is None:
+            continue
+        nlow = nxt[0].lower()
+        # a/an agreement
+        if low in ("a", "an") and nxt[3] == "en":
+            vowel_sound = nlow[:1] in "aeiou" and not nlow.startswith(
+                ("uni", "use", "usu", "euro", "one", "once"))
+            if nlow.startswith(("hour", "honest", "heir", "honour",
+                                "honor")):
+                vowel_sound = True
+            want = "an" if vowel_sound else "a"
+            if low != want and nxt[0][:1].islower():
+                sug = want.capitalize() if w[:1].isupper() else want
+                issues.append(_issue(start, end, w, "article",
+                                     "en", [sug]))
+        # be/do agreement + subject-verb
+        fix = EN_BE_FIX.get((low, nlow))
+        if fix:
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", [fix]))
+        elif low in ("he", "she", "it") and nlow in EN_VERBS:
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en",
+                                 [EN_VERBS[nlow]]))
+        elif low in ("they", "we", "you") and nlow in EN_VERB_3SG:
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en",
+                                 [EN_VERB_3SG[nlow]]))
+        # Preposition pairs (curated, safe only)
+        if (low, nlow) in EN_PREP_FIX:
+            right = EN_PREP_FIX[(low, nlow)]
+            if right:
+                issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                     "preposition", "en", [right]))
+            else:  # drop the preposition + following space handling
+                issues.append(_issue(
+                    prev_end(text, nxt), nxt[2],
+                    text[prev_end(text, nxt):nxt[2]],
+                    "preposition", "en", [""]))
+
+    # --- সাধু/চলিত mixing ------------------------------------------
+    if any(w in BN_CHOLITO_MARKERS for w in bn_words):
+        for w, start, end, lang in tokens:
+            if lang == "bn" and _norm_bn(w) in BN_SADHU_TO_CHOLITO:
+                issues.append(_issue(
+                    start, end, w, "sadhu-cholito", "bn",
+                    [BN_SADHU_TO_CHOLITO[_norm_bn(w)]],
+                    severity="warning"))
+
+    # --- তুমি/আপনি/তুই consistency ----------------------------------
+    present = []
+    for si, forms in enumerate(BN_PRONOUN_SETS):
+        hits = [t for t in tokens
+                if t[3] == "bn" and _norm_bn(t[0]) in forms]
+        if hits:
+            present.append((si, hits))
+    if len(present) > 1:
+        # Majority register wins; tie -> first appearing register.
+        counts = {si: len(hits) for si, hits in present}
+        first_si = min(present, key=lambda p: p[1][0][1])[0]
+        keep = max(counts, key=lambda si: (counts[si],
+                                           si == first_si))
+        for si, hits in present:
+            if si == keep:
+                continue
+            for w, start, end, _lang in hits:
+                role = BN_PRONOUN_SETS[si].index(_norm_bn(w))
+                issues.append(_issue(
+                    start, end, w, "pronoun-mix", "bn",
+                    [BN_PRONOUN_SETS[keep][role]],
+                    severity="warning"))
+
+    # --- Tense vs time-word -----------------------------------------
+    bn_set = set(bn_words)
+    for w, start, end, lang in tokens:
+        if lang != "bn":
+            continue
+        nw = _norm_bn(w)
+        if "আগামীকাল" in bn_set and nw in BN_PAST_VERBS:
+            issues.append(_issue(start, end, w, "tense-mix", "bn",
+                                 [], severity="warning"))
+        elif ("গতকাল" in bn_set or "গতরাতে" in bn_set) \
+                and nw in BN_FUTURE_VERBS:
+            issues.append(_issue(start, end, w, "tense-mix", "bn",
+                                 [], severity="warning"))
+
+    # --- Wordiness phrases ------------------------------------------
+    low_text = text.lower()
+    for phrase, shorter in WORDINESS.items():
+        for m in re.finditer(re.escape(phrase), low_text):
+            if m.start() and (text[m.start() - 1].isalnum()):
+                continue
+            sug = shorter
+            if text[m.start():m.start() + 1].isupper() and sug:
+                sug = sug[:1].upper() + sug[1:]
+            issues.append(_issue(m.start(), m.end(),
+                                 text[m.start():m.end()],
+                                 "wordiness",
+                                 "bn" if BN_WORD_RE.search(phrase)
+                                 else "en",
+                                 [sug], severity="warning"))
+
+    # --- Long sentences ---------------------------------------------
+    if long_sentence_words and long_sentence_words > 0:
+        for m in re.finditer(r"[^।.!?]+[।.!?]*", text):
+            seg = m.group()
+            count = len(TOKEN_RE.findall(seg))
+            if count > long_sentence_words:
+                s = m.start() + (len(seg) - len(seg.lstrip()))
+                e = m.start() + len(seg.rstrip())
+                issues.append(_issue(
+                    s, e, text[s:e], "long-sentence", "bn", [],
+                    severity="warning",
+                    explanation=(
+                        f"বাক্যটায় {count}টা শব্দ — ভেঙে লিখলে "
+                        "পড়তে সহজ হবে।")))
+
+    # --- Bracket / quote balance ------------------------------------
+    pairs = {"(": ")", "[": "]", "{": "}", "“": "”", "‘": "’"}
+    closers = {v: k for k, v in pairs.items()}
+    stack: list[tuple[str, int]] = []
+    for i, ch in enumerate(text):
+        if ch in pairs:
+            stack.append((ch, i))
+        elif ch in closers:
+            if stack and stack[-1][0] == closers[ch]:
+                stack.pop()
+            else:
+                issues.append(_issue(i, i + 1, ch, "bracket", "bn",
+                                     [""], severity="warning"))
+    for ch, i in stack:
+        issues.append(_issue(i, len(text), text[i:], "bracket", "bn",
+                             [text[i:] + pairs[ch]],
+                             severity="warning"))
+    if text.count('"') % 2 == 1:
+        i = text.rindex('"')
+        issues.append(_issue(i, len(text), text[i:], "bracket", "bn",
+                             [text[i:] + '"'], severity="warning"))
+
+    # --- Bracket spacing --------------------------------------------
+    for m in re.finditer(r"([(\[{“‘]) +(?=\S)", text):
+        issues.append(_issue(m.start(), m.end(), m.group(),
+                             "punct-nospace", "bn", [m.group(1)],
+                             severity="warning"))
+    for m in re.finditer(r"(?<=\S) +([)\]}”’])", text):
+        issues.append(_issue(m.start(), m.end(), m.group(),
+                             "punct-space", "bn", [m.group(1)],
+                             severity="warning"))
+    return issues
+
+
+def prev_end(text: str, tok) -> int:
+    """Start of the whitespace before *tok* (for drop-prep fixes)."""
+    i = tok[1]
+    while i > 0 and text[i - 1] == " ":
+        i -= 1
+    return i
+
+
+def text_stats(text: str) -> dict:
+    """Word/sentence counts + a rough readability label (offline)."""
+    tokens = TOKEN_RE.findall(text)
+    sentences = [s for s in re.split(r"[।.!?]+", text) if s.strip()]
+    words = len(tokens)
+    n_sent = max(len(sentences), 1) if words else 0
+    avg = words / n_sent if n_sent else 0.0
+    long_words = sum(1 for w in tokens if len(w) >= 8)
+    long_ratio = long_words / words if words else 0.0
+    if not words:
+        label = "—"
+    elif avg <= 12 and long_ratio < 0.25:
+        label = "সহজ"
+    elif avg <= 20 and long_ratio < 0.4:
+        label = "মাঝারি"
+    else:
+        label = "কঠিন"
+    return {"words": words, "sentences": n_sent,
+            "avg_sentence_words": round(avg, 1),
+            "chars": len(text), "readability": label}
+
+
+def synonyms(word: str) -> list[str]:
+    return list(BN_SYNONYMS.get(_norm_bn(word),
+                                EN_SYNONYMS.get(word.lower(), [])))
+
+
+
 class BnEnChecker:
     """Bengali + English check over one text (mixed text is fine)."""
 
@@ -400,11 +878,13 @@ class BnEnChecker:
                  en_flags: dict[str, frozenset[str]] | None = None,
                  bn_affix: AffixRules | None = None,
                  en_affix: AffixRules | None = None,
-                 strict: bool = False):
+                 strict: bool = False,
+                 long_sentence_words: int = 30):
         self.bn = SpellChecker(bn_words or set(), "bn", personal,
                                bn_flags, bn_affix, strict)
         self.en = SpellChecker(en_words or set(), "en", personal,
                                en_flags, en_affix, strict)
+        self.long_sentence_words = long_sentence_words
 
     @property
     def strict(self) -> bool:
@@ -414,40 +894,74 @@ class BnEnChecker:
     def strict(self, value: bool) -> None:
         self.bn.strict = self.en.strict = bool(value)
 
+    def stats(self, text: str) -> dict:
+        return text_stats(text)
+
+    def thesaurus_hits(self, text: str, limit: int = 5) -> list[Issue]:
+        """Optional word-choice suggestions (info level, never an
+        error): words in *text* that have thesaurus alternatives."""
+        out: list[Issue] = []
+        seen: set[str] = set()
+        for w, start, end, lang in _tokens(text):
+            syns = synonyms(w)
+            if syns and w.lower() not in seen:
+                seen.add(w.lower())
+                out.append(_issue(start, end, w, "word-choice", lang,
+                                  syns, severity="info"))
+            if len(out) >= limit:
+                break
+        return out
+
     def check(self, text: str) -> list[Issue]:
-        issues: list[Issue] = []
-        # Mask URLs/emails (same length, offsets preserved).
-        masked = re.sub(
-            r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+",
-            lambda m: " " * len(m.group()), text)
+        tokens = _tokens(text)
+        issues = _rule_issues(text, tokens, self.strict,
+                              self.long_sentence_words)
+        # A token already covered by a rule issue (contraction,
+        # variant, ...) must not also get a spelling issue.
+        covered = {i.start for i in issues}
         prev: tuple[str, int, int] | None = None
-        for m in TOKEN_RE.finditer(masked):
-            w = m.group()
-            lang = "bn" if BN_WORD_RE.fullmatch(w) else "en"
+        for w, start, end, lang in tokens:
             checker = self.bn if lang == "bn" else self.en
-            between = text[prev[2]:m.start()] if prev else ""
+            between = text[prev[2]:start] if prev else ""
             if (prev and prev[0].lower() == w.lower() and len(w) > 1
                     and not re.search(r"[।.!?]", between)):
-                issues.append(Issue(prev[1], m.end(), w, "repeated",
-                                    lang, [w]))
+                issues.append(_issue(prev[1], end, w, "repeated",
+                                     lang, [w]))
+            elif start in covered:
+                pass
+            elif lang == "bn" and _norm_bn(w) in BN_VARIANTS:
+                pass  # প্রচলিত রূপ: strict-only (rule above), else ok
             elif checker.words and not checker.known(w):
-                issues.append(Issue(m.start(), m.end(), w, "spelling",
-                                    lang, checker.suggest(w)))
-            prev = (w, m.start(), m.end())
+                issues.append(_issue(start, end, w, "spelling", lang,
+                                     checker.suggest(w)))
+            prev = (w, start, end)
         # Space before punctuation is wrong only for a SINGLE mark.
         # Clusters ("!!!", "?!", "।।", "...!") are deliberate
         # emphasis/ellipsis, never flag them (owner test 2026-12-21:
         # "12345 !!!" was falsely flagged).
         for m in re.finditer(r"\s+([।,;:?!])(?![।,;:?!.])", text):
-            issues.append(Issue(m.start(), m.end(), m.group(),
-                                "punct-space", "bn", [m.group(1)]))
-        for m in re.finditer(r"([।,])(?=[\u0980-\u09FFA-Za-z])", text):
-            issues.append(Issue(m.start(), m.end(), m.group(),
-                                "punct-nospace", "bn", [m.group(1) + " "]))
+            issues.append(_issue(m.start(), m.end(), m.group(),
+                                 "punct-space", "bn", [m.group(1)]))
+        # No space after । , ? ! ; : before a letter (digit:digit
+        # times and "?!" clusters are not matched: lookahead is a
+        # letter and the mark must be single).
+        for m in re.finditer(
+                r"([।,?!;:])(?![।,?!;:.])"
+                r"(?=[\u0980-\u09FFA-Za-z])", text):
+            issues.append(_issue(m.start(), m.end(), m.group(),
+                                 "punct-nospace", "bn",
+                                 [m.group(1) + " "]))
         for m in re.finditer(r"(?<=\S) {2,}(?=\S)", text):
-            issues.append(Issue(m.start(), m.end(), m.group(),
-                                "double-space", "bn", [" "]))
-        return sorted(issues, key=lambda i: i.start)
+            issues.append(_issue(m.start(), m.end(), m.group(),
+                                 "double-space", "bn", [" "]))
+        # De-duplicate identical spans/kinds (rules can overlap).
+        seen, uniq = set(), []
+        for i in sorted(issues, key=lambda x: (x.start, x.end, x.kind)):
+            key = (i.start, i.end, i.kind)
+            if key not in seen:
+                seen.add(key)
+                uniq.append(i)
+        return uniq
 
 
 def apply_fix(text: str, issue: Issue, choice: str) -> str:
@@ -503,7 +1017,8 @@ def _load_language(stem: str):
 
 
 def get_checker(personal: set[str] | None = None,
-                strict: bool = False) -> BnEnChecker:
+                strict: bool = False,
+                long_sentence_words: int = 30) -> BnEnChecker:
     """Lazily load bn_BD + en_US (.dic + .aff) once; missing file =
     that language simply reports no spelling issues (never a crash)."""
     global _checker_cache
@@ -512,8 +1027,10 @@ def get_checker(personal: set[str] | None = None,
         en_words, en_flags, en_affix = _load_language("en_US")
         _checker_cache = BnEnChecker(
             bn_words, en_words, personal,
-            bn_flags, en_flags, bn_affix, en_affix, strict)
+            bn_flags, en_flags, bn_affix, en_affix, strict,
+            long_sentence_words)
     else:
+        _checker_cache.long_sentence_words = long_sentence_words
         if personal:
             _checker_cache.bn.personal |= {
                 _norm_bn(w).lower() for w in personal}

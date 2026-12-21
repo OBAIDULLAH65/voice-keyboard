@@ -149,6 +149,123 @@ def test_nukta_normalization_and_common_forms():
     assert kinds == ["repeated"], kinds
 
 
+def _kinds(text, checker=None):
+    return [(i.kind, i.word, i.suggestions)
+            for i in (checker or get_checker()).check(text)]
+
+
+def test_english_grammar_rules():
+    c = get_checker()
+    assert _kinds("i am happy", c) == [("capitalization", "i", ["I"])]
+    assert _kinds("I dont know", c) == \
+        [("contraction", "dont", ["don't"])]
+    assert ("article", "a", ["an"]) in _kinds("a apple", c)
+    assert ("article", "An", ["A"]) in _kinds("An university", c)
+    assert ("article", "a", ["an"]) in _kinds("a hour", c)
+    assert _kinds("an apple and a university", c) == []
+    assert ("subject-verb", "go", ["goes"]) in \
+        _kinds("he go to school", c)
+    assert ("subject-verb", "goes", ["go"]) in \
+        _kinds("they goes home", c)
+    assert ("subject-verb", "is", ["am"]) in _kinds("I is happy", c)
+    assert ("subject-verb", "don't", ["doesn't"]) in \
+        _kinds("she don't know", c)
+    assert _kinds("he goes to school and they go home", c) == []
+    assert ("capitalization", "monday", ["Monday"]) in \
+        _kinds("monday is good", c)
+    assert ("capitalization", "the", ["The"]) in \
+        _kinds("It is good. the cat sat", c)
+    # Dictated fragments are not sentence starts: no false flag.
+    assert _kinds("hello world", c) == []
+    assert _kinds("e.g. this works", c) == []
+    # Preposition pairs (curated safe list only).
+    assert any(k == "preposition"
+               for k, _w, _s in _kinds("we discussed about it", c))
+    fixed = c.check("we discussed about it")
+    prep = [i for i in fixed if i.kind == "preposition"][0]
+    assert apply_fix("we discussed about it", prep, "") == \
+        "we discussed it"
+
+
+def test_bengali_grammar_rules():
+    c = get_checker()
+    # সাধু/চলিত mixing flagged; consistent সাধু left alone.
+    assert ("sadhu-cholito", "করিয়া", ["করে"]) in \
+        _kinds("আমি করিয়া তার কাছে গেলাম", c)
+    assert _kinds("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম", c) == []
+    # তুমি/আপনি inconsistency: minority register flagged.
+    kinds = _kinds("আপনি আসুন, তুমি বসো", c)
+    assert any(k == "pronoun-mix" for k, _w, _s in kinds), kinds
+    assert _kinds("আপনি আসুন, আপনি বসুন", c) == []
+    assert _kinds("তুমি আসো, তুমি বসো", c) == []
+    # Tense vs time word.
+    assert any(k == "tense-mix"
+               for k, _w, _s in _kinds("আগামীকাল আমি গিয়েছিলাম", c))
+    assert any(k == "tense-mix"
+               for k, _w, _s in _kinds("গতকাল আমি যাবো", c))
+    assert _kinds("আগামীকাল আমি যাবো", c) == []
+    assert _kinds("গতকাল আমি গিয়েছিলাম", c) == []
+    # Strict প্রমিত variant: warning only in strict mode.
+    assert _kinds("আমি বর্ননা দিলাম", c) == []
+    strict = get_checker(strict=True)
+    kinds = _kinds("আমি বর্ননা দিলাম", strict)
+    assert ("variant", "বর্ননা", ["বর্ণনা"]) in kinds, kinds
+    get_checker(strict=False)  # restore shared cache mode
+
+
+def test_punctuation_bracket_long_wordiness():
+    c = get_checker()
+    assert any(k == "bracket" for k, _w, _s in
+               _kinds("আমি (ভালো আছি", c))
+    assert _kinds("আমি (ভালো) আছি।", c) == []
+    assert any(k == "punct-nospace" for k, _w, _s in
+               _kinds("ভালো!আমি যাব", c))
+    assert _kinds("সময় 10:30 বাজে", c) == []
+    assert ("wordiness", "in order to", ["to"]) in \
+        _kinds("in order to win", c)
+    assert ("wordiness", "return back", ["return"]) in \
+        _kinds("Please return back the book", c)
+    long_text = " ".join(["আমি"] + ["ভালো"] * 35) + "।"
+    kinds = _kinds(long_text, c)
+    assert any(k == "long-sentence" for k, _w, _s in kinds), kinds
+    assert _kinds("আমি ভালো আছি।", c) == []
+
+
+def test_stats_and_thesaurus():
+    from features.bn_check import synonyms, text_stats
+    st = text_stats("আমি ভালো আছি। তুমি কেমন আছো?")
+    assert st["words"] == 6 and st["sentences"] == 2, st
+    assert st["readability"] == "সহজ", st
+    assert text_stats("")["words"] == 0
+    assert "উত্তম" in synonyms("ভালো")
+    assert "great" in synonyms("good")
+    hits = get_checker().thesaurus_hits("ভালো বই good book")
+    assert [h.word for h in hits] == ["ভালো", "বই", "good"], hits
+    assert all(h.severity == "info" for h in hits)
+
+
+def test_explanations_present():
+    for i in get_checker().check("i dont know বাংলাদেস"):
+        assert i.explanation, i
+        assert i.severity in ("error", "warning", "info"), i
+
+
+def test_correct_sentences_stay_clean():
+    c = get_checker()
+    for text in (
+            "সে প্রতিদিন সকালে ব্যায়াম করে।",
+            "আজ আবহাওয়া খুব ভালো, আমরা বাজারে যাবো।",
+            "তিনি ঢাকায় থাকেন এবং বিশ্ববিদ্যালয়ে পড়েন।",
+            "আপনি কেমন আছেন? আমি ভালো আছি।",
+            "The cat is on the mat.",
+            "She goes to school every day.",
+            "I don't know the answer.",
+            "An apple a day keeps the doctor away.",
+            "আমি (আজ) বাজারে যাবো, তারপর বাড়ি ফিরব।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
