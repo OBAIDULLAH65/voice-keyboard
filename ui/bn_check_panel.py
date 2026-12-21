@@ -129,9 +129,12 @@ class BnCheckPanel(QDialog):
         self._refresh()
 
     def _learn(self, word: str) -> None:
+        from features.bn_check import _norm_bn
         self.learn_requested.emit(word)
-        self._checker.bn.personal.add(word.lower())
+        self._checker.bn.personal.add(_norm_bn(word).lower())
         self._checker.en.personal.add(word.lower())
+        self._checker.bn._known_cache.clear()
+        self._checker.en._known_cache.clear()
         self._refresh()
 
     def _on_apply(self) -> None:

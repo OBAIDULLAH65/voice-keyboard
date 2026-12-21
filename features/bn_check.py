@@ -247,7 +247,8 @@ class SpellChecker:
                  strict: bool = False):
         self.words = words
         self.lang = lang
-        self.personal = {w.lower() for w in (personal or set())}
+        self.personal = {(_norm_bn(w) if lang == "bn" else w).lower()
+                         for w in (personal or set())}
         self.flags = flags or {}
         self.affix = affix
         self.strict = strict
@@ -514,7 +515,10 @@ def get_checker(personal: set[str] | None = None,
             bn_flags, en_flags, bn_affix, en_affix, strict)
     else:
         if personal:
-            _checker_cache.bn.personal |= {w.lower() for w in personal}
+            _checker_cache.bn.personal |= {
+                _norm_bn(w).lower() for w in personal}
             _checker_cache.en.personal |= {w.lower() for w in personal}
+            _checker_cache.bn._known_cache.clear()
+            _checker_cache.en._known_cache.clear()
         _checker_cache.strict = strict
     return _checker_cache
