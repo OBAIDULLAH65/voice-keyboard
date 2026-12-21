@@ -658,6 +658,50 @@ def test_training_round_20261221():
             assert " " in sug or checker.known(sug), (typo, sug)
 
 
+def test_training_95_round():
+    """95% round: deletion-index candidates rescue inflected
+    correct forms (টিভিতে/things), context rules catch real-word
+    errors, correct text stays clean. Dev probe (1000 harsh
+    synthetic typos, seed 20261222): top-1 78.5% -> 93.5%,
+    top-3 99.1%, catch 100%; sentence probe 42/42 top-1."""
+    from features.bn_check import _norm_bn
+    c = get_checker()
+    # Inflected target ranked first, not dropped as redundant.
+    assert c.bn.suggest("টিভিত")[0] == _norm_bn("টিভিতে")
+    assert c.bn.suggest("আমেরিকর")[0] == _norm_bn("আমেরিকার")
+    assert c.bn.suggest("খরাপ")[0] == _norm_bn("খারাপ")
+    assert c.en.suggest("tmhings")[0] == "things"
+    assert c.en.suggest("satyed")[0] == "stayed"
+    # Real-word / agreement errors caught with right fix first.
+    for text, right in (
+            ("আপনি কেমন আছো?", "আছেন"),
+            ("সে স্কুলে যাই প্রতিদিন।", "যায়"),
+            ("সে প্রতিদিন সকালে নামাজ পরে।", "পড়ে"),
+            ("We was happy yesterday.", "were"),
+            ("I will goes tomorrow.", "go"),
+    ):
+        issues = c.check(text)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   or i.suggestions[:1] == [right]
+                   for i in issues), (text, issues)
+    # Correct text stays clean (participle করে, agreement ok).
+    for text in (
+            "আপনি অনুগ্রহ করে একটু অপেক্ষা করুন।",
+            "আমি কাজ করে বাড়ি যাব।",
+            "সে পরে আসবে।",
+            "We were happy yesterday.",
+            "He has a book and they have pens.",
+            "টিভিতে খবর দেখছি।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Suggestions are known forms (no ritter-type freq names).
+    for typo in ("writter", "tmhings", "টিভিত", "খরাপ"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        for sug in checker.suggest(typo):
+            assert " " in sug or checker.known(sug), (typo, sug)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

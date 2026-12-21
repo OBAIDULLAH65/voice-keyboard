@@ -406,6 +406,31 @@ BN_COLLOCATIONS = {
     ("স্কুলে", "যাব"), ("বাড়িতে", "আছি"), ("অফিসে", "যাব"),
     ("বাজারে", "যাব"), ("নামাজ", "পড়ব"), ("বই", "পড়ব"),
     ("ভাত", "খাব"), ("চা", "খাব"), ("পানি", "খাব"),
+    # Everyday pairs (curated 2026-12-21 training round):
+    ("শুভ", "সকাল"), ("শুভ", "রাত্রি"), ("শুভ", "জন্মদিন"),
+    ("ঈদ", "মোবারক"), ("নামাজ", "পড়ুন"), ("কোরআন", "পড়ুন"),
+    ("স্কুলে", "যায়"), ("স্কুলে", "যাই"), ("বাড়ি", "যাব"),
+    ("বাড়িতে", "যাব"), ("অফিসে", "আছি"), ("বাজারে", "গিয়েছিলাম"),
+    ("হাসপাতালে", "যাব"), ("ডাক্তার", "দেখাব"), ("ওষুধ", "খাব"),
+    ("পরীক্ষা", "দেব"), ("পরীক্ষা", "হবে"), ("ক্লাস", "হবে"),
+    ("মিটিং", "হবে"), ("কাজ", "হবে"), ("কাজ", "করব"),
+    ("ফোন", "করব"), ("ফোন", "করুন"), ("মেসেজ", "পাঠাব"),
+    ("টাকা", "দেব"), ("টাকা", "পাঠাব"), ("বই", "কিনব"),
+    ("গান", "শুনব"), ("ছবি", "দেখব"), ("খেলা", "দেখব"),
+    ("ক্রিকেট", "খেলব"), ("ফুটবল", "খেলব"), ("ঘুমাতে", "যাব"),
+    ("খেতে", "যাব"), ("পড়তে", "বসব"), ("লিখতে", "হবে"),
+    ("যেতে", "পারি"), ("করতে", "পারি"), ("বলতে", "পারি"),
+    ("আসতে", "পারি"), ("খেতে", "পারি"), ("দেখতে", "পারি"),
+    ("ভালো", "লাগে"), ("ভালো", "হবে"), ("খারাপ", "লাগে"),
+    ("মনে", "পড়ে"), ("মনে", "আছে"), ("জানা", "আছে"),
+    ("বলা", "যায়"), ("করা", "যায়"), ("হওয়া", "উচিত"),
+    ("করা", "উচিত"), ("যাওয়া", "উচিত"), ("সবাই", "আসুন"),
+    ("আপনি", "আসুন"), ("তুমি", "এসো"), ("আপনি", "বসুন"),
+    ("দয়া", "করে"), ("অনুগ্রহ", "করে"), ("সাহায্য", "করুন"),
+    ("সাহায্য", "করব"), ("চেষ্টা", "করব"), ("চেষ্টা", "করুন"),
+    ("শুরু", "করব"), ("শুরু", "হবে"), ("শেষ", "হবে"),
+    ("শেষ", "করব"), ("তৈরি", "আছি"), ("রাজি", "আছি"),
+    ("খুশি", "হলাম"), ("দুঃখিত", "আমি"), ("আসসালামু", "আলাইকুম"),
 }
 # Person -> verb endings that agree (context bonus/penalty).
 BN_PERSON_ENDINGS = {
@@ -485,6 +510,7 @@ class SpellChecker:
         self._known_cache: dict[str, bool] = {}
         self._suggest_cache: dict[str, list[str]] = {}
         self._phonetic_index: dict[str, list[str]] | None = None
+        self._deletion_index: dict[str, list[str]] | None = None
 
     def _suffixes(self) -> tuple[str, ...]:
         return BN_SUFFIXES if self.lang == "bn" else EN_SUFFIXES
@@ -655,6 +681,47 @@ class SpellChecker:
                     return True
         return False
 
+    def _attested(self, c: str) -> bool:
+        """Corpus-attested form (freq list): inflected correct forms
+        (টিভিতে, আমেরিকার, things, makes) that are not dictionary
+        roots. Candidate admission only; known misspellings are
+        filtered later and never suggested."""
+        if self.freq_rank.get(c, 10 ** 9) >= 30000:
+            return False
+        # Bengali subtitle corpus contains misspellings (খারপ,
+        # টিভিঃ): attested alone is not enough, the form must also
+        # be a known word/inflection. English inflections (things,
+        # makes) are likewise known via suffix stripping.
+        return self.known(c)
+
+    def _deletion_candidates(self, low: str) -> list[str]:
+        """SymSpell-style deletion index over attested/taught forms:
+        finds edit-distance<=2 candidates (incl. inflected forms)
+        that one-edit generation over the raw .dic misses, without
+        the quadratic two-edit search. Lazy-built, ~30k forms."""
+        if self._deletion_index is None:
+            common = EN_COMMON if self.lang == "en" else BN_COMMON
+            vocab = set(self.freq_rank) | self.extra | common
+            idx: dict[str, list[str]] = {}
+            for w in vocab:
+                if len(w) < 3:
+                    continue
+                for i in range(len(w)):
+                    idx.setdefault(w[:i] + w[i + 1:], []).append(w)
+            self._deletion_index = idx
+        idx = self._deletion_index
+        found: set[str] = set(idx.get(low, ()))
+        for i in range(len(low)):
+            d = low[:i] + low[i + 1:]
+            found.update(idx.get(d, ()))
+            if d in self.freq_rank or d in self.extra:
+                found.add(d)
+        # known() filter: freq corpus contains names/misspellings
+        # (ritter) that must never be suggested (robustness rule).
+        return [c for c in found if c != low
+                and abs(len(c) - len(low)) <= 2
+                and _damerau(low, c) <= 2 and self.known(c)]
+
     def suggest(self, w: str, limit: int = 5,
                 prev_word: str | None = None,
                 next_word: str | None = None) -> list[str]:
@@ -676,6 +743,50 @@ class SpellChecker:
         """Negative = better. Curated collocations + pronoun-verb
         agreement; only re-orders suggestions, never creates flags."""
         adj = 0.0
+        if self.lang == "en":
+            prev = (prev_word or "").lower()
+            if prev in ("a", "an"):
+                if cand.endswith("s") and not cand.endswith("ss"):
+                    adj += 0.4  # a students -> student
+                vowel = cand[:1] in "aeiou"
+                if (prev == "a") == vowel:
+                    adj += 0.35  # a apple / an book
+            if prev in ("to", "will", "would", "can", "could",
+                        "should", "must", "may", "might", "shall"):
+                if cand.endswith(("ing", "ed")) or (
+                        cand.endswith("s")
+                        and not cand.endswith("ss")):
+                    adj += 0.4  # to goes/going -> go
+            if prev in ("i", "you", "we", "they"):
+                if cand.endswith("s") and not cand.endswith("ss"):
+                    adj += 0.3  # I thinks -> think
+            if prev in ("he", "she", "it"):
+                if cand.endswith("s"):
+                    adj -= 0.3  # he go -> goes
+            return adj
+        # Bengali pattern context (2026-12-21): infinitive before
+        # হবে/পারে/চাই, noun after demonstrative/possessive and
+        # before postpositions. Re-ranks only.
+        _verb_end = ("ছি", "ছে", "ছো", "ছেন", "লাম", "লেন",
+                     "বো", "বেন", "তাম", "তেন")
+        _verb_end = tuple(_norm_bn(e) for e in _verb_end)
+        if next_word in {_norm_bn(x) for x in (
+                "হবে", "পারে", "চাই", "পারি", "পারেন", "পারো",
+                "হয়েছে", "উচিত")}:
+            if cand.endswith(_norm_bn("তে")):
+                adj -= 0.5
+        if prev_word in {_norm_bn(x) for x in (
+                "এই", "সেই", "কোন", "কোনো", "একটি", "একটা",
+                "আমার", "তোমার", "আপনার", "তার", "তাদের",
+                "আমাদের")}:
+            if cand.endswith(_verb_end):
+                adj += 0.4
+        if next_word in {_norm_bn(x) for x in (
+                "থেকে", "জন্য", "সাথে", "দিয়ে", "কাছে", "পরে",
+                "আগে", "মধ্যে", "উপরে", "নিচে", "ভিতরে",
+                "বাইরে", "দিকে")}:
+            if cand.endswith(_verb_end):
+                adj += 0.4
         if prev_word and (prev_word, cand) in BN_COLLOCATIONS:
             adj -= 0.8
         if next_word and (cand, next_word) in BN_COLLOCATIONS:
@@ -723,7 +834,7 @@ class SpellChecker:
                         if i < 0:
                             break
                         cand = low[:i] + dst + low[i + len(src):]
-                        if cand != low and self._root_known(cand):
+                        if cand != low and (self._root_known(cand) or self._attested(cand)):
                             priority.append(cand)
                         start = i + len(src)
             # 1b) Missing conjunct (যুক্তাক্ষর): কতৃপক্ষ -> কর্তৃপক্ষ
@@ -732,7 +843,7 @@ class SpellChecker:
             for i in range(1, len(low)):
                 for ins in ("র্", "্"):
                     cand = low[:i] + ins + low[i:]
-                    if self._root_known(cand):
+                    if self._root_known(cand) or self._attested(cand):
                         priority.append(cand)
             # 1c) Missing doubled conjunct: পিজা -> পিজ্জা,
             # বাচা -> বাচ্চা. Direct-root candidates only.
@@ -785,7 +896,13 @@ class SpellChecker:
                     priority.append(a + " " + b)
         cands = [c for c in _edits1(low, self.alphabet)
                  if c in self.words or c in common or c in self.extra
+                 or self._attested(c)
                  or (self.lang == "bn" and self._root_known(c))]
+        # Deletion-index candidates (distance<=2, attested forms):
+        # rescues inflected targets and empty-suggestion cases.
+        for _dc in self._deletion_candidates(low):
+            if _dc not in cands:
+                cands.append(_dc)
         if not cands and not priority and len(low) <= 10:
             # Two-edit search is quadratic in alphabet size; cap the
             # length so a long unknown word can never hang the panel.
@@ -866,30 +983,32 @@ class SpellChecker:
             # Swap/suffix priority is weaker for rare/name
             # candidates (মোসি->মাসি, not the name মোশি).
             bonus = priority_bonus.get(
-                c, (-0.55 if r < 10000 else -0.2)
+                c, (-0.8 if r < 10000 else -0.2)
                 if c in _prio else 0.0)
             if " " in c:
                 return 0.45 + bonus + 0.16 * _math.log10(60)
             if self.lang == "bn":
-                s = (_damerau(low, c) + 0.35 * _bn_cost(low, c)
-                     + 0.16 * _math.log10(r + 10) + bonus
+                s = (_damerau(low, c) + 0.55 * _bn_cost(low, c)
+                     + 0.22 * _math.log10(r + 10) + bonus
                      + self._context_adjust(c, prev_word,
                                             next_word))
                 if c[:1] != low[:1] and frozenset(
                         (c[:1], low[:1])) not in _BN_CHEAP_PAIRS \
                         and not _transposed(c):
-                    s += 0.25
+                    s += 0.05
             else:
                 s = (_damerau(low, c)
-                     + 0.22 * _math.log10(r + 10) + bonus)
-                if c[:1] != low[:1]:
+                     + 0.22 * _math.log10(r + 10) + bonus
+                     + self._context_adjust(c, prev_word,
+                                            next_word))
+                if c[:1] != low[:1] and not _transposed(c):
                     s += 0.55
                 if _kb_adjacent(c):
                     s -= 0.15
                 if c == low + "e":
                     s -= 0.15
             if len(c) == len(low) + 1 and _subseq(low, c):
-                s -= 0.65 if self.lang == "bn" else 0.35
+                s -= 0.65
                 if self.lang == "bn" and c.startswith(low) \
                         and r < 10000:
                     s -= 0.25
@@ -897,11 +1016,11 @@ class SpellChecker:
                     and _skeleton(c) == _skeleton(low) and c != low:
                 s -= 0.4
             if _transposed(c):
-                s -= 0.65 if self.lang == "bn" else 0.35
+                s -= 0.65
             if _undoubled(c):
                 s -= 0.5
             elif len(c) < len(low):
-                s += 0.2
+                s += 0.0
             return s
 
         # Priority (confusable-swap / suffix-aware / phonetic /
@@ -912,6 +1031,7 @@ class SpellChecker:
         _merged = list(dict.fromkeys(priority + cands))
         _merged.sort(key=lambda c: (_score(c), c))
         priority, cands = _merged, []
+        _pre_filter = list(_merged)
         # Never suggest a known misspelling, even if the subtitle
         # frequency corpus contains it (হ্যা, কিন্ত, dont...).
         bad = BN_KNOWN_MISSPELLINGS if self.lang == "bn" \
@@ -950,15 +1070,22 @@ class SpellChecker:
                 # Ambiguous endings (র/তে/য়/ে): only if the whole
                 # inflected form is attested in the frequency
                 # corpus (কারণে yes, কারাে/সরকারর no).
-                return self.freq_rank.get(c, 10 ** 9) < 30000
+                return self.freq_rank.get(c, 10 ** 9) < 30000 \
+                    and self.known(c)
             priority = [c for c in priority if _ok(c)]
             cands = [c for c in cands if _ok(c)]
             # Drop inflected form when its root is also offered
             # (ব্রহ্মপুত্রর next to ব্রহ্মপুত্র is noise, not a fix).
             _all = set(priority) | set(cands)
             def _redundant(c: str) -> bool:
+                # Drop only when the root is at least as close to
+                # the typo as the inflected form: টিভিত->টিভিতে
+                # (distance 1) must not be dropped just because
+                # টিভি is also offered (measured 2026-12-21).
                 return " " not in c and not _direct(c) and any(
                     c.endswith(suf) and c[: -len(suf)] in _all
+                    and _damerau(low, c[: -len(suf)])
+                    < _damerau(low, c)
                     for suf in BN_SUFFIXES if len(c) > len(suf) + 1)
             priority = [c for c in priority if not _redundant(c)]
             cands = [c for c in cands if not _redundant(c)]
@@ -968,6 +1095,15 @@ class SpellChecker:
         for c in priority + cands:
             if c not in out and c != low:
                 out.append(c)
+        if not out:
+            # Never leave a flagged word with no suggestion if a
+            # known form was generated but filtered as redundant/
+            # unattested (দাড়িেয় -> দাঁড়িয়ে).
+            out = [c for c in _pre_filter
+                   if c != low and c not in bad
+                   and (" " in c or c in self.words
+                        or c in common or c in self.extra
+                        or self._attested(c))][:limit]
         out = [_norm_bn(c) if self.lang == "bn" else c
                for c in out[:limit]]
         if self.lang == "en" and w[:1].isupper():
@@ -1265,6 +1401,44 @@ for _f1, _f2, _f3 in _BN_FUTURE_TRIPLES:
     for _pron in ("আপনি", "আপনারা"):
         BN_PERSON_VERB[_pron][_f1] = _f3
         BN_PERSON_VERB[_pron][_f2] = _f3
+# Present/past/continuous: (আমি/আমরা, তুমি, সে/তারা, আপনি/আপনারা)
+_BN_VERB_QUADS = [
+    ("যাই", "যাও", "যায়", "যান"), ("করি", "করো", "করে", "করেন"),
+    ("পড়ি", "পড়ো", "পড়ে", "পড়েন"), ("খাই", "খাও", "খায়", "খান"),
+    ("আসি", "আসো", "আসে", "আসেন"), ("বলি", "বলো", "বলে", "বলেন"),
+    ("দেখি", "দেখো", "দেখে", "দেখেন"), ("শুনি", "শুনো", "শুনে", "শুনেন"),
+    ("লিখি", "লেখো", "লেখে", "লেখেন"), ("খেলি", "খেলো", "খেলে", "খেলেন"),
+    ("থাকি", "থাকো", "থাকে", "থাকেন"), ("জানি", "জানো", "জানে", "জানেন"),
+    ("বুঝি", "বোঝো", "বোঝে", "বোঝেন"), ("শিখি", "শেখো", "শেখে", "শেখেন"),
+    ("পারি", "পারো", "পারে", "পারেন"), ("চাই", "চাও", "চায়", "চান"),
+    ("দিই", "দাও", "দেয়", "দেন"), ("নিই", "নাও", "নেয়", "নেন"),
+    ("হই", "হও", "হয়", "হন"), ("আছি", "আছো", "আছে", "আছেন"),
+    ("গেলাম", "গেলে", "গেল", "গেলেন"),
+    ("করলাম", "করলে", "করল", "করলেন"),
+    ("খেলাম", "খেলে", "খেল", "খেলেন"),
+    ("আসলাম", "আসলে", "আসল", "আসলেন"),
+    ("বললাম", "বললে", "বলল", "বললেন"),
+    ("দেখলাম", "দেখলে", "দেখল", "দেখলেন"),
+    ("করছি", "করছো", "করছে", "করছেন"),
+    ("যাচ্ছি", "যাচ্ছো", "যাচ্ছে", "যাচ্ছেন"),
+    ("আসছি", "আসছো", "আসছে", "আসছেন"),
+    ("খাচ্ছি", "খাচ্ছো", "খাচ্ছে", "খাচ্ছেন"),
+    ("পড়ছি", "পড়ছো", "পড়ছে", "পড়ছেন"),
+    ("লিখছি", "লিখছো", "লিখছে", "লিখছেন"),
+    ("করেছি", "করেছো", "করেছে", "করেছেন"),
+    ("গিয়েছি", "গিয়েছো", "গিয়েছে", "গিয়েছেন"),
+    ("খেয়েছি", "খেয়েছো", "খেয়েছে", "খেয়েছেন"),
+    ("দেখেছি", "দেখেছো", "দেখেছে", "দেখেছেন"),
+]
+for _quad in _BN_VERB_QUADS:
+    for _prons, _form in ((("আমি", "আমরা"), _quad[0]),
+                          (("তুমি",), _quad[1]),
+                          (("সে", "তারা"), _quad[2]),
+                          (("আপনি", "আপনারা"), _quad[3])):
+        for _pron in _prons:
+            for _wrong in _quad:
+                if _wrong != _form:
+                    BN_PERSON_VERB[_pron][_wrong] = _form
 BN_PERSON_VERB = {
     _norm_bn(k): {_norm_bn(a): _norm_bn(b) for a, b in v.items()}
     for k, v in BN_PERSON_VERB.items()}
@@ -1664,8 +1838,27 @@ def _rule_issues(text: str, tokens, strict: bool,
                          and _norm_bn(t[0]) in BN_PERSON_VERB
                          and not re.search(r"[।.!?,;]",
                                            text[t[2]:start])), None)
+            if nw == _norm_bn("পরে") and prev is not None and \
+                    _norm_bn(prev[0]) in {_norm_bn(x) for x in (
+                        "নামাজ", "বই", "কোরআন", "পত্রিকা", "খবর",
+                        "গল্প", "কবিতা")}:
+                issues.append(_issue(
+                    start, end, w, "homophone", "bn",
+                    [_norm_bn("পড়ে")], severity="warning",
+                    explanation="পড়া অর্থে ‘পড়ে’ হয়, পরে মানে "
+                                "পরে/পশ্চাতে।"))
             if pron is not None:
                 fix = BN_PERSON_VERB.get(_norm_bn(pron[0]), {}).get(nw)
+                # করে/হয়ে/বলে-type forms are usually conjunctive
+                # participles (অনুগ্রহ করে, কাজ করে): only flag
+                # when the pronoun is immediately before the verb.
+                if fix and nw in {_norm_bn(x) for x in (
+                        "করে", "হয়", "বলে", "দেখে", "শুনে",
+                        "পড়ে", "লেখে", "খেলে", "থাকে", "জানে",
+                        "বোঝে", "শেখে", "পারে")} and \
+                        not (prev is not None
+                             and _norm_bn(prev[0]) in BN_PERSON_VERB):
+                    fix = None
                 if fix:
                     issues.append(_issue(
                         start, end, w, "subject-verb", "bn", [fix],
@@ -1812,6 +2005,25 @@ def _rule_issues(text: str, tokens, strict: bool,
             if not any(i.start == start for i in issues):
                 issues.append(_issue(start, end, w, "homophone",
                                      "en", ["there"]))
+        # Pronoun be/have agreement: We was / I are / they has
+        if low in ("we", "they", "you") and nlow == "was":
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", ["were"]))
+        if low in ("i", "he", "she", "it") and nlow == "were":
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", ["was"]))
+        if low in ("we", "they", "you") and nlow == "is":
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", ["are"]))
+        if low in ("he", "she", "it") and nlow == "are":
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", ["is"]))
+        if low in ("we", "they", "you", "i") and nlow == "has":
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", ["have"]))
+        if low in ("he", "she", "it") and nlow == "have":
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", ["has"]))
         # --- Subject-verb harder cases ----------------------------
         if low.endswith("s") and low not in EN_PLURAL_WAS_GUARD \
                 and nlow == "was" and len(low) > 3 \
