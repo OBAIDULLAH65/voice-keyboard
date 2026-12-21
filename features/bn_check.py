@@ -17,6 +17,17 @@ Dictionary files ship in features/data/ (bundled by packaging) and
 are also looked up in <exe-dir>/models/ like the ASR models.
 Personal words (features/dictionary.py learned words) count as
 known, so names/brands are not flagged.
+
+Affix handling: the Hunspell .aff rules ARE parsed (parse_aff) and
+checked in reverse — a candidate word has a known affix stripped
+and the reconstructed root must exist in the .dic carrying that
+affix flag, with the rule condition matching the root. Expanding
+bn_BD forward would produce ~4.4M forms (~25 s), so reverse
+checking is what makes বিভক্তি forms (স্কুলগুলো, স্কুলে) pass
+without a huge load. A small suffix heuristic remains as a
+fallback for forms the .aff flags do not generate (বইটা: বই has
+no L flag); strict mode (bn_check_strict) turns that heuristic
+off and trusts only dictionary + affix rules.
 """
 from __future__ import annotations
 
@@ -37,7 +48,7 @@ BN_SUFFIXES = (
     "গুলোকে", "গুলোর", "গুলো", "দেরকে", "দের", "টাকে", "টার", "টা",
     "টিকে", "টির", "টি", "খানা", "খানি", "ভাবে", "থেকে", "জন্য",
     "সাথে", "দিয়ে", "করে", "হয়ে", "দেরও", "গুলোও", "কেও", "কেই",
-    "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো",
+    "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো", "গণ",
     # dependent vowel signs + verb endings (স্কুলে, এসেছি, যাবো)
     "েছিলাম", "েছিলেন", "েছিল", "েছি", "েছে", "েছেন", "ছিলাম",
     "ছিলেন", "ছিল", "ছি", "ছে", "ছেন", "বো", "বে", "বেন", "লাম",
@@ -49,13 +60,49 @@ BN_COMMON = {
     "আমি", "তুমি", "আপনি", "সে", "তারা", "আমরা", "এটা", "ওটা",
     "এই", "ওই", "কী", "কি", "না", "হ্যাঁ", "আছে", "নেই", "হবে",
     "করবো", "করবে", "যাবো", "যাবে", "আসবো", "বলুন", "ধন্যবাদ",
+    # হওয়া/যাওয়া/আসা verb forms the .dic lacks as roots
+    # (হয়/হয়ে are not in bn_BD.dic at all — measured 2026-12-21).
+    "হয়", "হয়ে", "হয়েছে", "হয়েছেন", "হয়েছি", "হচ্ছে", "হচ্ছি",
+    "হচ্ছেন", "হলো", "হলেন", "হবো", "হবেন", "গিয়ে", "গিয়েছে",
+    "গিয়েছেন", "গিয়েছিলেন", "এসে", "এসেছে", "এসেছেন",
+    # Common forms the 2026-12-21 probe flagged:
+    "বিশ্ববিদ্যালয়", "পড়েন", "গিয়েছিলাম", "কিনেছি", "খেয়েছি",
+    "পড়ছি", "লিখব", "দেখব", "আছো", "করছিলাম", "ফিরব", "ফিরবো",
+    "আসব", "আসবো", "বলব", "খাব", "খাবো", "পড়ব", "শুনব", "চাই",
+    # Realistic-document probe 2026-12-21 (paragraph/দরখাস্ত/notice):
+    # correct words the .dic misses — pronouns, প্রচলিত রূপ, official
+    # formulae and common loanwords. Never flag these.
+    "এটি", "সেটি", "ওটি", "যেটি", "পুরনো", "এতদ্বারা",
+    "নির্দেশক্রমে", "অর্ধবার্ষিক", "স্মার্টওয়াচ", "স্মার্টফোন",
 }
-EN_COMMON = {
-    "is", "am", "are", "was", "were", "be", "been", "being", "i",
-    "you", "he", "she", "it", "we", "they", "a", "an", "the",
-    "and", "or", "but", "if", "of", "at", "by", "for", "with",
-    "to", "in", "on", "not", "no", "yes", "ok", "please", "thanks",
+# Bengali reduplication is correct usage, not a repeated-word error
+# (সঙ্গে সঙ্গে = immediately, ধীরে ধীরে = slowly). Physical-test
+# probe 2026-12-21 flagged সঙ্গে সঙ্গে in a correct sentence.
+BN_REDUPLICATION = {
+    "সঙ্গে", "ধীরে", "আস্তে", "বার", "হাতে", "মনে", "একে", "নিজে",
+    "আগে", "পিছে", "কাছে", "মাঝে", "পাশে", "অল্প", "দিন", "রাত",
+    "বছর", "মাস", "ঘরে", "চোখে", "মুখে", "কানে", "পায়ে", "একটু",
 }
+# Rough frequency order: also used to rank suggestions, so a typo
+# of a very common word ("teh") suggests that word first ("the"),
+# not an alphabetical neighbour ("meh", "tea", ...).
+EN_COMMON_ORDER = (
+    "the", "be", "to", "of", "and", "a", "in", "that", "it", "was",
+    "for", "on", "are", "with", "as", "i", "his", "they", "at",
+    "be", "this", "have", "from", "or", "one", "had", "by", "word",
+    "but", "not", "what", "all", "were", "we", "when", "your",
+    "can", "said", "there", "use", "an", "each", "which", "she",
+    "do", "how", "their", "will", "up", "other", "about", "out",
+    "many", "then", "them", "these", "so", "some", "her", "would",
+    "make", "like", "him", "into", "time", "has", "look", "two",
+    "more", "write", "go", "see", "number", "no", "way", "could",
+    "people", "my", "than", "first", "water", "been", "call",
+    "who", "oil", "its", "now", "find", "long", "down", "day",
+    "did", "get", "come", "made", "may", "is", "am", "you", "he",
+    "yes", "ok", "please", "thanks",
+)
+EN_COMMON = set(EN_COMMON_ORDER)
+EN_COMMON_RANK = {w: i for i, w in enumerate(EN_COMMON_ORDER)}
 # English suffixes handled the same way (stem must be a known word).
 EN_SUFFIXES = (
     "'s", "ingly", "edly", "ing", "edly", "ed", "ies", "es", "s",
@@ -68,22 +115,140 @@ class Issue:
     start: int
     end: int
     word: str
-    kind: str            # spelling | repeated | punct-space | punct-nospace
+    kind: str            # spelling | repeated | punct-space | ...
     lang: str = "bn"     # bn | en
     suggestions: list[str] = field(default_factory=list)
+    explanation: str = ""   # short Bengali "কেন ভুল" for the panel
+    severity: str = "error"  # error | warning | info
+
+
+# Bengali label + explanation per issue kind (panel shows both).
+KIND_INFO = {
+    "spelling": ("বানান", "শব্দটা অভিধানে পাওয়া যায়নি — বানান ভুল হতে পারে।"),
+    "repeated": ("একই শব্দ দুবার", "একই শব্দ পরপর দুবার এসেছে।"),
+    "punct-space": ("যতিচিহ্নের আগে ফাঁক",
+                    "যতিচিহ্নের আগে ফাঁক (space) থাকে না।"),
+    "punct-nospace": ("যতিচিহ্নের পরে ফাঁক নেই",
+                      "যতিচিহ্নের পরে একটা ফাঁক থাকা উচিত।"),
+    "double-space": ("দুইবার ফাঁক", "পরপর দুইবার ফাঁক পড়েছে।"),
+    "capitalization": ("বড় হাতের অক্ষর",
+                       "বাক্যের শুরুতে / নামের ক্ষেত্রে বড় হাতের অক্ষর হয়।"),
+    "contraction": ("Apostrophe নেই",
+                    "সংক্ষিপ্ত রূপে apostrophe (') লাগে।"),
+    "article": ("a/an ভুল", "স্বরধ্বনির আগে an, ব্যঞ্জনধ্বনির আগে a বসে।"),
+    "subject-verb": ("Subject-verb মিল নেই",
+                     "Subject অনুযায়ী verb-এর রূপ মিলছে না।"),
+    "preposition": ("Preposition ভুল",
+                    "এই শব্দের সঙ্গে এই preposition বসে না।"),
+    "variant": ("প্রমিত বানান (strict)",
+                "প্রচলিত রূপ, তবে প্রমিত বানান আলাদা (strict mode)।"),
+    "sadhu-cholito": ("সাধু/চলিত মিশ্রণ",
+                      "একই লেখায় সাধু ও চলিত রূপ মিশে গেছে।"),
+    "pronoun-mix": ("তুমি/আপনি/তুই অসঙ্গতি",
+                    "একই লেখায় সম্বোধনের রূপ বদলে গেছে।"),
+    "tense-mix": ("কালের অসঙ্গতি",
+                  "সময়ের শব্দের সঙ্গে ক্রিয়ার কাল মিলছে না।"),
+    "bracket": ("বন্ধনী/উদ্ধৃতি মেলেনি",
+                "খোলা বন্ধনী বা উদ্ধৃতি চিহ্ন বন্ধ হয়নি (বা উল্টোটা)।"),
+    "long-sentence": ("লম্বা বাক্য",
+                      "বাক্যটা অনেক লম্বা — ভেঙে লিখলে পড়তে সহজ হবে।"),
+    "wordiness": ("অপ্রয়োজনীয় শব্দ",
+                  "কম শব্দে একই কথা বলা যায়।"),
+    "word-choice": ("শব্দ বদল (ঐচ্ছিক)",
+                    "চাইলে এই শব্দের বদলে অন্য শব্দ ব্যবহার করা যায়।"),
+}
+
+
+def kind_label(kind: str) -> str:
+    return KIND_INFO.get(kind, (kind, ""))[0]
+
+
+def _issue(start, end, word, kind, lang, suggestions=(),
+           severity="error", explanation=""):
+    return Issue(start, end, word, kind, lang, list(suggestions),
+                 explanation or KIND_INFO.get(kind, ("", ""))[1],
+                 severity)
 
 
 def load_dic(path: str | Path) -> set[str]:
     """Load a Hunspell .dic wordlist (flags after '/' dropped)."""
-    words: set[str] = set()
+    return set(load_dic_flags(path))
+
+
+def load_dic_flags(path: str | Path) -> dict[str, frozenset[str]]:
+    """Load a Hunspell .dic as {word: affix flags} (single-char
+    flags; morphological fields after whitespace are ignored)."""
+    out: dict[str, set[str]] = {}
     with open(path, encoding="utf-8", errors="replace") as f:
         for i, line in enumerate(f):
-            w = line.strip().split("/")[0].strip().lstrip("*")
-            if i == 0 and w.isdigit():
+            line = line.strip()
+            if not line or (i == 0 and line.isdigit()):
                 continue
-            if w:
-                words.add(w)
-    return words
+            if "/" in line:
+                word, rest = line.split("/", 1)
+                flags = (rest.split() or [""])[0]
+            else:
+                word, flags = line, ""
+            word = word.strip().lstrip("*")
+            if word:
+                out.setdefault(word, set()).update(flags)
+    return {w: frozenset(fl) for w, fl in out.items()}
+
+
+@dataclass
+class AffixRule:
+    strip: str                 # removed from root ('0' = nothing)
+    add: str                   # added to root ('' = nothing)
+    add_flags: frozenset[str]  # continuation flags on the derived form
+    cond: re.Pattern | None    # condition regex on the root
+
+
+@dataclass
+class AffixRules:
+    # flag -> (cross-product allowed, [rules])
+    pfx: dict[str, tuple[bool, list[AffixRule]]] = field(default_factory=dict)
+    sfx: dict[str, tuple[bool, list[AffixRule]]] = field(default_factory=dict)
+
+
+def parse_aff(path: str | Path) -> AffixRules:
+    """Parse Hunspell .aff PFX/SFX rules (stdlib only).
+
+    Handles the tab/space-mixed bn_BD.aff (some lines carry example
+    words after the condition; only the first fields are read) and
+    the plain en_US.aff. Malformed lines are skipped, never fatal.
+    """
+    rules = AffixRules()
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            parts = line.strip().split()
+            if len(parts) < 4 or parts[0] not in ("PFX", "SFX"):
+                continue
+            kind, flag = parts[0], parts[1]
+            table = rules.pfx if kind == "PFX" else rules.sfx
+            if parts[2] in ("Y", "N") and parts[3].rstrip("$").isdigit():
+                cross, lst = table.get(flag, (True, []))
+                table[flag] = (parts[2] == "Y", lst)
+                continue
+            strip, add = parts[2], parts[3]
+            cond_raw = parts[4] if len(parts) > 4 else "."
+            add_flags = frozenset()
+            if "/" in add:
+                add, fl = add.split("/", 1)
+                add_flags = frozenset(fl)
+            if add == "0":
+                add = ""
+            cond = None
+            if cond_raw not in (".", ".$", ""):
+                pattern = cond_raw.rstrip("$")
+                try:
+                    cond = re.compile(
+                        pattern + "$" if kind == "SFX" else pattern)
+                except re.error:
+                    cond = None  # broken condition in file: don't block
+            cross, lst = table.get(flag, (True, []))
+            lst.append(AffixRule(strip, add, add_flags, cond))
+            table[flag] = (cross, lst)
+    return rules
 
 
 def _edits1(word: str, alphabet: str) -> set[str]:
@@ -95,22 +260,140 @@ def _edits1(word: str, alphabet: str) -> set[str]:
     return set(deletes + transposes + replaces + inserts)
 
 
+def _damerau(a: str, b: str) -> int:
+    """Damerau-Levenshtein distance (adjacent transposition = 1)."""
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 2:
+        return abs(la - lb)
+    prev2 = None
+    prev = list(range(lb + 1))
+    for i in range(1, la + 1):
+        cur = [i] + [0] * lb
+        for j in range(1, lb + 1):
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+            if (i > 1 and j > 1 and a[i - 1] == b[j - 2]
+                    and a[i - 2] == b[j - 1]):
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+        prev2, prev = prev, cur
+    return prev[lb]
+
+
+BN_ALPHABET = ("অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ"
+               "ািীুূৃেৈোৌ্ড়ঢ়য়ঁংঃ")
+EN_ALPHABET = "abcdefghijklmnopqrstuvwxyz'"
+
+
+def _norm_bn(w: str) -> str:
+    """Typed/ASR Bengali writes the nukta letters decomposed
+    (U+09AF U+09BC etc.); the Hunspell .dic stores them precomposed
+    (U+09DF/U+09DC/U+09DD). NFC does NOT compose these, so map
+    explicitly or common words falsely flag."""
+    return (w.replace("\u09af\u09bc", "\u09df")
+             .replace("\u09a1\u09bc", "\u09dc")
+             .replace("\u09a2\u09bc", "\u09dd"))
+
+
+BN_COMMON = {_norm_bn(w) for w in BN_COMMON}
+# Suffixes/reduplication must be normalized too: _norm_bn composes
+# য় to U+09DF, so a decomposed "য়" suffix never matched ভাষায় /
+# পরীক্ষায় and correct words were flagged (physical test 2026-12-21).
+BN_SUFFIXES = tuple(_norm_bn(s) for s in BN_SUFFIXES)
+BN_REDUPLICATION = {_norm_bn(w) for w in BN_REDUPLICATION}
+
+
 class SpellChecker:
-    """One language: wordlist + personal words + suffix tolerance."""
+    """One language: wordlist + .aff rules + personal words.
+
+    strict=True trusts only dictionary + affix rules (the suffix
+    heuristic fallback is off).
+    """
 
     def __init__(self, words: set[str], lang: str = "bn",
-                 personal: set[str] | None = None):
+                 personal: set[str] | None = None,
+                 flags: dict[str, frozenset[str]] | None = None,
+                 affix: AffixRules | None = None,
+                 strict: bool = False):
         self.words = words
         self.lang = lang
-        self.personal = {w.lower() for w in (personal or set())}
-        sample = list(words)[:8000]
-        self.alphabet = "".join(sorted({c for w in sample for c in w
-                                        if c.isalpha()}))
+        self.personal = {(_norm_bn(w) if lang == "bn" else w).lower()
+                         for w in (personal or set())}
+        self.flags = flags or {}
+        self.affix = affix
+        self.strict = strict
+        self.alphabet = BN_ALPHABET if lang == "bn" else EN_ALPHABET
+        self._known_cache: dict[str, bool] = {}
+        self._suggest_cache: dict[str, list[str]] = {}
 
     def _suffixes(self) -> tuple[str, ...]:
         return BN_SUFFIXES if self.lang == "bn" else EN_SUFFIXES
 
+    # -- reverse affix checking -------------------------------------
+    def _undo(self, word: str, kind: str):
+        """Yield (root_candidate, flag, rule) undoing one affix."""
+        table = self.affix.pfx if kind == "PFX" else self.affix.sfx
+        for flag, (_cross, rules) in table.items():
+            for rule in rules:
+                if not rule.add:
+                    continue
+                if kind == "SFX" and word.endswith(rule.add) \
+                        and len(word) > len(rule.add):
+                    root = word[: -len(rule.add)] + (
+                        "" if rule.strip == "0" else rule.strip)
+                elif kind == "PFX" and word.startswith(rule.add) \
+                        and len(word) > len(rule.add):
+                    root = ("" if rule.strip == "0" else rule.strip) \
+                        + word[len(rule.add):]
+                else:
+                    continue
+                yield root, flag, rule
+
+    def _root_ok(self, root: str, flag: str, rule: AffixRule) -> bool:
+        return flag in self.flags.get(root, frozenset()) and (
+            rule.cond is None or rule.cond.search(root) is not None)
+
+    def _affix_known(self, w: str) -> bool:
+        if not self.affix or not self.flags:
+            return False
+        forms = [w, w.lower()] if self.lang == "en" else [w]
+        for word in forms:
+            for kind in ("SFX", "PFX"):
+                for root, flag, rule in self._undo(word, kind):
+                    if self._root_ok(root, flag, rule):
+                        return True
+                    # Continuation: root is itself derived by a rule
+                    # whose add_flags allow this flag.
+                    for kind2 in ("SFX", "PFX"):
+                        for root2, flag2, rule2 in self._undo(root, kind2):
+                            if flag in rule2.add_flags and \
+                                    self._root_ok(root2, flag2, rule2):
+                                return True
+                    # Cross product: prefix + suffix on one root.
+                    other = "PFX" if kind == "SFX" else "SFX"
+                    table = self.affix.pfx if kind == "PFX" \
+                        else self.affix.sfx
+                    if not table.get(flag, (False, []))[0]:
+                        continue
+                    for root2, flag2, rule2 in self._undo(root, other):
+                        otable = self.affix.pfx if other == "PFX" \
+                            else self.affix.sfx
+                        if otable.get(flag2, (False, []))[0] and \
+                                flag in self.flags.get(root2, frozenset()) \
+                                and self._root_ok(root2, flag2, rule2):
+                            return True
+        return False
+
     def known(self, w: str) -> bool:
+        if self.lang == "bn":
+            w = _norm_bn(w)
+        if w in self._known_cache:
+            return self._known_cache[w]
+        result = self._known_uncached(w)
+        if len(self._known_cache) < 20000:
+            self._known_cache[w] = result
+        return result
+
+    def _known_uncached(self, w: str) -> bool:
         if not w:
             return True
         if w in BN_COMMON or w.lower() in EN_COMMON:
@@ -119,35 +402,560 @@ class SpellChecker:
         for c in cands:
             if c in self.words or c.lower() in self.personal:
                 return True
-        low = w.lower()
-        for suf in self._suffixes():
-            if low.endswith(suf) and len(low) > len(suf) + 1:
-                stem = low[: -len(suf)]
-                stems = [stem, stem + "e"] if self.lang == "en" else [stem]
-                if self.lang == "en" and suf == "ies":
-                    stems.append(stem + "y")
-                if any(s in self.words or s in self.personal
-                       for s in stems):
+        if not self.strict:
+            # Cheap suffix heuristic first (also keeps suggest()'s
+            # many known() probes fast); affix rules after.
+            low = w.lower()
+            for suf in self._suffixes():
+                if low.endswith(suf) and len(low) > len(suf) + 1:
+                    stem = low[: -len(suf)]
+                    stems = [stem, stem + "e"] if self.lang == "en" \
+                        else [stem]
+                    if self.lang == "en" and suf == "ies":
+                        stems.append(stem + "y")
+                    if any(s in self.words or s in self.personal
+                           or s in BN_COMMON for s in stems):
+                        return True
+            if self.lang == "bn" and len(w) >= 7:
+                # Compound (সমাস): অর্ধবার্ষিক = অর্ধ+বার্ষিক,
+                # নির্দেশক্রমে = নির্দেশ+ক্রমে — both parts known
+                # words, so the compound is not a spelling error.
+                for i in range(4, len(w) - 3):
+                    a, b = w[:i], w[i:]
+                    # Both parts substantial (পরি+ক্ষার must not make
+                    # the typo পরিক্ষার "known").
+                    if len(b) >= 4 and \
+                            (a in self.words or a in BN_COMMON) and \
+                            (b in self.words or b in BN_COMMON):
+                        return True
+        if self._affix_known(w):
+            return True
+        return False
+
+    def _root_known(self, c: str) -> bool:
+        """Dictionary-root known (word/common/personal, or বিভক্তি
+        suffix on a dictionary root). Stricter + far cheaper than
+        known() for filtering suggestion candidates: full known()
+        let nonsense compounds (ছ্যাবহার) outrank ব্যবহার and made
+        suggest() take seconds (physical test 2026-12-21)."""
+        if c in self.words or c in BN_COMMON or c in self.personal:
+            return True
+        for suf in BN_SUFFIXES:
+            if c.endswith(suf) and len(c) > len(suf) + 1:
+                stem = c[: -len(suf)]
+                if stem in self.words or stem in BN_COMMON:
                     return True
         return False
 
     def suggest(self, w: str, limit: int = 5) -> list[str]:
+        if self.lang == "bn":
+            w = _norm_bn(w)
+        key = w.lower() if self.lang == "en" else w
+        if key in self._suggest_cache:
+            return list(self._suggest_cache[key][:limit])
+        out = self._suggest_uncached(w, limit)
+        if len(self._suggest_cache) < 5000:
+            self._suggest_cache[key] = list(out)
+        return out
+
+    def _suggest_uncached(self, w: str, limit: int = 5) -> list[str]:
         low = w.lower() if self.lang == "en" else w
+        common = EN_COMMON if self.lang == "en" else BN_COMMON
+        priority: list[str] = []
+        if self.lang == "bn":
+            # 1) Confusable-letter swaps (ণ/ন, ষ/স/শ, ি/ী, ু/ূ...):
+            # the classic Bengali typo. কারনে->কারণে, পরিক্ষা->পরীক্ষা.
+            swaps = (("ণ", "ন"), ("ষ", "স"), ("শ", "স"), ("ষ", "শ"),
+                     ("ি", "ী"), ("ু", "ূ"), ("ে", "ৈ"), ("ো", "ৌ"),
+                     ("ড়", "র"), ("য়", "য"), ("ৎ", "ত"), ("ং", "ঙ"))
+            for a, b in swaps:
+                for src, dst in ((a, b), (b, a)):
+                    start = 0
+                    while True:
+                        i = low.find(src, start)
+                        if i < 0:
+                            break
+                        cand = low[:i] + dst + low[i + len(src):]
+                        if cand != low and self._root_known(cand):
+                            priority.append(cand)
+                        start = i + len(src)
+            # 1b) Missing conjunct (যুক্তাক্ষর): কতৃপক্ষ -> কর্তৃপক্ষ
+            # (insert র্), also generic virama insertion before a
+            # consonant. Dictionary-root candidates only.
+            for i in range(1, len(low)):
+                for ins in ("র্", "্"):
+                    cand = low[:i] + ins + low[i:]
+                    if self._root_known(cand):
+                        priority.append(cand)
+            # 2) Suffix-aware: strip বিভক্তি, fix the stem, reattach.
+            # বাংলাদেসের -> বাংলাদেশ+এর, পরিক্ষার -> পরীক্ষা+র. Without
+            # this, inflected typos got no/wrong suggestions because
+            # the correct inflected form is not a dictionary root.
+            for suf in sorted(BN_SUFFIXES, key=len, reverse=True):
+                if low.endswith(suf) and len(low) > len(suf) + 2:
+                    stem = low[: -len(suf)]
+                    if not self.known(stem):
+                        for s in self._suggest_uncached(stem, limit):
+                            priority.append(s + suf)
+                    break
         cands = [c for c in _edits1(low, self.alphabet)
-                 if c in self.words]
-        if not cands and len(low) <= 12:
+                 if c in self.words or c in common
+                 or (self.lang == "bn" and self._root_known(c))]
+        if not cands and not priority and len(low) <= 10:
+            # Two-edit search is quadratic in alphabet size; cap the
+            # length so a long unknown word can never hang the panel.
             seen: set[str] = set()
             for e in _edits1(low, self.alphabet):
                 for c in _edits1(e, self.alphabet):
                     if c in self.words:
                         seen.add(c)
             cands = list(seen)
-        # Shorter edit distance first (length closeness), then alpha.
-        cands.sort(key=lambda c: (abs(len(c) - len(low)), c))
-        out = cands[:limit]
+        # Rank: Damerau-Levenshtein distance (transposition = 1, so
+        # "teh"->"the" beats two-edit neighbours), then common-word
+        # frequency, then length closeness, then alpha.
+        rank = EN_COMMON_RANK if self.lang == "en" else {}
+        cands.sort(key=lambda c: (
+            _damerau(low, c), rank.get(c, len(rank) + 1000),
+            abs(len(c) - len(low)), c))
+        # Priority (confusable-swap / suffix-aware) candidates first,
+        # de-duplicated, then the ranked edit candidates.
+        out: list[str] = []
+        for c in priority + cands:
+            if c not in out and c != low:
+                out.append(c)
+        out = out[:limit]
         if self.lang == "en" and w[:1].isupper():
             out = [c.capitalize() for c in out]
         return out
+
+
+# ---------------------------------------------------------------------
+# Phase 1 (2026-12-21): offline rule grammar/style, Bengali + English.
+# Every rule is conservative: uncertain cases are warning-level or
+# strict-only, and correct sentences must stay clean (probe-tested).
+# ---------------------------------------------------------------------
+
+# প্রমিত বানান variants: প্রচলিত -> প্রমিত. Only flagged in strict
+# mode; in normal mode these count as known (never spelling-flagged).
+BN_VARIANTS = {
+    "বর্ননা": "বর্ণনা", "ধারনা": "ধারণা", "কারন": "কারণ",
+    "মরন": "মরণ", "চরন": "চরণ", "পূর্ন": "পূর্ণ", "বর্ন": "বর্ণ",
+    "প্রান": "প্রাণ", "ঘ্রান": "ঘ্রাণ", "ত্রান": "ত্রাণ",
+    "নির্মান": "নির্মাণ", "প্রমান": "প্রমাণ", "কৃপন": "কৃপণ",
+    "লবন": "লবণ", "বিশয়": "বিষয়", "সেষ": "শেষ",
+    "সান্তি": "শান্তি", "সিক্ষা": "শিক্ষা", "সুরু": "শুরু",
+    "কস্ট": "কষ্ট", "নস্ট": "নষ্ট", "স্পস্ট": "স্পষ্ট",
+    "দৃস্টি": "দৃষ্টি", "সৃস্টি": "সৃষ্টি", "বৃস্টি": "বৃষ্টি",
+    "মিস্টি": "মিষ্টি", "পোষাক": "পোশাক", "সিসু": "শিশু",
+    "সিক্ষক": "শিক্ষক", "সহর": "শহর", "বাড়ী": "বাড়ি",
+    "গাড়ী": "গাড়ি", "পাখী": "পাখি", "মূহুর্ত": "মুহূর্ত",
+    "কাহিনী": "কাহিনি", "শ্রেনী": "শ্রেণি", "তৈরী": "তৈরি",
+}
+BN_VARIANTS = {_norm_bn(k): _norm_bn(v) for k, v in BN_VARIANTS.items()}
+
+# সাধু -> চলিত. Flagged only when চলিত markers are also present
+# (a consistently সাধু text is left alone).
+BN_SADHU_TO_CHOLITO = {
+    "করিয়া": "করে", "হইয়া": "হয়ে", "গিয়া": "গিয়ে",
+    "করিতেছি": "করছি", "হইতেছে": "হচ্ছে", "তাহার": "তার",
+    "তাহারা": "তারা", "উহা": "ওটা", "ইহা": "এটা",
+    "যাহা": "যেটা", "করিব": "করব", "হইবে": "হবে",
+    "খাইয়া": "খেয়ে", "দেখিয়া": "দেখে", "বলিয়া": "বলে",
+    "আসিয়া": "এসে", "লইয়া": "নিয়ে", "হইল": "হলো",
+    "করিল": "করল", "বলিল": "বলল", "থাকিয়া": "থেকে",
+    "করিতেছে": "করছে", "হইতেছি": "হচ্ছি", "যাইয়া": "গিয়ে",
+    "দেখিতেছি": "দেখছি", "বলিতেছি": "বলছি",
+}
+BN_CHOLITO_MARKERS = {
+    "করে", "হয়ে", "গিয়ে", "করছি", "হচ্ছে", "তার", "তারা",
+    "এটা", "সেটা", "ওটা", "যেটা", "করব", "হবে", "খেয়ে",
+    "দেখে", "বলে", "এসে", "নিয়ে", "হলো", "করল", "বলল",
+    "করছে", "দেখছি", "বলছি",
+}
+
+# সম্বোধন: role-aligned forms per register.
+BN_PRONOUN_SETS = (
+    ("আপনি", "আপনার", "আপনাকে", "আপনারা", "আপনাদের"),
+    ("তুমি", "তোমার", "তোমাকে", "তোমরা", "তোমাদের"),
+    ("তুই", "তোর", "তোকে", "তোরা", "তোদের"),
+)
+
+BN_PAST_VERBS = {
+    "গিয়েছিলাম", "গিয়েছিল", "করেছিলাম", "করেছিল", "খেয়েছিলাম",
+    "দেখেছিলাম", "বলেছিলাম", "এসেছিলাম", "গিয়েছি", "করেছি",
+    "খেয়েছি", "দেখেছি", "বলেছি", "এসেছি", "হয়েছে", "হয়েছিল",
+}
+BN_FUTURE_VERBS = {
+    "যাব", "যাবো", "করব", "করবো", "খাব", "খাবো", "দেখব",
+    "বলব", "আসব", "আসবো", "হবে", "যাবে", "করবে",
+}
+
+BN_SADHU_TO_CHOLITO = {_norm_bn(k): _norm_bn(v)
+                       for k, v in BN_SADHU_TO_CHOLITO.items()}
+BN_CHOLITO_MARKERS = {_norm_bn(w) for w in BN_CHOLITO_MARKERS}
+BN_PRONOUN_SETS = tuple(tuple(_norm_bn(w) for w in forms)
+                        for forms in BN_PRONOUN_SETS)
+BN_PAST_VERBS = {_norm_bn(w) for w in BN_PAST_VERBS}
+BN_FUTURE_VERBS = {_norm_bn(w) for w in BN_FUTURE_VERBS}
+
+EN_CONTRACTIONS = {
+    "dont": "don't", "isnt": "isn't", "arent": "aren't",
+    "wasnt": "wasn't", "werent": "weren't", "hasnt": "hasn't",
+    "havent": "haven't", "hadnt": "hadn't", "doesnt": "doesn't",
+    "didnt": "didn't", "couldnt": "couldn't", "shouldnt": "shouldn't",
+    "wouldnt": "wouldn't", "im": "I'm", "ive": "I've",
+    "youre": "you're", "theyre": "they're", "weve": "we've",
+    "thats": "that's", "whats": "what's", "heres": "here's",
+    "theres": "there's", "youve": "you've", "theyve": "they've",
+    "weve": "we've", "isn": "isn't",
+}
+EN_PROPER = {
+    "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
+    "thursday": "Thursday", "friday": "Friday", "saturday": "Saturday",
+    "sunday": "Sunday", "january": "January", "february": "February",
+    "april": "April", "june": "June", "july": "July",
+    "september": "September", "october": "October",
+    "november": "November", "december": "December",
+    "english": "English", "bengali": "Bengali", "bangla": "Bangla",
+    "hindi": "Hindi", "arabic": "Arabic", "bangladesh": "Bangladesh",
+    "dhaka": "Dhaka", "india": "India",
+}
+# base -> 3rd person singular, common verbs only (false-positive guard)
+EN_VERBS = {
+    "go": "goes", "do": "does", "have": "has", "play": "plays",
+    "work": "works", "live": "lives", "like": "likes",
+    "want": "wants", "need": "needs", "know": "knows",
+    "think": "thinks", "see": "sees", "come": "comes",
+    "take": "takes", "make": "makes", "say": "says",
+    "get": "gets", "give": "gives", "find": "finds",
+    "tell": "tells", "call": "calls", "try": "tries",
+    "ask": "asks", "feel": "feels", "leave": "leaves",
+    "put": "puts", "mean": "means", "keep": "keeps",
+    "let": "lets", "begin": "begins", "help": "helps",
+    "talk": "talks", "turn": "turns", "start": "starts",
+    "show": "shows", "hear": "hears", "run": "runs",
+    "move": "moves", "believe": "believes", "bring": "brings",
+    "write": "writes", "sit": "sits", "stand": "stands",
+    "lose": "loses", "pay": "pays", "meet": "meets",
+    "read": "reads", "speak": "speaks", "eat": "eats",
+    "drink": "drinks", "sleep": "sleeps", "buy": "buys",
+    "sell": "sells", "send": "sends", "learn": "learns",
+    "watch": "watches", "teach": "teaches", "study": "studies",
+    "love": "loves", "hate": "hates", "wish": "wishes",
+    "hope": "hopes", "look": "looks", "seem": "seems",
+}
+EN_VERB_3SG = {v: k for k, v in EN_VERBS.items()}
+EN_BE_FIX = {
+    ("i", "is"): "am", ("i", "are"): "am",
+    ("he", "are"): "is", ("she", "are"): "is", ("it", "are"): "is",
+    ("they", "is"): "are", ("we", "is"): "are", ("you", "is"): "are",
+    ("he", "don't"): "doesn't", ("she", "don't"): "doesn't",
+    ("it", "don't"): "doesn't", ("they", "doesn't"): "don't",
+    ("we", "doesn't"): "don't", ("you", "doesn't"): "don't",
+    ("i", "doesn't"): "don't",
+}
+EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
+    ("depend", "in"): "on", ("married", "with"): "to",
+    ("discuss", "about"): "", ("discussed", "about"): "",
+    ("comprise", "of"): "", ("comprises", "of"): "",
+    ("depends", "in"): "on", ("depended", "in"): "on",
+    ("interested", "for"): "in", ("afraid", "from"): "of",
+    ("proud", "from"): "of", ("different", "with"): "from",
+}
+# Wordiness: phrase -> shorter (warning level, accept-only)
+WORDINESS = {
+    "in order to": "to",
+    "due to the fact that": "because",
+    "at this point in time": "now",
+    "in the event that": "if",
+    "has the ability to": "can",
+    "is able to": "can",
+    "are able to": "can",
+    "in spite of the fact that": "although",
+    "a large number of": "many",
+    "return back": "return",
+    "repeat again": "repeat",
+    "free gift": "gift",
+    "past history": "history",
+    "end result": "result",
+    "আবার পুনরায়": "আবার",
+    "খুবই বেশি": "খুব",
+    "সবাই মিলে একসাথে": "সবাই মিলে",
+    "করার উদ্দেশ্যে": "করতে",
+}
+BN_SYNONYMS_RAW = {
+    "ভালো": ["উত্তম", "চমৎকার"], "বড়": ["বিশাল", "বৃহৎ"],
+    "ছোট": ["ক্ষুদ্র", "সামান্য"], "সুন্দর": ["মনোরম", "আকর্ষণীয়"],
+    "কঠিন": ["দুর্বোধ্য", "জটিল"], "সহজ": ["সরল", "অনায়াস"],
+    "দ্রুত": ["তাড়াতাড়ি", "শীঘ্র"], "অনেক": ["প্রচুর", "বহু"],
+    "কাজ": ["কর্ম", "দায়িত্ব"], "বই": ["গ্রন্থ", "পুস্তক"],
+    "বাড়ি": ["বাসা", "গৃহ"], "রাস্তা": ["পথ", "সড়ক"],
+    "খুশি": ["আনন্দিত", "সন্তুষ্ট"], "দুঃখ": ["কষ্ট", "বেদনা"],
+    "গুরুত্বপূর্ণ": ["জরুরি", "তাৎপর্যপূর্ণ"],
+    "ব্যবহার": ["প্রয়োগ", "চালনা"], "শুরু": ["আরম্ভ", "সূচনা"],
+    "শেষ": ["সমাপ্তি", "অন্ত"],
+}
+BN_SYNONYMS = {_norm_bn(k): v for k, v in BN_SYNONYMS_RAW.items()}
+EN_SYNONYMS = {
+    "good": ["great", "excellent"], "big": ["large", "huge"],
+    "small": ["tiny", "little"], "fast": ["quick", "rapid"],
+    "happy": ["glad", "pleased"], "sad": ["unhappy", "sorry"],
+    "important": ["key", "vital"], "use": ["apply", "utilize"],
+    "help": ["assist", "support"], "buy": ["purchase", "get"],
+    "show": ["display", "present"], "start": ["begin", "launch"],
+    "end": ["finish", "complete"], "hard": ["difficult", "tough"],
+    "easy": ["simple", "effortless"], "beautiful": ["lovely", "pretty"],
+}
+
+
+def _tokens(text: str):
+    masked = re.sub(
+        r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+",
+        lambda m: " " * len(m.group()), text)
+    out = []
+    for m in TOKEN_RE.finditer(masked):
+        w = m.group()
+        lang = "bn" if BN_WORD_RE.fullmatch(w) else "en"
+        out.append((w, m.start(), m.end(), lang))
+    return out
+
+
+def _rule_issues(text: str, tokens, strict: bool,
+                 long_sentence_words: int) -> list[Issue]:
+    issues: list[Issue] = []
+    words = [t[0] for t in tokens]
+    bn_words = [_norm_bn(w) for w, _s, _e, lang in tokens
+                if lang == "bn"]
+
+    for idx, (w, start, end, lang) in enumerate(tokens):
+        low = w.lower()
+        prev = tokens[idx - 1] if idx else None
+        nxt = tokens[idx + 1] if idx + 1 < len(tokens) else None
+
+        if lang == "bn":
+            nw = _norm_bn(w)
+            # Strict প্রমিত variant
+            if nw in BN_VARIANTS and strict:
+                issues.append(_issue(
+                    start, end, w, "variant", "bn",
+                    [BN_VARIANTS[nw]], severity="warning"))
+            continue
+
+        # --- English rules -------------------------------------------
+        # Standalone i -> I
+        if w == "i":
+            issues.append(_issue(start, end, w, "capitalization",
+                                 "en", ["I"]))
+            continue
+        # Contraction missing apostrophe
+        if low in EN_CONTRACTIONS and "'" not in w:
+            sug = EN_CONTRACTIONS[low]
+            if w[:1].isupper():
+                sug = sug[:1].upper() + sug[1:]
+            issues.append(_issue(start, end, w, "contraction",
+                                 "en", [sug]))
+            continue
+        # Proper noun capitalization
+        if low in EN_PROPER and w == low:
+            issues.append(_issue(start, end, w, "capitalization",
+                                 "en", [EN_PROPER[low]]))
+        # Sentence-start capitalization (guard: abbreviation "e.g. x",
+        # single-letter previous token, or previous char is a digit)
+        if w[:1].islower() and len(w) > 1:
+            before = text[:start].rstrip()
+            after_end = bool(before) and before[-1] in ".!?।"
+            abbrev = prev is not None and len(prev[0]) == 1
+            if after_end and not abbrev:
+                issues.append(_issue(
+                    start, end, w, "capitalization", "en",
+                    [w[:1].upper() + w[1:]]))
+        if nxt is None:
+            continue
+        nlow = nxt[0].lower()
+        # a/an agreement
+        if low in ("a", "an") and nxt[3] == "en":
+            vowel_sound = nlow[:1] in "aeiou" and not nlow.startswith(
+                ("uni", "use", "usu", "euro", "one", "once"))
+            if nlow.startswith(("hour", "honest", "heir", "honour",
+                                "honor")):
+                vowel_sound = True
+            want = "an" if vowel_sound else "a"
+            if low != want and nxt[0][:1].islower():
+                sug = want.capitalize() if w[:1].isupper() else want
+                issues.append(_issue(start, end, w, "article",
+                                     "en", [sug]))
+        # be/do agreement + subject-verb
+        fix = EN_BE_FIX.get((low, nlow))
+        if fix:
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en", [fix]))
+        elif low in ("he", "she", "it") and nlow in EN_VERBS:
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en",
+                                 [EN_VERBS[nlow]]))
+        elif low in ("they", "we", "you") and nlow in EN_VERB_3SG:
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "subject-verb", "en",
+                                 [EN_VERB_3SG[nlow]]))
+        # Preposition pairs (curated, safe only)
+        if (low, nlow) in EN_PREP_FIX:
+            right = EN_PREP_FIX[(low, nlow)]
+            if right:
+                issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                     "preposition", "en", [right]))
+            else:  # drop the preposition + following space handling
+                issues.append(_issue(
+                    prev_end(text, nxt), nxt[2],
+                    text[prev_end(text, nxt):nxt[2]],
+                    "preposition", "en", [""]))
+
+    # --- সাধু/চলিত mixing ------------------------------------------
+    if any(w in BN_CHOLITO_MARKERS for w in bn_words):
+        for w, start, end, lang in tokens:
+            if lang == "bn" and _norm_bn(w) in BN_SADHU_TO_CHOLITO:
+                issues.append(_issue(
+                    start, end, w, "sadhu-cholito", "bn",
+                    [BN_SADHU_TO_CHOLITO[_norm_bn(w)]],
+                    severity="warning"))
+
+    # --- তুমি/আপনি/তুই consistency ----------------------------------
+    present = []
+    for si, forms in enumerate(BN_PRONOUN_SETS):
+        hits = [t for t in tokens
+                if t[3] == "bn" and _norm_bn(t[0]) in forms]
+        if hits:
+            present.append((si, hits))
+    if len(present) > 1:
+        # Majority register wins; tie -> first appearing register.
+        counts = {si: len(hits) for si, hits in present}
+        first_si = min(present, key=lambda p: p[1][0][1])[0]
+        keep = max(counts, key=lambda si: (counts[si],
+                                           si == first_si))
+        for si, hits in present:
+            if si == keep:
+                continue
+            for w, start, end, _lang in hits:
+                role = BN_PRONOUN_SETS[si].index(_norm_bn(w))
+                issues.append(_issue(
+                    start, end, w, "pronoun-mix", "bn",
+                    [BN_PRONOUN_SETS[keep][role]],
+                    severity="warning"))
+
+    # --- Tense vs time-word -----------------------------------------
+    bn_set = set(bn_words)
+    for w, start, end, lang in tokens:
+        if lang != "bn":
+            continue
+        nw = _norm_bn(w)
+        if "আগামীকাল" in bn_set and nw in BN_PAST_VERBS:
+            issues.append(_issue(start, end, w, "tense-mix", "bn",
+                                 [], severity="warning"))
+        elif ("গতকাল" in bn_set or "গতরাতে" in bn_set) \
+                and nw in BN_FUTURE_VERBS:
+            issues.append(_issue(start, end, w, "tense-mix", "bn",
+                                 [], severity="warning"))
+
+    # --- Wordiness phrases ------------------------------------------
+    low_text = text.lower()
+    for phrase, shorter in WORDINESS.items():
+        for m in re.finditer(re.escape(phrase), low_text):
+            if m.start() and (text[m.start() - 1].isalnum()):
+                continue
+            sug = shorter
+            if text[m.start():m.start() + 1].isupper() and sug:
+                sug = sug[:1].upper() + sug[1:]
+            issues.append(_issue(m.start(), m.end(),
+                                 text[m.start():m.end()],
+                                 "wordiness",
+                                 "bn" if BN_WORD_RE.search(phrase)
+                                 else "en",
+                                 [sug], severity="warning"))
+
+    # --- Long sentences ---------------------------------------------
+    if long_sentence_words and long_sentence_words > 0:
+        for m in re.finditer(r"[^।.!?]+[।.!?]*", text):
+            seg = m.group()
+            count = len(TOKEN_RE.findall(seg))
+            if count > long_sentence_words:
+                s = m.start() + (len(seg) - len(seg.lstrip()))
+                e = m.start() + len(seg.rstrip())
+                issues.append(_issue(
+                    s, e, text[s:e], "long-sentence", "bn", [],
+                    severity="warning",
+                    explanation=(
+                        f"বাক্যটায় {count}টা শব্দ — ভেঙে লিখলে "
+                        "পড়তে সহজ হবে।")))
+
+    # --- Bracket / quote balance ------------------------------------
+    pairs = {"(": ")", "[": "]", "{": "}", "“": "”", "‘": "’"}
+    closers = {v: k for k, v in pairs.items()}
+    stack: list[tuple[str, int]] = []
+    for i, ch in enumerate(text):
+        if ch in pairs:
+            stack.append((ch, i))
+        elif ch in closers:
+            if stack and stack[-1][0] == closers[ch]:
+                stack.pop()
+            else:
+                issues.append(_issue(i, i + 1, ch, "bracket", "bn",
+                                     [""], severity="warning"))
+    for ch, i in stack:
+        issues.append(_issue(i, len(text), text[i:], "bracket", "bn",
+                             [text[i:] + pairs[ch]],
+                             severity="warning"))
+    if text.count('"') % 2 == 1:
+        i = text.rindex('"')
+        issues.append(_issue(i, len(text), text[i:], "bracket", "bn",
+                             [text[i:] + '"'], severity="warning"))
+
+    # --- Bracket spacing --------------------------------------------
+    for m in re.finditer(r"([(\[{“‘]) +(?=\S)", text):
+        issues.append(_issue(m.start(), m.end(), m.group(),
+                             "punct-nospace", "bn", [m.group(1)],
+                             severity="warning"))
+    for m in re.finditer(r"(?<=\S) +([)\]}”’])", text):
+        issues.append(_issue(m.start(), m.end(), m.group(),
+                             "punct-space", "bn", [m.group(1)],
+                             severity="warning"))
+    return issues
+
+
+def prev_end(text: str, tok) -> int:
+    """Start of the whitespace before *tok* (for drop-prep fixes)."""
+    i = tok[1]
+    while i > 0 and text[i - 1] == " ":
+        i -= 1
+    return i
+
+
+def text_stats(text: str) -> dict:
+    """Word/sentence counts + a rough readability label (offline)."""
+    tokens = TOKEN_RE.findall(text)
+    sentences = [s for s in re.split(r"[।.!?]+", text) if s.strip()]
+    words = len(tokens)
+    n_sent = max(len(sentences), 1) if words else 0
+    avg = words / n_sent if n_sent else 0.0
+    long_words = sum(1 for w in tokens if len(w) >= 8)
+    long_ratio = long_words / words if words else 0.0
+    if not words:
+        label = "—"
+    elif words < 20:
+        label = "সহজ" if avg <= 20 else "মাঝারি"
+    elif avg <= 12 and long_ratio < 0.25:
+        label = "সহজ"
+    elif avg <= 20 and long_ratio < 0.4:
+        label = "মাঝারি"
+    else:
+        label = "কঠিন"
+    return {"words": words, "sentences": n_sent,
+            "avg_sentence_words": round(avg, 1),
+            "chars": len(text), "readability": label}
+
+
+def synonyms(word: str) -> list[str]:
+    return list(BN_SYNONYMS.get(_norm_bn(word),
+                                EN_SYNONYMS.get(word.lower(), [])))
+
 
 
 class BnEnChecker:
@@ -155,31 +963,96 @@ class BnEnChecker:
 
     def __init__(self, bn_words: set[str] | None = None,
                  en_words: set[str] | None = None,
-                 personal: set[str] | None = None):
-        self.bn = SpellChecker(bn_words or set(), "bn", personal)
-        self.en = SpellChecker(en_words or set(), "en", personal)
+                 personal: set[str] | None = None,
+                 bn_flags: dict[str, frozenset[str]] | None = None,
+                 en_flags: dict[str, frozenset[str]] | None = None,
+                 bn_affix: AffixRules | None = None,
+                 en_affix: AffixRules | None = None,
+                 strict: bool = False,
+                 long_sentence_words: int = 30):
+        self.bn = SpellChecker(bn_words or set(), "bn", personal,
+                               bn_flags, bn_affix, strict)
+        self.en = SpellChecker(en_words or set(), "en", personal,
+                               en_flags, en_affix, strict)
+        self.long_sentence_words = long_sentence_words
+
+    @property
+    def strict(self) -> bool:
+        return self.bn.strict
+
+    @strict.setter
+    def strict(self, value: bool) -> None:
+        self.bn.strict = self.en.strict = bool(value)
+
+    def stats(self, text: str) -> dict:
+        return text_stats(text)
+
+    def thesaurus_hits(self, text: str, limit: int = 5) -> list[Issue]:
+        """Optional word-choice suggestions (info level, never an
+        error): words in *text* that have thesaurus alternatives."""
+        out: list[Issue] = []
+        seen: set[str] = set()
+        for w, start, end, lang in _tokens(text):
+            syns = synonyms(w)
+            if syns and w.lower() not in seen:
+                seen.add(w.lower())
+                out.append(_issue(start, end, w, "word-choice", lang,
+                                  syns, severity="info"))
+            if len(out) >= limit:
+                break
+        return out
 
     def check(self, text: str) -> list[Issue]:
-        issues: list[Issue] = []
-        prev: tuple[str, int] | None = None
-        for m in TOKEN_RE.finditer(text):
-            w = m.group()
-            lang = "bn" if BN_WORD_RE.fullmatch(w) else "en"
+        tokens = _tokens(text)
+        issues = _rule_issues(text, tokens, self.strict,
+                              self.long_sentence_words)
+        # A token already covered by a rule issue (contraction,
+        # variant, ...) must not also get a spelling issue.
+        covered = {i.start for i in issues}
+        prev: tuple[str, int, int] | None = None
+        for w, start, end, lang in tokens:
             checker = self.bn if lang == "bn" else self.en
-            if prev and prev[0].lower() == w.lower() and len(w) > 1:
-                issues.append(Issue(prev[1], m.end(), w, "repeated",
-                                    lang, [w]))
+            between = text[prev[2]:start] if prev else ""
+            if (prev and prev[0].lower() == w.lower() and len(w) > 1
+                    and _norm_bn(w) not in BN_REDUPLICATION
+                    and not re.search(r"[।.!?]", between)):
+                issues.append(_issue(prev[1], end, w, "repeated",
+                                     lang, [w]))
+            elif start in covered or any(ch.isdigit() for ch in w):
+                pass  # numbers (৫০০, 500, 10:30 parts) are not words
+            elif lang == "bn" and _norm_bn(w) in BN_VARIANTS:
+                pass  # প্রচলিত রূপ: strict-only (rule above), else ok
             elif checker.words and not checker.known(w):
-                issues.append(Issue(m.start(), m.end(), w, "spelling",
-                                    lang, checker.suggest(w)))
-            prev = (w, m.start())
-        for m in re.finditer(r"\s+([।,;:?!])", text):
-            issues.append(Issue(m.start(), m.end(), m.group(),
-                                "punct-space", "bn", [m.group(1)]))
-        for m in re.finditer(r"([।,])(?=[\u0980-\u09FFA-Za-z])", text):
-            issues.append(Issue(m.start(), m.end(), m.group(),
-                                "punct-nospace", "bn", [m.group(1) + " "]))
-        return sorted(issues, key=lambda i: i.start)
+                issues.append(_issue(start, end, w, "spelling", lang,
+                                     checker.suggest(w)))
+            prev = (w, start, end)
+        # Space before punctuation is wrong only for a SINGLE mark.
+        # Clusters ("!!!", "?!", "।।", "...!") are deliberate
+        # emphasis/ellipsis, never flag them (owner test 2026-12-21:
+        # "12345 !!!" was falsely flagged).
+        for m in re.finditer(r"\s+([।,;:?!])(?![।,;:?!.])", text):
+            issues.append(_issue(m.start(), m.end(), m.group(),
+                                 "punct-space", "bn", [m.group(1)]))
+        # No space after । , ? ! ; : before a letter (digit:digit
+        # times and "?!" clusters are not matched: lookahead is a
+        # letter and the mark must be single).
+        for m in re.finditer(
+                r"([।,?!;:])(?![।,?!;:.])"
+                r"(?=[\u0980-\u09FFA-Za-z])", text):
+            issues.append(_issue(m.start(), m.end(), m.group(),
+                                 "punct-nospace", "bn",
+                                 [m.group(1) + " "]))
+        for m in re.finditer(r"(?<=\S) {2,}(?=\S)", text):
+            issues.append(_issue(m.start(), m.end(), m.group(),
+                                 "double-space", "bn", [" "]))
+        # De-duplicate identical spans/kinds (rules can overlap).
+        seen, uniq = set(), []
+        for i in sorted(issues, key=lambda x: (x.start, x.end, x.kind)):
+            key = (i.start, i.end, i.kind)
+            if key not in seen:
+                seen.add(key)
+                uniq.append(i)
+        return uniq
 
 
 def apply_fix(text: str, issue: Issue, choice: str) -> str:
@@ -213,17 +1086,47 @@ def find_dic(name: str) -> Path | None:
 _checker_cache: BnEnChecker | None = None
 
 
-def get_checker(personal: set[str] | None = None) -> BnEnChecker:
-    """Lazily load bn_BD.dic + en_US.dic once; missing file = that
-    language simply reports no spelling issues (never a crash)."""
+def _load_language(stem: str):
+    """(words, flags, affix) for one dictionary stem, e.g. bn_BD.
+    Missing .dic = empty (that language reports nothing); missing
+    .aff = wordlist-only checking. Never raises."""
+    dic_path = find_dic(stem + ".dic")
+    if not dic_path:
+        return set(), {}, None
+    try:
+        flags = load_dic_flags(dic_path)
+    except OSError:
+        return set(), {}, None
+    affix = None
+    aff_path = find_dic(stem + ".aff")
+    if aff_path:
+        try:
+            affix = parse_aff(aff_path)
+        except OSError:
+            affix = None
+    return set(flags), flags, affix
+
+
+def get_checker(personal: set[str] | None = None,
+                strict: bool = False,
+                long_sentence_words: int = 30) -> BnEnChecker:
+    """Lazily load bn_BD + en_US (.dic + .aff) once; missing file =
+    that language simply reports no spelling issues (never a crash)."""
     global _checker_cache
     if _checker_cache is None:
-        bn_path, en_path = find_dic("bn_BD.dic"), find_dic("en_US.dic")
+        bn_words, bn_flags, bn_affix = _load_language("bn_BD")
+        en_words, en_flags, en_affix = _load_language("en_US")
         _checker_cache = BnEnChecker(
-            load_dic(bn_path) if bn_path else set(),
-            load_dic(en_path) if en_path else set(),
-            personal)
-    elif personal:
-        _checker_cache.bn.personal |= {w.lower() for w in personal}
-        _checker_cache.en.personal |= {w.lower() for w in personal}
+            bn_words, en_words, personal,
+            bn_flags, en_flags, bn_affix, en_affix, strict,
+            long_sentence_words)
+    else:
+        _checker_cache.long_sentence_words = long_sentence_words
+        if personal:
+            _checker_cache.bn.personal |= {
+                _norm_bn(w).lower() for w in personal}
+            _checker_cache.en.personal |= {w.lower() for w in personal}
+            _checker_cache.bn._known_cache.clear()
+            _checker_cache.en._known_cache.clear()
+        _checker_cache.strict = strict
     return _checker_cache

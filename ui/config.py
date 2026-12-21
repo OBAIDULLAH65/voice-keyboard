@@ -43,6 +43,13 @@ Fields:
   dictionary_hotwords bool feed dictionary hotwords to faster-whisper
   spelling_enabled   bool  master switch for the "spell ..." command
   bn_check_enabled   bool  Bengali+English spell check (bubble menu)
+  bn_check_strict    bool  spell check trusts dictionary+affix only
+  bn_check_auto      bool  auto-open check panel after dictation
+                           (only when issues found; default OFF,
+                           owner decides)
+  bn_check_hotkey    str   global hotkey opening the check panel
+                           ("" = off; never registered silently)
+  bn_check_long_sentence_words int  long-sentence warning threshold
   vocab_import_sources list last-used vocabulary import file paths
   translate_mode     str   "off" | "bn-en" | "en-bn"
   translate_model_dir str  dir with the NLLB translation model ("" = none)
@@ -99,6 +106,10 @@ DEFAULTS = {
     "dictionary_hotwords": True,
     "spelling_enabled": True,
     "bn_check_enabled": True,
+    "bn_check_strict": False,
+    "bn_check_auto": False,
+    "bn_check_hotkey": "",
+    "bn_check_long_sentence_words": 30,
     "vocab_import_sources": [],
     "translate_mode": "off",
     "translate_model_dir": "",
@@ -237,6 +248,22 @@ class Config:
         return bool(self._data.get("bn_check_enabled", True))
 
     @property
+    def bn_check_strict(self) -> bool:
+        return bool(self._data.get("bn_check_strict", False))
+
+    @property
+    def bn_check_auto(self) -> bool:
+        return bool(self._data.get("bn_check_auto", False))
+
+    @property
+    def bn_check_hotkey(self) -> str:
+        return str(self._data.get("bn_check_hotkey", ""))
+
+    @property
+    def bn_check_long_sentence_words(self) -> int:
+        return int(self._data.get("bn_check_long_sentence_words", 30))
+
+    @property
     def vocab_import_sources(self) -> list:
         return list(self._data["vocab_import_sources"])
 
@@ -359,7 +386,9 @@ class Config:
             if key in ("vad_auto_stop", "phone_mic_enabled",
                        "password_guard", "paste_long_text",
                        "dictionary_enabled", "dictionary_hotwords",
-                       "spelling_enabled", "bn_check_enabled", "quiet_mode",
+                       "spelling_enabled", "bn_check_enabled", "bn_check_strict",
+                       "bn_check_auto",
+                       "quiet_mode",
                        "quiet_noise_suppression", "screen_context_enabled",
                        "review_before_type"):
                 value = bool(value)
@@ -402,6 +431,12 @@ class Config:
             if key in ("widget_x", "widget_y"):
                 if not isinstance(value, int) or isinstance(value, bool):
                     raise ValueError(f"{key} must be an int, got {value!r}")
+            if key == "bn_check_long_sentence_words":
+                if not isinstance(value, int) or isinstance(value, bool) \
+                        or value < 0:
+                    raise ValueError(
+                        "bn_check_long_sentence_words must be a "
+                        "non-negative int, got %r" % (value,))
             if key == "long_text_threshold":
                 if not isinstance(value, int) or isinstance(value, bool) \
                         or value < 0:

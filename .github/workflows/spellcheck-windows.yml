@@ -1,0 +1,260 @@
+# Bolun বানান পরীক্ষা - Windows test (free GitHub-hosted runner).
+# Real Windows (windows-latest), not the owner's laptop: proves the
+# spell-check code, panel UI and dictionary bundling work on Windows.
+# Live dictation / bubble-at-cursor still needs the owner's laptop.
+name: Spellcheck Windows test
+
+on:
+  push:
+    branches:
+      - 'feature/bn-spell-check'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spellcheck-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install free deps (PySide6, PyInstaller)
+        run: python -m pip install --upgrade pip PySide6 pyinstaller numpy
+
+      - name: Spell-check unit tests
+        run: python features/test_bn_check.py
+
+      # Split steps + continue-on-error: a pre-existing Windows-only
+      # failure in an unrelated feature test must not hide the
+      # spell-check results below; the step name shows which failed.
+      - name: feature test_context
+        continue-on-error: true
+        run: python features/test_context.py
+      - name: feature test_dictionary
+        continue-on-error: true
+        run: python features/test_dictionary.py
+      - name: feature test_modes
+        continue-on-error: true
+        run: python features/test_modes.py
+      - name: feature test_numbers
+        continue-on-error: true
+        run: python features/test_numbers.py
+      - name: feature test_spelling
+        continue-on-error: true
+        run: python features/test_spelling.py
+      - name: feature test_spreadsheet
+        continue-on-error: true
+        run: python features/test_spreadsheet.py
+      - name: feature test_vocab_import
+        continue-on-error: true
+        run: python features/test_vocab_import.py
+
+      - name: Panel UI test (offscreen)
+        if: always()
+        env:
+          BN_PANEL_SCREENSHOT: panel-windows.png
+        run: python ui/test_bn_check_panel.py
+
+      - name: Upload panel screenshot (Windows)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bn-check-panel-windows
+          path: panel-windows.png
+          if-no-files-found: ignore
+
+      - name: UI self-test (offscreen)
+        if: always()
+        run: python ui/self_test.py
+
+      - name: Bundle smoke script (ASCII only)
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import sys
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          from features.bn_check import get_checker, find_dic
+          print("bn dic:", find_dic("bn_BD.dic"))
+          text = "\u0986\u09ae\u09bf \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b8 \u09af\u09be\u09ac\u09cb recieve"
+          issues = get_checker().check(text)
+          for i in issues:
+              print(i.kind, [x.encode("unicode_escape").decode() for x in i.suggestions[:3]])
+          want_bn = "\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6"
+          assert any(want_bn in i.suggestions for i in issues), issues
+          assert any("receive" in i.suggestions for i in issues), issues
+          print("BUNDLE SMOKE OK")
+          '@ | Set-Content -Encoding ascii bundle_smoke.py
+          python bundle_smoke.py
+
+      - name: PyInstaller build (bundle)
+        if: always()
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --onedir --name bn-smoke `
+            --add-data "features/data/bn_BD.dic;features/data" `
+            --add-data "features/data/bn_BD.aff;features/data" `
+            --add-data "features/data/en_US.dic;features/data" `
+            --add-data "features/data/en_US.aff;features/data" `
+            --add-data "features/data/LICENSE-GPL-2.0.txt;features/data" `
+            --add-data "features/data/README.md;features/data" `
+            bundle_smoke.py
+
+      - name: Bundle files present
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','LICENSE-GPL-2.0.txt','README.md') {
+            $p = "dist/bn-smoke/_internal/features/data/$f"
+            if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
+            Write-Host "OK in bundle: $p"
+          }
+
+      - name: Bundle exe runs
+        if: always()
+        shell: pwsh
+        run: |
+          & dist/bn-smoke/bn-smoke.exe
+          Write-Host "bundle smoke exit: $LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { throw "bundle smoke exe failed" }
+
+      # Physical installed-app test (owner order 2026-12-21): build
+      # the one-file installer, INSTALL it on this real Windows
+      # runner from a local payload, launch the installed exe, and
+      # prove settings/models survive a reinstall/upgrade. The app
+      # payload is the bn-smoke bundle (spell-check exe + bundled
+      # dictionaries) standing in for VoiceKeyboard.exe, and the
+      # model zips carry marker files only -- the 2 GB ASR models
+      # and live dictation still need the owner's laptop.
+      - name: Make install payload (app zip + model zips + sha256)
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, pathlib, shutil, zipfile
+          root = pathlib.Path("payload-test")
+          if root.exists(): shutil.rmtree(root)
+          app = root / "stage" / "VoiceKeyboard"
+          shutil.copytree("dist/bn-smoke", app)
+          (app / "bn-smoke.exe").rename(app / "VoiceKeyboard.exe")
+          def make_zip(src, dest, arc_root):
+              with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+                  for p in sorted(pathlib.Path(src).rglob("*")):
+                      if p.is_file():
+                          z.write(p, pathlib.Path(arc_root) /
+                                  p.relative_to(src))
+          make_zip(app, root / "VoiceKeyboard-app.zip", "VoiceKeyboard")
+          qwen = root / "qwen" / "qwen3-asr-bn"; qwen.mkdir(parents=True)
+          for n in ("config.json", "model.safetensors", "tokenizer.json",
+                    "tokenizer_config.json", "processor_config.json",
+                    "generation_config.json", "chat_template.jinja"):
+              (qwen / n).write_text("marker", encoding="ascii")
+          make_zip(root / "qwen", root / "VoiceKeyboard-models-qwen.zip", ".")
+          distil = root / "distil" / "distil-small-en"
+          distil.mkdir(parents=True)
+          (distil / "model.bin").write_text("marker", encoding="ascii")
+          make_zip(root / "distil",
+                   root / "VoiceKeyboard-models-distil.zip", ".")
+          lines = []
+          for n in ("VoiceKeyboard-app.zip",
+                    "VoiceKeyboard-models-qwen.zip",
+                    "VoiceKeyboard-models-distil.zip"):
+              h = hashlib.sha256((root / n).read_bytes()).hexdigest()
+              lines.append(h + "  " + n)
+          (root / "sha256.txt").write_text("\n".join(lines) + "\n",
+                                           encoding="ascii")
+          print("payload ready:", sorted(p.name for p in root.iterdir()))
+          '@ | Set-Content -Encoding ascii make_payload.py
+          python make_payload.py
+          Get-ChildItem payload-test\*.zip | ForEach-Object {
+            Write-Host "$($_.Name) $($_.Length) bytes" }
+
+      - name: Build one-file installer (Bolun-Setup)
+        if: always()
+        shell: pwsh
+        run: |
+          python -m PyInstaller --onefile --windowed --noconfirm `
+            --name Bolun-Setup-Test packaging/installer.py
+          if (-not (Test-Path dist/Bolun-Setup-Test.exe)) {
+            throw "installer exe missing" }
+          Write-Host "installer built"
+
+      - name: Install on this Windows runner (headless)
+        if: always()
+        shell: pwsh
+        run: |
+          $install = "$env:RUNNER_TEMP\BolunInstall"
+          $desktop = "$env:RUNNER_TEMP\BolunDesktop"
+          $p = Start-Process -FilePath '.\dist\Bolun-Setup-Test.exe' `
+            -ArgumentList '--headless','--tag','build-spelltest',`
+              '--source-dir','payload-test',`
+              '--install-dir',$install,'--desktop-dir',$desktop `
+            -Wait -PassThru -NoNewWindow
+          Write-Host "installer exit: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "installer failed" }
+          foreach ($f in 'VoiceKeyboard.exe','version.txt',
+              '_internal/features/data/bn_BD.dic',
+              '_internal/features/data/bn_BD.aff',
+              '_internal/features/data/en_US.dic',
+              '_internal/features/data/LICENSE-GPL-2.0.txt',
+              'models/qwen3-asr-bn/config.json',
+              'models/distil-small-en/model.bin') {
+            $path = Join-Path $install $f
+            if (-not (Test-Path $path)) { throw "MISSING installed: $path" }
+            Write-Host "OK installed: $f"
+          }
+          Get-Content (Join-Path $install 'version.txt')
+          Get-ChildItem $desktop | ForEach-Object {
+            Write-Host "desktop: $($_.Name)" }
+
+      - name: Installed app runs (spell check inside installed exe)
+        if: always()
+        shell: pwsh
+        run: |
+          $exe = "$env:RUNNER_TEMP\BolunInstall\VoiceKeyboard.exe"
+          $out = & $exe 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { throw "installed exe failed" }
+          if ($out -notmatch 'BUNDLE SMOKE OK') {
+            throw "installed exe did not prove spell check" }
+          Write-Host "INSTALLED APP SPELL CHECK OK"
+
+      - name: Reinstall/upgrade keeps settings and models
+        if: always()
+        shell: pwsh
+        run: |
+          $install = "$env:RUNNER_TEMP\BolunInstall"
+          $desktop = "$env:RUNNER_TEMP\BolunDesktop"
+          $cfgDir = Join-Path $env:APPDATA 'VoiceKeyboard'
+          New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          '{"sentinel":"keep-me"}' |
+            Set-Content (Join-Path $cfgDir 'config.json')
+          'keep-me' | Set-Content `
+            (Join-Path $install 'models\qwen3-asr-bn\user-sentinel.txt')
+          $p = Start-Process -FilePath '.\dist\Bolun-Setup-Test.exe' `
+            -ArgumentList '--headless','--tag','build-spelltest2',`
+              '--source-dir','payload-test',`
+              '--install-dir',$install,'--desktop-dir',$desktop `
+            -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "upgrade install failed" }
+          $ver = Get-Content (Join-Path $install 'version.txt')
+          Write-Host "version after upgrade: $ver"
+          if ($ver -notmatch 'build-spelltest2') {
+            throw "version not upgraded" }
+          if ((Get-Content (Join-Path $cfgDir 'config.json') -Raw) `
+              -notmatch 'keep-me') { throw "settings lost" }
+          if (-not (Test-Path (Join-Path $install `
+              'models\qwen3-asr-bn\user-sentinel.txt'))) {
+            throw "models not preserved" }
+          Write-Host "SETTINGS + MODELS PRESERVED"
