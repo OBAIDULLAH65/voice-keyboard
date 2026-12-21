@@ -169,7 +169,9 @@ if _legacy_font_dir is not None:
 # বানান পরীক্ষা dictionaries (bn_BD + en_US Hunspell, GPL) -- data
 # files opened by path at runtime, bundle like the VAD model.
 for _dic in ("bn_BD.dic", "bn_BD.aff", "en_US.dic", "en_US.aff",
-             "LICENSE-GPL-2.0.txt", "README.md"):
+             "bn_freq.txt", "en_freq.txt", "bn_extra.txt",
+             "LICENSE-GPL-2.0.txt", "LICENSE-CC-BY-SA-4.0.txt",
+             "README.md"):
     _dic_path = os.path.join(APP_ROOT, "features", "data", _dic)
     if os.path.isfile(_dic_path):
         datas.append((_dic_path, "features/data"))

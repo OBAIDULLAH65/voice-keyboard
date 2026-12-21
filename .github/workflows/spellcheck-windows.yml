@@ -108,7 +108,11 @@ jobs:
             --add-data "features/data/bn_BD.aff;features/data" `
             --add-data "features/data/en_US.dic;features/data" `
             --add-data "features/data/en_US.aff;features/data" `
+            --add-data "features/data/bn_freq.txt;features/data" `
+            --add-data "features/data/en_freq.txt;features/data" `
+            --add-data "features/data/bn_extra.txt;features/data" `
             --add-data "features/data/LICENSE-GPL-2.0.txt;features/data" `
+            --add-data "features/data/LICENSE-CC-BY-SA-4.0.txt;features/data" `
             --add-data "features/data/README.md;features/data" `
             bundle_smoke.py
 
@@ -116,7 +120,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','LICENSE-GPL-2.0.txt','README.md') {
+          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','bn_freq.txt','en_freq.txt','bn_extra.txt','LICENSE-GPL-2.0.txt','LICENSE-CC-BY-SA-4.0.txt','README.md') {
             $p = "dist/bn-smoke/_internal/features/data/$f"
             if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
             Write-Host "OK in bundle: $p"
@@ -208,7 +212,11 @@ jobs:
               '_internal/features/data/bn_BD.dic',
               '_internal/features/data/bn_BD.aff',
               '_internal/features/data/en_US.dic',
+              '_internal/features/data/bn_freq.txt',
+              '_internal/features/data/en_freq.txt',
+              '_internal/features/data/bn_extra.txt',
               '_internal/features/data/LICENSE-GPL-2.0.txt',
+              '_internal/features/data/LICENSE-CC-BY-SA-4.0.txt',
               'models/qwen3-asr-bn/config.json',
               'models/distil-small-en/model.bin') {
             $path = Join-Path $install $f

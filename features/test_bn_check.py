@@ -368,6 +368,44 @@ def test_deep_probe_v2_english():
             (text, issues)
 
 
+def test_big_data_freq_and_extra():
+    """2026-12-21 bigger-data pass: 30k bn + 30k en frequency
+    ranks (CC BY-SA) for suggestion order, curated bn_extra
+    teaching list (districts/names/religious/tech), and common
+    subtitle-corpus misspellings flagged, never learned."""
+    c = get_checker()
+    assert len(c.bn.freq_rank) >= 25000, len(c.bn.freq_rank)
+    assert len(c.en.freq_rank) >= 25000, len(c.en.freq_rank)
+    assert len(c.bn.extra) >= 400, len(c.bn.extra)
+    # Names/places/religious/tech correct sentences stay clean.
+    for text in (
+            "আমি কুমিল্লা থেকে ঢাকায় যাব, ইনশাআল্লাহ।",
+            "সাকিব আর তামিম কাল খেলবে।",
+            "ময়মনসিংহ ও রংপুর বিভাগে বৃষ্টি হবে।",
+            "আলহামদুলিল্লাহ, যাকাতের টাকা পৌঁছে গেছে।",
+            "নতুন মোবাইল আর কীবোর্ড কিনেছি, ওয়াইফাই চলছে।",
+            "ছোট বাচ্চাটা সবসময় হাসে, কেবল ঘুমালে চুপ থাকে।",
+            "তুমি কি করছো? আমি শুনছি, তুমি বলছো না কেন?",
+            "আমি পারব, তুমি শুধু শোনো।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Common misspellings are flagged with the right fix first,
+    # even though the frequency corpus contains them.
+    for wrong, right in (
+            ("হ্যা", "হ্যাঁ"), ("কিন্ত", "কিন্তু"), ("কারন", "কারণ"),
+            ("উচিৎ", "উচিত"), ("ব্যাবহার", "ব্যবহার"),
+            ("জিনিষ", "জিনিস"), ("সাধারন", "সাধারণ"),
+            ("মবাইল", "মোবাইল"),
+    ):
+        issues = c.check(wrong)
+        assert issues and issues[0].suggestions[:1] == [right], \
+            (wrong, issues)
+    # Frequency ranking: common word beats rare neighbours.
+    assert c.en.suggest("teh")[0] == "the"
+    assert c.en.suggest("writter")[0] == "writer"
+    assert c.bn.suggest("বাংলাদেস")[0] == "বাংলাদেশ"
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

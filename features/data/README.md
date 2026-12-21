@@ -15,3 +15,18 @@ Used offline by `features/bn_check.py`. No network at runtime.
 The packaging spec bundles these files (including the license)
 into the app; the loader also checks `<exe-dir>/models/` first,
 so updated dictionary files can be dropped there without a rebuild.
+
+- `bn_freq.txt` / `en_freq.txt` — top-30,000 word frequency order
+  (word only, most common first), adapted from FrequencyWords by
+  Hermit Dave (https://github.com/hermitdave/FrequencyWords,
+  content/2018 bn_50k/en_50k, derived from the OpenSubtitles 2018
+  corpus via OPUS), licensed CC BY-SA 4.0
+  (see `LICENSE-CC-BY-SA-4.0.txt`); these adapted lists are shared
+  under the same license. Changes: truncated to 30,000, counts
+  dropped, script-filtered, Bengali nukta-normalized. Used ONLY
+  to rank suggestions — never to mark a word known, because
+  subtitle corpora contain common misspellings.
+- `bn_extra.txt` — Bolun-curated supplementary teaching list
+  (Bangladesh districts/cities, common personal names,
+  religious/tech vocabulary, correct common words measured
+  missing from bn_BD). Factual names + curated words, 2026-12-21.

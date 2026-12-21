@@ -335,9 +335,23 @@ class SpellChecker:
                  personal: set[str] | None = None,
                  flags: dict[str, frozenset[str]] | None = None,
                  affix: AffixRules | None = None,
-                 strict: bool = False):
+                 strict: bool = False,
+                 freq_rank: dict[str, int] | None = None,
+                 extra: set[str] | None = None):
         self.words = words
         self.lang = lang
+        # Frequency rank (0 = most common) from bn_freq/en_freq.txt
+        # (FrequencyWords/OpenSubtitles, CC BY-SA 4.0). Used ONLY to
+        # rank suggestions and as extra suggestion candidates --
+        # never to mark a word known, because subtitle corpora
+        # contain common misspellings (হ্যা, কিন্ত, কারন).
+        self.freq_rank = freq_rank or {}
+        # Curated supplementary teaching list (bn_extra.txt):
+        # district/city/personal names, religious/tech vocabulary
+        # and correct common words the .dic misses. These DO count
+        # as known.
+        self.extra = {(_norm_bn(w) if lang == "bn" else w.lower())
+                      for w in (extra or set())}
         self.personal = {(_norm_bn(w) if lang == "bn" else w).lower()
                          for w in (personal or set())}
         self.flags = flags or {}
@@ -422,7 +436,8 @@ class SpellChecker:
             return True
         cands = [w, w.lower(), w.capitalize()] if self.lang == "en" else [w]
         for c in cands:
-            if c in self.words or c.lower() in self.personal:
+            if c in self.words or c.lower() in self.personal \
+                    or c in self.extra or c.lower() in self.extra:
                 return True
         if not self.strict:
             # Cheap suffix heuristic first (also keeps suggest()'s
@@ -436,7 +451,8 @@ class SpellChecker:
                     if self.lang == "en" and suf == "ies":
                         stems.append(stem + "y")
                     if any(s in self.words or s in self.personal
-                           or s in BN_COMMON for s in stems):
+                           or s in BN_COMMON or s in self.extra
+                           for s in stems):
                         return True
             if self.lang == "bn" and len(w) >= 7:
                 # Compound (সমাস): অর্ধবার্ষিক = অর্ধ+বার্ষিক,
@@ -447,8 +463,10 @@ class SpellChecker:
                     # Both parts substantial (পরি+ক্ষার must not make
                     # the typo পরিক্ষার "known").
                     if len(b) >= 4 and \
-                            (a in self.words or a in BN_COMMON) and \
-                            (b in self.words or b in BN_COMMON):
+                            (a in self.words or a in BN_COMMON
+                             or a in self.extra) and \
+                            (b in self.words or b in BN_COMMON
+                             or b in self.extra):
                         return True
         if self._affix_known(w):
             return True
@@ -460,12 +478,13 @@ class SpellChecker:
         known() for filtering suggestion candidates: full known()
         let nonsense compounds (ছ্যাবহার) outrank ব্যবহার and made
         suggest() take seconds (physical test 2026-12-21)."""
-        if c in self.words or c in BN_COMMON or c in self.personal:
+        if c in self.words or c in BN_COMMON or c in self.personal \
+                or c in self.extra:
             return True
         for suf in BN_SUFFIXES:
             if c.endswith(suf) and len(c) > len(suf) + 1:
                 stem = c[: -len(suf)]
-                if stem in self.words or stem in BN_COMMON:
+                if stem in self.words or stem in BN_COMMON or stem in self.extra:
                     return True
         return False
 
@@ -521,7 +540,8 @@ class SpellChecker:
                             priority.append(s + suf)
                     break
         cands = [c for c in _edits1(low, self.alphabet)
-                 if c in self.words or c in common
+                 if c in self.words or c in common or c in self.extra
+                 or c in self.freq_rank
                  or (self.lang == "bn" and self._root_known(c))]
         if not cands and not priority and len(low) <= 10:
             # Two-edit search is quadratic in alphabet size; cap the
@@ -529,24 +549,43 @@ class SpellChecker:
             seen: set[str] = set()
             for e in _edits1(low, self.alphabet):
                 for c in _edits1(e, self.alphabet):
-                    if c in self.words:
+                    if c in self.words or c in self.extra \
+                            or c in self.freq_rank:
                         seen.add(c)
             cands = list(seen)
-        # Rank: Damerau-Levenshtein distance (transposition = 1, so
-        # "teh"->"the" beats two-edit neighbours), then common-word
-        # frequency, then length closeness, then alpha.
-        rank = EN_COMMON_RANK if self.lang == "en" else {}
-        # Common-word candidates first (মবাইল->মোবাইল, not বাইল),
-        # then distance, frequency rank, and a boost for undoing a
-        # doubled letter (writter->writer beats critter/fritter).
+        # Rank: Damerau-Levenshtein distance first (transposition
+        # = 1, so "teh"->"the"), then real corpus frequency rank
+        # (bn_freq/en_freq, 30k words; measured 2026-12-21: Bengali
+        # deletion-typo top-1 was only ~14% without it), then a
+        # boost for undoing a doubled letter (writter->writer),
+        # then length closeness, then alpha. Curated common words
+        # get a strong rank even if absent from the freq list.
+        def _rank(c: str) -> int:
+            # Curated common/extra words are deliberately taught:
+            # cap their rank so মবাইল->মোবাইল beats মাইল.
+            if c in common or c in self.extra:
+                return min(self.freq_rank.get(c, 50), 50)
+            if c in self.freq_rank:
+                return self.freq_rank[c]
+            return 10 ** 9
+
         def _undoubled(c: str) -> bool:
             return any(low[i] == low[i + 1]
                        and c == low[:i] + low[i + 1:]
                        for i in range(len(low) - 1))
+        # Priority candidates also re-ranked by frequency among
+        # themselves (confusable swaps can produce several).
+        priority.sort(key=lambda c: (_damerau(low, c), _rank(c), c))
         cands.sort(key=lambda c: (
-            c not in common, _damerau(low, c),
-            rank.get(c, len(rank) + 1000), not _undoubled(c),
-            abs(len(c) - len(low)), c))
+            _damerau(low, c),
+            not _undoubled(c) if self.lang == "en" else False,
+            _rank(c), abs(len(c) - len(low)), c))
+        # Never suggest a known misspelling, even if the subtitle
+        # frequency corpus contains it (হ্যা, কিন্ত, dont...).
+        bad = BN_KNOWN_MISSPELLINGS if self.lang == "bn" \
+            else EN_CONTRACTIONS
+        priority = [c for c in priority if c not in bad]
+        cands = [c for c in cands if c not in bad]
         # Priority (confusable-swap / suffix-aware) candidates first,
         # de-duplicated, then the ranked edit candidates.
         out: list[str] = []
@@ -590,6 +629,22 @@ BN_KNOWN_MISSPELLINGS = {
     "নমস্কার": "নমস্কার", "ব্যাস্ত": "ব্যস্ত", "সুস্থ্য": "সুস্থ",
     "অসুস্থ্য": "অসুস্থ", "দারিদ্রতা": "দারিদ্র্য",
     "সৌজন্যতা": "সৌজন্য", "একত্রিত": "একত্র",
+    # High-frequency subtitle-corpus misspellings measured
+    # 2026-12-21 against bn_50k: these are common in real typed
+    # text, so they must be flagged, never learned as known.
+    "হ্যা": "হ্যাঁ", "কিন্ত": "কিন্তু", "উচিৎ": "উচিত",
+    "কারন": "কারণ", "কারনে": "কারণে", "খুজে": "খুঁজে",
+    "খুজতে": "খুঁজতে", "ব্যাথা": "ব্যথা", "প্রমান": "প্রমাণ",
+    "ধারনা": "ধারণা", "ব্যাবহার": "ব্যবহার", "ব্যাবস্থা": "ব্যবস্থা",
+    "জিনিষ": "জিনিস", "গ্রহন": "গ্রহণ", "ব্যাক্তি": "ব্যক্তি",
+    "মুহুর্তে": "মুহূর্তে", "ভবিষ্যত": "ভবিষ্যৎ",
+    "সাধারন": "সাধারণ", "অসাধারন": "অসাধারণ",
+    "আক্রমন": "আক্রমণ", "প্রস্তত": "প্রস্তুত",
+    "দাড়িয়ে": "দাঁড়িয়ে", "পৌছে": "পৌঁছে", "ভয়ঙ্কর": "ভয়ংকর",
+    "প্রান": "প্রাণ", "সেষ": "শেষ", "বর্ননা": "বর্ণনা",
+    "যাবোনা": "যাব না", "আসবেনা": "আসবে না", "করবোনা": "করব না",
+    "খাবোনা": "খাব না", "দেখবোনা": "দেখব না", "বলবোনা": "বলব না",
+    "হবেনা": "হবে না", "পারবোনা": "পারব না",
 }
 BN_KNOWN_MISSPELLINGS = {
     _norm_bn(k): _norm_bn(v)
@@ -938,6 +993,17 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en",
                                  [EN_VERB_3SG[nlow]]))
+        # He does not likes -> like (auxiliary already carries -s)
+        if low in ("does", "do", "did") and nlow == "not" \
+                and idx + 2 < len(tokens):
+            v = tokens[idx + 2]
+            if v[0].lower() in EN_VERB_3SG:
+                issues.append(_issue(
+                    v[1], v[2], v[0], "subject-verb", "en",
+                    [EN_VERB_3SG[v[0].lower()]]))
+        if low in ("many", "much", "more") and nlow == "works":
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "uncountable", "en", ["work"]))
         # --- Homophones (guarded contexts only) -------------------
         def _cap(sug, orig=w):
             return sug.capitalize() if orig[:1].isupper() else sug
@@ -1388,6 +1454,41 @@ def _load_language(stem: str):
     return set(flags), flags, affix
 
 
+def _load_freq(name: str, lang: str) -> dict[str, int]:
+    """{word: rank} from a one-word-per-line frequency file
+    (bn_freq.txt / en_freq.txt, most common first). Missing or
+    unreadable = {} (ranking falls back to curated common words)."""
+    path = find_dic(name)
+    if not path:
+        return {}
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}
+    out: dict[str, int] = {}
+    for line in lines:
+        w = line.strip()
+        if not w or w.startswith("#"):
+            continue
+        w = _norm_bn(w) if lang == "bn" else w.lower()
+        out.setdefault(w, len(out))
+    return out
+
+
+def _load_extra(name: str) -> set[str]:
+    """Supplementary teaching list (bn_extra.txt): names, places,
+    religious/tech vocabulary, correct words the .dic misses."""
+    path = find_dic(name)
+    if not path:
+        return set()
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return set()
+    return {w.strip() for w in lines
+            if w.strip() and not w.strip().startswith("#")}
+
+
 def get_checker(personal: set[str] | None = None,
                 strict: bool = False,
                 long_sentence_words: int = 30) -> BnEnChecker:
@@ -1401,6 +1502,10 @@ def get_checker(personal: set[str] | None = None,
             bn_words, en_words, personal,
             bn_flags, en_flags, bn_affix, en_affix, strict,
             long_sentence_words)
+        _checker_cache.bn.freq_rank = _load_freq("bn_freq.txt", "bn")
+        _checker_cache.en.freq_rank = _load_freq("en_freq.txt", "en")
+        _checker_cache.bn.extra = {
+            _norm_bn(w) for w in _load_extra("bn_extra.txt")}
     else:
         _checker_cache.long_sentence_words = long_sentence_words
         if personal:
