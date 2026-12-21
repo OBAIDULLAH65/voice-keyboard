@@ -73,12 +73,14 @@ jobs:
         shell: pwsh
         run: |
           @'
+          import sys
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
           from features.bn_check import get_checker, find_dic
           print("bn dic:", find_dic("bn_BD.dic"))
           text = "\u0986\u09ae\u09bf \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b8 \u09af\u09be\u09ac\u09cb recieve"
           issues = get_checker().check(text)
           for i in issues:
-              print(i.word, i.kind, i.suggestions[:3])
+              print(i.kind, [x.encode("unicode_escape").decode() for x in i.suggestions[:3]])
           want_bn = "\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6"
           assert any(want_bn in i.suggestions for i in issues), issues
           assert any("receive" in i.suggestions for i in issues), issues
