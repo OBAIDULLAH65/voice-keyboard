@@ -30,3 +30,7 @@ so updated dictionary files can be dropped there without a rebuild.
   (Bangladesh districts/cities, common personal names,
   religious/tech vocabulary, correct common words measured
   missing from bn_BD). Factual names + curated words, 2026-12-21.
+- `GRAMMAR-SOURCES.md` — Bengali grammar sources read for the
+  ণত্ব/ষত্ব/সন্ধি/প্রমিত বানান rules in `features/bn_check.py`,
+  with license status. Rules implemented in own code/wording;
+  no book text copied.

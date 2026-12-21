@@ -178,6 +178,8 @@ KIND_INFO = {
                     "এই শব্দের বহুবচন হয় না / a-an বসে না।"),
     "collocation": ("শব্দজোড়া ভুল",
                     "এই দুই শব্দ একসঙ্গে এভাবে বসে না।"),
+    "grammar": ("ব্যাকরণের নিয়ম",
+                "বাংলা ব্যাকরণের নিয়ম অনুযায়ী এই রূপটি শুদ্ধ নয়।"),
 }
 
 
@@ -831,6 +833,100 @@ BN_PERSON_VERB = {
     _norm_bn(k): {_norm_bn(a): _norm_bn(b) for a, b in v.items()}
     for k, v in BN_PERSON_VERB.items()}
 
+# ---------------------------------------------------------------------
+# Grammar-book rules (2026-12-21). Rules/facts learned from Bengali
+# grammar sources (see features/data/GRAMMAR-SOURCES.md for the
+# source + license list); implemented in own code/wording, no book
+# text copied. Uncertain cases are warning-level.
+# ---------------------------------------------------------------------
+
+# সন্ধি / যুক্তাক্ষর / প্রমিত রূপ: common wrong forms whose correct
+# form follows a grammar rule (বিসর্গসন্ধি, ব্যঞ্জনসন্ধি, দুঃ উপসর্গ).
+BN_GRAMMAR_FIXES = {
+    # বিসর্গসন্ধি: নিঃ/দুঃ/বহিঃ + ক/খ/প/ফ -> ষ; নিঃ + র -> নী
+    "নিস্কাম": "নিষ্কাম", "নিস্কর": "নিষ্কর", "দুস্কর": "দুষ্কর",
+    "বহিস্কার": "বহিষ্কার", "নিস্পাপ": "নিষ্পাপ",
+    "নিস্ফল": "নিষ্ফল", "নিরব": "নীরব", "নিরস": "নীরস",
+    "নিরোগ": "নীরোগ", "মনযোগ": "মনোযোগ", "মনকষ্ট": "মনঃকষ্ট",
+    # দুঃ উপসর্গে হ্রস্ব উ (দূর = দূরত্ব, আলাদা শব্দ)
+    "দূরবস্থা": "দুরবস্থা", "দূর্নীতি": "দুর্নীতি",
+    "দূর্দশা": "দুর্দশা", "দূর্বল": "দুর্বল", "দূর্গম": "দুর্গম",
+    "দূর্গতি": "দুর্গতি",
+    # ব্যঞ্জনসন্ধি / যুক্তাক্ষর বাদ পড়া
+    "উচ্ছাস": "উচ্ছ্বাস", "উজ্জল": "উজ্জ্বল", "দ্বন্দ": "দ্বন্দ্ব",
+    "ধংস": "ধ্বংস", "সান্তনা": "সান্ত্বনা", "বিদ্যান": "বিদ্বান",
+    # ণত্ব/ষত্ব প্রচলিত ভুল (অভিধানেও কিছু আছে)
+    "বানিজ্য": "বাণিজ্য", "জ্যোতিস্ক": "জ্যোতিষ্ক",
+    "মাষ্টার": "মাস্টার", "ষ্টেশন": "স্টেশন", "পোষ্ট": "পোস্ট",
+    # ঙ/ং: ক্ষ-এর আগে ঙ
+    "আকাংখা": "আকাঙ্ক্ষা", "আকাংক্ষা": "আকাঙ্ক্ষা",
+    "শংকা": "শঙ্কা",
+    # ি/ী, ু/ূ প্রমিত ভুল
+    "কৌতুহল": "কৌতূহল", "মুহুর্ত": "মুহূর্ত",
+    "নিরিক্ষণ": "নিরীক্ষণ", "উৎকর্ষতা": "উৎকর্ষ",
+    "দারিদ্রতা": "দারিদ্র্য",
+}
+BN_GRAMMAR_FIXES = {_norm_bn(k): _norm_bn(v)
+                    for k, v in BN_GRAMMAR_FIXES.items()}
+
+# প্রমিত বানান (Bangla Academy): অ-তৎসম শব্দে ঈ নয়, ই।
+# Warning-level in normal mode (very common forms), accept-only.
+BN_PROMITO_FIXES = {
+    "সরকারী": "সরকারি", "লাইব্রেরী": "লাইব্রেরি",
+    "কেরানী": "কেরানি", "ইংরেজী": "ইংরেজি",
+    "বাঙালী": "বাঙালি", "জানুয়ারী": "জানুয়ারি",
+    "ফেব্রুয়ারী": "ফেব্রুয়ারি", "আরবী": "আরবি",
+    "ফারসী": "ফারসি", "হিন্দী": "হিন্দি",
+    "সহযোগীতা": "সহযোগিতা", "প্রতিযোগীতা": "প্রতিযোগিতা",
+}
+BN_PROMITO_FIXES = {_norm_bn(k): _norm_bn(v)
+                    for k, v in BN_PROMITO_FIXES.items()}
+# সহযোগীতা moved out of strict-only variants: প্রমিত রূপ সহযোগিতা
+# is the taught standard, so warn in normal mode too.
+BN_VARIANTS.pop(_norm_bn("সহযোগীতা"), None)
+
+# শব্দের শেষে বিসর্গ থাকে না (কার্যত, মূলত...) — curated stems.
+BN_FINAL_VISARGA = {
+    "কার্যতঃ": "কার্যত", "মূলতঃ": "মূলত", "প্রধানতঃ": "প্রধানত",
+    "প্রথমতঃ": "প্রথমত", "বস্তুতঃ": "বস্তুত", "ক্রমশঃ": "ক্রমশ",
+    "প্রায়শঃ": "প্রায়শ", "ফলতঃ": "ফলত", "অতঃপর": "অতঃপর",
+}
+BN_FINAL_VISARGA = {_norm_bn(k): _norm_bn(v)
+                    for k, v in BN_FINAL_VISARGA.items()
+                    if _norm_bn(k) != _norm_bn(v)}
+
+# ইন্-প্রত্যয়ান্ত শব্দ (মন্ত্রী, প্রাণী...) সমাস/প্রত্যয়ে ঈ -> ি।
+BN_IN_STEMS = ("মন্ত্রী", "প্রাণী", "সহযোগী", "প্রতিযোগী", "দায়ী",
+               "স্থায়ী", "কৃতী", "গুণী", "যোগী", "রোগী", "বিজয়ী",
+               "অধিকারী", "উপকারী", "সহপাঠী")
+BN_IN_SUFFIXES = ("সভা", "পরিষদ", "বিদ্যা", "বাচক", "জন", "তা",
+                  "ত্ব", "গণ", "বৃন্দ", "সমাজ")
+
+# ণত্ব ব্যতিক্রম: র/ষ থাকলেও ন-ই থাকে (তদ্ভব/প্রচলিত রূপ)।
+BN_NATWA_EXCEPTIONS = {
+    "ঝরনা", "রানী", "রানি", "দুর্নীতি", "দুর্নাম", "ত্রিনয়ন",
+    "সর্বনাম", "দর্শন", "অর্চনা", "বর্জন", "রান্না", "রতন",
+    "রসুন", "রজনী", "ভবন", "রঙিন", "প্রেরণা",
+}
+BN_NATWA_EXCEPTIONS = {_norm_bn(w) for w in BN_NATWA_EXCEPTIONS}
+# ণত্ব: ঋ/র/ষ-এর পর ন -> ণ; মাঝে এই বর্ণ এলে নিয়ম খাটে না।
+_BN_NATWA_BLOCKERS = set("চছজঝঞটঠডঢণতথদধনলশস")
+_BN_NATWA_TRIGGERS = set("ঋরষৃ")
+
+# কি/কী: হ্যাঁ-না প্রশ্নে কি, সর্বনাম/বিস্ময়ে কী (guarded phrases).
+BN_KI_PHRASES = {  # wrong phrase -> right first word
+    ("কি", "করে"): "কী", ("এটা", "কি"): "কী",
+    ("ওটা", "কি"): "কী", ("সেটা", "কি"): "কী",
+    ("নাম", "কি"): "কী",
+}
+BN_KI_PHRASES = {(_norm_bn(a), _norm_bn(b)): v
+                 for (a, b), v in BN_KI_PHRASES.items()}
+_BN_YESNO_SUBJECTS = {"আমি", "তুমি", "আপনি", "সে", "তারা",
+                      "তোমরা", "আপনারা", "আমরা"}
+_BN_YESNO_VERBS = {"যাবে", "যাবেন", "আসবে", "আসবেন", "করবে",
+                   "করবেন", "খাবে", "খাবেন", "পারবে", "পারবেন",
+                   "হবে", "চাও", "চান", "জানো", "জানেন"}
+
 # Wordiness: phrase -> shorter (warning level, accept-only)
 WORDINESS = {
     "in order to": "to",
@@ -851,6 +947,7 @@ WORDINESS = {
     "খুবই বেশি": "খুব",
     "সবাই মিলে একসাথে": "সবাই মিলে",
     "করার উদ্দেশ্যে": "করতে",
+    "কেবলমাত্র": "কেবল",
 }
 BN_SYNONYMS_RAW = {
     "ভালো": ["উত্তম", "চমৎকার"], "বড়": ["বিশাল", "বৃহৎ"],
@@ -889,8 +986,83 @@ def _tokens(text: str):
     return out
 
 
+def _grammar_word_fix(nw: str, bn_checker) -> tuple[str, str] | None:
+    """Grammar-book rule fixes for one Bengali word.
+
+    Returns (fix, explanation) or None. Context rules (ণত্ব/ষত্ব)
+    only fire when the corrected form is a known dictionary word,
+    so correct তদ্ভব/বিদেশি words are not flagged.
+    """
+    if nw in BN_GRAMMAR_FIXES:
+        return BN_GRAMMAR_FIXES[nw], \
+            "সন্ধি/যুক্তাক্ষরের নিয়মে এই রূপটি শুদ্ধ নয়।"
+    if nw in BN_FINAL_VISARGA:
+        return BN_FINAL_VISARGA[nw], \
+            "প্রমিত বানানে শব্দের শেষে বিসর্গ (ঃ) থাকে না।"
+    # রেফের পর ব্যঞ্জনদ্বিত্ব নয়: কার্য্য -> কার্য, ধর্ম্ম -> ধর্ম
+    m = re.search(r"র্([কখগঘঙচছজঝঞটঠডঢতথদধনপফবভমযরলশষসহ])্\1", nw)
+    if m:
+        fix = nw[:m.start()] + "র্" + m.group(1) + nw[m.end():]
+        return fix, "রেফের (র্) পর ব্যঞ্জনবর্ণের দ্বিত্ব হয় না।"
+    # এ্যা নয়, অ্যা: এ্যাকাউন্ট -> অ্যাকাউন্ট
+    if nw.startswith("এ্যা"):
+        return nw.replace("এ্যা", "অ্যা", 1), \
+            "বিদেশি শব্দের শুরুতে ‘এ্যা’ নয়, ‘অ্যা’ লিখতে হয়।"
+    # ইন্-প্রত্যয়: মন্ত্রীসভা -> মন্ত্রিসভা, প্রাণীবিদ্যা -> প্রাণিবিদ্যা
+    for stem in BN_IN_STEMS:
+        if nw.startswith(stem) and len(nw) > len(stem):
+            rest = nw[len(stem):]
+            if any(rest.startswith(s) for s in BN_IN_SUFFIXES):
+                return stem[:-1] + "ি" + rest, \
+                    "সমাস/প্রত্যয়ে ঈ-কার হ্রস্ব (ি) হয়ে যায়।"
+    if bn_checker is None or nw in BN_NATWA_EXCEPTIONS:
+        return None
+    known = bn_checker._root_known
+    # ট-বর্গের আগে ণ/ষ: ঘন্টা -> ঘণ্টা, পুস্টি -> পুষ্টি
+    for pat, repl, why in (
+            (r"ন্([টঠডঢ])", r"ণ্\1",
+             "ট-বর্গের আগে দন্ত্য-ন নয়, মূর্ধন্য-ণ হয় (ণত্ব বিধান)।"),
+            (r"স্([টঠ])", r"ষ্\1",
+             "ট-বর্গের আগে দন্ত্য-স নয়, মূর্ধন্য-ষ হয় (ষত্ব বিধান)।")):
+        m = re.search(pat, nw)
+        if m:
+            fix = re.sub(pat, repl, nw, count=1)
+            if fix != nw and known(fix):
+                return fix, why
+    # ণত্ব: ঋ/র/ষ-এর পর ন -> ণ (মাঝে বাধক বর্ণ থাকলে নয়)
+    for i, ch in enumerate(nw):
+        if ch != "ন" or i == 0:
+            continue
+        before = nw[:i]
+        trig = max((before.rfind(t) for t in _BN_NATWA_TRIGGERS),
+                   default=-1)
+        if trig < 0:
+            continue
+        between = before[trig + 1:]
+        if any(c in _BN_NATWA_BLOCKERS for c in between):
+            continue
+        fix = nw[:i] + "ণ" + nw[i + 1:]
+        if known(fix):
+            return fix, "ঋ/র/ষ-এর পর দন্ত্য-ন নয়, মূর্ধন্য-ণ হয়" \
+                        " (ণত্ব বিধান)।"
+    # ষত্ব: ঋ/ৃ-এর পর স -> ষ; ই/উ-কারান্ত উপসর্গের পর স -> ষ
+    for i, ch in enumerate(nw):
+        if ch != "স" or i == 0:
+            continue
+        prev = nw[i - 1]
+        prefix = nw[:i]
+        if prev in "ঋৃ" or prefix in (
+                "অভি", "অনু", "নি", "বি", "সু", "প্রতি", "পরি"):
+            fix = nw[:i] + "ষ" + nw[i + 1:]
+            if known(fix):
+                return fix, "এই জায়গায় দন্ত্য-স নয়, মূর্ধন্য-ষ হয়" \
+                            " (ষত্ব বিধান)।"
+    return None
+
+
 def _rule_issues(text: str, tokens, strict: bool,
-                 long_sentence_words: int) -> list[Issue]:
+                 long_sentence_words: int,
+                 bn_checker=None) -> list[Issue]:
     issues: list[Issue] = []
     words = [t[0] for t in tokens]
     bn_words = [_norm_bn(w) for w, _s, _e, lang in tokens
@@ -913,6 +1085,35 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(
                     start, end, w, "spelling", "bn",
                     [BN_KNOWN_MISSPELLINGS[nw]]))
+            # Grammar-book rules (ণত্ব/ষত্ব/সন্ধি/রেফ/প্রমিত...)
+            gfix = _grammar_word_fix(nw, bn_checker)
+            if gfix and not any(i.start == start for i in issues):
+                issues.append(_issue(
+                    start, end, w, "grammar", "bn", [gfix[0]],
+                    explanation=gfix[1]))
+            elif nw in BN_PROMITO_FIXES and not any(
+                    i.start == start for i in issues):
+                issues.append(_issue(
+                    start, end, w, "variant", "bn",
+                    [BN_PROMITO_FIXES[nw]], severity="warning",
+                    explanation="প্রমিত বানানে অ-তৎসম শব্দে ঈ নয়,"
+                                " ই হয়।"))
+            # কি/কী (guarded): হ্যাঁ-না প্রশ্নে কি, সর্বনামে কী
+            if nw == "কী" and prev is not None and nxt is not None \
+                    and _norm_bn(prev[0]) in _BN_YESNO_SUBJECTS \
+                    and _norm_bn(nxt[0]) in _BN_YESNO_VERBS:
+                issues.append(_issue(
+                    start, end, w, "grammar", "bn", ["কি"],
+                    severity="warning",
+                    explanation="হ্যাঁ/না উত্তরের প্রশ্নে ‘কি’ হয়,"
+                                " ‘কী’ নয়।"))
+            elif nw == "কি" and nxt is not None and \
+                    (nw, _norm_bn(nxt[0])) in BN_KI_PHRASES:
+                issues.append(_issue(
+                    start, end, w, "grammar", "bn", ["কী"],
+                    severity="warning",
+                    explanation="সর্বনাম/বিশেষণ হিসেবে ‘কী’ হয়,"
+                                " ‘কি’ নয়।"))
             # Split verb: গিয়ে ছিল -> গিয়েছিল
             if nw in BN_SPLIT_VERB_HEADS and nxt is not None \
                     and nxt[3] == "bn" and _norm_bn(nxt[0]) in (
@@ -1352,7 +1553,8 @@ class BnEnChecker:
     def check(self, text: str) -> list[Issue]:
         tokens = _tokens(text)
         issues = _rule_issues(text, tokens, self.strict,
-                              self.long_sentence_words)
+                              self.long_sentence_words,
+                              bn_checker=self.bn)
         # A token already covered by a rule issue (contraction,
         # variant, ...) must not also get a spelling issue.
         covered = {i.start for i in issues}
