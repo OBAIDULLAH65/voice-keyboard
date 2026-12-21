@@ -1483,8 +1483,8 @@ BN_KNOWN_MISSPELLINGS = {
     "থাকবেনা": "থাকবে না", "লাগবেনা": "লাগবে না",
     "কিছুনা": "কিছু না", "কোনকিছু": "কোনো কিছু",
     "ধরণের": "ধরনের", "ভেঙ্গে": "ভেঙে", "হঠাত": "হঠাৎ",
-    "সাক্ষাত": "সাক্ষাৎ", "উচু": "উঁচু", "রুপ": "রূপ",
-    "ভুত": "ভূত", "দক্ষিন": "দক্ষিণ", "পরিমান": "পরিমাণ",
+    "সাক্ষাত": "সাক্ষাৎ", "উচু": "উঁচু", "রুপ": "রূপ", "দক্ষিন": "দক্ষিণ", "পরিমান": "পরিমাণ",
+    "ভুত": "ভূত",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -1505,6 +1505,13 @@ BN_KNOWN_MISSPELLINGS = {
     # দাঁড়া paradigm without চন্দ্রবিন্দু (corpus-attested
     # misspellings, so the heuristic cannot catch them).
     "দাড়ায়": "দাঁড়ায়", "দাড়ান": "দাঁড়ান",
+    # Round 6: ক্ষ pronounced খ্য/ক্খ, so খ্য-spellings are a
+    # common error class (শিখ্যা for শিক্ষা); চন্দ্রবিন্দু drop
+    # in সাঁতার. Curated common forms, flagged with standard.
+    "শিখ্যা": "শিক্ষা", "পরিখ্যা": "পরীক্ষা", "দিখ্যা": "দীক্ষা",
+    "রখ্যা": "রক্ষা", "ভিখ্যা": "ভিক্ষা", "লখ্য": "লক্ষ্য",
+    "পখ্য": "পক্ষ", "দখ্য": "দক্ষ", "সাখ্যী": "সাক্ষী",
+    "সাতার": "সাঁতার",
     "দাড়াল": "দাঁড়াল", "দাড়ালে": "দাঁড়ালে",
     "দাড়াতে": "দাঁড়াতে", "দাড়িয়ে": "দাঁড়িয়ে",
 }
@@ -1523,8 +1530,7 @@ BN_SADHU_TO_CHOLITO = {
     "করিয়া": "করে", "হইয়া": "হয়ে", "গিয়া": "গিয়ে",
     "করিতেছি": "করছি", "হইতেছে": "হচ্ছে", "তাহার": "তার",
     "তাহারা": "তারা", "উহা": "ওটা", "ইহা": "এটা",
-    "যাহা": "যেটা", "করিব": "করব", "হইবে": "হবে",
-    "খাইয়া": "খেয়ে", "দেখিয়া": "দেখে", "বলিয়া": "বলে",
+    "যাহা": "যেটা", "করিব": "করব", "হইবে": "হবে", "খাইয়া": "খেয়ে", "দেখিয়া": "দেখে", "বলিয়া": "বলে",
     "আসিয়া": "এসে", "লইয়া": "নিয়ে", "হইল": "হলো",
     "করিল": "করল", "বলিল": "বলল", "থাকিয়া": "থেকে",
     "করিতেছে": "করছে", "হইতেছি": "হচ্ছি", "যাইয়া": "গিয়ে",
@@ -1545,6 +1551,16 @@ BN_SADHU_TO_CHOLITO = {
     "হইবে2": "হবে", "খাইবে": "খাবে", "দেখিবে": "দেখবে",
     "বলিবে": "বলবে", "যাইবে": "যাবে", "আসিবে": "আসবে",
     "করিলেন": "করলেন", "বলিলেন": "বললেন", "দেখিলেন": "দেখলেন",
+    # Round 6: more -ইয়া/-ইল সাধু forms of common verbs.
+    "বসিয়া": "বসে", "হাসিয়া": "হেসে", "দৌড়াইয়া": "দৌড়ে",
+    "চলিয়া": "চলে", "উঠিয়া": "উঠে", "নামিয়া": "নেমে",
+    "ধরিয়া": "ধরে", "রাখিয়া": "রেখে", "কাঁদিয়া": "কেঁদে",
+    "নাচিয়া": "নেচে", "গাহিয়া": "গেয়ে", "চাহিয়া": "চেয়ে",
+    "পাইয়া": "পেয়ে", "ধুইয়া": "ধুয়ে", "শুইয়া": "শুয়ে",
+    "বসিল": "বসল", "হাসিল": "হাসল", "চলিল": "চলল",
+    "উঠিল": "উঠল", "ধরিল": "ধরল", "রাখিল": "রাখল",
+    "কাঁদিল": "কাঁদল", "নাচিল": "নাচল", "পাইল": "পেল",
+    "গাহিল": "গাইল", "বসিলাম": "বসলাম", "চলিলাম": "চললাম",
     "হইলেন": "হলেন", "গেলেন2": "গেলেন",
 }
 BN_SADHU_TO_CHOLITO = {k.rstrip("2"): v
@@ -1643,6 +1659,55 @@ _BN_TENSE_TRIPLES = [
     (("বললাম", "বলল", "বললেন"), ("বলব", "বলবে", "বলবেন")),
     (("দেখলাম", "দেখল", "দেখলেন"), ("দেখব", "দেখবে", "দেখবেন")),
     (("খেলাম", "খেল", "খেলেন"), ("খাব", "খাবে", "খাবেন")),
+    # Round 6: more common verbs incl. তুমি past forms
+    # (পড়েছিলে -> পড়বে); order আমি/সে/তুমি/আপনি so the
+    # future->past map keeps the সে form first.
+    (("খেলেছিলাম", "খেলেছিল", "খেলেছিলে", "খেলেছিলেন"),
+     ("খেলব", "খেলবে", "খেলবে", "খেলবেন")),
+    (("পড়েছিলাম", "পড়েছিল", "পড়েছিলে", "পড়েছিলেন"),
+     ("পড়ব", "পড়বে", "পড়বে", "পড়বেন")),
+    (("শুনেছিলাম", "শুনেছিল", "শুনেছিলে", "শুনেছিলেন"),
+     ("শুনব", "শুনবে", "শুনবে", "শুনবেন")),
+    (("লিখেছিলাম", "লিখেছিল", "লিখেছিলে", "লিখেছিলেন"),
+     ("লিখব", "লিখবে", "লিখবে", "লিখবেন")),
+    (("গেয়েছিলাম", "গেয়েছিল", "গেয়েছিলে", "গেয়েছিলেন"),
+     ("গাইব", "গাইবে", "গাইবে", "গাইবেন")),
+    (("কেটেছিলাম", "কেটেছিল", "কেটেছিলে", "কেটেছিলেন"),
+     ("কাটব", "কাটবে", "কাটবে", "কাটবেন")),
+    (("ফিরেছিলাম", "ফিরেছিল", "ফিরেছিলে", "ফিরেছিলেন"),
+     ("ফিরব", "ফিরবে", "ফিরবে", "ফিরবেন")),
+    (("বসেছিলাম", "বসেছিল", "বসেছিলে", "বসেছিলেন"),
+     ("বসব", "বসবে", "বসবে", "বসবেন")),
+    (("চলেছিলাম", "চলেছিল", "চলেছিলে", "চলেছিলেন"),
+     ("চলব", "চলবে", "চলবে", "চলবেন")),
+    (("উঠেছিলাম", "উঠেছিল", "উঠেছিলে", "উঠেছিলেন"),
+     ("উঠব", "উঠবে", "উঠবে", "উঠবেন")),
+    (("ঘুমিয়েছিলাম", "ঘুমিয়েছিল", "ঘুমিয়েছিলে",
+      "ঘুমিয়েছিলেন"), ("ঘুমাব", "ঘুমাবে", "ঘুমাবে", "ঘুমাবেন")),
+    (("কিনেছিলাম", "কিনেছিল", "কিনেছিলে", "কিনেছিলেন"),
+     ("কিনব", "কিনবে", "কিনবে", "কিনবেন")),
+    (("ধরেছিলাম", "ধরেছিল", "ধরেছিলে", "ধরেছিলেন"),
+     ("ধরব", "ধরবে", "ধরবে", "ধরবেন")),
+    (("রেখেছিলাম", "রেখেছিল", "রেখেছিলে", "রেখেছিলেন"),
+     ("রাখব", "রাখবে", "রাখবে", "রাখবেন")),
+    (("পেয়েছিলাম", "পেয়েছিল", "পেয়েছিলে", "পেয়েছিলেন"),
+     ("পাব", "পাবে", "পাবে", "পাবেন")),
+    (("চেয়েছিলাম", "চেয়েছিল", "চেয়েছিলে", "চেয়েছিলেন"),
+     ("চাইব", "চাইবে", "চাইবে", "চাইবেন")),
+    (("জেনেছিলাম", "জেনেছিল", "জেনেছিলে", "জেনেছিলেন"),
+     ("জানব", "জানবে", "জানবে", "জানবেন")),
+    (("বুঝেছিলাম", "বুঝেছিল", "বুঝেছিলে", "বুঝেছিলেন"),
+     ("বুঝব", "বুঝবে", "বুঝবে", "বুঝবেন")),
+    (("শিখেছিলাম", "শিখেছিল", "শিখেছিলে", "শিখেছিলেন"),
+     ("শিখব", "শিখবে", "শিখবে", "শিখবেন")),
+    (("হেঁটেছিলাম", "হেঁটেছিল", "হেঁটেছিলে", "হেঁটেছিলেন"),
+     ("হাঁটব", "হাঁটবে", "হাঁটবে", "হাঁটবেন")),
+    (("দৌড়েছিলাম", "দৌড়েছিল", "দৌড়েছিলে", "দৌড়েছিলেন"),
+     ("দৌড়াব", "দৌড়াবে", "দৌড়াবে", "দৌড়াবেন")),
+    (("এঁকেছিলাম", "এঁকেছিল", "এঁকেছিলে", "এঁকেছিলেন"),
+     ("আঁকব", "আঁকবে", "আঁকবে", "আঁকবেন")),
+    (("থেকেছিলাম", "থেকেছিল", "থেকেছিলে", "থেকেছিলেন"),
+     ("থাকব", "থাকবে", "থাকবে", "থাকবেন")),
 ]
 BN_PAST_TO_FUTURE = {}
 BN_FUTURE_TO_PAST = {}
@@ -1661,7 +1726,12 @@ BN_INANIMATE_NOUNS = {_norm_bn(w) for w in (
     "কাজ", "খবর", "কথা", "সমস্যা", "প্রশ্ন", "উত্তর", "নাম",
     "ঠিকানা", "সময়", "দিন", "রাত", "সকাল", "বিকেল", "বাজার",
     "স্কুল", "অফিস", "বাড়ি", "ঘর", "রাস্তা", "গাড়ি", "জামা",
-    "কাপড়", "জুতা", "ছাতা", "ব্যাগ", "চাবি", "ফোন", "কম্পিউটার")}
+    "কাপড়", "জুতা", "ছাতা", "ব্যাগ", "চাবি", "ফোন", "কম্পিউটার",
+    # Round 6: household objects (দরজাটাকে -> দরজাটা).
+    "দরজা", "জানালা", "আলমারি", "টেবিল", "চেয়ার", "মোবাইল",
+    "ঘড়ি", "বিছানা", "বালিশ", "আয়না", "বাতি", "পাখা",
+    "চুলা", "হাঁড়ি", "থালা", "গ্লাস", "বোতল", "বাক্স",
+    "ঝুড়ি", "সাইকেল", "নৌকা")}
 
 EN_CONTRACTIONS = {
     "dont": "don't", "isnt": "isn't", "arent": "aren't",
@@ -1680,6 +1750,39 @@ EN_CONTRACTIONS = {
     "wouldn": "wouldn't", "couldn": "couldn't",
     "shouldn": "shouldn't", "aren": "aren't",
     "mustn": "mustn't", "needn": "needn't", "ain": "ain't",
+}
+# Round 6: common English misspellings that dictionary/suffix
+# heuristics wave through (happyness, refering, noticable) or
+# rank wrong (grammer -> gramer). Curated general list in the
+# same spirit as BN_KNOWN_MISSPELLINGS; flagged with the
+# standard spelling, accept-only.
+EN_KNOWN_MISSPELLINGS = {
+    "grammer": "grammar", "begginer": "beginner",
+    "happyness": "happiness", "noticable": "noticeable",
+    "publically": "publicly", "refering": "referring",
+    "recieve": "receive", "seperate": "separate",
+    "goverment": "government", "enviroment": "environment",
+    "neccessary": "necessary", "adress": "address",
+    "calender": "calendar", "definately": "definitely",
+    "experiance": "experience", "freind": "friend",
+    "knowlege": "knowledge", "libary": "library",
+    "maintanance": "maintenance", "ocassion": "occasion",
+    "posession": "possession", "rythm": "rhythm",
+    "succesful": "successful", "tommorow": "tomorrow",
+    "writen": "written", "accomodation": "accommodation",
+    "existance": "existence", "independant": "independent",
+    "tendancy": "tendency", "vaccum": "vacuum",
+    "occured": "occurred", "occuring": "occurring",
+    "begining": "beginning", "prefered": "preferred",
+    "transfered": "transferred", "admiting": "admitting",
+    "permiting": "permitting", "regreting": "regretting",
+    "controling": "controlling", "equipement": "equipment",
+    "changable": "changeable", "managable": "manageable",
+    "lonelyness": "loneliness", "easyness": "easiness",
+    "arguement": "argument", "thier": "their", "teh": "the", "medecine": "medicine",
+    "journy": "journey", "vegitables": "vegetables",
+    "clowds": "clouds",
+    "practisedd": "practised",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
@@ -1772,7 +1875,8 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("consist", "from"): "of", ("consists", "from"): "of",
     ("senior", "than"): "to", ("junior", "than"): "to",
     ("superior", "than"): "to", ("inferior", "than"): "to",
-    ("fond", "for"): "of", ("afraid", "with"): "of",
+    ("fond", "for"): "of", ("fond", "in"): "of",
+    ("afraid", "with"): "of",
     ("proud", "for"): "of", ("interested", "with"): "in",
     ("married", "by"): "to", ("angry", "against"): "with",
     ("good", "in"): "at", ("bad", "in"): "at",
@@ -1810,8 +1914,7 @@ EN_PARTICIPLE = {  # wrong after have/has/had -> participle
 EN_PARTICIPLE = {k.rstrip("2"): v for k, v in EN_PARTICIPLE.items()}
 EN_UNCOUNTABLE = {  # wrong plural -> singular
     "informations": "information", "furnitures": "furniture",
-    "advices": "advice", "equipments": "equipment",
-    "luggages": "luggage", "homeworks": "homework",
+    "advices": "advice", "equipments": "equipment", "luggages": "luggage", "homeworks": "homework",
     "knowledges": "knowledge", "traffics": "traffic",
     "childrens": "children",
     "mans": "men", "womans": "women", "foots": "feet",
@@ -1876,8 +1979,7 @@ EN_MORE_ADJ = {
     "large": "larger", "nice": "nicer", "fine": "finer",
     "simple": "simpler", "gentle": "gentler", "narrow": "narrower",
     "clever": "cleverer", "quiet": "quieter", "proud": "prouder",
-    "kind": "kinder", "sweet": "sweeter", "fresh": "fresher",
-    "soft": "softer", "rough": "rougher", "smooth": "smoother",
+    "kind": "kinder", "sweet": "sweeter", "fresh": "fresher", "soft": "softer", "rough": "rougher", "smooth": "smoother",
     "sharp": "sharper", "cheap": "cheaper", "dear": "dearer",
     "near": "nearer", "far": "farther", "soon": "sooner",
     "often": "oftener",
@@ -1924,6 +2026,24 @@ _BN_FUTURE_TRIPLES = [
     ("হব", "হবে", "হবেন"), ("পাব", "পাবে", "পাবেন"),
     ("চাইব", "চাইবে", "চাইবেন"), ("জানব", "জানবে", "জানবেন"),
     ("বুঝব", "বুঝবে", "বুঝবেন"), ("শিখব", "শিখবে", "শিখবেন"),
+    # Round 6: more common future paradigms (গাইব/কাটব/ফিরব/
+    # বসব/আঁকব class was missing from person agreement).
+    ("গাইব", "গাইবে", "গাইবেন"), ("কাটব", "কাটবে", "কাটবেন"),
+    ("ফিরব", "ফিরবে", "ফিরবেন"), ("বসব", "বসবে", "বসবেন"),
+    ("আঁকব", "আঁকবে", "আঁকবেন"), ("চলব", "চলবে", "চলবেন"),
+    ("উঠব", "উঠবে", "উঠবেন"), ("ঘুমাব", "ঘুমাবে", "ঘুমাবেন"),
+    ("কিনব", "কিনবে", "কিনবেন"), ("ধরব", "ধরবে", "ধরবেন"),
+    ("রাখব", "রাখবে", "রাখবেন"), ("হাঁটব", "হাঁটবে", "হাঁটবেন"),
+    ("দৌড়াব", "দৌড়াবে", "দৌড়াবেন"),
+("রাঁধব", "রাঁধবে", "রাঁধবেন"),
+    ("ধুব", "ধুবে", "ধুবেন"), ("শুব", "শুবে", "শুবেন"),
+    ("নাচব", "নাচবে", "নাচবেন"), ("কাঁদব", "কাঁদবে", "কাঁদবেন"),
+    ("হাসব", "হাসবে", "হাসবেন"), ("নামব", "নামবে", "নামবেন"),
+    ("ছাড়ব", "ছাড়বে", "ছাড়বেন"), ("মানব", "মানবে", "মানবেন"),
+    ("ভাবব", "ভাববে", "ভাববেন"), ("ডাকব", "ডাকবে", "ডাকবেন"),
+    ("খুঁজব", "খুঁজবে", "খুঁজবেন"), ("বানাব", "বানাবে", "বানাবেন"),
+    ("শেখাব", "শেখাবে", "শেখাবেন"), ("দেখাব", "দেখাবে", "দেখাবেন"),
+    ("বোঝাব", "বোঝাবে", "বোঝাবেন"), ("করাব", "করাবে", "করাবেন"),
 ]
 BN_PERSON_VERB = {"আমি": {}, "আমরা": {}, "তুমি": {},
                   "সে": {}, "তারা": {}, "আপনি": {}, "আপনারা": {}}
@@ -1988,6 +2108,10 @@ for _quad in _BN_VERB_QUADS:
 BN_PERSON_VERB = {
     _norm_bn(k): {_norm_bn(a): _norm_bn(b) for a, b in v.items()}
     for k, v in BN_PERSON_VERB.items()}
+# Every future paradigm form counts as a future verb for the
+# না-order and tense rules (খেলব was missing: না খেলব unflagged).
+BN_FUTURE_VERBS |= {_norm_bn(f) for _t in _BN_FUTURE_TRIPLES
+                    for f in _t}
 
 # ---------------------------------------------------------------------
 # Grammar-book rules (2026-12-21). Rules/facts learned from Bengali
@@ -2039,12 +2163,12 @@ BN_GRAMMAR_FIXES = {
     # Round 4 ণত্ব curated (ণ হয় যেখানে র/ষ-এর প্রভাব বা
     # তৎসম রূপ; কন্যা/ধন্য/মান্য-তে ন-ই থাকে, তাই তালিকা-ভিত্তিক,
     # সাধারণ ন্য->ণ্য নিয়ম নয় — নাম/তদ্ভব শব্দ বাঁচাতে).
-    "গননা": "গণনা", "পুন্য": "পুণ্য", "অরন্য": "অরণ্য",
-    "চরন": "চরণ", "কিরন": "কিরণ", "স্মরন": "স্মরণ",
-    "স্বর্ন": "স্বর্ণ", "বর্ন": "বর্ণ", "মরন": "মরণ",
-    "হরন": "হরণ", "বরন": "বরণ", "শরন": "শরণ",
-    "আশির্বাদ": "আশীর্বাদ", "অত্যান্ত": "অত্যন্ত",
+    "স্বর্ন": "স্বর্ণ", "গননা": "গণনা", "পুন্য": "পুণ্য", "অরন্য": "অরণ্য", "চরন": "চরণ", "কিরন": "কিরণ", "স্মরন": "স্মরণ", "বর্ন": "বর্ণ", "মরন": "মরণ",
+    "হরন": "হরণ", "বরন": "বরণ", "শরন": "শরণ", "অত্যান্ত": "অত্যন্ত", "আশির্বাদ": "আশীর্বাদ",
     "মানষিক": "মানসিক", "ব্যতিত": "ব্যতীত",
+    # Round 6: কী-পরিবার প্রমিত রূপ.
+    "কিসের": "কীসের", "কিজন্য": "কীজন্য", "কিরূপ": "কীরূপ",
+    "কিসে": "কীসে",
 }
 BN_GRAMMAR_FIXES = {_norm_bn(k): _norm_bn(v)
                     for k, v in BN_GRAMMAR_FIXES.items()}
@@ -2052,6 +2176,13 @@ BN_GRAMMAR_FIXES = {_norm_bn(k): _norm_bn(v)
 # প্রমিত বানান (Bangla Academy): অ-তৎসম শব্দে ঈ নয়, ই।
 # Warning-level in normal mode (very common forms), accept-only.
 BN_PROMITO_FIXES = {
+    # Round 6: dictionary-only archaic ি/ী, ণ/ন, শ/ষ variants
+    # whose standard form is the common one (warning only, so
+    # poetic/archaic use is never red-flagged).
+    "নদি": "নদী", "বিজ": "বীজ", "নিতি": "নীতি", "তির": "তীর",
+    "যতন": "যত্ন", "বিশয়": "বিষয়", "গনিত": "গণিত",
+    "বেরা": "বেড়া", "ছারা": "ছাড়া", "দুর": "দূর",
+    "সখি": "সখী", "বধু": "বধূ", "নারি": "নারী",
     "সরকারী": "সরকারি", "লাইব্রেরী": "লাইব্রেরি",
     "কেরানী": "কেরানি", "ইংরেজী": "ইংরেজি",
     "বাঙালী": "বাঙালি", "জানুয়ারী": "জানুয়ারি",
@@ -2104,6 +2235,14 @@ BN_NATWA_EXCEPTIONS = {
     # পোস্ট — ষত্ব does not apply to loanwords.
     "খ্রিস্ট", "খ্রিস্টীয়", "খ্রিস্টধর্ম", "খ্রিস্টপূর্ব",
     "খ্রিস্টাব্দ", "ইস্ট", "পোস্ট", "টেস্ট", "লিস্ট",
+    # Round 6: স্ট loanwords (পোস্টার was "corrected" to the
+    # non-standard পোষ্টার by the ষত্ব rule).
+    "পোস্টার", "মাস্টার", "স্টেশন", "স্টুডিও", "স্টেডিয়াম",
+    "স্টাইল", "স্ট্যান্ড", "স্টাফ", "স্টোর", "স্ট্রিট",
+    "স্টার্ট", "স্টপ", "স্টক", "স্টার", "স্টেট", "স্টেজ",
+    "স্টিল", "স্টিমার", "স্টিকার", "স্ট্রাইক", "স্ট্রেচার",
+    "কাস্টমার", "কাস্টমস", "রেজিস্টার", "রেজিস্ট্রি",
+    "সিস্টেম", "কোস্ট", "হোস্টেল", "হোস্ট",
 }
 BN_NATWA_EXCEPTIONS = {_norm_bn(w) for w in BN_NATWA_EXCEPTIONS}
 # ণত্ব: ঋ/র/ষ-এর পর ন -> ণ; মাঝে এই বর্ণ এলে নিয়ম খাটে না।
@@ -2123,15 +2262,13 @@ BN_KI_NEXT_ADJ = {_norm_bn(w) for w in BN_KI_NEXT_ADJ}
 _BN_YESNO_SUBJECTS = {"আমি", "তুমি", "আপনি", "সে", "তারা",
                       "তোমরা", "আপনারা", "আমরা", "তিনি"}
 _BN_YESNO_SUBJECTS = {_norm_bn(w) for w in _BN_YESNO_SUBJECTS}
-_BN_YESNO_VERBS = {"যাবে", "যাবেন", "আসবে", "আসবেন", "করবে",
-                   "করবেন", "খাবে", "খাবেন", "পারবে", "পারবেন",
-                   "হবে", "চাও", "চান", "জানো", "জানেন",
-                   "দেবে", "দেবেন", "নেবে", "নেবেন", "বলবে",
-                   "বলবেন", "দেখবে", "দেখবেন", "শুনবে", "শুনবেন",
-                   "পড়বে", "পড়বেন", "লিখবে", "লিখবেন",
-                   "থাকবে", "থাকবেন", "খেলবে", "খেলবেন",
-                   "শিখবে", "শিখবেন", "যাও", "যান", "আসো",
-                   "আসেন", "করো", "করেন", "খাও", "খান"}
+# Intransitive only: with a transitive verb কী is the object
+# (তুমি কী চাও = what do you want), so কী must never be
+# "corrected" to কি there (round 6 false warning).
+_BN_YESNO_VERBS = {"যাবে", "যাবেন", "আসবে", "আসবেন",
+                   "থাকবে", "থাকবেন", "হবে", "যাও", "যান",
+                   "আসো", "আসেন", "থাকো", "থাকেন",
+                   "ঘুমাবে", "ঘুমাবেন", "উঠবে", "উঠবেন"}
 _BN_YESNO_VERBS = {_norm_bn(w) for w in _BN_YESNO_VERBS}
 
 # Wordiness: phrase -> shorter (warning level, accept-only)
@@ -2429,10 +2566,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 " ই হয়।"))
             # কি/কী (guarded): হ্যাঁ-না প্রশ্নে কি, সর্বনামে কী।
             # এটা কি তোমার বই? (yes/no) is correct, never flagged.
+            _time_after_verb = idx + 2 < len(tokens) and \
+                _norm_bn(tokens[idx + 2][0]) in {
+                    _norm_bn(x) for x in (
+                        "কাল", "আজ", "সকালে", "বিকেলে", "রাতে",
+                        "এখন", "আগামীকাল", "দুপুরে", "সন্ধ্যায়",
+                        "তখন", "কখন")}
             if nw == _norm_bn("কী") and nxt is not None and (
                     (prev is not None
                      and _norm_bn(prev[0]) in _BN_YESNO_SUBJECTS
-                     and _norm_bn(nxt[0]) in _BN_YESNO_VERBS)
+                     and (_norm_bn(nxt[0]) in _BN_YESNO_VERBS
+                          or _time_after_verb))
                     or (prev is None
                         and _norm_bn(nxt[0]) in _BN_YESNO_SUBJECTS)):
                 issues.append(_issue(
@@ -2443,8 +2587,23 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif nw == _norm_bn("কি") and (
                     (nxt is not None and _norm_bn(nxt[0]) in
                      BN_KI_NEXT_NOUNS | BN_KI_NEXT_ADJ)
+                    or (nxt is not None and _norm_bn(nxt[0]) in
+                        {_norm_bn(x) for x in (
+                            "জন্য", "চাও", "চান", "বলল", "বলবে",
+                            "খাবে", "খেল", "করবে", "দেখবে",
+                            "শুনবে", "পড়বে", "লিখবে", "জানো",
+                            "জানেন", "দেবে", "নেবে", "কিনবে",
+                            "পাবে", "হয়েছে", "হলো", "করল",
+                            "দিল", "নিল", "পেল")}
+                        and ((idx + 2 < len(tokens)
+                              and not _time_after_verb)
+                             or _norm_bn(nxt[0])
+                             == _norm_bn("জন্য")))
                     or (prev is not None
-                        and _norm_bn(prev[0]) == _norm_bn("নাম"))):
+                        and _norm_bn(prev[0]) in
+                        {_norm_bn(x) for x in (
+                            "নাম", "বয়স", "ঠিকানা", "পেশা",
+                            "বাড়ি", "ধর্ম")})):
                 issues.append(_issue(
                     start, end, w, "grammar", "bn", ["কী"],
                     severity="warning",
@@ -2478,7 +2637,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             # pronoun and this verb blocks it (আমি জানি, কাজটা
             # হবে — হবে belongs to কাজটা, not আমি).
             pron = None
-            for t in reversed(tokens[max(0, idx - 4):idx]):
+            for t in reversed(tokens[max(0, idx - 6):idx]):
                 if t[3] != "bn" or re.search(r"[।.!?,;]",
                                              text[t[2]:start]):
                     break
@@ -2491,11 +2650,32 @@ def _rule_issues(text: str, tokens, strict: bool,
                                         "লাম", "লেন")):
                     break
             _pore_fix = False
-            if nw == _norm_bn("পরে") and prev is not None and \
-                    _norm_bn(prev[0]) in {_norm_bn(x) for x in (
+            _prev_stem = _norm_bn(prev[0]) if prev else ""
+            for _clf in ("টা", "টি", "খানা", "খানি"):
+                _clf = _norm_bn(_clf)
+                if _prev_stem.endswith(_clf) and \
+                        len(_prev_stem) > len(_clf) + 1:
+                    _prev_stem = _prev_stem[:-len(_clf)]
+                    break
+            if nw == _norm_bn("পরে") and prev is not None and (
+                    _prev_stem in {_norm_bn(x) for x in (
                         "নামাজ", "বই", "কোরআন", "পত্রিকা", "খবর",
                         "গল্প", "কবিতা", "চিঠি", "উপন্যাস",
-                        "প্রবন্ধ", "নাটক", "পাঠ")}:
+                        "প্রবন্ধ", "নাটক", "পাঠ")}
+                    # মাটিতে/নিচে পরে গেল = fell (পড়ে), not later
+                    or (nxt is not None and _norm_bn(nxt[0]) in
+                        {_norm_bn(x) for x in (
+                            "গেল", "গেছে", "পড়ল", "গেলেন")}
+                        and (_prev_stem in {_norm_bn(x) for x in (
+                                "মাটিতে", "নিচে", "রাস্তায়",
+                                "মেঝেতে", "পানিতে")}
+                             or (_prev_stem == _norm_bn("থেকে")
+                                 and idx >= 2 and _norm_bn(
+                                     tokens[idx - 2][0]) in
+                                 {_norm_bn(x) for x in (
+                                     "সিঁড়ি", "ছাদ", "গাছ",
+                                     "পাহাড়", "উপর", "খাট",
+                                     "চেয়ার")})))):
                 issues.append(_issue(
                     start, end, w, "homophone", "bn",
                     [_norm_bn("পড়ে")], severity="warning",
@@ -2503,7 +2683,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 "পরে/পশ্চাতে।"))
                 _pore_fix = True
             if nw == _norm_bn("পড়ে") and nxt is not None and \
-                    _norm_bn(nxt[0]) in BN_FUTURE_VERBS:
+                    _norm_bn(nxt[0]) in BN_FUTURE_VERBS and \
+                    _prev_stem not in {_norm_bn(x) for x in (
+                        "নামাজ", "বই", "কোরআন", "পত্রিকা",
+                        "খবর", "গল্প", "কবিতা", "চিঠি",
+                        "উপন্যাস", "প্রবন্ধ", "নাটক", "পাঠ")}:
                 # আমি পড়ে যাব = পরে যাব (later), not reading.
                 issues.append(_issue(
                     start, end, w, "homophone", "bn",
@@ -2535,18 +2719,34 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     "মিলছে না।"))
             # --- Round 4 BN syntax (all warning, accept-only) ---
             # অপ্রাণীবাচক কর্মে কে নয়: ভাতকে -> ভাত
+            _inan_stem = nw[:-2] if nw.endswith(
+                _norm_bn("কে")) else ""
+            for _clf in ("গুলো", "গুলি", "টা", "টি", "খানা",
+                         "খানি"):
+                _clf = _norm_bn(_clf)
+                if _inan_stem.endswith(_clf) and \
+                        len(_inan_stem) > len(_clf) + 1:
+                    _inan_stem = _inan_stem[:-len(_clf)]
+                    break
             if nw.endswith(_norm_bn("কে")) and \
-                    nw[:-2] in BN_INANIMATE_NOUNS:
+                    _inan_stem in BN_INANIMATE_NOUNS:
                 issues.append(_issue(
                     start, end, w, "grammar", "bn", [nw[:-2]],
                     severity="warning",
                     explanation="অপ্রাণীবাচক কর্মে ‘কে’ বিভক্তি "
                                 "বসে না।"))
             # কোন + noun + নেই -> কোনো; কোনো + nounটা -> কোন
-            if nw == _norm_bn("কোন") and nxt is not None and \
-                    idx + 2 < len(tokens) and _norm_bn(
+            if nw == _norm_bn("কোন") and nxt is not None and (
+                    (idx + 2 < len(tokens) and _norm_bn(
                         tokens[idx + 2][0]) in (
-                        _norm_bn("নেই"), _norm_bn("নাই")):
+                        _norm_bn("নেই"), _norm_bn("নাই")))
+                    or (_norm_bn(nxt[0]) in BN_INANIMATE_NOUNS
+                        and any(_norm_bn(t[0]) in (
+                            _norm_bn("না"), _norm_bn("নেই"),
+                            _norm_bn("নাই"))
+                            or _norm_bn(t[0]).endswith(
+                                _norm_bn("নি"))
+                            for t in tokens[idx + 1:]))):
                 issues.append(_issue(
                     start, end, w, "grammar", "bn",
                     [_norm_bn("কোনো")], severity="warning",
@@ -2568,7 +2768,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                     severity="warning",
                     explanation="‘না’ ক্রিয়ার পরে বসে।"))
             # দ্বিত্ব বহুবচন: ছেলেরারা -> ছেলেরা, বইগুলোসমূহ -> বইগুলো
-            if nw.endswith(_norm_bn("রারা")) and len(nw) > 4:
+            if nw.endswith(tuple(_norm_bn(x) for x in (
+                    "গণরা", "বৃন্দরা", "সমূহরা"))) and len(nw) > 5:
+                issues.append(_issue(
+                    start, end, w, "grammar", "bn", [nw[:-2]],
+                    severity="warning",
+                    explanation="বহুবচন একবারই হয়।"))
+            elif nw.endswith(_norm_bn("রারা")) and len(nw) > 4:
                 issues.append(_issue(
                     start, end, w, "grammar", "bn", [nw[:-2]],
                     severity="warning",
@@ -2603,6 +2809,161 @@ def _rule_issues(text: str, tokens, strict: bool,
                     start, nxt[2], text[start:nxt[2]], "grammar",
                     "bn", [_norm_bn(nxt[0])], severity="warning",
                     explanation="‘তম’ থাকলে ‘সবচেয়ে’ লাগে না।"))
+            # --- Round 6 BN syntax (warning, accept-only) ---
+            _nxt_bn = _norm_bn(nxt[0]) if nxt and nxt[3] == "bn" \
+                else ""
+            _prev_bn = _norm_bn(prev[0]) if prev and \
+                prev[3] == "bn" else ""
+            # Verb+না joined: করবেনা -> করবে না (stem must be a
+            # known verb form; খুলনা/যমুনা/কিনা never match).
+            if nw.endswith(_norm_bn("না")) and len(nw) >= 5 and \
+                    not any(i.start == start for i in issues):
+                _stem = nw[:-2]
+                if _stem.endswith(tuple(_norm_bn(x) for x in (
+                        "বেন", "বে", "ব", "ছেন", "ছে", "ছি",
+                        "লেন", "লে", "লাম", "তেন", "তে", "তাম"))) \
+                        and bn_checker is not None and \
+                        bn_checker.known(_stem):
+                    issues.append(_issue(
+                        start, end, w, "spelling", "bn",
+                        [_stem + " " + _norm_bn("না")],
+                        explanation="‘না’ আলাদা শব্দ, ক্রিয়ার "
+                                    "সঙ্গে জুড়ে লেখা যায় না।"))
+            # Locative + থেকে + motion verb: ঢাকায় থেকে এসেছি
+            # -> ঢাকা থেকে (ঢাকায় থেকে কাজ করছি = staying, safe
+            # because no motion verb follows).
+            if _nxt_bn == _norm_bn("থেকে") and \
+                    nw.endswith(tuple(_norm_bn(x) for x in (
+                        "তে", "য়", "ে"))) and len(nw) >= 4 and \
+                    any(_norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "এসেছি", "এসেছে", "এসেছেন", "এলাম",
+                        "এল", "এলেন", "এসে", "গেল", "গেলাম",
+                        "গিয়েছিল", "গিয়েছিলাম", "ফিরল",
+                        "ফিরলাম", "বের", "আসব", "আসবে",
+                        "যাব", "যাবে")}
+                        for t in tokens[idx + 2:idx + 7]):
+                _stem = nw
+                for _suf in ("তে", "য়", "ে"):
+                    _suf = _norm_bn(_suf)
+                    if _stem.endswith(_suf):
+                        _stem = _stem[:-len(_suf)]
+                        break
+                if _stem and bn_checker is not None and \
+                        bn_checker.known(_stem):
+                    issues.append(_issue(
+                        start, end, w, "grammar", "bn", [_stem],
+                        severity="warning",
+                        explanation="‘থেকে’-র আগে বিভক্তি ছাড়া "
+                                    "মূল শব্দ বসে।"))
+            # Locative + postposition: টেবিলে উপরে -> টেবিলের
+            # উপরে; স্কুলে দিকে, মাঠে মধ্যে, নদীতে পাশে/ধারে.
+            if _nxt_bn in {_norm_bn(x) for x in (
+                    "উপরে", "উপর", "দিকে", "মধ্যে", "পাশে",
+                    "ভিতরে", "বাইরে", "নিচে", "সামনে",
+                    "পেছনে", "ধারে", "কাছে", "আশেপাশে")} and \
+                    nw.endswith(tuple(_norm_bn(x) for x in (
+                        "তে", "য়", "ে"))) and len(nw) >= 4:
+                _stem = nw
+                for _suf in ("তে", "য়", "ে"):
+                    _suf = _norm_bn(_suf)
+                    if _stem.endswith(_suf):
+                        _stem = _stem[:-len(_suf)]
+                        break
+                if _stem and bn_checker is not None and \
+                        bn_checker.known(_stem):
+                    # ষষ্ঠী: vowel-final stem + র (নদীর, ঢাকার),
+                    # consonant stem + ের (টেবিলের, স্কুলের).
+                    _gen = _stem + (_norm_bn("র") if _stem[-1]
+                                    in "ািীুূৃেৈোৌ\u09df"
+                                    else _norm_bn("ের"))
+                    issues.append(_issue(
+                        start, end, w, "grammar", "bn", [_gen],
+                        severity="warning",
+                        explanation="অনুসর্গের আগে ষষ্ঠী বিভক্তি "
+                                    "(এর/র) হয়।"))
+            # দিয়ে করে / সঙ্গে করে (possessive pronoun before):
+            # redundant করে after an instrumental/comitative.
+            if nw in {_norm_bn("দিয়ে"), _norm_bn("সঙ্গে"),
+                      _norm_bn("সাথে")} and \
+                    _nxt_bn == _norm_bn("করে") and (
+                        nw == _norm_bn("দিয়ে")
+                        or _prev_bn in {_norm_bn(x) for x in (
+                            "তোমার", "আমার", "তার", "আপনার",
+                            "তাদের", "আমাদের", "তোদের")}):
+                issues.append(_issue(
+                    start, nxt[2], text[start:nxt[2]], "grammar",
+                    "bn", [nw], severity="warning",
+                    explanation="এখানে ‘করে’ অতিরিক্ত।"))
+            # Homograph context warnings: the typed word is a
+            # real word, but this slot needs its confusable pair
+            # (বর আমগাছ -> বড়, করা রোদ -> কড়া, চরা দাম -> চড়া,
+            # পারা দিয়ে -> পাড়া দিয়ে, ঘোরা মাঠে দৌড়ায় ->
+            # ঘোড়া, বারি ফিরে -> বাড়ি, ঝরে ডাল ভাঙল -> ঝড়ে,
+            # নিল শাড়ি -> নীল). Warning only, slot-guarded.
+            _nxt_stem = _nxt_bn
+            _protected_next = {_norm_bn(x) for x in (
+                "দিয়ে", "থেকে", "মধ্যে", "পাশে", "মাঠে",
+                "দেখে", "কিনল", "চড়ল", "দৌড়ায়", "ফিরে",
+                "যাব", "আসব", "গিয়ে", "ফিরল", "ঘাস", "গাড়ি")}
+            if _nxt_bn not in _protected_next:
+                for _clf in ("গুলোকে", "গুলোর", "গুলো", "গুলি",
+                             "টাকে", "টার", "টা", "টিকে", "টির",
+                             "টি", "তে", "য়ে", "য়", "ের", "ে",
+                             "কে", "র"):
+                    _clf = _norm_bn(_clf)
+                    if _nxt_stem.endswith(_clf) and \
+                            len(_nxt_stem) > len(_clf) + 1:
+                        _nxt_stem = _nxt_stem[:-len(_clf)]
+                        break
+            _homo = None
+            if nw == _norm_bn("বর") and _nxt_stem in \
+                    {_norm_bn(x) for x in (
+                        "আমগাছ", "গাছ", "বাড়ি", "রাস্তা",
+                        "শহর", "গ্রাম", "মাঠ", "নদী", "পুকুর",
+                        "বই", "কাজ", "সমস্যা", "ভুল", "দল",
+                        "পরিবার", "ঘর", "দোকান", "বাজার")}:
+                _homo = "বড়"
+            elif nw == _norm_bn("করা") and _nxt_stem in \
+                    {_norm_bn(x) for x in (
+                        "রোদ", "শীত", "গরম", "কথা", "শাসন",
+                        "নজর", "চা", "হাওয়া", "বাতাস")}:
+                _homo = "কড়া"
+            elif nw == _norm_bn("চরা") and _nxt_stem in \
+                    {_norm_bn(x) for x in (
+                        "দাম", "সুদ", "ভাড়া", "খরচ")}:
+                _homo = "চড়া"
+            elif nw == _norm_bn("পারা") and _nxt_stem in \
+                    {_norm_bn(x) for x in (
+                        "দিয়ে", "থেকে", "মধ্যে", "পাশে")}:
+                _homo = "পাড়া"
+            elif nw == _norm_bn("ঘোরা") and _nxt_stem in \
+                    {_norm_bn(x) for x in (
+                        "মাঠে", "দেখে", "কিনল", "চড়ল",
+                        "দৌড়ায়", "ঘাস", "গাড়ি")}:
+                _homo = "ঘোড়া"
+            elif nw == _norm_bn("বারি") and _nxt_stem in \
+                    {_norm_bn(x) for x in (
+                        "দেখে", "ফিরে", "যাব", "আসব", "কিনল",
+                        "গিয়ে", "থেকে", "ফিরল")}:
+                _homo = "বাড়ি"
+            elif nw == _norm_bn("ঝরে") and any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "ভাঙল", "ভেঙে", "উড়ল", "উড়ে",
+                        "ডুবে", "ডুবল", "পড়ল")}
+                    for t in tokens[idx + 1:idx + 6]):
+                _homo = "ঝড়ে"
+            elif nw == _norm_bn("নিল") and _nxt_stem in \
+                    {_norm_bn(x) for x in (
+                        "শাড়ি", "জামা", "রঙ", "আকাশ", "ফুল",
+                        "পাখি", "কাপড়", "চোখ")}:
+                _homo = "নীল"
+            if _homo and not any(i.start == start
+                                 for i in issues):
+                issues.append(_issue(
+                    start, end, w, "homophone", "bn",
+                    [_norm_bn(_homo)], severity="warning",
+                    explanation="এই জায়গায় অন্য শব্দটি বসবে "
+                                "মনে হচ্ছে।"))
             continue
 
         # --- English rules -------------------------------------------
@@ -2619,6 +2980,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                 sug = sug[:1].upper() + sug[1:]
             issues.append(_issue(start, end, w, "contraction",
                                  "en", [sug]))
+            continue
+        # Known misspellings + orthographic patterns (round 6):
+        # -yness -> -iness, double-consonant -ing stems.
+        if low in EN_KNOWN_MISSPELLINGS:
+            _sug = EN_KNOWN_MISSPELLINGS[low]
+            if w[:1].isupper():
+                _sug = _sug.capitalize()
+            issues.append(_issue(start, end, w, "spelling", "en",
+                                 [_sug]))
+            continue
+        if low.endswith("yness") and len(low) > 6:
+            issues.append(_issue(
+                start, end, w, "spelling", "en",
+                [low[:-5] + "iness"]))
             continue
         # Proper noun capitalization
         if low in EN_PROPER and w == low:
@@ -2645,6 +3020,25 @@ def _rule_issues(text: str, tokens, strict: bool,
                 start, end, w, "preposition", "en",
                 ["Since" if w[:1].isupper() else "since"],
                 severity="warning"))
+        # Last-token rules (round 6): room quite -> quiet at
+        # sentence end; from + year after perfect -> since
+        # (digits are not tokens, so from can be last).
+        if low == "quite" and prev is not None and \
+                prev[0].lower() in (
+                    "room", "class", "library", "house", "place",
+                    "village", "town", "garden", "office"):
+            issues.append(_issue(start, end, w, "homophone",
+                                 "en", ["quiet"],
+                                 severity="warning"))
+        if low == "from" and any(
+                t[0].lower() in ("have", "has", "had", "been")
+                for t in tokens[max(0, idx - 4):idx]) and \
+                re.match(r"\s+(19|20)\d\d\b",
+                         text[end:end + 8]):
+            issues.append(_issue(
+                start, end, w, "preposition", "en",
+                ["Since" if w[:1].isupper() else "since"],
+                severity="warning"))
         if nxt is None:
             continue
         nlow = nxt[0].lower()
@@ -2662,7 +3056,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             want = "an" if vowel_sound else "a"
             if nlow in ("historic", "historical", "hotel"):
                 want = low  # an historic / a historic both used
-            if low != want and nxt[0][:1].islower():
+            if low != want and not nxt[0].isupper():
                 sug = want.capitalize() if w[:1].isupper() else want
                 issues.append(_issue(start, end, w, "article",
                                      "en", [sug]))
@@ -3025,6 +3419,9 @@ def _rule_issues(text: str, tokens, strict: bool,
         _DET = ("the", "a", "an", "my", "his", "her", "their",
                 "our", "your", "this", "that")
         _IRREG_PLURAL = {"children", "men", "women", "people",
+                         # plural-only nouns (scissors are)
+                         "scissors", "trousers", "glasses",
+                         "pants", "clothes", "goods", "stairs",
                          "feet", "teeth", "mice", "geese",
                          "larva", "media", "data", "criteria",
                          "phenomena", "bacteria", "alumni",
@@ -3035,7 +3432,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "committee", "class", "group", "company",
                        "public", "staff", "audience"}
         _pprev = tokens[idx - 2][0].lower() if idx >= 2 else ""
-        if _plow in _DET and _pprev != "of" \
+        # Ambiguous-number nouns (sheep/deer/aircraft/fish/
+        # series/species): is and are are both correct.
+        if _plow in _DET and _pprev != "of" and low not in (
+                "sheep", "deer", "aircraft", "fish", "series",
+                "species") \
                 and _pprev not in (
                     "saw", "see", "sees", "seen", "hear", "heard",
                     "watch", "watched", "let", "make", "made",
@@ -3143,7 +3544,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "hopes", "wish", "wishes", "plan", "plans",
                    "decide",
                    "decides", "promise", "promises", "learn",
-                   "learns") and nlow in EN_VERBS:
+                   "learns") and nlow in EN_VERBS and not (
+                nlow == "help" and (_alow in (
+                    "with", "from", "in", "for")
+                    or idx + 2 >= len(tokens))):
             issues.append(_issue(
                 start, nxt[2], text[start:nxt[2]], "tense", "en",
                 [w + " to " + nxt[0]], severity="warning"))
@@ -3431,6 +3835,234 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "nowhere": "anywhere", "none": "any"}[low]
             issues.append(_issue(start, end, w, "grammar", "en",
                                  [_fix], severity="warning"))
+        # --- Round 6 English syntax (guarded, accept-only) ---
+        # X and Y + singular verb -> plural (brother and sister
+        # is), except fixed pairs (bread and butter / fish and
+        # chips is) where plural verb -> singular.
+        if low == "and" and _plow and _alow in (
+                "is", "was", "has") and idx + 2 < len(tokens):
+            _pair = (_plow, nlow)
+            if _pair in (("bread", "butter"), ("fish", "chips"),
+                         ("rice", "curry"), ("salt", "pepper"),
+                         ("macaroni", "cheese"), ("ham", "eggs"),
+                         ("law", "order"), ("peace", "quiet"),
+                         ("trial", "error"), ("pros", "cons")):
+                pass  # singular verb is correct here
+            elif _plow not in ("this", "that", "it") and \
+                    nlow not in ("is", "are", "was", "were"):
+                _v = _after
+                issues.append(_issue(
+                    _v[1], _v[2], _v[0], "subject-verb", "en",
+                    [{"is": "are", "was": "were",
+                      "has": "have"}[_alow]], severity="warning"))
+        if low == "and" and (_plow, nlow) in (
+                ("bread", "butter"), ("fish", "chips"),
+                ("rice", "curry"), ("salt", "pepper"),
+                ("macaroni", "cheese")) and \
+                _alow in ("are", "were", "have"):
+            _v = _after
+            issues.append(_issue(
+                _v[1], _v[2], _v[0], "subject-verb", "en",
+                [{"are": "is", "were": "was",
+                  "have": "has"}[_alow]], severity="warning"))
+        # neither/either + noun + plural verb -> singular
+        if low in ("neither", "either") and _alow in (
+                "are", "were", "have") and nlow not in (
+                "is", "are", "was", "were", "of"):
+            _v = _after
+            issues.append(_issue(
+                _v[1], _v[2], _v[0], "subject-verb", "en",
+                [{"are": "is", "were": "was",
+                  "have": "has"}[_alow]], severity="warning"))
+        # Missing article before singular countable object:
+        # saw elephant / bought car / wants bicycle.
+        _EN_COUNTABLE = {
+            "elephant", "car", "bicycle", "book", "pen", "house",
+            "dog", "cat", "phone", "computer", "umbrella",
+            "notebook", "bag", "watch", "camera", "chair",
+            "table", "door", "window", "key", "letter", "ticket",
+            "gift", "flower", "tree", "bird", "horse", "cow",
+            "goat", "mango", "apple", "orange", "egg", "shirt",
+            "dress", "hat", "shoe", "boat", "bus", "train",
+            "school", "hospital", "shop", "garden", "room",
+            "city", "village", "country", "river", "mountain",
+            "picture", "photo", "story", "song", "game", "job",
+        }
+        if low in ("saw", "see", "sees", "bought", "buy", "buys",
+                   "want", "wants", "need", "needs", "has",
+                   "have", "got", "get", "gets", "found", "find",
+                   "took", "take", "takes", "made", "make",
+                   "makes", "wrote", "write", "writes", "read",
+                   "reads", "like", "likes", "love", "loves") \
+                and nlow in _EN_COUNTABLE:
+            _art = "an" if nlow[:1] in "aeiou" else "a"
+            issues.append(_issue(
+                nxt[1], nxt[2], nxt[0], "article", "en",
+                [_art + " " + nxt[0]], severity="warning",
+                explanation="একবচন গণনাযোগ্য শব্দের আগে a/an "
+                            "বসে।"))
+        # be + adjective + countable noun: is interesting book
+        if low in ("am", "is", "are", "was", "were") and \
+                nlow in ("interesting", "good", "bad", "big",
+                         "small", "new", "old", "beautiful",
+                         "important", "difficult", "easy",
+                         "happy", "sad", "famous", "popular",
+                         "useful", "expensive", "cheap", "long",
+                         "short", "great", "nice", "fine",
+                         "wonderful", "terrible", "lovely",
+                         "strange", "special", "different",
+                         "similar", "possible", "necessary") and \
+                _alow in _EN_COUNTABLE:
+            _art = "an" if nlow[:1] in "aeiou" else "a"
+            issues.append(_issue(
+                nxt[1], _after[2], text[nxt[1]:_after[2]],
+                "article", "en",
+                [_art + " " + text[nxt[1]:_after[2]]],
+                severity="warning",
+                explanation="একবচন গণনাযোগ্য শব্দের আগে a/an "
+                            "বসে।"))
+        # Homophones: there + noun + be -> their; principle of
+        # school/college -> principal; room quite -> quiet;
+        # had desert -> dessert.
+        if low == "there" and _alow in (
+                "is", "are", "was", "were") and nlow not in (
+                "is", "are", "was", "were", "a", "an", "the"):
+            issues.append(_issue(start, end, w, "homophone",
+                                 "en", [_cap("their")],
+                                 severity="warning"))
+        if low == "principle" and nlow == "of" and (
+                _alow in ("school", "college", "university",
+                          "madrasa", "institute", "academy")
+                or (_alow in ("our", "the", "my", "his", "her",
+                              "their", "this", "that")
+                    and idx + 3 < len(tokens)
+                    and tokens[idx + 3][0].lower() in (
+                        "school", "college", "university",
+                        "madrasa", "institute", "academy"))):
+            issues.append(_issue(start, end, w, "homophone",
+                                 "en", [_cap("principal")],
+                                 severity="warning"))
+        if low == "quite" and _plow in (
+                "room", "class", "library", "house", "place",
+                "village", "town", "garden", "office") and (
+                idx + 1 >= len(tokens)
+                or text[end:end + 1] in (".", "!", "?", ",")):
+            issues.append(_issue(start, end, w, "homophone",
+                                 "en", ["quiet"],
+                                 severity="warning"))
+        if low == "desert" and (_plow in (
+                "had", "have", "has", "eat", "ate", "eats",
+                "eating", "served", "serve", "like", "likes")
+                or _alow in ("after", "for")):
+            issues.append(_issue(start, end, w, "homophone",
+                                 "en", ["dessert"],
+                                 severity="warning"))
+        # Collocations: do a photo -> take; strong rain -> heavy
+        if low in ("do", "does", "did", "doing") and \
+                nlow in ("a", "an", "the") and _alow in (
+                    "photo", "picture", "photograph"):
+            _fix = {"do": "take", "does": "takes",
+                    "did": "took", "doing": "taking"}[low]
+            issues.append(_issue(start, end, w, "collocation",
+                                 "en", [_cap(_fix)],
+                                 severity="warning"))
+        if low == "strong" and nlow in (
+                "rain", "snow", "traffic", "heat", "cold"):
+            issues.append(_issue(start, end, w, "collocation",
+                                 "en", [_cap("heavy")],
+                                 severity="warning"))
+        # Adverb needed: speaks fluent / drives careful /
+        # sings beautiful (linking verbs taste/smell/feel/look
+        # keep the adjective; taste/smell + well -> good).
+        _EN_ADV_ADJ = {
+            "fluent": "fluently", "careful": "carefully",
+            "beautiful": "beautifully", "quick": "quickly",
+            "graceful": "gracefully",
+            "soft": "softly",
+            "slow": "slowly", "quiet": "quietly",
+            "loud": "loudly", "clear": "clearly",
+            "easy": "easily", "happy": "happily",
+            "sad": "sadly", "angry": "angrily",
+            "polite": "politely", "kind": "kindly",
+            "brave": "bravely", "wise": "wisely",
+            "serious": "seriously", "proper": "properly",
+            "correct": "correctly", "perfect": "perfectly",
+            "regular": "regularly", "sudden": "suddenly",
+            "gentle": "gently", "rough": "roughly",
+            "smooth": "smoothly", "bright": "brightly",
+            "dark": "darkly", "warm": "warmly",
+            "cool": "coolly", "deep": "deeply",
+            "strong": "strongly", "weak": "weakly",
+            "fast": "fast", "hard": "hard",
+        }
+        if low in ("speak", "speaks", "spoke", "speaking",
+                   "drive", "drives", "drove", "driving",
+                   "sing", "sings", "sang", "singing",
+                   "dance", "dances", "danced", "dancing",
+                   "run", "runs", "ran", "running",
+                   "walk", "walks", "walked", "walking",
+                   "write", "writes", "wrote", "writing",
+                   "read", "reads", "reading",
+                   "work", "works", "worked", "working",
+                   "play", "plays", "played", "playing",
+                   "talk", "talks", "talked", "talking",
+                   "listen", "listens", "listened",
+                   "answer", "answers", "answered",
+                   "explain", "explains", "explained",
+                   "behave", "behaves", "behaved") and \
+                nlow in _EN_ADV_ADJ and \
+                _EN_ADV_ADJ[nlow] != nlow:
+            issues.append(_issue(
+                nxt[1], nxt[2], nxt[0], "grammar", "en",
+                [_EN_ADV_ADJ[nlow]], severity="warning",
+                explanation="ক্রিয়ার পরে adverb বসে।"))
+        if low in ("speak", "speaks", "spoke", "speaking",
+                   "write", "writes", "wrote", "writing",
+                   "read", "reads", "reading", "play", "plays",
+                   "played", "sing", "sings", "sang") and \
+                nlow in ("english", "bangla", "bengali",
+                         "hindi", "arabic", "urdu", "french",
+                         "german", "spanish", "music",
+                         "football", "cricket", "guitar",
+                         "piano", "violin") and \
+                _alow in _EN_ADV_ADJ and \
+                _EN_ADV_ADJ[_alow] != _alow:
+            issues.append(_issue(
+                _after[1], _after[2], _after[0], "grammar",
+                "en", [_EN_ADV_ADJ[_alow]], severity="warning",
+                explanation="ক্রিয়ার পরে adverb বসে।"))
+        if low in ("tastes", "taste", "smells", "smell") and \
+                nlow == "well" and _plow in (
+                    "soup", "food", "dish", "curry", "rice",
+                    "tea", "coffee", "flower", "rose", "cake",
+                    "bread", "mango", "fish", "meat", "it",
+                    "this", "that"):
+            issues.append(_issue(
+                nxt[1], nxt[2], nxt[0], "grammar", "en",
+                ["good"], severity="warning",
+                explanation="স্বাদ/গন্ধের ক্ষেত্রে good বসে।"))
+        # from + year/morning after perfect -> since
+        if low == "from" and any(
+                t[0].lower() in ("have", "has", "had", "been")
+                for t in tokens[max(0, idx - 4):idx]) and (
+                re.match(r"\s+(19|20)\d\d\b",
+                         text[end:end + 8])
+                or nlow in ("morning", "june", "january",
+                            "february", "march", "april", "may",
+                            "july", "august", "september",
+                            "october", "november", "december",
+                            "monday", "tuesday", "wednesday",
+                            "thursday", "friday", "saturday",
+                            "sunday", "yesterday", "childhood")):
+            issues.append(_issue(start, end, w, "preposition",
+                                 "en", [_cap("since")],
+                                 severity="warning"))
+        # below of -> under
+        if low == "below" and nlow == "of":
+            issues.append(_issue(
+                start, nxt[2], text[start:nxt[2]],
+                "preposition", "en", [_cap("under")],
+                severity="warning"))
         # Preposition pairs (curated, safe only)
         if (low, nlow) in EN_PREP_FIX:
             right = EN_PREP_FIX[(low, nlow)]

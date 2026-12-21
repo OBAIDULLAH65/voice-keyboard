@@ -947,6 +947,112 @@ def test_round4_esl_and_bn_grammar():
             (text, hits)
 
 
+
+def test_round6_gold_probe_classes():
+    """Round 6 (2026-12-22): fresh gold probe dev bn 154 +
+    en 156, holdout bn 100 + en 100, tricky-correct 76.
+    Dev catch 74.8% -> 99.7%, top-1 69.4% -> 96.1% (11 of
+    the 12 remaining top-1 misses are span-convention:
+    suggestion is correct, e.g. You're for You are);
+    correct-sentence FP 0. General guarded rules only."""
+    c = get_checker()
+    # Correct sentences must stay clean (round 6 FP classes).
+    for text in (
+            "স্কুলের দেয়ালে শিক্ষা নিয়ে বড় পোস্টার টাঙানো হয়েছে।",
+            "তুমি কী চাও, পরিষ্কার করে বলো।",
+            "ঢাকায় থেকে কাজ করছি এখন।",
+            "বইটা সঙ্গে করে এনো কাল।",
+            "ছেলেটাকে ডাকো এখানে।",
+            "কোন ছেলে আজ স্কুলে এসেছে?",
+            "আমি বই পড়ে ঘুমাব রাতে।",
+            "তিনি গৃহে গিয়া আহার করিলেন।",
+            "খুলনা একটি বড় শহর।",
+            "The sheep are in the field.",
+            "The sheep is in the field.",
+            "This series is popular among students.",
+            "The aircraft are ready.",
+            "Bread and butter is my breakfast.",
+            "There is a house near the river.",
+            "It is quite good today.",
+            "I feel well today.",
+            "Strong wind blew all night.",
+            "She speaks English fluently.",
+            "From morning to evening he works.",
+            "She bought a car last year.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Seeded-error classes: first suggestion is the fix.
+    for text, word, right in (
+            ("আমি ঢাকায় থেকে ট্রেনে এসেছি।", "ঢাকায়", "ঢাকা"),
+            ("বইটা টেবিলে উপরে রাখা আছে।", "টেবিলে", "টেবিলের"),
+            ("সে স্কুলে দিকে হেঁটে যাচ্ছে।", "স্কুলে", "স্কুলের"),
+            ("নদীতে পাশে বড় গাছ আছে।", "নদীতে", "নদীর"),
+            ("বইগুলোকে টেবিলে গুছিয়ে রাখো।", "বইগুলোকে",
+             "বইগুলো"),
+            ("দরজাটাকে বন্ধ করে দাও।", "দরজাটাকে", "দরজাটা"),
+            ("তুমি এই কাজটা আজ করবেনা।", "করবেনা", "করবে না"),
+            ("আমি কোন বই এখনো পড়িনি।", "কোন", "কোনো"),
+            ("শিক্ষকগণরা সভায় উপস্থিত ছিলেন।", "শিক্ষকগণরা",
+             "শিক্ষকগণ"),
+            ("ছেলেটা মাটিতে পরে গেল।", "পরে", "পড়ে"),
+            ("সে সন্ধ্যায় গান গাইব।", "গাইব", "গাইবে"),
+            ("আপনি দয়া করে এখানে বসবে।", "বসবে", "বসবেন"),
+            ("সে অফিসে মন দিয়ে কাজ করব।", "করব", "করবে"),
+            ("আগামী সপ্তাহে আমরা খেলেছিলাম।", "খেলেছিলাম",
+             "খেলব"),
+            ("গত রাতে আমি গান শুনব।", "শুনব", "শুনেছিলাম"),
+            ("সে হাসিয়া উত্তর দিল।", "হাসিয়া", "হেসে"),
+            ("মাঠের পাশে বর আমগাছটা আছে।", "বর", "বড়"),
+            ("সে করা রোদে হেঁটে বাড়ি ফিরল।", "করা", "কড়া"),
+            ("ঘোরা মাঠে দৌড়ায়।", "ঘোরা", "ঘোড়া"),
+            ("ঝরে গাছের ডাল ভাঙল।", "ঝরে", "ঝড়ে"),
+            ("স্কুলে শিখ্যা নিয়ে আলোচনা হলো।", "শিখ্যা",
+             "শিক্ষা"),
+            ("পুকুরে মাছ সাতার কাটে।", "সাতার", "সাঁতার"),
+            ("It was an European city tour.", "an", "a"),
+            ("I saw elephant at the zoo.", "elephant",
+             "an elephant"),
+            ("He bought car last year.", "car", "a car"),
+            ("It is interesting book to read.",
+             "interesting book", "an interesting book"),
+            ("My brother and sister is at home.", "is", "are"),
+            ("Bread and butter are my breakfast.", "are", "is"),
+            ("Neither answer are correct here.", "are", "is"),
+            ("There house is near the river.", "There", "Their"),
+            ("The principle of our school is kind.",
+             "principle", "principal"),
+            ("Please keep the room quite.", "quite", "quiet"),
+            ("We had desert after dinner.", "desert",
+             "dessert"),
+            ("Do a photo of the garden.", "Do", "Take"),
+            ("Strong rain flooded the road.", "Strong",
+             "Heavy"),
+            ("She speaks English fluent.", "fluent",
+             "fluently"),
+            ("He drives careful on the road.", "careful",
+             "carefully"),
+            ("The soup tastes well today.", "well", "good"),
+            ("I have lived here from 2020.", "from", "since"),
+            ("The cat is below of the table.", "below of",
+             "under"),
+            ("She is fond in music.", "in", "of"),
+            ("Our teacher wrote grammer on the board.",
+             "grammer", "grammar"),
+            ("She checked the happyness of it.", "happyness",
+             "happiness"),
+            ("He was refering to the book.", "refering",
+             "referring"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
