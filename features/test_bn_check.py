@@ -205,11 +205,17 @@ def test_bengali_grammar_rules():
                for k, _w, _s in _kinds("গতকাল আমি যাবো", c))
     assert _kinds("আগামীকাল আমি যাবো", c) == []
     assert _kinds("গতকাল আমি গিয়েছিলাম", c) == []
-    # Strict প্রমিত variant: warning only in strict mode.
-    assert _kinds("আমি বর্ননা দিলাম", c) == []
+    # Accepted older spelling (বাড়ী): warning only in strict mode.
+    # Plain misspellings that hid in the variant list (বর্ননা) are
+    # now flagged in normal mode too (deep probe v2).
+    assert _kinds("আমার বাড়ী ঢাকায়", c) == []
+    kinds = _kinds("আমি বর্ননা দিলাম", c)
+    assert kinds and kinds[0][0] == "spelling" \
+        and "বর্ণনা" in kinds[0][2], kinds
     strict = get_checker(strict=True)
-    kinds = _kinds("আমি বর্ননা দিলাম", strict)
-    assert ("variant", "বর্ননা", ["বর্ণনা"]) in kinds, kinds
+    kinds = _kinds("আমার বাড়ী ঢাকায়", strict)
+    assert kinds and kinds[0][0] == "variant" and \
+        kinds[0][2][0].replace("\u09dc", "\u09a1\u09bc") == "বাড়ি", kinds
     get_checker(strict=False)  # restore shared cache mode
 
 
@@ -290,6 +296,76 @@ def test_physical_document_cases():
         issues = c.check(wrong)
         assert issues and right in issues[0].suggestions[:3], \
             (wrong, issues)
+
+
+def test_deep_probe_v2_bengali():
+    # 69 correct bn sentences: 7 FP -> 0 after curated additions.
+    c = get_checker()
+    for text in (
+            "রমজান মাসে মুসলমানরা রোজা রাখেন এবং তারাবির নামাজ পড়েন।",
+            "ইনশাআল্লাহ আগামীকাল আমরা যাত্রা শুরু করব।",
+            "যাকাত দেওয়ার মাধ্যমে দরিদ্র মানুষের উপকার হয়।",
+            "কীবোর্ডে বাংলা টাইপ করা এখন অনেক সহজ।",
+            "তুমি কি আমার কথা শুনতে পাচ্ছো?",
+            "নিয়োগ বিজ্ঞপ্তিতে উল্লিখিত শর্তাবলি মেনে আবেদন করতে হবে।",
+            "আমি গাড়ি চালাই, সে বাড়ি যায়।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for wrong, right in (
+            ("প্রান", "প্রাণ"), ("সেষ", "শেষ"), ("সান্তি", "শান্তি"),
+            ("কস্ট", "কষ্ট"), ("সিক্ষা", "শিক্ষা"),
+            ("গারি", "গাড়ি"), ("মবাইল", "মোবাইল"),
+    ):
+        issues = c.check(wrong)
+        sug = [x.replace("\u09dc", "\u09a1\u09bc")
+               .replace("\u09df", "\u09af\u09bc")
+               for x in issues[0].suggestions[:3]] if issues else []
+        assert right in sug, (wrong, issues)
+    # Split verb + person-verb agreement.
+    assert any(x.replace("\u09df", "\u09af\u09bc") == "গিয়েছিল"
+               for i in c.check("সে গিয়ে ছিল বাজারে।")
+               for x in i.suggestions)
+    assert any(i.kind == "subject-verb"
+               for i in c.check("আমি আগামীকাল যাবে।"))
+    assert c.check("আমি আগামীকাল যাব।") == []
+    assert c.check("আপনি আগামীকাল যাবেন।") == []
+
+
+def test_deep_probe_v2_english():
+    c = get_checker()
+    for text in (
+            "Their house is bigger than ours.",
+            "You're welcome to join us.",
+            "Thank you for your kind cooperation in this matter.",
+            "It's a beautiful day, and the dog wagged its tail.",
+            "The price increase will affect many families.",
+            "The new policy had a positive effect on attendance.",
+            "Each of the boys has a pen.",
+            "Yesterday I went to the market.",
+            "I have gone to Dhaka many times.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, right in (
+            ("Their going to school today.", "They're"),
+            ("Your welcome to our home.", "You're"),
+            ("Its a sunny day today.", "It's"),
+            ("The dog wagged it's tail.", "its"),
+            ("He is taller then me.", "than"),
+            ("The weather will effect our plan.", "affect"),
+            ("Their is a book on the table.", "There"),
+            ("I will go their tomorrow.", "there"),
+            ("The students was present in class.", "were"),
+            ("Each of the boys have a pen.", "has"),
+            ("Yesterday I go to the market.", "went"),
+            ("I have went to Dhaka last week.", "gone"),
+            ("I have a informations for you.", "information"),
+            ("He is more better than me.", "better"),
+            ("I did a mistake in the exam.", "made"),
+            ("She is a good writter.", "writer"),
+    ):
+        issues = c.check(text)
+        assert any(right in i.suggestions for i in issues), \
+            (text, issues)
 
 
 if __name__ == "__main__":

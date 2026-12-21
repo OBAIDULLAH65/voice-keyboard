@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - 'feature/bn-spell-check'
+      - 'feature/bn-check-v2'
   workflow_dispatch:
 
 permissions:
