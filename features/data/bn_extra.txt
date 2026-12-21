@@ -4139,3 +4139,20 @@ Bazar
 বাঁক
 # Round 13: village/place name from FP audit.
 পলাশপুর
+# Round 14: official-notice / mixed-chat FP audit words.
+কর্পোরেশন
+প্রধানশিক্ষকটি
+পাঠিয়েছ
+পেয়েছ
+খেয়েছ
+গিয়েছ
+দেখেছ
+শুনেছ
+দিয়েছ
+নিয়েছ
+বুঝেছ
+শিখেছ
+করেছ
+বলেছ
+পড়েছ
+লিখেছ

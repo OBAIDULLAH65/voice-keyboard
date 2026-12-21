@@ -1738,6 +1738,86 @@ def test_round13_possessive_case_confusables_fp():
             (text, hits)
 
 
+def test_round14_embedded_classifier_causative_confusables():
+    """Round 14 (2026-12-22): bn pronoun-case in embedded
+    clauses, possessive subjects with classifier heads,
+    sadhu causative rows; en generalisation (broadened
+    guards + fresh pairs); official-notice/social/mixed-chat
+    FP audit. Dev bn 72 + en 144, tricky 245, FP audit 157.
+    Dev misses 158 -> 0, FP 0."""
+    c = get_checker()
+    for text in (
+            "সে বলল, আমাকে বইটা দাও।",
+            "মা বললেন আমাকে আজ বাজারে যেতে হবে।",
+            "আমি জানি তাকে বইটা দিলাম।",
+            "আমার ছেলেটা প্রতিদিন স্কুলে যায়।",
+            "আমাদের শিক্ষকটি ক্লাসে বলেন।",
+            "ছেলেগুলো মাঠে ফুটবল খেলে।",
+            "সে কাজটা করিয়ে নিল।",
+            "তিনি কাজটা করাচ্ছেন।",
+            "তিনি করিয়া বলিলেন।",
+            "এতদ্বারা সকলকে জানানো যাচ্ছে যে আগামী সোমবার "
+            "ছুটি থাকবে।",
+            "পরীক্ষা আগামী সপ্তাহে অনুষ্ঠিত হবে বলে জানানো "
+            "হয়েছে।",
+            "আজ meeting আছে, পরে call করব।",
+            "তুমি কি report টা পাঠিয়েছ?",
+            "Our principal announced the holiday today.",
+            "The bus was stationary for an hour.",
+            "Tell me whether he will come tomorrow.",
+            "Flowers lay on the altar of the church.",
+            "She sent a letter yesterday.",
+            "Your scarf is a nice complement to the dress.",
+            "Fans worship the singer like an idol.",
+            "Tourists climbed to the peak at sunrise.",
+            "He was apprised of the new plan yesterday.",
+            "Happy Eid to all my friends and family.",
+            "Your presence at the meeting is needed.",
+            "Hold the rein tightly while riding.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("সে বলল যে তাকে কাল আসবে।", "তাকে", "সে"),
+            ("মা বললেন, তোমাকে এখন পড়তে বসবে।",
+             "তোমাকে", "তুমি"),
+            ("সে বলল, আমি বইটা দাও।", "আমি", "আমাকে"),
+            ("আমরা জানি সে আমি কাল দেখেছে।",
+             "আমি", "আমাকে"),
+            ("আমার ছেলেটা স্কুলে যাই।", "যাই", "যায়"),
+            ("আমাদের শিক্ষকটি ক্লাসে বলি।", "বলি", "বলেন"),
+            ("ছেলেগুলো মাঠে খেলি।", "খেলি", "খেলে"),
+            ("সে কাজটা করাইয়া নিল।", "করাইয়া", "করিয়ে"),
+            ("তিনি কাজটা করাইতেছেন।",
+             "করাইতেছেন", "করাচ্ছেন"),
+            ("শিক্ষক বিষয়টা বুঝাইয়া বললেন।",
+             "বুঝাইয়া", "বুঝিয়ে"),
+            ("Our principle announced the holiday.",
+             "principle", "principal"),
+            ("The bus was stationery for an hour.",
+             "stationery", "stationary"),
+            ("Tell me weather he will come.",
+             "weather", "whether"),
+            ("Flowers lay on the alter of the church.",
+             "alter", "altar"),
+            ("She scent a letter to her friend.",
+             "scent", "sent"),
+            ("He played a soft cord on the guitar.",
+             "cord", "chord"),
+            ("Your presents at the meeting is needed.",
+             "presents", "presence"),
+            ("Hold the reign tightly while riding.",
+             "reign", "rein"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
