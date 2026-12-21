@@ -160,6 +160,14 @@ class SettingsWindow(QDialog):
             "Read the foreground window's text to fix names (on this PC only)",
             self)
         form.addRow("Screen context:", self.context_check)
+        self.bn_auto_check = QCheckBox(
+            "বানান পরীক্ষা: dictation-এর পর ভুল থাকলে নিজে খুলবে",
+            self)
+        form.addRow("Auto spell check:", self.bn_auto_check)
+        self.bn_hotkey_edit = QLineEdit(self)
+        self.bn_hotkey_edit.setPlaceholderText(
+            "e.g. Ctrl+Alt+B (empty = off)")
+        form.addRow("Spell-check hotkey:", self.bn_hotkey_edit)
 
         # Buttons
         btn_row = QHBoxLayout()
@@ -197,6 +205,8 @@ class SettingsWindow(QDialog):
         self.quiet_check.setChecked(cfg.quiet_mode)
         self.context_check.setChecked(cfg.screen_context_enabled)
         self.review_check.setChecked(cfg.review_before_type)
+        self.bn_auto_check.setChecked(cfg.bn_check_auto)
+        self.bn_hotkey_edit.setText(cfg.bn_check_hotkey)
 
     @staticmethod
     def _set_combo(combo: QComboBox, value: str) -> None:
@@ -220,6 +230,8 @@ class SettingsWindow(QDialog):
             "quiet_mode": self.quiet_check.isChecked(),
             "screen_context_enabled": self.context_check.isChecked(),
             "review_before_type": self.review_check.isChecked(),
+            "bn_check_auto": self.bn_auto_check.isChecked(),
+            "bn_check_hotkey": self.bn_hotkey_edit.text().strip(),
         }
 
     # -- slots ----------------------------------------------------------

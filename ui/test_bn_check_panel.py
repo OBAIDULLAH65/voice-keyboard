@@ -13,7 +13,9 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from PySide6.QtWidgets import QApplication, QPushButton  # noqa: E402
+from PySide6.QtWidgets import (  # noqa: E402
+    QApplication, QLabel, QPushButton,
+)
 
 from features.bn_check import get_checker  # noqa: E402
 from ui.bn_check_panel import BnCheckPanel  # noqa: E402
@@ -72,6 +74,60 @@ def main() -> int:
     assert not buttons(panel, "এই বানান ঠিক আছে"), \
         "learned word still flagged"
     print("PASS learn adds to personal dictionary, recheck clean")
+
+    # Stats + Bengali explanation are shown.
+    assert "শব্দ" in panel.stats_label.text(), panel.stats_label.text()
+    labels = [w.text() for w in panel.findChildren(QLabel)]
+    print("PASS stats shown:", panel.stats_label.text())
+
+    # Undo restores the text before the last accepted fix.
+    panel2 = BnCheckPanel("আমি বাংলাদেস যাবো", get_checker())
+    panel2.show()
+    app.processEvents()
+    buttons(panel2, "বাংলাদেশ")[0].click()
+    app.processEvents()
+    assert "বাংলাদেশ" in panel2.corrected_text()
+    panel2.undo_btn.click()
+    app.processEvents()
+    assert panel2.corrected_text() == "আমি বাংলাদেস যাবো", \
+        panel2.corrected_text()
+    print("PASS undo restores previous text")
+
+    # Explanation text present on an issue row.
+    labels2 = [w.text() for w in panel2.findChildren(QLabel)]
+    assert any("অভিধানে" in t for t in labels2), labels2
+    print("PASS Bengali explanation shown")
+
+    # Ignore once hides one occurrence; ignore all hides every one.
+    panel3 = BnCheckPanel("বাংলাদেস recieve", get_checker())
+    panel3.show()
+    app.processEvents()
+    assert len(buttons(panel3, "একবার এড়াও")) == 2
+    buttons(panel3, "একবার এড়াও")[0].click()
+    app.processEvents()
+    assert len(buttons(panel3, "একবার এড়াও")) == 1
+    assert panel3.corrected_text() == "বাংলাদেস recieve"
+    panel4 = BnCheckPanel("আমি বাংলাদেস যাবো", get_checker())
+    panel4.show()
+    app.processEvents()
+    buttons(panel4, "সবসময় এড়াও")[0].click()
+    app.processEvents()
+    assert "কোনো ভুল" in " ".join(
+        w.text() for w in panel4.findChildren(QLabel))
+    assert panel4.corrected_text() == "আমি বাংলাদেস যাবো"
+    print("PASS ignore once/all hide issues without changing text")
+
+    # Thesaurus word-choice is optional info, accept replaces.
+    panel5 = BnCheckPanel("ভালো বই", get_checker())
+    panel5.show()
+    app.processEvents()
+    assert "সব ঠিক" in panel5.status.text(), panel5.status.text()
+    syn = buttons(panel5, "উত্তম")
+    assert syn, [b.text() for b in panel5.findChildren(QPushButton)]
+    syn[0].click()
+    app.processEvents()
+    assert panel5.corrected_text() == "উত্তম বই", panel5.corrected_text()
+    print("PASS thesaurus word-choice accept")
 
     # Apply emits exactly the corrected text.
     applied = []

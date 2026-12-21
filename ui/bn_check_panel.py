@@ -34,11 +34,16 @@ class BnCheckPanel(QDialog):
             self.windowFlags() | Qt.WindowType.WindowStaysOnTopHint)
         self._checker = checker
         self._text = text
+        self._history: list[str] = []      # undo stack (accepted fixes)
+        self._ignore_once: list[tuple] = []  # signatures, one use each
+        self._ignore_all: set[tuple] = set()  # session-only signatures
 
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
-            "ভুল শব্দ লাল দাগে দেখাচ্ছে। ঠিক বানান বেছে নিলেই কেবল "
-            "বদলাবে — নিজে থেকে কিছু বদলায় না।"))
+            "ভুল শব্দ লাল দাগে, সতর্কতা হলুদে দেখাচ্ছে। ঠিকটা বেছে "
+            "নিলেই কেবল বদলাবে — নিজে থেকে কিছু বদলায় না।"))
+        self.stats_label = QLabel("", self)
+        layout.addWidget(self.stats_label)
         self.editor = QPlainTextEdit(self)
         self.editor.setPlainText(text)
         self.editor.setReadOnly(True)
@@ -55,6 +60,9 @@ class BnCheckPanel(QDialog):
         self.status = QLabel("", self)
         row.addWidget(self.status)
         row.addStretch(1)
+        self.undo_btn = QPushButton("↩ আগেরটা ফেরাও (undo)", self)
+        self.undo_btn.clicked.connect(self._undo)
+        row.addWidget(self.undo_btn)
         close_btn = QPushButton("বন্ধ করো", self)
         close_btn.clicked.connect(self.reject)
         self.apply_btn = QPushButton("ঠিক করা লেখা প্রয়োগ করো", self)
@@ -66,16 +74,45 @@ class BnCheckPanel(QDialog):
         self._refresh()
 
     # -- internals ------------------------------------------------------
+    @staticmethod
+    def _sig(issue) -> tuple:
+        return (issue.kind, issue.word.strip().lower())
+
+    def _visible_issues(self):
+        once = list(self._ignore_once)
+        out = []
+        for issue in self._checker.check(self._text):
+            sig = self._sig(issue)
+            if sig in self._ignore_all:
+                continue
+            if sig in once:
+                once.remove(sig)
+                continue
+            out.append(issue)
+        return out
+
     def _refresh(self) -> None:
-        issues = self._checker.check(self._text)
+        issues = self._visible_issues()
+        self.undo_btn.setEnabled(bool(self._history))
+        try:
+            st = self._checker.stats(self._text)
+            self.stats_label.setText(
+                f"শব্দ {st['words']} · বাক্য {st['sentences']} · "
+                f"গড় বাক্য {st['avg_sentence_words']} শব্দ · "
+                f"পড়ার সহজতা: {st['readability']}")
+        except Exception:
+            self.stats_label.setText("")
         self.editor.setPlainText(self._text)
-        # Red wavy underline on every issue span.
-        fmt = QTextCharFormat()
-        fmt.setUnderlineStyle(QTextCharFormat.UnderlineStyle.WaveUnderline)
-        fmt.setUnderlineColor(QColor("#d93025"))
-        fmt.setForeground(QColor("#b3261e"))
+        # Wavy underline: red = error, amber = warning.
         doc = self.editor.document()
         for issue in issues:
+            colour = "#e37400" if issue.severity == "warning" \
+                else "#d93025"
+            fmt = QTextCharFormat()
+            fmt.setUnderlineStyle(
+                QTextCharFormat.UnderlineStyle.WaveUnderline)
+            fmt.setUnderlineColor(QColor(colour))
+            fmt.setForeground(QColor(colour))
             cur = QTextCursor(doc)
             cur.setPosition(issue.start)
             cur.setPosition(issue.end, QTextCursor.MoveMode.KeepAnchor)
@@ -93,21 +130,35 @@ class BnCheckPanel(QDialog):
             self.issues_layout.addWidget(QLabel(
                 "✅ কোনো ভুল পাওয়া যায়নি (বাংলা + English)।"))
             self.status.setText("সব ঠিক আছে।")
-            return
-        self.status.setText(f"{len(issues)}টি সম্ভাব্য ভুল পাওয়া গেছে।")
-        for issue in issues:
-            self.issues_layout.addWidget(self._issue_row(issue))
+        else:
+            self.status.setText(
+                f"{len(issues)}টি সম্ভাব্য ভুল পাওয়া গেছে।")
+            for issue in issues:
+                self.issues_layout.addWidget(self._issue_row(issue))
+        # Optional word-choice (thesaurus) — info only, never errors.
+        try:
+            hits = self._checker.thesaurus_hits(self._text)
+        except Exception:
+            hits = []
+        if hits:
+            self.issues_layout.addWidget(QLabel(
+                "💡 শব্দ বদল (ঐচ্ছিক, ভুল নয়):"))
+            for hit in hits:
+                self.issues_layout.addWidget(self._issue_row(hit))
 
     def _issue_row(self, issue) -> QWidget:
         box = QWidget(self)
         lay = QVBoxLayout(box)
-        kind_bn = {"spelling": "বানান", "repeated": "একই শব্দ দুবার",
-                   "punct-space": "যতিচিহ্নের আগে ফাঁক",
-                   "punct-nospace": "যতিচিহ্নের পরে ফাঁক নেই",
-                   "double-space": "দুইবার ফাঁক"}.get(
-                       issue.kind, issue.kind)
+        from features.bn_check import kind_label
+        icon = {"warning": "⚠️", "info": "💡"}.get(
+            issue.severity, "❌")
+        shown = issue.word.strip()
+        if len(shown) > 60:
+            shown = shown[:57] + "…"
         lay.addWidget(QLabel(
-            f"❌ “{issue.word.strip()}” — {kind_bn}"))
+            f"{icon} “{shown}” — {kind_label(issue.kind)}"))
+        if issue.explanation:
+            lay.addWidget(QLabel(issue.explanation))
         row = QHBoxLayout()
         for sug in issue.suggestions[:5]:
             btn = QPushButton(f"✓ {sug}", box)
@@ -119,13 +170,37 @@ class BnCheckPanel(QDialog):
             keep.clicked.connect(
                 lambda _=False, w=issue.word: self._learn(w))
             row.addWidget(keep)
+        if issue.severity != "info":
+            once = QPushButton("একবার এড়াও", box)
+            once.clicked.connect(
+                lambda _=False, i=issue: self._ignore(i, once=True))
+            row.addWidget(once)
+            always = QPushButton("সবসময় এড়াও", box)
+            always.clicked.connect(
+                lambda _=False, i=issue: self._ignore(i, once=False))
+            row.addWidget(always)
         row.addStretch(1)
         lay.addLayout(row)
         return box
 
     def _accept(self, issue, choice: str) -> None:
         from features.bn_check import apply_fix
+        self._history.append(self._text)
         self._text = apply_fix(self._text, issue, choice)
+        self._refresh()
+
+    def _undo(self) -> None:
+        if self._history:
+            self._text = self._history.pop()
+            self._refresh()
+
+    def _ignore(self, issue, once: bool) -> None:
+        # Session-only: ignore-all does not persist (the persistent
+        # path for spelling is "এই বানান ঠিক আছে" -> dictionary).
+        if once:
+            self._ignore_once.append(self._sig(issue))
+        else:
+            self._ignore_all.add(self._sig(issue))
         self._refresh()
 
     def _learn(self, word: str) -> None:

@@ -153,8 +153,13 @@ def _send_backspaces(count: int) -> bool:
             return False
 
 
-def open_bn_check(tray) -> None:
-    """Open the বানান পরীক্ষা panel on the last dictated segment."""
+def open_bn_check(tray, only_if_issues: bool = False) -> None:
+    """Open the বানান পরীক্ষা panel on the last dictated segment.
+
+    only_if_issues=True is the auto-check path (bn_check_auto,
+    default OFF): stay silent when the text is clean or a panel is
+    already open, so continuous dictation is never interrupted by
+    popups for clean segments."""
     cfg = load_config()
     if not cfg.bn_check_enabled:
         tray.show_info("Bolun", "বানান পরীক্ষা বন্ধ আছে (Settings)")
@@ -172,8 +177,16 @@ def open_bn_check(tray) -> None:
         d = get_dictionary(cfg)
         if d is not None:
             personal = {e["word"] for e in d.all_words()}
-        panel = BnCheckPanel(
-            text, get_checker(personal, strict=cfg.bn_check_strict))
+        checker = get_checker(
+            personal, strict=cfg.bn_check_strict,
+            long_sentence_words=cfg.bn_check_long_sentence_words)
+        if only_if_issues:
+            existing = getattr(open_bn_check, "_panel", None)
+            if existing is not None and existing.isVisible():
+                return
+            if not checker.check(text):
+                return
+        panel = BnCheckPanel(text, checker)
 
         def _apply(corrected: str) -> None:
             if corrected.strip() == text:
@@ -898,7 +911,12 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
             status = result["status"]
             if status in ("typed", "pasted"):
+                _last_typed["text"] = edited.strip()
                 tray.set_status("idle")
+                if cfg.bn_check_auto and cfg.bn_check_enabled:
+                    QTimer.singleShot(
+                        400, lambda: open_bn_check(
+                            tray, only_if_issues=True))
                 log.info("Typed (%s): %s", result["method"], result["detail"])
             elif status == "skipped-empty":
                 tray.set_status("idle")
@@ -1023,6 +1041,7 @@ class _TranscriptEmitter(QObject):
     ready = Signal(str)   # transcript text -> on_transcript_ready
     segment = Signal(str)  # one continuous segment -> type at cursor now
     auto_stop = Signal()   # VAD/max-duration ended push-to-talk by itself
+    bn_check = Signal()    # spell-check hotkey -> open panel (GUI thread)
     empty = Signal()      # nothing recorded / empty transcript
     error = Signal(str)   # plain error message for the tray
 
@@ -1661,6 +1680,12 @@ def main(argv: list[str] | None = None) -> int:
     # registered (e.g. the `keyboard` package is missing, or the hook
     # is refused), the tray menu still starts/stops dictation and the
     # failure is only a log line — never fatal, never a crash.
+    emitter.bn_check.connect(lambda: open_bn_check(tray))
+    if config.bn_check_hotkey and \
+            config.bn_check_hotkey != config.hotkey:
+        # Only when the owner set it in config/Settings — a second
+        # global hotkey is never registered silently.
+        register_hotkey(config.bn_check_hotkey, emitter.bn_check.emit)
     if not register_hotkey(config.hotkey, toggle_dictation):
         log.info("Running without a global hotkey (tray menu only). "
                  "No admin rights are needed or used by this app.")

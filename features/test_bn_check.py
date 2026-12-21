@@ -262,6 +262,7 @@ def test_correct_sentences_stay_clean():
             "I don't know the answer.",
             "An apple a day keeps the doctor away.",
             "আমি (আজ) বাজারে যাবো, তারপর বাড়ি ফিরব।",
+            "দাম ৫০০ টাকা (মাত্র)।",
     ):
         assert c.check(text) == [], (text, c.check(text))
 

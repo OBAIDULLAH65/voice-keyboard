@@ -851,6 +851,8 @@ def text_stats(text: str) -> dict:
     long_ratio = long_words / words if words else 0.0
     if not words:
         label = "—"
+    elif words < 20:
+        label = "সহজ" if avg <= 20 else "মাঝারি"
     elif avg <= 12 and long_ratio < 0.25:
         label = "সহজ"
     elif avg <= 20 and long_ratio < 0.4:
@@ -927,8 +929,8 @@ class BnEnChecker:
                     and not re.search(r"[।.!?]", between)):
                 issues.append(_issue(prev[1], end, w, "repeated",
                                      lang, [w]))
-            elif start in covered:
-                pass
+            elif start in covered or any(ch.isdigit() for ch in w):
+                pass  # numbers (৫০০, 500, 10:30 parts) are not words
             elif lang == "bn" and _norm_bn(w) in BN_VARIANTS:
                 pass  # প্রচলিত রূপ: strict-only (rule above), else ok
             elif checker.words and not checker.known(w):
