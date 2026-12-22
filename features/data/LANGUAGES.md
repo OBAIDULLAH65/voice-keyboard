@@ -1,91 +1,91 @@
-# Language data — findings & roadmap (2026-12-22)
+# Language data — findings & roadmap (2026-12-22, worldwide)
 
-Bundled today: bn_BD + en_US + hi_IN (LibreOffice Hunspell,
-GPL; see README.md in this folder). Registry with tier, size
-estimate and source per language: `features/languages.py`
-(65 languages). This file records the decisions.
+Owner direction: ALL languages — Asia (India, Pakistan, Nepal,
+Bhutan, East/Southeast/Central/West Asia) and worldwide
+(Europe, Americas incl. Canada, Africa, Oceania). Registry:
+`features/languages.py` — 262 languages, each with script,
+tier, source/licence status and pack size. Attribution for
+built packs: `PACKS.md` in this folder.
 
-## Hindi (hi_IN, Devanagari) — BUNDLED 2026-12-22
-- Source: LibreOffice dictionaries `hi_IN/hi_IN.dic/.aff`
-  (207,694 words upstream; pruned to 57,129 affix-bearing/frequent/curated roots, 1.3 MB dic + 13 KB aff — rare unflagged roots dropped for RAM/storage, they become amber warnings not errors). Copyright janabhaaratii
-  Team, GPL-2.0-or-later (Copyright file in the source package;
-  Fedora libreoffice-dict-hi metadata agrees). Licence text
-  ships as LICENSE-GPL-2.0.txt.
-- `hi_freq.txt`: top-20,000 from FrequencyWords hi (OpenSubtitles
-  2018 via OPUS), CC BY-SA 4.0, ranking only. Corpus is small
-  (21k words total) — ranking help is real but thinner than bn/en.
-- `hi_extra.txt`: Bolun-curated modern/name vocabulary.
-- Measured: correct Hindi probe FP error 0/20 sentences;
-  error probe catch 16/16, top-1 16/16 (spelling + gender/
-  number/postposition grammar). Affix parser handles hi flags.
-- Lazy-load: Hindi data loads only on first Devanagari token.
+## Status summary
+- **Core (bundled in app):** bn, en, hi — ~6 MB data.
+- **Pack-ready (57):** clean-licence verified, pruned to
+  ≤70,000 roots, gzip lazy-download packs in
+  `features/data/packs/` (repo) → served to the app into
+  `models/` only when chosen/locale-default. Typical pack
+  0.1–0.3 MB compressed; all 57 together ~14 MB.
+  Asia: ar, as, mr, te, ta, kn, gu, pa, ne, si, fa, id, vi,
+  th, lo, ko, bo, ku, tr. Europe: es, fr, de, pt, it, nl, pl,
+  cs, uk, ru, bg, hr, sr, bs, sl, sk, da, no, sv, is, gd, br,
+  ca, gl, oc, an, sq, el, lv, lt, et, hu, ro, be, lij.
+  Africa: sw, af. Global: eo.
+- **Planned (196):** registry entry with script/tier/source
+  candidate; licence must be verified in the data itself
+  before bundling (Urdu rule). Includes ml, or, sa, mai, sat,
+  ks, sd, doi, mni, brx, kok, ps, bal, skr, hno, brh, scl,
+  khw, thr, tmg, new, dz, tsj, dv, ms, km, my, tl, fil, jv,
+  su, kk, uz, ky, tg, tk, az, hy, ka, fi, zu, gn, ha, yo, ig,
+  am, qu, ay, nah, mi, sm, to, fj, haw and the rest.
+- **Blocked (3):** ur (hunspell-ur licence text unverifiable,
+  upstream dead), mn (readme restricts redistribution),
+  he (AGPL-3.0+ in a commercial app — licence path undecided).
+- **Segmenter (3):** zh, yue, ja — no word boundaries; never
+  flagged until a segmenter ships.
 
-## Urdu (ur_PK, Arabic/Nastaliq, RTL) — BLOCKED, not bundled
-- Only known Hunspell source: hunspell-ur 0.64 (2010), Mozilla
-  add-on dictionary by Kashif Aqeel, word list from CRULP +
-  urduweb.org. Fedora/Oracle package metadata says
-  LGPL-2.1-or-later, package size ~1.4 MB.
-- Blocker, precisely: upstream (CodePlex) is dead; the original
-  .xpi and its internal licence/credits text could not be
-  retrieved and read, so we cannot verify the licence terms
-  inside the data itself or its exact contents/quality.
-  Shipping unverified-licence data in a commercial Store app
-  is not acceptable.
-- Until then: Arabic-script text is detected and NEVER flagged
-  (we do not judge what we cannot check). Paths to unblock:
-  (1) obtain the Fedora source RPM payload and read its
-  CREDITS/licence, (2) build our own wordlist from clean
-  sources (Urdu Wiktionary CC BY-SA headwords + frequency list
-  ur, CC BY-SA, 9.6k words — thin but clean), (3) CRULP
-  permission. Option 2 is the realistic one; needs RTL
-  underline/card verification on Windows before enabling.
+## How checking routes (quality rules)
+- Unique-script packs present on disk check automatically
+  (Tamil, Telugu, Kannada, Gujarati, Gurmukhi, Sinhala,
+  Hangul, Tibetan, Thai/Lao single words, Greek, Armenian…).
+- Ambiguous scripts (Latin, Devanagari, Arabic, Cyrillic,
+  Bengali) check against a pack only when the user selected
+  that language (locale default or manual); a word known in
+  the selected pack removes the core-language flag.
+- Generic packs are **warning-only** (amber): a correct rare
+  word or name must never become a red error. Core bn/en/hi
+  keep their proven error behaviour and benchmark.
+- Unknown script / missing pack / blocked language = never
+  flagged. We do not judge what we cannot check.
+- No-space scripts (Thai/Lao/Khmer/Myanmar/Han/Kana): long
+  unsegmented runs are not flagged as one word.
 
-## Arabic (ar) — next Tier-1 candidate
-LibreOffice `ar` dictionary (ayaspell, GPL/LGPL/MPL tri-licence,
-~6 MB estimated). Grammarly does not offer Arabic. Needs
-morphology care (clitics) + RTL checks like Urdu.
+## Locale defaults (owner rule)
+Bangladesh→bn+en, France→fr+en (no Bengali), India→hi+en
+(ta_IN→ta+en), Pakistan→ur+en, Nepal→ne+en, Bhutan→dz+en,
+Canada→en+fr (fr_CA→fr+en), Australia→en, NZ→en+mi,
+Belgium→nl+fr, Switzerland→de+fr, South Africa→af+en,
+Paraguay→gn+es, … full table in `COUNTRY_PACKS`.
+English is the default second language; manual choice wins.
 
-## Will 65 languages make the app heavy? No — by design
-- Core app ships bn+en+hi data: ~6.0 MB uncompressed total.
-- Every other language is a lazy-download pack, only if the
-  user chooses it (or their locale defaults to it): typically
-  2.5–6 MB each, German/Japanese/Chinese larger (8–15 MB,
-  segmenter needed). All 65 packs together ≈ 269 MB — nobody
-  downloads all of them; a normal user has 2 packs ≈ 5–10 MB.
-- RAM: a pack loads only when its script appears, unloads
-  after idle timeout (features/idle_watcher.py). Idle app
-  holds no dictionaries.
-- Storage format later: compressed packs (dic text compresses
-  ~65–75%), so download sizes will be roughly 1–2 MB typical.
+## Will 262 languages make the app heavy? No
+- Core ships bn+en+hi only. A normal user downloads 1–2
+  packs ≈ 0.2–0.6 MB total.
+- RAM: a pack loads only when its script appears or it is
+  selected, unloads on idle (`features/idle_watcher.py`).
+  bn/en active traced RAM ~28 MB (measured 2026-12-22);
+  generic packs are ≤70k roots, loaded one at a time.
+- Adding a language = registry entry + pack data. The
+  generic loader handles FLAG char/long/num, AF aliases,
+  legacy encodings (converted to UTF-8 at pack build) and
+  gzip packs.
 
-## Locale-based default packs (owner rule)
-Bangladesh -> Bengali+English. France -> French+English (no
-Bengali automatically). English always default second language.
-Windows locale detection + manual override anytime:
-`default_packs()` / `resolve_packs()` / `detect_locale()` in
-features/languages.py, tested in features/test_languages.py.
+## Tiered depth
+- Tier 1 full grammar: bn, en, hi (done), ur (blocked),
+  ar (pack now, grammar next).
+- Tier 2 spelling + basic grammar: major world/Asian
+  languages (es, fr, de, pt, it, ru, tr, id, ms, vi, th, fa,
+  mr, ta, te, gu, pa, kn, ml, ne, si, ko, as, ps, km, my…).
+- Tier 3 spelling only: everything else, grammar later
+  per market demand.
 
-## Tiered depth + effort order
-- Tier 1 full grammar: bn, en, hi (done), ur (blocked above),
-  ar (next).
-- Tier 2 spelling + basic grammar: es, fr, de, pt, it, ru, tr,
-  id, ms, vi, th, fa, mr, ta, te, gu, pa, kn, ml, ne, si, ko,
-  ja, zh (ja/zh last: segmenter work).
-- Tier 3 spelling only: Grammarly's remaining languages
-  (pl, nl, cs, uk, hu, sv, ro, sk, da, fi, no, tl) + wide
-  coverage (el, bg, hr, sr, lt, lv, et, sl, ca, he, az, kk,
-  uz, mn, ka, hy, my, km, lo, sw, am, af, ps, ku).
-- Effort per Tier-3 pack is small (data + FP probe + typo
-  probe); Tier-2 adds a basic grammar rule set; Tier-1 is a
-  real project per language. Order by market: ar, es, fr, id,
-  pt, de, tr, vi, then South Asian languages, then the rest.
+## Hindi / Urdu notes (unchanged)
+Hindi hi_IN GPL-2.0+, pruned 57,129 roots, lazy-load,
+probe FP 0/20, catch/top-1 16/16. Urdu remains blocked:
+only hunspell-ur 0.64 (2010), licence text unverifiable;
+clean path is a Wiktionary CC BY-SA wordlist + RTL checks.
 
 ## Adding a language (checklist)
-1. Registry entry in features/languages.py (script, stem,
-   tier, size, source/licence).
-2. .dic/.aff as lazy pack + licence + attribution here.
-   Verify licence text inside the data, not just metadata.
-3. Correct-text FP probe + typo probe; FP error must be 0
-   before enabling flags.
-4. Frequency/extra data if cleanly licensed (ranking).
-5. Grammar rules only after spelling is proven.
+1. Registry entry (script, stem, tier, size, source/licence).
+2. Verify licence text inside the data, not just metadata.
+3. Build pruned gzip pack + attribution in PACKS.md.
+4. Correct-text FP probe (error severity must be 0) + typo
+   probe before enabling; benchmark bn/en/hi unchanged.

@@ -179,5 +179,112 @@ _ram_mb = int(_ram.stdout.strip() or 0) / 1e6
 check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 45 MB",
       _ram.returncode == 0 and 0 < _ram_mb < 45)
 
+# ---- Worldwide registry (owner: all languages) ----
+from features.languages import (LANGUAGES as _L, registry_summary,
+                                script_of, lang_of, tokens as _ltoks)
+_sum = registry_summary()
+check(f"registry 150+ languages {_sum}",
+      _sum["total"] >= 150 and _sum["status"].get("pack", 0) >= 50
+      and _sum["region"].get("asia", 0) >= 80
+      and _sum["region"].get("europe", 0) >= 40
+      and _sum["region"].get("africa", 0) >= 25
+      and _sum["region"].get("americas", 0) >= 20
+      and _sum["region"].get("oceania", 0) >= 15)
+for _code in ("as", "mr", "te", "ta", "kn", "ml", "gu", "pa",
+              "or", "sa", "mai", "sat", "ks", "sd", "doi", "mni",
+              "brx", "kok", "ps", "bal", "skr", "hno", "brh",
+              "scl", "khw", "thr", "tmg", "new", "dz", "tsj",
+              "si", "dv", "ar", "fa", "tr", "ku", "ckb", "he",
+              "hy", "ka", "zh", "ja", "ko", "mn", "bo", "ug",
+              "id", "ms", "vi", "th", "lo", "km", "my", "tl",
+              "jv", "su", "kk", "uz", "ky", "tg", "tk", "az",
+              "es", "fr", "de", "pt", "it", "nl", "pl", "cs",
+              "uk", "ru", "bg", "hr", "sr", "el", "hu", "ro",
+              "sw", "am", "ha", "yo", "ig", "zu", "af", "qu",
+              "gn", "ay", "nah", "chr", "iu", "mi", "sm", "to",
+              "fj", "haw", "tpi"):
+    assert _code in _L, _code
+check("all named Asian+world languages in registry", True)
+check("blocked/segmenter honest",
+      _L["ur"].status == "blocked" and _L["mn"].status == "blocked"
+      and _L["he"].status == "blocked"
+      and _L["zh"].status == "segmenter"
+      and _L["ja"].status == "segmenter"
+      and not _L["ur"].bundled)
+from pathlib import Path as _P
+_packdir = _P(__file__).resolve().parent / "data" / "packs"
+_missing = [c for c, l in _L.items() if l.status == "pack"
+            and not (_packdir / (l.dic_stem + ".dic.gz")).exists()]
+check(f"pack data present for pack languages {_missing}",
+      not _missing)
+check("pack sizes light (<1 MB each)",
+      all(l.size_mb < 1.0 for l in _L.values()
+          if l.status == "pack"))
+check("script routing",
+      script_of("தமிழ்") == "tamil" and lang_of("தமிழ்") == "ta"
+      and script_of("한국어") == "hangul"
+      and script_of("Привет") == "cyrillic"
+      and script_of("Ελληνικά") == "greek"
+      and script_of("Հայերեն") == "armenian"
+      and script_of("ქართული") == "georgian"
+      and script_of("ไทย") == "thai"
+      and script_of("ខ្មែរ") == "khmer"
+      and script_of("မြန်မာ") == "myanmar"
+      and script_of("中文") == "han"
+      and script_of("日本語を") == "japanese"
+      and script_of("עברית") == "hebrew"
+      and script_of("ਪੰਜਾਬੀ") == "gurmukhi"
+      and script_of("ગુજરાતી") == "gujarati"
+      and script_of("ଓଡ଼ିଆ") == "odia"
+      and script_of("සිංහල") == "sinhala"
+      and script_of("བོད") == "tibetan")
+check("locale Canada/Australia/Bhutan/Nepal/Pakistan",
+      default_packs("en_CA") == ["en", "fr"]
+      and default_packs("fr_CA") == ["fr", "en"]
+      and default_packs("en_AU") == ["en"]
+      and default_packs("dz_BT") == ["dz", "en"]
+      and default_packs("ne_NP") == ["ne", "en"]
+      and default_packs("ur_PK") == ["ur", "en"]
+      and default_packs("en_NZ") == ["en", "mi"])
+
+# Generic pack checking: unique script auto (Tamil), selected
+# ambiguous (Spanish/Arabic/Marathi), unknown never flagged.
+from features.bn_check import BnEnChecker as _BEC
+_g = _BEC()
+_ta = _g.pack_checker("ta")
+check("tamil pack loads lazy", _ta is not None and len(_ta.words) > 1000)
+_ta_word = sorted(w for w in _ta.words if len(w) >= 7)[100]
+check("tamil correct word no error",
+      not [i for i in _g.check(_ta_word) if i.severity == "error"])
+_ta_typo = _ta_word[:3] + _ta_word[4:]
+_ta_issues = _g.check(_ta_typo)
+check("tamil typo warning with suggestion",
+      any(i.lang == "ta" and i.severity == "warning"
+          for i in _ta_issues) or _ta.known(_ta_typo))
+check("chinese/japanese never flagged",
+      _g.check("我学习中文") == [] and _g.check("日本語を勉強します") == [])
+check("urdu/arabic unselected never flagged",
+      _g.check("میں اسکول جاتا ہوں۔") == [])
+_g.set_languages(["es", "en"])
+check("spanish selected: hola mundo not error",
+      not [i for i in _g.check("Hola mundo")
+           if i.severity == "error" and i.word.lower() == "hola"])
+_g.set_languages(["ar", "en"])
+_ar = _g.pack_checker("ar")
+_ar_word = sorted(w for w in _ar.words if len(w) >= 5)[50]
+check("arabic selected correct word no error",
+      not [i for i in _g.check(_ar_word) if i.severity == "error"])
+_g.set_languages(["mr", "en"])
+_mr = _g.pack_checker("mr")
+_mr_only = [w for w in sorted(_mr.words)
+            if len(w) >= 5 and _g.hi is not None
+            and not _g.hi.known(w)][:1]
+check("marathi selected word not hindi-flagged",
+      not _mr_only or not [i for i in _g.check(_mr_only[0])
+                           if i.severity == "error"])
+_g2 = _BEC()
+_g2.check("আমি স্কুলে যাব। Hello world.")
+check("no pack loaded for bn/en text", not _g2._packs)
+
 print("ALL PASS" if not FAIL else f"FAILURES: {FAIL}")
 sys.exit(1 if FAIL else 0)

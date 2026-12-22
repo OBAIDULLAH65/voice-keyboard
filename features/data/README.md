@@ -95,3 +95,14 @@ so updated dictionary files can be dropped there without a rebuild.
   তুমি perfect verb forms (করেছ, গিয়েছ, খেয়েছ…). Grammar
   rules are general guarded rules in `bn_check.py`, risky
   ones warning-level, accept-only.
+
+- Worldwide language packs (2026-12-22): `packs/*.dic.gz/.aff.gz`
+  are lazy-download spelling packs built from the LibreOffice
+  dictionaries project (per-language licences GPL/LGPL/MPL/BSD/
+  CC as recorded in `PACKS.md` and `LANGUAGES.md`), pruned to
+  at most 70,000 roots and converted to UTF-8. They are NOT in
+  the core app bundle; the app downloads only the user's
+  locale/manual packs into `models/`. Licence texts for the
+  core dictionaries ship as `LICENSE-GPL-2.0.txt` and
+  `LICENSE-CC-BY-SA-4.0.txt`; each pack's licence is named in
+  `PACKS.md` and must ship with that pack when served.

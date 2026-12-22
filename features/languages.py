@@ -1,28 +1,35 @@
 """Language registry + locale-based default pack selection.
 
-Owner rules (2026-12-22):
+Owner rules (2026-12-22, expanded same day to ALL languages):
+- Every major written language worldwide is in the registry:
+  Asia first (India, Pakistan, Nepal, Bhutan, East/Southeast/
+  Central/West Asia), then Europe, the Americas (incl. Canada),
+  Africa and Oceania. 180+ entries.
 - Language packs follow country/locale: Bangladesh gets
-  Bengali+English; a user in France gets French+English, NOT
-  Bengali automatically. English is always the default second
-  language. The user can change/add languages manually anytime;
-  a manual choice always wins over the locale default.
-- Core app stays small: language packs download lazily, only
-  chosen languages; a pack loads into RAM only when text in that
-  script actually appears (Hindi already works this way).
-- Tiered depth: Tier 1 full grammar (bn/en/hi/ur/ar), Tier 2
-  spelling + basic grammar, Tier 3 spelling only.
+  Bengali+English; France gets French+English, NOT Bengali;
+  Canada gets English+French; Australia English. English is the
+  default second language almost everywhere. Manual choice wins.
+- Core app stays light: only bn+en+hi data ships in the core.
+  Every other language is a lazy-download pack (data in
+  features/data/packs/ in the repo, served as a download; the
+  shipped app fetches only chosen packs into models/). A pack
+  loads into RAM only when its script appears / it is selected,
+  and unloads on idle.
+- Tiered depth: Tier 1 full grammar (bn/en/hi, ur/ar planned),
+  Tier 2 spelling + basic grammar, Tier 3 spelling only.
+- Status per language: "core" (bundled), "pack" (clean-licence
+  data verified + pack built, lazy download), "planned" (source
+  identified, licence/data not yet verified), "blocked"
+  (licence unverifiable/restrictive today), "segmenter"
+  (no word boundaries; needs a segmenter, never flagged).
+  Adding a language = registry entry + pack data; the generic
+  loader in features/bn_check.py does the rest.
 
 Grammarly's languages (verified 2026-12-22): English, Spanish,
 French, German, Portuguese, Italian, Turkish, Polish, Dutch,
 Czech, Ukrainian, Vietnamese, Hungarian, Swedish, Romanian,
 Indonesian, Slovak, Danish, Finnish, Norwegian, Tagalog,
-Korean, Hindi, Japanese, Chinese. NOT Bengali, Urdu or Arabic —
-that gap is Bolun's opening.
-
-Sizes are honest estimates for a Hunspell pack (.dic+.aff+
-frequency list, uncompressed) unless marked measured. Actual
-size depends on the dictionary chosen; morphologically rich
-languages (German, Turkish, Finnish, Arabic) run larger.
+Korean, Hindi, Japanese, Chinese. NOT Bengali, Urdu or Arabic.
 """
 from __future__ import annotations
 
@@ -34,127 +41,695 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Language:
     code: str            # bn | en | hi | ur | fr ...
-    name: str
+    name: str            # native name
     script: str
     dic_stem: str        # Hunspell file stem, "" if none yet
     rtl: bool = False
-    bundled: bool = False
+    bundled: bool = False   # ships in core app (bn/en/hi only)
     tier: int = 3        # 1 full grammar, 2 basic, 3 spelling
-    size_mb: float = 3.0  # estimated pack size, uncompressed
-    source: str = "LibreOffice Hunspell (check licence per pack)"
+    size_mb: float = 3.0  # pack size estimate/measured, uncompressed
+    source: str = "source/licence to verify before bundling"
+    english: str = ""    # English name
+    region: str = ""     # asia | europe | americas | africa | oceania
+    status: str = "planned"  # core|pack|planned|blocked|segmenter
 
 
-def _L(code, name, script, stem, tier=3, size=3.0, rtl=False,
-       bundled=False, source="LibreOffice Hunspell"):
-    return Language(code, name, script, stem, rtl, bundled,
-                    tier, size, source)
+# (code, english, native, script, stem, tier, size_mb, status,
+#  source, region, rtl)
+_LO = "LibreOffice dictionaries"
+_VERIFY = ("Hunspell/wordlist source to verify "
+           "(LibreOffice/wooorm/Debian/Wiktionary)")
+
+_RAW = [
+    # ---- Tier 1 core / moat ----
+    ("bn", "Bengali", "বাংলা", "bengali", "bn_BD", 1, 3.4, "core",
+     f"{_LO} bn_BD, GPL-2.0 (measured)", "asia", False),
+    ("en", "English", "English", "latin", "en_US", 1, 0.9, "core",
+     f"{_LO} en_US, GPL-2.0 (measured)", "global", False),
+    ("hi", "Hindi", "हिन्दी", "devanagari", "hi_IN", 1, 1.7, "core",
+     f"{_LO} hi_IN pruned, GPL-2.0+ (measured)", "asia", False),
+    ("ur", "Urdu", "اردو", "arabic", "ur_PK", 1, 1.5, "blocked",
+     "hunspell-ur 0.64 LGPL-2.1+ metadata; upstream dead, "
+     "licence text unverified — NOT bundled (see LANGUAGES.md)",
+     "asia", True),
+    ("ar", "Arabic", "العربية", "arabic", "ar", 1, 6.0, "pack",
+     f"{_LO} ar (ayaspell), GPL-2.0+/LGPL-2.1+/MPL-1.1 tri-licence",
+     "asia", True),
+    # ---- South Asia: India ----
+    ("as", "Assamese", "অসমীয়া", "bengali", "as_IN", 2, 1.9, "pack",
+     f"{_LO} as_IN (Lachit), GPL-3.0", "asia", False),
+    ("mr", "Marathi", "मराठी", "devanagari", "mr_IN", 2, 1.1, "pack",
+     f"{_LO} mr_IN, GPL-2.0", "asia", False),
+    ("te", "Telugu", "తెలుగు", "telugu", "te_IN", 2, 3.4, "pack",
+     f"{_LO} te_IN (IndLinux Aspell adaptation), GPL-2.0+",
+     "asia", False),
+    ("ta", "Tamil", "தமிழ்", "tamil", "ta_IN", 2, 2.5, "pack",
+     f"{_LO} ta_IN, MPL-1.1", "asia", False),
+    ("kn", "Kannada", "ಕನ್ನಡ", "kannada", "kn_IN", 2, 0.1, "pack",
+     f"{_LO} kn_IN, GPL-2.0+ (Aspell wordlist)", "asia", False),
+    ("ml", "Malayalam", "മലയാളം", "malayalam", "ml_IN", 2, 3.5,
+     "planned", "Debian hunspell-ml / SMC wordlist, licence "
+     "to verify in data", "asia", False),
+    ("gu", "Gujarati", "ગુજરાતી", "gujarati", "gu_IN", 2, 3.8,
+     "pack", f"{_LO} gu_IN (Utkarsh), GPL", "asia", False),
+    ("pa", "Punjabi", "ਪੰਜਾਬੀ", "gurmukhi", "pa_IN", 2, 0.1, "pack",
+     f"{_LO} pa_IN, GPL-2.0-or-later (Fedora metadata); "
+     "small wordlist, Shahmukhi (Arabic script) variant planned",
+     "asia", False),
+    ("or", "Odia", "ଓଡ଼ିଆ", "odia", "or_IN", 2, 0.1, "planned",
+     f"{_LO} or_IN exists (1,029 words, thin); licence text "
+     "not in package — verify before bundling", "asia", False),
+    ("sa", "Sanskrit", "संस्कृतम्", "devanagari", "sa_IN", 3, 15.5,
+     "planned", f"{_LO} sa_IN exists (543k words, 15 MB); "
+     "licence text not in package — verify + prune first",
+     "asia", False),
+    ("mai", "Maithili", "मैथिली", "devanagari", "mai_IN", 3, 3.0,
+     "planned", _VERIFY, "asia", False),
+    ("sat", "Santali", "ᱥᱟᱱᱛᱟᱲᱤ", "olchiki", "sat_IN", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("ks", "Kashmiri", "کٲشیر", "arabic", "ks_IN", 3, 2.5,
+     "planned", _VERIFY, "asia", True),
+    ("sd", "Sindhi", "سنڌي", "arabic", "sd_PK", 3, 2.5, "planned",
+     _VERIFY + "; Devanagari variant also used", "asia", True),
+    ("doi", "Dogri", "डोगरी", "devanagari", "doi_IN", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("mni", "Manipuri", "ꯃꯩꯇꯩꯂꯣꯟ", "meetei", "mni_IN", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("brx", "Bodo", "बर'", "devanagari", "brx_IN", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("kok", "Konkani", "कोंकणी", "devanagari", "kok_IN", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("bho", "Bhojpuri", "भोजपुरी", "devanagari", "bho_IN", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("mag", "Magahi", "मगही", "devanagari", "mag_IN", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("raj", "Rajasthani", "राजस्थानी", "devanagari", "raj_IN", 3,
+     2.5, "planned", _VERIFY, "asia", False),
+    ("hne", "Chhattisgarhi", "छत्तीसगढ़ी", "devanagari", "hne_IN",
+     3, 2.0, "planned", _VERIFY, "asia", False),
+    ("awa", "Awadhi", "अवधी", "devanagari", "awa_IN", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("tcy", "Tulu", "ತುಳು", "kannada", "tcy_IN", 3, 2.0, "planned",
+     _VERIFY, "asia", False),
+    ("kha", "Khasi", "Khasi", "latin", "kha_IN", 3, 2.0, "planned",
+     _VERIFY, "asia", False),
+    ("lus", "Mizo", "Mizo ṭawng", "latin", "lus_IN", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("grt", "Garo", "A·chik", "latin", "grt_IN", 3, 2.0, "planned",
+     _VERIFY, "asia", False),
+    ("njo", "Ao Naga", "Ao", "latin", "njo_IN", 3, 2.0, "planned",
+     _VERIFY, "asia", False),
+    # ---- Pakistan ----
+    ("ps", "Pashto", "پښتو", "arabic", "ps_AF", 2, 3.0, "planned",
+     _VERIFY, "asia", True),
+    ("bal", "Balochi", "بلوچی", "arabic", "bal_PK", 3, 2.5,
+     "planned", _VERIFY, "asia", True),
+    ("skr", "Saraiki", "سرائیکی", "arabic", "skr_PK", 3, 2.5,
+     "planned", _VERIFY, "asia", True),
+    ("hno", "Hindko", "ہندکو", "arabic", "hno_PK", 3, 2.0,
+     "planned", _VERIFY, "asia", True),
+    ("brh", "Brahui", "براہوئی", "arabic", "brh_PK", 3, 2.0,
+     "planned", _VERIFY, "asia", True),
+    ("scl", "Shina", "شینا", "arabic", "scl_PK", 3, 2.0, "planned",
+     _VERIFY, "asia", True),
+    ("khw", "Khowar", "کھوار", "arabic", "khw_PK", 3, 2.0,
+     "planned", _VERIFY, "asia", True),
+    ("pbu", "Northern Pashto", "پښتو", "arabic", "pbu_PK", 3, 2.5,
+     "planned", _VERIFY, "asia", True),
+    # ---- Nepal / Bhutan / Sri Lanka / Maldives ----
+    ("ne", "Nepali", "नेपाली", "devanagari", "ne_NP", 2, 0.9, "pack",
+     f"{_LO} ne_NP (Madan Puraskar Pustakalaya), LGPL-2.1",
+     "asia", False),
+    ("thr", "Tharu", "थारू", "devanagari", "thr_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("tmg", "Tamang", "तामाङ", "devanagari", "tmg_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("new", "Nepal Bhasa", "नेपाल भाषा", "devanagari", "new_NP", 3,
+     2.5, "planned", _VERIFY, "asia", False),
+    ("bjj", "Bajjika", "बज्जिका", "devanagari", "bjj_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("mgp", "Magar", "मगर", "devanagari", "mgp_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("dty", "Doteli", "डोटेली", "devanagari", "dty_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("lif", "Limbu", "ᤕᤠᤰᤌᤢᤱᤒᤠ", "limbu", "lif_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("gvr", "Gurung", "गुरुङ", "devanagari", "gvr_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("kir", "Rai", "राई", "devanagari", "kir_NP", 3, 2.0, "planned",
+     _VERIFY, "asia", False),
+    ("xsr", "Sherpa", "शेर्पा", "devanagari", "xsr_NP", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("dz", "Dzongkha", "རྫོང་ཁ", "tibetan", "dz_BT", 3, 2.5,
+     "planned", _VERIFY + "; Tibetan-script syllable model",
+     "asia", False),
+    ("tsj", "Tshangla", "ཚང་ལ", "tibetan", "tsj_BT", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("si", "Sinhala", "සිංහල", "sinhala", "si_LK", 2, 1.1, "pack",
+     f"{_LO} si_LK, GPL-3.0", "asia", False),
+    ("dv", "Dhivehi", "ދިވެހި", "thaana", "dv_MV", 3, 2.5, "planned",
+     _VERIFY, "asia", True),
+    # ---- East Asia ----
+    ("zh", "Chinese", "中文", "han", "", 2, 15.0, "segmenter",
+     "no word boundaries; needs segmenter + dictionary — last",
+     "asia", False),
+    ("yue", "Cantonese", "廣東話", "han", "", 3, 12.0, "segmenter",
+     "no word boundaries; needs segmenter", "asia", False),
+    ("ja", "Japanese", "日本語", "japanese", "", 2, 12.0,
+     "segmenter",
+     "no word boundaries; needs segmenter (e.g. Sudachi "
+     "Apache-2.0) — big, last", "asia", False),
+    ("ko", "Korean", "한국어", "hangul", "ko_KR", 2, 2.9, "pack",
+     f"{_LO} ko_KR (spellcheck-ko), GPL-3.0; affix file huge "
+     "upstream, pack is wordlist-first", "asia", False),
+    ("mn", "Mongolian", "Монгол", "cyrillic", "mn_MN", 3, 18.0,
+     "blocked", f"{_LO} mn_MN readme restricts redistribution "
+     "despite LPPL file — not bundled until clarified",
+     "asia", False),
+    ("bo", "Tibetan", "བོད་སྐད", "tibetan", "bo", 3, 0.1, "pack",
+     f"{_LO} bo (Classical Tibetan syllables), CC0",
+     "asia", False),
+    ("ug", "Uyghur", "ئۇيغۇرچە", "arabic", "ug_CN", 3, 3.0,
+     "planned", _VERIFY, "asia", True),
+    ("ii", "Yi", "ꆈꌠ꒿", "yi", "ii_CN", 3, 3.0, "planned", _VERIFY,
+     "asia", False),
+    ("za", "Zhuang", "Sawcuengh", "latin", "za_CN", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    # ---- Southeast Asia ----
+    ("id", "Indonesian", "Bahasa Indonesia", "latin", "id_ID", 2,
+     0.5, "pack", f"{_LO} id (hunspell-id), LGPL-3.0",
+     "asia", False),
+    ("ms", "Malay", "Bahasa Melayu", "latin", "ms_MY", 2, 2.5,
+     "planned", "Debian hunspell-ms / wordlist, licence to "
+     "verify; close to Indonesian pack", "asia", False),
+    ("vi", "Vietnamese", "Tiếng Việt", "latin", "vi_VN", 2, 0.1,
+     "pack", f"{_LO} vi, GPL-2.0", "asia", False),
+    ("th", "Thai", "ไทย", "thai", "th_TH", 2, 1.3, "pack",
+     f"{_LO} th_TH (LEXiTRON/libthai), LGPL; no word spaces — "
+     "warning-only token check", "asia", False),
+    ("lo", "Lao", "ລາວ", "lao", "lo_LA", 3, 0.7, "pack",
+     f"{_LO} lo_LA, LGPL", "asia", False),
+    ("km", "Khmer", "ខ្មែរ", "khmer", "km_KH", 2, 3.0, "planned",
+     "Debian hunspell-km / wordlist, licence to verify; "
+     "no word spaces", "asia", False),
+    ("my", "Burmese", "မြန်မာ", "myanmar", "my_MM", 2, 3.0,
+     "planned", "Debian hunspell-my / wordlist, licence to "
+     "verify", "asia", False),
+    ("tl", "Tagalog", "Tagalog", "latin", "tl_PH", 3, 2.5,
+     "planned", "wooorm dictionary-tl / Debian, licence to "
+     "verify", "asia", False),
+    ("fil", "Filipino", "Filipino", "latin", "fil_PH", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("jv", "Javanese", "Basa Jawa", "latin", "jv_ID", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("su", "Sundanese", "Basa Sunda", "latin", "su_ID", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("ceb", "Cebuano", "Cebuano", "latin", "ceb_PH", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("ilo", "Ilocano", "Ilokano", "latin", "ilo_PH", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("hil", "Hiligaynon", "Hiligaynon", "latin", "hil_PH", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("min", "Minangkabau", "Baso Minangkabau", "latin", "min_ID",
+     3, 2.5, "planned", _VERIFY, "asia", False),
+    ("ban", "Balinese", "Basa Bali", "latin", "ban_ID", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("ace", "Acehnese", "Bahsa Acèh", "latin", "ace_ID", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    ("tet", "Tetum", "Tetun", "latin", "tet_TL", 3, 2.0, "planned",
+     _VERIFY, "asia", False),
+    ("shn", "Shan", "ၽႃႇသႃႇတႆး", "myanmar", "shn_MM", 3, 2.5,
+     "planned", _VERIFY, "asia", False),
+    ("ksw", "S'gaw Karen", "ကညီ", "myanmar", "ksw_MM", 3, 2.0,
+     "planned", _VERIFY, "asia", False),
+    # ---- Central Asia ----
+    ("kk", "Kazakh", "Қазақша", "cyrillic", "kk_KZ", 3, 4.0,
+     "planned", "Debian hunspell-kk, licence to verify",
+     "asia", False),
+    ("uz", "Uzbek", "O'zbek", "latin", "uz_UZ", 3, 3.0, "planned",
+     "Debian hunspell-uz, licence to verify", "asia", False),
+    ("ky", "Kyrgyz", "Кыргызча", "cyrillic", "ky_KG", 3, 3.5,
+     "planned", _VERIFY, "asia", False),
+    ("tg", "Tajik", "Тоҷикӣ", "cyrillic", "tg_TJ", 3, 3.5,
+     "planned", _VERIFY, "asia", False),
+    ("tk", "Turkmen", "Türkmençe", "latin", "tk_TM", 3, 3.0,
+     "planned", "wooorm dictionary-tk, licence to verify",
+     "asia", False),
+    ("az", "Azerbaijani", "Azərbaycan", "latin", "az_AZ", 3, 3.5,
+     "planned", "Debian hunspell-az, licence to verify",
+     "asia", False),
+    ("tt", "Tatar", "Татарча", "cyrillic", "tt_RU", 3, 3.5,
+     "planned", _VERIFY, "asia", False),
+    ("ba", "Bashkir", "Башҡорт", "cyrillic", "ba_RU", 3, 3.5,
+     "planned", _VERIFY, "asia", False),
+    ("cv", "Chuvash", "Чӑвашла", "cyrillic", "cv_RU", 3, 3.0,
+     "planned", _VERIFY, "asia", False),
+    ("sah", "Sakha", "Саха тыла", "cyrillic", "sah_RU", 3, 3.0,
+     "planned", _VERIFY, "asia", False),
+    ("tyv", "Tuvan", "Тыва дыл", "cyrillic", "tyv_RU", 3, 3.0,
+     "planned", _VERIFY, "asia", False),
+    # ---- West Asia ----
+    ("fa", "Persian", "فارسی", "arabic", "fa_IR", 2, 2.6, "pack",
+     f"{_LO} fa_IR (Lilak), Apache-2.0", "asia", True),
+    ("prs", "Dari", "دری", "arabic", "prs_AF", 3, 2.5, "planned",
+     _VERIFY, "asia", True),
+    ("tr", "Turkish", "Türkçe", "latin", "tr_TR", 2, 6.0, "pack",
+     f"{_LO} tr_TR (tdd-ai hunspell-tr), MPL-2.0; upstream "
+     "35 MB pruned for pack", "asia", False),
+    ("ku", "Kurdish (Kurmanji)", "Kurdî", "latin", "kmr_Latn", 3,
+     0.1, "pack", f"{_LO} kmr_Latn, GPL-3.0/LGPL-2.1/MPL-1.1",
+     "asia", False),
+    ("ckb", "Kurdish (Sorani)", "کوردی", "arabic", "ckb_IQ", 3, 3.0,
+     "planned", f"{_LO} ckb exists; verify contents/licence",
+     "asia", True),
+    ("he", "Hebrew", "עברית", "hebrew", "he_IL", 3, 7.9, "blocked",
+     f"{_LO} he_IL (Hspell), AGPL-3.0+ — not bundled in a "
+     "commercial app until licence path decided", "asia", True),
+    ("hy", "Armenian", "Հայերեն", "armenian", "hy_AM", 3, 3.5,
+     "planned", "wooorm dictionary-hy, licence to verify",
+     "asia", False),
+    ("hyw", "Western Armenian", "Արեւմտահայերէն", "armenian",
+     "hyw_AM", 3, 3.5, "planned",
+     "wooorm dictionary-hyw, licence to verify", "asia", False),
+    ("ka", "Georgian", "ქართული", "georgian", "ka_GE", 3, 3.5,
+     "planned", "wooorm dictionary-ka, licence to verify",
+     "asia", False),
+    ("syr", "Syriac", "ܣܘܪܝܝܐ", "syriac", "syr_SY", 3, 2.5,
+     "planned", _VERIFY, "asia", True),
+    # ---- Europe ----
+    ("es", "Spanish", "Español", "latin", "es_ES", 2, 4.0, "pack",
+     f"{_LO} es, licence in pack dir", "europe", False),
+    ("fr", "French", "Français", "latin", "fr_FR", 2, 4.5, "pack",
+     f"{_LO} fr_FR, MPL-2.0 (Grammalecte/Dicollecte)",
+     "europe", False),
+    ("de", "German", "Deutsch", "latin", "de_DE", 2, 8.0, "pack",
+     f"{_LO} de, GPL-2.0/GPL-3.0 (igerman98)", "europe", False),
+    ("pt", "Portuguese", "Português", "latin", "pt_BR", 2, 4.0,
+     "pack", f"{_LO} pt_BR, LGPL-3.0", "europe", False),
+    ("it", "Italian", "Italiano", "latin", "it_IT", 2, 3.5, "pack",
+     f"{_LO} it_IT, GPL-3.0", "europe", False),
+    ("nl", "Dutch", "Nederlands", "latin", "nl_NL", 3, 4.0, "pack",
+     f"{_LO} nl_NL, BSD/GPL/LGPL (OpenTaal)", "europe", False),
+    ("pl", "Polish", "Polski", "latin", "pl_PL", 3, 6.0, "pack",
+     f"{_LO} pl_PL, GPL/LGPL/MPL tri-licence", "europe", False),
+    ("cs", "Czech", "Čeština", "latin", "cs_CZ", 3, 4.5, "pack",
+     f"{_LO} cs_CZ, GPL-2.0", "europe", False),
+    ("uk", "Ukrainian", "Українська", "cyrillic", "uk_UA", 3, 5.0,
+     "pack", f"{_LO} uk_UA, GPL-3.0", "europe", False),
+    ("ru", "Russian", "Русский", "cyrillic", "ru_RU", 2, 5.0,
+     "pack", f"{_LO} ru_RU, LGPL-3.0", "europe", False),
+    ("bg", "Bulgarian", "Български", "cyrillic", "bg_BG", 3, 4.5,
+     "pack", f"{_LO} bg_BG, GPL-2.0+", "europe", False),
+    ("hr", "Croatian", "Hrvatski", "latin", "hr_HR", 3, 4.5,
+     "pack", f"{_LO} hr_HR, LGPL-2.1+", "europe", False),
+    ("sr", "Serbian", "Српски", "cyrillic", "sr_RS", 3, 4.5, "pack",
+     f"{_LO} sr, GPL-2.0+/LGPL-2.1+/MPL-1.1/CC-BY-SA-3.0",
+     "europe", False),
+    ("bs", "Bosnian", "Bosanski", "latin", "bs_BA", 3, 4.0, "pack",
+     f"{_LO} bs_BA, licence in pack dir", "europe", False),
+    ("mk", "Macedonian", "Македонски", "cyrillic", "mk_MK", 3, 4.0,
+     "planned", "wooorm dictionary-mk, licence to verify",
+     "europe", False),
+    ("sl", "Slovenian", "Slovenščina", "latin", "sl_SI", 3, 4.0,
+     "pack", f"{_LO} sl_SI, GPL/LGPL", "europe", False),
+    ("sk", "Slovak", "Slovenčina", "latin", "sk_SK", 3, 4.5,
+     "pack", f"{_LO} sk_SK, GPL-2.0/LGPL-2.1/MPL-1.1",
+     "europe", False),
+    ("da", "Danish", "Dansk", "latin", "da_DK", 3, 4.0, "pack",
+     f"{_LO} da_DK, GPL-2.0/LGPL-2.1/MPL-1.1", "europe", False),
+    ("fi", "Finnish", "Suomi", "latin", "fi_FI", 3, 6.0, "planned",
+     "Voikko Finnish data (not in LibreOffice dictionaries), "
+     "licence to verify", "europe", False),
+    ("no", "Norwegian", "Norsk", "latin", "nb_NO", 3, 4.0, "pack",
+     f"{_LO} no, GPL-2.0", "europe", False),
+    ("sv", "Swedish", "Svenska", "latin", "sv_SE", 3, 3.5, "pack",
+     f"{_LO} sv_SE, LGPL-3.0", "europe", False),
+    ("is", "Icelandic", "Íslenska", "latin", "is_IS", 3, 5.0,
+     "pack", f"{_LO} is, licence in pack dir", "europe", False),
+    ("ga", "Irish", "Gaeilge", "latin", "ga_IE", 3, 3.5, "planned",
+     "wooorm dictionary-ga, licence to verify", "europe", False),
+    ("cy", "Welsh", "Cymraeg", "latin", "cy_GB", 3, 3.5, "planned",
+     "wooorm dictionary-cy, licence to verify", "europe", False),
+    ("gd", "Scottish Gaelic", "Gàidhlig", "latin", "gd_GB", 3,
+     3.0, "pack", f"{_LO} gd_GB, licence in pack dir",
+     "europe", False),
+    ("br", "Breton", "Brezhoneg", "latin", "br_FR", 3, 3.5, "pack",
+     f"{_LO} br_FR, LGPL-2.1+", "europe", False),
+    ("eu", "Basque", "Euskara", "latin", "eu_ES", 3, 4.0, "planned",
+     "wooorm dictionary-eu, licence to verify", "europe", False),
+    ("ca", "Catalan", "Català", "latin", "ca_ES", 3, 4.0, "pack",
+     f"{_LO} ca, GPL-2.0/LGPL-2.1", "europe", False),
+    ("gl", "Galician", "Galego", "latin", "gl_ES", 3, 3.5, "pack",
+     f"{_LO} gl, licence in pack dir", "europe", False),
+    ("oc", "Occitan", "Occitan", "latin", "oc_FR", 3, 3.5, "pack",
+     f"{_LO} oc_FR, licence in pack dir", "europe", False),
+    ("ast", "Asturian", "Asturianu", "latin", "ast_ES", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("an", "Aragonese", "Aragonés", "latin", "an_ES", 3, 3.0,
+     "pack", f"{_LO} an_ES, licence in pack dir", "europe", False),
+    ("lb", "Luxembourgish", "Lëtzebuergesch", "latin", "lb_LU", 3,
+     3.0, "planned", "wooorm dictionary-lb, licence to verify",
+     "europe", False),
+    ("mt", "Maltese", "Malti", "latin", "mt_MT", 3, 3.0, "planned",
+     _VERIFY, "europe", False),
+    ("sq", "Albanian", "Shqip", "latin", "sq_AL", 3, 3.5, "pack",
+     f"{_LO} sq_AL, licence in pack dir", "europe", False),
+    ("el", "Greek", "Ελληνικά", "greek", "el_GR", 3, 4.5, "pack",
+     f"{_LO} el_GR, GPL-2.0/LGPL-2.1/MPL-1.1", "europe", False),
+    ("lv", "Latvian", "Latviešu", "latin", "lv_LV", 3, 4.0, "pack",
+     f"{_LO} lv_LV, LGPL-2.1", "europe", False),
+    ("lt", "Lithuanian", "Lietuvių", "latin", "lt_LT", 3, 4.5,
+     "pack", f"{_LO} lt_LT, BSD", "europe", False),
+    ("et", "Estonian", "Eesti", "latin", "et_EE", 3, 4.0, "pack",
+     f"{_LO} et_EE, LGPL-2.1+", "europe", False),
+    ("hu", "Hungarian", "Magyar", "latin", "hu_HU", 3, 7.0, "pack",
+     f"{_LO} hu_HU, GPL-2.0/LGPL-2.1/MPL-1.1", "europe", False),
+    ("ro", "Romanian", "Română", "latin", "ro_RO", 3, 4.0, "pack",
+     f"{_LO} ro, GPL-2.0/LGPL-2.1/MPL-1.1", "europe", False),
+    ("be", "Belarusian", "Беларуская", "cyrillic", "be_BY", 3, 4.5,
+     "pack", f"{_LO} be_BY, CC-BY-SA-4.0/LGPL-3.0", "europe",
+     False),
+    ("yi", "Yiddish", "ייִדיש", "hebrew", "yi_IL", 3, 3.0, "planned",
+     _VERIFY, "europe", True),
+    ("fo", "Faroese", "Føroyskt", "latin", "fo_FO", 3, 3.0,
+     "planned", "wooorm dictionary-fo, licence to verify",
+     "europe", False),
+    ("rm", "Romansh", "Rumantsch", "latin", "rm_CH", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("co", "Corsican", "Corsu", "latin", "co_FR", 3, 3.0, "planned",
+     _VERIFY, "europe", False),
+    ("fy", "Western Frisian", "Frysk", "latin", "fy_NL", 3, 3.0,
+     "planned", "wooorm dictionary-fy, licence to verify",
+     "europe", False),
+    ("li", "Limburgish", "Lèmburgs", "latin", "li_NL", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("sc", "Sardinian", "Sardu", "latin", "sc_IT", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("lij", "Ligurian", "Lìgure", "latin", "lij_IT", 3, 3.0,
+     "pack", f"{_LO} lij_IT, licence in pack dir", "europe",
+     False),
+    ("fur", "Friulian", "Furlan", "latin", "fur_IT", 3, 3.0,
+     "planned", "wooorm dictionary-fur, licence to verify",
+     "europe", False),
+    ("vec", "Venetian", "Vèneto", "latin", "vec_IT", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("nap", "Neapolitan", "Napulitano", "latin", "nap_IT", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("scn", "Sicilian", "Sicilianu", "latin", "scn_IT", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("se", "Northern Sami", "Davvisámegiella", "latin", "se_NO",
+     3, 3.0, "planned", _VERIFY, "europe", False),
+    ("krl", "Karelian", "Karjalan", "latin", "krl_RU", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("udm", "Udmurt", "Удмурт", "cyrillic", "udm_RU", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("mhr", "Meadow Mari", "Олык марий", "cyrillic", "mhr_RU", 3,
+     3.0, "planned", _VERIFY, "europe", False),
+    ("myv", "Erzya", "Эрзянь", "cyrillic", "myv_RU", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("os", "Ossetian", "Ирон", "cyrillic", "os_RU", 3, 3.0,
+     "planned", _VERIFY, "europe", False),
+    ("ce", "Chechen", "Нохчийн", "cyrillic", "ce_RU", 3, 3.0,
+     "planned", _VERIFY, "asia", False),
+    ("av", "Avar", "Авар", "cyrillic", "av_RU", 3, 3.0, "planned",
+     _VERIFY, "asia", False),
+    ("lez", "Lezgian", "Лезги", "cyrillic", "lez_RU", 3, 3.0,
+     "planned", _VERIFY, "asia", False),
+    ("kbd", "Kabardian", "Адыгэбзэ", "cyrillic", "kbd_RU", 3, 3.0,
+     "planned", _VERIFY, "asia", False),
+    # ---- Africa ----
+    ("sw", "Swahili", "Kiswahili", "latin", "sw_TZ", 3, 2.5, "pack",
+     f"{_LO} sw_TZ, licence in pack dir", "africa", False),
+    ("am", "Amharic", "አማርኛ", "ethiopic", "am_ET", 3, 3.0,
+     "planned", "Debian hunspell-am, licence to verify",
+     "africa", False),
+    ("ha", "Hausa", "Hausa", "latin", "ha_NG", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("yo", "Yoruba", "Yorùbá", "latin", "yo_NG", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("ig", "Igbo", "Igbo", "latin", "ig_NG", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("zu", "Zulu", "isiZulu", "latin", "zu_ZA", 3, 3.0, "planned",
+     f"{_LO} zu_ZA has hyphenation only, no spell dictionary; "
+     "wordlist source to verify", "africa", False),
+    ("xh", "Xhosa", "isiXhosa", "latin", "xh_ZA", 3, 3.0, "planned",
+     _VERIFY, "africa", False),
+    ("af", "Afrikaans", "Afrikaans", "latin", "af_ZA", 3, 3.0,
+     "pack", f"{_LO} af_ZA, LGPL-2.1+", "africa", False),
+    ("st", "Southern Sotho", "Sesotho", "latin", "st_ZA", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("nso", "Northern Sotho", "Sepedi", "latin", "nso_ZA", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("tn", "Tswana", "Setswana", "latin", "tn_ZA", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("ts", "Tsonga", "Xitsonga", "latin", "ts_ZA", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("ve", "Venda", "Tshivenḓa", "latin", "ve_ZA", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("nr", "Southern Ndebele", "isiNdebele", "latin", "nr_ZA", 3,
+     2.5, "planned", _VERIFY, "africa", False),
+    ("ss", "Swazi", "siSwati", "latin", "ss_ZA", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("sn", "Shona", "chiShona", "latin", "sn_ZW", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("rw", "Kinyarwanda", "Ikinyarwanda", "latin", "rw_RW", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("lg", "Luganda", "Luganda", "latin", "lg_UG", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("om", "Oromo", "Afaan Oromoo", "latin", "om_ET", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("ti", "Tigrinya", "ትግርኛ", "ethiopic", "ti_ER", 3, 3.0,
+     "planned", _VERIFY, "africa", False),
+    ("so", "Somali", "Soomaali", "latin", "so_SO", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("mg", "Malagasy", "Malagasy", "latin", "mg_MG", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("ny", "Chichewa", "Chichewa", "latin", "ny_MW", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("wo", "Wolof", "Wolof", "latin", "wo_SN", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("ff", "Fulfulde", "Fulfulde", "latin", "ff_SN", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("bm", "Bambara", "Bamanankan", "latin", "bm_ML", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("ee", "Ewe", "Eʋegbe", "latin", "ee_GH", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("ak", "Akan", "Akan", "latin", "ak_GH", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("ln", "Lingala", "Lingála", "latin", "ln_CD", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("kg", "Kongo", "Kikongo", "latin", "kg_CD", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("kr", "Kanuri", "Kanuri", "latin", "kr_NG", 3, 2.5, "planned",
+     _VERIFY, "africa", False),
+    ("sid", "Sidamo", "Sidaamu Afoo", "latin", "sid_ET", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("wal", "Wolaytta", "Wolayttatto", "latin", "wal_ET", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("gez", "Ge'ez", "ግዕዝ", "ethiopic", "gez_ET", 3, 3.0, "planned",
+     _VERIFY, "africa", False),
+    ("kab", "Kabyle", "Taqbaylit", "latin", "kab_DZ", 3, 2.5,
+     "planned", _VERIFY, "africa", False),
+    ("zgh", "Moroccan Tamazight", "ⵜⴰⵎⴰⵣⵉⵖⵜ", "tifinagh",
+     "zgh_MA", 3, 2.5, "planned", _VERIFY, "africa", False),
+    # ---- Americas ----
+    ("ht", "Haitian Creole", "Kreyòl ayisyen", "latin", "ht_HT",
+     3, 2.5, "planned", _VERIFY, "americas", False),
+    ("qu", "Quechua", "Runasimi", "latin", "qu_PE", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("gn", "Guarani", "Avañe'ẽ", "latin", "gug_PY", 3, 2.5,
+     "planned", f"{_LO} gug dictionary licence text not in "
+     "package (thesaurus GFDL only) — verify before bundling",
+     "americas", False),
+    ("ay", "Aymara", "Aymar aru", "latin", "ay_BO", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("nah", "Nahuatl", "Nāhuatl", "latin", "nah_MX", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("yua", "Yucatec Maya", "Maaya t'aan", "latin", "yua_MX", 3,
+     2.5, "planned", _VERIFY, "americas", False),
+    ("arn", "Mapudungun", "Mapudungun", "latin", "arn_CL", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("chr", "Cherokee", "ᏣᎳᎩ", "cherokee", "chr_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("iu", "Inuktitut", "ᐃᓄᒃᑎᑐᑦ", "canadian", "iu_CA", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("ike", "Eastern Canadian Inuktitut", "ᐃᓄᒃᑎᑐᑦ", "canadian",
+     "ike_CA", 3, 2.5, "planned", _VERIFY, "americas", False),
+    ("ik", "Inupiaq", "Iñupiaq", "latin", "ik_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("oj", "Ojibwe", "Anishinaabemowin", "latin", "oj_CA", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("cr", "Cree", "ᓀᐦᐃᔭᐍᐏᐣ", "canadian", "cr_CA", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("nv", "Navajo", "Diné bizaad", "latin", "nv_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("dak", "Dakota", "Dakȟótiyapi", "latin", "dak_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("lkt", "Lakota", "Lakȟótiyapi", "latin", "lkt_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("hop", "Hopi", "Hopìlavayi", "latin", "hop_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("mic", "Mi'kmaq", "Mi'kmawi'simk", "latin", "mic_CA", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("atj", "Atikamekw", "Atikamekw", "latin", "atj_CA", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("inn", "Innu-aimun", "Innu-aimun", "latin", "inn_CA", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("pap", "Papiamento", "Papiamentu", "latin", "pap_AW", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("jam", "Jamaican Patois", "Jumiekan Patwa", "latin", "jam_JM",
+     3, 2.5, "planned", _VERIFY, "americas", False),
+    ("grn", "Guarani (Paraguay)", "Avañe'ẽ", "latin", "gn_PY", 3,
+     2.5, "planned", "see gn pack", "americas", False),
+    ("moh", "Mohawk", "Kanien'kéha", "latin", "moh_CA", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("cho", "Choctaw", "Chahta", "latin", "cho_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    ("mus", "Muscogee", "Mvskoke", "latin", "mus_US", 3, 2.5,
+     "planned", _VERIFY, "americas", False),
+    # ---- Oceania ----
+    ("mi", "Maori", "Te reo Māori", "latin", "mi_NZ", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("sm", "Samoan", "Gagana Sāmoa", "latin", "sm_WS", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("to", "Tongan", "Lea faka-Tonga", "latin", "to_TO", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("fj", "Fijian", "Vosa Vakaviti", "latin", "fj_FJ", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("ty", "Tahitian", "Reo Tahiti", "latin", "ty_PF", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("haw", "Hawaiian", "ʻŌlelo Hawaiʻi", "latin", "haw_US", 3,
+     2.5, "planned", _VERIFY, "oceania", False),
+    ("ch", "Chamorro", "Chamoru", "latin", "ch_GU", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("bi", "Bislama", "Bislama", "latin", "bi_VU", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("tpi", "Tok Pisin", "Tok Pisin", "latin", "tpi_PG", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("hif", "Fiji Hindi", "Fiji Baat", "latin", "hif_FJ", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("rar", "Cook Islands Maori", "Te reo Māori Kūki 'Āirani",
+     "latin", "rar_CK", 3, 2.5, "planned", _VERIFY, "oceania",
+     False),
+    ("niu", "Niuean", "ko e vagahau Niuē", "latin", "niu_NU", 3,
+     2.5, "planned", _VERIFY, "oceania", False),
+    ("tvl", "Tuvaluan", "Te Ggana Tuuvalu", "latin", "tvl_TV", 3,
+     2.5, "planned", _VERIFY, "oceania", False),
+    ("gil", "Gilbertese", "Te taetae ni Kiribati", "latin",
+     "gil_KI", 3, 2.5, "planned", _VERIFY, "oceania", False),
+    ("mah", "Marshallese", "Kajin M̧ajeļ", "latin", "mah_MH", 3,
+     2.5, "planned", _VERIFY, "oceania", False),
+    ("pau", "Palauan", "a tekoi er a Belau", "latin", "pau_PW", 3,
+     2.5, "planned", _VERIFY, "oceania", False),
+    ("yap", "Yapese", "Thin nu Wa'ab", "latin", "yap_FM", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("kos", "Kosraean", "Kosraean", "latin", "kos_FM", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("pon", "Pohnpeian", "Mahsen en Pohnpei", "latin", "pon_FM", 3,
+     2.5, "planned", _VERIFY, "oceania", False),
+    ("chk", "Chuukese", "Fosun Chuuk", "latin", "chk_FM", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("na", "Nauruan", "Dorerin Naoero", "latin", "na_NR", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("pih", "Norfolk", "Norf'k", "latin", "pih_NF", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    ("rap", "Rapa Nui", "Vananga rapa nui", "latin", "rap_CL", 3,
+     2.5, "planned", _VERIFY, "oceania", False),
+    ("ho", "Hiri Motu", "Hiri Motu", "latin", "ho_PG", 3, 2.5,
+     "planned", _VERIFY, "oceania", False),
+    # ---- Classical / constructed ----
+    ("la", "Latin", "Latina", "latin", "la_VA", 3, 4.0, "planned",
+     "wooorm dictionary-la, licence to verify", "europe", False),
+    ("grc", "Ancient Greek", "Ἑλληνική", "greek", "grc_GR", 3, 4.0,
+     "planned", _VERIFY, "europe", False),
+    ("pi", "Pali", "पालि", "devanagari", "pi_IN", 3, 3.0, "planned",
+     _VERIFY, "asia", False),
+    ("eo", "Esperanto", "Esperanto", "latin", "eo", 3, 3.0, "pack",
+     f"{_LO} eo, licence in pack dir", "global", False),
+    ("io", "Ido", "Ido", "latin", "io", 3, 2.5, "planned",
+     _VERIFY, "global", False),
+    ("ia", "Interlingua", "Interlingua", "latin", "ia", 3, 2.5,
+     "planned", "wooorm dictionary-ia, licence to verify",
+     "global", False),
+]
+
+LANGUAGES: dict[str, Language] = {}
+for _code, _eng, _native, _script, _stem, _tier, _size, _status, \
+        _source, _region, _rtl in _RAW:
+    LANGUAGES[_code] = Language(
+        code=_code, name=_native, script=_script, dic_stem=_stem,
+        rtl=_rtl, bundled=(_status == "core"), tier=_tier,
+        size_mb=_size, source=_source, english=_eng,
+        region=_region, status=_status)
 
 
-LANGUAGES: dict[str, Language] = {lang.code: lang for lang in [
-    # Tier 1 — full grammar (our moat + biggest markets)
-    _L("bn", "বাংলা", "bengali", "bn_BD", 1, 3.4, bundled=True,
-       source="LibreOffice bn_BD, GPL-2.0 (measured 3.4 MB)"),
-    _L("en", "English", "latin", "en_US", 1, 0.9, bundled=True,
-       source="LibreOffice en_US, GPL-2.0 (measured 0.9 MB)"),
-    _L("hi", "हिन्दी", "devanagari", "hi_IN", 1, 1.7,
-       bundled=True,
-       source="LibreOffice hi_IN pruned, GPL-2.0+ (measured 1.7 MB)"),
-    _L("ur", "اردو", "arabic", "ur_PK", 1, 1.5, rtl=True,
-       source="hunspell-ur 0.64, LGPL-2.1+ metadata; upstream "
-              "dead, licence text unverified — NOT bundled"),
-    _L("ar", "العربية", "arabic", "ar", 1, 6.0, rtl=True,
-       source="LibreOffice ar (ayaspell), GPL/LGPL/MPL tri-licence"),
-    # Tier 2 — spelling + basic grammar (Grammarly's big ones
-    # plus large South/Southeast Asian languages)
-    _L("es", "Español", "latin", "es_ES", 2, 4.0),
-    _L("fr", "Français", "latin", "fr_FR", 2, 4.5),
-    _L("de", "Deutsch", "latin", "de_DE", 2, 8.0),
-    _L("pt", "Português", "latin", "pt_BR", 2, 4.0),
-    _L("it", "Italiano", "latin", "it_IT", 2, 3.5),
-    _L("ru", "Русский", "cyrillic", "ru_RU", 2, 5.0),
-    _L("tr", "Türkçe", "latin", "tr_TR", 2, 4.0),
-    _L("id", "Bahasa Indonesia", "latin", "id_ID", 2, 2.5),
-    _L("ms", "Bahasa Melayu", "latin", "ms_MY", 2, 2.5),
-    _L("vi", "Tiếng Việt", "latin", "vi_VN", 2, 3.0),
-    _L("th", "ไทย", "thai", "th_TH", 2, 3.0),
-    _L("fa", "فارسی", "arabic", "fa_IR", 2, 3.5, rtl=True),
-    _L("mr", "मराठी", "devanagari", "mr_IN", 2, 3.5),
-    _L("ta", "தமிழ்", "tamil", "ta_IN", 2, 3.5),
-    _L("te", "తెలుగు", "telugu", "te_IN", 2, 3.5),
-    _L("gu", "ગુજરાતી", "gujarati", "gu_IN", 2, 3.0),
-    _L("pa", "ਪੰਜਾਬੀ", "gurmukhi", "pa_IN", 2, 3.0),
-    _L("kn", "ಕನ್ನಡ", "kannada", "kn_IN", 2, 3.5),
-    _L("ml", "മലയാളം", "malayalam", "ml_IN", 2, 4.0),
-    _L("ne", "नेपाली", "devanagari", "ne_NP", 2, 3.0),
-    _L("si", "සිංහල", "sinhala", "si_LK", 2, 3.0),
-    _L("ko", "한국어", "hangul", "ko_KR", 2, 5.0,
-       source="spellcheck-ko hunspell-dict-ko (licence check)"),
-    _L("ja", "日本語", "japanese", "", 2, 12.0,
-       source="No Hunspell word-boundary model; needs segmenter "
-              "+ dictionary (e.g. Sudachi, Apache-2.0) — big"),
-    _L("zh", "中文", "han", "", 2, 15.0,
-       source="No Hunspell word-boundary model; needs segmenter "
-              "+ dictionary — biggest pack, last"),
-    # Tier 3 — spelling only (Grammarly's rest + wide coverage)
-    _L("pl", "Polski", "latin", "pl_PL", 3, 6.0),
-    _L("nl", "Nederlands", "latin", "nl_NL", 3, 4.0),
-    _L("cs", "Čeština", "latin", "cs_CZ", 3, 4.5),
-    _L("uk", "Українська", "cyrillic", "uk_UA", 3, 5.0),
-    _L("hu", "Magyar", "latin", "hu_HU", 3, 7.0),
-    _L("sv", "Svenska", "latin", "sv_SE", 3, 3.5),
-    _L("ro", "Română", "latin", "ro_RO", 3, 4.0),
-    _L("sk", "Slovenčina", "latin", "sk_SK", 3, 4.5),
-    _L("da", "Dansk", "latin", "da_DK", 3, 4.0),
-    _L("fi", "Suomi", "latin", "fi_FI", 3, 6.0),
-    _L("no", "Norsk", "latin", "nb_NO", 3, 4.0),
-    _L("tl", "Tagalog", "latin", "tl_PH", 3, 2.5),
-    _L("el", "Ελληνικά", "greek", "el_GR", 3, 4.5),
-    _L("bg", "Български", "cyrillic", "bg_BG", 3, 4.5),
-    _L("hr", "Hrvatski", "latin", "hr_HR", 3, 4.5),
-    _L("sr", "Српски", "cyrillic", "sr_RS", 3, 4.5),
-    _L("lt", "Lietuvių", "latin", "lt_LT", 3, 4.5),
-    _L("lv", "Latviešu", "latin", "lv_LV", 3, 4.0),
-    _L("et", "Eesti", "latin", "et_EE", 3, 4.0),
-    _L("sl", "Slovenščina", "latin", "sl_SI", 3, 4.0),
-    _L("ca", "Català", "latin", "ca_ES", 3, 4.0),
-    _L("he", "עברית", "hebrew", "he_IL", 3, 4.0, rtl=True,
-       source="LibreOffice he_IL, AGPL-3+ (check before bundle)"),
-    _L("az", "Azərbaycan", "latin", "az_AZ", 3, 3.5),
-    _L("kk", "Қазақша", "cyrillic", "kk_KZ", 3, 4.0),
-    _L("uz", "O'zbek", "latin", "uz_UZ", 3, 3.0),
-    _L("mn", "Монгол", "cyrillic", "mn_MN", 3, 3.5),
-    _L("ka", "ქართული", "georgian", "ka_GE", 3, 3.5),
-    _L("hy", "Հայերեն", "armenian", "hy_AM", 3, 3.5),
-    _L("my", "မြန်မာ", "myanmar", "my_MM", 3, 3.0),
-    _L("km", "ខ្មែរ", "khmer", "km_KH", 3, 3.0),
-    _L("lo", "ລາວ", "lao", "lo_LA", 3, 2.5),
-    _L("sw", "Kiswahili", "latin", "sw_KE", 3, 2.5),
-    _L("am", "አማርኛ", "ethiopic", "am_ET", 3, 3.0),
-    _L("af", "Afrikaans", "latin", "af_ZA", 3, 3.0),
-    _L("ps", "پښتو", "arabic", "ps_AF", 3, 3.0, rtl=True),
-    _L("ku", "Kurdî", "latin", "ku_TR", 3, 3.0),
-]}
+# Measured lazy-download sizes (gzip pack on disk, MB).
+_PACK_MB = {'ar': 0.23, 'as': 0.23, 'mr': 0.2, 'te': 0.26, 'ta': 0.28, 'kn': 0.02, 'gu': 0.22, 'pa': 0.01, 'ne': 0.15, 'si': 0.28, 'fa': 0.26, 'id': 0.17, 'vi': 0.02, 'th': 0.24, 'lo': 0.13, 'ko': 0.26, 'bo': 0.0, 'ku': 0.02, 'tr': 0.17, 'es': 0.23, 'fr': 0.28, 'de': 0.29, 'pt': 0.34, 'it': 0.26, 'nl': 0.3, 'pl': 0.29, 'cs': 0.24, 'uk': 0.31, 'ru': 0.29, 'bg': 0.27, 'hr': 0.22, 'sr': 0.39, 'bs': 0.11, 'sl': 0.23, 'sk': 0.27, 'da': 0.28, 'no': 0.17, 'sv': 0.3, 'is': 0.26, 'gd': 0.19, 'br': 0.21, 'ca': 0.24, 'gl': 0.39, 'oc': 0.24, 'an': 0.28, 'sq': 0.22, 'el': 0.21, 'lv': 0.32, 'lt': 0.26, 'et': 0.23, 'hu': 0.63, 'ro': 0.23, 'be': 0.7, 'lij': 0.12, 'eo': 0.15, 'sw': 0.23, 'af': 0.27}
+for _c, _mb in _PACK_MB.items():
+    if _c in LANGUAGES:
+        from dataclasses import replace as _replace
+        LANGUAGES[_c] = _replace(LANGUAGES[_c], size_mb=_mb)
 
-# Country -> default first language (locale country wins over
-# locale language when they disagree, e.g. en_FR -> French).
-COUNTRY_LANG = {
-    "BD": "bn", "IN": "hi", "PK": "ur", "FR": "fr", "DE": "de",
-    "ES": "es", "MX": "es", "AR": "es", "CO": "es", "PT": "pt",
-    "BR": "pt", "IT": "it", "TR": "tr", "PL": "pl", "NL": "nl",
-    "CZ": "cs", "UA": "uk", "VN": "vi", "HU": "hu", "SE": "sv",
-    "RO": "ro", "ID": "id", "MY": "ms", "SK": "sk", "DK": "da",
-    "FI": "fi", "NO": "no", "PH": "tl", "KR": "ko", "JP": "ja",
-    "CN": "zh", "TW": "zh", "HK": "zh", "RU": "ru", "TH": "th",
-    "IR": "fa", "AF": "ps", "EG": "ar", "SA": "ar", "AE": "ar",
-    "IQ": "ar", "DZ": "ar", "MA": "ar", "LK": "si", "NP": "ne",
-    "MM": "my", "KH": "km", "LA": "lo", "IL": "he", "GR": "el",
-    "BG": "bg", "HR": "hr", "RS": "sr", "LT": "lt", "LV": "lv",
-    "EE": "et", "SI": "sl", "KE": "sw", "ET": "am", "ZA": "af",
-    "GE": "ka", "AM": "hy", "AZ": "az", "KZ": "kk", "UZ": "uz",
-    "MN": "mn",
+# Country -> default packs (local language(s) + English second).
+# Multi-language countries list both official majors.
+COUNTRY_PACKS: dict[str, list[str]] = {
+    "CA": ["en", "fr"], "AU": ["en"], "NZ": ["en", "mi"],
+    "BE": ["nl", "fr"], "CH": ["de", "fr"], "ZA": ["af", "en"],
+    "PY": ["gn", "es"], "IN": ["hi", "en"], "PK": ["ur", "en"],
+    "BD": ["bn", "en"], "FR": ["fr", "en"], "US": ["en"],
+    "GB": ["en"], "IE": ["en", "ga"], "SG": ["en"], "NG": ["en"],
+    "GH": ["en"], "FJ": ["fj", "en"], "PG": ["tpi", "en"],
+    "WS": ["sm", "en"], "TO": ["to", "en"], "LK": ["si", "en"],
+    "NP": ["ne", "en"], "BT": ["dz", "en"], "MV": ["dv", "en"],
+    "MM": ["my", "en"], "KH": ["km", "en"], "LA": ["lo", "en"],
+    "TH": ["th", "en"], "VN": ["vi", "en"], "ID": ["id", "en"],
+    "MY": ["ms", "en"], "PH": ["tl", "en"], "BN": ["ms", "en"],
+    "TL": ["tet", "pt"], "CN": ["zh", "en"], "TW": ["zh", "en"],
+    "HK": ["zh", "en"], "JP": ["ja", "en"], "KR": ["ko", "en"],
+    "MN": ["mn", "en"], "KZ": ["kk", "en"], "UZ": ["uz", "en"],
+    "KG": ["ky", "en"], "TJ": ["tg", "en"], "TM": ["tk", "en"],
+    "AZ": ["az", "en"], "GE": ["ka", "en"], "AM": ["hy", "en"],
+    "IR": ["fa", "en"], "AF": ["ps", "en"], "IQ": ["ar", "en"],
+    "SY": ["ar", "en"], "LB": ["ar", "en"], "JO": ["ar", "en"],
+    "IL": ["he", "en"], "PS": ["ar", "en"], "YE": ["ar", "en"],
+    "OM": ["ar", "en"], "QA": ["ar", "en"], "KW": ["ar", "en"],
+    "BH": ["ar", "en"], "AE": ["ar", "en"], "SA": ["ar", "en"],
+    "EG": ["ar", "en"], "LY": ["ar", "en"], "TN": ["ar", "en"],
+    "DZ": ["ar", "fr"], "MA": ["ar", "fr"], "SD": ["ar", "en"],
+    "MR": ["ar", "fr"], "SO": ["so", "en"], "ET": ["am", "en"],
+    "ER": ["ti", "en"], "KE": ["sw", "en"], "TZ": ["sw", "en"],
+    "UG": ["sw", "en"], "RW": ["rw", "en"], "ZW": ["sn", "en"],
+    "MZ": ["pt", "en"], "AO": ["pt", "en"], "SN": ["fr", "en"],
+    "CI": ["fr", "en"], "CM": ["fr", "en"], "ML": ["fr", "en"],
+    "BF": ["fr", "en"], "NE": ["fr", "en"], "TD": ["fr", "ar"],
+    "MG": ["mg", "fr"], "MU": ["fr", "en"], "DE": ["de", "en"],
+    "AT": ["de", "en"], "ES": ["es", "en"], "MX": ["es", "en"],
+    "AR": ["es", "en"], "CO": ["es", "en"], "CL": ["es", "en"],
+    "PE": ["es", "en"], "VE": ["es", "en"], "EC": ["es", "en"],
+    "BO": ["es", "en"], "UY": ["es", "en"], "CU": ["es", "en"],
+    "DO": ["es", "en"], "GT": ["es", "en"], "HN": ["es", "en"],
+    "SV": ["es", "en"], "NI": ["es", "en"], "CR": ["es", "en"],
+    "PA": ["es", "en"], "HT": ["ht", "fr"], "JM": ["en"],
+    "TT": ["en"], "GY": ["en"], "SR": ["nl", "en"], "BZ": ["en"],
+    "BR": ["pt", "en"], "PT": ["pt", "en"], "IT": ["it", "en"],
+    "NL": ["nl", "en"], "PL": ["pl", "en"], "CZ": ["cs", "en"],
+    "SK": ["sk", "en"], "HU": ["hu", "en"], "RO": ["ro", "en"],
+    "BG": ["bg", "en"], "GR": ["el", "en"], "HR": ["hr", "en"],
+    "RS": ["sr", "en"], "BA": ["bs", "en"], "SI": ["sl", "en"],
+    "AL": ["sq", "en"], "MK": ["mk", "en"], "UA": ["uk", "en"],
+    "RU": ["ru", "en"], "BY": ["be", "ru"], "LT": ["lt", "en"],
+    "LV": ["lv", "en"], "EE": ["et", "en"], "FI": ["fi", "en"],
+    "SE": ["sv", "en"], "NO": ["no", "en"], "DK": ["da", "en"],
+    "IS": ["is", "en"], "TR": ["tr", "en"], "CY": ["el", "tr"],
+    "MT": ["mt", "en"], "LU": ["lb", "fr"], "AD": ["ca", "es"],
+    "MC": ["fr", "en"], "LI": ["de", "en"], "ME": ["sr", "en"],
+    "XK": ["sq", "sr"], "MD": ["ro", "en"], "KI": ["gil", "en"],
+    "FM": ["en"], "MH": ["mah", "en"], "PW": ["pau", "en"],
+    "NR": ["na", "en"], "TV": ["tvl", "en"], "CK": ["rar", "en"],
+    "NU": ["niu", "en"], "PF": ["ty", "fr"], "VU": ["bi", "en"],
+    "SB": ["en"], "GU": ["ch", "en"], "AS": ["sm", "en"],
 }
-# Indian states are not in the locale country; language part of
-# the locale (ta_IN, mr_IN...) still routes correctly below.
+COUNTRY_LANG = {c: p[0] for c, p in COUNTRY_PACKS.items()}
 
 
 def parse_locale(locale: str | None) -> tuple[str, str]:
@@ -169,27 +744,30 @@ def parse_locale(locale: str | None) -> tuple[str, str]:
 
 
 def default_packs(locale: str | None = None) -> list[str]:
-    """Default language packs for a locale: local language first,
-    English always second. Bangladesh -> [bn, en]; France ->
-    [fr, en] (no Bengali); en_US -> [en]; unknown -> [en]."""
+    """Default packs for a locale: local language(s) first,
+    English second. BD->[bn,en], FR->[fr,en] (no Bengali),
+    CA->[en,fr], AU->[en], ta_IN->[ta,en], unknown->[en]."""
     lang, country = parse_locale(locale)
-    first = COUNTRY_LANG.get(country) or (
-        lang if lang in LANGUAGES else "")
-    # A specific Indian language locale (ta_IN) beats Hindi.
-    if country == "IN" and lang in LANGUAGES and lang != "en":
-        first = lang
-    packs = []
-    for code in (first, "en"):
-        if code and code in LANGUAGES and code not in packs:
-            packs.append(code)
+    # A specific regional language locale beats the country
+    # default (ta_IN -> Tamil, fr_CA -> French+English).
+    if lang in LANGUAGES and lang != "en" and country in (
+            "IN", "PK", "NP", "CA", "CH", "BE", "ES", "GB"):
+        packs = [lang, "en"] if lang != "fr" or country != "CA" \
+            else ["fr", "en"]
+        return [c for c in dict.fromkeys(packs) if c in LANGUAGES]
+    if country in COUNTRY_PACKS:
+        return [c for c in COUNTRY_PACKS[country]
+                if c in LANGUAGES]
+    first = lang if lang in LANGUAGES else ""
+    packs = [c for c in dict.fromkeys((first, "en"))
+             if c and c in LANGUAGES]
     return packs or ["en"]
 
 
 def resolve_packs(locale: str | None = None,
                   user_selected: list[str] | None = None,
                   ) -> list[str]:
-    """Manual user choice always wins; else locale default.
-    Unknown codes are dropped, English kept available."""
+    """Manual user choice always wins; else locale default."""
     if user_selected:
         packs = [c for c in user_selected if c in LANGUAGES]
         if packs:
@@ -198,8 +776,7 @@ def resolve_packs(locale: str | None = None,
 
 
 def detect_locale() -> str:
-    """Best-effort OS locale: Windows user locale first, then
-    environment, then Python locale. Never raises."""
+    """Best-effort OS locale; never raises."""
     try:
         import ctypes
         buf = ctypes.create_unicode_buffer(85)
@@ -221,9 +798,8 @@ def detect_locale() -> str:
 
 def pack_plan(locale: str | None = None,
               user_selected: list[str] | None = None) -> dict:
-    """What to download/load: chosen packs, sizes, bundled ones
-    already present. Core app ships bn+en+hi data today; other
-    packs are lazy downloads of roughly size_mb each."""
+    """Chosen packs + download size (core bn/en/hi already in
+    the app; every other pack is a lazy download)."""
     packs = resolve_packs(locale, user_selected)
     return {
         "packs": packs,
@@ -233,44 +809,134 @@ def pack_plan(locale: str | None = None,
         "total_mb": round(sum(
             LANGUAGES[c].size_mb for c in packs), 1),
         "tiers": {c: LANGUAGES[c].tier for c in packs},
+        "status": {c: LANGUAGES[c].status for c in packs},
     }
 
 
-_SCRIPT_RANGES = (
-    ("bengali", 0x0980, 0x09FF),
-    ("devanagari", 0x0900, 0x097F),
-    ("arabic", 0x0600, 0x06FF),
-    ("arabic", 0x0750, 0x077F),
-    ("arabic", 0xFB50, 0xFDFF),
-    ("arabic", 0xFE70, 0xFEFF),
+# ---- Script detection (all major scripts) ----
+# (script, [(lo, hi), ...]) — ranges include combining marks.
+_SCRIPT_RANGES: tuple[tuple[str, tuple[tuple[int, int], ...]], ...] = (
+    ("bengali", ((0x0980, 0x09FF),)),
+    ("devanagari", ((0x0900, 0x097F), (0xA8E0, 0xA8FF))),
+    ("gurmukhi", ((0x0A00, 0x0A7F),)),
+    ("gujarati", ((0x0A80, 0x0AFF),)),
+    ("odia", ((0x0B00, 0x0B7F),)),
+    ("tamil", ((0x0B80, 0x0BFF),)),
+    ("telugu", ((0x0C00, 0x0C7F),)),
+    ("kannada", ((0x0C80, 0x0CFF),)),
+    ("malayalam", ((0x0D00, 0x0D7F),)),
+    ("sinhala", ((0x0D80, 0x0DFF),)),
+    ("thai", ((0x0E00, 0x0E7F),)),
+    ("lao", ((0x0E80, 0x0EFF),)),
+    ("tibetan", ((0x0F00, 0x0FFF),)),
+    ("myanmar", ((0x1000, 0x109F), (0xA9E0, 0xA9FF),
+                 (0xAA60, 0xAA7F))),
+    ("georgian", ((0x10A0, 0x10FF), (0x2D00, 0x2D2F),
+                  (0x1C90, 0x1CBF))),
+    ("hangul", ((0xAC00, 0xD7AF), (0x1100, 0x11FF),
+                (0x3130, 0x318F))),
+    ("ethiopic", ((0x1200, 0x137F), (0x1380, 0x139F),
+                  (0x2D80, 0x2DDF))),
+    ("cherokee", ((0x13A0, 0x13FF), (0xAB70, 0xABBF))),
+    ("canadian", ((0x1400, 0x167F), (0x18B0, 0x18FF))),
+    ("khmer", ((0x1780, 0x17FF),)),
+    ("mongolian", ((0x1800, 0x18AF),)),
+    ("limbu", ((0x1900, 0x194F),)),
+    ("olchiki", ((0x1C50, 0x1C7F),)),
+    ("meetei", ((0xABC0, 0xABFF), (0xAAE0, 0xAAFF))),
+    ("yi", ((0xA000, 0xA48F),)),
+    ("thaana", ((0x0780, 0x07BF),)),
+    ("syriac", ((0x0700, 0x074F),)),
+    ("tifinagh", ((0x2D30, 0x2D7F),)),
+    ("hebrew", ((0x0590, 0x05FF), (0xFB1D, 0xFB4F))),
+    ("arabic", ((0x0600, 0x06FF), (0x0750, 0x077F),
+                (0x08A0, 0x08FF), (0xFB50, 0xFDFF),
+                (0xFE70, 0xFEFF))),
+    ("armenian", ((0x0530, 0x058F), (0xFB13, 0xFB17))),
+    ("greek", ((0x0370, 0x03FF), (0x1F00, 0x1FFF))),
+    ("cyrillic", ((0x0400, 0x04FF), (0x0500, 0x052F),
+                  (0x2DE0, 0x2DFF), (0xA640, 0xA69F),
+                  (0x1C80, 0x1C8F))),
+    ("japanese", ((0x3040, 0x30FF), (0x31F0, 0x31FF))),
+    ("han", ((0x4E00, 0x9FFF), (0x3400, 0x4DBF),
+             (0xF900, 0xFAFF))),
 )
-_SCRIPT_LANG = {"bengali": "bn", "devanagari": "hi", "arabic": "ur"}
 
-TOKEN_RE = re.compile(
-    r"[\u0980-\u09FF\u200c\u200d]+"
-    r"|[\u0900-\u0963\u0970-\u097F\u200c\u200d]+"
-    r"|[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF"
-    r"\u200c\u200d]+"
-    r"|[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+"
-    r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+)?")
+# Default language per script when the user has not selected one.
+# Ambiguous scripts (latin/devanagari/arabic/cyrillic/bengali)
+# default to the core/regional major; a user-selected pack for
+# the same script takes over in the checker. Unknown scripts
+# are NEVER flagged.
+SCRIPT_DEFAULT_LANG = {
+    "bengali": "bn", "devanagari": "hi", "arabic": "ur",
+    "latin": "en", "gurmukhi": "pa", "gujarati": "gu",
+    "odia": "or", "tamil": "ta", "telugu": "te",
+    "kannada": "kn", "malayalam": "ml", "sinhala": "si",
+    "thai": "th", "lao": "lo", "tibetan": "bo",
+    "myanmar": "my", "georgian": "ka", "hangul": "ko",
+    "ethiopic": "am", "cherokee": "chr", "canadian": "iu",
+    "khmer": "km", "mongolian": "mn", "limbu": "lif",
+    "olchiki": "sat", "meetei": "mni", "yi": "ii",
+    "thaana": "dv", "syriac": "syr", "tifinagh": "zgh",
+    "hebrew": "he", "armenian": "hy", "greek": "el",
+    "cyrillic": "ru", "japanese": "ja", "han": "zh",
+}
+_SCRIPT_LANG = SCRIPT_DEFAULT_LANG
 
 
 def script_of(word: str) -> str:
+    # Kana anywhere means Japanese, even with kanji first.
+    if any(0x3040 <= ord(ch) <= 0x30FF for ch in word):
+        return "japanese"
     for ch in word:
         o = ord(ch)
-        for name, lo, hi in _SCRIPT_RANGES:
-            if lo <= o <= hi:
-                return name
+        for name, ranges in _SCRIPT_RANGES:
+            for lo, hi in ranges:
+                if lo <= o <= hi:
+                    return name
         if ch.isalpha() and o < 0x250:
+            return "latin"
+        if 0x1E00 <= o <= 0x1EFF:  # Latin Extended Additional
             return "latin"
     return "latin"
 
 
 def lang_of(word: str) -> str:
-    return _SCRIPT_LANG.get(script_of(word), "en")
+    return SCRIPT_DEFAULT_LANG.get(script_of(word), "en")
+
+
+def _token_pattern() -> re.Pattern:
+    parts = []
+    for _name, ranges in _SCRIPT_RANGES:
+        cls = "".join(
+            f"\\u{lo:04x}-\\u{hi:04x}" if hi > 0xFFFF
+            else f"\\u{lo:04x}-\\u{hi:04x}"
+            for lo, hi in ranges)
+        parts.append(f"[{cls}\\u200c\\u200d]+")
+    parts.append(
+        r"[A-Za-z\u00c0-\u024f\u1e00-\u1eff]+"
+        r"(?:['\u2019][A-Za-z\u00c0-\u024f\u1e00-\u1eff]+)?")
+    return re.compile("|".join(parts))
+
+
+TOKEN_RE = _token_pattern()
 
 
 def tokens(text: str) -> list[tuple[str, int, int, str]]:
-    """(word, start, end, lang) for every script Bolun knows."""
+    """(word, start, end, lang) for every known script."""
     return [(m.group(), m.start(), m.end(), lang_of(m.group()))
             for m in TOKEN_RE.finditer(text)]
+
+
+def registry_summary() -> dict:
+    """Counts by status/region/tier (reports + tests)."""
+    from collections import Counter
+    return {
+        "total": len(LANGUAGES),
+        "status": dict(Counter(l.status for l in LANGUAGES.values())),
+        "region": dict(Counter(l.region for l in LANGUAGES.values())),
+        "tier": dict(Counter(l.tier for l in LANGUAGES.values())),
+        "pack_mb_total": round(sum(
+            l.size_mb for l in LANGUAGES.values()
+            if l.status in ("pack", "core")), 1),
+    }

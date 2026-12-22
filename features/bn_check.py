@@ -261,23 +261,56 @@ def load_dic(path: str | Path) -> set[str]:
     return set(load_dic_flags(path))
 
 
-def load_dic_flags(path: str | Path) -> dict[str, frozenset[str]]:
-    """Load a Hunspell .dic as {word: affix flags} (single-char
-    flags; morphological fields after whitespace are ignored)."""
+def _split_flags(raw: str, flag_mode: str = "char",
+                 aliases: dict[str, frozenset[str]] | None = None,
+                 ) -> frozenset[str]:
+    """Hunspell flag field -> flag set. Modes: char (default,
+    one flag per character), long (two-char flags), num
+    (comma-separated numbers), UTF-8 (char). AF aliases: a
+    numeric field naming an alias expands to its flag set."""
+    if not raw:
+        return frozenset()
+    if aliases and raw in aliases:
+        return aliases[raw]
+    if flag_mode == "long":
+        return frozenset(raw[i:i + 2]
+                         for i in range(0, len(raw) - 1, 2))
+    if flag_mode == "num":
+        return frozenset(x for x in raw.split(",") if x)
+    return frozenset(raw)
+
+
+def _open_text(path, encoding="utf-8"):
+    """Open a .dic/.aff, transparently gunzipping .gz packs
+    (language packs ship compressed; core files stay plain)."""
+    if str(path).endswith(".gz"):
+        import gzip
+        return gzip.open(path, "rt", encoding=encoding,
+                         errors="replace")
+    return open(path, encoding=encoding, errors="replace")
+
+
+def load_dic_flags(path: str | Path, flag_mode: str = "char",
+                   aliases: dict[str, frozenset[str]] | None = None,
+                   encoding: str = "utf-8",
+                   ) -> dict[str, frozenset[str]]:
+    """Load a Hunspell .dic as {word: affix flags} (morphological
+    fields after whitespace are ignored)."""
     out: dict[str, set[str]] = {}
-    with open(path, encoding="utf-8", errors="replace") as f:
+    with _open_text(path, encoding) as f:
         for i, line in enumerate(f):
-            line = line.strip()
+            line = line.strip().lstrip("\ufeff")
             if not line or (i == 0 and line.isdigit()):
                 continue
             if "/" in line:
                 word, rest = line.split("/", 1)
-                flags = (rest.split() or [""])[0]
+                raw = (rest.split() or [""])[0]
             else:
-                word, flags = line, ""
+                word, raw = line, ""
             word = word.strip().lstrip("*")
             if word:
-                out.setdefault(word, set()).update(flags)
+                out.setdefault(word, set()).update(
+                    _split_flags(raw, flag_mode, aliases))
     return {w: _intern_flags(frozenset(fl)) for w, fl in out.items()}
 
 
@@ -447,6 +480,9 @@ class AffixRules:
     # flag -> (cross-product allowed, [rules])
     pfx: dict[str, tuple[bool, list[AffixRule]]] = field(default_factory=dict)
     sfx: dict[str, tuple[bool, list[AffixRule]]] = field(default_factory=dict)
+    flag_mode: str = "char"   # char | long | num
+    encoding: str = "utf-8"
+    aliases: dict[str, frozenset[str]] = field(default_factory=dict)
 
 
 def parse_aff(path: str | Path) -> AffixRules:
@@ -457,9 +493,38 @@ def parse_aff(path: str | Path) -> AffixRules:
     the plain en_US.aff. Malformed lines are skipped, never fatal.
     """
     rules = AffixRules()
-    with open(path, encoding="utf-8", errors="replace") as f:
-        for line in f:
+    if str(path).endswith(".gz"):
+        import gzip
+        raw = gzip.open(path, "rb").read()
+    else:
+        raw = Path(path).read_bytes()
+    # SET declares the encoding (some packs are ISO8859-x).
+    head = raw[:4096].decode("ascii", errors="ignore")
+    for line in head.splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and parts[0] == "SET":
+            enc = parts[1].strip()
+            try:
+                b"".decode(enc)
+                rules.encoding = enc
+            except (LookupError, UnicodeDecodeError):
+                pass
+        if len(parts) >= 2 and parts[0] == "FLAG":
+            mode = parts[1].strip().lower()
+            rules.flag_mode = {"long": "long", "num": "num"}.get(
+                mode, "char")
+    text = raw.decode(rules.encoding, errors="replace")
+    alias_no = 0
+    for line in text.splitlines():
             parts = line.strip().split()
+            if len(parts) >= 2 and parts[0] == "AF" and \
+                    not parts[1].isdigit():
+                # AF alias definition: AF <flags> (numbered in
+                # order of appearance; .dic refers to the number)
+                alias_no += 1
+                rules.aliases[str(alias_no)] = _split_flags(
+                    parts[1], rules.flag_mode)
+                continue
             if len(parts) < 4 or parts[0] not in ("PFX", "SFX"):
                 continue
             kind, flag = parts[0], parts[1]
@@ -473,7 +538,8 @@ def parse_aff(path: str | Path) -> AffixRules:
             add_flags = _intern_flags(frozenset())
             if "/" in add:
                 add, fl = add.split("/", 1)
-                add_flags = _intern_flags(frozenset(fl))
+                add_flags = _intern_flags(_split_flags(
+                    fl, rules.flag_mode, rules.aliases))
             if add == "0":
                 add = ""
             cond = None
@@ -783,8 +849,20 @@ class SpellChecker:
         self.flags = flags or {}
         self.affix = affix
         self.strict = strict
-        self.alphabet = {"bn": BN_ALPHABET, "hi": HI_ALPHABET}.get(
-            lang, EN_ALPHABET)
+        if lang in ("bn", "hi", "en"):
+            self.alphabet = {"bn": BN_ALPHABET,
+                             "hi": HI_ALPHABET}.get(lang, EN_ALPHABET)
+        else:
+            # Generic pack: alphabet from the dictionary itself
+            # (capped; suggestion generation is quadratic in it).
+            chars: dict[str, int] = {}
+            for w in list(self.words)[:20000]:
+                for ch in w:
+                    if ch.isalpha() or ord(ch) > 0x250:
+                        chars[ch] = chars.get(ch, 0) + 1
+            self.alphabet = "".join(
+                c for c, _ in sorted(chars.items(),
+                                     key=lambda kv: -kv[1])[:90])
         self._known_cache: dict[str, bool] = {}
         self._suggest_cache: dict[str, list[str]] = {}
         self._phonetic_index: _PackedIndex | None = None
@@ -795,28 +873,39 @@ class SpellChecker:
         self.bigrams = _BigramCounts()
 
     def _suffixes(self) -> tuple[str, ...]:
-        return {"bn": BN_SUFFIXES, "hi": HI_SUFFIXES}.get(
-            self.lang, EN_SUFFIXES)
+        return {"bn": BN_SUFFIXES, "hi": HI_SUFFIXES,
+                "en": EN_SUFFIXES}.get(self.lang, ())
 
     # -- reverse affix checking -------------------------------------
     def _undo(self, word: str, kind: str):
-        """Yield (root_candidate, flag, rule) undoing one affix."""
-        table = self.affix.pfx if kind == "PFX" else self.affix.sfx
-        for flag, (_cross, rules) in table.items():
-            for rule in rules:
-                if not rule.add:
-                    continue
-                if kind == "SFX" and word.endswith(rule.add) \
-                        and len(word) > len(rule.add):
-                    root = word[: -len(rule.add)] + (
+        """Yield (root_candidate, flag, rule) undoing one affix.
+        Rules are indexed by their add-string (built once per
+        affix table) so only rules whose add is an actual
+        suffix/prefix of the word are examined — large European
+        affix tables made the naive scan seconds-slow."""
+        cache_attr = "_sfx_by_add" if kind == "SFX" else "_pfx_by_add"
+        index = getattr(self.affix, cache_attr, None)
+        if index is None:
+            table = self.affix.pfx if kind == "PFX" else self.affix.sfx
+            index = {}
+            for flag, (_cross, rules) in table.items():
+                for rule in rules:
+                    if rule.add:
+                        index.setdefault(rule.add, []).append(
+                            (flag, rule))
+            setattr(self.affix, cache_attr, index)
+        if kind == "SFX":
+            for i in range(1, len(word)):
+                for flag, rule in index.get(word[i:], ()):
+                    root = word[:i] + (
                         "" if rule.strip == "0" else rule.strip)
-                elif kind == "PFX" and word.startswith(rule.add) \
-                        and len(word) > len(rule.add):
-                    root = ("" if rule.strip == "0" else rule.strip) \
-                        + word[len(rule.add):]
-                else:
-                    continue
-                yield root, flag, rule
+                    yield root, flag, rule
+        else:
+            for i in range(1, len(word)):
+                for flag, rule in index.get(word[:i], ()):
+                    root = ("" if rule.strip == "0"
+                            else rule.strip) + word[i:]
+                    yield root, flag, rule
 
     def _root_ok(self, root: str, flag: str, rule: AffixRule) -> bool:
         return flag in self.flags.get(root, frozenset()) and (
@@ -825,12 +914,24 @@ class SpellChecker:
     def _affix_known(self, w: str) -> bool:
         if not self.affix or not self.flags:
             return False
-        forms = [w, w.lower()] if self.lang == "en" else [w]
+        # Huge generated affix tables (hu/sr/pt: 25k+ rules):
+        # direct affix undo only — continuation/cross-product
+        # search is combinatorial there. bn/en/hi tables are
+        # small and keep the full search (benchmark unchanged).
+        if not hasattr(self.affix, "_rule_count"):
+            self.affix._rule_count = sum(
+                len(r) for _c, r in list(self.affix.sfx.values())
+                + list(self.affix.pfx.values()))
+        deep = self.affix._rule_count <= 6000
+        forms = [w, w.lower(), w.capitalize()] \
+            if self.lang not in ("bn", "hi") else [w]
         for word in forms:
             for kind in ("SFX", "PFX"):
                 for root, flag, rule in self._undo(word, kind):
                     if self._root_ok(root, flag, rule):
                         return True
+                    if not deep:
+                        continue
                     # Continuation: root is itself derived by a rule
                     # whose add_flags allow this flag.
                     for kind2 in ("SFX", "PFX"):
@@ -874,10 +975,12 @@ class SpellChecker:
             return False
         if self.lang == "hi" and w in HI_KNOWN_MISSPELLINGS:
             return False
-        if w in BN_COMMON or w.lower() in EN_COMMON \
+        if (self.lang == "bn" and w in BN_COMMON) \
+                or (self.lang == "en" and w.lower() in EN_COMMON) \
                 or (self.lang == "hi" and w in HI_COMMON):
             return True
-        cands = [w, w.lower(), w.capitalize()] if self.lang == "en" else [w]
+        cands = [w, w.lower(), w.capitalize(), w.title()] \
+            if self.lang not in ("bn", "hi") else [w]
         for c in cands:
             if c in self.words or c.lower() in self.personal \
                     or c in self.extra or c.lower() in self.extra:
@@ -1177,8 +1280,8 @@ class SpellChecker:
         that one-edit generation over the raw .dic misses, without
         the quadratic two-edit search. Lazy-built, ~30k forms."""
         if self._deletion_index is None:
-            common = {"en": EN_COMMON, "hi": HI_COMMON}.get(
-                self.lang, BN_COMMON)
+            common = {"en": EN_COMMON, "hi": HI_COMMON,
+                      "bn": BN_COMMON}.get(self.lang, set())
             vocab = sorted(
                 w for w in set(self.freq_rank) | self.extra | common
                 if len(w) >= 3)
@@ -1253,6 +1356,8 @@ class SpellChecker:
                 if cand.endswith("s"):
                     adj -= 0.3  # he go -> goes
             return adj
+        if self.lang != "bn":
+            return adj
         # Bengali pattern context (2026-12-21): infinitive before
         # হবে/পারে/চাই, noun after demonstrative/possessive and
         # before postpositions. Re-ranks only.
@@ -1314,8 +1419,8 @@ class SpellChecker:
     def _suggest_uncached(self, w: str, limit: int = 5,
                           prev_word=None, next_word=None) -> list[str]:
         low = w.lower() if self.lang == "en" else w
-        common = {"en": EN_COMMON, "hi": HI_COMMON}.get(
-                self.lang, BN_COMMON)
+        common = {"en": EN_COMMON, "hi": HI_COMMON,
+                  "bn": BN_COMMON}.get(self.lang, set())
         priority: list[str] = []
         priority_bonus: dict[str, float] = {}
         if self.lang == "hi":
@@ -1474,11 +1579,21 @@ class SpellChecker:
         _transp = [low[:i] + low[i + 1] + low[i] + low[i + 2:]
                    for i in range(len(low) - 1)] \
             if self.lang == "en" else []
-        cands = [c for c in list(_edits1(low, self.alphabet)) + _transp
-                 if c in self.words or c in common or c in self.extra
-                 or self._attested(c)
-                 or (self.lang == "bn" and self._root_known(c))
-                 or (self.lang == "en" and self.known(c))]
+        if self.lang in ("bn", "en", "hi"):
+            cands = [c for c in list(_edits1(low, self.alphabet))
+                     + _transp
+                     if c in self.words or c in common
+                     or c in self.extra or self._attested(c)
+                     or (self.lang == "bn" and self._root_known(c))
+                     or (self.lang != "bn" and self.known(c))]
+        else:
+            # Generic pack: direct dictionary admission first;
+            # affix-known admission only for same-prefix
+            # candidates (full known() over every edit is far too
+            # slow with large European affix tables).
+            cands = [c for c in _edits1(low, self.alphabet)
+                     if c in self.words or c in self.extra
+                     or (c[:2] == low[:2] and self.known(c))]
         # Deletion-index candidates (distance<=2, attested forms):
         # rescues inflected targets and empty-suggestion cases.
         for _dc in self._deletion_candidates(low):
@@ -14939,6 +15054,111 @@ class BnEnChecker:
         self._hi_tried = hi_checker is not None
         self._personal = personal
         self.long_sentence_words = long_sentence_words
+        # Generic language packs (features/languages.py registry):
+        # lazy-loaded only when their script appears or the user
+        # selects the language. Core bn/en/hi behaviour unchanged.
+        self._packs: dict[str, SpellChecker | None] = {}
+        self.selected_languages: list[str] = []
+
+    def set_languages(self, codes: list[str]) -> list[str]:
+        """User-selected languages (locale defaults or manual).
+        Ambiguous scripts (Latin/Devanagari/Arabic/Cyrillic/
+        Bengali) are then checked against the selected pack too.
+        Returns codes whose pack data is present."""
+        self.selected_languages = list(codes)
+        return [c for c in codes if self.pack_checker(c) is not None]
+
+    def pack_checker(self, code: str):
+        """Lazy generic pack loader: registry entry + data file
+        is all a new language needs. Blocked/segmenter languages
+        and missing data return None (never flagged)."""
+        if code in self._packs:
+            return self._packs[code]
+        checker = None
+        try:
+            from features.languages import LANGUAGES
+        except Exception:
+            LANGUAGES = {}
+        lang = LANGUAGES.get(code)
+        if lang and lang.dic_stem and lang.status in ("pack", "core"):
+            words, flags, affix = _load_language(lang.dic_stem)
+            if words:
+                checker = SpellChecker(words, code, self._personal,
+                                       flags, affix)
+                checker.freq_rank = _load_freq(
+                    f"{code}_freq.txt", code)
+                checker.extra = _load_extra(f"{code}_extra.txt")
+        self._packs[code] = checker
+        return checker
+
+    def _generic_issues(self, text: str, issues: list) -> list:
+        """Spelling warnings for non-core languages.
+
+        Unique-script packs present on disk check automatically
+        (Tamil, Telugu, Kannada, Gujarati, Gurmukhi, Sinhala,
+        Hangul, Tibetan...). Ambiguous scripts check only when
+        the user selected that language, and a word known in the
+        selected pack removes the core-language flag. Unknown
+        script / missing pack = never flagged. Generic packs are
+        warning-only: a correct rare word/name must never become
+        a red error (robustness rule)."""
+        try:
+            from features.languages import (LANGUAGES,
+                                            SCRIPT_DEFAULT_LANG,
+                                            script_of, tokens as _ltoks)
+        except Exception:
+            return issues
+        by_start = {i.start: i for i in issues}
+        drop: set[int] = set()
+        extra_issues: list = []
+        selected = [c for c in self.selected_languages
+                    if c not in ("bn", "en", "hi")]
+        sel_by_script: dict[str, str] = {}
+        for code in selected:
+            lang = LANGUAGES.get(code)
+            if lang:
+                sel_by_script.setdefault(lang.script, code)
+        no_space = {"thai", "lao", "khmer", "myanmar", "han",
+                    "japanese", "tibetan"}
+        for w, start, end, _lang in _ltoks(text):
+            if any(ch.isdigit() for ch in w) or len(w) < 2:
+                continue
+            script = script_of(w)
+            if script in ("han", "japanese"):
+                continue  # segmenter languages: never flag
+            code = sel_by_script.get(script)
+            if code is None and script not in (
+                    "bengali", "devanagari", "arabic", "latin",
+                    "cyrillic"):
+                code = SCRIPT_DEFAULT_LANG.get(script)
+            if not code or code in ("bn", "en", "hi", "ur"):
+                continue
+            checker = self.pack_checker(code)
+            if checker is None or not checker.words:
+                continue
+            if script in no_space and len(w) > 24:
+                continue  # unsegmented sentence run, not a word
+            if checker.known(w):
+                if start in by_start and \
+                        by_start[start].kind == "spelling":
+                    drop.add(start)
+                continue
+            sugs = checker.suggest(w)
+            if start in by_start:
+                old = by_start[start]
+                if old.kind == "spelling" and sugs:
+                    old.suggestions = sugs
+                    old.lang = code
+                    old.severity = "warning"
+                continue
+            if script in ("bengali", "devanagari", "latin"):
+                continue  # core checker already judged it
+            extra_issues.append(_issue(
+                start, end, w, "spelling", code, sugs,
+                severity="warning",
+                explanation="শব্দটা এই ভাষার অভিধানে পাওয়া "
+                            "যায়নি — বানান ভুল হতে পারে।"))
+        return [i for i in issues if i.start not in drop] + extra_issues
 
     @property
     def hi(self):
@@ -15248,6 +15468,7 @@ class BnEnChecker:
             issues.append(_issue(m.start(), m.end(), m.group(),
                                  "double-space", "bn", [" "],
                                  severity="warning"))
+        issues = self._generic_issues(text, issues)
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -15290,9 +15511,10 @@ def _candidate_dirs() -> list[Path]:
 
 def find_dic(name: str) -> Path | None:
     for d in _candidate_dirs():
-        p = d / name
-        if p.is_file():
-            return p
+        for p in (d / name, d / "packs" / name,
+                  d / (name + ".gz"), d / "packs" / (name + ".gz")):
+            if p.is_file():
+                return p
     return None
 
 
@@ -15306,10 +15528,6 @@ def _load_language(stem: str):
     dic_path = find_dic(stem + ".dic")
     if not dic_path:
         return set(), {}, None
-    try:
-        flags = load_dic_flags(dic_path)
-    except OSError:
-        return set(), {}, None
     affix = None
     aff_path = find_dic(stem + ".aff")
     if aff_path:
@@ -15317,6 +15535,14 @@ def _load_language(stem: str):
             affix = parse_aff(aff_path)
         except OSError:
             affix = None
+    try:
+        flags = load_dic_flags(
+            dic_path,
+            flag_mode=affix.flag_mode if affix else "char",
+            aliases=affix.aliases if affix else None,
+            encoding=affix.encoding if affix else "utf-8")
+    except OSError:
+        return set(), {}, None
     # Keep every root in flags (empty flag sets are one interned
     # frozenset, shared) so SpellChecker.words can be a view on
     # flags.keys() instead of a second set of the same strings.
