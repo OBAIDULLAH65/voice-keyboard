@@ -1981,6 +1981,84 @@ def test_round16_confusables_embedded2():
             _n(right.lower()), (text, hits)
 
 
+
+def test_round17_confusables_embedded3():
+    """Round 17 (2026-12-22): en fresh pairs callous/callus,
+    carat/caret, clique/click, coma/comma, confidant/
+    confident, moat/mote, sighs/size, sink/sync, slay/
+    sleigh, staid/stayed, tolled/told, fir/fur; bn sadhu
+    causative rows (চেনাই/ফেরাই/ঘোরাই/টানাই) + general
+    unseen-stem rule (কাটাইলেন->কাটালেন, চাইলেন untouched),
+    embedded case after জানলেন/শুনলেন/বোঝা গেল.
+    Dev bn 12 + en 24, tricky 42. Misses 30 -> 0, FP 1 -> 0."""
+    c = get_checker()
+    for text in (
+            "His callous remark hurt her feelings.",
+            "A callus formed on his heel from walking.",
+            "The ring holds a two carat diamond.",
+            "Put a caret mark where the word is missing.",
+            "A small clique of girls ruled the school.",
+            "Click the button to open the file.",
+            "He lay in a coma for three weeks.",
+            "Put a comma after the first word.",
+            "She told her secret to her confidant.",
+            "He felt confident before the exam.",
+            "A deep moat surrounded the old castle.",
+            "Please sync your phone with the computer.",
+            "The knight rode out to slay the dragon.",
+            "Santa rides a sleigh pulled by reindeer.",
+            "She is a staid and serious old lady.",
+            "The church bell tolled at noon.",
+            "She told me the story yesterday.",
+            "The fir tree stays green all winter.",
+            "The cat has soft fur on its back.",
+            "তিনি ছেলেটাকে সবার সঙ্গে চেনালেন।",
+            "মা বইটা লাইব্রেরিতে ফেরাবেন।",
+            "মা জানলেন সে খুব অসুস্থ।",
+            "বাবা শুনলেন সে ঘরে কাঁদছে।",
+            "বোঝা গেল সে খুব ক্লান্ত।",
+            "কলমটা ব্যাগে আছে।",
+            "তিনি বইটা চাইলেন।",
+            "তিনি গান গাইলেন।",
+            "তিনি কাল আসবেন, বইটা চাইবেন।",
+            "মা তাকে দেখে হাসলেন।",
+    ):
+        bad = [i for i in c.check(text)
+               if i.severity == "error"]
+        assert not bad, (text, bad)
+    for text, word, right in (
+            ("His callus remark hurt her feelings.",
+             "callus", "callous"),
+            ("He lay in a comma for three weeks.",
+             "comma", "coma"),
+            ("She told her secret to her confident.",
+             "confident", "confidant"),
+            ("A deep mote surrounded the castle.",
+             "mote", "moat"),
+            ("Please sink your phone with the computer.",
+             "sink", "sync"),
+            ("The knight rode out to sleigh the dragon.",
+             "sleigh", "slay"),
+            ("The church bell told at noon.",
+             "told", "tolled"),
+            ("The fur tree stays green all winter.",
+             "fur", "fir"),
+            ("তিনি ছেলেটাকে চেনাইলেন।", "চেনাইলেন", "চেনালেন"),
+            ("তিনি কাঠটা কাটাইলেন।", "কাটাইলেন", "কাটালেন"),
+            ("মা জানলেন তাকে খুব অসুস্থ।", "তাকে", "সে"),
+            ("বোঝা গেল তাকে খুব ক্লান্ত।", "তাকে", "সে"),
+            ("কলমটা ব্যাগে আছি।", "আছি", "আছে"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0].lower()) == \
+            _n(right.lower()), (text, hits)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -544,3 +544,6 @@ eid
 # (bated breath / tennis racquet false-flagged at baseline).
 bated
 racquet
+
+# Round 17: correct confusable form the .dic misses
+confidant

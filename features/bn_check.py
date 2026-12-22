@@ -1753,6 +1753,16 @@ _BN_SADHU_VERBS = [
      "ধুইয়েছে"),
     ("মোছাই", "মুছিয়ে", "মোছাল", "মোছাবে", "মোছাচ্ছে",
      "মুছিয়েছে"),
+    # Round 17: more causative rows (চেনাই/ফেরাই/ঘোরাই/
+    # টানাই class: চেনাইলেন->চেনালেন, ফেরাইবেন->ফেরাবেন).
+    ("চেনাই", "চিনিয়ে", "চেনাল", "চেনাবে", "চেনাচ্ছে",
+     "চিনিয়েছে"),
+    ("ফেরাই", "ফিরিয়ে", "ফেরাল", "ফেরাবে", "ফেরাচ্ছে",
+     "ফিরিয়েছে"),
+    ("ঘোরাই", "ঘুরিয়ে", "ঘোরাল", "ঘোরাবে", "ঘোরাচ্ছে",
+     "ঘুরিয়েছে"),
+    ("টানাই", "টানিয়ে", "টানাল", "টানাবে", "টানাচ্ছে",
+     "টানিয়েছে"),
 ]
 _BN_SADHU_PAST_EXC = {"হলো": ("হলেন", "হলাম"),
                       "এলো": ("এলেন", "আসলাম")}
@@ -1811,6 +1821,32 @@ for _w13 in ("বাড়িতে", "বাড়িতাম", "বাড়�
 BN_SADHU_TO_CHOLITO = {k.rstrip("2"): v
                        for k, v in BN_SADHU_TO_CHOLITO.items()
                        if k.rstrip("2") != v}
+
+
+def _bn_sadhu_causative_fix(word):
+    """Round 17 generalisation: সাধু causative past/future/
+    continuous on an unseen আ-stem (কাটাইলেন->কাটালেন,
+    বাঁধাইবেন->বাঁধাবেন, চেনাইতেছে->চেনাচ্ছে). The stem must
+    end in া and be at least 3 codepoints, so correct চলিত
+    monosyllabic stems stay untouched (চাইলেন/গাইলেন/
+    চাইবেন/গাইবেন are correct, never flagged). Conjunctive
+    -ইয়া and perfect -ইয়াছে change the stem vowel for some
+    verbs (শোনাইয়া->শুনিয়ে), so those stay table-only."""
+    for sadhu_suf, cholito_suf in (
+            ("ইতেছেন", "চ্ছেন"), ("ইতেছি", "চ্ছি"),
+            ("ইতেছে", "চ্ছে"), ("ইলেন", "লেন"),
+            ("ইলাম", "লাম"), ("ইবেন", "বেন"),
+            ("ইলে", "লে"), ("ইবে", "বে")):
+        # Bare -ইল is NOT generalised: loan nouns end in
+        # াইল too (মোবাইল/প্রোফাইল/স্টাইল must never flag);
+        # known-verb bare past stays table-only.
+        suf = _norm_bn(sadhu_suf)
+        if word.endswith(suf):
+            stem = word[:-len(suf)]
+            if len(stem) >= 3 and stem.endswith("া"):
+                return stem + _norm_bn(cholito_suf)
+            return None
+    return None
 BN_CHOLITO_MARKERS = {
     "করে", "হয়ে", "গিয়ে", "করছি", "হচ্ছে", "তার", "তারা",
     "এটা", "সেটা", "ওটা", "যেটা", "করব", "হবে", "খেয়ে",
@@ -7311,6 +7347,53 @@ def _rule_issues(text: str, tokens, strict: bool,
                     issues.append(_issue(
                         start, end, w, "confusable", "en",
                         [_fix16], severity="warning"))
+        # --- Round 17 confusables (slot-guarded, warning):
+        # callous/callus, carat/caret, clique/click,
+        # coma/comma, confidant/confident, moat/mote,
+        # sighs/size, sink/sync, slay/sleigh, staid/stayed,
+        # tolled/told, fir/fur.
+        for _typed, _fix, _prevs, _nexts, _sent in (
+                ('callus', 'callous', ('his', 'her', 'a', 'the'), ('remark', 'attitude', 'behaviour', 'behavior', 'words', 'disregard'), ('hurt', 'feelings', 'shocked', 'cruel')),
+                ('callous', 'callus', ('a', 'the'), (), ('heel', 'hand', 'foot', 'formed', 'walking', 'skin')),
+                ('caret', 'carat', ('two', 'one', 'a'), ('diamond', 'gold', 'ring'), ('diamond', 'gold')),
+                ('carat', 'caret', ('a', 'the'), ('mark',), ('missing', 'word', 'proof')),
+                ('click', 'clique', ('small', 'a', 'the'), ('of',), ('girls', 'school', 'group', 'ruled', 'exclusive')),
+                ('clique', 'click', ('the', 'a', 'one'), ('of',), ('lock', 'mouse', 'button', 'shut', 'door')),
+                ('comma', 'coma', ('a', 'the'), (), ('weeks', 'month', 'accident', 'patient', 'woke', 'lay')),
+                ('coma', 'comma', ('a', 'the'), ('after', 'before'), ('word', 'list', 'sentence')),
+                ('confident', 'confidant', ('her', 'his', 'my', 'their'), (), ('secret', 'told', 'shared', 'news', 'trust')),
+                ('confidant', 'confident', ('felt', 'feel', 'feels', 'was', 'is', 'very', 'more'), (), ('exam', 'before', 'himself', 'herself')),
+                ('mote', 'moat', ('deep', 'a', 'the'), (), ('castle', 'fort', 'water', 'surrounded', 'around')),
+                ('moat', 'mote', ('a', 'the'), ('of',), ('dust', 'sunlight', 'eye')),
+                ('size', 'sighs', ('what',), ('of',), ('relief', 'ended', 'gave')),
+                ('sighs', 'size', ('the', 'what'), ('of',), ('shirt', 'shoes', 'large', 'small', 'dress')),
+                ('sync', 'sink', (), ('the', 'a'), ('boat', 'ship', 'water', 'fills')),
+                ('sink', 'sync', ('please', 'to', 'will'), ('your', 'the', 'my'), ('phone', 'computer', 'files', 'data', 'laptop', 'office')),
+                ('sleigh', 'slay', ('to', 'will', 'would'), ('the', 'a'), ('dragon', 'monster', 'knight', 'hero')),
+                ('slay', 'sleigh', ('a', 'the'), (), ('santa', 'reindeer', 'pulled', 'snow', 'rides')),
+                ('stayed', 'staid', ('a', 'the', 'very'), ('and',), ('lady', 'serious', 'old', 'clothes', 'quiet')),
+                ('staid', 'stayed', ('we', 'he', 'she', 'they', 'i'), (), ('hotel', 'village', 'home', 'nights', 'week')),
+                ('told', 'tolled', ('bell',), (), ('noon', 'funeral', 'slowly', 'dead', 'church', 'king')),
+                ('tolled', 'told', ('she', 'he', 'they', 'we'), ('me', 'us', 'him', 'her', 'them'), ('story', 'yesterday', 'truth')),
+                ('fur', 'fir', ('the', 'a'), ('tree', 'trees'), ('green', 'winter', 'pine', 'hill', 'grow')),
+                ('fir', 'fur', ('soft', 'thick', 'the'), (), ('cat', 'dog', 'back', 'coat', 'animal')),
+                ):
+            if low == _typed and \
+                    (not _prevs or _plow in _prevs) and \
+                    (not _nexts or nlow in _nexts) and \
+                    (not _sent or _sent_en & set(_sent)):
+                _fix17 = (_fix.capitalize()
+                          if w[:1].isupper() else _fix)
+                _exist17 = [i for i in issues
+                            if i.start == start]
+                if _exist17:
+                    if _fix17 in _exist17[0].suggestions:
+                        _exist17[0].suggestions.remove(_fix17)
+                    _exist17[0].suggestions.insert(0, _fix17)
+                else:
+                    issues.append(_issue(
+                        start, end, w, "confusable", "en",
+                        [_fix17], severity="warning"))
         # borne in mind is correct; was borne in <place>
         # is born (round 12).
         if low == "borne" and _plow in ("was", "were") and \
@@ -8867,7 +8950,11 @@ def _rule_issues(text: str, tokens, strict: bool,
             # Round 16: বুঝলেন/দেখলেন frames (মা বুঝলেন তাকে
             # অসুস্থ, বাবা দেখলেন তাকে খেলছে); also weak.
             "বুঝল", "বুঝলেন", "বুঝেছে",
-            "দেখল", "দেখলেন", "দেখেছে")}
+            "দেখল", "দেখলেন", "দেখেছে",
+            # Round 17: জানলেন/শুনলেন frames (মা জানলেন
+            # তাকে অসুস্থ, বাবা শুনলেন তাকে কাঁদছে); weak.
+            "জানল", "জানলেন", "জানলাম", "জেনেছে",
+            "শুনলেন", "শুনেছে")}
         _starts14 = [0]
         _weak15 = set()
         for _i14, _w14 in enumerate(_w13all):
@@ -8887,7 +8974,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "ভাবল", "ভাবলেন", "ভেবেছে",
                             "ভাবছে", "বুঝল", "বুঝলেন",
                             "বুঝেছে", "দেখল", "দেখলেন",
-                            "দেখেছে")}:
+                            "দেখেছে", "জানল", "জানলেন",
+                            "জানলাম", "জেনেছে", "শুনল",
+                            "শুনলাম", "শুনলেন", "শুনেছে")}:
                         _weak15.add(_st14)
             # খবর/সংবাদ এলো + clause (round 15)
             if _w14 == _norm_bn("এলো") and _i14 and \
@@ -8905,7 +8994,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                     (_w14 == _norm_bn("হলো") and
                      _w13all[_i14 - 1] == _norm_bn("মনে")) or
                     (_w14 == _norm_bn("গেল") and
-                     _w13all[_i14 - 1] == _norm_bn("শোনা"))):
+                     _w13all[_i14 - 1] in {
+                         _norm_bn("শোনা"),
+                         # Round 17: বোঝা গেল তাকে ক্লান্ত.
+                         _norm_bn("বোঝা")})):
                 _starts14.append(_i14 + 1)
                 _weak15.add(_i14 + 1)
             if _w14 == _norm_bn("যে") and _i14 + 1 < len(_w13all):
@@ -8968,7 +9060,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                             # খেলছে, তাকে প্রথম হয়েছে).
                             "অসুস্থ", "খেলছে", "হয়েছে",
                             "হয়েছেন", "কাঁদছে", "হাসছে",
-                            "ঘুমাচ্ছে", "করেছি")}
+                            "ঘুমাচ্ছে", "করেছি",
+                            # Round 17 state predicates.
+                            "ক্লান্ত", "ক্ষুধার্ত", "তৃষ্ণার্ত",
+                            "ব্যস্ত", "রাগী", "খুশি", "দুঃখী")}
                         for x in _rest13):
                     # সে ভাবল তাকে ডাকবে: তাকে is the object
                     # of a transitive verb, stays correct.
@@ -9094,13 +9189,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "ইলেন", "ইলে", "ছিলাম", "ছিলেন")):
             return False
         return tw.endswith(("লাম", "লেন", "ছি", "ছে", "ছেন", "ছো"))
-    _sadhu_count = sum(1 for w in bn_words
-                       if w in BN_SADHU_TO_CHOLITO)
+    _sadhu_count = sum(
+        1 for w in bn_words
+        if w in BN_SADHU_TO_CHOLITO
+        or _bn_sadhu_causative_fix(w))
     if any(_cholito_marker(w) for w in bn_words) \
             or _sadhu_count == 1:
         for w, start, end, lang in tokens:
-            if lang == "bn" and _norm_bn(w) in BN_SADHU_TO_CHOLITO:
-                fix = BN_SADHU_TO_CHOLITO[_norm_bn(w)]
+            if lang == "bn" and (
+                    _norm_bn(w) in BN_SADHU_TO_CHOLITO
+                    or _bn_sadhu_causative_fix(_norm_bn(w))):
+                fix = BN_SADHU_TO_CHOLITO.get(
+                    _norm_bn(w)) or _bn_sadhu_causative_fix(
+                    _norm_bn(w))
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:
                 # আমি যাইবে -> যাব, আপনি যাইবে -> যাবেন.
                 if _norm_bn(w).endswith(_norm_bn("ইবে")):
