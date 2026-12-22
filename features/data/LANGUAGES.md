@@ -9,11 +9,11 @@ built packs: `PACKS.md` in this folder.
 
 ## Status summary
 - **Core (bundled in app):** bn, en, hi — ~6 MB data.
-- **Pack-ready (141):** clean-licence verified, pruned to
+- **Pack-ready (171):** clean-licence verified, pruned to
   ≤70,000 roots, gzip lazy-download packs in
   `features/data/packs/` (repo) → served to the app into
   `models/` only when chosen/locale-default. Typical pack
-  0.1–0.3 MB compressed; all 141 together ~28 MB.
+  0.1–0.3 MB compressed; all 171 together ~23 MB.
   Asia: ar, as, mr, te, ta, kn, gu, pa, ne, si, fa, id, vi,
   th, lo, ko, bo, ku, tr, ml, ms, tl, kk, uz (Cyrillic), hy,
   ka, tk, az, ckb, dz. Europe: es, fr, de, pt, it, nl, pl,
@@ -40,7 +40,15 @@ built packs: `PACKS.md` in this folder.
   lus/eu/ky/tg via kaikki.org Wiktionary CC BY-SA 4.0
   (eu/ky pruned to 70k shortest forms; mag/mni thin).
   No kaikki file: vec/se/min/ht/gn/ay/nah/kha.
-- **Planned (120):** registry entry with script/tier/source
+  Batch 6 (2026-12-23, +30 = 171): ast/ug/pi/io/ba/rm/krl/
+  udm/myv/os/ce/av/tyv/za/shn/om/ti/bm/chr/iu/grt/haw/sm/
+  to/fj/oj/dak/lkt/moh/cho via kaikki.org Wiktionary
+  CC BY-SA 4.0 (ast/ug pruned to 70k shortest; pi
+  Devanagari forms only; bm/iu/sm/to/fj/dak/lkt thin).
+  No kaikki file for doi/bho/tn/ts/ve/nr/lg/ff/kg/kab/fil/
+  rw and most remaining planned (checked 2026-12-23) —
+  those need Wiktionary lemma lists or another clean source.
+- **Planned (90):** registry entry with script/tier/source
   candidate; licence must be verified in the data itself
   before bundling (Urdu rule). Includes doi,
   brx, bal, skr, hno, brh, scl, khw, thr, tmg, new,

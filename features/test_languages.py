@@ -578,5 +578,52 @@ for _code, _w in [("ee", "aʋatsotso"), ("ee", "núŋlɔ̀lá"),
           not [i for i in c.check(_w) if i.severity == "error"])
 c.set_languages([])
 
+# ---- Language pack batch 6 (2026-12-23): 30 new packs ----
+# ast/ug/pi/io/ba/rm/krl/udm/myv/os/ce/av/tyv/za/shn/om/ti/
+# bm/chr/iu/grt/haw/sm/to/fj/oj/dak/lkt/moh/cho, all
+# Wiktionary CC BY-SA 4.0 via kaikki.org (ast/ug pruned to
+# 70k shortest forms; pi Devanagari only). Warning-only.
+_BATCH6 = ["ast", "ug", "pi", "io", "ba", "rm", "krl", "udm",
+           "myv", "os", "ce", "av", "tyv", "za", "shn", "om",
+           "ti", "bm", "chr", "iu", "grt", "haw", "sm", "to",
+           "fj", "oj", "dak", "lkt", "moh", "cho"]
+check("batch6 all pack status",
+      all(_L[code].status == "pack" for code in _BATCH6)
+      and _sum["status"].get("pack", 0) >= 171)
+for _code in _BATCH6:
+    c.set_languages([_code, "en"])
+    _chk = c.pack_checker(_code)
+    _words = sorted(
+        w for w in _chk.words if len(w) >= 5 and all(
+            ch.isalpha() or _ud.category(ch).startswith("M")
+            for ch in w))
+    _step = max(1, len(_words) // 30)
+    _sample = _words[::_step][:30]
+    _fp = [w for w in _sample
+           if [i for i in c.check(w) if i.severity == "error"]]
+    check(f"batch6 {_code} correct FP error 0/{len(_sample)}",
+          not _fp)
+    _caught = _n = 0
+    for _w in [w for w in _sample if len(w) >= 6][:15]:
+        _typo = _w[:len(_w) // 2] + _w[len(_w) // 2 + 1:]
+        if _chk.known(_typo):
+            continue
+        _n += 1
+        _hits = [i for i in c.check(_typo) if i.word == _typo
+                 and i.severity == "warning" and i.suggestions]
+        _caught += bool(_hits)
+    check(f"batch6 {_code} typo warning {_caught}/{_n}",
+          _n == 0 or _caught >= max(1, int(_n * 0.8)))
+c.set_languages([])
+
+# Modifier letters / combining accents must not fragment:
+# Hawaiian ʻokina, Mohawk ʼ, Chechen combining macron.
+for _code, _w in [("haw", "hoʻolohe"), ("moh", "atókwaʼ"),
+                  ("ce", "а̄нгалин"), ("av", "бу́кӀа")]:
+    c.set_languages([_code, "en"])
+    check(f"batch6 {_code} {_w} no error",
+          not [i for i in c.check(_w) if i.severity == "error"])
+c.set_languages([])
+
 print("ALL PASS" if not FAIL else f"FAILURES: {FAIL}")
 sys.exit(1 if FAIL else 0)
