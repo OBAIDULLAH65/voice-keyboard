@@ -22,9 +22,21 @@ Wiktionary CC BY-SA 4.0 lemma lists (en.wiktionary; Igbo
 also ig.wiktionary titles — no kaikki per-language file,
 Aspell, wooorm or Debian pack exists for mai/ig; Maithili
 is a thin 162-word starter) and xh/kok/sat/ss/sn/st via
-kaikki.org wiktextract CC BY-SA 4.0. Pruning/thin lists
+kaikki.org wiktextract CC BY-SA 4.0. Batch 5 (2026-12-23,
+26 packs) added mag/mni/co/li/sc/nap/scn/tt/cv/sah/ilo/
+hil/ban/ace/tet/so/mg/ny/wo/ee/ak/ln/lus/eu/ky/tg, all
+Wiktionary CC BY-SA 4.0 via kaikki.org wiktextract
+(lemmas + inflected forms, script-filtered; eu/ky pruned
+to 70,000 shortest forms — this bypasses the unverified
+wooorm Basque licence and the unverified Aspell Kyrgyz
+cwl decode, neither of which was used; mag 77 and mni 440
+are thin starters). No kaikki file exists for vec/se/min/
+ht/gn/ay/nah/kha (checked 2026-12-23). Pruning/thin lists
 mean rare words become amber warnings, never red errors.
 
+| ace | Acehnese | 592→592 | 0.002 | Wiktionary (Acehnese) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin |
+| ak | Akan | 1,860→1,860 | 0.006 | Wiktionary (Akan) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
+| ban | Balinese | 693→693 | 0.002 | Wiktionary (Balinese) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin |
 | ceb | Cebuano | 16,457→16,457 | 0.05 | Wiktionary (Cebuano) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | code | language | roots upstream→pack | download MB | source / licence |
 |---|---|---|---|---|
@@ -41,17 +53,21 @@ mean rare words become amber warnings, never red errors.
 | bs | Bosnian | 30,442→30,442 | 0.11 | LibreOffice dictionaries bs_BA, licence in pack dir |
 | ca | Catalan | 200,071→70,000 | 0.24 | LibreOffice dictionaries ca, GPL-2.0/LGPL-2.1 |
 | ckb | Kurdish (Sorani) | 21,991→21,991 | 0.11 | LibreOffice dictionaries ckb, CC-BY-SA-4.0 (Sina Ahmadi) |
+| co | Corsican | 3,655→3,655 | 0.01 | Wiktionary (Corsican) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | cs | Czech | 261,130→70,000 | 0.24 | LibreOffice dictionaries cs_CZ, GPL-2.0 |
 | csb | Kashubian | 5,107→5,107 | 0.017 | GNU Aspell csb 0.02-0, GPL-2+; wordlist-only |
+| cv | Chuvash | 1,794→1,794 | 0.006 | Wiktionary (Chuvash) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | cy | Welsh | 71,922→70,000 | 0.28 | wooorm dictionary-cy 2.0.0, LGPL-3.0 |
 | da | Danish | 158,772→70,000 | 0.28 | LibreOffice dictionaries da_DK, GPL-2.0/LGPL-2.1/MPL-1.1 |
 | de | German | 250,836→70,000 | 0.29 | LibreOffice dictionaries de, GPL-2.0/GPL-3.0 (igerman98) |
 | dv | Dhivehi | 2,016→2,016 | 0.007 | Wiktionary (Dhivehi) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | dz | Dzongkha | 401→401 | 0.0 | Debian hunspell-dz 0.1.0, CC0-1.0; small list |
+| ee | Ewe | 1,077→1,077 | 0.004 | Wiktionary (Ewe) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | el | Greek | 828,806→70,000 | 0.21 | LibreOffice dictionaries el_GR, GPL-2.0/LGPL-2.1/MPL-1.1 |
 | eo | Esperanto | 29,377→29,377 | 0.15 | LibreOffice dictionaries eo, licence in pack dir |
 | es | Spanish | 55,820→55,820 | 0.23 | LibreOffice dictionaries es, licence in pack dir |
 | et | Estonian | 282,173→70,000 | 0.23 | LibreOffice dictionaries et_EE, LGPL-2.1+ |
+| eu | Basque | 211,659→70,000 | 0.159 | Wiktionary (Basque) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, pruned to 70,000 shortest forms; wooorm licence unverified, not used |
 | fa | Persian | 100,909→70,000 | 0.26 | LibreOffice dictionaries fa_IR (Lilak), Apache-2.0 |
 | fi | Finnish | 87,588→70,000 | 0.196 | GNU Aspell fi 0.7-0, GPL-2+; wordlist-only |
 | fo | Faroese | 120,717→70,000 | 0.37 | wooorm dictionary-fo 3.0.0, GPL-2.0/LGPL-2.1/MPL-1.1 |
@@ -65,6 +81,7 @@ mean rare words become amber warnings, never red errors.
 | gu | Gujarati | 168,952→70,000 | 0.22 | LibreOffice dictionaries gu_IN (Utkarsh), GPL |
 | gv | Manx | 27,072→27,072 | 0.077 | GNU Aspell gv 0.50-0, GPL-2+; wordlist-only |
 | ha | Hausa | 3,703→3,703 | 0.012 | Wiktionary (Hausa) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
+| hil | Hiligaynon | 3,248→3,248 | 0.01 | Wiktionary (Hiligaynon) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | hr | Croatian | 53,597→53,597 | 0.22 | LibreOffice dictionaries hr_HR, LGPL-2.1+ |
 | hsb | Upper Sorbian | 41,751→41,751 | 0.134 | GNU Aspell hsb 0.02-0, GPL-2+; wordlist-only |
 | hu | Hungarian | 92,043→70,000 | 0.63 | LibreOffice dictionaries hu_HU, GPL-2.0/LGPL-2.1/MPL-1.1 |
@@ -74,6 +91,7 @@ mean rare words become amber warnings, never red errors.
 | id | Indonesian | 46,075→46,075 | 0.17 | LibreOffice dictionaries id (hunspell-id), LGPL-3.0 |
 | ie | Interlingue | 23,596→23,502 | 0.091 | wooorm dictionary-ie 2.0.0, Apache-2.0 |
 | ig | Igbo | 4,406→4,406 | 0.016 | Wiktionary (Igbo lemmas en.wiktionary + ig.wiktionary titles), CC BY-SA 4.0; wordlist-only |
+| ilo | Ilocano | 3,396→3,396 | 0.011 | Wiktionary (Ilocano) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | is | Icelandic | 191,830→70,000 | 0.26 | LibreOffice dictionaries is, licence in pack dir |
 | it | Italian | 95,346→70,000 | 0.26 | LibreOffice dictionaries it_IT, GPL-3.0 |
 | jv | Javanese | 3,216→3,216 | 0.009 | Wiktionary (Javanese) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
@@ -85,25 +103,34 @@ mean rare words become amber warnings, never red errors.
 | kok | Konkani | 2,853→2,853 | 0.01 | Wiktionary (Konkani) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | ks | Kashmiri | 1,810→1,810 | 0.006 | Wiktionary (Kashmiri) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | ku | Kurdish (Kurmanji) | 4,735→4,735 | 0.02 | LibreOffice dictionaries kmr_Latn, GPL-3.0/LGPL-2.1/MPL-1.1 |
+| ky | Kyrgyz | 121,790→70,000 | 0.19 | Wiktionary (Kyrgyz) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, pruned to 70,000 shortest forms; Aspell cwl decode unverified, not used |
 | la | Latin | 131,778→70,000 | 0.27 | wooorm dictionary-la 2.0.0, GPL-2.0 |
 | lb | Luxembourgish | 94,443→70,000 | 0.37 | wooorm dictionary-lb 4.0.0, EUPL-1.1 |
+| li | Limburgish | 6,074→6,074 | 0.018 | Wiktionary (Limburgish) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | lij | Ligurian | 35,299→35,299 | 0.12 | LibreOffice dictionaries lij_IT, licence in pack dir |
+| ln | Lingala | 2,029→2,029 | 0.006 | Wiktionary (Lingala) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | lo | Lao | 30,549→30,549 | 0.13 | LibreOffice dictionaries lo_LA, LGPL |
 | lt | Lithuanian | 85,378→70,000 | 0.26 | LibreOffice dictionaries lt_LT, BSD |
 | ltg | Latgalian | 8,459→8,459 | 0.071 | wooorm dictionary-ltg 2.0.0, LGPL-2.1 |
+| lus | Mizo | 654→654 | 0.002 | Wiktionary (Mizo) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin |
 | lv | Latvian | 66,346→66,346 | 0.32 | LibreOffice dictionaries lv_LV, LGPL-2.1 |
+| mag | Magahi | 77→77 | 0.0 | Wiktionary (Magahi) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin starter |
 | mai | Maithili | 162→162 | 0.001 | Wiktionary (Maithili lemmas, en.wiktionary), CC BY-SA 4.0; wordlist-only, thin starter |
+| mg | Malagasy | 3,547→3,547 | 0.012 | Wiktionary (Malagasy) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | mi | Maori | 25,109→25,109 | 0.08 | GNU Aspell mi 0.50-0 (OpenOffice.org Maori), LGPL-2.1+; wordlist-only |
 | mk | Macedonian | 65,597→65,597 | 0.65 | wooorm dictionary-mk 2.0.0, GPL-3.0 |
 | ml | Malayalam | 142,590→70,000 | 0.34 | Debian hunspell-ml 0.1-3 (SMC), GPL-3+ |
+| mni | Manipuri | 440→440 | 0.002 | Wiktionary (Manipuri) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin, Meetei Mayek only |
 | mr | Marathi | 43,697→43,697 | 0.2 | LibreOffice dictionaries mr_IN, GPL-2.0 |
 | ms | Malay | 17,373→17,373 | 0.06 | GNU Aspell ms 0.50-0 (MIMOS ms_MY), GFDL-1.2/OpenOffice PDL dual no invariant sections; wordlist-only |
 | mt | Maltese | 837,382→70,000 | 0.175 | GNU Aspell mt 0.50-0, LGPL; wordlist-only |
 | my | Burmese | 8,493→8,493 | 0.037 | Wiktionary (Burmese) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
+| nap | Neapolitan | 3,034→3,034 | 0.008 | Wiktionary (Neapolitan) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | nds | Low German | 9,543→9,296 | 0.042 | wooorm dictionary-nds 2.0.0, GPL-3.0 |
 | ne | Nepali | 34,543→34,543 | 0.15 | LibreOffice dictionaries ne_NP (Madan Puraskar Pustakalaya), LGPL-2.1 |
 | nl | Dutch | 176,750→70,000 | 0.3 | LibreOffice dictionaries nl_NL, BSD/GPL/LGPL (OpenTaal) |
 | no | Norwegian | 708,615→70,000 | 0.17 | LibreOffice dictionaries no, GPL-2.0 |
+| ny | Chichewa | 2,996→2,996 | 0.01 | Wiktionary (Chichewa) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | oc | Occitan | 86,478→70,000 | 0.24 | LibreOffice dictionaries oc_FR, licence in pack dir |
 | or | Odia | 2,080→2,080 | 0.008 | Wiktionary (Odia) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | pa | Punjabi | 2,045→2,045 | 0.01 | LibreOffice dictionaries pa_IN, GPL-2.0-or-later (Fedora metadata); small wordlist, Shahmukhi (Arabic script) variant planned |
@@ -114,12 +141,16 @@ mean rare words become amber warnings, never red errors.
 | ro | Romanian | 173,668→70,000 | 0.23 | LibreOffice dictionaries ro, GPL-2.0/LGPL-2.1/MPL-1.1 |
 | ru | Russian | 146,269→70,000 | 0.29 | LibreOffice dictionaries ru_RU, LGPL-3.0 |
 | sa | Sanskrit | 233,353→70,000 | 0.216 | Wiktionary (Sanskrit) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
+| sah | Sakha | 5,217→5,217 | 0.018 | Wiktionary (Yakut) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | sat | Santali | 4,099→4,099 | 0.013 | Wiktionary (Santali, Ol Chiki) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
+| sc | Sardinian | 3,883→3,883 | 0.01 | Wiktionary (Sardinian) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
+| scn | Sicilian | 8,728→8,728 | 0.024 | Wiktionary (Sicilian) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | sd | Sindhi | 1,646→1,646 | 0.005 | Wiktionary (Sindhi) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | si | Sinhala | 30,319→30,319 | 0.28 | LibreOffice dictionaries si_LK, GPL-3.0 |
 | sk | Slovak | 158,070→70,000 | 0.27 | LibreOffice dictionaries sk_SK, GPL-2.0/LGPL-2.1/MPL-1.1 |
 | sl | Slovenian | 246,856→70,000 | 0.23 | LibreOffice dictionaries sl_SI, GPL/LGPL |
 | sn | Shona | 1,296→1,296 | 0.004 | Wiktionary (Shona) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin |
+| so | Somali | 2,883→2,883 | 0.008 | Wiktionary (Somali) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | sq | Albanian | 229,505→70,000 | 0.22 | LibreOffice dictionaries sq_AL, licence in pack dir |
 | sr | Serbian | 194,657→70,000 | 0.39 | LibreOffice dictionaries sr, GPL-2.0+/LGPL-2.1+/MPL-1.1/CC-BY-SA-3.0 |
 | ss | Swazi | 4,624→4,624 | 0.015 | Wiktionary (Swazi) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
@@ -129,33 +160,39 @@ mean rare words become amber warnings, never red errors.
 | sw | Swahili | 67,900→67,900 | 0.23 | LibreOffice dictionaries sw_TZ, licence in pack dir |
 | ta | Tamil | 83,250→70,000 | 0.28 | LibreOffice dictionaries ta_IN, MPL-1.1 |
 | te | Telugu | 125,082→70,000 | 0.26 | LibreOffice dictionaries te_IN (IndLinux Aspell adaptation), GPL-2.0+ |
+| tet | Tetum | 678→678 | 0.002 | Wiktionary (Tetum) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin |
+| tg | Tajik | 9,855→9,855 | 0.032 | Wiktionary (Tajik) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | th | Thai | 49,908→49,908 | 0.24 | LibreOffice dictionaries th_TH (LEXiTRON/libthai), LGPL; no word spaces — warning-only token check |
 | tk | Turkmen | 56,767→56,767 | 0.31 | wooorm dictionary-tk 3.0.0, Apache-2.0 |
 | tl | Tagalog | 16,365→16,365 | 0.06 | Debian aspell-tl 0.4-0 (tl-wordlist), GPL-2+; wordlist-only |
 | tr | Turkish | 75,909→70,000 | 0.17 | LibreOffice dictionaries tr_TR (tdd-ai hunspell-tr), MPL-2.0; upstream 35 MB pruned for pack |
+| tt | Tatar | 16,229→16,229 | 0.045 | Wiktionary (Tatar) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | uk | Ukrainian | 337,053→70,000 | 0.31 | LibreOffice dictionaries uk_UA, GPL-3.0 |
 | ur | Urdu | 14,302→14,647 | 0.042 | Wiktionary (Urdu) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only; +345 Lingvox-authored common words/names/verb forms (2026-12-22 grammar round) |
 | uz | Uzbek (Cyrillic) | 97,000→70,000 | 0.28 | Debian uzbek-wordlist 0.6, GPL-2+; Cyrillic wordlist (Latin Uzbek planned), wordlist-only |
 | vi | Vietnamese | 6,631→6,631 | 0.02 | LibreOffice dictionaries vi, GPL-2.0 |
 | wa | Walloon | 108,063→70,000 | 0.174 | GNU Aspell wa 0.50-0, GPL; wordlist-only |
+| wo | Wolof | 681→681 | 0.002 | Wiktionary (Wolof) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin |
 | yi | Yiddish | 74,125→70,000 | 0.213 | GNU Aspell yi 0.01.1-1, GPL-2+; wordlist-only |
 | xh | Xhosa | 15,149→15,149 | 0.048 | Wiktionary (Xhosa) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | yo | Yoruba | 7,574→7,574 | 0.026 | Wiktionary (Yoruba) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | zu | Zulu | 31,211→31,211 | 0.088 | Wiktionary (Zulu) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 
-Registry total: {'total': 269, 'status': {'core': 3, 'pack': 115, 'planned': 146, 'segmenter': 3, 'blocked': 2}, 'region': {'asia': 110, 'global': 5, 'europe': 68, 'africa': 36, 'americas': 26, 'oceania': 24}, 'tier': {1: 5, 2: 29, 3: 235}, 'pack_mb_total': 27.1}, 'tier': {1: 5, 2: 29, 3: 228}, 'pack_mb_total': 24.6}
+Registry total: {'total': 269, 'status': {'core': 3, 'pack': 141, 'planned': 120, 'segmenter': 3, 'blocked': 2}, 'region': {'asia': 110, 'global': 5, 'europe': 68, 'africa': 36, 'americas': 26, 'oceania': 24}, 'tier': {1: 5, 2: 29, 3: 235}, 'pack_mb_total': 27.8}
 
 Blocked/not bundled: Mongolian (readme restricts
 redistribution), Hebrew (AGPL-3.0+), Guarani (LibreOffice
-dictionary licence text not in package), Basque (wooorm
-package has no licence file, readme claim only), Kinyarwanda
-(affix-generated, 38 MB .aff — too heavy), Kyrgyz (Aspell
-GPL-2+ in package but cwl decode unverified). Urdu shipped
+dictionary licence text not in package; no kaikki file),
+Kinyarwanda (affix-generated, 38 MB .aff — too heavy).
+Basque and Kyrgyz shipped batch 5 from Wiktionary CC
+BY-SA (wooorm licence text and Aspell cwl decode remain
+unverified and unused). Urdu shipped
 batch 3 from Wiktionary CC BY-SA (hunspell-ur still not
 bundled: licence text unverifiable). Odia/Sanskrit/Finnish/
 Zulu/Khmer/Burmese/Pashto/Javanese/Sundanese/Hausa/Yoruba/
 Quechua shipped batch 3 from Wiktionary/Aspell after
 LibreOffice/wooorm/Debian had no clean hunspell source.
-Still planned (no clean source verified yet): tg,
-fil, haw, sm, to, fj and the rest of the Planned list.
+Still planned (no clean source verified yet): fil,
+haw, sm, to, fj, vec, se, min, ht, gn, ay, nah, kha and
+the rest of the Planned list.
 Chinese/Japanese/Cantonese need a segmenter, never flagged.

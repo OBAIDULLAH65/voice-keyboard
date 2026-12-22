@@ -17537,9 +17537,16 @@ class BnEnChecker:
                 # Additional letters like Yoruba ṣ/ẹ/ọ, so a
                 # known pack word can carry fragment flags).
                 for i in issues:
-                    if start <= i.start and i.end <= end and \
+                    if start <= i.start and i.end <= end and (
                             i.kind in ("spelling",
-                                       "capitalization"):
+                                       "capitalization")
+                            # Fragment-only grammar flags (core
+                            # split "a" off Sicilian aḍḍumirà and
+                            # article-checked it) also go; a
+                            # whole-word article flag stays.
+                            or (i.kind == "article"
+                                and (i.start, i.end)
+                                != (start, end))):
                         drop.add(i.start)
                 continue
             sugs = checker.suggest(w)

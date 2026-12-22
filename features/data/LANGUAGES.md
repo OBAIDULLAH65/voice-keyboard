@@ -9,11 +9,11 @@ built packs: `PACKS.md` in this folder.
 
 ## Status summary
 - **Core (bundled in app):** bn, en, hi — ~6 MB data.
-- **Pack-ready (115):** clean-licence verified, pruned to
+- **Pack-ready (141):** clean-licence verified, pruned to
   ≤70,000 roots, gzip lazy-download packs in
   `features/data/packs/` (repo) → served to the app into
   `models/` only when chosen/locale-default. Typical pack
-  0.1–0.3 MB compressed; all 115 together ~27 MB.
+  0.1–0.3 MB compressed; all 141 together ~28 MB.
   Asia: ar, as, mr, te, ta, kn, gu, pa, ne, si, fa, id, vi,
   th, lo, ko, bo, ku, tr, ml, ms, tl, kk, uz (Cyrillic), hy,
   ka, tk, az, ckb, dz. Europe: es, fr, de, pt, it, nl, pl,
@@ -35,11 +35,16 @@ built packs: `PACKS.md` in this folder.
   CC BY-SA 4.0 lemma lists (no kaikki/Aspell/wooorm/Debian
   pack exists; mai thin 162-word starter, ig 4,406 with
   ig.wiktionary titles), xh/kok/sat/ss/sn/st via kaikki.org.
-- **Planned (146):** registry entry with script/tier/source
+  Batch 5 (2026-12-23, +26 = 141): mag/mni/co/li/sc/nap/
+  scn/tt/cv/sah/ilo/hil/ban/ace/tet/so/mg/ny/wo/ee/ak/ln/
+  lus/eu/ky/tg via kaikki.org Wiktionary CC BY-SA 4.0
+  (eu/ky pruned to 70k shortest forms; mag/mni thin).
+  No kaikki file: vec/se/min/ht/gn/ay/nah/kha.
+- **Planned (120):** registry entry with script/tier/source
   candidate; licence must be verified in the data itself
-  before bundling (Urdu rule). Includes doi, mni,
+  before bundling (Urdu rule). Includes doi,
   brx, bal, skr, hno, brh, scl, khw, thr, tmg, new,
-  tsj, fil, ky, tg, gn, ay, nah, sm, to, fj, haw and
+  tsj, fil, gn, ay, nah, sm, to, fj, haw and
   the rest. Checked 2026-12-22: tg/haw/sm/to/fj/fil
   have no clean source verified yet (not in LibreOffice/
   wooorm/Debian hunspell, no usable Wiktionary list found);

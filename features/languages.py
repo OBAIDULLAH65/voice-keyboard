@@ -111,7 +111,7 @@ _RAW = [
     ("doi", "Dogri", "डोगरी", "devanagari", "doi_IN", 3, 2.0,
      "planned", _VERIFY, "asia", False),
     ("mni", "Manipuri", "ꯃꯩꯇꯩꯂꯣꯟ", "meetei", "mni_IN", 3, 2.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Manipuri) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin, Meetei Mayek only", "asia", False),
     ("brx", "Bodo", "बर'", "devanagari", "brx_IN", 3, 2.0,
      "planned", _VERIFY, "asia", False),
     ("kok", "Konkani", "कोंकणी", "devanagari", "kok_IN", 3, 2.5,
@@ -119,7 +119,7 @@ _RAW = [
     ("bho", "Bhojpuri", "भोजपुरी", "devanagari", "bho_IN", 3, 2.5,
      "planned", _VERIFY, "asia", False),
     ("mag", "Magahi", "मगही", "devanagari", "mag_IN", 3, 2.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Magahi) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin starter", "asia", False),
     ("raj", "Rajasthani", "राजस्थानी", "devanagari", "raj_IN", 3,
      2.5, "planned", _VERIFY, "asia", False),
     ("hne", "Chhattisgarhi", "छत्तीसगढ़ी", "devanagari", "hne_IN",
@@ -131,7 +131,7 @@ _RAW = [
     ("kha", "Khasi", "Khasi", "latin", "kha_IN", 3, 2.0, "planned",
      _VERIFY, "asia", False),
     ("lus", "Mizo", "Mizo ṭawng", "latin", "lus_IN", 3, 2.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Mizo) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "asia", False),
     ("grt", "Garo", "A·chik", "latin", "grt_IN", 3, 2.0, "planned",
      _VERIFY, "asia", False),
     ("njo", "Ao Naga", "Ao", "latin", "njo_IN", 3, 2.0, "planned",
@@ -243,17 +243,16 @@ _RAW = [
     ("ceb", "Cebuano", "Cebuano", "latin", "ceb_PH", 3, 2.5,
      "pack", "Wiktionary (Cebuano) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("ilo", "Ilocano", "Ilokano", "latin", "ilo_PH", 3, 2.5,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Ilocano) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("hil", "Hiligaynon", "Hiligaynon", "latin", "hil_PH", 3, 2.5,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Hiligaynon) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("min", "Minangkabau", "Baso Minangkabau", "latin", "min_ID",
      3, 2.5, "planned", _VERIFY, "asia", False),
     ("ban", "Balinese", "Basa Bali", "latin", "ban_ID", 3, 2.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Balinese) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "asia", False),
     ("ace", "Acehnese", "Bahsa Acèh", "latin", "ace_ID", 3, 2.0,
-     "planned", _VERIFY, "asia", False),
-    ("tet", "Tetum", "Tetun", "latin", "tet_TL", 3, 2.0, "planned",
-     _VERIFY, "asia", False),
+     "pack", "Wiktionary (Acehnese) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "asia", False),
+    ("tet", "Tetum", "Tetun", "latin", "tet_TL", 3, 2.0, "pack", "Wiktionary (Tetum) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "asia", False),
     ("shn", "Shan", "ၽႃႇသႃႇတႆး", "myanmar", "shn_MM", 3, 2.5,
      "planned", _VERIFY, "asia", False),
     ("ksw", "S'gaw Karen", "ကညီ", "myanmar", "ksw_MM", 3, 2.0,
@@ -266,10 +265,9 @@ _RAW = [
     ("uz", "Uzbek", "O'zbek", "cyrillic", "uz_UZ", 3, 3.0, "pack",
      "Debian uzbek-wordlist 0.6, GPL-2+ (Copyright in package); Cyrillic-script wordlist, Latin-script Uzbek planned; wordlist-only pack", "asia", False),
     ("ky", "Kyrgyz", "Кыргызча", "cyrillic", "ky_KG", 3, 3.5,
-     "planned",
-     "GNU Aspell ky 0.01-0 GPL-2+ in package, but cwl decode unverified (201/8513 words corrupt) — not bundled until decode verified", "asia", False),
+     "pack", "Wiktionary (Kyrgyz) via kaikki.org, CC BY-SA 4.0; wordlist-only, pruned to 70,000 shortest forms; Aspell cwl decode unverified, not used", "asia", False),
     ("tg", "Tajik", "Тоҷикӣ", "cyrillic", "tg_TJ", 3, 3.5,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Tajik) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("tk", "Turkmen", "Türkmençe", "latin", "tk_TM", 3, 3.0,
      "pack",
      "wooorm dictionary-tk 3.0.0, Apache-2.0 (license file in package)",
@@ -279,13 +277,13 @@ _RAW = [
      "GNU Aspell az 0.02-0, GPL-2+ (Copyright in package); wordlist-only pack",
      "asia", False),
     ("tt", "Tatar", "Татарча", "cyrillic", "tt_RU", 3, 3.5,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Tatar) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("ba", "Bashkir", "Башҡорт", "cyrillic", "ba_RU", 3, 3.5,
      "planned", _VERIFY, "asia", False),
     ("cv", "Chuvash", "Чӑвашла", "cyrillic", "cv_RU", 3, 3.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Chuvash) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("sah", "Sakha", "Саха тыла", "cyrillic", "sah_RU", 3, 3.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Yakut) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("tyv", "Tuvan", "Тыва дыл", "cyrillic", "tyv_RU", 3, 3.0,
      "planned", _VERIFY, "asia", False),
     # ---- West Asia ----
@@ -378,8 +376,7 @@ _RAW = [
      "europe", False),
     ("br", "Breton", "Brezhoneg", "latin", "br_FR", 3, 3.5, "pack",
      f"{_LO} br_FR, LGPL-2.1+", "europe", False),
-    ("eu", "Basque", "Euskara", "latin", "eu_ES", 3, 4.0, "planned",
-     "wooorm dictionary-eu exists but no licence file in package (readme claim only) — not bundled until licence text verified", "europe", False),
+    ("eu", "Basque", "Euskara", "latin", "eu_ES", 3, 4.0, "pack", "Wiktionary (Basque) via kaikki.org, CC BY-SA 4.0; wordlist-only, pruned to 70,000 shortest forms; wooorm package licence unverified, not used", "europe", False),
     ("ca", "Catalan", "Català", "latin", "ca_ES", 3, 4.0, "pack",
      f"{_LO} ca, GPL-2.0/LGPL-2.1", "europe", False),
     ("gl", "Galician", "Galego", "latin", "gl_ES", 3, 3.5, "pack",
@@ -421,16 +418,15 @@ _RAW = [
      "europe", False),
     ("rm", "Romansh", "Rumantsch", "latin", "rm_CH", 3, 3.0,
      "planned", _VERIFY, "europe", False),
-    ("co", "Corsican", "Corsu", "latin", "co_FR", 3, 3.0, "planned",
-     _VERIFY, "europe", False),
+    ("co", "Corsican", "Corsu", "latin", "co_FR", 3, 3.0, "pack", "Wiktionary (Corsican) via kaikki.org, CC BY-SA 4.0; wordlist-only", "europe", False),
     ("fy", "Western Frisian", "Frysk", "latin", "fy_NL", 3, 3.0,
      "pack",
      "wooorm dictionary-fy 2.0.0, GPL-3.0 (license file in package); upstream .aff 7 MB, pack wordlist-only",
      "europe", False),
     ("li", "Limburgish", "Lèmburgs", "latin", "li_NL", 3, 3.0,
-     "planned", _VERIFY, "europe", False),
+     "pack", "Wiktionary (Limburgish) via kaikki.org, CC BY-SA 4.0; wordlist-only", "europe", False),
     ("sc", "Sardinian", "Sardu", "latin", "sc_IT", 3, 3.0,
-     "planned", _VERIFY, "europe", False),
+     "pack", "Wiktionary (Sardinian) via kaikki.org, CC BY-SA 4.0; wordlist-only", "europe", False),
     ("lij", "Ligurian", "Lìgure", "latin", "lij_IT", 3, 3.0,
      "pack", f"{_LO} lij_IT, licence in pack dir", "europe",
      False),
@@ -441,9 +437,9 @@ _RAW = [
     ("vec", "Venetian", "Vèneto", "latin", "vec_IT", 3, 3.0,
      "planned", _VERIFY, "europe", False),
     ("nap", "Neapolitan", "Napulitano", "latin", "nap_IT", 3, 3.0,
-     "planned", _VERIFY, "europe", False),
+     "pack", "Wiktionary (Neapolitan) via kaikki.org, CC BY-SA 4.0; wordlist-only", "europe", False),
     ("scn", "Sicilian", "Sicilianu", "latin", "scn_IT", 3, 3.0,
-     "planned", _VERIFY, "europe", False),
+     "pack", "Wiktionary (Sicilian) via kaikki.org, CC BY-SA 4.0; wordlist-only", "europe", False),
     ("se", "Northern Sami", "Davvisámegiella", "latin", "se_NO",
      3, 3.0, "planned", _VERIFY, "europe", False),
     ("krl", "Karelian", "Karjalan", "latin", "krl_RU", 3, 3.0,
@@ -509,23 +505,20 @@ _RAW = [
     ("ti", "Tigrinya", "ትግርኛ", "ethiopic", "ti_ER", 3, 3.0,
      "planned", _VERIFY, "africa", False),
     ("so", "Somali", "Soomaali", "latin", "so_SO", 3, 2.5,
-     "planned", _VERIFY, "africa", False),
+     "pack", "Wiktionary (Somali) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
     ("mg", "Malagasy", "Malagasy", "latin", "mg_MG", 3, 2.5,
-     "planned", _VERIFY, "africa", False),
+     "pack", "Wiktionary (Malagasy) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
     ("ny", "Chichewa", "Chichewa", "latin", "ny_MW", 3, 2.5,
-     "planned", _VERIFY, "africa", False),
-    ("wo", "Wolof", "Wolof", "latin", "wo_SN", 3, 2.5, "planned",
-     _VERIFY, "africa", False),
+     "pack", "Wiktionary (Chichewa) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
+    ("wo", "Wolof", "Wolof", "latin", "wo_SN", 3, 2.5, "pack", "Wiktionary (Wolof) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "africa", False),
     ("ff", "Fulfulde", "Fulfulde", "latin", "ff_SN", 3, 2.5,
      "planned", _VERIFY, "africa", False),
     ("bm", "Bambara", "Bamanankan", "latin", "bm_ML", 3, 2.5,
      "planned", _VERIFY, "africa", False),
-    ("ee", "Ewe", "Eʋegbe", "latin", "ee_GH", 3, 2.5, "planned",
-     _VERIFY, "africa", False),
-    ("ak", "Akan", "Akan", "latin", "ak_GH", 3, 2.5, "planned",
-     _VERIFY, "africa", False),
+    ("ee", "Ewe", "Eʋegbe", "latin", "ee_GH", 3, 2.5, "pack", "Wiktionary (Ewe) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
+    ("ak", "Akan", "Akan", "latin", "ak_GH", 3, 2.5, "pack", "Wiktionary (Akan) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
     ("ln", "Lingala", "Lingála", "latin", "ln_CD", 3, 2.5,
-     "planned", _VERIFY, "africa", False),
+     "pack", "Wiktionary (Lingala) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
     ("kg", "Kongo", "Kikongo", "latin", "kg_CD", 3, 2.5, "planned",
      _VERIFY, "africa", False),
     ("kr", "Kanuri", "Kanuri", "latin", "kr_NG", 3, 2.5, "planned",
@@ -702,7 +695,7 @@ for _code, _eng, _native, _script, _stem, _tier, _size, _status, \
 
 
 # Measured lazy-download sizes (gzip pack on disk, MB).
-_PACK_MB = {'ar': 0.23, 'as': 0.23, 'mr': 0.2, 'te': 0.26, 'ta': 0.28, 'kn': 0.02, 'gu': 0.22, 'pa': 0.01, 'ne': 0.15, 'si': 0.28, 'fa': 0.26, 'id': 0.17, 'vi': 0.02, 'th': 0.24, 'lo': 0.13, 'ko': 0.26, 'bo': 0.0, 'ku': 0.02, 'tr': 0.17, 'es': 0.23, 'fr': 0.28, 'de': 0.29, 'pt': 0.34, 'it': 0.26, 'nl': 0.3, 'pl': 0.29, 'cs': 0.24, 'uk': 0.31, 'ru': 0.29, 'bg': 0.27, 'hr': 0.22, 'sr': 0.39, 'bs': 0.11, 'sl': 0.23, 'sk': 0.27, 'da': 0.28, 'no': 0.17, 'sv': 0.3, 'is': 0.26, 'gd': 0.19, 'br': 0.21, 'ca': 0.24, 'gl': 0.39, 'oc': 0.24, 'an': 0.28, 'sq': 0.22, 'el': 0.21, 'lv': 0.32, 'lt': 0.26, 'et': 0.23, 'hu': 0.63, 'ro': 0.23, 'be': 0.7, 'lij': 0.12, 'eo': 0.15, 'sw': 0.23, 'af': 0.27, 'ml': 0.34, 'ms': 0.06, 'tl': 0.06, 'kk': 0.25, 'uz': 0.28, 'hy': 0.35, 'ka': 0.28, 'tk': 0.31, 'az': 0.07, 'mi': 0.08, 'am': 0.05, 'ckb': 0.11, 'dz': 0.0, 'mk': 0.65, 'ga': 0.27, 'cy': 0.28, 'lb': 0.37, 'fo': 0.37, 'fy': 0.21, 'fur': 0.14, 'ia': 0.24, 'la': 0.27, 'ceb': 0.05, 'csb': 0.017, 'dv': 0.007, 'fi': 0.196, 'grc': 0.197, 'gv': 0.077, 'ha': 0.012, 'hsb': 0.134, 'hyw': 0.304, 'ie': 0.091, 'jv': 0.009, 'km': 0.053, 'ks': 0.006, 'ltg': 0.071, 'mt': 0.175, 'my': 0.037, 'nds': 0.042, 'or': 0.008, 'ps': 0.011, 'qu': 0.167, 'sa': 0.216, 'sd': 0.005, 'su': 0.008, 'ur': 0.042, 'wa': 0.174, 'yi': 0.213, 'yo': 0.026, 'zu': 0.088, 'mai': 0.001, 'ig': 0.016, 'xh': 0.048, 'kok': 0.01, 'sat': 0.013, 'ss': 0.015, 'sn': 0.004, 'st': 0.003}
+_PACK_MB = {'ar': 0.23, 'as': 0.23, 'mr': 0.2, 'te': 0.26, 'ta': 0.28, 'kn': 0.02, 'gu': 0.22, 'pa': 0.01, 'ne': 0.15, 'si': 0.28, 'fa': 0.26, 'id': 0.17, 'vi': 0.02, 'th': 0.24, 'lo': 0.13, 'ko': 0.26, 'bo': 0.0, 'ku': 0.02, 'tr': 0.17, 'es': 0.23, 'fr': 0.28, 'de': 0.29, 'pt': 0.34, 'it': 0.26, 'nl': 0.3, 'pl': 0.29, 'cs': 0.24, 'uk': 0.31, 'ru': 0.29, 'bg': 0.27, 'hr': 0.22, 'sr': 0.39, 'bs': 0.11, 'sl': 0.23, 'sk': 0.27, 'da': 0.28, 'no': 0.17, 'sv': 0.3, 'is': 0.26, 'gd': 0.19, 'br': 0.21, 'ca': 0.24, 'gl': 0.39, 'oc': 0.24, 'an': 0.28, 'sq': 0.22, 'el': 0.21, 'lv': 0.32, 'lt': 0.26, 'et': 0.23, 'hu': 0.63, 'ro': 0.23, 'be': 0.7, 'lij': 0.12, 'eo': 0.15, 'sw': 0.23, 'af': 0.27, 'ml': 0.34, 'ms': 0.06, 'tl': 0.06, 'kk': 0.25, 'uz': 0.28, 'hy': 0.35, 'ka': 0.28, 'tk': 0.31, 'az': 0.07, 'mi': 0.08, 'am': 0.05, 'ckb': 0.11, 'dz': 0.0, 'mk': 0.65, 'ga': 0.27, 'cy': 0.28, 'lb': 0.37, 'fo': 0.37, 'fy': 0.21, 'fur': 0.14, 'ia': 0.24, 'la': 0.27, 'ceb': 0.05, 'csb': 0.017, 'dv': 0.007, 'fi': 0.196, 'grc': 0.197, 'gv': 0.077, 'ha': 0.012, 'hsb': 0.134, 'hyw': 0.304, 'ie': 0.091, 'jv': 0.009, 'km': 0.053, 'ks': 0.006, 'ltg': 0.071, 'mt': 0.175, 'my': 0.037, 'nds': 0.042, 'or': 0.008, 'ps': 0.011, 'qu': 0.167, 'sa': 0.216, 'sd': 0.005, 'su': 0.008, 'ur': 0.042, 'wa': 0.174, 'yi': 0.213, 'yo': 0.026, 'zu': 0.088, 'mai': 0.001, 'ig': 0.016, 'xh': 0.048, 'kok': 0.01, 'sat': 0.013, 'ss': 0.015, 'sn': 0.004, 'st': 0.003, 'mag': 0.0, 'mni': 0.002, 'co': 0.01, 'li': 0.018, 'sc': 0.01, 'nap': 0.008, 'scn': 0.024, 'tt': 0.045, 'cv': 0.006, 'sah': 0.018, 'ilo': 0.011, 'hil': 0.01, 'ban': 0.002, 'ace': 0.002, 'tet': 0.002, 'so': 0.008, 'mg': 0.012, 'ny': 0.01, 'wo': 0.002, 'ee': 0.004, 'ak': 0.006, 'ln': 0.006, 'lus': 0.002, 'eu': 0.159, 'ky': 0.19, 'tg': 0.032}
 for _c, _mb in _PACK_MB.items():
     if _c in LANGUAGES:
         from dataclasses import replace as _replace
@@ -932,7 +925,7 @@ def script_of(word: str) -> str:
             for lo, hi in ranges:
                 if lo <= o <= hi:
                     return name
-        if ch.isalpha() and o < 0x250:
+        if ch.isalpha() and o < 0x2B0:
             return "latin"
         if 0x1E00 <= o <= 0x1EFF:  # Latin Extended Additional
             return "latin"
@@ -951,9 +944,13 @@ def _token_pattern() -> re.Pattern:
             else f"\\u{lo:04x}-\\u{hi:04x}"
             for lo, hi in ranges)
         parts.append(f"[{cls}\\u200c\\u200d]+")
+    # Latin incl. IPA letters used as orthography (Ewe/Akan
+    # ɛ ɔ ʋ, schwa) and combining tone marks (ɔ\u0301), so a
+    # pack word never splits into core-flagged fragments.
+    _lat = r"A-Za-z\u00c0-\u02af\u1e00-\u1eff"
     parts.append(
-        r"[A-Za-z\u00c0-\u024f\u0259\u1e00-\u1eff]+"
-        r"(?:['\u2019][A-Za-z\u00c0-\u024f\u0259\u1e00-\u1eff]+)?")
+        f"[{_lat}][{_lat}\u0300-\u036f]*"
+        f"(?:['\u2019][{_lat}][{_lat}\u0300-\u036f]*)?")
     return re.compile("|".join(parts))
 
 

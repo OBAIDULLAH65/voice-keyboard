@@ -15,5 +15,5 @@ ready. Nothing has been submitted, no account created, no fee paid.
 | ACCOUNT-FREEMIUM-DESIGN.md | Free/premium tiers + licence options (design only) | Working doc (owner decision) |
 
 Product: **Lingvox: Voice Typing & Grammar Checker** (formerly Bolun).
-Honest-claims rule: 118 languages live today (115 packs + bn/en/hi core), 269-language registry,
+Honest-claims rule: 144 languages live today (141 packs + bn/en/hi core), 269-language registry,
 more coming; no plagiarism checker, no AI detector.

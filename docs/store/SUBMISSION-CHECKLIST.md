@@ -86,7 +86,7 @@ overlay explanation, data locations.
 ## 10. Common rejection reasons — how we avoid them
 - **Privacy policy missing/inaccessible** → hosted URL, matches behaviour.
 - **Claims not matching app** → listing claims only built features;
-  plagiarism/AI-detector explicitly not claimed; 118 languages (115 packs + bn/en/hi core), not 269.
+  plagiarism/AI-detector explicitly not claimed; 144 languages (141 packs + bn/en/hi core), not 269.
 - **App crashes / incomplete** → CI-tested installer + owner-laptop test
   before submission; no placeholder buttons in release build.
 - **Confusing permissions** → microphone purpose explained in listing,
