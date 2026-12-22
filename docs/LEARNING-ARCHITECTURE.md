@@ -72,3 +72,26 @@ never flags text it cannot judge.
 Free: full offline check. Free online: daily-limited AI second
 opinion through the gateway. Premium later: higher/unlimited AI,
 tone, rewrite, translation — revenue funds the paid API/VPS.
+
+## Grammarly feature list — honest parity status (owner photo, 2026-12-22)
+| Feature | Status |
+|---|---|
+| Grammar Checker | HAVE (bn+en offline, benchmark 95%+, in-place) |
+| Generative AI (draft/reply/summarise) | API-NEEDED (gateway, later phase) |
+| Tone Detector | API-NEEDED (offline rules can do a rough version) |
+| Brand Tones / tone adjustment | API-NEEDED |
+| Style Guide | OFFLINE-DOABLE (rule toggles + word lists; team sync via gateway later) |
+| Snippets | OFFLINE-DOABLE (text expansion, local store) |
+| Analytics | OFFLINE-DOABLE (local stats exist; dashboard + opt-in aggregate later) |
+| Essay Checker | PARTLY HAVE (grammar/style/stats); depth API-NEEDED |
+| Citation Generator | OFFLINE-DOABLE (format templates APA/MLA/Chicago; lookup API later) |
+| Plagiarism Checker | NOT ADVISABLE now (needs huge web index; API service exists but costly, privacy) |
+| AI Detector | NOT ADVISABLE (unreliable, false accusations; do not ship) |
+
+Platforms: Windows HAVE (Store next). MS Office/Google Docs —
+covered by in-place overlay in any typing field (no add-in yet).
+Browser extension (Chrome/Edge/Firefox/Safari): later, only if
+users demand; overlay already covers browser text fields on
+Windows. Mac/iPhone/iPad/Android: later phases, each a real port
+(dictation + overlay differ per OS); Android keyboard is the most
+natural next platform after Windows.
