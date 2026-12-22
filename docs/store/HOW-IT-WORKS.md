@@ -39,7 +39,7 @@ Checking is rule- and dictionary-based on your device:
 - English: Hunspell en base plus frequency/context ranking, confusables,
   capitalisation, contractions, a/an, subject–verb, preposition patterns.
 - Hindi: spelling plus gender/number/postposition basics.
-- 79 more language packs (82 languages total with the core): dictionary-based spelling with
+- 79 more language packs (110 languages total with the core): dictionary-based spelling with
   suggestions; unknown words in unique-script languages are amber warnings,
   never hard red errors, so correct names are not falsely accused.
 - Design rule: correct spelling must never be flagged or spoiled; risky
@@ -53,7 +53,7 @@ Core Bengali + English (+ Hindi) ship with the app. Other packs are tiny
 follow your Windows region: Bangladesh → Bengali + English, France → French
 + English, India → Hindi + English (or your regional language + English),
 Canada → English + French, etc. English is the default second language;
-your manual selection always wins. A registry tracks 262 languages; packs
+your manual selection always wins. A registry tracks 269 languages; packs
 are added in licence-verified batches (82 live today — we do not claim all
 262 work yet). Chinese/Japanese need a word segmenter and are not checked
 yet; unknown scripts are never flagged.

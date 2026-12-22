@@ -25,7 +25,7 @@ Used offline by `features/bn_check.py`. No network at runtime.
 - `hi_extra.txt` — Lingvox-curated Hindi teaching list
   (modern/tech vocabulary, names), 2026-12-22.
 - `LANGUAGES.md` — per-language source/licence/size/tier
-  roadmap, Urdu blocker, locale pack rules.
+  roadmap, Urdu pack, locale pack rules.
 The packaging spec bundles these files (including the license)
 into the app; the loader also checks `<exe-dir>/models/` first,
 so updated dictionary files can be dropped there without a rebuild.
@@ -99,8 +99,9 @@ so updated dictionary files can be dropped there without a rebuild.
 - Worldwide language packs (2026-12-22): `packs/*.dic.gz/.aff.gz`
   are lazy-download spelling packs built from the LibreOffice
   dictionaries project, Debian hunspell/Aspell packages, GNU
-  Aspell dictionaries and wooorm/dictionaries (batch 2,
-  2026-12-22; per-language licences GPL/LGPL/MPL/BSD/CC/MIT/
+  Aspell dictionaries, wooorm/dictionaries and Wiktionary
+  CC BY-SA 4.0 wordlists via kaikki.org (batches 2-3,
+  2026-12-22, 107 packs; per-language licences GPL/LGPL/MPL/BSD/CC/MIT/
   Apache/EUPL/GFDL/public-domain as recorded in `PACKS.md`
   and `LANGUAGES.md`, licence text verified inside each
   upstream package), pruned to

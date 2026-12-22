@@ -1,0 +1,3 @@
+== translate test 2026-12-22 16:29 ==
+model: /home/hatch/workspace/projects/voice-keyboard/features/models/nllb-200-distilled-600M
+RESULT: FAIL — model dir not available (0.0s)

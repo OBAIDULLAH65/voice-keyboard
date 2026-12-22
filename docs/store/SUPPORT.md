@@ -22,8 +22,8 @@ Never. Every correction is accept-only: nothing changes until you click.
 Undo is available after an accepted fix.
 
 **Which languages are supported?**
-Deep checking: Bengali, English, Hindi. Spelling packs: 82 languages today (79 packs plus Bengali/English/Hindi core),
-with more added in verified batches from our 262-language registry.
+Deep checking: Bengali, English, Hindi. Spelling packs: 110 languages today (107 packs plus Bengali/English/Hindi core),
+with more added in verified batches from our 269-language registry.
 Chinese/Japanese checking is not available yet; unknown scripts are never
 flagged as errors.
 

@@ -11,8 +11,8 @@ loop) and `PACKAGING-MSIX-VS-EXE.md` (Store route).
 ## Principles
 
 1. **The core is free and account-free, forever.** Voice typing,
-   offline Bengali/English/Hindi checking, all 79 language packs
-   (82 languages with core), writing tools, personal dictionary —
+   offline Bengali/English/Hindi checking, all 107 language packs
+   (110 languages with core), writing tools, personal dictionary —
    no account, no licence check, no expiry. This is the product's
    trust promise and the listing already says so; paywalling the
    offline core later would break it.

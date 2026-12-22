@@ -15710,7 +15710,7 @@ class BnEnChecker:
                     "bengali", "devanagari", "arabic", "latin",
                     "cyrillic"):
                 code = SCRIPT_DEFAULT_LANG.get(script)
-            if not code or code in ("bn", "en", "hi", "ur"):
+            if not code or code in ("bn", "en", "hi"):
                 continue
             checker = self.pack_checker(code)
             if checker is None or not checker.words:
@@ -15718,9 +15718,15 @@ class BnEnChecker:
             if script in no_space and len(w) > 24:
                 continue  # unsegmented sentence run, not a word
             if checker.known(w):
-                if start in by_start and \
-                        by_start[start].kind == "spelling":
-                    drop.add(start)
+                # Drop core flags on the word or on sub-tokens of
+                # it (core tokeniser splits Latin Extended
+                # Additional letters like Yoruba ṣ/ẹ/ọ, so a
+                # known pack word can carry fragment flags).
+                for i in issues:
+                    if start <= i.start and i.end <= end and \
+                            i.kind in ("spelling",
+                                       "capitalization"):
+                        drop.add(i.start)
                 continue
             sugs = checker.suggest(w)
             if start in by_start:
@@ -15729,6 +15735,23 @@ class BnEnChecker:
                     old.suggestions = sugs
                     old.lang = code
                     old.severity = "warning"
+                continue
+            if sugs and any(start <= i.start and i.end <= end
+                            and i.kind == "spelling"
+                            for i in issues):
+                # Core flagged a fragment of this word (split at
+                # Latin Extended Additional letters): replace
+                # fragment red flags with one pack warning.
+                for i in issues:
+                    if start <= i.start and i.end <= end and \
+                            i.kind in ("spelling",
+                                       "capitalization"):
+                        drop.add(i.start)
+                extra_issues.append(_issue(
+                    start, end, w, "spelling", code, sugs,
+                    severity="warning",
+                    explanation="শব্দটা এই ভাষার অভিধানে পাওয়া "
+                                "যায়নি — বানান ভুল হতে পারে।"))
                 continue
             if script in ("bengali", "devanagari", "latin"):
                 continue  # core checker already judged it
@@ -15880,8 +15903,9 @@ class BnEnChecker:
         prev: tuple[str, int, int] | None = None
         for ti, (w, start, end, lang) in enumerate(tokens):
             if lang == "ur":
-                # Urdu data not bundled yet (see LANGUAGES.md):
-                # never flag text we cannot judge.
+                # Urdu pack is warning-only via _generic_issues
+                # when selected (batch 3, CC BY-SA wordlist):
+                # core loop never red-flags it.
                 prev = (w, start, end)
                 continue
             # Not a dict literal: {"hi": self.hi} would evaluate

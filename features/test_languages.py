@@ -60,7 +60,7 @@ check(f"hindi catch {catch}/{len(HI_ERRORS)}", catch == len(HI_ERRORS))
 check(f"hindi top1 {top}/{len(HI_ERRORS)}", top == len(HI_ERRORS))
 check("hindi lazy-loaded only after Devanagari",
       c._hi is not None and c.hi.words)
-check("urdu never flagged (no data bundled)",
+check("urdu unselected never flagged",
       c.check("میں اسکول جاتا ہوں۔") == [])
 check("bn/en unchanged smoke",
       any("যাব না" in i.suggestions
@@ -206,7 +206,7 @@ for _code in ("as", "mr", "te", "ta", "kn", "ml", "gu", "pa",
     assert _code in _L, _code
 check("all named Asian+world languages in registry", True)
 check("blocked/segmenter honest",
-      _L["ur"].status == "blocked" and _L["mn"].status == "blocked"
+      _L["ur"].status == "pack" and _L["mn"].status == "blocked"
       and _L["he"].status == "blocked"
       and _L["zh"].status == "segmenter"
       and _L["ja"].status == "segmenter"
@@ -330,6 +330,55 @@ c.set_languages([])
 c.set_languages(["az", "en"])
 check("batch2 az correct word no error",
       not [i for i in c.check("şəxsiyyətinin")
+           if i.severity == "error"])
+c.set_languages([])
+
+# ---- Language pack batch 3 (2026-12-22): 28 new packs ----
+# Wiktionary CC BY-SA wordlists via kaikki.org (ur/or/sa/ps/km/
+# my/jv/zu/ha/yo/qu/sd/ks/dv/su/ceb), GNU Aspell (fi/mt/yi/grc/
+# wa/gv/csb/hsb), wooorm (hyw/ie/ltg/nds). Licence verified in
+# each upstream package / Wiktionary CC BY-SA 4.0. Urdu ships
+# clean at last (hunspell-ur still not bundled); warning-only.
+_BATCH3 = ["ur", "or", "sa", "ps", "km", "my", "jv", "zu",
+           "ha", "yo", "qu", "sd", "ks", "dv", "su", "ceb",
+           "fi", "mt", "yi", "grc", "hyw", "ie", "ltg", "nds",
+           "wa", "gv", "csb", "hsb"]
+check("batch3 all pack status",
+      all(_L[code].status == "pack" for code in _BATCH3)
+      and _sum["status"].get("pack", 0) >= 107)
+for _code in _BATCH3:
+    c.set_languages([_code, "en"])
+    _chk = c.pack_checker(_code)
+    _words = sorted(
+        w for w in _chk.words if len(w) >= 5 and all(
+            ch.isalpha() or _ud.category(ch).startswith("M")
+            for ch in w))
+    _step = max(1, len(_words) // 30)
+    _sample = _words[::_step][:30]
+    _fp = [w for w in _sample
+           if [i for i in c.check(w) if i.severity == "error"]]
+    check(f"batch3 {_code} correct FP error 0/{len(_sample)}",
+          not _fp)
+    _caught = _n = 0
+    for _w in [w for w in _sample if len(w) >= 6][:15]:
+        _typo = _w[:len(_w) // 2] + _w[len(_w) // 2 + 1:]
+        if _chk.known(_typo):
+            continue
+        _n += 1
+        _hits = [i for i in c.check(_typo) if i.word == _typo
+                 and i.severity == "warning" and i.suggestions]
+        _caught += bool(_hits)
+    check(f"batch3 {_code} typo warning {_caught}/{_n}",
+          _n == 0 or _caught >= max(1, int(_n * 0.8)))
+c.set_languages(["ur", "en"])
+check("batch3 urdu correct sentence no flag",
+      c.check("میں اسکول جاتا ہوں") == [])
+check("batch3 urdu typo warning with fix",
+      any(i.severity == "warning" and "جاتا" in i.suggestions
+          for i in c.check("میں اسکول جتا ہوں")))
+c.set_languages(["yo", "en"])
+check("batch3 yoruba underdot word no error",
+      not [i for i in c.check("iṣẹkulumọ")
            if i.severity == "error"])
 c.set_languages([])
 

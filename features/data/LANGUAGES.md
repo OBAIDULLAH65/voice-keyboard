@@ -3,17 +3,17 @@
 Owner direction: ALL languages — Asia (India, Pakistan, Nepal,
 Bhutan, East/Southeast/Central/West Asia) and worldwide
 (Europe, Americas incl. Canada, Africa, Oceania). Registry:
-`features/languages.py` — 262 languages, each with script,
+`features/languages.py` — 269 languages, each with script,
 tier, source/licence status and pack size. Attribution for
 built packs: `PACKS.md` in this folder.
 
 ## Status summary
 - **Core (bundled in app):** bn, en, hi — ~6 MB data.
-- **Pack-ready (79):** clean-licence verified, pruned to
+- **Pack-ready (107):** clean-licence verified, pruned to
   ≤70,000 roots, gzip lazy-download packs in
   `features/data/packs/` (repo) → served to the app into
   `models/` only when chosen/locale-default. Typical pack
-  0.1–0.3 MB compressed; all 79 together ~19 MB.
+  0.1–0.3 MB compressed; all 107 together ~27 MB.
   Asia: ar, as, mr, te, ta, kn, gu, pa, ne, si, fa, id, vi,
   th, lo, ko, bo, ku, tr, ml, ms, tl, kk, uz (Cyrillic), hy,
   ka, tk, az, ckb, dz. Europe: es, fr, de, pt, it, nl, pl,
@@ -25,20 +25,27 @@ built packs: `PACKS.md` in this folder.
   LibreOffice (ckb), wooorm (hy, ka, tk, mk, ga, cy, lb, fo,
   fy, fur, ia, la), GNU Aspell (ms, az, mi, am) — licence
   text verified inside each upstream package.
-- **Planned (174):** registry entry with script/tier/source
+  Batch 3 (2026-12-22, +28 = 107): Wiktionary CC BY-SA 4.0
+  wordlists via kaikki.org (ur, or, sa, ps, km, my, jv, zu,
+  ha, yo, qu, sd, ks, dv, su, ceb; several thin starter
+  lists), GNU Aspell (fi, mt, yi, grc, wa, gv, csb, hsb),
+  wooorm (hyw, ie, ltg, nds). Registry grew 262→269 with
+  ie/ltg/nds/wa/gv/csb/hsb.
+- **Planned (154):** registry entry with script/tier/source
   candidate; licence must be verified in the data itself
-  before bundling (Urdu rule). Includes or, sa, mai, sat,
-  ks, sd, doi, mni, brx, kok, ps, bal, skr, hno, brh, scl,
-  khw, thr, tmg, new, tsj, dv, km, my, fil, jv, su, ky, tg,
-  fi, zu, gn, ha, yo, ig, qu, ay, nah, sm, to, fj, haw and
-  the rest. Checked 2026-12-22: km/my/ps/jv/su/tg/ha/yo/ig/
-  qu/haw/sm/to/fj/fil have no clean hunspell source in
-  LibreOffice/wooorm/Debian; eu (no licence file in wooorm
-  package), rw (38 MB affix-generated .aff) and ky (Aspell
-  cwl decode unverified) were attempted and not bundled.
-- **Blocked (3):** ur (hunspell-ur licence text unverifiable,
-  upstream dead), mn (readme restricts redistribution),
+  before bundling (Urdu rule). Includes mai, sat, doi, mni,
+  brx, kok, bal, skr, hno, brh, scl, khw, thr, tmg, new,
+  tsj, fil, ky, tg, gn, ig, ay, nah, sm, to, fj, haw and
+  the rest. Checked 2026-12-22: tg/ig/haw/sm/to/fj/fil/mai
+  have no clean source verified yet (not in LibreOffice/
+  wooorm/Debian hunspell, no usable Wiktionary list found);
+  eu (no licence file in wooorm package), rw (38 MB
+  affix-generated .aff) and ky (Aspell cwl decode
+  unverified) were attempted and not bundled.
+- **Blocked (2):** mn (readme restricts redistribution),
   he (AGPL-3.0+ in a commercial app — licence path undecided).
+  Urdu unblocked batch 3 via Wiktionary CC BY-SA wordlist
+  (14,302 words; hunspell-ur still not bundled).
 - **Segmenter (3):** zh, yue, ja — no word boundaries; never
   flagged until a segmenter ships.
 
@@ -66,7 +73,7 @@ Belgium→nl+fr, Switzerland→de+fr, South Africa→af+en,
 Paraguay→gn+es, … full table in `COUNTRY_PACKS`.
 English is the default second language; manual choice wins.
 
-## Will 262 languages make the app heavy? No
+## Will 269 languages make the app heavy? No
 - Core ships bn+en+hi only. A normal user downloads 1–2
   packs ≈ 0.2–0.6 MB total.
 - RAM: a pack loads only when its script appears or it is
@@ -79,19 +86,23 @@ English is the default second language; manual choice wins.
   gzip packs.
 
 ## Tiered depth
-- Tier 1 full grammar: bn, en, hi (done), ur (blocked),
-  ar (pack now, grammar next).
+- Tier 1 full grammar: bn, en, hi (done), ur (pack now,
+  grammar next), ar (pack now, grammar next).
 - Tier 2 spelling + basic grammar: major world/Asian
   languages (es, fr, de, pt, it, ru, tr, id, ms, vi, th, fa,
   mr, ta, te, gu, pa, kn, ml, ne, si, ko, as, ps, km, my…).
 - Tier 3 spelling only: everything else, grammar later
   per market demand.
 
-## Hindi / Urdu notes (unchanged)
+## Hindi / Urdu notes
 Hindi hi_IN GPL-2.0+, pruned 57,129 roots, lazy-load,
-probe FP 0/20, catch/top-1 16/16. Urdu remains blocked:
-only hunspell-ur 0.64 (2010), licence text unverifiable;
-clean path is a Wiktionary CC BY-SA wordlist + RTL checks.
+probe FP 0/20, catch/top-1 16/16. Urdu shipped batch 3
+(2026-12-22) via the clean path: Wiktionary CC BY-SA 4.0
+wordlist from kaikki.org, 7,856 lemmas + forms = 14,302
+words, Arabic diacritics stripped so plain text matches,
+warning-only when selected (ur+en locale), never flagged
+unselected; hunspell-ur 0.64 still not bundled (licence
+text unverifiable). Thin starter list — grow later.
 
 ## Adding a language (checklist)
 1. Registry entry (script, stem, tier, size, source/licence).
