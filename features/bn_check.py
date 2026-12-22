@@ -2099,6 +2099,17 @@ BN_KNOWN_MISSPELLINGS = {
     "সাতার": "সাঁতার",
     "দাড়াল": "দাঁড়াল", "দাড়ালে": "দাঁড়ালে",
     "দাড়াতে": "দাঁড়াতে", "দাড়িয়ে": "দাঁড়িয়ে",
+    # 2026-12-22 teaching round: ি/ী, য়-locative and য-ফলা
+    # doubling classes with one standard form.
+    "শরির": "শরীর", "শরিরে": "শরীরে", "পরিক্ষা": "পরীক্ষা",
+    "দির্ঘ": "দীর্ঘ", "গভির": "গভীর", "পুর্ব": "পূর্ব",
+    "বিদ্যালায়": "বিদ্যালয়ে", "মহাবিদ্যালায়": "মহাবিদ্যালয়ে",
+    "বিশ্ববিদ্যালায়": "বিশ্ববিদ্যালয়ে",
+    "ধৈর্য্য": "ধৈর্য", "সৌন্দর্য্য": "সৌন্দর্য",
+    "মাধুর্য্য": "মাধুর্য", "ঐক্যতা": "ঐক্য",
+    "আবশ্যকীয়": "আবশ্যক", "উৎকর্ষতা": "উৎকর্ষ",
+    "দৈন্যতা": "দৈন্য", "নিস্টুর": "নিষ্ঠুর",
+    "প্রতিস্ঠা": "প্রতিষ্ঠা", "অনুস্ঠান": "অনুষ্ঠান",
 }
 BN_KNOWN_MISSPELLINGS = {
     _norm_bn(k): _norm_bn(v)
@@ -2800,7 +2811,8 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("deal", "about"): "with", ("dealt", "about"): "with",
     ("rely", "of"): "on", ("relies", "of"): "on",
     ("reliance", "in"): "on",
-    ("tired", "with"): "of", ("bored", "from"): "with",
+    ("tired", "with"): "of", ("tired", "from"): "of",
+    ("bored", "from"): "with",
     ("satisfied", "from"): "with",
     ("pleased", "from"): "with",
     ("disappointed", "from"): "with",
@@ -2917,6 +2929,18 @@ EN_COMPARATIVES = {
     "faster", "slower", "easier", "harder", "happier", "older",
     "younger", "richer", "poorer", "stronger", "weaker",
     "longer", "higher", "lower", "greater", "less",
+    # 2026-12-22 teaching round: more + comparative is always
+    # wrong for regular -er adjectives too.
+    "sweeter", "kinder", "nicer", "smarter", "brighter",
+    "darker", "lighter", "heavier", "busier", "prettier",
+    "funnier", "hotter", "colder", "warmer", "cooler", "softer",
+    "louder", "quieter", "quicker", "nearer", "farther",
+    "further", "cleaner", "dirtier", "safer", "braver", "wider",
+    "narrower", "thicker", "thinner", "deeper", "cheaper",
+    "fuller", "healthier", "luckier", "angrier", "hungrier",
+    "sleepier", "lazier", "crazier", "simpler", "gentler",
+    "prouder", "earlier", "later", "sooner", "fatter",
+    "sadder", "gladder", "wetter", "drier", "dryer",
 }
 # it's + noun (possessive needed) vs it's + adjective/verb (correct)
 EN_POSSESSIVE_NOUNS = {
@@ -5035,8 +5059,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                          "তাদের", "আমাদের")})
                     or (prev is not None
                      and _norm_bn(prev[0]) in _BN_YESNO_SUBJECTS
-                     and (_norm_bn(nxt[0]) in _BN_YESNO_VERBS
-                          or _time_after_verb))
+                     and _norm_bn(nxt[0]) in _BN_YESNO_VERBS)
                     or (prev is None
                         and _norm_bn(nxt[0]) in _BN_YESNO_SUBJECTS)):
                 issues.append(_issue(
@@ -7196,12 +7219,30 @@ def _rule_issues(text: str, tokens, strict: bool,
                     nxt[3] == "bn":
                 _plural = _nxt_bn
                 _stem = None
+                _cand = []
                 if _plural.endswith(_norm_bn("েরা")) and \
                         len(_plural) > 4:
-                    _stem = _plural[:-len(_norm_bn("েরা"))]
-                elif _plural.endswith(_norm_bn("রা")) and \
+                    _cand.append(_plural[:-len(_norm_bn("েরা"))])
+                if _plural.endswith(_norm_bn("রা")) and \
                         len(_plural) > 3:
-                    _stem = _plural[:-len(_norm_bn("রা"))]
+                    _cand.append(_plural[:-len(_norm_bn("রা"))])
+                _person = {_norm_bn(x) for x in (
+                    "শিক্ষক", "মানুষ", "লোক", "ছাত্র", "ছাত্রী",
+                    "শিক্ষার্থী", "মহিলা", "পুরুষ", "বন্ধু",
+                    "ডাক্তার", "কৃষক", "শ্রমিক", "খেলোয়াড়",
+                    "গায়ক", "লেখক", "কবি", "নারী", "শিশু",
+                    "অতিথি", "রোগী", "যাত্রী", "কর্মী",
+                    "সদস্য", "নাগরিক", "রাজা", "রানী")}
+                for _c in _cand:
+                    if _c in _person:
+                        _stem = _c
+                        break
+                if _stem is None:
+                    for _c in reversed(_cand):
+                        if bn_checker is not None and \
+                                bn_checker.known(_c):
+                            _stem = _c
+                            break
                 if _stem and bn_checker is not None and \
                         bn_checker.known(_stem):
                     issues.append(_issue(
@@ -12514,7 +12555,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _r23(_n23, _r23_base_of_ing(_nl23), "grammar")
             # for to + base -> to + base (drop for)
             if _low23 == "for" and _nl23 == "to" \
-                    and _n2l23 in _R23_VERBS:
+                    and _n2l23 in _R23_VERBS and not any(
+                        t[0].lower() in ("thank", "thanks",
+                                         "sorry", "grateful")
+                        for t in tokens[max(0, _i23 - 3):_i23]):
                 _r23span(_s23, _n2_23[2], "to " + _n2_23[0],
                          "grammar")
             # had better to / would rather to -> drop to
@@ -14881,33 +14925,264 @@ def _unknown_severity(lang, w, sugs, checker, sentence_start,
 # correct sentences must stay clean — probe-tested).
 _HI_MASC_NOUNS = {"लड़का", "बेटा", "भाई", "पिता", "राजा", "घर",
                   "स्कूल", "समय", "काम", "दिन", "पानी", "खाना",
-                  "आदमी", "दोस्त", "शहर", "देश", "साल", "महीना"}
+                  "आदमी", "दोस्त", "शहर", "देश", "साल", "महीना",
+                  "बच्चा", "घोड़ा", "कुत्ता", "कमरा", "दरवाज़ा",
+                  "दरवाजा", "केला", "संतरा", "कपड़ा", "जूता",
+                  "रास्ता", "पैसा", "हफ़्ता", "हफ्ता", "नेता",
+                  "अभिनेता", "अध्यापक", "शिक्षक", "छात्र",
+                  "डॉक्टर", "इंजीनियर", "किसान", "मज़दूर",
+                  "दुकानदार", "पत्र", "सवाल", "जवाब", "नाम",
+                  "गाँव", "बाज़ार", "बाजार", "खेल", "मैच",
+                  "बिस्तर", "भोजन", "नाश्ता", "फल", "सेब",
+                  "आम", "दूध", "चावल", "आटा", "नमक", "तेल",
+                  "घी", "पेड़", "फूल", "पत्ता", "हाथ", "पैर",
+                  "सिर", "मुँह", "कान", "दिल", "शरीर", "मन",
+                  "सप्ताह", "मौसम", "सूरज", "चाँद", "तारा",
+                  "पहाड़", "समुद्र", "जंगल", "मैदान", "पुल",
+                  "स्टेशन", "कार्यालय", "विद्यालय",
+                  "महाविद्यालय", "विश्वविद्यालय", "अस्पताल",
+                  "मंदिर", "गिरजाघर", "पंखा", "चश्मा", "शीशा",
+                  "मोबाइल", "कंप्यूटर", "कम्प्यूटर", "फ़ोन",
+                  "फोन", "टेलीविज़न", "रेडियो", "कैमरा"}
 _HI_FEM_NOUNS = {"लड़की", "बेटी", "बहन", "माँ", "किताब", "रात",
                  "बात", "भाषा", "हिंदी", "हिन्दी", "गाड़ी", "नदी",
                  "औरत", "महिला", "दुनिया", "ज़िंदगी", "जिंदगी",
-                 "कहानी", "कविता", "तस्वीर", "खिड़की", "दुकान"}
+                 "कहानी", "कविता", "तस्वीर", "खिड़की", "दुकान",
+                 "बच्ची", "छात्रा", "अध्यापिका", "शिक्षिका",
+                 "माता", "दादी", "नानी", "चाची", "मामी", "बुआ",
+                 "मौसी", "पत्नी", "शादी", "मौत", "नींद", "भूख",
+                 "प्यास", "गर्मी", "सर्दी", "बारिश", "हवा",
+                 "धूप", "मिट्टी", "ज़मीन", "जमीन", "छत",
+                 "दीवार", "कुर्सी", "मेज़", "मेज", "अलमारी",
+                 "चाबी", "घड़ी", "साइकिल", "बस", "ट्रेन", "नाव",
+                 "कॉपी", "कलम", "पेंसिल", "अंग्रेज़ी", "उर्दू",
+                 "बंगला", "फ़िल्म", "फिल्म", "परीक्षा", "कक्षा",
+                 "पाठशाला", "सड़क", "गली", "झील", "चाय",
+                 "कॉफ़ी", "रोटी", "सब्ज़ी", "सब्जी", "दाल",
+                 "मिठाई", "चीनी", "ख़बर", "खबर", "समस्या",
+                 "मदद", "कोशिश", "मेहनत", "सफलता", "खुशी",
+                 "ख़ुशी", "आवाज़", "आवाज", "मुस्कान", "हँसी",
+                 "आँख", "नाक", "जीभ", "गर्दन", "कमर",
+                 "सुबह", "शाम", "दोपहर", "उम्र", "कीमत",
+                 "क़ीमत", "नौकरी", "मस्जिद"}
+# Common given names by gender (subject-agreement only, and only
+# in sentence-initial subject position).
+_HI_MASC_NAMES = {"राम", "श्याम", "मोहन", "सोहन", "अर्जुन",
+                  "कृष्ण", "राहुल", "अमित", "राज", "विजय",
+                  "सुरेश", "रमेश", "महेश", "दिनेश", "राजेश",
+                  "मुकेश", "अनिल", "सुनील", "संजय", "अजय",
+                  "विक्रम", "रोहित", "सचिन", "गौरव", "निखिल",
+                  "आदित्य", "कबीर", "अहमद", "मोहम्मद", "अली",
+                  "हसन", "इमरान", "सलमान", "अर्जुन", "वरुण",
+                  "करण", "अरुण", "तरुण", "मनोज", "पंकज"}
+_HI_FEM_NAMES = {"सीता", "गीता", "राधा", "मीरा", "प्रिया",
+                 "अनीता", "सुनीता", "पूजा", "नेहा", "स्नेहा",
+                 "रेखा", "उषा", "आशा", "लता", "ममता", "सरिता",
+                 "रानी", "लक्ष्मी", "पार्वती", "दुर्गा",
+                 "फातिमा", "आयशा", "किरण", "शालिनी", "दिव्या",
+                 "पायल", "काजल", "रिया", "सानिया", "प्रेरणा"}
+# -आ adjectives inflect for gender (अच्छा/अच्छी); invariant
+# adjectives (सुंदर/कठिन/गरम) are deliberately absent.
+_HI_ADJ_PAIRS = {"अच्छा": "अच्छी", "बड़ा": "बड़ी", "छोटा": "छोटी",
+                 "नया": "नई", "पुराना": "पुरानी", "लंबा": "लंबी",
+                 "मोटा": "मोटी", "पतला": "पतली", "सस्ता": "सस्ती",
+                 "महँगा": "महँगी", "महंगा": "महंगी",
+                 "काला": "काली", "गोरा": "गोरी", "मीठा": "मीठी",
+                 "खट्टा": "खट्टी", "ठंडा": "ठंडी", "भरा": "भरी",
+                 "खुला": "खुली", "गंदा": "गंदी", "धीमा": "धीमी",
+                 "ऊँचा": "ऊँची", "नीचा": "नीची", "गहरा": "गहरी",
+                 "हल्का": "हल्की", "कच्चा": "कच्ची",
+                 "पक्का": "पक्की", "सच्चा": "सच्ची",
+                 "झूठा": "झूठी", "पहला": "पहली",
+                 "दूसरा": "दूसरी", "तीसरा": "तीसरी",
+                 "अपना": "अपनी", "मेरा": "मेरी",
+                 "तुम्हारा": "तुम्हारी", "उसका": "उसकी",
+                 "इसका": "इसकी", "आपका": "आपकी",
+                 "हमारा": "हमारी", "किसका": "किसकी",
+                 "जिसका": "जिसकी", "तेरा": "तेरी"}
+_HI_ADJ_FEM = {v: k for k, v in _HI_ADJ_PAIRS.items()}
+# Habitual verb stems: stem+ता/ती/ते.
+_HI_VERB_STEMS = ("जा", "आ", "खा", "पी", "कर", "पढ़", "लिख",
+                  "खेल", "देख", "सुन", "बोल", "रह", "सो", "उठ",
+                  "बैठ", "दौड़", "हँस", "हंस", "रो", "चल", "भाग",
+                  "बना", "खरीद", "बेच", "दे", "ले", "चाह", "जान",
+                  "समझ", "सोच", "मिल", "रख", "धो", "पहन", "नहा",
+                  "गिन", "तैर", "कूद", "नाच", "गा", "बजा", "रुक",
+                  "पहुँच", "लौट", "घूम", "फिर", "तोड़", "जोड़",
+                  "छोड़", "पकड़", "भूल", "हो", "सीख", "सिखा",
+                  "पका", "काट", "पीट", "मार", "जीत", "हार",
+                  "चढ़", "उतर", "गिर", "बढ़", "घट", "माँग")
+_HI_HAB_M = {s + "ता" for s in _HI_VERB_STEMS}
+_HI_HAB_F = {s + "ती" for s in _HI_VERB_STEMS}
+_HI_HAB_P = {s + "ते" for s in _HI_VERB_STEMS}
+# Singular perfective pairs (masc, fem); plural/honorific forms
+# (गए/आए) are never flagged against a singular subject.
+_HI_PERF_PAIRS = {"गया": "गई", "आया": "आई", "बैठा": "बैठी",
+                  "उठा": "उठी", "सोया": "सोई", "हँसा": "हँसी",
+                  "रोया": "रोई", "भागा": "भागी", "पहुँचा": "पहुँची",
+                  "चला": "चली", "रुका": "रुकी", "हुआ": "हुई",
+                  "था": "थी", "रहा": "रही", "खड़ा": "खड़ी",
+                  "लौटा": "लौटी", "गिरा": "गिरी", "चढ़ा": "चढ़ी",
+                  "उतरा": "उतरी", "बढ़ा": "बढ़ी", "तैरा": "तैरी"}
+_HI_PERF_F = {v: k for k, v in _HI_PERF_PAIRS.items()}
+# Transitive perfectives that require ने with a past subject.
+_HI_TRANS_PERF = {"खाया", "खाई", "खाए", "पढ़ा", "पढ़ी", "पढ़े",
+                  "लिखा", "लिखी", "लिखे", "देखा", "देखी", "देखे",
+                  "किया", "की", "किए", "बनाया", "बनाई", "बनाए",
+                  "खरीदा", "खरीदी", "बेचा", "बेची", "दिया", "दी",
+                  "दिए", "लिया", "ली", "लिए", "कहा", "कही",
+                  "सुना", "सुनी", "पिया", "पी", "धोया", "धोई",
+                  "पहना", "पहनी", "रखा", "रखी", "तोड़ा",
+                  "तोड़ी", "जोड़ा", "जोड़ी", "छोड़ा", "छोड़ी",
+                  "पकड़ा", "पकड़ी", "गाया", "गाई", "बजाया",
+                  "चलाया", "उठाया", "गिराया", "बुलाया", "भेजा",
+                  "भेजी", "माँगा", "माँगी", "चाहा", "चाही",
+                  "खेला", "खेली", "काटा", "काटी", "मारा",
+                  "मारी", "पीटा", "पीटी", "गिना", "गिनी",
+                  "पकाया", "पकाई", "सिखाया", "सिखाई", "बताया",
+                  "बताई", "दिखाया", "दिखाई", "पढ़ाया", "पढ़ाई"}
+# Intransitive perfectives that forbid ने.
+_HI_INTRANS_PERF = set(_HI_PERF_PAIRS) | set(_HI_PERF_F) | {
+    "गए", "आए", "बैठे", "उठे", "सोए", "हँसे", "रोए", "भागे",
+    "पहुँचे", "चले", "रुके", "हुए", "थे", "रहे", "लौटे", "गिरे"}
+_HI_ERGATIVE = {"मैंने": "मैं", "उसने": "वह", "इसने": "यह",
+                "तुमने": "तुम", "हमने": "हम", "आपने": "आप",
+                "किसने": "कौन", "जिसने": "जो", "तूने": "तू",
+                "उन्होंने": "वे", "इन्होंने": "ये"}
+_HI_PRON_NE = {"मैं": "मैंने", "वह": "उसने", "यह": "इसने",
+               "तुम": "तुमने", "हम": "हमने", "आप": "आपने",
+               "तू": "तूने", "कौन": "किसने", "जो": "जिसने",
+               "वे": "उन्होंने", "ये": "इन्होंने"}
+_HI_DATIVE = {"मुझे", "तुम्हें", "उसे", "इसे", "हमें", "आपको",
+              "उन्हें", "इन्हें", "तुझे", "किसे", "जिसे"}
+# Masc -आ nouns whose oblique/plural form ends -ए (लड़का->लड़के).
+# Kinship/title -आ nouns (राजा/पिता/चाचा/नेता) never change and
+# are deliberately absent.
+_HI_OBLIQUE = {"लड़का": "लड़के", "बच्चा": "बच्चे", "बेटा": "बेटे",
+               "घोड़ा": "घोड़े", "कुत्ता": "कुत्ते", "कमरा": "कमरे",
+               "दरवाज़ा": "दरवाज़े", "दरवाजा": "दरवाजे",
+               "केला": "केले", "संतरा": "संतरे", "कपड़ा": "कपड़े",
+               "जूता": "जूते", "रास्ता": "रास्ते", "पैसा": "पैसे",
+               "महीना": "महीने", "हफ़्ता": "हफ़्ते",
+               "हफ्ता": "हफ्ते", "खाना": "खाने", "नाश्ता": "नाश्ते",
+               "पंखा": "पंखे", "चश्मा": "चश्मे", "शीशा": "शीशे",
+               "पत्ता": "पत्ते", "अंडा": "अंडे", "गन्ना": "गन्ने",
+               "ताला": "ताले", "झूला": "झूले", "मेला": "मेले"}
 _HI_VARIANT_FIXES = {  # older/colloquial -> standard (warning)
     "क्यूंकि": "क्योंकि", "क्यूँकि": "क्योंकि", "इसलिये": "इसलिए",
     "चाहिये": "चाहिए", "लीजिये": "लीजिए", "कीजिये": "कीजिए",
     "दीजिये": "दीजिए", "जायेगा": "जाएगा", "आयेगा": "आएगा",
     "गये": "गए", "हुये": "हुए", "नयी": "नई", "गयी": "गई",
+    # Nukta dropped (2026-12-22 teaching round): the non-nukta
+    # spellings are not standard words, so warning is safe.
+    "बडा": "बड़ा", "बडी": "बड़ी", "बडे": "बड़े", "लडका": "लड़का",
+    "लडकी": "लड़की", "लडके": "लड़के", "पढना": "पढ़ना",
+    "पढता": "पढ़ता", "पढती": "पढ़ती", "पढते": "पढ़ते",
+    "पढा": "पढ़ा", "पढी": "पढ़ी", "पढाई": "पढ़ाई",
+    "खडा": "खड़ा", "खडी": "खड़ी", "थोडा": "थोड़ा",
+    "थोडी": "थोड़ी", "घोडा": "घोड़ा", "कपडा": "कपड़ा",
+    "पेड": "पेड़", "सडक": "सड़क", "लडाई": "लड़ाई",
+    "बढना": "बढ़ना", "चढना": "चढ़ना", "गाडी": "गाड़ी",
+    "साडी": "साड़ी", "बुढा": "बूढ़ा", "बुढी": "बूढ़ी",
+    "छोडना": "छोड़ना", "तोडना": "तोड़ना", "जोडना": "जोड़ना",
+    "पकडना": "पकड़ना", "दौडना": "दौड़ना", "उडना": "उड़ना",
+    "कुडता": "कुर्ता", "झगडा": "झगड़ा", "टुकडा": "टुकड़ा",
+    # Chandrabindu written as anusvara (standard is ँ).
+    "गांव": "गाँव", "चांद": "चाँद", "हां": "हाँ", "कहां": "कहाँ",
+    "वहां": "वहाँ", "यहां": "यहाँ", "आंख": "आँख", "मुंह": "मुँह",
+    "पांच": "पाँच", "सांप": "साँप", "हंसना": "हँसना",
+    "हसना": "हँसना", "कांपना": "काँपना", "बांस": "बाँस",
+    "फांसी": "फाँसी", "आंधी": "आँधी", "चांदी": "चाँदी",
+    # Common matra/spelling errors with one standard form.
+    "परिक्षा": "परीक्षा", "विद्यार्थि": "विद्यार्थी",
+    "क्योकि": "क्योंकि", "क्योंकी": "क्योंकि", "बिमारी": "बीमारी",
+    "पुजा": "पूजा", "सुरज": "सूरज", "अछा": "अच्छा",
+    "अछी": "अच्छी", "अछे": "अच्छे", "सचा": "सच्चा",
+    "किताबे": "किताबें", "लडकियां": "लड़कियाँ",
+    "धनयवाद": "धन्यवाद", "सवागत": "स्वागत", "परनाम": "प्रणाम",
+    "आर्शीवाद": "आशीर्वाद", "दिवार": "दीवार", "बजार": "बाज़ार",
+    "स्कुल": "स्कूल", "कालेज": "कॉलेज", "डाक्टर": "डॉक्टर",
+    "हस्पताल": "अस्पताल", "परीवार": "परिवार",
+    "जीवनि": "जीवनी", "कहानीया": "कहानियाँ",
 }
 _HI_POSTPOSITIONS = ("में", "को", "से", "पर", "का", "की", "के",
                      "ने", "तक", "लिए")
 
 
 def _hi_grammar_issues(text, tokens):
-    """Hindi slot rules: joined postposition, gender/number
-    agreement (noun+verb, adjective, possessive), है/हैं agreement,
-    standard-spelling variants. Warning severity throughout."""
+    """Hindi slot rules (warning severity throughout): standard
+    variants, joined postposition, gender/number agreement
+    (subject noun/name + verb/adjective, possessive, का/की),
+    pronoun-auxiliary agreement, ने with transitive perfectives
+    only, oblique -आ nouns, कि/की, और/ओर, अपना, comparative
+    से. Subject = sentence-initial noun/name/pronoun only, so an
+    object noun (सीता खाना खाती है) never drives agreement."""
     issues = []
     hi = [(w, st, en) for w, st, en, lang in tokens if lang == "hi"]
     words = [w for w, _s, _e in hi]
+    # Sentence index per token (gap punctuation ।.?! resets).
+    sent = []
+    cur = 0
+    prev_end = 0
+    for _w, st, en in hi:
+        if any(c in text[prev_end:st] for c in "।.?!"):
+            cur += 1
+        sent.append(cur)
+        prev_end = en
+
+    def same_sent(i, j):
+        return 0 <= j < len(words) and sent[i] == sent[j]
+
+    def sent_words(i):
+        return [words[j] for j in range(len(words))
+                if sent[j] == sent[i]]
+
+    def subject_gender(i):
+        """Gender of the sentence-initial subject before token i:
+        first gendered noun/name within the first three tokens
+        (वह लड़की..., मेरी बहन..., सीता...), else None."""
+        idx = [j for j in range(i) if sent[j] == sent[i]][:4]
+        for n, j in enumerate(idx):
+            if words[j] in _HI_FEM_NOUNS | _HI_FEM_NAMES or \
+                    words[j] in _HI_MASC_NOUNS | _HI_MASC_NAMES:
+                # राम की बहन: head noun after का/की/के wins.
+                if n + 2 < len(idx) and \
+                        words[idx[n + 1]] in ("का", "की", "के") \
+                        and (words[idx[n + 2]] in
+                             _HI_FEM_NOUNS | _HI_FEM_NAMES
+                             or words[idx[n + 2]] in
+                             _HI_MASC_NOUNS | _HI_MASC_NAMES):
+                    head = words[idx[n + 2]]
+                    return "f" if head in \
+                        _HI_FEM_NOUNS | _HI_FEM_NAMES else "m"
+                return "f" if words[j] in \
+                    _HI_FEM_NOUNS | _HI_FEM_NAMES else "m"
+            if words[j] in ("ने", "को", "से", "में", "पर"):
+                return None
+        return None
+
+    def subject_pronoun(i):
+        idx = [j for j in range(i) if sent[j] == sent[i]][:2]
+        for j in idx:
+            if words[j] in ("मैं", "हम", "तुम", "आप", "वह", "यह",
+                            "वे", "ये", "तू"):
+                return words[j]
+        return None
+
+    def add(st, en, word, fix, why):
+        issues.append(_issue(st, en, word, "grammar", "hi",
+                             [fix], severity="warning",
+                             explanation=why))
+
     for i, (w, st, en) in enumerate(hi):
-        prev = words[i - 1] if i else ""
-        nxt = words[i + 1] if i + 1 < len(words) else ""
+        prev = words[i - 1] if same_sent(i, i - 1) else ""
+        prev2 = words[i - 2] if same_sent(i, i - 2) else ""
+        nxt = words[i + 1] if same_sent(i, i + 1) else ""
+        nxt2 = words[i + 2] if same_sent(i, i + 2) else ""
+        sw = sent_words(i)
         fix = None
         why = ""
+        span = (st, en, w)
         if w in _HI_VARIANT_FIXES:
             fix, why = _HI_VARIANT_FIXES[w], \
                 "प्रामाणिक वर्तनी यह है (मानक हिन्दी)।"
@@ -14925,50 +15200,250 @@ def _hi_grammar_issues(text, tokens):
                             fix = stem + " " + post
                             why = "परसर्ग अलग लिखा जाता है।"
                         break
-        _subj = next((x for x in words[:i]
-                      if x in _HI_MASC_NOUNS | _HI_FEM_NOUNS), prev)
-        if fix is None and _subj in _HI_FEM_NOUNS and w in (
-                "जाता", "आता", "करता", "खाता", "पढ़ता"):
-            fix = {"जाता": "जाती", "आता": "आती", "करता": "करती",
-                   "खाता": "खाती", "पढ़ता": "पढ़ती"}.get(w)
+        # हंस (swan) vs हँस (laugh): verb context only.
+        if fix is None and w == "हंस" and nxt in (
+                "रहा", "रही", "रहे", "पड़ा", "पड़ी", "कर"):
+            fix, why = "हँस", "हँसना में चंद्रबिंदु आता है।"
+        # Pronoun + separate ने -> joined ergative (वह ने -> उसने).
+        if fix is None and w == "ने" and prev in _HI_PRON_NE:
+            span = (hi[i - 1][1], en, prev + " " + w)
+            fix, why = _HI_PRON_NE[prev], \
+                "सर्वनाम के साथ ने जुड़कर लिखा जाता है।"
+        # Dative pronoun + को is double marking (मुझे को -> मुझे).
+        if fix is None and w == "को" and prev in _HI_DATIVE:
+            span = (hi[i - 1][1], en, prev + " " + w)
+            fix, why = prev, "मुझे/उसे के साथ को नहीं लगता।"
+        # Ergative + intransitive perfective: मैंने घर गया -> मैं.
+        # Skip when a transitive perfective/conjunctive justifies ने
+        # (उसने खाना खाकर स्कूल गया).
+        if fix is None and (w in _HI_ERGATIVE or
+                            (w == "ने" and prev and
+                             prev not in _HI_PRON_NE)):
+            rest = [words[j] for j in range(i + 1, len(words))
+                    if sent[j] == sent[i]]
+            if rest and rest[-1] in _HI_INTRANS_PERF | {"है", "हैं"} \
+                    and any(x in _HI_INTRANS_PERF for x in rest) \
+                    and not any(x in _HI_TRANS_PERF for x in rest) \
+                    and not any(len(x) > 3 and x.endswith("कर")
+                                for x in rest):
+                if w in _HI_ERGATIVE:
+                    fix, why = _HI_ERGATIVE[w], \
+                        "अकर्मक क्रिया (गया/आया) के साथ ने नहीं लगता।"
+                else:
+                    span = (hi[i - 1][1], en, prev + " " + w)
+                    fix, why = prev, \
+                        "अकर्मक क्रिया (गया/आया) के साथ ने नहीं लगता।"
+        # Missing ने: मैं खाना खाया -> मैंने खाना खाया. Sentence-
+        # initial subject, object between, transitive perfective,
+        # no ने anywhere in the sentence.
+        if fix is None and w in _HI_TRANS_PERF and "ने" not in sw \
+                and not any(x in _HI_ERGATIVE for x in sw) \
+                and not (w in ("की", "दी", "ली", "पी") and nxt
+                         not in ("है", "हैं", "था", "थी", "")):
+            idx = [j for j in range(i) if sent[j] == sent[i]]
+            if idx and len(idx) >= 2:
+                subj = words[idx[0]]
+                if subj in ("मैं", "तुम", "हम", "आप", "वह", "यह",
+                            "वे", "ये", "तू"):
+                    j0 = idx[0]
+                    span = (hi[j0][1], hi[j0][2], subj)
+                    fix, why = _HI_PRON_NE[subj], \
+                        "भूतकाल की सकर्मक क्रिया के साथ ने लगता है।"
+                elif subj in _HI_MASC_NAMES | _HI_FEM_NAMES | {
+                        "लड़का", "लड़की", "बच्चा", "बच्ची", "आदमी",
+                        "औरत", "महिला", "छात्र", "छात्रा", "शिक्षक",
+                        "अध्यापक", "किसान", "मज़दूर", "डॉक्टर",
+                        "दोस्त", "भाई", "बहन", "बेटा", "बेटी"}:
+                    j0 = idx[0]
+                    span = (hi[j0][1], hi[j0][2], subj)
+                    fix, why = subj + " ने", \
+                        "भूतकाल की सकर्मक क्रिया के साथ ने लगता है।"
+        # Oblique -आ noun before postposition (लड़का ने -> लड़के ने)
+        # and after a number (दो लड़का -> दो लड़के).
+        if fix is None and w in _HI_OBLIQUE and (
+                nxt in _HI_POSTPOSITIONS or prev in (
+                    "दो", "तीन", "चार", "पाँच", "पांच", "छह",
+                    "सात", "आठ", "नौ", "दस", "कई", "बहुत",
+                    "कितने")):
+            fix, why = _HI_OBLIQUE[w], \
+                "परसर्ग/संख्या से पहले पुल्लिंग -आ संज्ञा -ए हो जाती है।"
+        # का/की/के agreement with the following noun.
+        if fix is None and w == "का" and nxt in _HI_FEM_NOUNS:
+            fix, why = "की", "संबंधवाचक शब्द संज्ञा के लिंग के अनुसार बदलता है।"
+        if fix is None and w == "की" and nxt in _HI_MASC_NOUNS \
+                and prev not in ("कहा", "बोला", "सोचा", "माना",
+                                 "सुना", "लिखा", "बताया", "पूछा",
+                                 "देखा", "है"):
+            fix, why = "का", "संबंधवाचक शब्द संज्ञा के लिंग के अनुसार बदलता है।"
+        if fix is None and w == "के" and nxt in _HI_FEM_NOUNS \
+                and prev not in ("लड़कों", "बच्चों", "लोगों",
+                                 "छात्रों", "घरों", "किताबों"):
+            fix, why = "की", "स्त्रीलिंग संज्ञा से पहले की आता है।"
+        # Attributive adjective/possessive + noun gender.
+        if fix is None and w in _HI_ADJ_PAIRS and nxt in _HI_FEM_NOUNS:
+            fix, why = _HI_ADJ_PAIRS[w], \
+                "विशेषण संज्ञा के लिंग के अनुसार बदलता है।"
+        if fix is None and w in _HI_ADJ_FEM and nxt in _HI_MASC_NOUNS:
+            fix, why = _HI_ADJ_FEM[w], \
+                "विशेषण संज्ञा के लिंग के अनुसार बदलता है।"
+        # Predicate adjective: लड़की बहुत अच्छा है -> अच्छी.
+        if fix is None and w in _HI_ADJ_PAIRS and nxt in (
+                "है", "हैं", "था", "थी", "होगा", "होगी") \
+                and subject_gender(i) == "f":
+            fix, why = _HI_ADJ_PAIRS[w], \
+                "विशेषण कर्ता के लिंग के अनुसार बदलता है।"
+        if fix is None and w in _HI_ADJ_FEM and nxt in (
+                "है", "हैं", "था", "थी", "होगा", "होगी") \
+                and subject_gender(i) == "m":
+            fix, why = _HI_ADJ_FEM[w], \
+                "विशेषण कर्ता के लिंग के अनुसार बदलता है।"
+        # Subject-verb gender: habitual -ता/-ती and perfective
+        # गया/गई against a sentence-initial subject.
+        if fix is None and (w in _HI_HAB_M or w in _HI_PERF_PAIRS) \
+                and subject_gender(i) == "f" \
+                and subject_pronoun(i) is None:
+            fix = (_HI_HAB_F and w[:-1] + "ी") if w in _HI_HAB_M \
+                else _HI_PERF_PAIRS[w]
             why = "स्त्रीलिंग कर्ता के साथ क्रिया भी स्त्रीलिंग होती है।"
-        if fix is None and _subj in _HI_MASC_NOUNS and w in (
-                "जाती", "आती", "करती", "खाती", "पढ़ती"):
-            fix = {"जाती": "जाता", "आती": "आता", "करती": "करता",
-                   "खाती": "खाता", "पढ़ती": "पढ़ता"}[w]
+        if fix is None and (w in _HI_HAB_F or w in _HI_PERF_F) \
+                and subject_gender(i) == "m" \
+                and subject_pronoun(i) is None:
+            fix = (w[:-1] + "ा") if w in _HI_HAB_F \
+                else _HI_PERF_F[w]
             why = "पुल्लिंग कर्ता के साथ क्रिया भी पुल्लिंग होती है।"
-        if fix is None and w == "अच्छा" and nxt in _HI_FEM_NOUNS:
-            fix, why = "अच्छी", "विशेषण संज्ञा के लिंग के अनुसार बदलता है।"
-        if fix is None and w == "अच्छी" and nxt in _HI_MASC_NOUNS:
-            fix, why = "अच्छा", "विशेषण संज्ञा के लिंग के अनुसार बदलता है।"
-        if fix is None and w in ("मेरा", "तुम्हारा", "उसका", "इसका",
-                                "आपका", "हमारा") \
-                and nxt in _HI_FEM_NOUNS:
-            fix = {"मेरा": "मेरी", "तुम्हारा": "तुम्हारी",
-                   "उसका": "उसकी", "इसका": "इसकी",
-                   "आपका": "आपकी", "हमारा": "हमारी"}[w]
-            why = "संबंधवाचक शब्द संज्ञा के लिंग के अनुसार बदलता है।"
-        if fix is None and w in ("मेरी", "तुम्हारी", "उसकी", "इसकी",
-                                "आपकी", "हमारी") \
-                and nxt in _HI_MASC_NOUNS:
-            fix = {"मेरी": "मेरा", "तुम्हारी": "तुम्हारा",
-                   "उसकी": "उसका", "इसकी": "इसका",
-                   "आपकी": "आपका", "हमारी": "हमारा"}[w]
-            why = "संबंधवाचक शब्द संज्ञा के लिंग के अनुसार बदलता है।"
+        # Honorific subject: पिताजी आया -> आए, पिताजी करता है ->
+        # करते हैं.
+        if fix is None and prev in ("पिताजी", "माताजी", "दादाजी",
+                                   "दादीजी", "नानाजी", "गुरुजी",
+                                   "चाचाजी", "मामाजी") or (
+                fix is None and prev2 in (
+                    "पिताजी", "माताजी", "दादाजी", "गुरुजी")):
+            hon = {"आया": "आए", "गया": "गए", "बैठा": "बैठे",
+                   "उठा": "उठे", "सोया": "सोए", "रहा": "रहे"}
+            if w in hon and (prev in ("पिताजी", "माताजी",
+                                      "दादाजी", "दादीजी",
+                                      "नानाजी", "गुरुजी",
+                                      "चाचाजी", "मामाजी")
+                             or prev2 in ("पिताजी", "माताजी",
+                                          "दादाजी", "गुरुजी")):
+                fix, why = hon[w], \
+                    "आदरसूचक कर्ता के साथ बहुवचन क्रिया आती है।"
+        # Pronoun + habitual/continuous ending + auxiliary.
+        # तुम जाता है -> तुम जाते हो; हम जाता हूँ -> हम जाते हैं;
+        # मैं जाता है -> मैं जाता हूँ; लड़के खेल रहा है -> रहे हैं.
+        if fix is None and nxt in ("है", "हैं", "हूँ", "हो") and (
+                w in _HI_HAB_M | _HI_HAB_F | _HI_HAB_P or
+                w in ("रहा", "रही", "रहे")):
+            pron = subject_pronoun(i)
+            stem = w[:-1] if w in _HI_HAB_M | _HI_HAB_F | \
+                _HI_HAB_P else None
+            want = None  # (verb form, auxiliary)
+            if pron == "मैं" and nxt != "हूँ":
+                want = (w if w not in _HI_HAB_P else stem + "ा",
+                        "हूँ")
+            elif pron in ("हम", "आप", "वे", "ये") and (
+                    w not in _HI_HAB_P and w != "रहे"
+                    or nxt != "हैं"):
+                want = ((stem + "े") if stem else "रहे", "हैं")
+            elif pron == "तुम" and (w not in _HI_HAB_P
+                                    and w != "रहे" or nxt != "हो"):
+                want = ((stem + "े") if stem else "रहे", "हो")
+            elif pron in ("वह", "यह") and nxt in ("हूँ", "हो"):
+                want = (w, "है")
+            elif pron is None and prev in (
+                    "लड़के", "बच्चे", "लोग", "छात्र", "मज़दूर") \
+                    or (pron is None and any(
+                        x in ("लड़के", "बच्चे", "लोग")
+                        for x in sw[:3])):
+                if w != "रहे" and w not in _HI_HAB_P \
+                        or nxt != "हैं":
+                    want = ((stem + "े") if stem else "रहे", "हैं")
+            if want and want != (w, nxt):
+                span = (st, hi[i + 1][2], w + " " + nxt)
+                fix, why = want[0] + " " + want[1], \
+                    "कर्ता के अनुसार क्रिया और सहायक क्रिया बदलती है।"
+        # है/हैं number agreement (narrow, unambiguous slots).
         if fix is None and w == "है" and any(
-                x in ("वे", "ये", "लोग") for x in words[:i]):
+                x in ("वे", "ये", "लोग", "लड़के", "बच्चे",
+                      "किताबें", "लड़कियाँ") for x in sw):
             fix, why = "हैं", "बहुवचन के साथ हैं आता है।"
-        if fix is None and w == "हैं" and "मैं" in words[:i] \
+        if fix is None and w == "हैं" and "और" not in sw and (
+                "नाम" in sw[:3] or prev2 == "एक" or
+                (prev in _HI_MASC_NOUNS | _HI_FEM_NOUNS and
+                 prev not in ("लोग",) and
+                 not any(x in ("आप", "वे", "ये", "लोग", "हम",
+                                "पिताजी", "माताजी")
+                         for x in sw))):
+            fix, why = "है", "एकवचन के साथ है आता है।"
+        if fix is None and w == "हैं" and "मैं" in sw \
                 and not any(x in ("हम", "वे", "ये", "लोग", "आप")
-                            for x in words[:i]):
+                            for x in sw):
             fix, why = "हूँ", "मैं के साथ हूँ आता है।"
-        if fix is None and prev in ("दो", "तीन", "चार", "पाँच",
-                                   "पांच") and w == "लड़का":
-            fix, why = "लड़के", "संख्या के बाद बहुवचन रूप आता है।"
+        # कि (that) vs की (possessive): कहा की -> कहा कि,
+        # पता है की -> पता है कि.
+        if fix is None and w == "की" and (
+                prev in ("कहा", "बोला", "सोचा", "माना", "सुना",
+                         "लिखा", "बताया", "पूछा", "देखा") or
+                (prev == "है" and prev2 in (
+                    "पता", "मालूम", "याद", "ख़बर", "खबर"))):
+            fix, why = "कि", "वाक्य जोड़ने के लिए कि आता है, की नहीं।"
+        # और (and) vs ओर (direction): घर की और गया -> की ओर;
+        # राम ओर श्याम -> राम और श्याम.
+        if fix is None and w == "और" and prev in ("की", "के") \
+                and nxt in ("गया", "गई", "आया", "आई", "बढ़ा",
+                            "चला", "देखा", "मुड़ा", "भागा"):
+            fix, why = "ओर", "दिशा के लिए ओर आता है।"
+        if fix is None and w == "ओर" and prev and nxt and \
+                prev not in ("की", "के", "मेरी", "तेरी", "उसकी",
+                             "इसकी", "दूसरी", "इस", "उस", "किस",
+                             "जिस", "एक", "हर", "चारों", "दोनों",
+                             "अपनी", "हमारी", "तुम्हारी", "आपकी") \
+                and nxt not in _HI_POSTPOSITIONS:
+            fix, why = "और", "दो शब्द जोड़ने के लिए और आता है।"
+        # Reflexive अपना: मैं मेरा काम करता हूँ -> मैं अपना काम.
+        if fix is None and w in ("मेरा", "मेरी", "हमारा",
+                                 "हमारी", "तुम्हारा", "तुम्हारी",
+                                 "आपका", "आपकी") and nxt:
+            pron = subject_pronoun(i)
+            own = {"मैं": ("मेरा", "मेरी"), "हम": ("हमारा",
+                   "हमारी"), "तुम": ("तुम्हारा", "तुम्हारी"),
+                   "आप": ("आपका", "आपकी")}
+            if pron in own and w in own[pron] and any(
+                    x in _HI_HAB_M | _HI_HAB_F | _HI_HAB_P
+                    or x.endswith(("ूँगा", "ूँगी", "ोगे", "ेंगे",
+                                   "ेगा", "ेगी"))
+                    or x in ("करो", "बताओ", "देखो", "सुनो",
+                             "पढ़ो", "लिखो", "खेलो", "खाओ",
+                             "पियो", "जाओ", "आओ", "बैठो",
+                             "उठो", "रखो", "बनाओ", "सीखो",
+                             "समझो", "सोचो", "मिलो", "चलो",
+                             "दौड़ो", "गाओ", "नाचो", "खरीदो",
+                             "बेचो", "पहनो", "खोलो", "करिए",
+                             "बताइए", "देखिए", "सुनिए")
+                    for x in sw):
+                fix, why = ("अपनी" if w.endswith("ी")
+                            else "अपना"), \
+                    "अपने काम/चीज़ के लिए अपना आता है।"
+        # Comparative: राम श्याम को बड़ा है -> श्याम से बड़ा.
+        if fix is None and w == "को" and nxt in (
+                "बड़ा", "बड़ी", "छोटा", "छोटी", "अच्छा", "अच्छी",
+                "लंबा", "लंबी", "ऊँचा", "ऊँची", "मोटा", "मोटी",
+                "तेज़", "धीमा", "धीमी") and nxt2 in (
+                "है", "हैं", "था", "थी"):
+            fix, why = "से", "तुलना में से आता है, को नहीं।"
+        # Surface noun + में + रखा/रखी -> पर; city + पर + रहता -> में.
+        if fix is None and w == "में" and prev in (
+                "मेज़", "मेज", "कुर्सी", "ज़मीन", "जमीन", "छत") \
+                and nxt in ("रखा", "रखी", "रखे", "रखकर"):
+            fix, why = "पर", "सतह के ऊपर के लिए पर आता है।"
+        if fix is None and w == "पर" and prev in (
+                "दिल्ली", "मुंबई", "मुम्बई", "कोलकाता", "चेन्नई",
+                "बेंगलुरु", "हैदराबाद", "पुणे", "जयपुर", "लखनऊ",
+                "पटना", "गाँव", "शहर", "ढाका") and nxt in (
+                "रहता", "रहती", "रहते", "रहा", "रही", "रहे"):
+            fix, why = "में", "शहर/गाँव में रहते हैं, पर नहीं।"
         if fix:
-            issues.append(_issue(st, en, w, "grammar", "hi", [fix],
-                                 severity="warning",
-                                 explanation=why))
+            add(span[0], span[1], span[2], fix, why)
     return issues
 
 
@@ -15029,6 +15504,109 @@ def _bn_en_extra_issues(text, tokens):
                 [""], severity="warning",
                 explanation="pm/am থাকলে in the evening/"
                             "morning বাড়তি।"))
+        # --- 2026-12-22 teaching round (bn/en) ---
+        nxt_tok = tokens[i + 1] if i + 1 < len(tokens) else None
+        nxt_w = nxt_tok[0] if nxt_tok else ""
+        if lang == "bn":
+            nw = _norm_bn(w)
+            nnw = _norm_bn(nxt_w) if nxt_tok and \
+                nxt_tok[3] == "bn" else ""
+            # Split joined words: যে খানে -> যেখানে, কি ভাবে ->
+            # কীভাবে (খানে/ভাবে alone are not standard here).
+            _join = {("যে", "খানে"): "যেখানে",
+                     ("সে", "খানে"): "সেখানে",
+                     ("এ", "খানে"): "এখানে",
+                     ("কোন", "খানে"): "কোনখানে",
+                     ("কি", "ভাবে"): "কীভাবে",
+                     ("সে", "ভাবে"): "সেভাবে",
+                     ("এ", "ভাবে"): "এভাবে",
+                     ("যে", "ভাবে"): "যেভাবে",
+                     ("কোন", "ভাবে"): "কোনভাবে"}
+            _pair = (w, nxt_w)
+            if _pair in _join and nxt_tok:
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w, "grammar",
+                    "bn", [_norm_bn(_join[_pair])],
+                    severity="warning",
+                    explanation="এই শব্দটা একসঙ্গে বসে।"))
+            # Pronoun-কে + জন্য -> possessive + জন্য (তাকে জন্য ->
+            # তার জন্য). দিয়ে/কাছে keep কে, only জন্য changes.
+            _jonno = {"তাকে": "তার", "আমাকে": "আমার",
+                      "তোমাকে": "তোমার", "আপনাকে": "আপনার",
+                      "ওকে": "ওর", "একে": "এর", "কাকে": "কার",
+                      "যাকে": "যার", "তাঁকে": "তাঁর"}
+            if w in _jonno and nxt_w in ("জন্য", "জন্যে"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn(_jonno[w])], severity="warning",
+                    explanation="জন্য-এর আগে সম্বন্ধ পদ বসে "
+                                "(তার জন্য)।"))
+            # কি/কী: verb + sentence-final কী -> কি (যাবে কী?).
+            # কি + bare noun (আপনি কি বই কেনেন?) is a correct
+            # yes/no question, so it is never flagged.
+            _prev_bn = _norm_bn(prev) if prev else ""
+            if nw == _norm_bn("কী") and (
+                    nxt_tok is None or
+                    text[en:nxt_tok[1]].strip(" ")[:1] in
+                    ("?", "।", "!", ".")) and (
+                    # নাম কী / এটা কী are correct; only verb + কী
+                    # (যাবে কী?) is the yes/no error.
+                    _prev_bn in BN_FUTURE_VERBS
+                    or _prev_bn in _BN_VERB_FORM_SET
+                    or _prev_bn.endswith(tuple(
+                        _norm_bn(x) for x in (
+                            "বে", "বেন", "বো", "ছো", "ছে",
+                            "ছেন", "লো", "লেন", "লে")))):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn", [_norm_bn("কি")],
+                    severity="warning",
+                    explanation="হ্যাঁ/না প্রশ্নে কি বসে; কী মানে "
+                                "কোন/কী জিনিস।"))
+        if lang == "en" and w.lower() == "your" and \
+                i + 2 < len(tokens) and lows[i + 1] in (
+                    "going", "coming") and lows[i + 2] == "to":
+            # Your going to be late -> You're going... (nominal
+            # gerund "your coming to dinner" keeps your: it has
+            # no verb after to, guarded below).
+            _after = lows[i + 3] if i + 3 < len(tokens) else ""
+            if _after in ("be", "get", "have", "see", "meet",
+                          "miss", "need", "win", "lose", "fail",
+                          "pass", "arrive", "leave", "stay",
+                          "work", "play", "eat", "sleep"):
+                issues.append(_issue(
+                    st, en, w, "confusable", "en", ["You're"],
+                    severity="warning",
+                    explanation="Your মানে তোমার; you are হলে "
+                                "you're।"))
+        if lang == "en" and w.lower() == "to" and plow in (
+                "of", "for", "without", "before", "after",
+                "by", "instead") and i + 1 < len(tokens) and \
+                lows[i + 1] in _EN_BASE_VERBS:
+            issues.append(_issue(
+                st, tokens[i + 1][2],
+                w + " " + words[i + 1], "grammar", "en",
+                [_en_ing(lows[i + 1])], severity="warning",
+                explanation="Preposition-এর পরে verb-এর -ing "
+                            "রূপ বসে।"))
+        if lang == "en" and w.lower() == "its" and \
+                i + 2 < len(tokens) and lows[i + 1] in (
+                    "time", "turn", "day") and \
+                lows[i + 2] == "to":
+            issues.append(_issue(
+                st, en, w, "confusable", "en", ["It's"],
+                severity="warning",
+                explanation="It is হলে it's; its মানে তার/এর।"))
+        if lang == "en" and w.lower() == "their" and \
+                i + 1 < len(tokens) and lows[i + 1] in (
+                    "on", "in", "at", "under", "over", "behind",
+                    "near", "here", "there", "inside", "outside"):
+            # their must precede a noun; before a preposition
+            # the place word there is meant.
+            issues.append(_issue(
+                st, en, w, "confusable", "en", ["there"],
+                severity="warning",
+                explanation="Their-এর পরে noun বসে; জায়গা "
+                            "বোঝালে there।"))
     return issues
 
 

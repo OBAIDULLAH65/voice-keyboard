@@ -2631,6 +2631,75 @@ def test_round24_classes():
         assert not any_iss, (text, any_iss)
 
 
+
+def test_teaching_2026_12_22b():
+    """Offline teaching round 2026-12-22b: bn কি/কী final,
+    জন্য possessive, split যেখানে/কীভাবে, redundant plural stem,
+    en their+preposition / your going to / prep+to+verb /
+    double comparative, hi gender/ने/का-की/oblique/nukta/
+    chandrabindu/agreement/कि-की/और-ओर/अपना/comparative से.
+    Correct counterparts must stay completely clean."""
+    c = get_checker()
+    cases = (
+        ("তুমি কাল যাবে কী?", "কী", "কি"),
+        ("আমি তাকে জন্য অপেক্ষা করছি।", "তাকে", "তার"),
+        ("তুমি যে খানে যাবে আমিও যাব।", "যে খানে", "যেখানে"),
+        ("কি ভাবে এই কাজটা করব?", "কি ভাবে", "কীভাবে"),
+        ("অনেক ছেলেরা মাঠে খেলছে।", "ছেলেরা", "ছেলে"),
+        ("অনেক শিক্ষকেরা সভায় এসেছেন।", "শিক্ষকেরা", "শিক্ষক"),
+        ("তার শরির আজ ভালো নেই।", "শরির", "শরীর"),
+        ("সে আমাদের বিদ্যালায় পড়ে।", "বিদ্যালায়", "বিদ্যালয়ে"),
+        ("The book is their on the table.", "their", "there"),
+        ("Your going to be late.", "Your", "You're"),
+        ("He is afraid of to fall.", "to fall", "falling"),
+        ("She sings more sweeter than her sister.",
+         "more sweeter", "sweeter"),
+        ("I am tired from this work.", "from", "of"),
+        ("Its time to go home.", "Its", "It's"),
+        ("वह लड़की बहुत अच्छा है।", "अच्छा", "अच्छी"),
+        ("सीता खाना खाता है।", "खाता", "खाती"),
+        ("मैं खाना खाया।", "मैं", "मैंने"),
+        ("राम ने स्कूल गया।", "राम ने", "राम"),
+        ("वह ने किताब पढ़ी।", "वह ने", "उसने"),
+        ("मुझे को यह फिल्म पसंद है।", "मुझे को", "मुझे"),
+        ("राम की भाई आया है।", "की", "का"),
+        ("लड़का ने खाना खाया।", "लड़का", "लड़के"),
+        ("यह बहुत बडा घर है।", "बडा", "बड़ा"),
+        ("मेरा गांव बहुत सुंदर है।", "गांव", "गाँव"),
+        ("कल मेरी परिक्षा है।", "परिक्षा", "परीक्षा"),
+        ("लड़के मैदान में खेल रहा है।", "रहा है", "रहे हैं"),
+        ("तुम कहाँ जाता है?", "जाता है", "जाते हो"),
+        ("मेरा नाम राम हैं।", "हैं", "है"),
+        ("उसने कहा की वह कल आएगा।", "की", "कि"),
+        ("राम ओर श्याम दोनों आए।", "ओर", "और"),
+        ("मैं मेरा काम खुद करता हूँ।", "मेरा", "अपना"),
+        ("राम श्याम को बड़ा है।", "को", "से"),
+        ("पिताजी कल आया।", "आया", "आए"),
+    )
+    for text, wrong, right in cases:
+        hits = [i for i in c.check(text)
+                if _norm_bn(i.word) == _norm_bn(wrong)]
+        assert hits and hits[0].suggestions \
+            and _norm_bn(hits[0].suggestions[0]) \
+            == _norm_bn(right), (text, hits)
+    good = (
+        "তুমি কী খাবে আজ?", "তোমার নাম কী?",
+        "আপনি কি বই কেনেন?", "আমি তার জন্য অপেক্ষা করছি।",
+        "শিক্ষকেরা সভায় এসেছেন।", "অনেক ছেলে মাঠে খেলছে।",
+        "Their house is very big.",
+        "Your coming to dinner made us happy.",
+        "I am about to leave.",
+        "सीता खाना खाती है।", "उसने खाना खाकर स्कूल गया।",
+        "राजा ने मंत्री को बुलाया।", "वह घर की ओर गया।",
+        "राम की बहन आई है।", "एक लड़का और एक लड़की हैं।",
+        "किताब मेज़ पर रखी है।", "मेज़ में दराज़ है।",
+        "पिताजी कल आए।", "हम अपना काम करेंगे।",
+        "मेरा नाम राम है।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
