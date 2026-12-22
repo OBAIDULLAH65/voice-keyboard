@@ -4966,7 +4966,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                          # taking slots (আমি বইটা নেই -> নিই).
                          "আমি", "আমরা", "তোমরা", "ওরা",
                          "এরা", "যারা", "ও", "এ")}), None)
-            if _subj and _prev and _prev not in {
+            if _subj and _prev and not any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "কিন্তু", "তবে", "অথচ")}
+                    for t in tokens[:_i]) and _prev not in {
                     _norm_bn(x) for x in (
                         "এখন", "আজ", "কাল", "আর", "ভালো",
                         "ঠিক", "সুস্থ", "ব্যস্ত", "রাজি", "খুশি",
@@ -5925,6 +5928,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "ভেতরে", "বাইরে", "উপর", "ওপর",
                             "নিচে", "মধ্যে", "মাঝে", "এখানে",
                             "ওখানে", "সেখানে", "ধারে",
+                            # New clause after conjunction:
+                            # কিন্তু বই নেই = existential.
+                            "কিন্তু", "তবে", "অথচ", "এবং",
+                            "আর", "ও", "যে",
                             "কিনারে")} and not (
                         _inst21 and _pw not in {
                             _norm_bn(x) for x in (
@@ -5987,7 +5994,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "ডান", "বাম", "ঈশান", "নৈঋত",
                         "অগ্নি", "বায়ু", "কাছে", "সাথে",
                         "সঙ্গে", "জন্য", "মতো", "দিকে",
-                        "উপর", "ওপর", "নিচে", "ভিতরে",
+                        "উপর", "ওপর", "উপরে", "ওপরে",
+                        "নিচে", "ভিতরে",
                         "ভেতরে", "বাইরে", "ছাড়া", "প্রতি",
                         "পাশে", "সামনে", "পেছনে", "পিছনে",
                         "মধ্যে", "মাঝে", "ধারে", "কিনারে",
@@ -17855,6 +17863,79 @@ def _bn_en_extra_issues(text, tokens):
                     severity="warning",
                     explanation="এই শব্দের সঙ্গে এই "
                                 "preposition-ই বসে।"))
+        # --- 2026-12-23d teaching: zero-article institutions,
+        # bn/hi conjunction+postposition doubling (warning) ---
+        if lang == "en":
+            _low3 = w.lower()
+            _nl3 = lows[i + 1] if i + 1 < len(lows) else ""
+            _p2 = lows[i - 2] if i >= 2 else ""
+            # go to the school every day -> to school (role/
+            # habit; a one-off building visit keeps the: only
+            # habitual markers in the sentence trigger).
+            if _low3 == "the" and plow == "to" and _p2 in (
+                    "go", "goes", "going") and _nl3 in (
+                    "school", "college", "university", "mosque",
+                    "church", "temple", "madrasa") and any(
+                    x in ("every", "daily", "regularly",
+                          "sundays", "fridays", "saturdays",
+                          "weekdays") for x in lows):
+                issues.append(_issue(
+                    tokens[i - 1][1], tokens[i + 1][2],
+                    "to the " + _nl3, "article", "en",
+                    ["to " + _nl3], severity="warning",
+                    explanation="নিয়মিত যাওয়া/ভূমিকা বোঝালে "
+                                "the বসে না (go to school)।"))
+            # go/went to the bed -> to bed (fixed phrase).
+            if _low3 == "bed" and plow == "the" and _p2 == "to" \
+                    and (lows[i - 3] if i >= 3 else "") in (
+                        "go", "goes", "going", "went"):
+                issues.append(_issue(
+                    tokens[i - 2][1], en, "to the bed",
+                    "article", "en", ["to bed"],
+                    severity="warning",
+                    explanation="ঘুমাতে যাওয়া বোঝালে go to "
+                                "bed, the বসে না।"))
+            # at the home -> at home (at the home of X stays).
+            if _low3 == "home" and plow == "the" and _p2 == "at" \
+                    and _nl3 != "of":
+                issues.append(_issue(
+                    tokens[i - 2][1], en, "at the home",
+                    "article", "en", ["at home"],
+                    severity="warning",
+                    explanation="বাড়িতে থাকা বোঝালে at home, "
+                                "the বসে না।"))
+        if lang in ("bn", "hi") and i + 1 < len(tokens) \
+                and tokens[i + 1][3] == lang:
+            _pair3 = (w, nxt_w)
+            _dbl_bn = {("এবং", "আর"): "এবং",
+                       ("ও", "এবং"): "ও",
+                       ("কিন্তু", "তবে"): "কিন্তু",
+                       ("অথবা", "কিংবা"): "অথবা",
+                       ("কিংবা", "অথবা"): "কিংবা",
+                       ("থেকে", "চেয়ে"): "চেয়ে",
+                       ("উপরে", "ওপরে"): "উপরে",
+                       ("ওপরে", "উপরে"): "ওপরে",
+                       ("পর্যন্ত", "অবধি"): "পর্যন্ত",
+                       ("অবধি", "পর্যন্ত"): "অবধি",
+                       ("দ্বারা", "দিয়ে"): "দ্বারা"}
+            _dbl_hi = {("लेकिन", "परंतु"): "लेकिन",
+                       ("परंतु", "लेकिन"): "परंतु",
+                       ("और", "तथा"): "और",
+                       ("तथा", "और"): "तथा",
+                       ("भी", "ही"): "भी",
+                       ("नहीं", "मत"): "मत",
+                       ("द्वारा", "से"): "द्वारा",
+                       ("ऊपर", "पर"): "ऊपर",
+                       ("पर", "में"): "में",
+                       ("हमलोगों", "लोग"): "हम लोग"}
+            _dbl = _dbl_bn if lang == "bn" else _dbl_hi
+            if _pair3 in _dbl:
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w,
+                    "grammar", lang, [_dbl[_pair3]],
+                    severity="warning",
+                    explanation="একই অর্থের দুই শব্দ পরপর "
+                                "বসে না।"))
     return issues
 
 

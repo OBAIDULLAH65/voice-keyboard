@@ -2895,6 +2895,42 @@ def test_teaching_2026_12_23c_sadhu_uncountable_hi_kin():
         iss = [i for i in c.check(text) if i.severity == "error"]
         assert not iss, (text, iss)
 
+def test_teaching_2026_12_23d_zero_article_doubling():
+    c = get_checker()
+    bad = (
+        ("I go to the school every day.", "to the school",
+         "to school"),
+        ("They go to the mosque every Friday.", "to the mosque",
+         "to mosque"),
+        ("I go to the bed at ten every night.", "to the bed",
+         "to bed"),
+        ("He is at the home now.", "at the home", "at home"),
+        ("রহিম এবং আর করিম মাঠে খেলছে।", "এবং আর", "এবং"),
+        ("সে আসতে চেয়েছিল কিন্তু তবে সময় পায়নি।",
+         "কিন্তু তবে", "কিন্তু"),
+        ("রহিমের থেকে চেয়ে করিম বড়।", "থেকে চেয়ে", "চেয়ে"),
+        ("वह आया लेकिन परंतु देर से आया।", "लेकिन परंतु",
+         "लेकिन"),
+        ("तुम नहीं मत जाओ।", "नहीं मत", "मत"),
+        ("यह काम उसके द्वारा से हुआ।", "द्वारा से", "द्वारा"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text) if i.word == word]
+        assert iss and iss[0].suggestions[:1] == [want], (text, iss)
+    good = (
+        "I go to school every day.",
+        "I went to the school to meet the teacher.",
+        "The cat is sleeping on the bed.",
+        "He stayed at the home of his uncle.",
+        "রহিম এবং করিম মাঠে খেলছে।",
+        "সে পড়তে চায় কিন্তু বই নেই।",
+        "तुम मत जाओ।", "तुम सोओ।",
+        "वह आया लेकिन देर से आया।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
