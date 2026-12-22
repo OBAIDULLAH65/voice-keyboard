@@ -2201,6 +2201,20 @@ BN_KNOWN_MISSPELLINGS = {
     "আবশ্যকীয়": "আবশ্যক", "উৎকর্ষতা": "উৎকর্ষ",
     "দৈন্যতা": "দৈন্য", "নিস্টুর": "নিষ্ঠুর",
     "প্রতিস্ঠা": "প্রতিষ্ঠা", "অনুস্ঠান": "অনুষ্ঠান",
+    # 2026-12-23a teaching: ণ/ষ্ণ/ূ/য-ফলা classes, আসা verb
+    # written with শ (আশবে), redundant -রা on সবাই/সকলে/কেউ,
+    # যায়গা inflected forms. One standard form each.
+    "প্রনাম": "প্রণাম", "সাস্থ্য": "স্বাস্থ্য",
+    "মুহুর্ত": "মুহূর্ত", "মুহুর্তে": "মুহূর্তে",
+    "গ্রহন": "গ্রহণ", "সম্পুর্ণ": "সম্পূর্ণ",
+    "অত্যান্ত": "অত্যন্ত", "দায়ীত্ব": "দায়িত্ব",
+    "আশবে": "আসবে", "আশব": "আসব", "আশছি": "আসছি",
+    "আশছে": "আসছে", "আশছেন": "আসছেন", "আশলাম": "আসলাম",
+    "আশলো": "আসলো", "আশেন": "আসেন", "আশো": "আসো",
+    "আশবো": "আসবো", "আশবেন": "আসবেন",
+    "সবাইরা": "সবাই", "সকলেরা": "সকলে", "কেউরা": "কেউ",
+    "যায়গাটা": "জায়গাটা", "যায়গার": "জায়গার",
+    "যায়গাতে": "জায়গাতে",
 }
 BN_KNOWN_MISSPELLINGS = {
     _norm_bn(k): _norm_bn(v)
@@ -7032,7 +7046,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _prev_bn in {_norm_bn(x) for x in (
                         "আগের", "আমার", "তোমার", "তার",
                         "আপনার", "ঠিক", "তাদের")}
-                    or _nxt_bn == _norm_bn("করে")):
+                    or _nxt_bn == _norm_bn("করে")) and not (
+                    # Opinion মত: আমার মত তুমি জানো / তার মত
+                    # আমি জানি is correct, never flag.
+                    _nxt_bn in {_norm_bn(x) for x in (
+                        "আমি", "তুমি", "সে", "তারা", "আপনি",
+                        "আমরা", "তিনি")}
+                    and _sent_bn & {_norm_bn(x) for x in (
+                        "জানি", "জানো", "জানে", "জানেন",
+                        "জানতে", "মানি", "মানো", "মানে")}):
                 _homo = "মতোই" if nw.endswith(
                     _norm_bn("ই")) else "মতো"
             # Round 10 homograph slots (warning only):
@@ -10140,6 +10162,8 @@ def _rule_issues(text: str, tokens, strict: bool,
         # have/has + base verb -> have/has + participle
         # (I have go -> I have gone; she have go -> has gone)
         if low in ("have", "has", "had") and \
+                _plow not in ("could", "would", "should",
+                              "might", "must", "will") and \
                 nxt is not None and nlow in EN_VERBS:
             _part = {
                 "go": "gone", "see": "seen", "do": "done",
@@ -13893,7 +13917,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                 for k in _marker24)
             if _low24 in ("have", "has") and _n24 \
                     and _PASTTIME24 and _same_clause24 \
-                    and "since" not in _lows24:
+                    and "since" not in _lows24 and not (
+                        _i24 and _lows24[_i24 - 1] in (
+                            "could", "would", "should", "might",
+                            "must")):
                 _part24 = _nl24
                 if _part24 in _PART24:
                     _r23span(_s24, _n24[2],
@@ -15042,7 +15069,7 @@ _HI_FEM_NOUNS = {"लड़की", "बेटी", "बहन", "माँ", "�
                  "बच्ची", "छात्रा", "अध्यापिका", "शिक्षिका",
                  "माता", "दादी", "नानी", "चाची", "मामी", "बुआ",
                  "मौसी", "पत्नी", "शादी", "मौत", "नींद", "भूख",
-                 "प्यास", "गर्मी", "सर्दी", "बारिश", "हवा",
+                 "प्यास", "गर्मी", "सर्दी", "बारिश", "हवा", "ठंड",
                  "धूप", "मिट्टी", "ज़मीन", "जमीन", "छत",
                  "दीवार", "कुर्सी", "मेज़", "मेज", "अलमारी",
                  "चाबी", "घड़ी", "साइकिल", "बस", "ट्रेन", "नाव",
@@ -15195,6 +15222,13 @@ _HI_VARIANT_FIXES = {  # older/colloquial -> standard (warning)
     "स्कुल": "स्कूल", "कालेज": "कॉलेज", "डाक्टर": "डॉक्टर",
     "हस्पताल": "अस्पताल", "परीवार": "परिवार",
     "जीवनि": "जीवनी", "कहानीया": "कहानियाँ",
+    # 2026-12-23a: क्ष/ज्ञ/शृ conjuncts written as heard,
+    # स्वास्थ्य/उज्ज्वल/कवयित्री classes. One standard form.
+    "छमा": "क्षमा", "ग्यान": "ज्ञान", "श्रृंगार": "शृंगार",
+    "स्वास्थ": "स्वास्थ्य", "उज्वल": "उज्ज्वल",
+    "कवियत्री": "कवयित्री", "उदेश्य": "उद्देश्य",
+    "दृष्टी": "दृष्टि", "सृष्टी": "सृष्टि", "बृक्ष": "वृक्ष",
+    "ऋषी": "ऋषि", "श्रीमति": "श्रीमती", "अंर्तगत": "अंतर्गत",
 }
 _HI_POSTPOSITIONS = ("में", "को", "से", "पर", "का", "की", "के",
                      "ने", "तक", "लिए")
@@ -15330,9 +15364,16 @@ def _hi_grammar_issues(text, tokens):
         if fix is None and w in _HI_TRANS_PERF and "ने" not in sw \
                 and not any(x in _HI_ERGATIVE for x in sw) \
                 and not (w in ("की", "दी", "ली", "पी") and nxt
-                         not in ("है", "हैं", "था", "थी", "")):
+                         not in ("है", "हैं", "था", "थी", "")) \
+                and not (w == "लिए" and prev in (
+                    "मेरे", "तुम्हारे", "उसके", "इसके", "हमारे",
+                    "आपके", "किसके", "जिसके", "उनके", "इनके")):
             idx = [j for j in range(i) if sent[j] == sent[i]]
-            if idx and len(idx) >= 2:
+            if idx and len(idx) >= 2 and nxt not in (
+                    "गया", "गई", "गए") and not (
+                    words[idx[0]] in ("यह", "वह", "ये", "वे")
+                    and len(idx) >= 2 and words[idx[1]] in
+                    _HI_MASC_NOUNS | _HI_FEM_NOUNS):
                 subj = words[idx[0]]
                 if subj in ("मैं", "तुम", "हम", "आप", "वह", "यह",
                             "वे", "ये", "तू"):
@@ -15533,6 +15574,236 @@ def _hi_grammar_issues(text, tokens):
                 "पटना", "गाँव", "शहर", "ढाका") and nxt in (
                 "रहता", "रहती", "रहते", "रहा", "रही", "रहे"):
             fix, why = "में", "शहर/गाँव में रहते हैं, पर नहीं।"
+        # --- 2026-12-23a teaching round (hi fresh frames) ---
+        _sent_idx = [j for j in range(len(words))
+                     if sent[j] == sent[i]]
+        _first = words[_sent_idx[0]] if _sent_idx else ""
+        _before = [words[j] for j in _sent_idx if j < i]
+        # Future agreement: sentence-initial pronoun + future
+        # ending (मैं जाएगा -> जाऊँगा, आप आओगे -> आएँगे).
+        # Gender of the original ending is preserved.
+        if fix is None and _first in (
+                "मैं", "हम", "तुम", "आप", "वह", "यह",
+                "वे", "ये") and i > _sent_idx[0]:
+            _fut = None
+            for _end in ("ऊँगा", "ऊँगी", "एँगे", "एँगी",
+                         "ओगे", "ओगी", "एगा", "एगी",
+                         "ूँगा", "ूँगी", "ेंगे", "ेंगी",
+                         "ोगे", "ोगी", "ेगा", "ेगी"):
+                if w.endswith(_end) and len(w) > len(_end):
+                    _fut = (w[:-len(_end)], _end)
+                    break
+            if _fut and _first in ("मैं", "हम", "तुम", "आप",
+                                   "वह", "यह", "वे", "ये") \
+                    and not any(x in ("ने", "को", "कि")
+                                for x in _before):
+                _stem, _end = _fut
+                _fem = _end.endswith("गी")
+                # Vowel-final stems (जा/खा/धो) take independent
+                # vowel endings (जाएगा); consonant stems take
+                # matra endings (करेगा, देगा from stem द).
+                _vf = _stem.endswith(("ा", "ी", "ू", "ो", "े",
+                                     "आ", "ई", "ऊ", "ए", "ओ"))
+                _cls = {"मैं": "me", "हम": "pl", "आप": "pl",
+                        "वे": "pl", "ये": "pl", "तुम": "tum",
+                        "वह": "sg", "यह": "sg"}[_first]
+                _want = {
+                    ("me", True, False): "ऊँगा",
+                    ("me", True, True): "ऊँगी",
+                    ("me", False, False): "ूँगा",
+                    ("me", False, True): "ूँगी",
+                    ("pl", True, False): "एँगे",
+                    ("pl", True, True): "एँगी",
+                    ("pl", False, False): "ेंगे",
+                    ("pl", False, True): "ेंगी",
+                    ("tum", True, False): "ओगे",
+                    ("tum", True, True): "ओगी",
+                    ("tum", False, False): "ोगे",
+                    ("tum", False, True): "ोगी",
+                    ("sg", True, False): "एगा",
+                    ("sg", True, True): "एगी",
+                    ("sg", False, False): "ेगा",
+                    ("sg", False, True): "ेगी",
+                }[(_cls, _vf, _fem)]
+                _form = _stem + _want
+                # पी (stem प) and हो (stem ह) change shape.
+                if _stem == "प":
+                    _form = {("me", False): "पिऊँगा",
+                             ("me", True): "पिऊँगी",
+                             ("pl", False): "पिएँगे",
+                             ("pl", True): "पिएँगी",
+                             ("tum", False): "पियोगे",
+                             ("tum", True): "पियोगी",
+                             ("sg", False): "पिएगा",
+                             ("sg", True): "पिएगी"}[(_cls, _fem)]
+                elif _stem == "ह":
+                    _form = {("me", False): "हूँगा",
+                             ("me", True): "हूँगी",
+                             ("pl", False): "होंगे",
+                             ("pl", True): "होंगी",
+                             ("tum", False): "होगे",
+                             ("tum", True): "होगी",
+                             ("sg", False): "होगा",
+                             ("sg", True): "होगी"}[(_cls, _fem)]
+                if _form != w:
+                    fix, why = _form, \
+                        "कर्ता के अनुसार भविष्य काल का रूप बदलता है।"
+        # Imperative honorific: आप बैठो -> बैठिए,
+        # तुम बैठिए -> बैठो (explicit verb pairs only).
+        _imp = {"बैठो": "बैठिए", "जाओ": "जाइए", "आओ": "आइए",
+                "करो": "कीजिए", "देखो": "देखिए",
+                "सुनो": "सुनिए", "पढ़ो": "पढ़िए",
+                "लिखो": "लिखिए", "खाओ": "खाइए",
+                "पियो": "पीजिए", "खेलो": "खेलिए",
+                "बताओ": "बताइए", "रखो": "रखिए",
+                "बनाओ": "बनाइए", "सीखो": "सीखिए",
+                "समझो": "समझिए", "सोचो": "सोचिए",
+                "चलो": "चलिए", "दौड़ो": "दौड़िए",
+                "गाओ": "गाइए", "नाचो": "नाचिए",
+                "खरीदो": "खरीदिए", "बेचो": "बेचिए",
+                "पहनो": "पहनिए", "खोलो": "खोलिए",
+                "उठो": "उठिए", "मिलो": "मिलिए",
+                "दो": "दीजिए", "लो": "लीजिए", "सोओ": "सोइए",
+                "हँसो": "हँसिए", "रुको": "रुकिए",
+                "भागो": "भागिए"}
+        if fix is None and w in _imp and "आप" in _before \
+                and "तुम" not in _before:
+            fix, why = _imp[w], \
+                "आप के साथ आदरसूचक रूप (बैठिए) आता है।"
+        _imp_rev = {v: k for k, v in _imp.items()}
+        if fix is None and w in _imp_rev and "तुम" in _before \
+                and "आप" not in _before:
+            fix, why = _imp_rev[w], \
+                "तुम के साथ बैठो/जाओ रूप आता है।"
+        # Experiencer: dative + feminine noun + masculine
+        # verb (मुझे भूख लगा -> लगी, मुझे हिंदी आता -> आती,
+        # उसे नौकरी मिला -> मिली).
+        if fix is None and prev in _HI_FEM_NOUNS and any(
+                x in _HI_DATIVE for x in _before):
+            _exp = {"लगा": "लगी", "मिला": "मिली",
+                    "आता": "आती", "हुआ": "हुई",
+                    "रहा": "रही", "गया": "गई"}
+            if w in _exp:
+                fix, why = _exp[w], \
+                    "स्त्रीलिंग संज्ञा के साथ क्रिया स्त्रीलिंग होती है।"
+        # मैं/तुम/हम/आप/वह + infinitive + चाहिए -> dative
+        # (मैं जाना चाहिए -> मुझे जाना चाहिए).
+        if fix is None and w == "चाहिए" and prev in (
+                "जाना", "करना", "पढ़ना", "खाना", "पीना",
+                "देखना", "लिखना", "खेलना", "सोना", "उठना",
+                "बैठना", "आना", "रहना", "सीखना", "बनाना",
+                "खरीदना", "बेचना", "चलना", "दौड़ना") and \
+                _first in ("मैं", "तुम", "हम", "आप", "वह",
+                           "यह", "तू"):
+            _dat = {"मैं": "मुझे", "तुम": "तुम्हें",
+                    "हम": "हमें", "आप": "आपको", "वह": "उसे",
+                    "यह": "इसे", "तू": "तुझे"}[_first]
+            _j0 = _sent_idx[0]
+            span = (hi[_j0][1], hi[_j0][2], _first)
+            fix, why = _dat, \
+                "चाहिए के साथ मुझे/तुम्हें आता है।"
+        # Passive gender: subject noun + participle + गया/गई
+        # (किताब पढ़ा गया -> पढ़ी गई; काम किया गई -> किया
+        # गया). Subject = known noun in first three tokens.
+        _part_pairs = {"पढ़ा": "पढ़ी", "लिखा": "लिखी",
+                       "किया": "की", "बनाया": "बनाई",
+                       "खरीदा": "खरीदी", "देखा": "देखी",
+                       "दिया": "दी", "लिया": "ली",
+                       "खाया": "खाई", "पिया": "पी",
+                       "रखा": "रखी", "भेजा": "भेजी",
+                       "बुलाया": "बुलाई", "खोला": "खोली",
+                       "तोड़ा": "तोड़ी", "जोड़ा": "जोड़ी",
+                       "छोड़ा": "छोड़ी", "पकड़ा": "पकड़ी",
+                       "गाया": "गाई", "बजाया": "बजाई",
+                       "चलाया": "चलाई", "उठाया": "उठाई",
+                       "गिराया": "गिराई", "माँगा": "माँगी",
+                       "चाहा": "चाही", "खेला": "खेली",
+                       "काटा": "काटी", "मारा": "मारी",
+                       "पहना": "पहनी", "धोया": "धोई",
+                       "सुना": "सुनी", "कहा": "कही",
+                       "बताया": "बताई", "दिखाया": "दिखाई",
+                       "पढ़ाया": "पढ़ाई", "सिखाया": "सिखाई",
+                       "पकाया": "पकाई", "बेचा": "बेची"}
+        _part_rev = {v: k for k, v in _part_pairs.items()}
+        if fix is None and nxt in ("गया", "गई") and \
+                (w in _part_pairs or w in _part_rev):
+            _subj_words = [words[j] for j in _sent_idx[:3]
+                           if j < i]
+            _sg = None
+            for _x in _subj_words:
+                if _x in _HI_FEM_NOUNS:
+                    _sg = "f"
+                elif _x in _HI_MASC_NOUNS:
+                    _sg = "m"
+            if _sg == "f" and w in _part_pairs and nxt == "गया":
+                span = (st, hi[i + 1][2], w + " " + nxt)
+                fix, why = _part_pairs[w] + " गई", \
+                    "कर्मवाच्य में क्रिया कर्ता (कर्म) के लिंग से बदलती है।"
+            elif _sg == "m" and w in _part_rev and nxt == "गई":
+                span = (st, hi[i + 1][2], w + " " + nxt)
+                fix, why = _part_rev[w] + " गया", \
+                    "कर्मवाच्य में क्रिया कर्ता (कर्म) के लिंग से बदलती है।"
+            elif _sg == "m" and w in _part_pairs and nxt == "गई":
+                span = (st, hi[i + 1][2], w + " " + nxt)
+                fix, why = w + " गया", \
+                    "कर्मवाच्य में क्रिया कर्ता (कर्म) के लिंग से बदलती है।"
+            elif _sg == "f" and w in _part_rev and nxt == "गया":
+                span = (st, hi[i + 1][2], w + " " + nxt)
+                fix, why = w + " गई", \
+                    "कर्मवाच्य में क्रिया कर्ता (कर्म) के लिंग से बदलती है।"
+        # वाला/वाली agreement with following noun.
+        if fix is None and w in ("वाला", "वाले") and \
+                nxt in _HI_FEM_NOUNS:
+            fix, why = "वाली", \
+                "स्त्रीलिंग संज्ञा से पहले वाली आता है।"
+        if fix is None and w == "वाली" and \
+                nxt in _HI_MASC_NOUNS:
+            fix, why = "वाला", \
+                "पुल्लिंग संज्ञा से पहले वाला आता है।"
+        # हर/हरेक + oblique plural -> singular oblique
+        # (हर लड़कों को -> हर लड़के को).
+        if fix is None and prev in ("हर", "हरेक"):
+            _har = {"लड़कों": "लड़के", "छात्रों": "छात्र",
+                    "छात्रो": "छात्र", "बच्चों": "बच्चे",
+                    "किताबों": "किताब", "घरों": "घर",
+                    "लड़कियों": "लड़की", "महिलाओं": "महिला",
+                    "शिक्षकों": "शिक्षक", "दिनों": "दिन",
+                    "लोगों": "व्यक्ति", "गाँवों": "गाँव",
+                    "शहरों": "शहर", "स्कूलों": "स्कूल"}
+            if w in _har:
+                fix, why = _har[w], \
+                    "हर के बाद एकवचन आता है।"
+        # दोनों/तीनों/चारों + singular noun -> plural
+        # (दोनों लड़का -> लड़के, दोनों लड़की -> लड़कियाँ).
+        if fix is None and prev in ("दोनों", "तीनों",
+                                   "चारों", "पाँचों"):
+            if w in _HI_OBLIQUE:
+                fix, why = _HI_OBLIQUE[w], \
+                    "दोनों के बाद बहुवचन आता है।"
+            elif w in {"लड़की": "लड़कियाँ", "बेटी": "बेटियाँ",
+                       "बहन": "बहनें", "किताब": "किताबें",
+                       "बच्ची": "बच्चियाँ", "छात्रा": "छात्राएँ"}:
+                fix, why = {"लड़की": "लड़कियाँ",
+                            "बेटी": "बेटियाँ", "बहन": "बहनें",
+                            "किताब": "किताबें",
+                            "बच्ची": "बच्चियाँ",
+                            "छात्रा": "छात्राएँ"}[w], \
+                    "दोनों के बाद बहुवचन आता है।"
+        # लिए/पास/साथ/बाद + को stacking -> drop को.
+        if fix is None and w == "को" and prev in (
+                "लिए", "पास", "साथ", "बाद", "पहले", "तरफ",
+                "ओर", "बिना", "खिलाफ", "द्वारा"):
+            span = (hi[i - 1][1], en, prev + " " + w)
+            fix, why = prev, "परसर्ग के बाद को नहीं लगता।"
+        # सा/सी agreement (बड़ी सा लड़की -> बड़ी सी लड़की;
+        # बड़ा सी घर -> बड़ा सा घर).
+        if fix is None and w == "सा" and (
+                prev in _HI_ADJ_FEM or nxt in _HI_FEM_NOUNS):
+            fix, why = "सी", "स्त्रीलिंग के साथ सी आता है।"
+        if fix is None and w == "सी" and (
+                prev in _HI_ADJ_PAIRS or nxt in _HI_MASC_NOUNS) \
+                and prev not in ("जैसी", "ऐसी", "कैसी", "वैसी"):
+            fix, why = "सा", "पुल्लिंग के साथ सा आता है।"
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -16867,6 +17138,289 @@ def _bn_en_extra_issues(text, tokens):
                 severity="warning",
                 explanation="Their-এর পরে noun বসে; জায়গা "
                             "বোঝালে there।"))
+        # --- 2026-12-23a teaching round (bn/en fresh frames) ---
+        _nxt2 = tokens[i + 2] if i + 2 < len(tokens) else None
+        _nxt2_w = _nxt2[0] if _nxt2 else ""
+        if lang == "bn":
+            _prev_words = [t[0] for t in tokens[max(0, i - 4):i]
+                           if t[3] == "bn"]
+            # যদি + future verb -> conditional present
+            # (যদি তুমি আসবে -> আসো; যদি সে পড়বে -> পড়ে).
+            # Indirect যদি ... আসবে বলে is guarded by বলে.
+            if "যদি" in _prev_words and nxt_w not in (
+                    "বলে", "বলেছে", "বলল") and (
+                    w.endswith(("বে", "বেন")) and len(w) >= 3):
+                _subj = next((x for x in reversed(_prev_words)
+                              if x in ("আমি", "আমরা", "তুমি",
+                                       "তোমরা", "আপনি", "আপনারা",
+                                       "সে", "তারা", "তিনি", "তুই")),
+                             None)
+                _irr = {"দেবে": {"তুমি": "দাও", "আমি": "দিই",
+                                 "সে": "দেয়", "আপনি": "দেন"},
+                        "নেবে": {"তুমি": "নাও", "আমি": "নিই",
+                                 "সে": "নেয়", "আপনি": "নেন"},
+                        "দেবেন": {"আপনি": "দেন"},
+                        "নেবেন": {"আপনি": "নেন"}}
+                _stem = w[:-3] if w.endswith("বেন") else w[:-2]
+                _aa = _stem.endswith("া")
+                _fix = None
+                if _subj in ("তুমি", "তোমরা"):
+                    _fix = _irr.get(w, {}).get(
+                        "তুমি", _stem + ("ও" if _aa else "ো"))
+                elif _subj in ("আমি", "আমরা"):
+                    _fix = _irr.get(w, {}).get(
+                        "আমি", _stem + ("ই" if _aa else "ি"))
+                elif _subj in ("সে", "তারা"):
+                    _fix = _irr.get(w, {}).get(
+                        "সে", _stem + ("য়" if _aa else "ে"))
+                elif _subj in ("আপনি", "আপনারা", "তিনি") or \
+                        w.endswith("বেন"):
+                    _fix = _irr.get(w, {}).get(
+                        "আপনি", _stem + ("ন" if _aa else "েন"))
+                elif _subj == "তুই":
+                    _fix = _stem + ("স" if _aa else "িস")
+                if _fix and _fix != w:
+                    issues.append(_issue(
+                        st, en, w, "grammar", "bn", [_fix],
+                        severity="warning",
+                        explanation="যদি-র পরে ভবিষ্যৎ নয়, "
+                                    "বর্তমান রূপ বসে (যদি আসো)।"))
+            # Verbal noun + আগে/পরে needs genitive
+            # (খাওয়া আগে -> খাওয়ার আগে). Plain nouns
+            # (রান্না আগে) are not in the list, never flagged.
+            if w in ("খাওয়া", "ঘুমানো", "যাওয়া", "আসা",
+                     "করা", "পড়া", "লেখা", "খেলা", "দেখা",
+                     "শোনা", "বলা", "চলা", "বসা", "ওঠা",
+                     "নামা", "ধোয়া", "পরা", "শেখা", "দেওয়া",
+                     "নেওয়া", "হাঁটা", "দৌড়ানো", "সাঁতার",
+                     "গোসল", "নাস্তা") and nxt_w in (
+                     "আগে", "পরে", "আগেই", "পরেই") and \
+                    w not in ("সাঁতার", "গোসল", "নাস্তা"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn", [w + "র"],
+                    severity="warning",
+                    explanation="আগে/পরে-র আগে সম্বন্ধ পদ "
+                                "বসে (খাওয়ার আগে)।"))
+            # Numeral/classifier + plural noun
+            # (দুইটা বইগুলো -> দুইটা বই; পাঁচজন ছেলেরা).
+            if prev in ("একটা", "দুইটা", "তিনটা", "চারটা",
+                        "পাঁচটা", "ছয়টা", "সাতটা", "আটটা",
+                        "নয়টা", "দশটা", "একটি", "দুটি",
+                        "তিনটি", "একজন", "দুইজন", "তিনজন",
+                        "চারজন", "পাঁচজন", "ছয়জন", "সাতজন",
+                        "আটজন", "নয়জন", "দশজন", "কয়েকটা",
+                        "কয়েকজন", "একখানা", "দুইখানা"):
+                _plur = {"ছেলেরা": "ছেলে", "মেয়েরা": "মেয়ে",
+                         "শিক্ষকেরা": "শিক্ষক",
+                         "ছাত্ররা": "ছাত্র",
+                         "ছাত্রীরা": "ছাত্রী",
+                         "মানুষেরা": "মানুষ",
+                         "বন্ধুরা": "বন্ধু", "ভাইয়েরা": "ভাই",
+                         "বোনেরা": "বোন", "শিশুরা": "শিশু"}
+                _fix = _plur.get(w)
+                if _fix is None and w.endswith(("গুলো", "গুলি")) \
+                        and len(w) > 5:
+                    _fix = w[:-4]
+                if _fix:
+                    issues.append(_issue(
+                        st, en, w, "grammar", "bn", [_fix],
+                        severity="warning",
+                        explanation="সংখ্যা/একজন-এর পরে বহুবচন "
+                                    "বসে না।"))
+            # কোনো + নি-verb with only adverbs between -> কেউ
+            # (কোনো আজ আসেনি). কোনো ছেলে আসেনি stays clean:
+            # a noun between blocks the rule.
+            if w == "কোনো":
+                _between = []
+                for _t in tokens[i + 1:i + 6]:
+                    if _t[3] != "bn":
+                        break
+                    _between.append(_t[0])
+                    if _t[0].endswith("নি") and len(_t[0]) >= 4:
+                        if all(x in ("আজ", "কাল", "এখন",
+                                     "এখানে", "সেখানে", "আর",
+                                     "তো", "আজকে", "এখনো", "এখনও",
+                                     "স্কুলে",
+                                     "বাড়িতে", "বাসায়",
+                                     "অফিসে", "বাজারে", "মাঠে",
+                                     "ঘরে", "কলেজে", "কাজে")
+                               for x in _between[:-1]):
+                            issues.append(_issue(
+                                st, en, w, "grammar", "bn",
+                                ["কেউ"], severity="warning",
+                                explanation="মানুষ বোঝালে কেউ "
+                                            "বসে, কোনো নয়।"))
+                        break
+            # পরা (wear) vs পড়া (read) by object noun.
+            _read_obj = ("বই", "কাগজ", "চিঠি", "গল্প",
+                         "কবিতা", "পত্রিকা", "উপন্যাস", "খবর")
+            _wear_obj = ("জামা", "কাপড়", "শাড়ি", "প্যান্ট",
+                         "জুতা", "জুতো", "টুপি", "পোশাক",
+                         "চশমা", "ঘড়ি")
+            if any(x in _read_obj for x in _prev_words):
+                _fix = {"পরছে": "পড়ছে", "পরছি": "পড়ছি",
+                        "পরছেন": "পড়ছেন", "পরেছি": "পড়েছি",
+                        "পরেছে": "পড়েছে", "পরলাম": "পড়লাম",
+                        "পরলো": "পড়লো", "পরবে": "পড়বে",
+                        "পরেছেন": "পড়েছেন",
+                        "পরবো": "পড়বো"}.get(w)
+                if _fix:
+                    issues.append(_issue(
+                        st, en, w, "confusable", "bn", [_fix],
+                        severity="warning",
+                        explanation="বই পড়া হয়; পরা মানে "
+                                    "গায়ে দেওয়া।"))
+            if any(x in _wear_obj for x in _prev_words):
+                _fix = {"পড়েছে": "পরেছে", "পড়েছি": "পরেছি",
+                        "পড়ছি": "পরছি", "পড়ছে": "পরছে",
+                        "পড়লাম": "পরলাম",
+                        "পড়েছেন": "পরেছেন"}.get(w)
+                if _fix:
+                    issues.append(_issue(
+                        st, en, w, "confusable", "bn", [_fix],
+                        severity="warning",
+                        explanation="জামা-কাপড় পরা হয়; পড়া "
+                                    "মানে পাঠ করা/পতন।"))
+            # তার মত করে -> মতো; possessive + মত + আমিও/
+            # তুমিও + পার- verb -> মতো. Opinion মত (তার মত
+            # আমি জানি) never matches these slots.
+            if w == "মত" and prev in ("তার", "আমার", "তোমার",
+                                      "আপনার", "এর", "ওর",
+                                      "যার", "কার", "তাঁর") and (
+                    nxt_w in ("করে", "করেই", "হয়ে")
+                    or (nxt_w in ("আমিও", "তুমিও", "সেও")
+                        and _nxt2_w.startswith("পার"))):
+                issues.append(_issue(
+                    st, en, w, "confusable", "bn", ["মতো"],
+                    severity="warning",
+                    explanation="সাদৃশ্য বোঝালে মতো; মত মানে "
+                                "মতামত।"))
+            # এখনো + present + না -> নি form (খাই না ->
+            # খাইনি). Habitual আমি ভাত খাই না has no এখনো.
+            if nxt_w == "না" and any(
+                    x in ("এখনো", "এখনও", "আজও", "এখনোই")
+                    for x in _prev_words) and w in (
+                    "খাই", "খায়", "আসি", "আসে", "যাই", "যায়",
+                    "করি", "করে", "পড়ি", "পড়ে", "দেখি",
+                    "দেখে", "শুনি", "শোনে", "বলি", "বলে",
+                    "খেলি", "খেলে", "ঘুমাই", "ঘুমায়", "উঠি",
+                    "ওঠে", "বসি", "বসে", "লিখি", "লেখে",
+                    "শিখি", "শেখে", "হয়", "হই"):
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w, "grammar",
+                    "bn", [w + "নি"], severity="warning",
+                    explanation="এখনো থাকলে নি রূপ হয় "
+                                "(খাইনি)।"))
+            # Repeated short pronoun (সে সে বই পড়ছে): the
+            # generic repeated rule exempts ে-final words.
+            if w == prev and w in ("সে", "এ", "ও", "তা",
+                                   "কি", "তো", "আর") and \
+                    not any(c in text[tokens[i - 1][2]:st]
+                            for c in "।.!?"):
+                issues.append(_issue(
+                    tokens[i - 1][1], en, w + " " + w,
+                    "repeated", "bn", [w], severity="warning",
+                    explanation="একই শব্দ দুইবার বসেছে।"))
+        if lang == "en":
+            _low = w.lower()
+            _pl = plow
+            _nl = lows[i + 1] if i + 1 < len(lows) else ""
+            # could/would/should/might/must of + participle
+            # -> modal have (could of helped).
+            if _low == "of" and _pl in ("could", "would",
+                                        "should", "might",
+                                        "must") and (
+                    _nl.endswith("ed") or _nl in (
+                        "been", "gone", "done", "seen",
+                        "taken", "given", "written", "known",
+                        "thought", "brought", "told", "said",
+                        "made", "come", "become", "won",
+                        "lost", "left", "kept", "held", "met",
+                        "paid", "sent", "built", "spent",
+                        "taught", "caught", "bought", "sold",
+                        "found", "heard", "read", "put",
+                        "chosen", "spoken", "broken", "forgotten")):
+                issues.append(_issue(
+                    tokens[i - 1][1], en, prev + " " + w,
+                    "grammar", "en", [_pl + " have"],
+                    severity="warning",
+                    explanation="Could/would-এর পরে have "
+                                "হয়, of নয়।"))
+            # Me and him/her/them + verb (sentence start)
+            # -> He/She/They and I.
+            if _low == "me" and i == 0 and _nl == "and" and \
+                    _nxt2_w.lower() in ("him", "her", "them"):
+                _who = {"him": "He", "her": "She",
+                        "them": "They"}[_nxt2_w.lower()]
+                issues.append(_issue(
+                    st, _nxt2[2],
+                    w + " " + nxt_w + " " + _nxt2_w,
+                    "grammar", "en", [_who + " and I"],
+                    severity="warning",
+                    explanation="Subject হলে he/she and I "
+                                "বসে।"))
+            # Irregular comparative/superlative inventions.
+            _irr_en = {"gooder": "better", "badder": "worse",
+                       "goodest": "best", "baddest": "worst",
+                       "bestest": "best"}
+            if _low in _irr_en:
+                issues.append(_issue(
+                    st, en, w, "comparative", "en",
+                    [_irr_en[_low]], severity="warning",
+                    explanation="Good/bad-এর comparative "
+                                "better/worse হয়।"))
+            # very/so quite + time/place -> quiet. Quite +
+            # adjective (quite happy) never matches.
+            if _low == "quite" and _pl in ("very", "so",
+                                           "too") and _nl in (
+                    "last", "tonight", "here", "there",
+                    "now", "today", "in", ""):
+                issues.append(_issue(
+                    st, en, w, "confusable", "en", ["quiet"],
+                    severity="warning",
+                    explanation="Quiet মানে চুপচাপ; quite "
+                                "মানে বেশ।"))
+            # Preposition collocations (narrow left slot).
+            _coll = None
+            if _low == "with" and _pl == "married" and \
+                    _nl not in ("a", "an"):
+                # married with a doctor: the deletion rule
+                # already covers it; married with my sister
+                # takes to.
+                _coll = "to"
+            elif _low == "of" and _pl in ("depends", "depend",
+                                          "depended",
+                                          "depending"):
+                _coll = "on"
+            elif _low == "to" and _pl in ("arrived", "arrive",
+                                          "arrives",
+                                          "arriving") and \
+                    _nl in ("the", "a", "an", "school",
+                            "home", "office", "station",
+                            "airport", "dhaka", "london"):
+                _coll = "at"
+            elif _low == "in" and _pl == "good" and _nl in (
+                    "english", "maths", "math", "science",
+                    "football", "cricket", "studies",
+                    "bengali", "hindi", "history",
+                    "geography"):
+                _coll = "at"
+            elif _low == "for" and _pl == "proud":
+                _coll = "of"
+            elif _low == "for" and _pl == "interested":
+                _coll = "in"
+            elif _low == "of" and _pl == "responsible":
+                _coll = "for"
+            elif _low == "from" and _pl in ("consists",
+                                            "consist",
+                                            "consisted"):
+                _coll = "of"
+            if _coll:
+                issues.append(_issue(
+                    st, en, w, "preposition", "en", [_coll],
+                    severity="warning",
+                    explanation="এই শব্দের সঙ্গে এই "
+                                "preposition-ই বসে।"))
     return issues
 
 
