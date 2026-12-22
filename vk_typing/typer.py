@@ -388,9 +388,11 @@ def safe_type(text, target=None, expected_hwnd=None,
          (prepare_text_for_class) so a transcript can never run a
          command by accident.
 
-    ``target``: "desktop" | "browser" | None (auto-detect). The font
-    follows the resolved target (desktop -> SutonnyMJ, browser and
-    terminal -> Unicode) unless a profile overrides it.
+    ``target``: "desktop" | "browser" | None (auto-detect). Output
+    is Unicode everywhere unless Bijoy was explicitly chosen
+    (font_mode="sutonnymj" or a per-app profile); conversion then
+    happens here, at insert time only (features/bijoy.py), and
+    falls back to the original Unicode if it cannot be verified.
     """
     from .fonts import convert_for_target
     from .target import (detect_target_class, get_foreground_exe,

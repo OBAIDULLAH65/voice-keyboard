@@ -78,6 +78,10 @@ jobs:
         if: always()
         run: python features/test_idle_wake.py
 
+      - name: Fonts + Bijoy conversion tests
+        if: always()
+        run: python features/test_fonts_bijoy.py
+
       - name: Writing tools tests (tone/style/snippets/analytics/citation/essay)
         if: always()
         run: python features/test_writing_tools.py
@@ -150,13 +154,16 @@ jobs:
             --add-data "features/data/LICENSE-GPL-2.0.txt;features/data" `
             --add-data "features/data/LICENSE-CC-BY-SA-4.0.txt;features/data" `
             --add-data "features/data/README.md;features/data" `
+            --add-data "features/data/fonts/HindSiliguri-Regular.ttf;features/data/fonts" `
+            --add-data "features/data/fonts/HindSiliguri-Bold.ttf;features/data/fonts" `
+            --add-data "features/data/fonts/OFL-HindSiliguri.txt;features/data/fonts" `
             bundle_smoke.py
 
       - name: Bundle files present
         if: always()
         shell: pwsh
         run: |
-          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','hi_IN.dic','hi_IN.aff','hi_freq.txt','hi_extra.txt','bn_freq.txt','en_freq.txt','bn_extra.txt','en_extra.txt','bn_bigrams.txt','en_bigrams.txt','LICENSE-GPL-2.0.txt','LICENSE-CC-BY-SA-4.0.txt','README.md') {
+          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','hi_IN.dic','hi_IN.aff','hi_freq.txt','hi_extra.txt','bn_freq.txt','en_freq.txt','bn_extra.txt','en_extra.txt','bn_bigrams.txt','en_bigrams.txt','LICENSE-GPL-2.0.txt','LICENSE-CC-BY-SA-4.0.txt','README.md','fonts/HindSiliguri-Regular.ttf','fonts/HindSiliguri-Bold.ttf','fonts/OFL-HindSiliguri.txt') {
             $p = "dist/bn-smoke/_internal/features/data/$f"
             if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
             Write-Host "OK in bundle: $p"

@@ -115,8 +115,10 @@ else:
 # not exist, and the V5 fallback could not start either.
 #   transformers/models             -- transformers 5 resolves its
 #     model registry from this directory at import time.
-#   legacy_font_converter/resources -- SutonnyMJ conversion tables
-#     (legacy-font-converter wheel data, not .py code).
+#   features/data/fonts -- bundled Hind Siliguri (OFL) so Bengali
+#     renders correctly even with no Bengali font installed.
+#     Bijoy conversion is built in (features/bijoy.py); SutonnyMJ
+#     itself is proprietary and is NOT bundled.
 #   capture/models/silero_vad.onnx  -- Silero VAD model. The spec's
 #     docstring used to say it is "NOT bundled by this spec" -- it
 #     was only copied into dist by a post-build step in the CI
@@ -160,11 +162,8 @@ if _transformers_dir is not None:
     _bundle_data_dir(
         os.path.join(_transformers_dir, "models"), "transformers/models")
 
-_legacy_font_dir = _pkg_dir("legacy_font_converter")
-if _legacy_font_dir is not None:
-    _bundle_data_dir(
-        os.path.join(_legacy_font_dir, "resources"),
-        "legacy_font_converter/resources")
+_fonts_dir = os.path.join(APP_ROOT, "features", "data", "fonts")
+_bundle_data_dir(_fonts_dir, "features/data/fonts")
 
 # বানান পরীক্ষা dictionaries (bn_BD + en_US Hunspell, GPL) -- data
 # files opened by path at runtime, bundle like the VAD model.
@@ -333,7 +332,6 @@ hiddenimports += [
     "pynput.keyboard",
     "sounddevice",
     "numpy",
-    "legacy_font_converter",
     # Global hotkey (main.py imports it lazily; tray works without it,
     # but the shipped build must include it for the hotkey to exist).
     "keyboard",

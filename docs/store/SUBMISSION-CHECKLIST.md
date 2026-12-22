@@ -4,9 +4,11 @@ Preparation only — nothing here has been submitted. [OWNER] = needs the
 owner's action/money/identity. [READY] = prepared in this pack.
 
 ## 1. Developer account [OWNER]
-- [ ] Create Microsoft Partner Center developer account (individual or
-      company). One-time registration fee applies (historically ~US$19
-      individual / ~US$99 company — verify current fee at signup).
+- [ ] Create Microsoft developer account via
+      storedeveloper.microsoft.com — "Get started for free"
+      (owner-verified 2026-12-22: the account is now free; the old
+      one-time registration fee was removed. Other/older signup
+      paths may still show the old paid page — use the free path).
 - [ ] Identity/tax/payout details if charging money (needed for paid apps
       or in-app purchases; free app still needs account verification).
 - [ ] Decide publisher display name (shown on Store listing).
@@ -94,7 +96,8 @@ overlay explanation, data locations.
   stuffing beyond allowed search terms.
 
 ## Owner-action summary
-1. Partner Center account + one-time fee. 2. Reserve "Lingvox".
+1. Free developer account (storedeveloper.microsoft.com,
+"Get started for free"). 2. Reserve "Lingvox".
 3. Support/privacy email + host privacy policy URL. 4. Publisher name.
 5. Pricing decision (free launch recommended). 6. Design/icon final choice.
 7. Owner-laptop live test sign-off. 8. Governing-law jurisdiction for terms.

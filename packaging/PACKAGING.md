@@ -15,7 +15,7 @@
 | `app.spec` | PyInstaller spec. `BUILD_ENGINE` env var picks the engine: `both` (default — Qwen Bengali + Distil-Whisper English + phone mic), `faster-whisper` (small, English/V5 only) or `transformers` (big, Qwen Bengali only). Only `both` runs the app as configured. |
 | `build-windows.bat` | One-command build (double-click friendly). `build-windows.bat [both\|faster-whisper\|transformers]` (default: `both`). |
 | `build-windows.ps1` | Same build in PowerShell. `.\build-windows.ps1 [-Engine both\|faster-whisper\|transformers]` (default: `both`). |
-| `requirements.txt` | Core deps, all pinned: PySide6-Essentials, pynput, legacy-font-converter, numpy, sounddevice, keyboard, pywin32 (Windows-only), PyInstaller. |
+| `requirements.txt` | Core deps, all pinned: PySide6-Essentials, pynput, numpy, sounddevice, keyboard, pywin32 (Windows-only), PyInstaller. |
 | `requirements-both.txt` | **DEFAULT engine set.** Combined pins (torch + transformers + faster-whisper + aiortc), resolved as one file: one av (16.1.0), one tokenizers (0.23.3). |
 | `requirements-faster-whisper.txt` | Engine deps for the small single-engine build. |
 | `requirements-transformers.txt` | Engine deps for the big single-engine build (Qwen Bengali only). |

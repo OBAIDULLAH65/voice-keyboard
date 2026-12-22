@@ -28,7 +28,7 @@ class BnCheckPanel(QDialog):
     learn_requested = Signal(str)
 
     def __init__(self, text: str, checker, parent=None,
-                 tools_dir=None):
+                 tools_dir=None, fonts=None):
         super().__init__(parent)
         self.setWindowTitle("Lingvox — বানান পরীক্ষা (বাংলা + English)")
         self.setMinimumSize(460, 380)
@@ -81,6 +81,20 @@ class BnCheckPanel(QDialog):
         self.editor = QPlainTextEdit(self)
         self.editor.setPlainText(text)
         self.editor.setReadOnly(True)
+        # Per-language font choice (settings "fonts"): panel text
+        # is Unicode always; a Bijoy font name here would render
+        # gibberish, so fall back to the bundled Unicode font.
+        try:
+            from PySide6.QtGui import QFont
+            from features.fonts import (
+                font_for, is_bijoy_font, register_bundled_fonts)
+            register_bundled_fonts()
+            family = font_for(fonts, "bn")
+            if not family or is_bijoy_font(family):
+                family = "Hind Siliguri"
+            self.editor.setFont(QFont(family, 13))
+        except Exception:
+            pass
         layout.addWidget(self.editor)
 
         self.issues_box = QWidget(self)

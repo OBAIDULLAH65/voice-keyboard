@@ -1,46 +1,54 @@
-"""Bengali font conversion for the voice-typing keyboard.
+"""Bengali font conversion for the Lingvox typing path.
 
-Default Bengali output is SutonnyMJ (Bijoy codes) for desktop apps;
-browsers always get Unicode (SutonnyMJ typed into a browser form
-arrives as English gibberish -- Mim corrected this twice).
+Internal text is ALWAYS Unicode (dictation, spell check, panel).
+Conversion to Bijoy (SutonnyMJ) codes happens only here, at
+insert-into-target-app time, and only when the user explicitly
+selected Bijoy output (settings output_encoding="bijoy" or legacy
+font_mode="sutonnymj"). Unicode is the default everywhere --
+browsers and Unicode apps must never receive Bijoy gibberish.
 
-Conversion uses PyPI ``legacy-font-converter`` 0.1.3, which supports
-SutonnyMJ both ways. The recogniser always produces Unicode; these
-functions convert from that Unicode base.
-
-Fallback: if ``legacy-font-converter`` cannot be imported, both
-converters degrade to identity (text returned unchanged) and log a
-warning. That keeps typing working (in Unicode) instead of crashing,
-but SutonnyMJ output is then unavailable -- see TYPING.md.
+The converter is our own pure-Python implementation
+(features/bijoy.py, no third-party dependency; the old PyPI
+legacy-font-converter dependency was removed 2026-12-22).
+Safety: if conversion cannot be verified by round-trip, the
+original Unicode text is inserted unchanged -- never spoiled.
+The SutonnyMJ font itself is NOT bundled (proprietary); Bijoy
+output renders where the user already has it installed.
 """
 
 import logging
 import os
+import sys
 
 logger = logging.getLogger(__name__)
 
 FONT_NAME = "sutonnymj"
+CONVERTER_AVAILABLE = True  # built-in converter, always present
 
-# Where to get the font (it is NOT bundled with the app — see below).
+# Where to get the font (it is NOT bundled with the app -- see below).
 FONT_INSTALL_HELP = (
     "SutonnyMJ is not installed on this PC, so Bengali text typed in "
-    "SutonnyMJ mode will show as English-looking letters in desktop apps. "
-    "To fix: download sutonnymj.ttf (search 'SutonnyMJ font download'), "
-    "right-click it and choose Install (per-user install, no admin needed), "
-    "then restart VoiceKeyboard. Until then, use Unicode font mode — "
-    "browsers and Unicode apps work without the font."
+    "SutonnyMJ (Bijoy) mode will show as English-looking letters in "
+    "desktop apps. To fix: install the SutonnyMJ font you already "
+    "use for your Bijoy documents (right-click the .ttf and choose "
+    "Install, per-user, no admin needed), then restart Lingvox. "
+    "Until then, use Unicode output -- browsers and Unicode apps "
+    "work without the font."
 )
 
-try:
-    from legacy_font_converter import LegacyFontConverter
 
-    _CONVERTER = LegacyFontConverter()
-    CONVERTER_AVAILABLE = True
-except Exception as exc:  # pragma: no cover - defensive fallback
-    _CONVERTER = None
-    CONVERTER_AVAILABLE = False
-    logger.warning("legacy-font-converter unavailable (%s); "
-                   "font conversion falls back to identity.", exc)
+def _bijoy():
+    """Import features.bijoy (app root may not be on sys.path when
+    vk_typing is imported as a top-level package)."""
+    try:
+        from features import bijoy
+        return bijoy
+    except ImportError:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from features import bijoy
+        return bijoy
 
 
 def _require_text(text):
@@ -50,54 +58,43 @@ def _require_text(text):
 
 
 def to_sutonny(text):
-    """Unicode Bengali -> SutonnyMJ (Bijoy) codes.
+    """Unicode Bengali -> SutonnyMJ (Bijoy) codes, safely.
 
     Latin letters, digits, punctuation and spaces pass through
-    unchanged -- only Bengali Unicode code points are remapped.
+    unchanged. If anything cannot be converted and verified, the
+    original Unicode text is returned unchanged (never spoiled).
     """
     text = _require_text(text)
-    if not text or _CONVERTER is None:
-        if _CONVERTER is None and text:
-            logger.warning("to_sutonny: converter missing, "
-                           "returning Unicode unchanged.")
+    if not text:
         return text
-    # to_legacy=True = Unicode -> legacy font (per library code and
-    # its own __main__ self-test; the docstring inside convert()
-    # states the direction backwards).
-    return _CONVERTER.convert(text, font_name=FONT_NAME, to_legacy=True)
+    converted, ok, reason = _bijoy().unicode_to_bijoy_safe(text)
+    if not ok:
+        logger.warning("to_sutonny: %s; returning Unicode unchanged.",
+                       reason)
+    return converted
 
 
 def to_unicode(text):
     """SutonnyMJ (Bijoy) codes -> Unicode Bengali.
 
-    KNOWN LIMITATION (legacy-font-converter 0.1.3, not this code):
-    SutonnyMJ codes ARE ASCII bytes, so on this reverse leg the
-    library cannot tell Latin text apart from SutonnyMJ codes --
-    "ShopMartify" becomes Bengali gibberish. Pure SutonnyMJ input
-    converts correctly; mixed Latin+Bengali input does not round-trip
-    (see TYPING.md, sentence 3). This does NOT affect the typing
-    path, which only ever runs the forward leg (to_sutonny), where
-    Latin passes through unchanged.
+    Assumes the input really is Bijoy text: its codes are Latin
+    letters, so English words in the input would also convert.
+    That is a property of the legacy encoding. The typing path
+    never runs this direction.
     """
     text = _require_text(text)
-    if not text or _CONVERTER is None:
-        if _CONVERTER is None and text:
-            logger.warning("to_unicode: converter missing, "
-                           "returning input unchanged.")
+    if not text:
         return text
-    return _CONVERTER.convert(text, font_name=FONT_NAME, to_legacy=False)
+    return _bijoy().bijoy_to_unicode(text)
 
 
 def convert_for_target(text, target):
     """Convert recognised (Unicode) text for the foreground app.
 
     target in {"desktop", "browser", "sutonny"}:
-      - "desktop"/"browser": Unicode, unchanged. Owner rule
-        2026-12-16: dictated text is normal editable Unicode
-        everywhere (Notepad/WhatsApp/Word/browser). The old
-        desktop->SutonnyMJ default typed Bijoy gibberish into
-        Unicode apps (log 17:16, 49 chars, no Bengali seen).
-      - "sutonny": SutonnyMJ, ONLY when explicitly chosen.
+      - "desktop"/"browser": Unicode, unchanged (owner rule:
+        dictated text is normal editable Unicode everywhere).
+      - "sutonny": SutonnyMJ (Bijoy), ONLY when explicitly chosen.
     """
     text = _require_text(text)
     if target == "sutonny":
@@ -173,5 +170,10 @@ def is_sutonny_installed():
 
 
 def roundtrip_ok(text):
-    """True if Unicode -> SutonnyMJ -> Unicode returns the input exactly."""
-    return to_unicode(to_sutonny(text)) == text
+    """True if Unicode -> SutonnyMJ -> Unicode returns the input
+    (canonical Bengali form; Latin/digits pass through forward
+    but read as Bijoy codes in reverse, so this is meaningful
+    for Bengali text)."""
+    bijoy = _bijoy()
+    return bijoy.bijoy_to_unicode(
+        bijoy.unicode_to_bijoy(text)) == bijoy.canonical_bengali(text)

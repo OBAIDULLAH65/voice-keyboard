@@ -261,8 +261,14 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
             if corrected.strip() == text:
                 return
             # Cursor must still sit right after the dictated text
-            # (+ its trailing space); replace it in place.
-            if not _send_backspaces(len(text) + 1):
+            # (+ its trailing space); replace it in place. In Bijoy
+            # output mode the typed segment is the converted text,
+            # whose length differs from the Unicode original.
+            typed_len = len(text) + 1
+            if cfg.bijoy_output():
+                from vk_typing.fonts import to_sutonny
+                typed_len = len(to_sutonny(text + " "))
+            if not _send_backspaces(typed_len):
                 tray.set_status("error", "বানান প্রয়োগ হয়নি")
                 return
             from vk_typing import safe_type
@@ -270,7 +276,7 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
                 corrected.strip() + " ", password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
-                app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+                app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
             if result["status"] in ("typed", "pasted"):
                 _last_typed["text"] = corrected.strip()
                 tray.set_status("idle")
@@ -353,7 +359,7 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
             except Exception as exc:
                 log.warning("in-place check failed, panel: %s", exc)
 
-        panel = BnCheckPanel(text, checker)
+        panel = BnCheckPanel(text, checker, fonts=cfg.fonts)
         panel.apply_requested.connect(_apply)
         panel.learn_requested.connect(_learn)
         panel.show()
@@ -1047,7 +1053,7 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
-                app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+                app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
             status = result["status"]
             if status in ("typed", "pasted"):
                 _last_typed["text"] = edited.strip()
@@ -1355,7 +1361,7 @@ def main(argv: list[str] | None = None) -> int:
         _time.sleep(delay)
         from vk_typing import safe_type
         cfg = load_config()
-        result = safe_type(" ".join(rest) or "Lingvox test", app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+        result = safe_type(" ".join(rest) or "Lingvox test", app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
         print("TYPE-TEST", result, flush=True)
         return 0 if result["status"] in ("typed", "pasted") else 1
     if "--engine-smoke-test" in args:
