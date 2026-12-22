@@ -101,9 +101,9 @@ _RAW = [
      "pack", "Wiktionary (Sanskrit) via kaikki.org, CC BY-SA 4.0; wordlist-only",
      "asia", False),
     ("mai", "Maithili", "मैथिली", "devanagari", "mai_IN", 3, 3.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Maithili lemmas, en.wiktionary) CC BY-SA 4.0; wordlist-only, thin starter (no kaikki/Aspell/wooorm/Debian pack)", "asia", False),
     ("sat", "Santali", "ᱥᱟᱱᱛᱟᱲᱤ", "olchiki", "sat_IN", 3, 2.0,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Santali, Ol Chiki) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("ks", "Kashmiri", "کٲشیر", "arabic", "ks_IN", 3, 2.5,
      "pack", "Wiktionary (Kashmiri) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "asia", True),
     ("sd", "Sindhi", "سنڌي", "arabic", "sd_PK", 3, 2.5, "pack",
@@ -115,7 +115,7 @@ _RAW = [
     ("brx", "Bodo", "बर'", "devanagari", "brx_IN", 3, 2.0,
      "planned", _VERIFY, "asia", False),
     ("kok", "Konkani", "कोंकणी", "devanagari", "kok_IN", 3, 2.5,
-     "planned", _VERIFY, "asia", False),
+     "pack", "Wiktionary (Konkani) via kaikki.org, CC BY-SA 4.0; wordlist-only", "asia", False),
     ("bho", "Bhojpuri", "भोजपुरी", "devanagari", "bho_IN", 3, 2.5,
      "planned", _VERIFY, "asia", False),
     ("mag", "Magahi", "मगही", "devanagari", "mag_IN", 3, 2.0,
@@ -475,16 +475,16 @@ _RAW = [
      "Wiktionary (Hausa) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "africa", False),
     ("yo", "Yoruba", "Yorùbá", "latin", "yo_NG", 3, 2.5, "pack",
      "Wiktionary (Yoruba) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
-    ("ig", "Igbo", "Igbo", "latin", "ig_NG", 3, 2.5, "planned",
-     _VERIFY, "africa", False),
+    ("ig", "Igbo", "Igbo", "latin", "ig_NG", 3, 2.5, "pack",
+     "Wiktionary (Igbo lemmas en.wiktionary + ig.wiktionary titles) CC BY-SA 4.0; wordlist-only", "africa", False),
     ("zu", "Zulu", "isiZulu", "latin", "zu_ZA", 3, 3.0, "pack",
      "Wiktionary (Zulu) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
-    ("xh", "Xhosa", "isiXhosa", "latin", "xh_ZA", 3, 3.0, "planned",
-     _VERIFY, "africa", False),
+    ("xh", "Xhosa", "isiXhosa", "latin", "xh_ZA", 3, 3.0, "pack",
+     "Wiktionary (Xhosa) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
     ("af", "Afrikaans", "Afrikaans", "latin", "af_ZA", 3, 3.0,
      "pack", f"{_LO} af_ZA, LGPL-2.1+", "africa", False),
     ("st", "Southern Sotho", "Sesotho", "latin", "st_ZA", 3, 2.5,
-     "planned", _VERIFY, "africa", False),
+     "pack", "Wiktionary (Sotho) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "africa", False),
     ("nso", "Northern Sotho", "Sepedi", "latin", "nso_ZA", 3, 2.5,
      "planned", _VERIFY, "africa", False),
     ("tn", "Tswana", "Setswana", "latin", "tn_ZA", 3, 2.5,
@@ -495,10 +495,10 @@ _RAW = [
      "planned", _VERIFY, "africa", False),
     ("nr", "Southern Ndebele", "isiNdebele", "latin", "nr_ZA", 3,
      2.5, "planned", _VERIFY, "africa", False),
-    ("ss", "Swazi", "siSwati", "latin", "ss_ZA", 3, 2.5, "planned",
-     _VERIFY, "africa", False),
-    ("sn", "Shona", "chiShona", "latin", "sn_ZW", 3, 2.5, "planned",
-     _VERIFY, "africa", False),
+    ("ss", "Swazi", "siSwati", "latin", "ss_ZA", 3, 2.5, "pack",
+     "Wiktionary (Swazi) via kaikki.org, CC BY-SA 4.0; wordlist-only", "africa", False),
+    ("sn", "Shona", "chiShona", "latin", "sn_ZW", 3, 2.5, "pack",
+     "Wiktionary (Shona) via kaikki.org, CC BY-SA 4.0; wordlist-only, thin", "africa", False),
     ("rw", "Kinyarwanda", "Ikinyarwanda", "latin", "rw_RW", 3, 2.5,
      "planned",
      "wooorm dictionary-rw is affix-generated (62 roots, 38 MB .aff) — too heavy for a light pack, not bundled", "africa", False),
@@ -702,7 +702,7 @@ for _code, _eng, _native, _script, _stem, _tier, _size, _status, \
 
 
 # Measured lazy-download sizes (gzip pack on disk, MB).
-_PACK_MB = {'ar': 0.23, 'as': 0.23, 'mr': 0.2, 'te': 0.26, 'ta': 0.28, 'kn': 0.02, 'gu': 0.22, 'pa': 0.01, 'ne': 0.15, 'si': 0.28, 'fa': 0.26, 'id': 0.17, 'vi': 0.02, 'th': 0.24, 'lo': 0.13, 'ko': 0.26, 'bo': 0.0, 'ku': 0.02, 'tr': 0.17, 'es': 0.23, 'fr': 0.28, 'de': 0.29, 'pt': 0.34, 'it': 0.26, 'nl': 0.3, 'pl': 0.29, 'cs': 0.24, 'uk': 0.31, 'ru': 0.29, 'bg': 0.27, 'hr': 0.22, 'sr': 0.39, 'bs': 0.11, 'sl': 0.23, 'sk': 0.27, 'da': 0.28, 'no': 0.17, 'sv': 0.3, 'is': 0.26, 'gd': 0.19, 'br': 0.21, 'ca': 0.24, 'gl': 0.39, 'oc': 0.24, 'an': 0.28, 'sq': 0.22, 'el': 0.21, 'lv': 0.32, 'lt': 0.26, 'et': 0.23, 'hu': 0.63, 'ro': 0.23, 'be': 0.7, 'lij': 0.12, 'eo': 0.15, 'sw': 0.23, 'af': 0.27, 'ml': 0.34, 'ms': 0.06, 'tl': 0.06, 'kk': 0.25, 'uz': 0.28, 'hy': 0.35, 'ka': 0.28, 'tk': 0.31, 'az': 0.07, 'mi': 0.08, 'am': 0.05, 'ckb': 0.11, 'dz': 0.0, 'mk': 0.65, 'ga': 0.27, 'cy': 0.28, 'lb': 0.37, 'fo': 0.37, 'fy': 0.21, 'fur': 0.14, 'ia': 0.24, 'la': 0.27, 'ceb': 0.05, 'csb': 0.017, 'dv': 0.007, 'fi': 0.196, 'grc': 0.197, 'gv': 0.077, 'ha': 0.012, 'hsb': 0.134, 'hyw': 0.304, 'ie': 0.091, 'jv': 0.009, 'km': 0.053, 'ks': 0.006, 'ltg': 0.071, 'mt': 0.175, 'my': 0.037, 'nds': 0.042, 'or': 0.008, 'ps': 0.011, 'qu': 0.167, 'sa': 0.216, 'sd': 0.005, 'su': 0.008, 'ur': 0.042, 'wa': 0.174, 'yi': 0.213, 'yo': 0.026, 'zu': 0.088}
+_PACK_MB = {'ar': 0.23, 'as': 0.23, 'mr': 0.2, 'te': 0.26, 'ta': 0.28, 'kn': 0.02, 'gu': 0.22, 'pa': 0.01, 'ne': 0.15, 'si': 0.28, 'fa': 0.26, 'id': 0.17, 'vi': 0.02, 'th': 0.24, 'lo': 0.13, 'ko': 0.26, 'bo': 0.0, 'ku': 0.02, 'tr': 0.17, 'es': 0.23, 'fr': 0.28, 'de': 0.29, 'pt': 0.34, 'it': 0.26, 'nl': 0.3, 'pl': 0.29, 'cs': 0.24, 'uk': 0.31, 'ru': 0.29, 'bg': 0.27, 'hr': 0.22, 'sr': 0.39, 'bs': 0.11, 'sl': 0.23, 'sk': 0.27, 'da': 0.28, 'no': 0.17, 'sv': 0.3, 'is': 0.26, 'gd': 0.19, 'br': 0.21, 'ca': 0.24, 'gl': 0.39, 'oc': 0.24, 'an': 0.28, 'sq': 0.22, 'el': 0.21, 'lv': 0.32, 'lt': 0.26, 'et': 0.23, 'hu': 0.63, 'ro': 0.23, 'be': 0.7, 'lij': 0.12, 'eo': 0.15, 'sw': 0.23, 'af': 0.27, 'ml': 0.34, 'ms': 0.06, 'tl': 0.06, 'kk': 0.25, 'uz': 0.28, 'hy': 0.35, 'ka': 0.28, 'tk': 0.31, 'az': 0.07, 'mi': 0.08, 'am': 0.05, 'ckb': 0.11, 'dz': 0.0, 'mk': 0.65, 'ga': 0.27, 'cy': 0.28, 'lb': 0.37, 'fo': 0.37, 'fy': 0.21, 'fur': 0.14, 'ia': 0.24, 'la': 0.27, 'ceb': 0.05, 'csb': 0.017, 'dv': 0.007, 'fi': 0.196, 'grc': 0.197, 'gv': 0.077, 'ha': 0.012, 'hsb': 0.134, 'hyw': 0.304, 'ie': 0.091, 'jv': 0.009, 'km': 0.053, 'ks': 0.006, 'ltg': 0.071, 'mt': 0.175, 'my': 0.037, 'nds': 0.042, 'or': 0.008, 'ps': 0.011, 'qu': 0.167, 'sa': 0.216, 'sd': 0.005, 'su': 0.008, 'ur': 0.042, 'wa': 0.174, 'yi': 0.213, 'yo': 0.026, 'zu': 0.088, 'mai': 0.001, 'ig': 0.016, 'xh': 0.048, 'kok': 0.01, 'sat': 0.013, 'ss': 0.015, 'sn': 0.004, 'st': 0.003}
 for _c, _mb in _PACK_MB.items():
     if _c in LANGUAGES:
         from dataclasses import replace as _replace

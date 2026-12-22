@@ -101,7 +101,7 @@ so updated dictionary files can be dropped there without a rebuild.
   dictionaries project, Debian hunspell/Aspell packages, GNU
   Aspell dictionaries, wooorm/dictionaries and Wiktionary
   CC BY-SA 4.0 wordlists via kaikki.org (batches 2-3,
-  2026-12-22, 107 packs; per-language licences GPL/LGPL/MPL/BSD/CC/MIT/
+  2026-12-22, 115 packs; per-language licences GPL/LGPL/MPL/BSD/CC/MIT/
   Apache/EUPL/GFDL/public-domain as recorded in `PACKS.md`
   and `LANGUAGES.md`, licence text verified inside each
   upstream package), pruned to

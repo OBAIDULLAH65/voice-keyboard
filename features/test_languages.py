@@ -387,6 +387,52 @@ c.set_languages(["yo", "en"])
 check("batch3 yoruba underdot word no error",
       not [i for i in c.check("iṣẹkulumọ")
            if i.severity == "error"])
+# ---- Language pack batch 4 (2026-12-23): mai/ig + 6 ----
+# Maithili/Igbo have no kaikki per-language file, no Aspell/
+# wooorm/Debian pack (checked 2026-12-23); clean source is
+# Wiktionary CC BY-SA 4.0 (en.wiktionary lemmas; Igbo also
+# ig.wiktionary titles) — mai is a thin 162-word starter.
+# xh/kok/sat/ss/sn/st via kaikki.org wiktextract CC BY-SA 4.0.
+_BATCH4 = ["mai", "ig", "xh", "kok", "sat", "ss", "sn", "st"]
+check("batch4 all pack status",
+      all(_L[code].status == "pack" for code in _BATCH4)
+      and _sum["status"].get("pack", 0) >= 115)
+for _code in _BATCH4:
+    c.set_languages([_code, "en"])
+    _chk = c.pack_checker(_code)
+    _words = sorted(
+        w for w in _chk.words if len(w) >= 5 and all(
+            ch.isalpha() or _ud.category(ch).startswith("M")
+            for ch in w))
+    _step = max(1, len(_words) // 30)
+    _sample = _words[::_step][:30]
+    _fp = [w for w in _sample
+           if [i for i in c.check(w) if i.severity == "error"]]
+    check(f"batch4 {_code} correct FP error 0/{len(_sample)}",
+          not _fp)
+    _caught = _n = 0
+    for _w in [w for w in _sample if len(w) >= 6][:15]:
+        _typo = _w[:len(_w) // 2] + _w[len(_w) // 2 + 1:]
+        if _chk.known(_typo):
+            continue
+        _n += 1
+        _hits = [i for i in c.check(_typo) if i.word == _typo
+                 and i.severity == "warning" and i.suggestions]
+        _caught += bool(_hits)
+    check(f"batch4 {_code} typo warning {_caught}/{_n}",
+          _n == 0 or _caught >= max(1, int(_n * 0.8)))
+c.set_languages(["ig", "en"])
+check("batch4 igbo dot-below word no error",
+      not [i for i in c.check("abụọ agbọghọ")
+           if i.severity == "error"])
+c.set_languages(["mai", "en"])
+check("batch4 maithili word no error",
+      not [i for i in c.check("अहाँ")
+           if i.severity == "error"])
+c.set_languages([])
+check("batch4 santali ol-chiki auto no error",
+      not [i for i in c.check("ᱥᱟᱱᱛᱟᱲᱤ")
+           if i.severity == "error"])
 # Urdu grammar basics (2026-12-22): warning-only, accept-only,
 # only when Urdu is selected; correct Urdu never flagged.
 c.set_languages(["ur", "en"])

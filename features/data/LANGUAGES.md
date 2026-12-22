@@ -9,11 +9,11 @@ built packs: `PACKS.md` in this folder.
 
 ## Status summary
 - **Core (bundled in app):** bn, en, hi — ~6 MB data.
-- **Pack-ready (107):** clean-licence verified, pruned to
+- **Pack-ready (115):** clean-licence verified, pruned to
   ≤70,000 roots, gzip lazy-download packs in
   `features/data/packs/` (repo) → served to the app into
   `models/` only when chosen/locale-default. Typical pack
-  0.1–0.3 MB compressed; all 107 together ~27 MB.
+  0.1–0.3 MB compressed; all 115 together ~27 MB.
   Asia: ar, as, mr, te, ta, kn, gu, pa, ne, si, fa, id, vi,
   th, lo, ko, bo, ku, tr, ml, ms, tl, kk, uz (Cyrillic), hy,
   ka, tk, az, ckb, dz. Europe: es, fr, de, pt, it, nl, pl,
@@ -31,14 +31,19 @@ built packs: `PACKS.md` in this folder.
   lists), GNU Aspell (fi, mt, yi, grc, wa, gv, csb, hsb),
   wooorm (hyw, ie, ltg, nds). Registry grew 262→269 with
   ie/ltg/nds/wa/gv/csb/hsb.
-- **Planned (154):** registry entry with script/tier/source
+  Batch 4 (2026-12-23, +8 = 115): mai/ig from Wiktionary
+  CC BY-SA 4.0 lemma lists (no kaikki/Aspell/wooorm/Debian
+  pack exists; mai thin 162-word starter, ig 4,406 with
+  ig.wiktionary titles), xh/kok/sat/ss/sn/st via kaikki.org.
+- **Planned (146):** registry entry with script/tier/source
   candidate; licence must be verified in the data itself
-  before bundling (Urdu rule). Includes mai, sat, doi, mni,
-  brx, kok, bal, skr, hno, brh, scl, khw, thr, tmg, new,
-  tsj, fil, ky, tg, gn, ig, ay, nah, sm, to, fj, haw and
-  the rest. Checked 2026-12-22: tg/ig/haw/sm/to/fj/fil/mai
+  before bundling (Urdu rule). Includes doi, mni,
+  brx, bal, skr, hno, brh, scl, khw, thr, tmg, new,
+  tsj, fil, ky, tg, gn, ay, nah, sm, to, fj, haw and
+  the rest. Checked 2026-12-22: tg/haw/sm/to/fj/fil
   have no clean source verified yet (not in LibreOffice/
   wooorm/Debian hunspell, no usable Wiktionary list found);
+  mai/ig shipped batch 4 from Wiktionary lemma lists;
   eu (no licence file in wooorm package), rw (38 MB
   affix-generated .aff) and ky (Aspell cwl decode
   unverified) were attempted and not bundled.

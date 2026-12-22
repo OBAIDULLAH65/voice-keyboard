@@ -16995,6 +16995,12 @@ class BnEnChecker:
                     old.suggestions = sugs
                     old.lang = code
                     old.severity = "warning"
+                    # Core may have flagged only a fragment
+                    # (split at Latin Extended Additional
+                    # letters like Igbo ị/ọ/ụ): widen the
+                    # issue to the whole pack token.
+                    old.word = w
+                    old.end = end
                 continue
             if sugs and any(start <= i.start and i.end <= end
                             and i.kind == "spelling"
@@ -17014,7 +17020,21 @@ class BnEnChecker:
                                 "যায়নি — বানান ভুল হতে পারে।"))
                 continue
             if script in ("bengali", "devanagari", "latin"):
-                continue  # core checker already judged it
+                # Core already judged plain words. But a
+                # selected-pack word with non-ASCII Latin
+                # letters (Igbo ị/ọ/ụ, Yoruba ṣ/ẹ) splits in
+                # the core tokeniser and may get no core flag
+                # at all: warn (never error) if the pack has
+                # a suggestion.
+                if script == "latin" and sugs and any(
+                        ord(ch) > 0x7F for ch in w):
+                    extra_issues.append(_issue(
+                        start, end, w, "spelling", code, sugs,
+                        severity="warning",
+                        explanation="শব্দটা এই ভাষার অভিধানে "
+                                    "পাওয়া যায়নি — বানান ভুল "
+                                    "হতে পারে।"))
+                continue
             extra_issues.append(_issue(
                 start, end, w, "spelling", code, sugs,
                 severity="warning",

@@ -2,7 +2,7 @@
 
 Guards the 2026-12-22 packaging round: the manifest must stay a
 template (placeholders, no invented Partner Center identity), and
-store docs must keep honest numbers (110 languages = 107 packs +
+store docs must keep honest numbers (118 languages = 115 packs +
 bn/en/hi core, verified against features/data/packs) and the free
 developer-account path (never the old fee claim).
 
@@ -23,7 +23,7 @@ def check(name, cond):
 
 # --- language numbers grounded in repo data -------------------------
 packs = sorted((ROOT / "features/data/packs").glob("*.dic.gz"))
-check("107 language packs on disk", len(packs) == 107)
+check("115 language packs on disk", len(packs) == 115)
 
 # --- MSIX manifest template -----------------------------------------
 manifest_path = ROOT / "packaging/msix/AppxManifest.xml"
@@ -67,7 +67,7 @@ docs = {p.name: p.read_text(encoding="utf-8")
 joined = "\n".join(docs.values())
 for stale in ("60 language packs", "60 packs", "60 live", "60 languages"):
     check(f"no stale claim: {stale!r}", stale not in joined)
-check("listing says 110 languages", "110 languages" in docs["LISTING.md"])
+check("listing says 118 languages", "118 languages" in docs["LISTING.md"])
 check("no old $19 fee claim", "$19" not in joined)
 check("free developer account path present",
       "storedeveloper.microsoft.com" in joined
