@@ -2794,6 +2794,75 @@ def test_teaching_2026_12_23a():
         iss = c.check(text)
         assert not iss, (text, iss)
 
+def test_teaching_2026_12_23b():
+    """Offline teaching round 2026-12-23b (fresh frames): bn
+    যিনি/যাঁর honorific agreement, measure-classifier+plural,
+    classifier/postposition stacking; en profession/superlative/
+    unique/instrument articles, relative who/which/whom/whose,
+    afraid/similar/full/prefer/senior collocations; hi relative
+    number, चाहिए gender, compound-verb gender. Correct
+    counterparts must stay completely clean."""
+    c = get_checker()
+    cases = (
+        ("যিনি গতকাল এসেছিল, তিনি আমার শিক্ষক।", "এসেছিল", "এসেছিলেন"),
+        ("যাঁর বইটা টেবিলে আছে, তার নাম রহিম।", "তার", "তাঁর"),
+        ("যে ছেলেটা এসেছে, যাঁর ব্যাগটা এখানে।", "যাঁর", "যার"),
+        ("তিন লিটার দুধগুলো ফ্রিজে রাখো।", "দুধগুলো", "দুধ"),
+        ("তিনটা টা কলম আমার ব্যাগে আছে।", "তিনটা টা", "তিনটা"),
+        ("দুইজনটা ছেলে মাঠে দাঁড়িয়ে আছে।", "দুইজনটা", "দুইজন"),
+        ("বইটা টেবিলের উপরে তে রাখো।", "উপরে তে", "উপরে"),
+        ("এটা আমার এর বই।", "আমার এর", "আমার"),
+        ("My father is doctor in this hospital.",
+         "doctor", "a doctor"),
+        ("She is engineer at a big company.",
+         "engineer", "an engineer"),
+        ("He is most intelligent boy in the class.",
+         "most", "the most"),
+        ("Sun rises in the east.", "Sun", "The sun"),
+        ("He plays piano very well.", "piano", "the piano"),
+        ("The man which came yesterday is my uncle.",
+         "which", "who"),
+        ("The girl who's bag is red is my sister.",
+         "who's", "whose"),
+        ("The teacher whom called me is kind.", "whom", "who"),
+        ("She is afraid from dogs.", "from", "of"),
+        ("I prefer tea than coffee.", "than", "to"),
+        ("जो लड़कियाँ कल आईं, वह बहुत खुश है।", "वह", "वे"),
+        ("जिन लड़कों को बुलाया था, उसे खाना दिया।", "उसे", "उन्हें"),
+        ("मुझे दवाई खाना चाहिए।", "खाना", "खानी"),
+        ("उसने चिट्ठी लिख दिया।", "दिया", "दी"),
+        ("मैंने खाना खा ली।", "ली", "लिया"),
+    )
+    for text, wrong, right in cases:
+        hits = [i for i in c.check(text)
+                if _norm_bn(i.word) == _norm_bn(wrong)]
+        assert hits and hits[0].suggestions \
+            and _norm_bn(hits[0].suggestions[0]) \
+            == _norm_bn(right), (text, hits)
+    good = (
+        "যিনি গতকাল এসেছিলেন, তিনি আমার শিক্ষক।",
+        "যাঁর বইটা টেবিলে আছে, তাঁর নাম রহিম।",
+        "যে ছেলেটা এসেছে, তার ব্যাগটা এখানে।",
+        "তিন লিটার দুধ ফ্রিজে রাখো।",
+        "তিনটা কলম আমার ব্যাগে আছে।",
+        "বইটা টেবিলের উপরে রাখো।", "এটা আমার বই।",
+        "তিনি খুব ভালো মানুষ।",
+        "My father is a doctor in this hospital.",
+        "He is the most intelligent boy in the class.",
+        "The sun rises in the east.",
+        "He plays the piano very well.",
+        "The man who came yesterday is my uncle.",
+        "The girl whose bag is red is my sister.",
+        "The teacher whom I called is kind.",
+        "She is afraid of dogs.", "I prefer tea to coffee.",
+        "जो लड़कियाँ कल आईं, वे बहुत खुश हैं।",
+        "मुझे दवाई खानी चाहिए।", "उसने चिट्ठी लिख दी।",
+        "मैंने खाना खा लिया।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

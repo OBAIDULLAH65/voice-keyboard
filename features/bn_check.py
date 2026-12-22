@@ -15804,6 +15804,74 @@ def _hi_grammar_issues(text, tokens):
                 prev in _HI_ADJ_PAIRS or nxt in _HI_MASC_NOUNS) \
                 and prev not in ("जैसी", "ऐसी", "कैसी", "वैसी"):
             fix, why = "सा", "पुल्लिंग के साथ सा आता है।"
+        # --- 2026-12-23b teaching round (hi fresh frames) ---
+        _swords = [words[j] for j in _sent_idx]
+        # Relative number agreement: जो + plural noun ...
+        # वह/उसे -> वे/उन्हें; जो + singular noun ... वे/उन्हें
+        # -> वह/उसे; जिन ... उसे -> उन्हें; जिस ... उन्हें -> उसे.
+        if fix is None and _swords and _swords[0] in (
+                "जो", "जिन", "जिस") and i > _sent_idx[0]:
+            _plur_n = ("लड़कियाँ", "लड़के", "लोग", "बच्चे",
+                       "छात्र", "छात्राएँ", "औरतें", "आदमी लोग",
+                       "दोस्त", "किताबें", "लड़कियों", "लड़कों")
+            _sing_n = ("लड़का", "लड़की", "आदमी", "औरत",
+                       "बच्चा", "बच्ची", "छात्र", "छात्रा",
+                       "दोस्त", "किताब", "घर", "गाँव")
+            _head = _swords[1] if len(_swords) > 1 else ""
+            if _swords[0] == "जिन" or _head in _plur_n:
+                _rel = {"वह": "वे", "उसे": "उन्हें",
+                        "यह": "ये", "इसे": "इन्हें"}.get(w)
+            elif _swords[0] == "जिस" or _head in _sing_n:
+                _rel = {"वे": "वह", "उन्हें": "उसे",
+                        "ये": "यह", "इन्हें": "इसे"}.get(w)
+            else:
+                _rel = None
+            # Only when the pronoun opens the correlative
+            # clause (after a comma in the gap, or directly
+            # after the relative verb) — a later independent
+            # वह/वे referring elsewhere is not flagged.
+            if _rel and ("," in text[hi[i - 1][2]:st]
+                         or prev in ("था", "थी", "थे", "है",
+                                     "हैं", "गया", "गई", "गए",
+                                     "आया", "आई", "आए", "आईं",
+                                     "दिया", "दी", "किया", "की")):
+                fix, why = _rel, \
+                    "जो के साथ संख्या का मेल होना चाहिए।"
+        # चाहिए gender: feminine object + infinitive-ना +
+        # चाहिए -> -नी (दवाई खाना चाहिए -> खानी चाहिए);
+        # masculine object + -नी चाहिए -> -ना.
+        _fem_obj = _HI_FEM_NOUNS | {"दवाई", "चिट्ठी", "रोटी",
+                                    "सब्ज़ी", "कहानी", "किताब",
+                                    "मेहनत", "पढ़ाई", "दवा"}
+        if fix is None and nxt == "चाहिए" and prev and \
+                w.endswith(("ना", "नी")) and len(w) > 2:
+            if prev in _fem_obj and w.endswith("ना"):
+                fix, why = w[:-2] + "नी", \
+                    "स्त्रीलिंग कर्म के साथ -नी चाहिए आता है।"
+            elif prev in _HI_MASC_NOUNS and w.endswith("नी"):
+                fix, why = w[:-2] + "ना", \
+                    "पुल्लिंग कर्म के साथ -ना चाहिए आता है।"
+        # Compound-verb gender: ergative subject + object +
+        # stem + दिया/दी/लिया/ली must match object gender
+        # (चिट्ठी लिख दिया -> लिख दी; खाना खा ली -> खा लिया).
+        if fix is None and w in ("दिया", "दी", "लिया", "ली") \
+                and prev in ("लिख", "खा", "खोल", "पी", "पढ़",
+                             "कर", "बना", "रख", "भेज", "खरीद",
+                             "देख", "सुन", "बोल", "गा", "बजा",
+                             "चल", "उठा", "गिरा", "पका", "काट",
+                             "धो", "पहन", "सीख", "बेच") \
+                and any(x.endswith("ने") for x in _before):
+            _masc_obj = _HI_MASC_NOUNS | {"गाना", "पत्र",
+                                          "काम", "खाना"}
+            _obj = next((x for x in reversed(_before)
+                         if x in _fem_obj
+                         or x in _masc_obj), None)
+            if _obj in _fem_obj and w in ("दिया", "लिया"):
+                fix, why = {"दिया": "दी", "लिया": "ली"}[w], \
+                    "स्त्रीलिंग कर्म के साथ दी/ली आता है।"
+            elif _obj in _masc_obj and w in ("दी", "ली"):
+                fix, why = {"दी": "दिया", "ली": "लिया"}[w], \
+                    "पुल्लिंग कर्म के साथ दिया/लिया आता है।"
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -17418,6 +17486,255 @@ def _bn_en_extra_issues(text, tokens):
             if _coll:
                 issues.append(_issue(
                     st, en, w, "preposition", "en", [_coll],
+                    severity="warning",
+                    explanation="এই শব্দের সঙ্গে এই "
+                                "preposition-ই বসে।"))
+        # --- 2026-12-23b teaching round (bn/en fresh frames) ---
+        if lang == "bn":
+            _sprev = []
+            for _j in range(i - 1, -1, -1):
+                if tokens[_j][3] != "bn" or any(
+                        c in text[tokens[_j][2]:tokens[_j + 1][1]]
+                        for c in "।.!?"):
+                    break
+                _sprev.append(words[_j])
+            _hon = any(x in ("যিনি", "যাঁর", "যাঁকে", "যাঁদের",
+                             "যাঁরা") for x in _sprev[:7])
+            # যিনি-clause verb must be honorific
+            # (যিনি এসেছিল -> এসেছিলেন, যিনি দিল -> দিলেন).
+            if _hon and w not in ("আছে", "আছেন") and not (
+                    w.endswith("ছিল") and _sprev
+                    and _sprev[0].endswith(("টা", "টি"))) \
+                    and not any(x in ("আমি", "তুমি", "সে",
+                                      "তারা", "তুই", "আমরা",
+                                      "তিনি", "তাঁর", "তাঁকে",
+                                      "তাঁরা")
+                                for x in _sprev[:4]) \
+                    and w not in ("ভালো", "ছোটো", "বড়ো",
+                                  "কালো", "আলো", "খেলো"):
+                _vfix = None
+                if w.endswith("ছিল") and len(w) > 3:
+                    _vfix = w + "েন"
+                elif w.endswith("ছে") and len(w) > 2:
+                    _vfix = w + "ন"
+                elif w.endswith("লো") and len(w) > 2:
+                    _vfix = w[:-2] + "লেন"
+                elif w.endswith("য়") and len(w) > 2 and \
+                        _sprev and _sprev[0] in (
+                            "আমাদের", "তোমাদের", "আমাকে",
+                            "তোমাকে", "সবাইকে", "বই", "গান",
+                            "কাজ", "কথা", "ভালো"):
+                    _vfix = w[:-2] + "ন"
+                elif w in ("দিল", "গেল", "এল", "হল", "করল",
+                           "বলল", "শুনল", "দেখল", "পড়ল",
+                           "লিখল", "খেলল", "আসল"):
+                    _vfix = w + "েন"
+                if _vfix:
+                    issues.append(_issue(
+                        st, en, w, "grammar", "bn", [_vfix],
+                        severity="warning",
+                        explanation="যিনি থাকলে ক্রিয়া সম্মানসূচক "
+                                    "হয় (এসেছিলেন)।"))
+            # যাঁর/যাঁকে/যিনি ... তার/তাকে -> তাঁর/তাঁকে.
+            if _hon and w in ("তার", "তাকে", "তারা", "তাদের") \
+                    and not any(x in ("সে", "ছেলে", "মেয়ে",
+                                      "লোক", "বন্ধু")
+                                for x in _sprev[:4]):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [{"তার": "তাঁর", "তাকে": "তাঁকে",
+                      "তারা": "তাঁরা", "তাদের": "তাঁদের"}[w]],
+                    severity="warning",
+                    explanation="যিনি/যাঁর সঙ্গে তাঁর/তাঁকে বসে।"))
+            # যে ছেলে/মেয়ে ... যাঁর -> যার (non-honorific
+            # antecedent takes plain relative).
+            if w in ("যাঁর", "যাঁকে", "যাঁদের") and "যে" in _sprev \
+                    and any(x.rstrip("টা") in (
+                        "ছেলে", "মেয়ে", "লোক", "বন্ধু", "ছাত্র",
+                        "ছাত্রী", "শিশু", "বাচ্চা", "কুকুর",
+                        "বিড়াল") or x in (
+                        "ছেলেটা", "মেয়েটা", "লোকটা", "বন্ধুটা")
+                        for x in _sprev) and not any(
+                        x in ("শিক্ষক", "স্যার", "ম্যাডাম",
+                              "বাবা", "মা", "দাদা", "দাদি",
+                              "নানা", "নানি") for x in _sprev):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [{"যাঁর": "যার", "যাঁকে": "যাকে",
+                      "যাঁদের": "যাদের"}[w]],
+                    severity="warning",
+                    explanation="সাধারণ antecedent-এ যার/যাকে "
+                                "বসে, যাঁর নয়।"))
+            # Measure classifier + plural (তিন লিটার দুধগুলো).
+            if prev in ("লিটার", "প্যাকেট", "গ্লাস", "কেজি",
+                        "বোতল", "বাক্স", "ডজন", "হালি", "শিশি",
+                        "কাপ", "প্লেট", "ঝুড়ি", "বস্তা", "সের",
+                        "মণ", "গজ", "হাত") and \
+                    w.endswith(("গুলো", "গুলি")) and len(w) > 5:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn", [w[:-4]],
+                    severity="warning",
+                    explanation="পরিমাণ/প্যাকেট-এর পরে বহুবচন "
+                                "বসে না।"))
+            # Classifier stacking (তিনটা টা, একজন জন,
+            # দুইজনটা).
+            if w in ("টা", "টি", "জন", "খানা") and prev and \
+                    prev.endswith(("টা", "টি", "জন", "খানা")) \
+                    and len(prev) > 2:
+                issues.append(_issue(
+                    tokens[i - 1][1], en, prev + " " + w,
+                    "grammar", "bn", [prev], severity="warning",
+                    explanation="Classifier দুইবার বসে না।"))
+            for _num in ("এক", "দুই", "তিন", "চার", "পাঁচ",
+                         "ছয়", "সাত", "আট", "নয়", "দশ"):
+                if w in (_num + "জনটা", _num + "জনটি"):
+                    issues.append(_issue(
+                        st, en, w, "grammar", "bn",
+                        [_num + "জন"], severity="warning",
+                        explanation="জন-এর সঙ্গে টা বসে না।"))
+            # Postposition stacking (উপরে তে, বাড়িতে তে,
+            # থেকে তে, আমার এর).
+            if w == "তে" and prev and (prev.endswith("তে") or
+                    prev in ("উপরে", "নিচে", "কাছে", "থেকে",
+                             "জন্য", "জন্যে", "পরে", "আগে",
+                             "ভিতরে", "বাইরে", "সামনে",
+                             "পেছনে", "মধ্যে", "দিয়ে",
+                             "স্কুলে", "মাঠে", "ঘরে", "অফিসে",
+                             "বাজারে", "কলেজে", "বাড়িতে",
+                             "বাসায়", "হাসপাতালে", "স্টেশনে",
+                             "গ্রামে", "শহরে", "দোকানে")):
+                issues.append(_issue(
+                    tokens[i - 1][1], en, prev + " " + w,
+                    "grammar", "bn", [prev], severity="warning",
+                    explanation="Postposition দুইবার বসে না।"))
+            if w == "এর" and prev and len(prev) > 2 and \
+                    prev.endswith("র") and prev not in (
+                        "আর", "পর", "ঘর", "দর"):
+                issues.append(_issue(
+                    tokens[i - 1][1], en, prev + " " + w,
+                    "grammar", "bn", [prev], severity="warning",
+                    explanation="সম্বন্ধ পদ দুইবার বসে না "
+                                "(আমার বই)।"))
+        if lang == "en":
+            _low2 = w.lower()
+            _pl2 = plow
+            _nl2 = lows[i + 1] if i + 1 < len(lows) else ""
+            _prof = ("doctor", "teacher", "engineer", "nurse",
+                     "driver", "farmer", "singer", "writer",
+                     "player", "student", "lawyer", "judge",
+                     "officer", "manager", "cook", "painter",
+                     "actor", "actress", "scientist", "pilot",
+                     "soldier", "policeman", "businessman",
+                     "professor", "dentist", "surgeon")
+            if _low2 in _prof and _pl2 in (
+                    "is", "are", "was", "were", "became",
+                    "become", "becomes", "am"):
+                _art = "an" if _low2[0] in "aeiou" else "a"
+                issues.append(_issue(
+                    st, en, w, "article", "en",
+                    [_art + " " + _low2], severity="warning",
+                    explanation="পেশার আগে a/an বসে "
+                                "(is a doctor)।"))
+            if _low2 in ("best", "worst", "biggest",
+                         "smallest", "tallest", "fastest",
+                         "slowest", "oldest", "youngest",
+                         "richest", "poorest", "strongest",
+                         "weakest", "happiest", "saddest",
+                         "easiest", "hardest", "longest",
+                         "shortest", "highest", "lowest",
+                         "greatest", "finest", "brightest") \
+                    and _pl2 in ("a", "an"):
+                issues.append(_issue(
+                    tokens[i - 1][1], en, prev + " " + w,
+                    "article", "en", ["the " + _low2],
+                    severity="warning",
+                    explanation="Superlative-এর আগে the বসে।"))
+            if _low2 == "most" and _pl2 in (
+                    "is", "are", "was", "were", "seems",
+                    "seemed") and _nl2:
+                issues.append(_issue(
+                    st, en, w, "article", "en", ["the most"],
+                    severity="warning",
+                    explanation="Superlative-এ the most বসে।"))
+            if w in ("Sun", "Moon") and (i == 0 or any(
+                    c in text[tokens[i - 1][2]:st]
+                    for c in ".!?")) and _nl2 in (
+                    "rises", "sets", "is", "was", "shines",
+                    "looks"):
+                issues.append(_issue(
+                    st, en, w, "article", "en",
+                    ["The " + _low2], severity="warning",
+                    explanation="একটাই জিনিসে the বসে "
+                                "(the sun)।"))
+            if _low2 in ("piano", "guitar", "violin",
+                         "flute", "harmonium", "tabla",
+                         "drums", "trumpet") and _pl2 in (
+                    "plays", "play", "played", "playing"):
+                issues.append(_issue(
+                    st, en, w, "article", "en",
+                    ["the " + _low2], severity="warning",
+                    explanation="বাদ্যযন্ত্রে the বসে "
+                                "(plays the piano)।"))
+            # Relative who/which/whom/whose slots.
+            _person = ("man", "woman", "boy", "girl",
+                       "teacher", "doctor", "student", "friend",
+                       "lady", "gentleman", "child", "person",
+                       "people", "author", "singer", "player",
+                       "farmer", "driver", "nurse", "officer")
+            _thing = ("book", "dog", "cat", "house", "car",
+                      "pen", "bag", "phone", "computer",
+                      "village", "city", "school", "tree",
+                      "bird", "horse", "cow", "story",
+                      "song", "movie", "film", "letter")
+            if _low2 == "which" and _pl2 in _person:
+                issues.append(_issue(
+                    st, en, w, "grammar", "en", ["who"],
+                    severity="warning",
+                    explanation="মানুষের জন্য who বসে।"))
+            if _low2 == "who" and _pl2 in _thing:
+                issues.append(_issue(
+                    st, en, w, "grammar", "en", ["which"],
+                    severity="warning",
+                    explanation="জিনিস/প্রাণীর জন্য which বসে।"))
+            if _low2 == "whom" and _nl2 in (
+                    "called", "came", "is", "was", "are",
+                    "were", "helped", "taught", "wrote",
+                    "gave", "said", "lives", "works",
+                    "plays", "sings", "knows", "likes", "won",
+                    "lost", "got", "took", "made", "ran",
+                    "stood", "sat", "spoke", "read"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "en", ["who"],
+                    severity="warning",
+                    explanation="Subject হলে who; whom object-এ।"))
+            if _low2 == "who's" and _nl2 in (
+                    "bag", "book", "name", "house", "car",
+                    "father", "mother", "brother", "sister",
+                    "friend", "pen", "phone", "dress",
+                    "voice", "handwriting"):
+                issues.append(_issue(
+                    st, en, w, "confusable", "en", ["whose"],
+                    severity="warning",
+                    explanation="মালিকানা বোঝালে whose; who's "
+                                "মানে who is।"))
+            # Collocations: afraid from, similar/full with,
+            # prefer/senior than.
+            _coll2 = None
+            if _low2 == "from" and _pl2 == "afraid":
+                _coll2 = "of"
+            elif _low2 == "with" and _pl2 in ("similar",
+                                              "full"):
+                _coll2 = "to" if _pl2 == "similar" else "of"
+            elif _low2 == "than" and _pl2 in (
+                    "senior", "junior", "superior",
+                    "inferior", "elder"):
+                _coll2 = "to"
+            elif _low2 == "than" and "prefer" in lows[
+                    max(0, i - 4):i]:
+                _coll2 = "to"
+            if _coll2:
+                issues.append(_issue(
+                    st, en, w, "preposition", "en", [_coll2],
                     severity="warning",
                     explanation="এই শব্দের সঙ্গে এই "
                                 "preposition-ই বসে।"))
