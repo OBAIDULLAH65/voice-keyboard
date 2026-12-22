@@ -38,6 +38,7 @@ from array import array
 from bisect import bisect_left
 from dataclasses import dataclass, field
 from pathlib import Path
+from zlib import crc32
 
 BN_WORD_RE = re.compile(r"[\u0980-\u09FF\u200c\u200d]+")
 # \u0259 = Azerbaijani schwa (ə), outside Latin Extended-A.
@@ -338,27 +339,48 @@ class _PackedFlags:
     RAM (owner optimize rule, 2026-12-22 round 2): the flags
     dicts were the largest remaining active block (bn 8.8 MB /
     en 4.6 MB / hi 6.3 MB deep-measured, mostly dict table).
-    Packed they keep only the word strings themselves, one
+    Packed they kept only the word strings themselves, one
     pointer list and a small id array; distinct flag sets stay
-    interned and shared. Lookup is bisect over the sorted list
-    (C implementation). The surface used elsewhere is kept:
+    interned and shared. The surface used elsewhere is kept:
     .get()/in/len/bool/iter, .keys() (set-like: in/len/iter/|),
     .values()/.items(). Iteration is sorted order — callers
     must not depend on dictionary-file order.
+
+    RAM round 4 (2026-12-23): the word list itself is now one
+    UTF-8 blob + array('I') offsets (like _FreqRank), not a
+    list of str objects — 80k bn + 50k en str objects were the
+    largest remaining active block. Iteration decodes on the
+    fly in sorted order; callers must not expect the iterated
+    strings to be shared/interned objects. Lookup encodes the
+    word once and bisects a crc32 hash array (C bisect over
+    array('I') + word-index array), verifying the blob slice
+    on a hash hit — a Python binary search over blob slices
+    measured ~6x slower per lookup than the old list bisect
+    and doubled suggest() time, while the hash index is
+    ~1.5x the list bisect at 6-8 bytes/word; an 8192-bucket
+    prefix index over the hash array (32 KB/language) cuts
+    most of that gap again.
     """
 
-    __slots__ = ("_words", "_ids", "_sets")
+    __slots__ = ("_blob", "_offsets", "_ids", "_sets",
+                 "_hashes", "_hash_idx", "_buckets",
+                 "_bucket_shift")
 
     def __init__(self, flags: dict | None = None):
         if not flags:
-            self._words = []
+            self._blob = b""
+            self._offsets = array("I", [0])
             self._ids = array("H")
             self._sets = ()
+            self._hashes = array("I")
+            self._hash_idx = array("H")
+            self._buckets = array("I", [0, 0])
+            self._bucket_shift = 32
             return
         sets: list[frozenset] = []
         set_id: dict[frozenset, int] = {}
-        self._words = sorted(flags)
-        for w in self._words:
+        words = sorted(flags)
+        for w in words:
             fl = flags[w]
             if fl not in set_id:
                 set_id[fl] = len(sets)
@@ -367,15 +389,58 @@ class _PackedFlags:
         # low thousands, so ids fit array('H') (half the bytes);
         # fall back to 'I' if a pack ever exceeds 65535 sets.
         tc = "H" if len(sets) <= 65535 else "I"
-        self._ids = array(tc, (set_id[flags[w]]
-                               for w in self._words))
+        self._ids = array(tc, (set_id[flags[w]] for w in words))
         self._sets = tuple(sets)
+        self._offsets = array("I", [0]) * (len(words) + 1)
+        blob = bytearray()
+        # Packed (crc32 << 32) | word_index ints: sorting one
+        # int list is measurably cheaper than 80k tuples on
+        # the wake/load path.
+        hashed = []
+        for i, w in enumerate(words):
+            kb = w.encode("utf-8")
+            blob += kb
+            self._offsets[i + 1] = len(blob)
+            hashed.append((crc32(kb) << 32) | i)
+        self._blob = bytes(blob)
+        hashed.sort()
+        self._hashes = array("I", (h >> 32 for h in hashed))
+        tc = "H" if len(words) <= 65536 else "I"
+        self._hash_idx = array(
+            tc, (h & 0xFFFFFFFF for h in hashed))
+        # Bucket prefix index: start position per top-bits
+        # bucket of the crc32, so lookup bisects ~10 hashes
+        # instead of the whole array. Scaled down for small
+        # packs; 8192 buckets (32 KB) at bn/en/hi size.
+        bits = min(13, max(0, (len(words) - 1).bit_length() - 3))
+        self._bucket_shift = 32 - bits
+        self._buckets = array(
+            "I",
+            [bisect_left(self._hashes, b << self._bucket_shift)
+             for b in range(1 << bits)] + [len(words)])
 
-    def _find(self, word: str) -> int:
-        i = bisect_left(self._words, word)
-        if i < len(self._words) and self._words[i] == word:
-            return i
+    def _find(self, word) -> int:
+        if not isinstance(word, str):
+            return -1
+        kb = word.encode("utf-8")
+        hashes = self._hashes
+        h = crc32(kb)
+        b = h >> self._bucket_shift
+        p = bisect_left(hashes, h, self._buckets[b],
+                        self._buckets[b + 1])
+        if p >= len(hashes) or hashes[p] != h:
+            return -1
+        off, blob = self._offsets, self._blob
+        while p < len(hashes) and hashes[p] == h:
+            wi = self._hash_idx[p]
+            if blob[off[wi]:off[wi + 1]] == kb:
+                return wi
+            p += 1
         return -1
+
+    def _word_at(self, i: int) -> str:
+        off = self._offsets
+        return self._blob[off[i]:off[i + 1]].decode("utf-8")
 
     def get(self, word: str, default=None):
         i = self._find(word)
@@ -388,16 +453,37 @@ class _PackedFlags:
         return self._sets[self._ids[i]]
 
     def __contains__(self, word) -> bool:
-        return isinstance(word, str) and self._find(word) >= 0
+        # Inlined _find: membership is the suggest()/check() hot
+        # path (tens of thousands of candidate lookups per
+        # suggest), so it must not pay a second Python call.
+        if not isinstance(word, str):
+            return False
+        kb = word.encode("utf-8")
+        hashes = self._hashes
+        h = crc32(kb)
+        b = h >> self._bucket_shift
+        p = bisect_left(hashes, h, self._buckets[b],
+                        self._buckets[b + 1])
+        if p >= len(hashes) or hashes[p] != h:
+            return False
+        off, blob = self._offsets, self._blob
+        while p < len(hashes) and hashes[p] == h:
+            wi = self._hash_idx[p]
+            if blob[off[wi]:off[wi + 1]] == kb:
+                return True
+            p += 1
+        return False
 
     def __len__(self) -> int:
-        return len(self._words)
+        return len(self._ids)
 
     def __bool__(self) -> bool:
-        return bool(self._words)
+        return bool(self._ids)
 
     def __iter__(self):
-        return iter(self._words)
+        off, blob = self._offsets, self._blob
+        return (blob[off[i]:off[i + 1]].decode("utf-8")
+                for i in range(len(self._ids)))
 
     def keys(self):
         return self
@@ -406,14 +492,14 @@ class _PackedFlags:
         return [self._sets[i] for i in self._ids]
 
     def items(self):
-        return [(w, self._sets[i])
-                for w, i in zip(self._words, self._ids)]
+        return [(self._word_at(n), self._sets[i])
+                for n, i in enumerate(self._ids)]
 
     def __or__(self, other):
-        return set(self._words) | set(other)
+        return set(self) | set(other)
 
     def __ror__(self, other):
-        return set(other) | set(self._words)
+        return set(other) | set(self)
 
 
 class _PackedIndex:
@@ -431,9 +517,11 @@ class _PackedIndex:
     stored as a UTF-8 blob + offsets and decoded on lookup.
     The deletion vocab is decoded fresh from the packed
     _FreqRank, so keeping it as 30k str objects would hand
-    back the freq packing win; the phonetic vocab shares its
-    str objects with _PackedFlags, so it keeps the plain list
-    (a blob would duplicate the dictionary text).
+    back the freq packing win. RAM round 4: _PackedFlags is
+    blob-packed too, so the phonetic vocab no longer shares
+    str objects with it and also uses pack_words=True (the
+    blob duplicates the dictionary text, but a retained list
+    of 85k decoded str objects would cost far more).
     """
 
     __slots__ = ("blob", "offsets", "word_idx", "words",
@@ -1573,7 +1661,11 @@ class SpellChecker:
                 if len(w) >= 3)
             pairs = [(_bn_phonetic_key(w).encode("utf-8"), wi)
                      for wi, w in enumerate(vocab)]
-            self._phonetic_index = _PackedIndex(vocab, pairs)
+            # pack_words: vocab strings are decoded fresh from
+            # the blob-packed _PackedFlags; retaining them as a
+            # list would hand back the round-4 RAM win.
+            self._phonetic_index = _PackedIndex(
+                vocab, pairs, pack_words=True)
         return [c for c in self._phonetic_index.get(
             _bn_phonetic_key(low))
             if c != low and _bn_cost(low, c) <= 1.6]

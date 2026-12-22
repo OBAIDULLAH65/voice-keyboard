@@ -137,12 +137,13 @@ check("memory measure returns int", isinstance(
 
 # RAM optimize (owner rule): active bn+en must stay compact and
 # Hindi must not load for bn/en-only text. Structural checks +
-# a traced-memory bound in a fresh subprocess (measured ~23.6 MB
-# traced after load + typo checks, 2026-12-23 round 3 packed
-# freq blob + 'H' id/rank/count arrays + packed deletion vocab;
-# ~27.4 MB before it, ~117 MB originally). Idle unload must
-# actually hand the memory back (measured drop ~15 MB in this
-# script, ~24.6 MB with bn suggest indexes built).
+# a traced-memory bound in a fresh subprocess (measured
+# ~17.8-18.1 MB traced after load + typo checks, 2026-12-23
+# round 4 blob-packed _PackedFlags word list + crc32 hash
+# index + packed phonetic vocab; ~23.4 MB before it, ~27.4 MB
+# before round 3, ~117 MB originally). Idle unload must
+# actually hand the memory back (measured drop ~9.6 MB in this
+# script; the bound below keeps margin under that).
 from features.bn_check import BnEnChecker  # noqa: E402
 
 small = BnEnChecker(bn_words={"আমি", "স্কুলে", "যাব"},
@@ -183,7 +184,17 @@ check("small id/rank arrays + packed deletion vocab",
       and c.bn.freq_rank._ranks.typecode == "H"
       and c.en._deletion_index.word_idx.typecode == "H"
       and c.bn._deletion_index.words is None
-      and c.bn._phonetic_index.words is not None)
+      and c.bn._phonetic_index.words is None)
+check("flags words blob-packed, hash lookup intact",
+      not hasattr(c.bn.flags, "_words")
+      and not hasattr(c.en.flags, "_words")
+      and isinstance(c.bn.flags._blob, bytes)
+      and c.bn.flags._hashes.typecode == "I"
+      and c.bn.flags._hash_idx.typecode == "I"
+      and c.en.flags._hash_idx.typecode == "H"
+      and list(c.en.flags) == sorted(c.en.flags)
+      and dict(list(c.en.flags.items())[:50])
+      == {w: c.en.flags[w] for w in list(c.en.flags)[:50]})
 
 import subprocess  # noqa: E402
 
@@ -205,10 +216,10 @@ _ram = subprocess.run(
 _ram_lines = _ram.stdout.strip().splitlines()
 _ram_mb = int(_ram_lines[0]) / 1e6 if _ram_lines else 0
 _idle_mb = int(_ram_lines[1]) / 1e6 if len(_ram_lines) > 1 else 0
-check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 30 MB",
-      _ram.returncode == 0 and 0 < _ram_mb < 30)
+check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 22 MB",
+      _ram.returncode == 0 and 0 < _ram_mb < 22)
 check(f"idle unload frees RAM {_ram_mb:.1f} -> {_idle_mb:.1f} MB",
-      _ram.returncode == 0 and _ram_mb - _idle_mb >= 10)
+      _ram.returncode == 0 and _ram_mb - _idle_mb >= 6)
 
 # ---- Worldwide registry (owner: all languages) ----
 from features.languages import (LANGUAGES as _L, registry_summary,
