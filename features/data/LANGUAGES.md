@@ -86,8 +86,8 @@ English is the default second language; manual choice wins.
   gzip packs.
 
 ## Tiered depth
-- Tier 1 full grammar: bn, en, hi (done), ur (pack now,
-  grammar next), ar (pack now, grammar next).
+- Tier 1 full grammar: bn, en, hi, ur (done), ar (pack
+  now, grammar next).
 - Tier 2 spelling + basic grammar: major world/Asian
   languages (es, fr, de, pt, it, ru, tr, id, ms, vi, th, fa,
   mr, ta, te, gu, pa, kn, ml, ne, si, ko, as, ps, km, my…).
@@ -102,7 +102,19 @@ wordlist from kaikki.org, 7,856 lemmas + forms = 14,302
 words, Arabic diacritics stripped so plain text matches,
 warning-only when selected (ur+en locale), never flagged
 unselected; hunspell-ur 0.64 still not bundled (licence
-text unverifiable). Thin starter list — grow later.
+text unverifiable). Urdu grammar basics added 2026-12-22
+(authored slot rules in bn_check.py, warning-only, only when
+Urdu selected): کا/کی/کے + adjective gender, subject-verb
+gender (habitual/perfective/تھا/future گا-گی), نے with
+transitive perfectives (missing + spurious), oblique -ا
+nouns + feminine plurals, کو dative/comparative, ہے/ہیں/
+تھا/تھی/تھے agreement, کہ/کی, اور/طرف, standard variants,
+repeated function word; pack +345 authored common words
+(14,647 total). Probes: dev 55/55, holdout 42/42 + 38/38,
+correct-text FP 0/215. Not covered: reflexive اپنا (میری ماں
+is also correct), honorific verb choice, subjunctive/
+imperative agreement beyond auxiliaries, compound-verb and
+subordinate-clause agreement, unknown-name gender.
 
 ## Adding a language (checklist)
 1. Registry entry (script, stem, tier, size, source/licence).

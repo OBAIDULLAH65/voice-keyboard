@@ -15447,6 +15447,650 @@ def _hi_grammar_issues(text, tokens):
     return issues
 
 
+# Urdu grammar (Tier-1, conservative slot rules; warning only,
+# accept-only, correct sentences must stay clean — probe-tested
+# 2026-12-22). Runs only when the user selected Urdu: Arabic
+# script is ambiguous (Arabic/Persian/Pashto share it), so
+# unselected text is never grammar-flagged. Authored word lists
+# (standard spellings, no copied text). Unknown words/names
+# never trigger a rule: every rule needs a known slot word.
+_UR_MASC_NOUNS = {"لڑکا", "بیٹا", "بھائی", "والد", "گھر", "اسکول",
+                  "وقت", "کام", "دن", "پانی", "کھانا", "آدمی",
+                  "دوست", "شہر", "ملک", "سال", "مہینہ", "بچہ",
+                  "گھوڑا", "کتا", "کمرہ", "دروازہ", "کیلا",
+                  "کپڑا", "جوتا", "راستہ", "پیسہ", "ہفتہ",
+                  "استاد", "ڈاکٹر", "کسان", "دکاندار", "خط",
+                  "سوال", "جواب", "نام", "گاؤں", "بازار", "کھیل",
+                  "بستر", "ناشتہ", "پھل", "سیب", "آم", "دودھ",
+                  "چاول", "آٹا", "نمک", "تیل", "درخت", "پھول",
+                  "پتہ", "ہاتھ", "پاؤں", "سر", "منہ", "کان", "دل",
+                  "جسم", "موسم", "سورج", "چاند", "تارا", "پہاڑ",
+                  "سمندر", "جنگل", "میدان", "پل", "اسٹیشن",
+                  "دفتر", "اسپتال", "مندر", "پنکھا", "چشمہ",
+                  "شیشہ", "موبائل", "کمپیوٹر", "فون", "ریڈیو",
+                  "کیمرہ", "مسئلہ", "قصہ", "ارادہ", "فائدہ",
+                  "نقصان", "کھلونا", "دھاگا", "تھیلا", "ڈبہ",
+                  "بستہ", "نقشہ", "صفحہ", "لمحہ", "حصہ", "رشتہ",
+                  "وعدہ", "تحفہ", "تماشا", "اندازہ", "انڈا",
+                  "گنا", "تالا", "جھولا", "میلہ", "ابو", "دادا",
+                  "نانا", "چاچا", "ماموں", "بادشاہ", "وزیر",
+                  "صدر", "شوہر", "مرد", "شاگرد", "مہمان",
+                  "پڑوسی", "مزدور", "طالب", "علم", "کھانا"}
+_UR_FEM_NOUNS = {"لڑکی", "بیٹی", "بہن", "ماں", "کتاب", "رات",
+                 "بات", "زبان", "اردو", "گاڑی", "ندی", "عورت",
+                 "دنیا", "زندگی", "کہانی", "نظم", "تصویر",
+                 "کھڑکی", "دکان", "بچی", "طالبہ", "استانی",
+                 "دادی", "نانی", "چاچی", "مامی", "پھوپھی",
+                 "خالہ", "بیوی", "شادی", "موت", "نیند", "بھوک",
+                 "پیاس", "گرمی", "سردی", "بارش", "ہوا", "دھوپ",
+                 "مٹی", "زمین", "چھت", "دیوار", "کرسی", "میز",
+                 "الماری", "چابی", "گھڑی", "سائیکل", "بس",
+                 "ٹرین", "ناؤ", "کاپی", "قلم", "پنسل", "انگریزی",
+                 "فلم", "امتحان", "کلاس", "سڑک", "گلی", "جھیل",
+                 "چائے", "روٹی", "سبزی", "دال", "مٹھائی",
+                 "چینی", "خبر", "مدد", "کوشش", "محنت", "کامیابی",
+                 "خوشی", "آواز", "مسکراہٹ", "ہنسی", "آنکھ",
+                 "ناک", "گردن", "کمر", "صبح", "شام", "دوپہر",
+                 "قیمت", "نوکری", "مسجد", "طرح", "وجہ",
+                 "جگہ", "دوا", "دعا", "غذا", "سزا", "فضا",
+                 "بلی", "خاتون", "والدہ", "کمائی", "قیمتیں"}
+# قیمتیں is plural; kept out of singular agreement by guards.
+_UR_FEM_NOUNS.discard("قیمتیں")
+_UR_MASC_NAMES = {"علی", "احمد", "حسن", "حسین", "عمر", "عثمان",
+                  "بلال", "حمزہ", "عادل", "ساجد", "خالد", "طارق",
+                  "ناصر", "اسلم", "اکرم", "ارشد", "فیصل", "شاہد",
+                  "زاہد", "راشد", "ماجد", "سعید", "وحید", "فرید",
+                  "جاوید", "پرویز", "انور", "اظہر", "عمران",
+                  "سلمان", "عرفان", "رضوان", "شہزاد", "زید",
+                  "یوسف", "ابراہیم", "اسماعیل", "محمد", "عبداللہ",
+                  "اسد", "بابر", "کامران", "نعیم", "سلیم", "کریم",
+                  "رحیم", "حکیم", "نذیر", "بشیر", "منیر", "ظفر",
+                  "شبیر", "رفیق", "شفیق", "فاروق", "منصور",
+                  "محمود", "رشید", "حمید", "مجید", "نوید",
+                  "اکبر", "اصغر", "افضل", "اشرف", "اقبال"}
+_UR_FEM_NAMES = {"فاطمہ", "عائشہ", "مریم", "زینب", "خدیجہ",
+                 "آمنہ", "حفصہ", "سارہ", "ہاجرہ", "رقیہ",
+                 "سکینہ", "نادیہ", "شازیہ", "روبینہ", "فرح",
+                 "نسرین", "شگفتہ", "رانی", "ثمینہ", "رخسانہ",
+                 "شاہدہ", "فرزانہ", "نازنین", "حنا", "اقرا",
+                 "مہوش", "سحر", "انعم", "رباب", "کلثوم", "شہناز",
+                 "فرحت", "نگہت", "طلعت", "عشرت", "نصرت",
+                 "رفعت", "عفت", "عصمت", "زہرا", "بتول",
+                 "ثریا"}
+_UR_ANIMATE = (_UR_MASC_NAMES | _UR_FEM_NAMES | {
+    "لڑکا", "لڑکی", "بچہ", "بچی", "بیٹا", "بیٹی", "بھائی", "بہن",
+    "والد", "ماں", "استاد", "استانی", "طالبہ", "آدمی", "عورت",
+    "دوست", "ابو", "دادا", "دادی", "نانا", "نانی", "چاچا",
+    "چاچی", "ماموں", "مامی", "پھوپھی", "خالہ", "شوہر", "بیوی",
+    "کسان", "دکاندار", "ڈاکٹر", "مزدور", "شاگرد", "مہمان",
+    "پڑوسی", "مرد", "خاتون", "والدہ", "بادشاہ", "وزیر", "صدر",
+    "بچے", "لڑکے", "لڑکیاں", "لوگ", "عورتیں", "بہنیں"})
+# -ا adjectives/possessives inflect for gender (اچھا/اچھی);
+# invariant adjectives (خوبصورت/مشکل) are deliberately absent.
+_UR_ADJ_PAIRS = {"اچھا": "اچھی", "بڑا": "بڑی", "چھوٹا": "چھوٹی",
+                 "نیا": "نئی", "پرانا": "پرانی", "لمبا": "لمبی",
+                 "موٹا": "موٹی", "پتلا": "پتلی", "سستا": "سستی",
+                 "مہنگا": "مہنگی", "کالا": "کالی", "گورا": "گوری",
+                 "میٹھا": "میٹھی", "کھٹا": "کھٹی", "ٹھنڈا": "ٹھنڈی",
+                 "بھرا": "بھری", "کھلا": "کھلی", "گندا": "گندی",
+                 "دھیما": "دھیمی", "اونچا": "اونچی",
+                 "نیچا": "نیچی", "گہرا": "گہری", "ہلکا": "ہلکی",
+                 "کچا": "کچی", "پکا": "پکی", "سچا": "سچی",
+                 "جھوٹا": "جھوٹی", "پہلا": "پہلی", "دوسرا": "دوسری",
+                 "تیسرا": "تیسری", "اپنا": "اپنی", "میرا": "میری",
+                 "تمہارا": "تمہاری", "تیرا": "تیری",
+                 "ہمارا": "ہماری", "پیارا": "پیاری",
+                 "سنہرا": "سنہری", "اکیلا": "اکیلی",
+                 "بھوکا": "بھوکی", "پیاسا": "پیاسی",
+                 "سوکھا": "سوکھی", "گیلا": "گیلی",
+                 "سیدھا": "سیدھی", "الٹا": "الٹی"}
+_UR_ADJ_FEM = {v: k for k, v in _UR_ADJ_PAIRS.items()}
+# Oblique/plural adjective form before a feminine noun is wrong
+# (بڑے کتاب -> بڑی کتاب); before masculine nouns it is correct
+# oblique (بڑے گھر میں) and never flagged.
+_UR_ADJ_OBL_TO_FEM = {k[:-1] + "ے": v
+                      for k, v in _UR_ADJ_PAIRS.items()}
+_UR_ADJ_OBL_TO_FEM.pop("نیے", None)
+_UR_ADJ_OBL_TO_FEM["نئے"] = "نئی"  # نیا -> نئے, not نیے
+# Habitual verb stems: stem+تا/تی/تے.
+_UR_VERB_STEMS = ("جا", "آ", "کھا", "پی", "کر", "پڑھ", "لکھ",
+                  "کھیل", "دیکھ", "سن", "بول", "رہ", "سو", "اٹھ",
+                  "بیٹھ", "دوڑ", "ہنس", "رو", "چل", "بھاگ", "بنا",
+                  "خرید", "بیچ", "دے", "لے", "چاہ", "جان", "سمجھ",
+                  "سوچ", "مل", "رکھ", "دھو", "پہن", "نہا", "گن",
+                  "تیر", "کود", "ناچ", "گا", "بجا", "رک", "پہنچ",
+                  "لوٹ", "گھوم", "پھر", "توڑ", "جوڑ", "چھوڑ",
+                  "پکڑ", "بھول", "ہو", "سیکھ", "سکھا", "پکا",
+                  "کاٹ", "پیٹ", "مار", "جیت", "ہار", "چڑھ", "اتر",
+                  "گر", "بڑھ", "گھٹ", "مانگ", "لا", "کھول",
+                  "بلا", "بھیج", "نکل", "جاگ", "ڈر", "شرما",
+                  "مسکرا", "تھک", "بچ")
+_UR_HAB_M = {s + "تا" for s in _UR_VERB_STEMS}
+_UR_HAB_F = {s + "تی" for s in _UR_VERB_STEMS}
+_UR_HAB_P = {s + "تے" for s in _UR_VERB_STEMS}
+# دینا/لینا habituals are دیتا/لیتا, not دےتا/لےتا.
+_UR_HAB_M = (_UR_HAB_M - {"دےتا", "لےتا"}) | {"دیتا", "لیتا"}
+_UR_HAB_F = (_UR_HAB_F - {"دےتی", "لےتی"}) | {"دیتی", "لیتی"}
+_UR_HAB_P = (_UR_HAB_P - {"دےتے", "لےتے"}) | {"دیتے", "لیتے"}
+# Singular intransitive perfective pairs (masc, fem).
+_UR_PERF_PAIRS = {"گیا": "گئی", "آیا": "آئی", "بیٹھا": "بیٹھی",
+                  "اٹھا": "اٹھی", "سویا": "سوئی", "ہنسا": "ہنسی",
+                  "رویا": "روئی", "بھاگا": "بھاگی",
+                  "پہنچا": "پہنچی", "چلا": "چلی", "رکا": "رکی",
+                  "ہوا": "ہوئی", "تھا": "تھی", "رہا": "رہی",
+                  "کھڑا": "کھڑی", "لوٹا": "لوٹی", "گرا": "گری",
+                  "چڑھا": "چڑھی", "اترا": "اتری", "بڑھا": "بڑھی",
+                  "نکلا": "نکلی", "پھرا": "پھری",
+                  "گھوما": "گھومی", "جاگا": "جاگی", "ڈرا": "ڈری",
+                  "شرمایا": "شرمائی", "مسکرایا": "مسکرائی",
+                  "تھکا": "تھکی", "بچا": "بچی", "دورا": "دوری"}
+_UR_PERF_PAIRS.pop("دورا")
+_UR_PERF_F = {v: k for k, v in _UR_PERF_PAIRS.items()}
+_UR_INTRANS_PERF = set(_UR_PERF_PAIRS) | set(_UR_PERF_F) | {
+    "گئے", "آئے", "بیٹھے", "اٹھے", "سوئے", "ہنسے", "روئے",
+    "بھاگے", "پہنچے", "چلے", "رکے", "ہوئے", "تھے", "رہے",
+    "لوٹے", "گرے", "نکلے", "گھومے", "تھیں"}
+# Transitive perfectives that require نے with a past subject.
+_UR_TRANS_PERF = {"کھایا", "کھائی", "کھائے", "پڑھا", "پڑھی",
+                  "پڑھے", "لکھا", "لکھی", "لکھے", "دیکھا",
+                  "دیکھی", "دیکھے", "کیا", "کی", "کیے", "بنایا",
+                  "بنائی", "بنائے", "خریدا", "خریدی", "خریدے",
+                  "بیچا", "بیچی", "بیچے", "دیا", "دی", "دیے",
+                  "لیا", "لی", "لیے", "کہا", "کہی", "کہے", "سنا",
+                  "سنی", "سنے", "پیا", "پی", "دھویا", "دھوئی",
+                  "پہنا", "پہنی", "رکھا", "رکھی", "رکھے", "توڑا",
+                  "توڑی", "جوڑا", "جوڑی", "چھوڑا", "چھوڑی",
+                  "پکڑا", "پکڑی", "گایا", "گائی", "بجایا",
+                  "چلایا", "اٹھایا", "گرایا", "بلایا", "بھیجا",
+                  "بھیجی", "مانگا", "مانگی", "چاہا", "چاہی",
+                  "کھیلا", "کھیلی", "کاٹا", "کاٹی", "مارا",
+                  "ماری", "پیٹا", "پیٹی", "گنا", "گنی", "پکایا",
+                  "پکائی", "سکھایا", "سکھائی", "بتایا", "بتائی",
+                  "دکھایا", "دکھائی", "پڑھایا", "پڑھائی",
+                  "کھولا", "کھولی", "سوچا", "سوچی", "پوچھا",
+                  "پوچھی", "مانا", "مانی", "جانا"}
+_UR_TRANS_PERF.discard("جانا")
+# Extra forms that justify نے (suppress spurious-نے) but whose
+# missing-نے use is also heard, so they are not flagged for it.
+_UR_NE_JUSTIFY = _UR_TRANS_PERF | {"سمجھا", "سمجھی", "سیکھا",
+                                  "سیکھی", "بولا", "بولی"}
+_UR_DATIVE = {"مجھے", "تمہیں", "اسے", "ہمیں", "انہیں", "انھیں",
+              "تجھے", "کسے", "جسے"}
+# Masc -ا nouns whose oblique/plural form ends -ے (لڑکا->لڑکے).
+# Kinship/title nouns (چاچا/دادا/ابو) never change: absent.
+_UR_OBLIQUE = {"لڑکا": "لڑکے", "بچہ": "بچے", "بیٹا": "بیٹے",
+               "گھوڑا": "گھوڑے", "کتا": "کتے", "کمرہ": "کمرے",
+               "دروازہ": "دروازے", "کیلا": "کیلے", "کپڑا": "کپڑے",
+               "جوتا": "جوتے", "راستہ": "راستے", "پیسہ": "پیسے",
+               "مہینہ": "مہینے", "ہفتہ": "ہفتے", "کھانا": "کھانے",
+               "ناشتہ": "ناشتے", "پنکھا": "پنکھے", "چشمہ": "چشمے",
+               "شیشہ": "شیشے", "پتہ": "پتے", "انڈا": "انڈے",
+               "گنا": "گنے", "تالا": "تالے", "جھولا": "جھولے",
+               "میلہ": "میلے", "مسئلہ": "مسئلے", "قصہ": "قصے",
+               "ارادہ": "ارادے", "فائدہ": "فائدے", "دھاگا": "دھاگے",
+               "تھیلا": "تھیلے", "ڈبہ": "ڈبے", "بستہ": "بستے",
+               "نقشہ": "نقشے", "صفحہ": "صفحے", "لمحہ": "لمحے",
+               "حصہ": "حصے", "رشتہ": "رشتے", "وعدہ": "وعدے",
+               "تحفہ": "تحفے", "تماشا": "تماشے", "اندازہ": "اندازے",
+               "کھلونا": "کھلونے"}
+_UR_OBL_TO_DIRECT = {v: k for k, v in _UR_OBLIQUE.items()}
+_UR_FEM_PL_OBL = {"لڑکیاں": "لڑکیوں", "کتابیں": "کتابوں",
+                  "عورتیں": "عورتوں", "بہنیں": "بہنوں",
+                  "گاڑیاں": "گاڑیوں", "کہانیاں": "کہانیوں",
+                  "راتیں": "راتوں", "باتیں": "باتوں",
+                  "زبانیں": "زبانوں", "دکانیں": "دکانوں",
+                  "کرسیاں": "کرسیوں", "میزیں": "میزوں",
+                  "چابیاں": "چابیوں", "گھڑیاں": "گھڑیوں",
+                  "سڑکیں": "سڑکوں", "گلیاں": "گلیوں",
+                  "خبریں": "خبروں", "تصویریں": "تصویروں",
+                  "کھڑکیاں": "کھڑکیوں", "بلیاں": "بلیوں"}
+_UR_PLURAL_SUBJ = {"لڑکے", "بچے", "لوگ"} | set(_UR_FEM_PL_OBL)
+_UR_FEM_PLURAL_SUBJ = set(_UR_FEM_PL_OBL)
+# Singular subjects safe for ہیں/تھے -> ہے/تھا (no honorifics:
+# استاد/ماں/والد صاحب کے ساتھ ہیں درست ہے، اس لیے شامل نہیں).
+_UR_SING_SUBJ = {"لڑکا": "m", "لڑکی": "f", "بچہ": "m",
+                 "بچی": "f", "کتاب": "f", "گاڑی": "f",
+                 "گھر": "m", "کتا": "m", "بلی": "f",
+                 "گھوڑا": "m", "درخت": "m", "پھول": "m",
+                 "شہر": "m", "گاؤں": "m", "اسکول": "m",
+                 "دکان": "f", "کرسی": "f", "میز": "f",
+                 "چابی": "f", "گھڑی": "f", "سڑک": "f",
+                 "ندی": "f", "کہانی": "f", "تصویر": "f",
+                 "کھڑکی": "f", "بیٹا": "m", "بیٹی": "f",
+                 "بھائی": "m", "بہن": "f", "دوست": "m"}
+_UR_VARIANT_FIXES = {  # nonstandard -> standard (warning)
+    "چاہئے": "چاہیے", "لیجئے": "لیجیے", "کیجئے": "کیجیے",
+    "دیجئے": "دیجیے", "اسلئے": "اس لیے", "کیلئے": "کے لیے",
+    "لئے": "لیے", "آجکل": "آج کل",
+    "پڑہنا": "پڑھنا", "پڑہتا": "پڑھتا", "پڑہتی": "پڑھتی",
+    "لکہنا": "لکھنا", "دیکہنا": "دیکھنا", "سمجہنا": "سمجھنا",
+    "بیٹہنا": "بیٹھنا", "اٹہنا": "اٹھنا", "چہوٹا": "چھوٹا",
+    "چہوٹی": "چھوٹی", "کچہ": "کچھ", "سچہ": "سچ",
+}
+_UR_POSTPOSITIONS = ("نے", "کو", "سے", "میں", "پر", "کا", "کی",
+                     "کے", "تک", "لیے", "بعد", "ساتھ", "طرف",
+                     "جانب", "ذریعے", "بارے", "اندر", "باہر",
+                     "اوپر", "نیچے", "پاس", "خلاف", "بغیر")
+_UR_SPEECH_VERBS = {"کہا", "بولا", "سوچا", "مانا", "سنا", "لکھا",
+                    "بتایا", "پوچھا", "دیکھا", "کہی", "سنی"}
+_UR_FUTURE_STEMS = {"جائے", "آئے", "کرے", "کھائے", "پڑھے",
+                    "لکھے", "دیکھے", "کھیلے", "سوئے", "اٹھے",
+                    "بیٹھے", "دوڑے", "ہنسے", "روئے", "بولے",
+                    "سنے", "رہے", "بنے", "خریدے", "بیچے", "دے",
+                    "لے", "چاہے", "سمجھے", "ملے", "رکھے", "پہنے",
+                    "نہائے", "گائے", "بجائے", "رکے", "پہنچے",
+                    "لوٹے", "گھومے", "توڑے", "جوڑے", "چھوڑے",
+                    "پکڑے", "بھولے", "سیکھے", "سکھائے", "پکائے",
+                    "کاٹے", "مارے", "جیتے", "ہارے", "چڑھے",
+                    "اترے", "گرے", "بڑھے", "مانگے", "لائے",
+                    "چلے", "بھاگے", "بلائے", "بھیجے", "کھولے",
+                    "پیے", "دھوئے", "نکلے", "جاگے"}
+_UR_CITIES = {"کراچی", "لاہور", "دہلی", "ممبئی", "کولکتہ",
+              "چینئی", "بنگلور", "حیدرآباد", "پونے", "لکھنؤ",
+              "پٹنہ", "ڈھاکہ", "پشاور", "کوئٹہ", "ملتان",
+              "راولپنڈی", "گاؤں", "شہر"}
+_UR_REPEAT_FUNC = {"میں", "نے", "کو", "سے", "پر", "کا", "کی",
+                   "کے", "ہے", "ہیں", "تھا", "تھی", "تھے", "اور",
+                   "بھی", "ہی", "تو", "نہ", "نہیں", "کہ", "جو",
+                   "وہ", "یہ", "اس", "ان", "ہم", "تم", "آپ",
+                   "مجھے", "اسے", "ہمیں", "تمہیں", "لیے", "بعد",
+                   "پہلے", "پاس", "ساتھ", "طرف", "جانب"}
+_UR_SKIP_DET = {"یہ", "وہ", "اس", "ان", "کل", "آج", "اب", "ابھی",
+                "پھر", "روز", "ہمیشہ", "کبھی", "اکثر", "شاید",
+                "ضرور", "جلدی", "آہستہ", "دھیرے", "اچانک",
+                "آخر", "پہلے", "بعد", "یہاں", "وہاں", "کہاں",
+                "کیوں", "کیسے", "کب", "بہت", "زیادہ", "کم",
+                "تھوڑا", "سارا", "ساری", "سب", "تمام", "ہر",
+                "ایک", "کوئی", "کچھ", "کس", "جس", "جو",
+                "میرے", "تیرے", "اپنے", "ہمارے", "تمہارے",
+                "خوبصورت", "مشکل", "آسان", "صاف", "گرم",
+                "تیز", "نرم", "سخت", "بھاری", "دلچسپ",
+                "اہم", "خاص", "عام", "پورا", "پوری"} | \
+    set(_UR_ADJ_PAIRS) | set(_UR_ADJ_FEM) | \
+    set(_UR_ADJ_OBL_TO_FEM)
+
+
+def _ur_grammar_issues(text, tokens):
+    """Urdu slot rules (warning throughout): کا/کی/کے and
+    adjective gender, subject-verb gender (habitual/perfective/
+    تھا/future گا-گی), نے with transitive perfectives only
+    (missing and spurious), oblique -ا nouns and feminine
+    plurals, کو dative/comparative, ہے/ہیں/تھا/تھی/تھے
+    agreement, کہ/کی, اور/طرف, standard variants, repeated
+    function word. Subject = sentence-initial known noun/name
+    only, so an object noun never drives agreement, and an
+    unknown first word (name) disables subject rules."""
+    issues = []
+    ur = [(w, st, en) for w, st, en, lang in tokens
+          if lang == "ur"]
+    words = [w for w, _s, _e in ur]
+    sent = []
+    cur = 0
+    prev_end = 0
+    for _w, st, en in ur:
+        if any(c in text[prev_end:st] for c in "۔.?؟!"):
+            cur += 1
+        sent.append(cur)
+        prev_end = en
+
+    def same_sent(i, j):
+        return 0 <= j < len(words) and sent[i] == sent[j]
+
+    def sent_idx(i):
+        return [j for j in range(len(words)) if sent[j] == sent[i]]
+
+    def gender_of(w):
+        if w in _UR_FEM_NOUNS or w in _UR_FEM_NAMES:
+            return "f"
+        if w in _UR_MASC_NOUNS or w in _UR_MASC_NAMES:
+            return "m"
+        return None
+
+    def noun_slot_gender(w):
+        return "f" if w == "عمر" else gender_of(w)
+
+    def subject_gender(i, verb_context=False):
+        idx = [j for j in sent_idx(i) if j < i][:5]
+        cand = None
+        cand_j = None
+        for n, j in enumerate(idx):
+            w = words[j]
+            if w in ("کا", "کی", "کے"):
+                if n + 1 < len(idx) and gender_of(
+                        words[idx[n + 1]]):
+                    cand = words[idx[n + 1]]
+                    cand_j = idx[n + 1]
+                break
+            if w in _UR_SKIP_DET:
+                continue
+            if w in ("میں", "ہم", "تم", "آپ", "تو"):
+                return None
+            if gender_of(w):
+                # علی کی بہن: head noun after کا/کی/کے wins.
+                if n + 2 < len(idx) and words[idx[n + 1]] in (
+                        "کا", "کی", "کے") and gender_of(
+                        words[idx[n + 2]]):
+                    cand = words[idx[n + 2]]
+                    cand_j = idx[n + 2]
+                elif n + 1 < len(idx) and words[idx[n + 1]] in (
+                        "نے", "کو", "سے", "میں", "پر", "تک"):
+                    return None  # oblique: agreement elsewhere
+                else:
+                    cand, cand_j = w, j
+                break
+            return None  # unknown first word: stay silent
+        if cand is None:
+            return None
+        if verb_context and cand not in _UR_ANIMATE and idx and \
+                words[idx[0]] in ("وہ", "یہ"):
+            return None
+        before = [words[j] for j in sent_idx(i) if j < i]
+        if cand not in _UR_ANIMATE:
+            # Topicalised object (کھانا لڑکی کھاتی ہے) or an
+            # oblique animate (کتاب لڑکی کو دی): the verb may
+            # agree with someone else — stay silent.
+            if any(x in _UR_ANIMATE for x in before):
+                return None
+            if any(x in ("نے", "کو") for x in before):
+                return None
+        if cand == "عمر" and cand_j and \
+                words[cand_j - 1] in ("کا", "کی", "کے"):
+            return "f"
+        return gender_of(cand)
+
+    def subject_pronoun(i):
+        idx = sent_idx(i)
+        if idx and words[idx[0]] in ("میں", "ہم", "تم", "آپ",
+                                     "وہ", "یہ", "تو"):
+            return words[idx[0]]
+        return None
+
+    def add(st, en, word, fix, why):
+        issues.append(_issue(st, en, word, "grammar", "ur",
+                             [fix], severity="warning",
+                             explanation=why))
+
+    for i, (w, st, en) in enumerate(ur):
+        prev = words[i - 1] if same_sent(i, i - 1) else ""
+        prev2 = words[i - 2] if same_sent(i, i - 2) else ""
+        nxt = words[i + 1] if same_sent(i, i + 1) else ""
+        nxt2 = words[i + 2] if same_sent(i, i + 2) else ""
+        idx = sent_idx(i)
+        sw = [words[j] for j in idx]
+        first = words[idx[0]] if idx else ""
+        fix = None
+        why = ""
+        span = (st, en, w)
+        if w in _UR_VARIANT_FIXES:
+            fix, why = _UR_VARIANT_FIXES[w], \
+                "معیاری املا یہ ہے۔"
+        # Repeated function word (وہ وہ -> وہ). Reduplication
+        # (آہستہ آہستہ، بار بار) is correct and never listed.
+        if fix is None and w == prev and w in _UR_REPEAT_FUNC:
+            span = (ur[i - 1][1], en, prev + " " + w)
+            fix, why = w, "یہ لفظ دو بار لکھا گیا ہے۔"
+        # کہ as possessive: علی کہ کتاب -> علی کی کتاب.
+        if fix is None and w == "کہ" and gender_of(nxt) and \
+                prev and prev not in _UR_SPEECH_VERBS and \
+                prev not in ("ہے", "تھا", "تھی", "معلوم", "پتہ",
+                             "یاد", "خبر", "یقین"):
+            fix = "کی" if noun_slot_gender(nxt) == "f" else "کا"
+            why = "ملکیت کے لیے کا/کی آتا ہے، کہ نہیں۔"
+        # کی for کہ after speech verbs: کہا کی وہ -> کہا کہ وہ.
+        if fix is None and w == "کی" and prev in _UR_SPEECH_VERBS \
+                and nxt and nxt not in ("ہے", "ہیں", "تھا",
+                                        "تھی", "تھے"):
+            fix, why = "کہ", "جملہ جوڑنے کے لیے کہ آتا ہے، کی نہیں۔"
+        # اور for direction: گھر کی اور گیا -> کی طرف.
+        if fix is None and w == "اور" and prev in ("کی", "کے") \
+                and nxt in ("گیا", "گئی", "آیا", "آئی", "بڑھا",
+                            "چلا", "دیکھا", "مڑا", "بھاگا",
+                            "دوڑا", "نکلا", "پہنچا"):
+            fix, why = "طرف", "سمت کے لیے طرف آتا ہے۔"
+        # Dative pronoun + کو is double marking (مجھے کو -> مجھے).
+        if fix is None and w == "کو" and prev in _UR_DATIVE:
+            span = (ur[i - 1][1], en, prev + " " + w)
+            fix, why = prev, "مجھے/اسے کے ساتھ کو نہیں لگتا۔"
+        # Comparative: علی احمد کو بڑا ہے -> احمد سے بڑا.
+        if fix is None and w == "کو" and (
+                nxt in _UR_ADJ_PAIRS or nxt in _UR_ADJ_FEM or
+                nxt in ("تیز", "مشکل", "آسان", "خوبصورت",
+                        "بہتر", "کم", "زیادہ")) and nxt2 in (
+                "ہے", "ہیں", "تھا", "تھی", "تھے"):
+            fix, why = "سے", "موازنے میں سے آتا ہے، کو نہیں۔"
+        # Surface noun + میں + رکھا -> پر; city + پر + رہتا -> میں.
+        if fix is None and w == "میں" and prev in (
+                "میز", "کرسی", "چھت") and any(
+                x in ("رکھا", "رکھی", "رکھے")
+                for x in (nxt, nxt2)):
+            fix, why = "پر", "سطح کے اوپر کے لیے پر آتا ہے۔"
+        if fix is None and w == "پر" and prev in _UR_CITIES \
+                and nxt in ("رہتا", "رہتی", "رہتے", "رہا",
+                            "رہی", "رہے"):
+            fix, why = "میں", "شہر/گاؤں میں رہتے ہیں، پر نہیں۔"
+        # Spurious نے: میں نے اسکول گیا -> میں اسکول گیا;
+        # میں نے کھانا کھاتا ہوں -> میں کھانا کھاتا ہوں.
+        if fix is None and w == "نے" and prev and (
+                prev in ("میں", "ہم", "تم", "آپ", "تو", "اس",
+                         "ان", "انہوں", "انھوں", "کس", "جس") or
+                prev in _UR_ANIMATE or prev in _UR_OBL_TO_DIRECT):
+            rest = [words[j] for j in idx if j > i]
+            conj = any(x in ("کر", "کرکے") or
+                       (len(x) > 3 and x.endswith("کرکے"))
+                       for x in rest)
+            intrans = bool(rest) and \
+                rest[-1] in _UR_INTRANS_PERF | {"ہے", "ہیں"} and \
+                any(x in _UR_INTRANS_PERF for x in rest)
+            habitual = any(x in _UR_HAB_M | _UR_HAB_F | _UR_HAB_P
+                           for x in rest) and any(
+                x in ("ہوں", "ہے", "ہیں", "ہو") for x in rest)
+            if (intrans or habitual) and "کہ" not in rest and \
+                    not conj and not any(
+                        x in _UR_NE_JUSTIFY for x in rest):
+                base = {"اس": "وہ", "ان": "وہ", "انہوں": "وہ",
+                        "انھوں": "وہ", "کس": "کون",
+                        "جس": "جو"}.get(
+                    prev, _UR_OBL_TO_DIRECT.get(prev, prev))
+                span = (ur[i - 1][1], en, prev + " " + w)
+                fix, why = base, \
+                    "لازم فعل (گیا/آتا ہے) کے ساتھ نے نہیں لگتا۔"
+        # Missing نے: میں کھانا کھایا -> میں نے کھانا کھایا.
+        # Sentence-initial subject + object + transitive
+        # perfective, no نے anywhere in the sentence.
+        if fix is None and w in _UR_TRANS_PERF and \
+                w != "لیے" and "نے" not in sw and \
+                nxt not in ("ہوا", "ہوئی", "ہوئے") and not (
+                    w == "کی" and (gender_of(prev) or prev in (
+                        "اس", "ان", "میرے", "تیرے", "اپنے",
+                        "ہمارے", "تمہارے"))):
+            before = [j for j in idx if j < i]
+            if len(before) >= 2 and not (
+                    w in ("کی", "دی", "لی", "پی") and nxt not in
+                    ("ہے", "ہیں", "تھا", "تھی", "تھے", "")):
+                subj = words[before[0]]
+                pron_map = {"میں": "میں نے", "تم": "تم نے",
+                            "ہم": "ہم نے", "آپ": "آپ نے",
+                            "تو": "تو نے", "وہ": "اس نے",
+                            "یہ": "اس نے", "کون": "کس نے",
+                            "جو": "جس نے"}
+                if w.endswith("ے") and subj in ("وہ", "یہ"):
+                    pron_map[subj] = "انہوں نے"
+                if subj in pron_map:
+                    j0 = before[0]
+                    span = (ur[j0][1], ur[j0][2], subj)
+                    fix, why = pron_map[subj], \
+                        "ماضی کے متعدی فعل کے ساتھ نے لگتا ہے۔"
+                elif subj in _UR_ANIMATE:
+                    j0 = before[0]
+                    span = (ur[j0][1], ur[j0][2], subj)
+                    fix = _UR_OBLIQUE.get(subj, subj) + " نے"
+                    why = "ماضی کے متعدی فعل کے ساتھ نے لگتا ہے۔"
+        # Oblique -ا noun before postposition / after number.
+        if fix is None and w in _UR_OBLIQUE and (
+                nxt in _UR_POSTPOSITIONS or prev in (
+                    "دو", "تین", "چار", "پانچ", "چھ", "سات",
+                    "آٹھ", "نو", "دس", "کئی", "بہت", "چند",
+                    "تمام", "سب", "کتنے")):
+            fix, why = _UR_OBLIQUE[w], \
+                "حرفِ جار/عدد سے پہلے مذکر -ا اسم -ے ہو جاتا ہے۔"
+        if fix is None and w in _UR_FEM_PL_OBL and \
+                nxt in _UR_POSTPOSITIONS:
+            fix, why = _UR_FEM_PL_OBL[w], \
+                "حرفِ جار سے پہلے مؤنث جمع -وں ہو جاتی ہے۔"
+        # ایک/ہر/کوئی + oblique -> direct (ایک لڑکے آیا -> لڑکا).
+        if fix is None and w in _UR_OBL_TO_DIRECT and prev in (
+                "ایک", "ہر", "کوئی") and \
+                nxt not in _UR_POSTPOSITIONS:
+            fix, why = _UR_OBL_TO_DIRECT[w], \
+                "ایک/ہر کے ساتھ اسم کی اصل صورت آتی ہے۔"
+        # کا/کی/کے agreement with the following noun.
+        if fix is None and w == "کا" and noun_slot_gender(nxt) == "f":
+            fix, why = "کی", "کا/کی اسم کی جنس کے مطابق بدلتا ہے۔"
+        if fix is None and w == "کی" and noun_slot_gender(nxt) == "m":
+            fix, why = "کا", "کا/کی اسم کی جنس کے مطابق بدلتا ہے۔"
+        if fix is None and w == "کے" and noun_slot_gender(nxt) == "f":
+            fix, why = "کی", "مؤنث اسم سے پہلے کی آتا ہے۔"
+        if fix is None and w in _UR_ADJ_OBL_TO_FEM and \
+                noun_slot_gender(nxt) == "f":
+            fix, why = _UR_ADJ_OBL_TO_FEM[w], \
+                "صفت اسم کی جنس کے مطابق بدلتی ہے۔"
+        # Attributive adjective/possessive + noun gender.
+        if fix is None and w in _UR_ADJ_PAIRS and \
+                noun_slot_gender(nxt) == "f":
+            fix, why = _UR_ADJ_PAIRS[w], \
+                "صفت اسم کی جنس کے مطابق بدلتی ہے۔"
+        if fix is None and w in _UR_ADJ_FEM and \
+                noun_slot_gender(nxt) == "m":
+            fix, why = _UR_ADJ_FEM[w], \
+                "صفت اسم کی جنس کے مطابق بدلتی ہے۔"
+        # Predicate adjective: لڑکی بہت اچھا ہے -> اچھی.
+        if fix is None and w in _UR_ADJ_PAIRS and nxt in (
+                "ہے", "ہیں", "تھا", "تھی", "ہوگا", "ہوگی") and \
+                subject_gender(i) == "f":
+            fix, why = _UR_ADJ_PAIRS[w], \
+                "صفت فاعل کی جنس کے مطابق بدلتی ہے۔"
+        if fix is None and w in _UR_ADJ_FEM and nxt in (
+                "ہے", "ہیں", "تھا", "تھی", "ہوگا", "ہوگی") and \
+                subject_gender(i) == "m":
+            fix, why = _UR_ADJ_FEM[w], \
+                "صفت فاعل کی جنس کے مطابق بدلتی ہے۔"
+        # Subject-verb gender: habitual جاتا/جاتی and
+        # intransitive perfective گیا/گئی، تھا/تھی، رہا/رہی.
+        if fix is None and (w in _UR_HAB_M or
+                            w in _UR_PERF_PAIRS) and \
+                subject_gender(i, True) == "f":
+            fix = w[:-2] + "تی" if w in _UR_HAB_M \
+                else _UR_PERF_PAIRS[w]
+            why = "مؤنث فاعل کے ساتھ فعل بھی مؤنث ہوتا ہے۔"
+        if fix is None and (w in _UR_HAB_F or
+                            w in _UR_PERF_F) and \
+                subject_gender(i, True) == "m":
+            fix = w[:-2] + "تا" if w in _UR_HAB_F \
+                else _UR_PERF_F[w]
+            why = "مذکر فاعل کے ساتھ فعل بھی مذکر ہوتا ہے۔"
+        # Future گا/گی and ہوگا/ہوگی gender.
+        if fix is None and w == "گا" and prev in _UR_FUTURE_STEMS \
+                and subject_gender(i, True) == "f":
+            fix, why = "گی", "مؤنث فاعل کے ساتھ گی آتا ہے۔"
+        if fix is None and w == "گی" and prev in _UR_FUTURE_STEMS \
+                and subject_gender(i, True) == "m":
+            fix, why = "گا", "مذکر فاعل کے ساتھ گا آتا ہے۔"
+        if fix is None and w == "ہوگا" and \
+                subject_gender(i, True) == "f":
+            fix, why = "ہوگی", "مؤنث فاعل کے ساتھ ہوگی آتا ہے۔"
+        if fix is None and w == "ہوگی" and \
+                subject_gender(i, True) == "m":
+            fix, why = "ہوگا", "مذکر فاعل کے ساتھ ہوگا آتا ہے۔"
+        # Pronoun + habitual/continuous + auxiliary.
+        if fix is None and nxt in ("ہے", "ہیں", "ہوں", "ہو") and (
+                w in _UR_HAB_M | _UR_HAB_F | _UR_HAB_P or
+                w in ("رہا", "رہی", "رہے")):
+            pron = subject_pronoun(i)
+            plural_verb = (w[:-2] + "تے") if w in (
+                _UR_HAB_M | _UR_HAB_F | _UR_HAB_P) else "رہے"
+            if pron == "میں" and nxt != "ہوں" and \
+                    w not in _UR_HAB_P and w != "رہے":
+                span = (ur[i + 1][1], ur[i + 1][2], nxt)
+                fix, why = "ہوں", "میں کے ساتھ ہوں آتا ہے۔"
+            elif pron in ("ہم", "آپ") and (
+                    w in _UR_HAB_M or w == "رہا"):
+                span = (st, ur[i + 1][2], w + " " + nxt)
+                fix, why = plural_verb + " ہیں", \
+                    "ہم/آپ کے ساتھ جمع فعل اور ہیں آتا ہے۔"
+            elif pron in ("ہم", "آپ") and nxt != "ہیں":
+                span = (ur[i + 1][1], ur[i + 1][2], nxt)
+                fix, why = "ہیں", "ہم/آپ کے ساتھ ہیں آتا ہے۔"
+            elif pron == "تم" and nxt != "ہو":
+                span = (ur[i + 1][1], ur[i + 1][2], nxt)
+                fix, why = "ہو", "تم کے ساتھ ہو آتا ہے۔"
+            elif pron in ("وہ", "یہ") and nxt in ("ہوں", "ہو"):
+                span = (ur[i + 1][1], ur[i + 1][2], nxt)
+                fix, why = "ہے", "وہ/یہ کے ساتھ ہے آتا ہے۔"
+            elif pron in ("وہ", "یہ") and \
+                    (w in _UR_HAB_P or w == "رہے") and \
+                    nxt == "ہے":
+                span = (ur[i + 1][1], ur[i + 1][2], nxt)
+                fix, why = "ہیں", "جمع فعل کے ساتھ ہیں آتا ہے۔"
+            elif pron in ("وہ", "یہ") and \
+                    (w in _UR_HAB_M or w == "رہا") and \
+                    nxt == "ہیں":
+                span = (ur[i + 1][1], ur[i + 1][2], nxt)
+                fix, why = "ہے", "واحد مذکر کے ساتھ ہے آتا ہے۔"
+            elif pron is None and first in _UR_PLURAL_SUBJ and \
+                    len(idx) > 1 and words[idx[1]] not in (
+                        "کا", "کی", "کے", "نے"):
+                if w in _UR_HAB_M or w == "رہا":
+                    span = (st, ur[i + 1][2], w + " " + nxt)
+                    fix, why = plural_verb + " ہیں", \
+                        "جمع فاعل کے ساتھ جمع فعل اور ہیں آتا ہے۔"
+                elif nxt == "ہے":
+                    span = (ur[i + 1][1], ur[i + 1][2], nxt)
+                    fix, why = "ہیں", \
+                        "جمع فاعل کے ساتھ ہیں آتا ہے۔"
+        # ہے/ہیں/تھا/تھی/تھے number agreement (narrow slots).
+        poss_early = any(x in ("کا", "کی", "کے") for x in sw[:3])
+        if fix is None and w == "ہے" and \
+                first in _UR_PLURAL_SUBJ and not poss_early and \
+                "نے" not in sw:
+            fix, why = "ہیں", "جمع کے ساتھ ہیں آتا ہے۔"
+        if fix is None and w == "ہے" and first in ("ہم", "آپ") \
+                and not any(x in ("کا", "کی", "کے") for x in sw):
+            fix, why = "ہیں", "ہم/آپ کے ساتھ ہیں آتا ہے۔"
+        if fix is None and w == "ہے" and first == "میں":
+            fix, why = "ہوں", "میں کے ساتھ ہوں آتا ہے۔"
+        if fix is None and w == "ہے" and first == "تم" and \
+                not any(x in ("کا", "کی", "کے") for x in sw):
+            fix, why = "ہو", "تم کے ساتھ ہو آتا ہے۔"
+        if fix is None and w in ("ہوں", "ہو") and \
+                first in ("وہ", "یہ"):
+            fix, why = "ہے", "وہ/یہ کے ساتھ ہے آتا ہے۔"
+        if fix is None and w == "ہیں" and "اور" not in sw and \
+                "نے" not in sw and not poss_early and (
+                    first in _UR_SING_SUBJ or (
+                        first in ("وہ", "یہ") and len(idx) > 1 and
+                        words[idx[1]] in _UR_SING_SUBJ)):
+            fix, why = "ہے", "واحد کے ساتھ ہے آتا ہے۔"
+        if fix is None and w == "تھا" and \
+                first in _UR_PLURAL_SUBJ and not poss_early and \
+                "نے" not in sw:
+            fix, why = "تھے", "جمع کے ساتھ تھے آتا ہے۔"
+        if fix is None and w == "تھی" and \
+                first in _UR_FEM_PLURAL_SUBJ and \
+                not poss_early and "نے" not in sw:
+            fix, why = "تھیں", "مؤنث جمع کے ساتھ تھیں آتا ہے۔"
+        if fix is None and w in ("تھا", "تھی") and \
+                first in ("ہم", "آپ", "تم"):
+            fix, why = "تھے", "ہم/آپ/تم کے ساتھ تھے آتا ہے۔"
+        if fix is None and w == "تھے" and "اور" not in sw and \
+                "نے" not in sw and not poss_early and \
+                first in _UR_SING_SUBJ:
+            fix = "تھی" if _UR_SING_SUBJ[first] == "f" else "تھا"
+            why = "واحد کے ساتھ تھا/تھی آتا ہے۔"
+        if fix:
+            add(span[0], span[1], span[2], fix, why)
+    return issues
+
+
 def _bn_en_extra_issues(text, tokens):
     """Fresh-frame classes (2026-12-22): bn split negation
     (ধরে নি -> ধরেনি), en modal+participle (will held -> will be
@@ -15803,6 +16447,11 @@ class BnEnChecker:
                               en_checker=self.en)
         if any(t[3] == "hi" for t in tokens):
             issues += _hi_grammar_issues(text, tokens)
+        # Urdu grammar only when Urdu is user-selected (Arabic
+        # script is shared with Arabic/Persian/Pashto).
+        if "ur" in self.selected_languages and \
+                any(t[3] == "ur" for t in tokens):
+            issues += _ur_grammar_issues(text, tokens)
         issues += _bn_en_extra_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;

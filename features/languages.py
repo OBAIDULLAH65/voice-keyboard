@@ -15,7 +15,7 @@ Owner rules (2026-12-22, expanded same day to ALL languages):
   shipped app fetches only chosen packs into models/). A pack
   loads into RAM only when its script appears / it is selected,
   and unloads on idle.
-- Tiered depth: Tier 1 full grammar (bn/en/hi, ur/ar planned),
+- Tiered depth: Tier 1 full grammar (bn/en/hi/ur, ar planned),
   Tier 2 spelling + basic grammar, Tier 3 spelling only.
 - Status per language: "core" (bundled), "pack" (clean-licence
   data verified + pack built, lazy download), "planned" (source
