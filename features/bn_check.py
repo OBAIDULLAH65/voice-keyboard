@@ -3425,6 +3425,11 @@ for _b in EN_VERBS:
     _past = _en_past_of(_b)
     if _past and _past != _b:
         _EN_PAST_TO_BASE.setdefault(_past, _b)
+# past == base (read/put/cut): modal/did + read is correct,
+# never flag it as a past form (round 23 FP).
+for _b, _past in list(EN_PAST.items()):
+    if _past == _b:
+        _EN_PAST_TO_BASE.pop(_past, None)
 
 
 # --- Round 7: English orthographic pattern repairs ---------------
@@ -4987,6 +4992,11 @@ def _rule_issues(text: str, tokens, strict: bool,
             # noun, repair appends া. Genitive ছাত্রর বই has
             # no plural marker and is never flagged.
             if nw.endswith("র") and len(nw) >= 3 \
+                    and nw not in {_norm_bn(x) for x in (
+                        "তার", "আমার", "তোমার", "আপনার",
+                        "তাদের", "আমাদের", "তাঁর", "তোর",
+                        "তোমাদের", "আপনাদের", "যার", "কার",
+                        "এর", "ওর")} \
                     and bn_checker is not None \
                     and bn_checker.known(nw + "া") \
                     and nw[:-1] in bn_checker.words \
@@ -5295,7 +5305,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             # (বাড়ি থেকে, কলম দিয়ে) and never flag.
             _POST21 = {_norm_bn(x) for x in (
                 "কাছে", "সাথে", "সঙ্গে", "জন্য", "মতো",
-                "দিকে", "উপর", "ওপর", "নিচে", "ভিতরে",
+                "দিকে", "উপর", "ওপর", "উপরে", "ওপরে",
+                "নিচে", "ভিতরে",
                 "ভেতরে", "বাইরে", "প্রতি", "পাশে",
                 "সামনে", "পেছনে", "পিছনে", "মধ্যে", "মাঝে",
                 "ধারে", "কিনারে", "আগে", "পরে")}
@@ -5305,7 +5316,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "তিনি": "তাঁর", "তুই": "তোর",
                        "তোমরা": "তোমাদের", "আপনারা": "আপনাদের"}
             if _nw2 in _POST21 and (prev is not None
-                                    or w in _PRON21):
+                                    or w in _PRON21
+                                    or _nw2 in {
+                                        _norm_bn(x) for x in (
+                                            "ভিতরে", "ভেতরে",
+                                            "উপরে", "ওপরে",
+                                            "উপর", "ওপর",
+                                            "নিচে", "দিকে",
+                                            "কাছে", "মধ্যে",
+                                            "মাঝে", "পাশে",
+                                            "সামনে", "পেছনে",
+                                            "পিছনে", "বাইরে",
+                                            "ধারে", "কিনারে")}):
                 if w in _PRON21 and _nw2 not in {
                         _norm_bn(x) for x in ("আগে", "পরে")} \
                         and not (_nw2 in {_norm_bn(x) for x in (
@@ -5352,6 +5374,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                               "ছেলে": "ছেলের"}
                     if w in _kin21:
                         _r18bn(_kin21[w], "grammar")
+                    elif _nw2 in {_norm_bn(x) for x in (
+                            "মধ্যে", "মাঝে")} and nw in {
+                            _norm_bn(x) for x in (
+                                "ছাত্র", "ছাত্রী", "শিক্ষক",
+                                "শিক্ষার্থী", "মানুষ", "লোক",
+                                "বন্ধু", "ছেলে", "মেয়ে",
+                                "কর্মী", "সদস্য", "খেলোয়াড়",
+                                "দর্শক", "শ্রোতা", "পাঠক",
+                                "লেখক", "গায়ক", "নেতা",
+                                "কৃষক", "শ্রমিক", "ব্যবসায়ী")}:
+                        _r18bn(nw + _norm_bn("দের"), "grammar")
                     elif bn_checker is not None and (
                             nw in bn_checker.words
                             or nw in bn_checker.extra
@@ -10661,7 +10694,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                          ("law", "order"), ("peace", "quiet"),
                          ("trial", "error"), ("pros", "cons")):
                 pass  # singular verb is correct here
-            elif _plow not in ("this", "that", "it") and \
+            elif _plow not in ("this", "that", "it",
+                               "here", "there", "now", "then",
+                               "today", "yesterday") and \
+                    nlow not in ("i", "you", "he", "she", "it",
+                                 "we", "they", "mine", "yours",
+                                 "hers", "ours", "theirs",
+                                 "me", "him", "her", "us",
+                                 "them") and \
                     _plow not in EN_VERBS and \
                     _plow not in EN_VERB_3SG and \
                     _plow not in _EN_PAST_TO_BASE and \
@@ -11619,6 +11659,790 @@ def _rule_issues(text: str, tokens, strict: bool,
                         [_case_fix13], severity="warning",
                         explanation="এই জায়গায় সর্বনামের এই "
                                     "রূপটা বসে না।"))
+
+    # --- Round 23: en article/determiner + verb-pattern frames,
+    # bn remaining case/agreement frames ---------------------------
+    # General slot mechanisms (warning unless certain, accept-only).
+    # Correct member of each frame in its own slot is never flagged:
+    # guards sit beside each rule and the round-23 correct set
+    # covers them.
+    def _r23(tok, fix, kind="grammar", sev="warning"):
+        s0, e0 = tok[1], tok[2]
+        for i in issues:
+            if i.start == s0:
+                if fix and (not i.suggestions
+                            or i.suggestions[0] != fix):
+                    if fix in i.suggestions:
+                        i.suggestions.remove(fix)
+                    i.suggestions.insert(0, fix)
+                return
+            if i.start < s0 < i.end:
+                return  # already covered by a wider issue
+        f = fix
+        if f and tok[0][:1].isupper() and f[:1].islower():
+            f = f[:1].upper() + f[1:]
+        issues.append(_issue(s0, e0, tok[0], kind, tok[3], [f],
+                             severity=sev))
+
+    def _r23span(s0, e0, fix, kind="grammar", sev="warning",
+                 lang="en"):
+        for i in issues:
+            if i.start == s0 and i.end == e0:
+                if fix and (not i.suggestions
+                            or i.suggestions[0] != fix):
+                    if fix in i.suggestions:
+                        i.suggestions.remove(fix)
+                    i.suggestions.insert(0, fix)
+                return
+            if i.start < e0 and s0 < i.end:
+                if s0 <= i.start and i.end <= e0:
+                    continue  # contained: replaced below
+                return
+        issues[:] = [i for i in issues
+                     if not (s0 <= i.start and i.end <= e0
+                             and not (i.start == s0
+                                      and i.end == e0))]
+        f = fix
+        if f and text[s0:s0 + 1].isupper() and f[:1].islower():
+            f = f[:1].upper() + f[1:]
+        issues.append(_issue(s0, e0, text[s0:e0], kind, lang, [f],
+                             severity=sev))
+
+    def _sent_break(a, b):
+        return any(c in ".!?।" for c in text[a[2]:b[1]])
+
+    _R23_IRREG_PL = {"children", "men", "women", "people", "feet",
+                     "teeth", "mice", "geese", "oxen", "scissors",
+                     "trousers", "glasses", "clothes", "stairs",
+                     "criteria", "phenomena", "bacteria", "alumni",
+                     "cattle", "police"}
+    _R23_SING = {"children": "child", "men": "man",
+                 "women": "woman", "people": "person",
+                 "feet": "foot", "teeth": "tooth", "mice": "mouse",
+                 "geese": "goose", "oxen": "ox"}
+
+    def _r23_plural(w):
+        if w in _R23_IRREG_PL:
+            return True
+        return (len(w) > 2 and w.endswith("s")
+                and not w.endswith(("ss", "us", "is"))
+                and w not in EN_PLURAL_WAS_GUARD
+                and w not in ("this", "yes", "always", "perhaps",
+                              "sometimes", "news"))
+
+    def _r23_singularize(w):
+        if w in _R23_SING:
+            return _R23_SING[w]
+        if w.endswith("ies") and len(w) > 3:
+            return w[:-3] + "y"
+        if w.endswith(("ses", "xes", "zes", "ches", "shes")):
+            return w[:-2]
+        if w.endswith("s") and not w.endswith("ss"):
+            return w[:-1]
+        return w
+
+    def _r23_pluralize(w):
+        inv = {v: k for k, v in _R23_SING.items()}
+        if w in inv:
+            return inv[w]
+        if w.endswith(("s", "x", "z", "ch", "sh")):
+            return w + "es"
+        if w.endswith("y") and w[-2:-1] not in "aeiou":
+            return w[:-1] + "ies"
+        return w + "s"
+
+    _R23_VERBS = set(EN_VERBS) | set(_EN_BASE_VERBS) | {
+        "enjoy", "finish", "avoid", "mind", "suggest", "practice",
+        "practise", "consider", "imagine", "admit", "deny", "risk",
+        "miss", "keep", "cross", "laugh", "cry", "smile", "wait",
+        "listen", "look", "watch", "hear", "feel", "notice",
+        "decide", "hope", "promise", "agree", "refuse", "manage",
+        "afford", "choose", "expect", "offer", "prepare",
+        "pretend", "learn", "teach", "help", "thank", "open",
+        "close", "wash", "eat", "tell", "say", "speak", "read",
+        "write", "play", "go", "come", "see", "make", "let",
+        "take", "give", "bring", "buy", "sell", "send", "meet",
+        "visit", "travel", "stay", "leave", "arrive", "return",
+        "start", "stop", "try", "want", "need", "like", "love",
+        "hate", "prefer", "remember", "forget", "begin",
+        "continue", "seem", "appear", "happen", "belong",
+        "depend", "exist", "matter", "contain", "consist",
+        "own", "possess", "understand", "believe", "know",
+        "think", "mean", "show", "call", "ask", "answer",
+        "explain", "describe", "discuss", "mention", "report",
+        "announce", "declare", "admit", "deny", "suggest",
+        "recommend", "advise", "warn", "remind", "invite",
+        "allow", "permit", "forbid", "prevent", "force",
+        "encourage", "persuade", "order", "command", "request",
+        "beg", "urge", "instruct", "direct", "lead", "guide",
+    }
+
+    def _r23_base_of_ing(w):
+        if not w.endswith("ing") or len(w) < 5:
+            return None
+        stem = w[:-3]
+        cands = [stem, stem + "e"]
+        if len(stem) >= 2 and stem[-1] == stem[-2]:
+            cands.append(stem[:-1])
+        if stem.endswith("y"):
+            cands.append(stem[:-1] + "ie")
+        for c in cands:
+            if c in _R23_VERBS:
+                return c
+        return None
+
+    _R23_GERUND_V = {"enjoy", "finish", "avoid", "mind", "suggest",
+                     "practice", "practise", "consider", "imagine",
+                     "admit", "deny", "risk", "miss", "keep",
+                     "enjoys", "finishes", "avoids", "minds",
+                     "suggests", "practices", "practises",
+                     "considers", "imagines", "admits", "denies",
+                     "risks", "misses", "keeps", "enjoyed",
+                     "finished", "avoided", "minded", "suggested",
+                     "practiced", "practised", "considered",
+                     "imagined", "admitted", "denied", "risked",
+                     "missed", "kept"}
+    _R23_INF_V = {"want", "hope", "decide", "plan", "promise",
+                  "agree", "refuse", "manage", "afford", "choose",
+                  "expect", "offer", "prepare", "pretend", "wants",
+                  "hopes", "decides", "plans", "promises", "agrees",
+                  "refuses", "manages", "affords", "chooses",
+                  "expects", "offers", "prepares", "pretends",
+                  "wanted", "hoped", "decided", "planned",
+                  "promised", "agreed", "refused", "managed",
+                  "afforded", "chose", "expected", "offered",
+                  "prepared", "pretended"}
+    _R23_BE = {"am", "is", "are", "was", "were", "be", "been",
+               "being"}
+    _R23_PROF = {"teacher", "doctor", "engineer", "nurse",
+                 "farmer", "driver", "singer", "writer", "player",
+                 "student", "lawyer", "officer", "manager", "cook",
+                 "policeman", "policewoman", "artist", "actor",
+                 "actress", "scientist", "professor", "headmaster",
+                 "principal", "clerk", "worker", "tailor",
+                 "carpenter", "pilot", "soldier", "judge",
+                 "minister", "leader", "member", "friend",
+                 "neighbour", "neighbor", "visitor", "guest",
+                 "stranger", "baby", "child", "man", "woman",
+                 "boy", "girl", "person", "human", "muslim",
+                 "hindu", "christian", "bangladeshi", "indian"}
+    _R23_ABSTRACT = {"honesty", "courage", "patience", "kindness",
+                     "happiness", "health", "wealth", "education",
+                     "knowledge", "truth", "love", "peace",
+                     "freedom", "justice", "beauty", "nature",
+                     "life", "death", "time", "history", "science",
+                     "music", "art", "literature", "poverty",
+                     "success", "failure", "wisdom", "anger",
+                     "fear", "hope", "faith", "charity", "modesty",
+                     "sincerity", "generosity", "humility"}
+    _R23_SPORT = {"football", "cricket", "tennis", "badminton",
+                  "basketball", "volleyball", "hockey", "chess",
+                  "carrom", "kabaddi", "rugby", "golf", "baseball",
+                  "table-tennis"}
+    _R23_PERSON_N = {"man", "woman", "girl", "boy", "teacher",
+                     "student", "friend", "brother", "sister",
+                     "father", "mother", "uncle", "aunt", "doctor",
+                     "nurse", "player", "singer", "writer",
+                     "leader", "member", "person", "child",
+                     "baby", "lady", "gentleman", "king", "queen",
+                     "prince", "princess", "actor", "actress",
+                     "artist", "officer", "worker", "farmer",
+                     "driver", "cook", "guest", "visitor",
+                     "neighbour", "neighbor", "cousin", "husband",
+                     "wife", "son", "daughter", "grandfather",
+                     "grandmother", "headmaster", "principal"}
+
+    for _i23, _t23 in enumerate(tokens):
+        _w23, _s23, _e23, _l23 = _t23
+        _p23 = tokens[_i23 - 1] if _i23 else None
+        _n23 = tokens[_i23 + 1] if _i23 + 1 < len(tokens) else None
+        _n2_23 = (tokens[_i23 + 2]
+                  if _i23 + 2 < len(tokens) else None)
+        if _p23 is not None and _sent_break(_p23, _t23):
+            _p23 = None
+        if _n23 is not None and _sent_break(_t23, _n23):
+            _n23 = None
+            _n2_23 = None
+        elif _n2_23 is not None and _n23 is not None and \
+                _sent_break(_n23, _n2_23):
+            _n2_23 = None
+        _pl23 = _p23[0].lower() if _p23 else ""
+        _nl23 = _n23[0].lower() if _n23 else ""
+        _n2l23 = _n2_23[0].lower() if _n2_23 else ""
+        _low23 = _w23.lower()
+
+        if _l23 == "en":
+            # this/that + plural -> these/those; these/those +
+            # singular -> this/that (determiner slot only: after
+            # be/and/but/prep or sentence start, so relative
+            # "the book that boys read" never flags).
+            if _low23 in ("this", "that", "these", "those") \
+                    and _nl23 and _pl23 in (
+                        "", "is", "are", "was", "were", "and",
+                        "but", "in", "on", "at", "for", "with",
+                        "from", "to", "of", "about", "like") \
+                    and _nl23 not in (
+                        "morning", "evening", "afternoon", "night",
+                        "week", "month", "year", "time", "day",
+                        "one", "way") \
+                    and _nl23 not in EN_UNCOUNTABLE_BASE \
+                    and _nl23 not in EN_VERB_3SG:
+                if _low23 in ("this", "that") \
+                        and _r23_plural(_nl23):
+                    _r23(_t23, "these" if _low23 == "this"
+                         else "those", "grammar")
+                elif _low23 in ("these", "those") \
+                        and not _r23_plural(_nl23) \
+                        and _nl23 not in _R23_BE \
+                        and _nl23 not in ("days",) \
+                        and _n2l23 in _R23_BE | {"has", "have",
+                                                 "was", "were"}:
+                    _r23(_t23, "this" if _low23 == "these"
+                         else "that", "grammar")
+            # much/many, few/little by countability of next noun
+            if _low23 == "many" and _nl23 in EN_UNCOUNTABLE_BASE:
+                _r23(_t23, "much", "grammar")
+            if _low23 == "much" and _r23_plural(_nl23) \
+                    and _nl23 not in ("better", "more", "less"):
+                _r23(_t23, "many", "grammar")
+            if _low23 == "few" and _nl23 in EN_UNCOUNTABLE_BASE:
+                _r23(_t23, "little", "grammar")
+            if _low23 == "little" and _r23_plural(_nl23) \
+                    and _pl23 != "a":
+                _r23(_t23, "few", "grammar")
+            if _low23 == "little" and _pl23 == "a" \
+                    and _r23_plural(_nl23):
+                _r23(_t23, "few", "grammar")
+            # some -> any after negation in the same sentence
+            if _low23 == "some" and _nl23 \
+                    and not _r23_plural(_nl23) or \
+                    (_low23 == "some" and _r23_plural(_nl23)):
+                _back23 = [t[0].lower() for t in
+                           tokens[max(0, _i23 - 6):_i23]]
+                if any(x in ("don't", "doesn't", "didn't", "not",
+                             "never", "no", "cannot", "can't",
+                             "won't", "isn't", "aren't", "wasn't",
+                             "weren't", "haven't", "hasn't",
+                             "hadn't", "wouldn't", "shouldn't",
+                             "couldn't") for x in _back23) \
+                        and _n2l23 != "but":
+                    _r23(_t23, "any", "grammar")
+            # each/every + plural noun -> singular
+            if _low23 in ("each", "every") and _n23 is not None \
+                    and _r23_plural(_nl23):
+                _r23(_n23, _r23_singularize(_nl23), "grammar")
+            # possessive determiner in pronoun slot: my -> mine
+            # (before be-verb or clause end; her/his excluded,
+            # object "I saw her" is correct).
+            if _low23 in ("my", "your", "our", "their") and (
+                    _nl23 in _R23_BE or _n23 is None) \
+                    and _p23 is not None \
+                    and not (_low23 == "their" and _pl23 in (
+                        "over", "under", "near", "behind",
+                        "beside", "in", "on", "at", "to",
+                        "from", "with", "for", "by")):
+                _r23(_t23, {"my": "mine", "your": "yours",
+                            "our": "ours", "their": "theirs"}[_low23],
+                     "grammar")
+            # another + plural -> other
+            if _low23 == "another" and _r23_plural(_nl23):
+                _r23(_t23, "other", "grammar")
+            # the/a + possessive or demonstrative -> drop article
+            if _low23 in ("the", "a", "an") and _nl23 in (
+                    "my", "your", "his", "her", "our", "their",
+                    "its", "this", "that", "these", "those"):
+                _r23span(_s23, _e23 + 1, "", "article",
+                         sev="warning")
+            # both of the + singular -> plural
+            if _low23 == "both" and _nl23 == "of" \
+                    and _n2l23 == "the" and _i23 + 3 < len(tokens):
+                _nn23 = tokens[_i23 + 3]
+                if not _r23_plural(_nn23[0].lower()) \
+                        and _nn23[0].lower() not in (
+                            "time", "way", "day", "side", "end"):
+                    _r23(_nn23, _r23_pluralize(_nn23[0].lower()),
+                         "grammar")
+            # most/some/all/none of + bare plural -> of the
+            if _low23 in ("most", "some", "all", "none", "many",
+                          "much", "few", "several") \
+                    and _nl23 == "of" and _r23_plural(_n2l23):
+                _r23span(_s23, _n2_23[2],
+                         _w23 + " of the " + _n2_23[0], "article")
+            # be/become + profession/role noun -> a/an + noun
+            if _low23 in _R23_PROF and _pl23 in (
+                    "am", "is", "are", "was", "were", "become",
+                    "became", "becomes", "becoming", "be"):
+                _art23 = "an" if _low23[:1] in "aeiou" else "a"
+                _r23(_t23, _art23 + " " + _w23, "article")
+            # The + abstract noun + be (generic) -> drop The;
+            # "the honesty of..." (specific) never flags.
+            if _low23 == "the" and _nl23 in _R23_ABSTRACT \
+                    and _n2l23 in _R23_BE \
+                    and _i23 + 3 < len(tokens) \
+                    and tokens[_i23 + 3][0].lower() == "the":
+                _r23span(_s23, _e23 + 1, "", "article")
+            # play the + sport -> play sport (instruments keep)
+            if _low23 == "the" and _nl23 in _R23_SPORT \
+                    and _pl23 in ("play", "plays", "played",
+                                  "playing"):
+                _r23span(_s23, _e23 + 1, "", "article")
+            # by the bus/train (means of transport) -> by bus;
+            # "by the bus stop" (place) never flags.
+            if _low23 == "the" and _nl23 in (
+                    "bus", "train", "car", "plane", "boat",
+                    "rickshaw", "taxi", "launch", "steamer",
+                    "bicycle", "cycle") and _pl23 == "by" \
+                    and _n2l23 not in ("stop", "station",
+                                       "stand", "driver"):
+                _r23span(_s23, _e23 + 1, "", "article")
+            # be + superlative + noun -> the superlative
+            # ("is best to..." and "my best friend" never flag)
+            if _low23 in EN_SUPERLATIVES and _pl23 in _R23_BE \
+                    and _nl23 and _nl23 not in (
+                        "to", "of", "in", "at", "for", "and",
+                        "but", "") \
+                    and not _r23_plural(_nl23):
+                _r23(_t23, "the " + _w23, "article")
+            # don't/doesn't/didn't + can -> can't (span)
+            if _low23 in ("don't", "doesn't", "didn't",
+                          "do", "does") and _nl23 == "can" \
+                    and not (_low23 in ("do", "does")
+                             and _n2l23 in ("you", "he", "she")):
+                if _low23 in ("don't", "doesn't", "didn't"):
+                    _r23span(_s23, _n23[2], "can't", "grammar")
+            # be + base verb -> -ing; habitual marker -> drop be
+            if _low23 in ("am", "is", "are", "was", "were") \
+                    and _nl23 in _R23_VERBS \
+                    and _nl23 not in ("be", "have", "do", "work",
+                                      "love", "hope", "help",
+                                      "change", "rest", "play",
+                                      "open", "close", "free",
+                                      "present", "absent",
+                                      "sure", "certain", "ready",
+                                      "available", "possible",
+                                      "necessary", "important",
+                                      "different", "similar",
+                                      "special", "common",
+                                      "general", "public",
+                                      "private", "local",
+                                      "national", "natural",
+                                      "normal", "usual",
+                                      "usual") \
+                    or (_low23 in ("am", "is", "are", "was",
+                                   "were")
+                        and _nl23 == "play"
+                        and _n2l23 in _R23_SPORT | {"football",
+                                                   "cricket",
+                                                   "with", "in",
+                                                   "outside"}):
+                _sent23 = {t[0].lower() for t in tokens
+                           if t[3] == "en"}
+                if _sent23 & {"every", "always", "usually",
+                              "daily", "often", "regularly"} \
+                        and _low23 in ("am", "is", "are"):
+                    _r23span(_s23, _n23[2], _n23[0], "grammar")
+                elif _n23 is not None:
+                    _r23(_n23, _en_ing(_nl23), "grammar")
+            # infinitive verb + to + -ing -> to + base
+            # (look forward to / be used to never flag: prev of
+            # "to" is not an infinitive verb there)
+            if _low23 == "to" and _pl23 in _R23_INF_V \
+                    and _r23_base_of_ing(_nl23):
+                _r23(_n23, _r23_base_of_ing(_nl23), "grammar")
+            # for to + base -> to + base (drop for)
+            if _low23 == "for" and _nl23 == "to" \
+                    and _n2l23 in _R23_VERBS:
+                _r23span(_s23, _n2_23[2], "to " + _n2_23[0],
+                         "grammar")
+            # had better to / would rather to -> drop to
+            if _low23 == "to" and _pl23 in ("better", "rather") \
+                    and _nl23 in _R23_VERBS:
+                _back23 = [t[0].lower() for t in
+                           tokens[max(0, _i23 - 3):_i23]]
+                if "had" in _back23 or "would" in _back23 \
+                        or "'d" in _back23:
+                    _r23span(_s23, _n23[2], _n23[0], "grammar")
+            # used to + -ing -> used to + base (be/get used to
+            # + -ing is correct and never flags)
+            if _low23 == "used" and _nl23 == "to" \
+                    and _r23_base_of_ing(_n2l23) \
+                    and _pl23 not in ("am", "is", "are", "was",
+                                      "were", "be", "get", "gets",
+                                      "got", "getting", "become",
+                                      "became"):
+                _r23(_n2_23, _r23_base_of_ing(_n2l23), "grammar")
+            # gerund verb + to + base -> -ing
+            if _low23 in _R23_GERUND_V and _nl23 == "to" \
+                    and _n2l23 in _R23_VERBS:
+                _r23span(_n23[1], _n2_23[2], _en_ing(_n2l23),
+                         "grammar")
+            # infinitive verb + -ing -> to + base
+            if _low23 in _R23_INF_V \
+                    and _r23_base_of_ing(_nl23):
+                _r23(_n23, "to " + _r23_base_of_ing(_nl23),
+                     "grammar")
+            # make/let/have/see/hear/watch/feel/notice + object
+            # + to + base -> bare infinitive
+            if _low23 in ("make", "makes", "made", "let", "lets",
+                          "have", "has", "had", "see", "sees",
+                          "saw", "hear", "hears", "heard", "watch",
+                          "watches", "watched", "feel", "feels",
+                          "felt", "notice", "notices", "noticed") \
+                    and _nl23 in ("me", "him", "her", "us",
+                                  "them", "you", "it") \
+                    and _n2l23 == "to" and _i23 + 3 < len(tokens) \
+                    and tokens[_i23 + 3][0].lower() in _R23_VERBS:
+                _v23 = tokens[_i23 + 3]
+                _r23span(_n2_23[1], _v23[2], _v23[0], "grammar")
+            # preposition + base verb -> -ing. before/after/
+            # without take a clause or noun; noun-homograph
+            # verbs (work/help/play) and noun objects guard it.
+            if _low23 in ("before", "after", "without") \
+                    and _nl23 in _R23_VERBS \
+                    and _nl23 not in ("work", "play", "help",
+                                      "school", "lunch", "dinner",
+                                      "breakfast", "class",
+                                      "exam", "meeting"):
+                _r23(_n23, _en_ing(_nl23), "grammar")
+            if _low23 in ("for", "of", "in", "on", "about",
+                          "by", "at") and _nl23 in _R23_VERBS \
+                    and _nl23 not in ("work", "play",
+                                      "love", "hope", "change",
+                                      "rest", "need", "use",
+                                      "order", "place", "school",
+                                      "home", "time", "fact",
+                                      "front", "spite", "case",
+                                      "charge", "danger") \
+                    and _n2l23 in ("me", "him", "her", "us",
+                                   "them", "you", "it", "the",
+                                   "a", "an", "my", "his",
+                                   "their", "our", "your",
+                                   "here", "there", "english",
+                                   "bangla", "bengali") \
+                    and (_pl23 in ("thank", "thanks", "tired",
+                                  "interested", "afraid",
+                                  "capable", "fond", "good",
+                                  "bad", "sick", "bored",
+                                  "excited", "worried", "sorry",
+                                  "proud", "ashamed", "guilty",
+                                  "responsible", "famous",
+                                  "known", "ready", "busy",
+                                  "instead", "because",
+                                  "without", "before", "after")
+                         or any(t[0].lower() in (
+                             "thank", "thanks", "tired",
+                             "interested", "afraid", "fond",
+                             "sick", "bored", "excited",
+                             "worried", "sorry", "proud",
+                             "ashamed", "guilty", "busy",
+                             "instead")
+                             for t in tokens[max(0, _i23 - 2):_i23])):
+                _r23(_n23, _en_ing(_nl23), "grammar")
+            # object pronoun after preposition: to she -> her
+            if _low23 in ("to", "for", "with", "from", "by",
+                          "at", "about", "before", "after",
+                          "without", "between", "among",
+                          "beside", "behind", "near") \
+                    and _nl23 in ("she", "he", "they", "i",
+                                  "we") and _n2l23 != "who":
+                _r23(_n23, {"she": "her", "he": "him",
+                            "they": "them", "i": "me",
+                            "we": "us"}[_nl23], "grammar")
+            # between/for/with ... and I -> and me
+            if _low23 == "i" and _pl23 == "and" and any(
+                    t[0].lower() in ("between", "for", "with",
+                                     "to", "from", "by")
+                    for t in tokens[max(0, _i23 - 4):_i23]):
+                _r23(_t23, "me", "grammar")
+            # hisself/theirselves -> himself/themselves
+            if _low23 in ("hisself", "theirselves"):
+                _r23(_t23, {"hisself": "himself",
+                            "theirselves": "themselves"}[_low23],
+                     "grammar", sev="error")
+            # person noun + which -> who; thing noun + who
+            if _low23 == "which" and _pl23 in _R23_PERSON_N:
+                _r23(_t23, "who", "grammar")
+            # so + a/an -> such; such + adjective (no noun) -> so
+            if _low23 == "so" and _nl23 in ("a", "an"):
+                _r23(_t23, "such", "grammar")
+            if _low23 == "such" and _nl23 in (
+                    "happy", "sad", "good", "bad", "big", "small",
+                    "beautiful", "nice", "kind", "tired", "busy",
+                    "hot", "cold", "easy", "difficult", "hard",
+                    "important", "interesting", "famous",
+                    "popular", "useful", "expensive", "cheap") \
+                    and _n2l23 in ("", "today", "now", "very",
+                                   "and", "but", "that"):
+                _r23(_t23, "so", "grammar")
+            # direct question: wh + subject + be -> wh + be +
+            # subject; wh + subject + verb -> wh + do/does +
+            # subject + base. Indirect (know/ask/tell + wh +
+            # be + subject) -> statement order.
+            _WH23 = ("where", "what", "why", "when", "how",
+                     "who", "which", "whose")
+            _SUBJ23 = ("i", "you", "he", "she", "it", "we",
+                       "they")
+            if _low23 in _WH23 and _p23 is None \
+                    and _nl23 in _SUBJ23:
+                if _n2l23 in ("am", "is", "are", "was", "were"):
+                    _r23span(_n23[1], _n2_23[2],
+                             _n2_23[0] + " " + _n23[0], "grammar")
+                elif _n2l23 in EN_VERB_3SG:
+                    _r23span(_n23[1], _n2_23[2],
+                             "does " + _n23[0] + " "
+                             + EN_VERB_3SG[_n2l23], "grammar")
+                elif _n2l23 in _R23_VERBS and _nl23 in (
+                        "i", "you", "we", "they"):
+                    _r23span(_n23[1], _n2_23[2],
+                             "do " + _n23[0] + " " + _n2_23[0],
+                             "grammar")
+            if _low23 in _WH23 and _pl23 in (
+                    "know", "ask", "asked", "tell", "told",
+                    "wonder", "remember", "forget", "see",
+                    "understand", "me", "us", "him", "her",
+                    "them", "you") and _nl23 in (
+                    "am", "is", "are", "was", "were"):
+                if _n2l23 in _SUBJ23:
+                    _r23span(_s23, _n2_23[2],
+                             _w23 + " " + _n2_23[0] + " "
+                             + _n23[0], "grammar")
+                elif _n2l23 in ("my", "your", "his", "her",
+                                "our", "their", "its") \
+                        and _i23 + 3 < len(tokens):
+                    _nn23 = tokens[_i23 + 3]
+                    _r23span(_s23, _nn23[2],
+                             _w23 + " " + _n2_23[0] + " "
+                             + _nn23[0] + " " + _n23[0],
+                             "grammar")
+
+        if _l23 == "bn":
+            _nw23 = _norm_bn(_w23)
+            _pw23 = _norm_bn(_p23[0]) if _p23 else ""
+            _nw2_23 = _norm_bn(_n23[0]) if _n23 else ""
+            _POSS23 = {"আমি": "আমার", "তুমি": "তোমার",
+                       "সে": "তার", "তারা": "তাদের",
+                       "আমরা": "আমাদের", "আপনি": "আপনার",
+                       "তিনি": "তাঁর", "তুই": "তোর",
+                       "তোমরা": "তোমাদের",
+                       "আপনারা": "আপনাদের"}
+            _POSS23 = {_norm_bn(k): _norm_bn(v)
+                       for k, v in _POSS23.items()}
+
+            def _gen23(noun):
+                kin = {"মা": "মায়ের", "ভাই": "ভাইয়ের",
+                       "বোন": "বোনের", "মেয়ে": "মেয়ের",
+                       "ছেলে": "ছেলের", "বাবা": "বাবার"}
+                kin = {_norm_bn(k): _norm_bn(v)
+                       for k, v in kin.items()}
+                if noun in kin:
+                    return kin[noun]
+                if noun.endswith(("া", "ি", "ী", "ু", "ূ", "ো")):
+                    return noun + "র"
+                return noun + _norm_bn("ের")
+
+            # pronoun + নাম/বাড়ি/বয়স/ঠিকানা + question word
+            # later in sentence -> possessive (তুমি নাম কী)
+            if _nw23 in _POSS23 and _nw2_23 in {
+                    _norm_bn(x) for x in (
+                        "নাম", "বাড়ি", "বয়স", "ঠিকানা",
+                        "পরিচয়", "পেশা")} and any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "কী", "কোথায়", "কত", "কেমন")}
+                    for t in tokens[_i23:_i23 + 5]
+                    if t[3] == "bn"):
+                _r23(_t23, _POSS23[_nw23], "grammar")
+            # name/kinship + kinship/নাম: রহিম বাবা -> রহিমের
+            # বাবা; আমার মা নাম -> মায়ের নাম (sentence-initial
+            # or after possessive; verb/adjective heads guard)
+            if _nw2_23 in {_norm_bn(x) for x in (
+                    "বাবা", "মা", "ভাই", "বোন", "ছেলে",
+                    "মেয়ে", "বন্ধু", "স্বামী", "স্ত্রী")} \
+                    and _p23 is None \
+                    and _nw23 not in _POSS23 \
+                    and _nw23 not in {_norm_bn(x) for x in (
+                        "বাবা", "মা", "ভাই", "বোন", "ছেলে",
+                        "মেয়ে", "বন্ধু", "স্বামী", "স্ত্রী",
+                        "দাদা", "দাদি", "নানা", "নানি",
+                        "চাচা", "মামা", "খালা", "ফুফু",
+                        "একজন", "দুজন", "দুইজন", "তিনজন",
+                        "চারজন", "পাঁচজন", "কয়েকজন",
+                        "অনেক", "সব", "প্রত্যেক", "প্রতিটি",
+                        "এক", "দুই", "তিন", "চার", "পাঁচ",
+                        "ছয়", "সাত", "আট", "নয়", "দশ",
+                        "কয়েক", "কিছু", "কোনো", "কোন",
+                        "আমি", "তুমি", "সে", "তারা", "আমরা",
+                        "আপনি", "তিনি", "তুই", "তোমরা",
+                        "আপনারা", "আজ", "কাল", "এখন",
+                        "তখন", "সবাই", "কেউ", "কেউই")} \
+                    and _nw23 not in {_norm_bn(x) for x in (
+                        "আমার", "তোমার", "তার", "তাদের",
+                        "আমাদের", "আপনার", "এই", "ওই",
+                        "সেই", "এক", "বড়", "ছোট", "ভালো",
+                        "নতুন", "পুরনো", "সুন্দর")} \
+                    and not _nw23.endswith(tuple(
+                        _norm_bn(x) for x in (
+                            "ের", "এর", "ার", "ির", "দের",
+                            "কে", "তে", "টা", "টি", "রা",
+                            "খানা", "খানি", "জন", "গুলো",
+                            "গুলি", "টো", "টে"))):
+                _r23(_t23, _gen23(_nw23), "grammar")
+            if _nw23 in {_norm_bn(x) for x in (
+                    "মা", "বাবা", "ভাই", "বোন", "ছেলে",
+                    "মেয়ে")} and _nw2_23 in {
+                    _norm_bn(x) for x in (
+                        "নাম", "বাড়ি", "বয়স", "কাজ",
+                        "ঠিকানা", "কথা")} and _pw23 in {
+                    _norm_bn(x) for x in (
+                        "আমার", "তোমার", "তার", "তাদের",
+                        "আমাদের", "আপনার", "তাঁর")}:
+                _r23(_t23, _gen23(_nw23), "grammar")
+            # pronoun + থেকে + subject + comparative adjective
+            # -> possessive চেয়ে (আমি থেকে সে বড়)
+            if _nw23 in _POSS23 and _nw2_23 == _norm_bn("থেকে") \
+                    and any(_norm_bn(t[0]) in {
+                        _norm_bn(x) for x in (
+                            "বড়", "ছোট", "ভালো", "খারাপ",
+                            "বেশি", "কম", "লম্বা", "খাটো",
+                            "ধনী", "গরিব", "শক্তিশালী",
+                            "দুর্বল", "সুন্দর", "বুদ্ধিমান")}
+                        for t in tokens[_i23:_i23 + 6]
+                        if t[3] == "bn"):
+                _r23span(_s23, _n23[2],
+                         _POSS23[_nw23] + " "
+                         + _norm_bn("চেয়ে"),
+                         "grammar", lang="bn")
+            # classifier জন with inanimate noun -> টা/টি form
+            _CLS23 = {"একজন": "একটি", "দুজন": "দুটো",
+                      "তিনজন": "তিনটি", "চারজন": "চারটি",
+                      "পাঁচজন": "পাঁচটি", "ছয়জন": "ছয়টি",
+                      "সাতজন": "সাতটি", "আটজন": "আটটি",
+                      "নয়জন": "নয়টি", "দশজন": "দশটি",
+                      "কয়েকজন": "কয়েকটি"}
+            _CLS23 = {_norm_bn(k): _norm_bn(v)
+                      for k, v in _CLS23.items()}
+            if _nw23 in _CLS23 and _nw2_23 in {
+                    _norm_bn(x) for x in (
+                        "বই", "কলম", "গাড়ি", "মোবাইল", "ঘর",
+                        "বাড়ি", "টেবিল", "চেয়ার", "খাতা",
+                        "কাগজ", "কম্পিউটার", "ফোন", "ঘড়ি",
+                        "জামা", "কাপড়", "আম", "কলা", "আপেল",
+                        "কমলা", "ডিম", "মাছ", "গাছ", "ফুল",
+                        "দরজা", "জানালা", "ব্যাগ", "ছাতা",
+                        "জুতা", "শার্ট", "প্যান্ট", "টাকা",
+                        "চাবি", "চিঠি", "ছবি", "গান", "কাজ",
+                        "প্রশ্ন", "উত্তর", "সমস্যা", "বিষয়",
+                        "কথা", "খবর", "ঘটনা", "জায়গা",
+                        "রাস্তা", "দোকান", "স্কুল", "কলেজ",
+                        "অফিস", "হাসপাতাল", "বাজার", "গ্রাম",
+                        "শহর", "দেশ", "নদী", "পাহাড়", "বন",
+                        "মাঠ", "পুকুর", "সাগর", "আকাশ",
+                        "বাস", "ট্রেন", "রিকশা", "নৌকা",
+                        "সাইকেল", "বিমান", "লঞ্চ", "টিভি",
+                        "ফ্রিজ", "কাপ", "বোতল", "গ্লাস",
+                        "প্লেট", "বাটি", "বিছানা", "সোফা")}:
+                _r23(_t23, _CLS23[_nw23], "grammar")
+            # সব/প্রত্যেক/প্রতিটি + plural রা -> singular
+            if _nw23 in {_norm_bn(x) for x in (
+                    "সব", "প্রত্যেক", "প্রতিটি", "প্রতিটা")} \
+                    and _n23 is not None \
+                    and _nw2_23.endswith(_norm_bn("রা")) \
+                    and len(_nw2_23) > 3:
+                _r23(_n23, _nw2_23[:-len(_norm_bn("রা"))],
+                     "grammar")
+            # নিজের + time/verb -> নিজে; নিজে + noun -> নিজের
+            if _nw23 == _norm_bn("নিজের") and _nw2_23 in {
+                    _norm_bn(x) for x in (
+                        "কাল", "আজ", "এখন", "আগামীকাল",
+                        "গতকাল", "সকালে", "বিকালে", "রাতে",
+                        "যাব", "যাবে", "আসব", "করব", "খাব",
+                        "যাচ্ছি", "আসছি", "করছি")}:
+                _r23(_t23, _norm_bn("নিজে"), "grammar")
+            if _nw23 == _norm_bn("নিজে") and _nw2_23 in {
+                    _norm_bn(x) for x in (
+                        "বই", "বাড়ি", "কাজ", "নাম", "ঘর",
+                        "গাড়ি", "মোবাইল", "কলম", "খাতা",
+                        "জামা", "কাপড়", "টাকা", "হাতে",
+                        "চোখে", "কানে", "মনে", "ভাই", "বোন",
+                        "মা", "বাবা", "ছেলে", "মেয়ে",
+                        "বন্ধু", "পরিবার", "দেশ", "গ্রাম",
+                        "শহর", "স্কুল", "অফিস")}:
+                _r23(_t23, _norm_bn("নিজের"), "grammar")
+            # না + future verb -> verb + না (আমি না যাব);
+            # conjunctive না খেয়ে / না গিয়ে never flags.
+            if _nw23 == _norm_bn("না") and _n23 is not None \
+                    and _nw2_23 in BN_FUTURE_VERBS \
+                    and _p23 is not None:
+                _r23span(_s23, _n23[2],
+                         _n23[0] + " " + _w23,
+                         "grammar", lang="bn")
+            # bare time word after subject -> locative
+            # (আমি সকাল যাব -> সকালে); সকাল বেলা/থেকে/হয়েছে
+            # and sentence-initial time never flag.
+            _TIME23 = {"সকাল": "সকালে", "বিকাল": "বিকালে",
+                       "দুপুর": "দুপুরে", "রাত": "রাতে",
+                       "সন্ধ্যা": "সন্ধ্যায়", "ভোর": "ভোরে"}
+            _TIME23 = {_norm_bn(k): _norm_bn(v)
+                       for k, v in _TIME23.items()}
+            if _nw23 in _TIME23 and _pw23 in _POSS23 \
+                    and _nw2_23 not in {_norm_bn(x) for x in (
+                        "বেলা", "থেকে", "পর্যন্ত", "হয়েছে",
+                        "হলো", "কাটল", "জেগে", "জাগা",
+                        "সকাল", "বিকাল", "রাত", "দুপুর")}:
+                _r23(_t23, _TIME23[_nw23], "grammar")
+            # subject + person name + transitive verb ->
+            # nameকে (আমি রহিম দেখলাম). Common-name list is
+            # bulk data; common nouns never flag.
+            _NAMES23 = {_norm_bn(x) for x in (
+                "রহিম", "করিম", "সাকিব", "তামিম", "মুশফিক",
+                "মাহমুদ", "আরিফ", "হাসান", "হোসেন", "আলী",
+                "আহমেদ", "মোহাম্মদ", "মুহাম্মদ", "ইসলাম",
+                "রহমান", "খান", "চৌধুরী", "সরকার", "মিয়া",
+                "শেখ", "উদ্দিন", "আকতার", "আক্তার", "বেগম",
+                "খাতুন", "ফাতেমা", "আয়েশা", "মারিয়াম",
+                "সুমাইয়া", "তানিয়া", "রুমা", "শিলা", "মিতা",
+                "রিতা", "কবিতা", "সবিতা", "অনিতা", "সুনীতা",
+                "রবি", "সুমন", "রাজু", "বাবু", "টিপু",
+                "শিপু", "দীপু", "নিপু", "রিপন", "লিটন",
+                "মিলন", "কিরণ", "অরুণ", "বরুণ", "তরুণ",
+                "কমল", "বিমল", "শ্যামল", "নির্মল", "পরিমল",
+                "আনিস", "মনির", "নাসির", "জসিম", "কাসেম",
+                "হাবিব", "রফিক", "শফিক", "তৌফিক", "আসিফ",
+                "নাঈম", "ফাহিম", "সায়েম", "রায়হান", "ইমরান",
+                "সালমান", "আরমান", "শাহরিয়ার", "তানভীর",
+                "মেহেদী", "হৃদয়", "সাগর", "নদী", "আকাশ",
+                "বাতাস", "সূর্য", "চাঁদ", "তারা", "ফুল",
+                "মিম", "রিমি", "সিমি", "লিমা", "রিমা",
+                "শিমা", "হিমা", "নিমা", "পিয়া", "রিয়া",
+                "দিয়া", "মিয়া", "লিয়া", "টিয়া", "হিয়া")}
+            if _nw23 in _NAMES23 and _pw23 in _POSS23 \
+                    and _nw2_23 in {_norm_bn(x) for x in (
+                        "দেখলাম", "দেখেছি", "দেখল", "দেখেছে",
+                        "চেনো", "চিনি", "চেনে", "চিনলাম",
+                        "ডাকলাম", "ডাকল", "ডেকেছি", "বললাম",
+                        "বলল", "বলেছি", "দিলাম", "দিল",
+                        "দিয়েছি", "পাঠালাম", "পাঠাল",
+                        "খুঁজছি", "খুঁজছে", "খুঁজলাম",
+                        "মারল", "মারলাম", "ধরল", "ধরলাম",
+                        "নিলাম", "নিল", "আনলাম", "আনল")}:
+                _r23(_t23, _nw23 + _norm_bn("কে"), "grammar")
+            # পরতে (wear) in read slot: place/book + পরতে
+            if _nw23 == _norm_bn("পরতে") and _pw23 in {
+                    _norm_bn(x) for x in (
+                        "বিদ্যালয়ে", "স্কুলে", "কলেজে",
+                        "বিশ্ববিদ্যালয়ে", "বই", "বইটা",
+                        "লাইব্রেরিতে", "ক্লাসে")}:
+                _r23(_t23, _norm_bn("পড়তে"), "homophone")
+            # সে/তারা + গাই -> গায় (আমি গান গাই stays)
+            if _nw23 == _norm_bn("গাই") and any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "সে", "তারা", "তিনি")}
+                    for t in tokens[max(0, _i23 - 4):_i23]
+                    if t[3] == "bn") and not any(
+                    _norm_bn(t[0]) in {_norm_bn(x) for x in (
+                        "আমি", "আমরা", "তুমি")}
+                    for t in tokens[max(0, _i23 - 4):_i23]
+                    if t[3] == "bn"):
+                _r23(_t23, _norm_bn("গায়"), "grammar")
 
     # --- Round 13 চন্দ্রবিন্দু slots: গাঁয়ে/গাঁদা/হাঁক ------------
     for _i13, (_w, _st, _en, _lang) in enumerate(tokens):

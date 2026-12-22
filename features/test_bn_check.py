@@ -2403,6 +2403,85 @@ def test_round22_classes():
         assert not errs, (text, errs)
 
 
+
+def test_round23_classes():
+    # Round 23: en article/determiner + verb-pattern frames,
+    # bn remaining case/agreement frames; FP guards for
+    # should+read, X-and-Y pronoun subjects, তার+সবাই.
+    c = get_checker()
+    cases = (
+        ("This books are very old.", "This", "These"),
+        ("I have much books at home.", "much", "many"),
+        ("I don't have some money today.", "some", "any"),
+        ("Each students must bring a pen.", "students",
+         "student"),
+        ("This book is my.", "my", "mine"),
+        ("He is teacher in our school.", "teacher",
+         "a teacher"),
+        ("She plays the football every day.",
+         "the football", "football"),
+        ("He is tallest boy in class.", "tallest",
+         "the tallest"),
+        ("Most of students were present.",
+         "Most of students", "Most of the students"),
+        ("I enjoy to play cricket.", "to play", "playing"),
+        ("I want going home now.", "going", "to go"),
+        ("He made me to cry.", "to cry", "cry"),
+        ("Wash your hands before eat.", "eat", "eating"),
+        ("Thank you for help me.", "help", "helping"),
+        ("Give the book to she.", "she", "her"),
+        ("Where you are going now?", "you are", "are you"),
+        ("I don't know where is he now.", "where is he",
+         "where he is"),
+        ("It is so a big house.", "so", "such"),
+        ("I don't can speak English well.", "don't can",
+         "can't"),
+        ("He used to playing cricket daily.", "playing",
+         "play"),
+        ("তুমি নাম কী?", "তুমি", "তোমার"),
+        ("রহিম কাছে আমার কলমটা আছে।", "রহিম", "রহিমের"),
+        ("বাড়ি ভিতরে কেউ নেই।", "বাড়ি", "বাড়ির"),
+        ("ছাত্র মধ্যে সবচেয়ে ভালো সে।", "ছাত্র",
+         "ছাত্রদের"),
+        ("রহিম বাবা একজন শিক্ষক।", "রহিম", "রহিমের"),
+        ("আমি থেকে সে অনেক বড়।", "আমি থেকে",
+         "আমার চেয়ে"),
+        ("দুজন কলম দাও আমাকে।", "দুজন", "দুটো"),
+        ("সব ছাত্ররা মাঠে গেল।", "ছাত্ররা", "ছাত্র"),
+        ("আমি না যাব আজ।", "না যাব", "যাব না"),
+        ("আমি সকাল স্কুলে যাব।", "সকাল", "সকালে"),
+        ("আমি রহিম দেখলাম বাজারে।", "রহিম", "রহিমকে"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "Every child should read daily.",
+        "Your bag is here and mine is there.",
+        "I have gone there and she has seen it.",
+        "It is such a big house and she is so happy.",
+        "She plays the piano very well.",
+        "Do you have some water for me?",
+        "I am used to playing cricket in the morning.",
+        "The freedom is very important for our family.",
+        "It is open to horses, age three or older.",
+        "e.g. this works",
+        "তার জন্য সবাই অপেক্ষা করছে।",
+        "বাবা মা ভাই বোন সবাই একসাথে থাকি।",
+        "দুইজন ছেলে এসেছে আজ।",
+        "শাঁখা পরে মেয়েটি সাজল।",
+        "আমি পরে যাব, তুমি এখন যাও।",
+        "ছাত্ররা সবাই মাঠে গেল।",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
