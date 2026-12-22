@@ -66,6 +66,10 @@ jobs:
         if: always()
         run: python features/test_learning.py
 
+      - name: Writing tools tests (tone/style/snippets/analytics/citation/essay)
+        if: always()
+        run: python features/test_writing_tools.py
+
       - name: In-place geometry/state tests
         if: always()
         run: python features/test_inplace.py
