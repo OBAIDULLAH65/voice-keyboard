@@ -331,6 +331,90 @@ def _intern_flags(fl: frozenset) -> frozenset:
     return hit
 
 
+class _PackedFlags:
+    """{root: affix flags} as a sorted word list + array of
+    flag-set ids, instead of an 80k-entry dict.
+
+    RAM (owner optimize rule, 2026-12-22 round 2): the flags
+    dicts were the largest remaining active block (bn 8.8 MB /
+    en 4.6 MB / hi 6.3 MB deep-measured, mostly dict table).
+    Packed they keep only the word strings themselves, one
+    pointer list and a small id array; distinct flag sets stay
+    interned and shared. Lookup is bisect over the sorted list
+    (C implementation). The surface used elsewhere is kept:
+    .get()/in/len/bool/iter, .keys() (set-like: in/len/iter/|),
+    .values()/.items(). Iteration is sorted order — callers
+    must not depend on dictionary-file order.
+    """
+
+    __slots__ = ("_words", "_ids", "_sets")
+
+    def __init__(self, flags: dict | None = None):
+        if not flags:
+            self._words = []
+            self._ids = array("I")
+            self._sets = ()
+            return
+        sets: list[frozenset] = []
+        set_id: dict[frozenset, int] = {}
+        self._words = sorted(flags)
+        ids = array("I", bytes(4 * len(self._words)))
+        for i, w in enumerate(self._words):
+            fl = flags[w]
+            j = set_id.get(fl)
+            if j is None:
+                j = len(sets)
+                set_id[fl] = j
+                sets.append(fl)
+            ids[i] = j
+        self._ids = ids
+        self._sets = tuple(sets)
+
+    def _find(self, word: str) -> int:
+        i = bisect_left(self._words, word)
+        if i < len(self._words) and self._words[i] == word:
+            return i
+        return -1
+
+    def get(self, word: str, default=None):
+        i = self._find(word)
+        return self._sets[self._ids[i]] if i >= 0 else default
+
+    def __getitem__(self, word: str) -> frozenset:
+        i = self._find(word)
+        if i < 0:
+            raise KeyError(word)
+        return self._sets[self._ids[i]]
+
+    def __contains__(self, word) -> bool:
+        return isinstance(word, str) and self._find(word) >= 0
+
+    def __len__(self) -> int:
+        return len(self._words)
+
+    def __bool__(self) -> bool:
+        return bool(self._words)
+
+    def __iter__(self):
+        return iter(self._words)
+
+    def keys(self):
+        return self
+
+    def values(self):
+        return [self._sets[i] for i in self._ids]
+
+    def items(self):
+        return [(w, self._sets[i])
+                for w, i in zip(self._words, self._ids)]
+
+    def __or__(self, other):
+        return set(self._words) | set(other)
+
+    def __ror__(self, other):
+        return set(other) | set(self._words)
+
+
 class _PackedIndex:
     """Sorted key -> words index stored as one UTF-8 blob plus
     array('I') offsets/word-ids instead of dict[str, list[str]].
@@ -819,15 +903,18 @@ class SpellChecker:
                  strict: bool = False,
                  freq_rank=None,
                  extra: set[str] | None = None):
-        # RAM: when flags covers exactly the wordlist (the
-        # bundled-dictionary load path), words is a view on the
-        # flags dict keys instead of a second 80k-entry set
-        # holding the same strings. Membership/len/union behave
-        # the same; nothing mutates .words.
-        if flags and isinstance(words, (set, frozenset)) \
-                and len(flags) == len(words) \
-                and words <= flags.keys():
-            self.words = flags.keys()
+        # RAM: flags are packed (sorted list + id array, see
+        # _PackedFlags). When flags covers exactly the wordlist
+        # (the bundled-dictionary load path, where words arrives
+        # as flags.keys()), .words IS the packed flags object —
+        # its keys surface (in/len/iter/union) replaces a second
+        # 80k-entry set holding the same strings. Nothing
+        # mutates .words.
+        self.flags = _PackedFlags(flags) \
+            if not isinstance(flags, _PackedFlags) else flags
+        if flags and len(words) == len(flags) \
+                and words == flags.keys():
+            self.words = self.flags
         else:
             self.words = words
         self.lang = lang
@@ -847,7 +934,6 @@ class SpellChecker:
                       for w in (extra or set())}
         self.personal = {(_norm_bn(w) if lang == "bn" else w).lower()
                          for w in (personal or set())}
-        self.flags = flags or {}
         self.affix = affix
         self.strict = strict
         if lang in ("bn", "hi", "en"):
@@ -856,8 +942,13 @@ class SpellChecker:
         else:
             # Generic pack: alphabet from the dictionary itself
             # (capped; suggestion generation is quadratic in it).
+            # Stride-sample: .words may be sorted (packed flags),
+            # where the first 20k would miss later letters.
             chars: dict[str, int] = {}
-            for w in list(self.words)[:20000]:
+            _sample = list(self.words)
+            if len(_sample) > 20000:
+                _sample = _sample[::len(_sample) // 20000][:20000]
+            for w in _sample:
                 for ch in w:
                     if ch.isalpha() or ord(ch) > 0x250:
                         chars[ch] = chars.get(ch, 0) + 1

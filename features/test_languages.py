@@ -138,8 +138,8 @@ check("memory measure returns int", isinstance(
 # RAM optimize (owner rule): active bn+en must stay compact and
 # Hindi must not load for bn/en-only text. Structural checks +
 # a generous traced-memory bound in a fresh subprocess (measured
-# ~28 MB traced after load + typo checks, 2026-12-22; the old
-# dict indexes + eager Hindi load measured ~117 MB).
+# ~27.6 MB traced after load + typo checks, 2026-12-22 round 2
+# packed flags; ~29.9 MB before it, ~117 MB originally).
 from features.bn_check import BnEnChecker  # noqa: E402
 
 small = BnEnChecker(bn_words={"আমি", "স্কুলে", "যাব"},
@@ -159,6 +159,13 @@ check("affix flag sets interned",
 check("words view shares flags keys",
       len(c.bn.words) == len(c.bn.flags)
       and "স্কুল" in c.bn.words)
+check("flags packed (not dict), lookup intact",
+      type(c.bn.flags).__name__ == "_PackedFlags"
+      and type(c.en.flags).__name__ == "_PackedFlags"
+      and c.bn.flags.get("স্কুল") is not None
+      and c.bn.flags.get("স্কুলx") is None
+      and "school" in c.en.words
+      and len(c.en.words | {"zzz"}) == len(c.en.words) + 1)
 
 import subprocess  # noqa: E402
 
@@ -176,8 +183,8 @@ _ram = subprocess.run(
     capture_output=True, text=True,
     cwd=str(Path(__file__).resolve().parent.parent))
 _ram_mb = int(_ram.stdout.strip() or 0) / 1e6
-check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 45 MB",
-      _ram.returncode == 0 and 0 < _ram_mb < 45)
+check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 38 MB",
+      _ram.returncode == 0 and 0 < _ram_mb < 38)
 
 # ---- Worldwide registry (owner: all languages) ----
 from features.languages import (LANGUAGES as _L, registry_summary,
