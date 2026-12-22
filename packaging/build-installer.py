@@ -1,14 +1,14 @@
-"""Build the Bolun installers on the Windows CI runner.
+"""Build the Lingvox installers on the Windows CI runner.
 
 Owner order (2026-12-12): ONE professional installer file - the user
-downloads Bolun-Setup.exe, clicks it, everything installs inside.
+downloads Lingvox-Setup.exe, clicks it, everything installs inside.
 No visible zip downloads, no parts.
 
 This script builds, in order:
   1. dist/VoiceKeyboard-Setup.exe - the SLIM updater (12 MB). It is
      embedded inside the full installer and placed in the install
      dir for Update/Repair + silent --auto-update.
-  2. dist/Bolun-Setup.exe - the FULL installer with the whole
+  2. dist/Lingvox-Setup.exe - the FULL installer with the whole
      payload embedded (app + Bengali model + English model + the
      slim updater). Measured build-23 payload: 1,922,959,739 bytes
      total release assets, so the full installer is ~1.93 GB -
@@ -91,17 +91,17 @@ def main() -> int:
     # 3. Full one-file installer with the payload embedded.
     #    --add-data separator is ';' on Windows.
     full = pyinstaller(
-        "Bolun-Setup",
+        "Lingvox-Setup",
         ["--add-data", f"payload{os.pathsep}payload"])
 
     size = full.stat().st_size
-    print(f"Bolun-Setup.exe: {size:,} bytes "
+    print(f"Lingvox-Setup.exe: {size:,} bytes "
           f"({size / 1024 ** 3:.3f} GiB), "
           f"headroom to 2 GiB: "
           f"{(GITHUB_ASSET_LIMIT - size) / 1e6:.0f} MB")
     if size >= GITHUB_ASSET_LIMIT:
         raise SystemExit(
-            "Bolun-Setup.exe crosses GitHub's 2 GiB asset limit - "
+            "Lingvox-Setup.exe crosses GitHub's 2 GiB asset limit - "
             "payload must shrink before this can ship")
     return 0
 

@@ -1,4 +1,4 @@
-"""Bolun learning system — the offline engine learns, AI only teaches.
+"""Lingvox learning system — the offline engine learns, AI only teaches.
 
 Owner design (2026-12-22): hard sentences may go to an external AI
 (via the owner's light VPS gateway, no model on the server), but the

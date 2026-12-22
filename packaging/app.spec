@@ -191,7 +191,7 @@ else:
         "(the frozen app will look for it next to the exe or in "
         "~/.cache/voice-keyboard/)" % _silero_onnx)
 
-# Bolun app icon (owner named the app "Bolun" 2026-12-12). The ICO is
+# Lingvox app icon (artwork from the former Bolun branding). The ICO is
 # embedded as base64 text in bolun_icon_data.py (repo sync is UTF-8
 # only); decode it to app.ico here so the exe carries the icon.
 ICON = os.path.join(SPEC_DIR, "app.ico")
@@ -200,11 +200,11 @@ try:
     from bolun_icon_data import write_icon as _write_bolun_icon
     _write_bolun_icon(ICON)
 except Exception as _icon_exc:  # never fail the build over the icon
-    print("WARNING: Bolun icon decode failed: %s" % _icon_exc)
+    print("WARNING: Lingvox icon decode failed: %s" % _icon_exc)
 if not os.path.isfile(ICON):
     ICON = None
 
-# Windows version metadata: the exe identifies as Bolun in Explorer /
+# Windows version metadata: the exe identifies as Lingvox in Explorer /
 # Task Manager even though the file name stays VoiceKeyboard.exe
 # (internal name kept stable for the installer/updater paths).
 try:
@@ -217,11 +217,11 @@ try:
             StringFileInfo([StringTable("040904B0", [
                 StringStruct("CompanyName", "ShopMartify"),
                 StringStruct("FileDescription",
-                             "Bolun - Bengali and English voice typing"),
+                             "Lingvox - Voice typing & grammar checker"),
                 StringStruct("FileVersion", "1.0.0"),
                 StringStruct("InternalName", "VoiceKeyboard"),
                 StringStruct("OriginalFilename", "VoiceKeyboard.exe"),
-                StringStruct("ProductName", "Bolun"),
+                StringStruct("ProductName", "Lingvox"),
                 StringStruct("ProductVersion", "1.0.0"),
             ])]),
             VarFileInfo([VarStruct("Translation", [1033, 1200])]),

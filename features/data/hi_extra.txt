@@ -1,4 +1,4 @@
-# Bolun-curated Hindi teaching list: common modern words, names,
+# Lingvox-curated Hindi teaching list: common modern words, names,
 # tech/loanwords and accepted variants the hi_IN .dic misses.
 # Factual standard spellings, curated 2026-12-22.
 स्मार्टफोन

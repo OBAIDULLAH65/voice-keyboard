@@ -1,4 +1,4 @@
-"""Settings window for VoiceKeyboard.
+"""Settings window for Lingvox.
 
 Fields (all bound to ui.config.Config):
   - model path      (file picker)
@@ -81,7 +81,7 @@ class SettingsWindow(QDialog):
     def __init__(self, config: Config, parent: QWidget | None = None):
         super().__init__(parent)
         self._config = config
-        self.setWindowTitle("VoiceKeyboard — Settings")
+        self.setWindowTitle("Lingvox — Settings")
         self.setMinimumSize(460, 340)
 
         form = QFormLayout()

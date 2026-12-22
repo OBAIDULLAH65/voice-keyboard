@@ -1,4 +1,4 @@
-"""Bolun app icon, embedded as base64.
+"""Lingvox app icon, embedded as base64.
 
 The icon ships as text because the repo sync route is UTF-8 only --
 binary .ico/.png files cannot be pushed that way. app.spec decodes

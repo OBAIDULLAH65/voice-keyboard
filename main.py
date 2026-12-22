@@ -162,12 +162,12 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
     popups for clean segments."""
     cfg = load_config()
     if not cfg.bn_check_enabled:
-        tray.show_info("Bolun", "বানান পরীক্ষা বন্ধ আছে (Settings)")
+        tray.show_info("Lingvox", "বানান পরীক্ষা বন্ধ আছে (Settings)")
         return
     text = _last_typed["text"].strip()
     if not text:
         tray.show_info(
-            "Bolun",
+            "Lingvox",
             "আগে কিছু বলুন — শেষ লেখাটাই বানান পরীক্ষা হবে।")
         return
     try:
@@ -474,7 +474,7 @@ def start_meeting_notes(tray: TrayApp, notes_state: dict | None = None) -> None:
         tray.set_status("error", msg)
         log.warning(msg)
         try:
-            tray.show_warning("Bolun — meeting notes", msg)
+            tray.show_warning("Lingvox — meeting notes", msg)
         except Exception:
             pass
         return
@@ -1002,7 +1002,7 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 tray.set_status("error", result["detail"])
                 log.warning("Typing blocked (%s): %s", status, result["detail"])
                 try:
-                    tray.show_warning("Bolun did not type",
+                    tray.show_warning("Lingvox did not type",
                                       result["detail"])
                 except Exception:
                     pass
@@ -1284,7 +1284,7 @@ def main(argv: list[str] | None = None) -> int:
         _time.sleep(delay)
         from vk_typing import safe_type
         cfg = load_config()
-        result = safe_type(" ".join(rest) or "Bolun test", app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+        result = safe_type(" ".join(rest) or "Lingvox test", app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
         print("TYPE-TEST", result, flush=True)
         return 0 if result["status"] in ("typed", "pasted") else 1
     if "--engine-smoke-test" in args:
@@ -1293,7 +1293,7 @@ def main(argv: list[str] | None = None) -> int:
         rest = args[args.index("--engine-smoke-test") + 1:]
         return _run_engine_smoke_test(rest)
     app = QApplication(argv or sys.argv)
-    app.setApplicationName("Bolun")
+    app.setApplicationName("Lingvox")
     try:
         from ui.icon_data import app_icon
         app.setWindowIcon(app_icon())
@@ -1317,7 +1317,7 @@ def main(argv: list[str] | None = None) -> int:
     if not _ensure_single_instance():
         # A copy is already running in the tray - tell the user and quit.
         # The balloon needs a moment to render, so quit on a timer.
-        tray.show_warning("Bolun", "Bolun already running")
+        tray.show_warning("Lingvox", "Lingvox already running")
         QTimer.singleShot(4000, app.quit)
         return app.exec()
     check_sutonny_font(tray)
@@ -1350,11 +1350,11 @@ def main(argv: list[str] | None = None) -> int:
         window.set_models_status(
             False, "missing — run the installer again")
     # Owner order 2026-12-16: the small side widget is the primary
-    # surface — Bolun opens as the widget only; the full window opens
+    # surface — Lingvox opens as the widget only; the full window opens
     # from the widget expand button, never required for ON/OFF.
     window.hide()
-    tray.show_info("Bolun",
-                   "Bolun পাশে ছোট হয়ে আছে — ON চাপলেই লেখা শুরু")
+    tray.show_info("Lingvox",
+                   "Lingvox পাশে ছোট হয়ে আছে — ON চাপলেই লেখা শুরু")
 
     # Build-9 fail-fast engine check: the engine loads LAZILY at the
     # first transcription, so a broken engine used to hide behind the
@@ -1391,11 +1391,11 @@ def main(argv: list[str] | None = None) -> int:
     # "when a new version comes, Mim must never uninstall/reinstall").
     # The shortcut opens the app directly (Chrome-style launch); a
     # worker thread asks GitHub for the newest release tag. When a
-    # newer version exists (or a model file is missing), Bolun
+    # newer version exists (or a model file is missing), Lingvox
     # applies it ITSELF: after a short delay, once the user is not
     # dictating, it launches the installer copy in --auto-update
     # mode (silent: downloads only what changed, models/settings
-    # kept, replaces files, relaunches Bolun) and quits. Opening is
+    # kept, replaces files, relaunches Lingvox) and quits. Opening is
     # never blocked; a failed download changes nothing and the next
     # launch retries. The note + button remain as a manual fallback.
     update_check_emitter = _UpdateCheckEmitter()
@@ -1467,7 +1467,7 @@ def main(argv: list[str] | None = None) -> int:
                      result["installed"])
 
     threading.Thread(target=_startup_update_check, daemon=True).start()
-    # Re-check every 6 hours while Bolun stays open, so a version
+    # Re-check every 6 hours while Lingvox stays open, so a version
     # released mid-day also lands by itself.
     _update_recheck = QTimer()
     _update_recheck.setInterval(6 * 60 * 60 * 1000)
@@ -1525,7 +1525,7 @@ def main(argv: list[str] | None = None) -> int:
     tray.status_changed.connect(
         lambda st, msg='': widget.set_status_text(
             ('⚠ ' + msg[:34]) if st == 'error' and msg else
-            ('● Listening — বলুন' if st == 'listening' else 'Bolun — OFF')))
+            ('● Listening — বলুন' if st == 'listening' else 'Lingvox — OFF')))
 
     def _widget_moved(x: int, y: int) -> None:
         try:
@@ -1547,7 +1547,7 @@ def main(argv: list[str] | None = None) -> int:
         tray.set_status("error", msg)
         log.warning(msg)
         try:
-            tray.show_warning("Bolun — no microphone", msg)
+            tray.show_warning("Lingvox — no microphone", msg)
         except Exception:
             pass
 
@@ -1742,7 +1742,7 @@ def main(argv: list[str] | None = None) -> int:
     window.quit_requested.connect(app.quit)
     window.closed_to_tray.connect(
         lambda: tray.show_info(
-            "Bolun", "Bolun ট্রে-তে চলছে"))
+            "Lingvox", "Lingvox ট্রে-তে চলছে"))
 
     # No admin rights are needed or used: if the hotkey cannot be
     # registered (e.g. the `keyboard` package is missing, or the hook

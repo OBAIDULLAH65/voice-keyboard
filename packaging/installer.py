@@ -1,7 +1,7 @@
-"""Bolun - one-file Windows installer / updater.
+"""Lingvox - one-file Windows installer / updater.
 
-Bolun is the app's name (owner, 2026-12-12); internal file
-names (VoiceKeyboard.exe, zip assets, install folder) stay stable
+Lingvox is the product name (owner, 2026-12-22; formerly Bolun);
+internal file names (VoiceKeyboard.exe, zip assets, install folder) stay stable
 so updates keep working.
 
 KEEP THIS FILE PURE ASCII: the CI stamp step reads it with
@@ -9,7 +9,7 @@ pathlib read_text() on a Windows runner (cp1252 default), so any
 non-ASCII character (e.g. Bengali) fails build-installer with
 UnicodeDecodeError (build-21, 2026-12-12).
 
-Double-click Bolun-Setup.exe and it does everything itself:
+Double-click Lingvox-Setup.exe and it does everything itself:
   1. Installs into %LOCALAPPDATA%\\VoiceKeyboard (no admin needed).
   2. The release installer EMBEDS the whole payload (app + both
      models, owner order 2026-12-12: one professional installer file,
@@ -27,7 +27,7 @@ Double-click Bolun-Setup.exe and it does everything itself:
      button launches it from there) and puts a Desktop shortcut on
      VoiceKeyboard.exe itself -- click opens the app directly, no
      network check, no download, ever (build-9, Chrome-style launch).
-  6. Shows a Finish screen with an "Open Bolun" button.
+  6. Shows a Finish screen with an "Open Lingvox" button.
 
 Build-13: a real window, not a black console. The installer is frozen
 windowed (PyInstaller --windowed), so it shows a Tkinter window with a
@@ -98,7 +98,7 @@ QWEN_FILES = tuple(
 )
 DISTIL_MARKER = Path("models") / "distil-small-en" / "model.bin"
 
-USER_AGENT = "Bolun-Setup/1.0"
+USER_AGENT = "Lingvox-Setup/1.0"
 
 PAYLOAD_DIRNAME = "payload"
 # The slim updater copy embedded inside the full installer, placed in
@@ -481,11 +481,12 @@ def start_menu_dir() -> Path | None:
 
 
 def remove_old_shortcuts(dirs) -> None:
-    """Drop pre-Bolun shortcuts so only the Bolun icon remains."""
+    """Drop pre-Lingvox shortcuts so only the Lingvox icon remains."""
     for folder in dirs:
         if folder is None:
             continue
-        for name in ("VoiceKeyboard.lnk", "VoiceKeyboard.bat"):
+        for name in ("VoiceKeyboard.lnk", "VoiceKeyboard.bat",
+                     "Bolun.lnk", "Bolun.bat"):
             try:
                 (folder / name).unlink(missing_ok=True)
             except OSError:
@@ -513,7 +514,7 @@ def is_complete(install_dir: Path) -> bool:
 
 def create_shortcut(target: Path, desktop_dir: Path,
                     icon: Path | None = None) -> str:
-    """Bolun shortcut pointing at *target* (the app exe).
+    """Lingvox shortcut pointing at *target* (the app exe).
 
     Tries, in order: pywin32 winshell (.lnk) -> PowerShell WScript.Shell
     (.lnk) -> plain .bat launcher (last resort). Returns which path was
@@ -521,12 +522,12 @@ def create_shortcut(target: Path, desktop_dir: Path,
     """
     desktop_dir.mkdir(parents=True, exist_ok=True)
     target = target.resolve()
-    lnk = desktop_dir / "Bolun.lnk"
+    lnk = desktop_dir / "Lingvox.lnk"
     try:
         import winshell  # pywin32; Windows only, may be absent
         with winshell.shortcut(str(lnk)) as link:
             link.path = str(target)
-            link.description = "Bolun - Bengali and English voice typing"
+            link.description = "Lingvox - Voice typing & grammar checker"
             link.working_directory = str(target.parent)
             if icon is not None:
                 try:
@@ -542,7 +543,7 @@ def create_shortcut(target: Path, desktop_dir: Path,
         f"'{str(lnk).replace(chr(39), chr(39) * 2)}'); "
         f"$s.TargetPath = '{str(target).replace(chr(39), chr(39) * 2)}'; "
         f"$s.WorkingDirectory = '{str(target.parent).replace(chr(39), chr(39) * 2)}'; "
-        "$s.Description = 'Bolun - Bengali and English voice typing'; "
+        "$s.Description = 'Lingvox - Voice typing & grammar checker'; "
         + (f"$s.IconLocation = '{str(icon).replace(chr(39), chr(39) * 2)},0'; "
            if icon is not None else "")
         + "$s.Save()"
@@ -559,12 +560,12 @@ def create_shortcut(target: Path, desktop_dir: Path,
     except Exception as exc:  # noqa: BLE001 - fall through to .bat
         _info(f"PowerShell shortcut failed ({exc}); using .bat fallback.")
 
-    bat = desktop_dir / "Bolun.bat"
+    bat = desktop_dir / "Lingvox.bat"
     bat.write_text(f'@echo off\r\nstart "" "{target}"\r\n', encoding="utf-8")
     return "plain .bat"
 
 
-# Bolun app icon, embedded (same payload as bolun_icon_data.py; the
+# Lingvox app icon, embedded (same payload as bolun_icon_data.py; the
 # installer is frozen standalone, so it cannot import the sibling
 # module). Written into the install folder as bolun.ico and used as
 # the Desktop / Start-menu shortcut icon.
@@ -1590,7 +1591,7 @@ def write_app_icon(install_dir: Path) -> Path | None:
         dest.write_bytes(_base64.b64decode(_ICON_ICO_B64))
         return dest
     except Exception as exc:  # noqa: BLE001 - icon is not fatal
-        _info(f"WARNING: could not write the Bolun icon ({exc}).")
+        _info(f"WARNING: could not write the Lingvox icon ({exc}).")
         return None
 
 
@@ -1663,9 +1664,9 @@ def _copy_or_download(source_dir: Path | None, tag: str,
 
     for name in sorted(wanted):
         dest = workdir / name
-        _phase("Preparing Bolun ...")
+        _phase("Preparing Lingvox ...")
         try:
-            download(asset_url(tag, name), dest, "Bolun")
+            download(asset_url(tag, name), dest, "Lingvox")
         except urllib.error.HTTPError as exc:
             _error(f"Download of {name} failed (HTTP {exc.code}). "
                    "Nothing was installed or changed.")
@@ -1685,7 +1686,7 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
 
     reporter: a _HeadlessReporter / _GuiReporter (default: headless).
     auto_launch: False in GUI mode -- the Finish screen's
-    "Open Bolun" button launches the app instead, so the
+    "Open Lingvox" button launches the app instead, so the
     user sees the result first.
     """
     if reporter is not None:
@@ -1699,7 +1700,7 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
                       f"installing it now, auto-update will "
                       f"move to {tag} by itself.")
                 tag = DEFAULT_TAG
-    _info(f"Bolun installer - release {tag}")
+    _info(f"Lingvox installer - release {tag}")
     _info(f"Install folder: {install_dir}")
     current = installed_version(install_dir)
     # Build-9 (Chrome-style launch): download ONLY what is actually
@@ -1757,7 +1758,7 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
             kill_app()
             models_dir = install_dir / "models"
             try:
-                _phase("Installing Bolun ...")
+                _phase("Installing Lingvox ...")
                 if APP_ZIP in needed:
                     extract_app_zip(Path(zips[Path(APP_ZIP)]), install_dir)
                 if QWEN_ZIP in needed:
@@ -1818,7 +1819,7 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
             elif mine != target:
                 _info("WARNING: no slim updater copy embedded; "
                       "updates from the app will need a fresh "
-                      "Bolun-Setup.exe download.")
+                      "Lingvox-Setup.exe download.")
         except OSError as exc:
             _info(f"WARNING: could not copy the installer into "
                   f"{install_dir} ({exc}); updates from the app "
@@ -1833,21 +1834,21 @@ def install(tag: str, install_dir: Path, desktop_dir: Path,
     remove_old_shortcuts([desktop_dir, menu_dir])
     try:
         method = create_shortcut(shortcut_target, desktop_dir, icon)
-        _info(f"Desktop shortcut 'Bolun' created ({method}).")
+        _info(f"Desktop shortcut 'Lingvox' created ({method}).")
     except Exception as exc:  # noqa: BLE001 - shortcut is not fatal
         _info(f"WARNING: could not create the Desktop shortcut ({exc}). "
-              f"Run {shortcut_target} directly to open Bolun.")
+              f"Run {shortcut_target} directly to open Lingvox.")
     if menu_dir is not None:
         try:
             method = create_shortcut(shortcut_target, menu_dir, icon)
-            _info(f"Start-menu shortcut 'Bolun' created ({method}).")
+            _info(f"Start-menu shortcut 'Lingvox' created ({method}).")
         except Exception as exc:  # noqa: BLE001 - not fatal
             _info(f"WARNING: could not create the Start-menu "
                   f"shortcut ({exc}).")
 
     if auto_launch:
         if launch_app(install_dir):
-            _info("Bolun is starting.")
+            _info("Lingvox is starting.")
     return 0
 
 
@@ -1864,7 +1865,7 @@ def _message_box(text: str) -> None:
     try:
         import ctypes
         ctypes.windll.user32.MessageBoxW(None, text,
-                                         "Bolun Setup", 0x10)
+                                         "Lingvox Setup", 0x10)
     except Exception:
         pass
 
@@ -1889,7 +1890,7 @@ class _InstallerWindow:
         self.exit_code = 1
         self.done = False
 
-        root.title("Bolun Setup")
+        root.title("Lingvox Setup")
         root.geometry("540x420")
         root.resizable(False, False)
         try:
@@ -1899,11 +1900,11 @@ class _InstallerWindow:
             pass
 
         pad = {"padx": 16, "pady": 4}
-        title = tk.Label(root, text="Bolun Setup",
+        title = tk.Label(root, text="Lingvox Setup",
                          font=("Segoe UI", 16, "bold"), anchor="w")
         title.pack(fill="x", **pad)
         subtitle = tk.Label(
-            root, text="Installing Bolun and its voice models. "
+            root, text="Installing Lingvox and its voice models. "
                        "This takes a few minutes on first install.",
             font=("Segoe UI", 10), anchor="w", wraplength=500,
             justify="left")
@@ -1932,7 +1933,7 @@ class _InstallerWindow:
         btn_row = tk.Frame(root)
         btn_row.pack(fill="x", padx=16, pady=10)
         self.open_button = tk.Button(
-            btn_row, text="Open Bolun",
+            btn_row, text="Open Lingvox",
             font=("Segoe UI", 11, "bold"), state="disabled",
             command=self._on_open)
         self.open_button.pack(side="right", padx=(8, 0))
@@ -2052,7 +2053,7 @@ class _InstallerWindow:
         if launch_app(self.install_dir):
             self.root.destroy()
         else:
-            self._set_status("Could not start Bolun. "
+            self._set_status("Could not start Lingvox. "
                              "Use the Desktop shortcut.",
                              color="#d93025")
 
@@ -2083,9 +2084,9 @@ def _gui_smoke_test() -> int:
         from tkinter import ttk
 
         root = tk.Tk()
-        root.title("Bolun Setup")
+        root.title("Lingvox Setup")
         root.geometry("540x420")
-        tk.Label(root, text="Bolun Setup").pack()
+        tk.Label(root, text="Lingvox Setup").pack()
         bar = ttk.Progressbar(root, orient="horizontal", length=500,
                               mode="determinate", maximum=100)
         bar.pack()
@@ -2114,8 +2115,8 @@ def main(argv: list[str] | None = None) -> int:
     """CLI: --tag, --source-dir (offline test), --install-dir,
     --desktop-dir, --headless, --gui-smoke-test."""
     parser = argparse.ArgumentParser(
-        prog="Bolun-Setup",
-        description="Install or update Bolun (app + models), "
+        prog="Lingvox-Setup",
+        description="Install or update Lingvox (app + models), "
                     "then launch it. One file, no manual steps.")
     parser.add_argument("--tag", default=None,
                         help="release tag to install (default: newest "
@@ -2133,7 +2134,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--auto-update", action="store_true",
                         help="silent self-update: no window, download "
                              "only what changed (models/settings "
-                             "kept), replace, relaunch Bolun. The "
+                             "kept), replace, relaunch Lingvox. The "
                              "app launches this itself when a new "
                              "version exists; the owner never "
                              "uninstalls/reinstalls.")
@@ -2166,7 +2167,7 @@ def main(argv: list[str] | None = None) -> int:
     source_dir = Path(args.source_dir) if args.source_dir else None
 
     if args.auto_update:
-        _info(f"Bolun auto-update to {tag} (silent).")
+        _info(f"Lingvox auto-update to {tag} (silent).")
         return install(tag, install_dir, desktop_dir, source_dir,
                        reporter=_HeadlessReporter(), auto_launch=True)
 
@@ -2186,7 +2187,7 @@ def main(argv: list[str] | None = None) -> int:
         code = install(tag, install_dir, desktop_dir, source_dir,
                        reporter=_HeadlessReporter(), auto_launch=True)
         if code != 0:
-            _message_box("Bolun install failed.\n\nLog: "
+            _message_box("Lingvox install failed.\n\nLog: "
                          f"{_filelog().path}")
         return code
 

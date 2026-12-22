@@ -1,6 +1,6 @@
-# Bolun (বলুন) — Windows voice-typing keyboard (v1: Bengali + English)
+# Lingvox — Voice Typing & Grammar Checker (Windows)
 
-Bolun is the app's name (owner, 2026-12-12). Internal file names (VoiceKeyboard.exe, release zip assets, install folder) keep the old name so the installer/updater paths stay stable.
+Lingvox is the product name (owner, 2026-12-22; formerly Bolun). Internal file names (VoiceKeyboard.exe, release zip assets, install/config folders) keep the old name so existing users' settings, models, installer and updater paths stay stable — no migration needed.
 
 Speak Bengali (or English); the app types at the cursor in any Windows
 app. Default Bengali output is SutonnyMJ; browsers always get Unicode.

@@ -1,4 +1,4 @@
-# Bolun বানান পরীক্ষা - Windows test (free GitHub-hosted runner).
+# Lingvox বানান পরীক্ষা - Windows test (free GitHub-hosted runner).
 # Real Windows (windows-latest), not the owner's laptop: proves the
 # spell-check code, panel UI and dictionary bundling work on Windows.
 # Live dictation / bubble-at-cursor still needs the owner's laptop.
@@ -61,6 +61,10 @@ jobs:
       - name: feature test_vocab_import
         continue-on-error: true
         run: python features/test_vocab_import.py
+
+      - name: Lingvox branding / legacy-path tests
+        if: always()
+        run: python features/test_branding.py
 
       - name: Learning system tests
         if: always()
@@ -213,13 +217,13 @@ jobs:
           Get-ChildItem payload-test\*.zip | ForEach-Object {
             Write-Host "$($_.Name) $($_.Length) bytes" }
 
-      - name: Build one-file installer (Bolun-Setup)
+      - name: Build one-file installer (Lingvox-Setup)
         if: always()
         shell: pwsh
         run: |
           python -m PyInstaller --onefile --windowed --noconfirm `
-            --name Bolun-Setup-Test packaging/installer.py
-          if (-not (Test-Path dist/Bolun-Setup-Test.exe)) {
+            --name Lingvox-Setup-Test packaging/installer.py
+          if (-not (Test-Path dist/Lingvox-Setup-Test.exe)) {
             throw "installer exe missing" }
           Write-Host "installer built"
 
@@ -227,9 +231,9 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $install = "$env:RUNNER_TEMP\BolunInstall"
-          $desktop = "$env:RUNNER_TEMP\BolunDesktop"
-          $p = Start-Process -FilePath '.\dist\Bolun-Setup-Test.exe' `
+          $install = "$env:RUNNER_TEMP\LingvoxInstall"
+          $desktop = "$env:RUNNER_TEMP\LingvoxDesktop"
+          $p = Start-Process -FilePath '.\dist\Lingvox-Setup-Test.exe' `
             -ArgumentList '--headless','--tag','build-spelltest',`
               '--source-dir','payload-test',`
               '--install-dir',$install,'--desktop-dir',$desktop `
@@ -263,7 +267,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $exe = "$env:RUNNER_TEMP\BolunInstall\VoiceKeyboard.exe"
+          $exe = "$env:RUNNER_TEMP\LingvoxInstall\VoiceKeyboard.exe"
           $out = & $exe 2>&1 | Out-String
           Write-Host $out
           if ($LASTEXITCODE -ne 0) { throw "installed exe failed" }
@@ -275,15 +279,15 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $install = "$env:RUNNER_TEMP\BolunInstall"
-          $desktop = "$env:RUNNER_TEMP\BolunDesktop"
+          $install = "$env:RUNNER_TEMP\LingvoxInstall"
+          $desktop = "$env:RUNNER_TEMP\LingvoxDesktop"
           $cfgDir = Join-Path $env:APPDATA 'VoiceKeyboard'
           New-Item -ItemType Directory -Force $cfgDir | Out-Null
           '{"sentinel":"keep-me"}' |
             Set-Content (Join-Path $cfgDir 'config.json')
           'keep-me' | Set-Content `
             (Join-Path $install 'models\qwen3-asr-bn\user-sentinel.txt')
-          $p = Start-Process -FilePath '.\dist\Bolun-Setup-Test.exe' `
+          $p = Start-Process -FilePath '.\dist\Lingvox-Setup-Test.exe' `
             -ArgumentList '--headless','--tag','build-spelltest2',`
               '--source-dir','payload-test',`
               '--install-dir',$install,'--desktop-dir',$desktop `

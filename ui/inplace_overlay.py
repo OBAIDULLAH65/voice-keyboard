@@ -3,12 +3,12 @@
 One small transparent, always-on-top, non-activating window per
 wrong word, drawing only a wavy underline strip at the word's
 bottom edge (the word itself stays clickable/typeable — only the
-underline strip is Bolun's). Clicking a mark opens a card beside
+underline strip is Lingvox's). Clicking a mark opens a card beside
 the word with the Bengali explanation and suggestion buttons; text
 changes ONLY when the user clicks a suggestion (accept-only,
 never auto-fix). Dismissing one mark leaves the others up.
 
-Marks hide on: foreground-window change (Bolun's own mark/card
+Marks hide on: foreground-window change (Lingvox's own mark/card
 windows excepted — clicking a mark must not hide its card), rect
 drift of ANY mark (scroll/move/reflow), caret leaving the segment
 end (typed more / clicked away — accept would otherwise
@@ -44,7 +44,7 @@ _NO_FOCUS_FLAGS = (
 class UnderlineMark(QWidget):
     """Transparent click target drawing one wavy underline strip.
 
-    Only the strip under the word is Bolun's window; the word
+    Only the strip under the word is Lingvox's window; the word
     itself remains clickable for normal editing/selection.
     ``rect`` is in Qt logical pixels.
     """
