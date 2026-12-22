@@ -2863,6 +2863,38 @@ def test_teaching_2026_12_23b():
         iss = c.check(text)
         assert not iss, (text, iss)
 
+
+def test_teaching_2026_12_23c_sadhu_uncountable_hi_kin():
+    c = get_checker()
+    bad = (
+        ("ইহা সত্যি কথা।", "ইহা", "এটা"),
+        ("উহা আমি জানি না।", "উহা", "ওটা"),
+        ("কেহ আসেনি আজ।", "কেহ", "কেউ"),
+        ("কেহই জানে না।", "কেহই", "কেউই"),
+        ("She gave me a advice yesterday.", "a", "some"),
+        ("I need a information about the train.", "a", "some"),
+        ("He has a equipments.", "a", "some"),
+        ("We need a machineries.", "a", "some"),
+        ("She bought a jewelries.", "a", "some"),
+        ("मेरी पिता ऑफिस गए हैं।", "मेरी", "मेरे"),
+        ("मेरी दादा गाँव में रहते हैं।", "मेरी", "मेरे"),
+        ("उसकी मामा आए हैं।", "उसकी", "उसके"),
+        ("उसका किताबें खो गईं।", "उसका", "उसकी"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text) if i.word == word]
+        assert iss and iss[0].suggestions[:1] == [want], (text, iss)
+    good = (
+        "এটা সত্যি কথা।", "কেউ আসেনি আজ।", "তিনি ইহা জানিতেন।",
+        "ইহা সত্য।", "She gave me advice yesterday.",
+        "An apple a day keeps the doctor away.",
+        "मेरे पिता ऑफिस गए हैं।", "मेरा पिता घर पर हैं।",
+        "उसकी किताबें खो गईं।",
+    )
+    for text in good:
+        iss = [i for i in c.check(text) if i.severity == "error"]
+        assert not iss, (text, iss)
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

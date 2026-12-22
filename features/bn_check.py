@@ -2486,7 +2486,7 @@ BN_SADHU_TO_CHOLITO.update({
     # Round 12 সাধু pronouns / imperative -হ forms.
     "ইহারা": "এরা", "উহারা": "ওরা", "কাহারা": "কারা",
     "যাহারা": "যারা", "ইহাদের": "এদের", "উহাদের": "ওদের",
-    "কাহাদের": "কাদের", "যাহাদের": "যাদের", "কেহ": "কেউ",
+    "কাহাদের": "কাদের", "যাহাদের": "যাদের", "কেহ": "কেউ", "কেহই": "কেউই",
     # Round 14: causative variant spellings.
     "শুনাইয়া": "শুনিয়ে", "শুনাইল": "শোনাল",
     "শুনাইতেছে": "শোনাচ্ছে", "শুনাইতেছেন": "শোনাচ্ছেন",
@@ -3000,7 +3000,8 @@ EN_UNCOUNTABLE = {  # wrong plural -> singular
     "machineries": "machinery", "baggages": "baggage",
     "sheeps": "sheep", "deers": "deer", "aircrafts": "aircraft",
     "staffs": "staff", "trainings": "training",
-    "jewelleries": "jewellery", "poetries": "poetry",
+    "jewelleries": "jewellery", "jewelries": "jewellery",
+    "evidences": "evidence", "poetries": "poetry",
     "stationaries": "stationery", "furnitures2": "furniture",
     # Round 9: irregular / -f/-o plurals (wrong plural ->
     # standard plural; both-correct forms like mangos,
@@ -10391,7 +10392,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             want = "an" if vowel_sound else "a"
             if nlow in ("historic", "historical", "hotel"):
                 want = low  # an historic / a historic both used
-            if low != want and not nxt[0].isupper():
+            if low != want and not nxt[0].isupper() and \
+                    nlow not in EN_UNCOUNTABLE_BASE and \
+                    nlow not in EN_UNCOUNTABLE:
                 sug = want.capitalize() if w[:1].isupper() else want
                 issues.append(_issue(start, end, w, "article",
                                      "en", [sug]))
@@ -10644,7 +10647,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(start, end, w, "tense", "en",
                                  [EN_VERB_3SG[low]]))
         # --- Uncountable / ESL ------------------------------------
-        if low in ("a", "an") and nlow in EN_UNCOUNTABLE_BASE \
+        if low in ("a", "an") and (nlow in EN_UNCOUNTABLE_BASE
+                or EN_UNCOUNTABLE.get(nlow) in
+                EN_UNCOUNTABLE_BASE) \
                 and not (idx + 2 < len(tokens) and tokens[
                     idx + 2][0].lower() in (
                         "company", "engineer", "developer",
@@ -14673,16 +14678,37 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "তেছেন", "ইবে", "ইল", "ইয়া", "ইলাম",
                         "ইলেন", "ইলে", "ছিলাম", "ছিলেন")):
             return False
+        if tw == _norm_bn("সত্যি"):
+            return True
+        if tw in {_norm_bn(x) for x in (
+                "আজ", "এখন", "না", "নেই")}:
+            # Weak markers: also occur in সাধু prose
+            # (ইহারা কেহই আসিল না), so they only count when
+            # no সাধু verb form is present.
+            return not any(
+                x in BN_SADHU_TO_CHOLITO and x.endswith(
+                    ("িল", "িলেন", "িলাম", "িয়া", "িবে",
+                     "তেছে", "তেছি", "তেছেন"))
+                for x in bn_words)
+        if tw.endswith(_norm_bn("নি")) and len(tw) >= 4 and \
+                tw not in {_norm_bn(x) for x in (
+                    "তিনি", "যিনি", "ইনি", "উনি")}:
+            return True  # negative -নি (আসেনি), সাধু: আসে নাই
         return tw.endswith(("লাম", "লেন", "ছি", "ছে", "ছেন", "ছো"))
     _sadhu_count = sum(
         1 for w in bn_words
         if w in BN_SADHU_TO_CHOLITO
         or _bn_sadhu_causative_fix(w))
-    if any(_cholito_marker(w) for w in bn_words) \
-            or _sadhu_count == 1:
+    _marker = any(_cholito_marker(w) for w in bn_words)
+    _weak_sadhu = {_norm_bn(x) for x in (
+        "ইহা", "উহা", "কেহ", "কেহই", "তাহা", "যাহা")}
+    if _marker or _sadhu_count == 1:
         for w, start, end, lang in tokens:
             if lang == "bn" and not (
-                    bn_checker is not None
+                    _norm_bn(w) in _weak_sadhu and not _marker) \
+                    and not (
+                    _norm_bn(w) not in _weak_sadhu
+                    and bn_checker is not None
                     and _norm_bn(w) in bn_checker.extra
                     and bn_checker.freq_rank.get(
                         _norm_bn(w), 99999) < 10000) and (
@@ -15411,6 +15437,27 @@ def _hi_grammar_issues(text, tokens):
                 and prev not in ("लड़कों", "बच्चों", "लोगों",
                                  "छात्रों", "घरों", "किताबों"):
             fix, why = "की", "स्त्रीलिंग संज्ञा से पहले की आता है।"
+        # Honorific kin (पिता/दादा/मामा...) take oblique मेरे/उसके,
+        # never feminine मेरी/उसकी. मेरा पिता stays unflagged.
+        if fix is None and nxt in (
+                "पिता", "दादा", "नाना", "मामा", "चाचा", "ताऊ",
+                "फूफा", "जीजा", "ससुर") and w in (
+                "मेरी", "तेरी", "उसकी", "इसकी", "आपकी",
+                "हमारी", "तुम्हारी", "किसकी", "जिसकी", "अपनी"):
+            fix = {"मेरी": "मेरे", "तेरी": "तेरे",
+                   "उसकी": "उसके", "इसकी": "इसके",
+                   "आपकी": "आपके", "हमारी": "हमारे",
+                   "तुम्हारी": "तुम्हारे", "किसकी": "किसके",
+                   "जिसकी": "जिसके", "अपनी": "अपने"}[w]
+            why = "बड़ों के लिए मेरे/उसके जैसा सम्मानजनक रूप आता है।"
+        # Feminine plural noun: उसका किताबें -> उसकी किताबें.
+        if fix is None and w in _HI_ADJ_PAIRS and nxt in (
+                "किताबें", "लड़कियाँ", "गाड़ियाँ", "कहानियाँ",
+                "बातें", "रातें", "औरतें", "महिलाएँ", "बेटियाँ",
+                "बहनें", "कविताएँ", "तस्वीरें", "खिड़कियाँ",
+                "दुकानें", "समस्याएँ", "ख़बरें", "खबरें"):
+            fix, why = _HI_ADJ_PAIRS[w], \
+                "स्त्रीलिंग बहुवचन संज्ञा से पहले स्त्रीलिंग रूप आता है।"
         # Attributive adjective/possessive + noun gender.
         if fix is None and w in _HI_ADJ_PAIRS and nxt in _HI_FEM_NOUNS:
             fix, why = _HI_ADJ_PAIRS[w], \
