@@ -137,9 +137,12 @@ check("memory measure returns int", isinstance(
 
 # RAM optimize (owner rule): active bn+en must stay compact and
 # Hindi must not load for bn/en-only text. Structural checks +
-# a generous traced-memory bound in a fresh subprocess (measured
-# ~27.6 MB traced after load + typo checks, 2026-12-22 round 2
-# packed flags; ~29.9 MB before it, ~117 MB originally).
+# a traced-memory bound in a fresh subprocess (measured ~23.6 MB
+# traced after load + typo checks, 2026-12-23 round 3 packed
+# freq blob + 'H' id/rank/count arrays + packed deletion vocab;
+# ~27.4 MB before it, ~117 MB originally). Idle unload must
+# actually hand the memory back (measured drop ~15 MB in this
+# script, ~24.6 MB with bn suggest indexes built).
 from features.bn_check import BnEnChecker  # noqa: E402
 
 small = BnEnChecker(bn_words={"আমি", "স্কুলে", "যাব"},
@@ -166,25 +169,46 @@ check("flags packed (not dict), lookup intact",
       and c.bn.flags.get("স্কুলx") is None
       and "school" in c.en.words
       and len(c.en.words | {"zzz"}) == len(c.en.words) + 1)
+check("freq packed blob, lookup intact",
+      not hasattr(c.bn.freq_rank, "_words")
+      and c.bn.freq_rank.get("স্কুল", 99999) < 30000
+      and c.en.freq_rank.get("school", 99999) < 30000
+      and "school" in c.en.freq_rank
+      and c.en.freq_rank.get("zzzqqq") is None
+      and len(c.bn.freq_rank) >= 25000
+      and len(set(c.en.freq_rank)) == len(c.en.freq_rank))
+check("small id/rank arrays + packed deletion vocab",
+      c.bn.flags._ids.typecode == "H"
+      and c.en.flags._ids.typecode == "H"
+      and c.bn.freq_rank._ranks.typecode == "H"
+      and c.en._deletion_index.word_idx.typecode == "H"
+      and c.bn._deletion_index.words is None
+      and c.bn._phonetic_index.words is not None)
 
 import subprocess  # noqa: E402
 
 _ram_script = (
-    "import tracemalloc; tracemalloc.start();"
-    "from features.bn_check import get_checker;"
+    "import gc, tracemalloc; tracemalloc.start();"
+    "from features.bn_check import get_checker, unload_checker;"
     "c = get_checker();"
     "c.check('আমি স্কুলে যাবো। Teh schol is big.');"
     "c.check('সে বই পড়ছে। She recieved the mesage.');"
     "assert c._hi is None, 'hindi loaded for bn/en text';"
+    "print(tracemalloc.get_traced_memory()[0]);"
+    "del c; unload_checker(); gc.collect();"
     "print(tracemalloc.get_traced_memory()[0])"
 )
 _ram = subprocess.run(
     [sys.executable, "-c", _ram_script],
     capture_output=True, text=True,
     cwd=str(Path(__file__).resolve().parent.parent))
-_ram_mb = int(_ram.stdout.strip() or 0) / 1e6
-check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 38 MB",
-      _ram.returncode == 0 and 0 < _ram_mb < 38)
+_ram_lines = _ram.stdout.strip().splitlines()
+_ram_mb = int(_ram_lines[0]) / 1e6 if _ram_lines else 0
+_idle_mb = int(_ram_lines[1]) / 1e6 if len(_ram_lines) > 1 else 0
+check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 30 MB",
+      _ram.returncode == 0 and 0 < _ram_mb < 30)
+check(f"idle unload frees RAM {_ram_mb:.1f} -> {_idle_mb:.1f} MB",
+      _ram.returncode == 0 and _ram_mb - _idle_mb >= 10)
 
 # ---- Worldwide registry (owner: all languages) ----
 from features.languages import (LANGUAGES as _L, registry_summary,

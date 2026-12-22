@@ -352,22 +352,23 @@ class _PackedFlags:
     def __init__(self, flags: dict | None = None):
         if not flags:
             self._words = []
-            self._ids = array("I")
+            self._ids = array("H")
             self._sets = ()
             return
         sets: list[frozenset] = []
         set_id: dict[frozenset, int] = {}
         self._words = sorted(flags)
-        ids = array("I", bytes(4 * len(self._words)))
-        for i, w in enumerate(self._words):
+        for w in self._words:
             fl = flags[w]
-            j = set_id.get(fl)
-            if j is None:
-                j = len(sets)
-                set_id[fl] = j
+            if fl not in set_id:
+                set_id[fl] = len(sets)
                 sets.append(fl)
-            ids[i] = j
-        self._ids = ids
+        # RAM round 3: distinct flag sets number in the hundreds/
+        # low thousands, so ids fit array('H') (half the bytes);
+        # fall back to 'I' if a pack ever exceeds 65535 sets.
+        tc = "H" if len(sets) <= 65535 else "I"
+        self._ids = array(tc, (set_id[flags[w]]
+                               for w in self._words))
         self._sets = tuple(sets)
 
     def _find(self, word: str) -> int:
@@ -425,17 +426,42 @@ class _PackedIndex:
     search over the blob (UTF-8 byte order == codepoint order,
     so encoded keys compare exactly like the strings). The
     candidate SET returned is identical to the dict version.
+
+    RAM round 3: with pack_words=True the vocab itself is
+    stored as a UTF-8 blob + offsets and decoded on lookup.
+    The deletion vocab is decoded fresh from the packed
+    _FreqRank, so keeping it as 30k str objects would hand
+    back the freq packing win; the phonetic vocab shares its
+    str objects with _PackedFlags, so it keeps the plain list
+    (a blob would duplicate the dictionary text).
     """
 
-    __slots__ = ("blob", "offsets", "word_idx", "words")
+    __slots__ = ("blob", "offsets", "word_idx", "words",
+                 "_words_blob", "_words_offsets")
 
-    def __init__(self, words, pairs):
+    def __init__(self, words, pairs, pack_words=False):
         # words: list[str] (sorted by caller for determinism);
         # pairs: list[(key_bytes, word_index)], duplicates ok.
         pairs = sorted(set(pairs))
-        self.words = words
+        if pack_words:
+            self.words = None
+            self._words_offsets = array("I", [0]) \
+                * (len(words) + 1)
+            wblob = bytearray()
+            for i, w in enumerate(words):
+                wblob += w.encode("utf-8")
+                self._words_offsets[i + 1] = len(wblob)
+            self._words_blob = bytes(wblob)
+        else:
+            self.words = words
+            self._words_blob = None
+            self._words_offsets = None
         self.offsets = array("I", [0]) * (len(pairs) + 1)
-        self.word_idx = array("I", [0]) * len(pairs)
+        # RAM round 3: word ids fit array('H') when the vocab
+        # is <= 65536 words (en/hi deletion indexes); the bn
+        # phonetic vocab (~85k) keeps 'I'.
+        tc = "H" if len(words) <= 65536 else "I"
+        self.word_idx = array(tc, [0]) * len(pairs)
         blob = bytearray()
         for i, (key, wi) in enumerate(pairs):
             blob += key
@@ -455,59 +481,98 @@ class _PackedIndex:
                 hi = mid
         out = []
         i = lo
-        while i < len(self.word_idx) \
-                and blob[off[i]:off[i + 1]] == kb:
-            out.append(self.words[self.word_idx[i]])
-            i += 1
+        if self.words is not None:
+            while i < len(self.word_idx) \
+                    and blob[off[i]:off[i + 1]] == kb:
+                out.append(self.words[self.word_idx[i]])
+                i += 1
+        else:
+            woff, wblob = self._words_offsets, self._words_blob
+            while i < len(self.word_idx) \
+                    and blob[off[i]:off[i + 1]] == kb:
+                wi = self.word_idx[i]
+                out.append(wblob[woff[wi]:woff[wi + 1]]
+                           .decode("utf-8"))
+                i += 1
         return out
 
 
 class _FreqRank:
-    """{word: rank} as a sorted word list + array('I') ranks.
+    """{word: rank} packed as a sorted UTF-8 blob + offsets +
+    ranks array, like _PackedIndex/_BigramCounts.
 
-    Same .get()/in/len/iter surface the checker uses, without a
-    30k-entry dict table and 30k separate int objects per
-    language. Lookup is bisect over the sorted list.
+    RAM round 3 (2026-12-23): the sorted word list kept 30k
+    separate str objects per language (bn 2.12 MB + en 1.44 MB
+    deep-measured, only ~1/3 of them shared with the .dic
+    roots) plus a pointer list. The blob keeps the same words
+    in ~0.77 MB total; ranks fit array('H') at 30k entries.
+    Same .get()/in/len/iter surface the checker uses; lookup
+    is a binary search over the blob (UTF-8 byte order ==
+    codepoint order), iteration decodes on the fly.
     """
 
-    __slots__ = ("_words", "_ranks")
+    __slots__ = ("_blob", "_offsets", "_ranks")
 
     def __init__(self, items=()):
         # items: iterable of (word, rank); first rank wins.
         seen = {}
         for w, r in items:
             seen.setdefault(w, r)
-        self._words = sorted(seen)
-        self._ranks = array("I", (seen[w] for w in self._words))
+        words = sorted(seen)
+        ranks = [seen[w] for w in words]
+        tc = "H" if all(0 <= r <= 65535 for r in ranks) else "I"
+        self._ranks = array(tc, ranks)
+        self._offsets = array("I", [0]) * (len(words) + 1)
+        blob = bytearray()
+        for i, w in enumerate(words):
+            blob += w.encode("utf-8")
+            self._offsets[i + 1] = len(blob)
+        self._blob = bytes(blob)
 
     @classmethod
     def from_dict(cls, d):
         return cls(d.items())
 
+    def _find(self, word) -> int:
+        if not isinstance(word, str):
+            return -1
+        kb = word.encode("utf-8")
+        off, blob = self._offsets, self._blob
+        lo, hi = 0, len(self._ranks)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if blob[off[mid]:off[mid + 1]] < kb:
+                lo = mid + 1
+            else:
+                hi = mid
+        if lo < len(self._ranks) \
+                and blob[off[lo]:off[lo + 1]] == kb:
+            return lo
+        return -1
+
     def get(self, word, default=None):
-        i = bisect_left(self._words, word)
-        if i < len(self._words) and self._words[i] == word:
-            return self._ranks[i]
-        return default
+        i = self._find(word)
+        return self._ranks[i] if i >= 0 else default
 
     def __contains__(self, word):
-        i = bisect_left(self._words, word)
-        return i < len(self._words) and self._words[i] == word
+        return self._find(word) >= 0
 
     def __getitem__(self, word):
-        i = bisect_left(self._words, word)
-        if i < len(self._words) and self._words[i] == word:
-            return self._ranks[i]
-        raise KeyError(word)
+        i = self._find(word)
+        if i < 0:
+            raise KeyError(word)
+        return self._ranks[i]
 
     def __len__(self):
-        return len(self._words)
+        return len(self._ranks)
 
     def __iter__(self):
-        return iter(self._words)
+        off, blob = self._offsets, self._blob
+        return (blob[off[i]:off[i + 1]].decode("utf-8")
+                for i in range(len(self._ranks)))
 
     def __bool__(self):
-        return bool(self._words)
+        return bool(self._ranks)
 
 
 class _BigramCounts:
@@ -522,7 +587,11 @@ class _BigramCounts:
             ((a + "\x1f" + b).encode("utf-8"), n)
             for (a, b), n in items)
         self.offsets = array("I", [0]) * (len(pairs) + 1)
-        self.counts = array("I", [0]) * len(pairs)
+        # RAM round 3: counts are small (max 740 measured);
+        # array('H') when they fit, else 'I'.
+        tc = "H" if all(0 <= n <= 65535 for _, n in pairs) \
+            else "I"
+        self.counts = array(tc, [0]) * len(pairs)
         blob = bytearray()
         for i, (key, n) in enumerate(pairs):
             blob += key
@@ -1382,7 +1451,8 @@ class SpellChecker:
                 for i in range(len(w)):
                     pairs.append(
                         ((w[:i] + w[i + 1:]).encode("utf-8"), wi))
-            self._deletion_index = _PackedIndex(vocab, pairs)
+            self._deletion_index = _PackedIndex(
+                vocab, pairs, pack_words=True)
         idx = self._deletion_index
         found: set[str] = set(idx.get(low))
         for i in range(len(low)):
