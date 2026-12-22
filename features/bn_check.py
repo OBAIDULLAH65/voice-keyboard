@@ -5927,7 +5927,14 @@ def _rule_issues(text: str, tokens, strict: bool,
             if nw in _HONV20 and _bn_sent & _HON20 and not (
                     _bn_sent & {_norm_bn(x) for x in (
                         "সে", "তারা", "ছাত্র", "ছেলে",
-                        "মেয়ে", "বন্ধু", "ভাই", "বোন")}):
+                        "মেয়ে", "বন্ধু", "ভাই", "বোন",
+                        # 2026-12-23e: honorific noun in a
+                        # later clause (ছেলেরা বলল যে স্যার
+                        # আসবেন) is not this verb's subject.
+                        "যে")}) and not any(
+                        t.endswith(_norm_bn("রা"))
+                        and t[:-2] not in _HON20
+                        for t in _bn_sent):
                 _r18bn(w + "েন", "subject-verb")
 
             # --- Round 21 bn: case omission in fresh frames ---
@@ -18028,6 +18035,193 @@ def _bn_en_extra_issues(text, tokens):
                     severity="warning",
                     explanation="একই অর্থের দুই শব্দ পরপর "
                                 "বসে না।"))
+        # --- 2026-12-23e teaching: bn plural subject +
+        # honorific verb, bn/hi habitual + past, hi ergative
+        # ने, hi dative चाहिए (all warning, accept-only) ---
+        if lang == "bn":
+            _nw5 = _norm_bn(w)
+            _before5 = words[max(0, i - 4):i]
+            # ছেলেরা খেলছেন -> খেলছে: রা-plural subject takes
+            # the plain verb. তাঁরা/যাঁরা (honorific plural)
+            # and আমরা/তোমরা (own endings) never match; a
+            # clause marker (যে তিনি আসবেন) blocks it.
+            # Respected-group plurals keep the honorific
+            # verb (শিক্ষকরা/মহিলারা বসেন) and never match.
+            _honhead5 = {_norm_bn(y) for y in (
+                "শিক্ষক", "মহিলা", "নারী", "অতিথি",
+                "ডাক্তার", "অধ্যাপক", "ভদ্রলোক", "মন্ত্রী",
+                "কর্মকর্তা", "বিচারক", "ইমাম", "পরিচালক",
+                "অধ্যক্ষ", "প্রধান", "চেয়ারম্যান", "স্যার",
+                "ম্যাডাম", "বাবা", "মা", "দাদা", "নানা",
+                "চাচা", "মামা", "খালা", "ফুফু", "আপা",
+                "ভাইয়া")}
+            if any(_norm_bn(x).endswith(_norm_bn("রা"))
+                   and (_norm_bn(x)[:-3]
+                        if _norm_bn(x).endswith(
+                            _norm_bn("েরা"))
+                        else _norm_bn(x)[:-2])
+                   not in _honhead5
+                   and _norm_bn(x) not in {
+                       _norm_bn(y) for y in (
+                           "তাঁরা", "যাঁরা", "এঁরা", "ওঁরা",
+                           "আমরা", "তোমরা")}
+                   for x in _before5) and not any(
+                       _norm_bn(x) in {
+                           _norm_bn(y) for y in (
+                               "যে", "তিনি", "আপনি", "যখন",
+                               "যদি")} for x in _before5):
+                for _suf5, _rep5 in (
+                        ("চ্ছেন", "চ্ছে"), ("ছেন", "ছে"),
+                        ("লেন", "ল"), ("বেন", "বে"),
+                        ("তেন", "ত")):
+                    _nsuf5 = _norm_bn(_suf5)
+                    if _nw5.endswith(_nsuf5) and \
+                            len(_nw5) > len(_nsuf5) + 1:
+                        issues.append(_issue(
+                            st, en, w, "grammar", "bn",
+                            [_nw5[:-len(_nsuf5)]
+                             + _norm_bn(_rep5)],
+                            severity="warning",
+                            explanation="রা-বহুবচন কর্তার সঙ্গে "
+                                        "সাধারণ ক্রিয়া বসে "
+                                        "(ছেলেরা খেলছে)।"))
+                        break
+            # প্রতিদিন/রোজ + past-perfect -> present habit.
+            # গত সপ্তাহে প্রতিদিন গিয়েছিলাম is a past habit
+            # report and stays untouched.
+            if any(x in words for x in (
+                    "প্রতিদিন", "রোজ", "নিয়মিত",
+                    "সাধারণত")) and not any(
+                        x in words for x in (
+                            "গত", "আগের", "তখন")):
+                _hab5 = {
+                    "উঠেছিলাম": "উঠি", "উঠেছিল": "ওঠে",
+                    "গিয়েছিলাম": "যাই", "গিয়েছিল": "যায়",
+                    "পড়েছিলাম": "পড়ি", "পড়েছিল": "পড়ে",
+                    "খেয়েছিলাম": "খাই", "খেয়েছিল": "খায়",
+                    "এসেছিলাম": "আসি", "এসেছিল": "আসে",
+                    "করেছিলাম": "করি", "করেছিল": "করে",
+                    "দেখেছিলাম": "দেখি", "দেখেছিল": "দেখে",
+                    "ঘুমিয়েছিলাম": "ঘুমাই",
+                    "ঘুমিয়েছিল": "ঘুমায়",
+                    "লিখেছিলাম": "লিখি", "লিখেছিল": "লেখে",
+                    "শুনেছিলাম": "শুনি", "শুনেছিল": "শোনে",
+                    "খেলেছিলাম": "খেলি", "খেলেছিল": "খেলে",
+                    "বসেছিলাম": "বসি", "বসেছিল": "বসে",
+                }
+                _hab5 = {_norm_bn(k): _norm_bn(v)
+                         for k, v in _hab5.items()}
+                if _nw5 in _hab5:
+                    issues.append(_issue(
+                        st, en, w, "tense", "bn",
+                        [_hab5[_nw5]], severity="warning",
+                        explanation="প্রতিদিন/রোজ থাকলে "
+                                    "বর্তমান কাল হয় "
+                                    "(প্রতিদিন উঠি)।"))
+        if lang == "hi":
+            _n1 = words[i + 1] if i + 1 < len(words) else ""
+            _n2 = words[i + 2] if i + 2 < len(words) else ""
+            # वह किताब पढ़ा -> उसने किताब पढ़ी: transitive
+            # perfective needs ने; verb agrees with object.
+            _erg5 = {"वह": "उसने", "यह": "इसने",
+                     "तुम": "तुमने", "आप": "आपने"}
+            _trans5 = {"पढ़ा": "पढ़ी", "खाया": "खाई",
+                       "लिखा": "लिखी", "देखा": "देखी",
+                       "सुना": "सुनी", "किया": "की",
+                       "लिया": "ली", "दिया": "दी",
+                       "पिया": "पी", "बनाया": "बनाई",
+                       "खरीदा": "खरीदी", "सीखा": "सीखी"}
+            _fem5 = {"किताब", "चिट्ठी", "कहानी", "फिल्म",
+                     "चाय", "रोटी", "हिंदी", "गाड़ी", "दवा"}
+            _masc5 = {"खाना", "काम", "पानी", "दूध", "फल",
+                      "पत्र", "गाना", "घर", "सामान"}
+            if w in _erg5 and _n2 in _trans5 and (
+                    _n1 in _fem5 or _n1 in _masc5) and (
+                    words[i + 3] if i + 3 < len(words)
+                    else "") not in ("हुआ", "हुई"):
+                _v5 = _trans5[_n2] if _n1 in _fem5 else _n2
+                issues.append(_issue(
+                    st, tokens[i + 2][2],
+                    w + " " + _n1 + " " + _n2,
+                    "grammar", "hi",
+                    [_erg5[w] + " " + _n1 + " " + _v5],
+                    severity="warning",
+                    explanation="सकर्मक भूतकाल में कर्ता के "
+                                "साथ ने लगता है "
+                                "(उसने किताब पढ़ी)।"))
+            # मैं पानी चाहिए -> मुझे पानी चाहिए (dative).
+            # मैं तुम्हें चाहिए (I am needed) never matches.
+            _chah5 = {"मैं": "मुझे", "वह": "उसे", "यह": "इसे",
+                      "तुम": "तुम्हें", "आप": "आपको",
+                      "हम": "हमें"}
+            if w in _chah5 and _n2 == "चाहिए" and _n1 \
+                    and _n1 not in (
+                        "तुम्हें", "मुझे", "उसे", "हमें",
+                        "आपको", "इसे", "को", "ने"):
+                issues.append(_issue(
+                    st, tokens[i + 2][2],
+                    w + " " + _n1 + " चाहिए",
+                    "grammar", "hi",
+                    [_chah5[w] + " " + _n1 + " चाहिए"],
+                    severity="warning",
+                    explanation="चाहिए के साथ मुझे/उसे "
+                                "लगता है (मुझे पानी "
+                                "चाहिए)।"))
+            # रोज़/हर दिन + past -> present habitual.
+            # पिछले हफ्ते रोज़ गया is past report, blocked.
+            if any(x in words for x in (
+                    "रोज़", "रोज", "प्रतिदिन")) or any(
+                        words[j] == "हर"
+                        and j + 1 < len(words)
+                        and words[j + 1] == "दिन"
+                        for j in range(len(words))):
+                if not any(x in words for x in (
+                        "पिछले", "पिछला", "गत", "पहले")):
+                    _subj5 = next(
+                        (x for x in words if x in (
+                            "मैं", "वह", "यह", "तुम", "आप",
+                            "हम")), "")
+                    _habhi5 = {
+                        "गया": {"मैं": "जाता हूँ",
+                                "वह": "जाता है",
+                                "यह": "जाता है",
+                                "तुम": "जाते हो",
+                                "आप": "जाते हैं",
+                                "हम": "जाते हैं"},
+                        "आया": {"मैं": "आता हूँ",
+                                "वह": "आता है",
+                                "यह": "आता है",
+                                "तुम": "आते हो",
+                                "आप": "आते हैं",
+                                "हम": "आते हैं"},
+                        "उठा": {"मैं": "उठता हूँ",
+                                "वह": "उठता है",
+                                "यह": "उठता है",
+                                "तुम": "उठते हो",
+                                "आप": "उठते हैं",
+                                "हम": "उठते हैं"},
+                        "सोया": {"मैं": "सोता हूँ",
+                                 "वह": "सोता है",
+                                 "यह": "सोता है",
+                                 "तुम": "सोते हो",
+                                 "आप": "सोते हैं",
+                                 "हम": "सोते हैं"},
+                    }
+                    if w in _habhi5 and _subj5 in \
+                            _habhi5[w]:
+                        _end5 = en
+                        _word5 = w
+                        if _n1 in ("था", "थी", "थे"):
+                            _end5 = tokens[i + 1][2]
+                            _word5 = w + " " + _n1
+                        issues.append(_issue(
+                            st, _end5, _word5, "tense",
+                            "hi", [_habhi5[w][_subj5]],
+                            severity="warning",
+                            explanation="रोज़/हर दिन के "
+                                        "साथ वर्तमान काल "
+                                        "होता है (रोज़ "
+                                        "जाता है)।"))
     return issues
 
 
