@@ -12,6 +12,20 @@
   (see `LICENSE-GPL-2.0.txt`).
 
 Used offline by `features/bn_check.py`. No network at runtime.
+
+- `hi_IN.dic` / `hi_IN.aff` — Hindi Hunspell dictionary,
+  LibreOffice dictionaries project
+  (https://github.com/LibreOffice/dictionaries/tree/master/hi_IN),
+  copyright the janabhaaratii Team, GNU GPL v2 or later
+  (see `LICENSE-GPL-2.0.txt`). Bundled 2026-12-22, pruned from 207,694 to 57,129 roots (affix-bearing + frequent + curated) for RAM/storage; lazy-loaded
+  on first Devanagari text.
+- `hi_freq.txt` — top-20,000 Hindi frequency order, adapted
+  from FrequencyWords (hi, OpenSubtitles 2018 via OPUS),
+  CC BY-SA 4.0; ranking only, never marks a word known.
+- `hi_extra.txt` — Bolun-curated Hindi teaching list
+  (modern/tech vocabulary, names), 2026-12-22.
+- `LANGUAGES.md` — per-language source/licence/size/tier
+  roadmap, Urdu blocker, locale pack rules.
 The packaging spec bundles these files (including the license)
 into the app; the loader also checks `<exe-dir>/models/` first,
 so updated dictionary files can be dropped there without a rebuild.

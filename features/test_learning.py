@@ -137,8 +137,9 @@ check("learn from online",
 
 # --- language registry / script routing -----------------------------
 check("registry bn/en/hi/ur",
-      set(LANGUAGES) == {"bn", "en", "hi", "ur"}
-      and LANGUAGES["ur"].rtl and not LANGUAGES["hi"].bundled)
+      {"bn", "en", "hi", "ur", "ar", "fr", "es"} <= set(LANGUAGES)
+      and LANGUAGES["ur"].rtl and LANGUAGES["hi"].bundled
+      and not LANGUAGES["ur"].bundled)
 check("script detect",
       script_of("বাংলা") == "bengali"
       and script_of("हिन्दी") == "devanagari"

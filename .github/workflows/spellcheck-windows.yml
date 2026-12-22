@@ -66,6 +66,10 @@ jobs:
         if: always()
         run: python features/test_learning.py
 
+      - name: Language tests (Hindi/locale packs/idle watcher)
+        if: always()
+        run: python features/test_languages.py
+
       - name: Writing tools tests (tone/style/snippets/analytics/citation/essay)
         if: always()
         run: python features/test_writing_tools.py
@@ -125,6 +129,10 @@ jobs:
             --add-data "features/data/bn_BD.aff;features/data" `
             --add-data "features/data/en_US.dic;features/data" `
             --add-data "features/data/en_US.aff;features/data" `
+            --add-data "features/data/hi_IN.dic;features/data" `
+            --add-data "features/data/hi_IN.aff;features/data" `
+            --add-data "features/data/hi_freq.txt;features/data" `
+            --add-data "features/data/hi_extra.txt;features/data" `
             --add-data "features/data/bn_freq.txt;features/data" `
             --add-data "features/data/en_freq.txt;features/data" `
             --add-data "features/data/bn_extra.txt;features/data" `
@@ -140,7 +148,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','bn_freq.txt','en_freq.txt','bn_extra.txt','en_extra.txt','bn_bigrams.txt','en_bigrams.txt','LICENSE-GPL-2.0.txt','LICENSE-CC-BY-SA-4.0.txt','README.md') {
+          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','hi_IN.dic','hi_IN.aff','hi_freq.txt','hi_extra.txt','bn_freq.txt','en_freq.txt','bn_extra.txt','en_extra.txt','bn_bigrams.txt','en_bigrams.txt','LICENSE-GPL-2.0.txt','LICENSE-CC-BY-SA-4.0.txt','README.md') {
             $p = "dist/bn-smoke/_internal/features/data/$f"
             if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
             Write-Host "OK in bundle: $p"
@@ -232,6 +240,7 @@ jobs:
               '_internal/features/data/bn_BD.dic',
               '_internal/features/data/bn_BD.aff',
               '_internal/features/data/en_US.dic',
+              '_internal/features/data/hi_IN.dic',
               '_internal/features/data/bn_freq.txt',
               '_internal/features/data/en_freq.txt',
               '_internal/features/data/bn_extra.txt',

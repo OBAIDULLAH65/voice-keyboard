@@ -43,8 +43,16 @@ EN_WORD_RE = re.compile(
     r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+)?")
 TOKEN_RE = re.compile(
     r"[\u0980-\u09FF\u200c\u200d]+|"
+    r"[\u0900-\u0963\u0970-\u097F\u200c\u200d]+|"
+    r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF"
+    r"\u200c\u200d]+|"
     r"[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+"
     r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+)?")
+HI_WORD_RE = re.compile(
+    r"[\u0900-\u0963\u0970-\u097F\u200c\u200d]+")
+UR_WORD_RE = re.compile(
+    r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF"
+    r"\u200c\u200d]+")
 
 # Bengali inflection suffixes stripped before lookup, so common
 # বিভক্তি forms (বইটা, স্কুলে, মানুষের) are not false positives
@@ -142,6 +150,37 @@ EN_SUFFIXES = (
     "ly", "er", "est", "ness", "ment", "ity", "ful", "less",
     "able", "ible", "ist", "ism",
 )
+# Hindi (Devanagari) — Tier-1 language, offline hi_IN Hunspell
+# (LibreOffice, GPL-2.0-or-later; see features/data/README.md).
+# Common words the .dic roots miss as standalone forms + accepted
+# spelling variants that must NEVER be flagged (हिन्दी/हिंदी both
+# standard; गये/हुये older variants are warning-only via grammar
+# rules, not spelling errors).
+HI_COMMON = {
+    "मैं", "तुम", "आप", "वह", "हम", "यह", "ये", "वे", "क्या", "कौन",
+    "है", "हैं", "हूँ", "हो", "था", "थी", "थे", "नहीं", "और", "भी",
+    "ही", "तो", "का", "की", "के", "को", "में", "से", "पर", "ने",
+    "लिए", "साथ", "बाद", "पहले", "अब", "आज", "कल", "यहाँ", "वहाँ",
+    "कहाँ", "कब", "क्यों", "कैसे", "कितना", "बहुत", "अच्छा", "अच्छी",
+    "धन्यवाद", "नमस्ते", "हिंदी", "हिन्दी", "भारत", "स्कूल", "घर",
+    "पानी", "किताब", "लड़का", "लड़की", "समय", "काम", "दिन", "रात",
+    "चाहिए", "सकता", "सकती", "रहा", "रही", "रहे", "गया", "गई",
+    "गए", "हुआ", "हुई", "हुए", "करना", "होना", "जाना", "आना",
+}
+# Hindi inflection endings stripped before lookup (oblique/plural/
+# verb forms the .aff flags do not always generate).
+HI_SUFFIXES = (
+    "ियों", "ियाँ", "िया", "ों", "एँ", "ें", "ोंगे", "ेंगी", "ेगा",
+    "ेगी", "ता", "ती", "ते", "ना", "नी", "ने", "कर", "या", "यी",
+    "ये", "ए", "ी", "े", "ा",
+)
+HI_ALPHABET = ("अआइईउऊऋएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह"
+               "ािीुूृेैोौ्ंँः़")
+# Known Hindi misspellings: never suggested, always flagged.
+HI_KNOWN_MISSPELLINGS = {
+    "क्यूंकि", "क्यूँकि", "इसलिये", "चाहिये", "लीजिये", "कीजिये",
+    "दीजिये", "जायेगा", "आयेगा", "होगाा", "स्कुल", "कितब",
+}
 
 
 @dataclass
@@ -411,6 +450,43 @@ def _bn_phonetic_key(w: str) -> str:
     return w.translate(_BN_PHONETIC_MAP)
 
 
+# Hindi confusions: vowel-sign length (ि/ी, ु/ू), anusvara/
+# chandrabindu (ं/ँ), nukta drops (ड़/ड, ज़/ज, फ़/फ), श/ष/स, ण/न.
+_HI_CHEAP_PAIRS = [frozenset(p) for p in (
+    ("ि", "ी"), ("ु", "ू"), ("े", "ै"), ("ो", "ौ"), ("ं", "ँ"),
+    ("श", "ष"), ("ष", "स"), ("श", "स"), ("ण", "न"), ("ड़", "ड"),
+    ("ढ़", "ढ"), ("ज़", "ज"), ("फ़", "फ"), ("क़", "क"), ("ख़", "ख"),
+    ("ग़", "ग"), ("व", "ब"), ("ज्ञ", "ग्य"),
+)]
+_HI_VOWEL_SIGNS = set("ािीुूृेैोौ")
+
+
+def _hi_cost(a: str, b: str) -> float:
+    la, lb = len(a), len(b)
+    prev = [float(j) for j in range(lb + 1)]
+    for i in range(1, la + 1):
+        cur = [float(i)] + [0.0] * lb
+        for j in range(1, lb + 1):
+            x, y = a[i - 1], b[j - 1]
+            if x == y:
+                sub = 0.0
+            elif frozenset((x, y)) in _HI_CHEAP_PAIRS:
+                sub = 0.25
+            elif x in _HI_VOWEL_SIGNS and y in _HI_VOWEL_SIGNS:
+                sub = 0.6
+            else:
+                sub = 1.0
+            cur[j] = min(prev[j] + (0.2 if x in "ँं़" else 1.0),
+                         cur[j - 1] + (0.2 if y in "ँं़" else 1.0),
+                         prev[j - 1] + sub)
+        prev = cur
+    cost = prev[lb]
+    if a and b and a[0] != b[0] and \
+            frozenset((a[0], b[0])) not in _HI_CHEAP_PAIRS:
+        cost += 0.3
+    return cost
+
+
 # Curated collocations for context re-ranking (own list, no corpus
 # text bundled: a clean small open bigram source was not available
 # without a multi-hundred-MB Wikipedia dump; see DATA notes).
@@ -540,7 +616,8 @@ class SpellChecker:
         self.flags = flags or {}
         self.affix = affix
         self.strict = strict
-        self.alphabet = BN_ALPHABET if lang == "bn" else EN_ALPHABET
+        self.alphabet = {"bn": BN_ALPHABET, "hi": HI_ALPHABET}.get(
+            lang, EN_ALPHABET)
         self._known_cache: dict[str, bool] = {}
         self._suggest_cache: dict[str, list[str]] = {}
         self._phonetic_index: dict[str, list[str]] | None = None
@@ -551,7 +628,8 @@ class SpellChecker:
         self.bigrams: dict[tuple[str, str], int] = {}
 
     def _suffixes(self) -> tuple[str, ...]:
-        return BN_SUFFIXES if self.lang == "bn" else EN_SUFFIXES
+        return {"bn": BN_SUFFIXES, "hi": HI_SUFFIXES}.get(
+            self.lang, EN_SUFFIXES)
 
     # -- reverse affix checking -------------------------------------
     def _undo(self, word: str, kind: str):
@@ -627,7 +705,10 @@ class SpellChecker:
             # makeing, acceptible): the suffix heuristic must
             # not wave it through as known.
             return False
-        if w in BN_COMMON or w.lower() in EN_COMMON:
+        if self.lang == "hi" and w in HI_KNOWN_MISSPELLINGS:
+            return False
+        if w in BN_COMMON or w.lower() in EN_COMMON \
+                or (self.lang == "hi" and w in HI_COMMON):
             return True
         cands = [w, w.lower(), w.capitalize()] if self.lang == "en" else [w]
         for c in cands:
@@ -710,7 +791,8 @@ class SpellChecker:
                     if self.lang == "en" and suf == "ies":
                         stems.append(stem + "y")
                     if any(s in self.words or s in self.personal
-                           or s in BN_COMMON or s in self.extra
+                           or s in BN_COMMON or s in HI_COMMON
+                           or s in self.extra
                            for s in stems):
                         return True
             if self.lang == "bn":
@@ -880,6 +962,15 @@ class SpellChecker:
                         and self.freq_rank.get(a, 99999) < 25000 \
                         and self.freq_rank.get(b, 99999) < 25000:
                     return True
+        if self.lang == "hi" and ("ँ" in w or "ं" in w):
+            # Anusvara/chandrabindu variants both standard in
+            # many words (जाऊँगा/जाऊंगा, हँसी/हंसी): never flag.
+            for var in (w.replace("ँ", "ं"), w.replace("ं", "ँ")):
+                if var != w and (var in self.words
+                                 or var in self.extra
+                                 or var in HI_COMMON
+                                 or self._affix_known(var)):
+                    return True
         if self._affix_known(w):
             return True
         return False
@@ -919,7 +1010,8 @@ class SpellChecker:
         that one-edit generation over the raw .dic misses, without
         the quadratic two-edit search. Lazy-built, ~30k forms."""
         if self._deletion_index is None:
-            common = EN_COMMON if self.lang == "en" else BN_COMMON
+            common = {"en": EN_COMMON, "hi": HI_COMMON}.get(
+                self.lang, BN_COMMON)
             vocab = set(self.freq_rank) | self.extra | common
             idx: dict[str, list[str]] = {}
             for w in vocab:
@@ -1053,9 +1145,35 @@ class SpellChecker:
     def _suggest_uncached(self, w: str, limit: int = 5,
                           prev_word=None, next_word=None) -> list[str]:
         low = w.lower() if self.lang == "en" else w
-        common = EN_COMMON if self.lang == "en" else BN_COMMON
+        common = {"en": EN_COMMON, "hi": HI_COMMON}.get(
+                self.lang, BN_COMMON)
         priority: list[str] = []
         priority_bonus: dict[str, float] = {}
+        if self.lang == "hi":
+            # Hindi confusable swaps (ि/ी, ं/ँ, nukta, श/स...).
+            for a, b in (("ि", "ी"), ("ु", "ू"), ("े", "ै"),
+                         ("ो", "ौ"), ("ं", "ँ"), ("श", "स"),
+                         ("ष", "स"), ("ण", "न"), ("ड़", "ड"),
+                         ("ढ़", "ढ"), ("ज़", "ज"), ("फ़", "फ")):
+                for src, dst in ((a, b), (b, a)):
+                    start = 0
+                    while True:
+                        i = low.find(src, start)
+                        if i < 0:
+                            break
+                        cand = low[:i] + dst + low[i + len(src):]
+                        if cand != low and (cand in self.words
+                                            or cand in HI_COMMON
+                                            or cand in self.extra
+                                            or self.known(cand)):
+                            priority.append(cand)
+                        start = i + len(src)
+            for i in range(len(low) - 1):
+                cand = low[:i] + low[i + 1] + low[i] + low[i + 2:]
+                if cand != low and (cand in self.words
+                                    or cand in HI_COMMON
+                                    or self.known(cand)):
+                    priority.append(cand)
         if self.lang == "bn":
             # 1) Confusable-letter swaps (ণ/ন, ষ/স/শ, ি/ী, ু/ূ...):
             # the classic Bengali typo. কারনে->কারণে, পরিক্ষা->পরীক্ষা.
@@ -1300,6 +1418,9 @@ class SpellChecker:
             if self.lang == "bn":
                 return "".join(ch for ch in s
                                if ch not in "ািীুূৃেৈোৌঁংঃ্")
+            if self.lang == "hi":
+                return "".join(ch for ch in s
+                               if ch not in "ािीुूृेैोौँंः्")
             return "".join(ch for ch in s if ch not in "aeiou")
 
         def _transposed(c: str) -> bool:
@@ -1333,8 +1454,9 @@ class SpellChecker:
                 if c in _prio else 0.0)
             if " " in c:
                 return 0.85 + bonus + 0.16 * _math.log10(60)
-            if self.lang == "bn":
-                s = (_damerau(low, c) + 0.55 * _bn_cost(low, c)
+            if self.lang in ("bn", "hi"):
+                _cost = _bn_cost if self.lang == "bn" else _hi_cost
+                s = (_damerau(low, c) + 0.55 * _cost(low, c)
                      + 0.42 * _math.log10(r + 10) + bonus
                      + self._context_adjust(c, prev_word,
                                             next_word))
@@ -1350,7 +1472,9 @@ class SpellChecker:
                     # (নাটকটি) are exempt via _morph_attested.
                     s += 0.90
                 if c[:1] != low[:1] and frozenset(
-                        (c[:1], low[:1])) not in _BN_CHEAP_PAIRS \
+                        (c[:1], low[:1])) not in (
+                        _BN_CHEAP_PAIRS if self.lang == "bn"
+                        else _HI_CHEAP_PAIRS) \
                         and not _transposed(c):
                     s += 0.35
                 if c.endswith(_norm_bn("টা")) and not \
@@ -1365,7 +1489,7 @@ class SpellChecker:
                     s -= 0.35  # missing vowel sign is the
                     # commonest bn typo (মিছলে->মিছিলে)
                 if len(c) == len(low) and c != low and \
-                        _bn_cost(low, c) <= 0.55:
+                        _cost(low, c) <= 0.55:
                     s -= 0.35  # cheap confusable swap
                     # (রিক্সা->রিকশা, নদি->নদী)
                 _ins20 = (len(c) == len(low) + 1 and any(
@@ -1497,8 +1621,9 @@ class SpellChecker:
         _pre_filter = list(_merged)
         # Never suggest a known misspelling, even if the subtitle
         # frequency corpus contains it (হ্যা, কিন্ত, dont...).
-        bad = BN_KNOWN_MISSPELLINGS if self.lang == "bn" \
-            else EN_CONTRACTIONS
+        bad = {"bn": BN_KNOWN_MISSPELLINGS,
+               "hi": HI_KNOWN_MISSPELLINGS}.get(
+                   self.lang, EN_CONTRACTIONS)
         priority = [c for c in priority if c not in bad]
         cands = [c for c in cands if c not in bad]
         if self.lang == "bn":
@@ -3250,7 +3375,9 @@ def _tokens(text: str):
     out = []
     for m in TOKEN_RE.finditer(masked):
         w = m.group()
-        lang = "bn" if BN_WORD_RE.fullmatch(w) else "en"
+        lang = ("bn" if BN_WORD_RE.fullmatch(w)
+                else "hi" if HI_WORD_RE.fullmatch(w)
+                else "ur" if UR_WORD_RE.fullmatch(w) else "en")
         out.append((w, m.start(), m.end(), lang))
     return out
 
@@ -14465,6 +14592,161 @@ def _unknown_severity(lang, w, sugs, checker, sentence_start,
     return "error", ""
 
 
+# Hindi grammar (Tier-1, conservative slot rules; warning only,
+# correct sentences must stay clean — probe-tested).
+_HI_MASC_NOUNS = {"लड़का", "बेटा", "भाई", "पिता", "राजा", "घर",
+                  "स्कूल", "समय", "काम", "दिन", "पानी", "खाना",
+                  "आदमी", "दोस्त", "शहर", "देश", "साल", "महीना"}
+_HI_FEM_NOUNS = {"लड़की", "बेटी", "बहन", "माँ", "किताब", "रात",
+                 "बात", "भाषा", "हिंदी", "हिन्दी", "गाड़ी", "नदी",
+                 "औरत", "महिला", "दुनिया", "ज़िंदगी", "जिंदगी",
+                 "कहानी", "कविता", "तस्वीर", "खिड़की", "दुकान"}
+_HI_VARIANT_FIXES = {  # older/colloquial -> standard (warning)
+    "क्यूंकि": "क्योंकि", "क्यूँकि": "क्योंकि", "इसलिये": "इसलिए",
+    "चाहिये": "चाहिए", "लीजिये": "लीजिए", "कीजिये": "कीजिए",
+    "दीजिये": "दीजिए", "जायेगा": "जाएगा", "आयेगा": "आएगा",
+    "गये": "गए", "हुये": "हुए", "नयी": "नई", "गयी": "गई",
+}
+_HI_POSTPOSITIONS = ("में", "को", "से", "पर", "का", "की", "के",
+                     "ने", "तक", "लिए")
+
+
+def _hi_grammar_issues(text, tokens):
+    """Hindi slot rules: joined postposition, gender/number
+    agreement (noun+verb, adjective, possessive), है/हैं agreement,
+    standard-spelling variants. Warning severity throughout."""
+    issues = []
+    hi = [(w, st, en) for w, st, en, lang in tokens if lang == "hi"]
+    words = [w for w, _s, _e in hi]
+    for i, (w, st, en) in enumerate(hi):
+        prev = words[i - 1] if i else ""
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        fix = None
+        why = ""
+        if w in _HI_VARIANT_FIXES:
+            fix, why = _HI_VARIANT_FIXES[w], \
+                "प्रामाणिक वर्तनी यह है (मानक हिन्दी)।"
+        elif len(w) >= 4 and w not in HI_COMMON:
+            # Joined postposition: घरमें -> घर में, स्कूलको -> स्कूल को.
+            # Stem must be a known noun-ish word to avoid flagging
+            # correct joined forms (उसमें/इसमें/जिसमें are standard).
+            if w not in ("उसमें", "इसमें", "जिसमें", "किसमें",
+                         "उसको", "इसको", "जिसको", "किसको",
+                         "उससे", "इससे", "उसपर", "इसपर"):
+                for post in ("में", "को", "से", "पर"):
+                    if w.endswith(post) and len(w) >= len(post) + 2:
+                        stem = w[: -len(post)]
+                        if stem in _HI_MASC_NOUNS | _HI_FEM_NOUNS:
+                            fix = stem + " " + post
+                            why = "परसर्ग अलग लिखा जाता है।"
+                        break
+        _subj = next((x for x in words[:i]
+                      if x in _HI_MASC_NOUNS | _HI_FEM_NOUNS), prev)
+        if fix is None and _subj in _HI_FEM_NOUNS and w in (
+                "जाता", "आता", "करता", "खाता", "पढ़ता"):
+            fix = {"जाता": "जाती", "आता": "आती", "करता": "करती",
+                   "खाता": "खाती", "पढ़ता": "पढ़ती"}.get(w)
+            why = "स्त्रीलिंग कर्ता के साथ क्रिया भी स्त्रीलिंग होती है।"
+        if fix is None and _subj in _HI_MASC_NOUNS and w in (
+                "जाती", "आती", "करती", "खाती", "पढ़ती"):
+            fix = {"जाती": "जाता", "आती": "आता", "करती": "करता",
+                   "खाती": "खाता", "पढ़ती": "पढ़ता"}[w]
+            why = "पुल्लिंग कर्ता के साथ क्रिया भी पुल्लिंग होती है।"
+        if fix is None and w == "अच्छा" and nxt in _HI_FEM_NOUNS:
+            fix, why = "अच्छी", "विशेषण संज्ञा के लिंग के अनुसार बदलता है।"
+        if fix is None and w == "अच्छी" and nxt in _HI_MASC_NOUNS:
+            fix, why = "अच्छा", "विशेषण संज्ञा के लिंग के अनुसार बदलता है।"
+        if fix is None and w in ("मेरा", "तुम्हारा", "उसका", "इसका",
+                                "आपका", "हमारा") \
+                and nxt in _HI_FEM_NOUNS:
+            fix = {"मेरा": "मेरी", "तुम्हारा": "तुम्हारी",
+                   "उसका": "उसकी", "इसका": "इसकी",
+                   "आपका": "आपकी", "हमारा": "हमारी"}[w]
+            why = "संबंधवाचक शब्द संज्ञा के लिंग के अनुसार बदलता है।"
+        if fix is None and w in ("मेरी", "तुम्हारी", "उसकी", "इसकी",
+                                "आपकी", "हमारी") \
+                and nxt in _HI_MASC_NOUNS:
+            fix = {"मेरी": "मेरा", "तुम्हारी": "तुम्हारा",
+                   "उसकी": "उसका", "इसकी": "इसका",
+                   "आपकी": "आपका", "हमारी": "हमारा"}[w]
+            why = "संबंधवाचक शब्द संज्ञा के लिंग के अनुसार बदलता है।"
+        if fix is None and w == "है" and any(
+                x in ("वे", "ये", "लोग") for x in words[:i]):
+            fix, why = "हैं", "बहुवचन के साथ हैं आता है।"
+        if fix is None and w == "हैं" and "मैं" in words[:i] \
+                and not any(x in ("हम", "वे", "ये", "लोग", "आप")
+                            for x in words[:i]):
+            fix, why = "हूँ", "मैं के साथ हूँ आता है।"
+        if fix is None and prev in ("दो", "तीन", "चार", "पाँच",
+                                   "पांच") and w == "लड़का":
+            fix, why = "लड़के", "संख्या के बाद बहुवचन रूप आता है।"
+        if fix:
+            issues.append(_issue(st, en, w, "grammar", "hi", [fix],
+                                 severity="warning",
+                                 explanation=why))
+    return issues
+
+
+def _bn_en_extra_issues(text, tokens):
+    """Fresh-frame classes (2026-12-22): bn split negation
+    (ধরে নি -> ধরেনি), en modal+participle (will held -> will be
+    held), is+ing+since (has been), pm/am redundancy. Warning."""
+    issues = []
+    words = [t[0] for t in tokens]
+    lows = [w.lower() for w in words]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        prev = words[i - 1] if i else ""
+        plow = lows[i - 1] if i else ""
+        if lang == "bn" and _norm_bn(w) == _norm_bn("নি") and prev \
+                and _norm_bn(prev) not in {
+                    _norm_bn(x) for x in (
+                        "সে", "এ", "ও", "কে", "যে", "তে")} \
+                and _norm_bn(prev).endswith(tuple(
+                    _norm_bn(x) for x in ("ে", "য়", "ই"))):
+            issues.append(_issue(
+                tokens[i - 1][1], en, prev + " " + w, "grammar",
+                "bn", [_norm_bn(prev) + _norm_bn("নি")],
+                severity="warning",
+                explanation="না-বোধক নি ক্রিয়ার সঙ্গে জুড়ে বসে।"))
+        if lang == "en" and plow in ("will", "shall", "can",
+                                     "could", "must", "should") \
+                and w.lower() in (
+                    "held", "taken", "done", "given", "sent",
+                    "made", "written", "chosen", "built", "paid",
+                    "told", "shown", "brought", "kept", "left"):
+            issues.append(_issue(
+                st, en, w, "grammar", "en", ["be " + w.lower()],
+                severity="warning",
+                explanation="Modal-এর পরে passive হলে be লাগে।"))
+        if lang == "en" and w.lower() == "since":
+            for j in range(i - 1, max(-1, i - 6), -1):
+                if lows[j].endswith("ing") and j >= 1 and \
+                        lows[j - 1] in ("is", "are", "am"):
+                    aux = "has" if lows[j - 1] in ("is", "am") \
+                        else "have"
+                    issues.append(_issue(
+                        tokens[j - 1][1], tokens[j][2],
+                        words[j - 1] + " " + words[j], "tense",
+                        "en", [aux + " been " + lows[j]],
+                        severity="warning",
+                        explanation="Since থাকলে present perfect "
+                                    "continuous হয়।"))
+                    break
+        if lang == "en" and w.lower() in ("evening", "morning",
+                                          "night", "afternoon") \
+                and i >= 3 and lows[i - 1] == "the" \
+                and lows[i - 2] == "in" and any(
+                    x in ("pm", "am", "p.m.", "a.m.")
+                    for x in lows[max(0, i - 5):i]):
+            issues.append(_issue(
+                tokens[i - 2][1], en,
+                " ".join(words[i - 2:i + 1]), "wordiness", "en",
+                [""], severity="warning",
+                explanation="pm/am থাকলে in the evening/"
+                            "morning বাড়তি।"))
+    return issues
+
+
 class BnEnChecker:
     """Bengali + English check over one text (mixed text is fine)."""
 
@@ -14476,12 +14758,25 @@ class BnEnChecker:
                  bn_affix: AffixRules | None = None,
                  en_affix: AffixRules | None = None,
                  strict: bool = False,
-                 long_sentence_words: int = 30):
+                 long_sentence_words: int = 30,
+                 hi_checker=None):
         self.bn = SpellChecker(bn_words or set(), "bn", personal,
                                bn_flags, bn_affix, strict)
         self.en = SpellChecker(en_words or set(), "en", personal,
                                en_flags, en_affix, strict)
+        # Hindi loads lazily on first Devanagari token (language
+        # pack model: RAM/startup only for languages in use).
+        self._hi = hi_checker
+        self._hi_tried = hi_checker is not None
+        self._personal = personal
         self.long_sentence_words = long_sentence_words
+
+    @property
+    def hi(self):
+        if not self._hi_tried:
+            self._hi_tried = True
+            self._hi = _load_hindi(self._personal)
+        return self._hi
 
     @property
     def strict(self) -> bool:
@@ -14515,6 +14810,9 @@ class BnEnChecker:
                               self.long_sentence_words,
                               bn_checker=self.bn,
                               en_checker=self.en)
+        if any(t[3] == "hi" for t in tokens):
+            issues += _hi_grammar_issues(text, tokens)
+        issues += _bn_en_extra_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -14613,7 +14911,16 @@ class BnEnChecker:
         _same = _Counter(t[0].lower() for t in tokens)
         prev: tuple[str, int, int] | None = None
         for ti, (w, start, end, lang) in enumerate(tokens):
-            checker = self.bn if lang == "bn" else self.en
+            if lang == "ur":
+                # Urdu data not bundled yet (see LANGUAGES.md):
+                # never flag text we cannot judge.
+                prev = (w, start, end)
+                continue
+            checker = {"bn": self.bn, "hi": self.hi}.get(
+                lang, self.en)
+            if checker is None or not checker.words:
+                prev = (w, start, end)
+                continue
             between = text[prev[2]:start] if prev else ""
             if (prev and prev[0].lower() == w.lower() and len(w) > 1
                     and _norm_bn(w) not in BN_REDUPLICATION \
@@ -14661,7 +14968,8 @@ class BnEnChecker:
                                 "রা", "র", "ে")
                     if len(_norm_bn(w)) > len(_norm_bn(suf)) + 2):
                 pass  # inflected প্রচলিত রূপ: শ্রেণীর, কাহিনীর
-            elif checker.words and checker.known(w) and \
+            elif lang in ("bn", "en") and checker.words \
+                    and checker.known(w) and \
                     not (w in checker.words
                          or w.lower() in checker.words
                          or _norm_bn(w) in checker.words
@@ -14731,9 +15039,15 @@ class BnEnChecker:
                     " \t\n\"'“”‘’()")
                 _sent_start = not _before or \
                     _before[-1] in ".!?।"
-                _sev, _expl = _unknown_severity(
-                    lang, w, _sugs, checker, _sent_start,
-                    _same[w.lower()], next_w, prev_w)
+                if lang == "hi":
+                    _sev = "error" if _sugs and _hi_cost(
+                        w, _sugs[0]) <= 1.3 else "warning"
+                    _expl = ("शब्द शब्दकोश में नहीं मिला — "
+                             "वर्तनी गलत हो सकती है।")
+                else:
+                    _sev, _expl = _unknown_severity(
+                        lang, w, _sugs, checker, _sent_start,
+                        _same[w.lower()], next_w, prev_w)
                 issues.append(_issue(
                     start, end, w, "spelling", lang, _sugs,
                     severity=_sev, explanation=_expl))
@@ -14762,12 +15076,17 @@ class BnEnChecker:
             issues.append(_issue(m.start(), m.end(), m.group(),
                                  "double-space", "bn", [" "],
                                  severity="warning"))
-        # De-duplicate identical spans/kinds (rules can overlap).
-        seen, uniq = set(), []
-        for i in sorted(issues, key=lambda x: (x.start, x.end, x.kind)):
-            key = (i.start, i.end, i.kind)
+        # De-duplicate identical spans (rules can overlap; a
+        # spelling duplicate of a grammar issue is noise).
+        # Kind priority keeps established labels (wordiness).
+        _prio = {"wordiness": 0, "grammar": 1, "tense": 1,
+                 "spelling": 9}
+        seen, uniq = {}, []
+        for i in sorted(issues, key=lambda x: (
+                x.start, x.end, _prio.get(x.kind, 5), x.kind)):
+            key = (i.start, i.end)
             if key not in seen:
-                seen.add(key)
+                seen[key] = len(uniq)
                 uniq.append(i)
         # Learned corrections (features/learning.py): re-rank only,
         # never new flags; default no store = benchmark-identical.
@@ -14826,7 +15145,9 @@ def _load_language(stem: str):
             affix = parse_aff(aff_path)
         except OSError:
             affix = None
-    return set(flags), flags, affix
+    # Drop empty flag entries: ~150k Hindi roots carry no affix
+    # flags; keeping empty frozensets wastes tens of MB RAM.
+    return set(flags), {w: f for w, f in flags.items() if f}, affix
 
 
 def _load_freq(name: str, lang: str) -> dict[str, int]:
@@ -14845,7 +15166,8 @@ def _load_freq(name: str, lang: str) -> dict[str, int]:
         w = line.strip()
         if not w or w.startswith("#"):
             continue
-        w = _norm_bn(w) if lang == "bn" else w.lower()
+        w = _norm_bn(w) if lang == "bn" else \
+            w if lang == "hi" else w.lower()
         out.setdefault(w, len(out))
     return out
 
@@ -14893,6 +15215,28 @@ def _load_bigrams(name: str, lang: str) -> dict[tuple[str, str], int]:
     return out
 
 
+def unload_checker():
+    """Drop all loaded dictionaries (idle sleep): frees the
+    checker cache so RAM returns; next get_checker() reloads.
+    Wired as the IdleWatcher unloader in the app."""
+    global _checker_cache
+    _checker_cache = None
+    import gc
+    gc.collect()
+
+
+def _load_hindi(personal: set[str] | None = None):
+    """Lazy Hindi pack: hi_IN.dic/.aff + hi_freq + hi_extra.
+    Missing data = None (Hindi simply not flagged)."""
+    words, flags, affix = _load_language("hi_IN")
+    if not words:
+        return None
+    checker = SpellChecker(words, "hi", personal, flags, affix)
+    checker.freq_rank = _load_freq("hi_freq.txt", "hi")
+    checker.extra = _load_extra("hi_extra.txt")
+    return checker
+
+
 def get_checker(personal: set[str] | None = None,
                 strict: bool = False,
                 long_sentence_words: int = 30) -> BnEnChecker:
@@ -14930,5 +15274,9 @@ def get_checker(personal: set[str] | None = None,
             _checker_cache.en.personal |= {w.lower() for w in personal}
             _checker_cache.bn._known_cache.clear()
             _checker_cache.en._known_cache.clear()
+            if _checker_cache._hi is not None:
+                _checker_cache._hi.personal |= {
+                    w.lower() for w in personal}
+                _checker_cache._hi._known_cache.clear()
         _checker_cache.strict = strict
     return _checker_cache

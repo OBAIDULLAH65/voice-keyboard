@@ -62,11 +62,40 @@ Platforms: Windows first (Store), then browser extension/mobile
 only if users demand it.
 
 ## Languages
-Registry in `features/languages.py`: bn/en bundled; Hindi
-(Devanagari) and Urdu (Arabic/Nastaliq, RTL) plug in as data
-packs with script routing. Findings in
-`features/data/LANGUAGES.md`. A language without data installed
-never flags text it cannot judge.
+Registry in `features/languages.py`: 65 languages with tier,
+size estimate and source/licence each. Bundled: bn, en, hi
+(Hindi offline spell+grammar shipped 2026-12-22, probe FP 0,
+catch/top-1 16/16). Urdu blocked on unverifiable licence text
+(upstream dead; details + unblock paths in
+`features/data/LANGUAGES.md`) — Arabic-script text is detected
+and never flagged until data is clean. Arabic is the next
+Tier-1 candidate (Grammarly offers neither Bengali, Urdu nor
+Arabic — that gap is the opening).
+
+Locale-based default packs (owner rule): Bangladesh ->
+Bengali+English; France -> French+English, no Bengali
+automatically; English always default second language; user
+can change/add manually anytime and manual choice wins.
+Windows locale detection in `detect_locale()`.
+
+Heavy? No: core ships ~6.0 MB of language data; other packs
+are lazy downloads (~2.5-6 MB typical, compressed ~1-2 MB),
+only chosen languages; all 65 packs ≈ 269 MB nobody downloads.
+Tier 1 full grammar bn/en/hi/ur/ar; Tier 2 spelling+basic
+grammar; Tier 3 spelling only. Effort order in LANGUAGES.md.
+
+## Idle / resource rule (owner, 2026-12-22)
+Very little RAM/storage, no GPU. Unused = asleep using
+~nothing; wakes by itself on intent — typing in a text field,
+focus change to an editable control, dictation hotkey/bubble —
+no click required, no polling loops. `features/idle_watcher.py`
+is the event-driven state machine: dictionaries/engine
+lazy-load on wake, unload after idle timeout (default 5 min),
+RAM returned via gc. Hindi already lazy-loads on first
+Devanagari token. Windows event hooks (UIA focus events,
+hotkey) call `notify(event)` from the UI layer — wiring those
+hooks into the bubble/overlay is the remaining UI step; the
+state machine and loader are tested now.
 
 ## Store / money path
 Free: full offline check. Free online: daily-limited AI second
