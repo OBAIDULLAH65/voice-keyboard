@@ -136,6 +136,122 @@ def main() -> int:
     app.processEvents()
     assert applied == [panel.corrected_text()], applied
     print("PASS apply emits corrected text:", applied[0])
+
+    # ---- Writing tools wired into the panel (accept-only) ----
+    import tempfile
+    tools_dir = tempfile.mkdtemp(prefix="bolun-tools-")
+    essay_text = ("ভূমিকা: এই রচনায় শিক্ষা নিয়ে আলোচনা করা হবে। "
+                  "শিক্ষা মানুষের জীবনে খুব দরকার।\n\n"
+                  "প্রথমত, শিক্ষা জ্ঞান দেয়। তবে শুধু বই পড়লেই "
+                  "হয় না, চর্চাও লাগে। সুতরাং দুটোই দরকার।\n\n"
+                  "উপসংহারে বলা যায়, শিক্ষাই এগিয়ে যাওয়ার পথ।")
+    tools_text = "আমরা utilize করবো। " + essay_text
+    tp = BnCheckPanel(tools_text, get_checker(), tools_dir=tools_dir)
+    tp.show()
+    app.processEvents()
+    assert tp.corrected_text() == tools_text
+
+    # Style Guide: add rule, warning shown, text unchanged until
+    # the explicit accept click; undo restores.
+    tp.style_btn.click()
+    app.processEvents()
+    sg = tp._tool_dialogs[-1]
+    sg.avoid_edit.setText("utilize")
+    sg.prefer_edit.setText("use")
+    sg.add_btn.click()
+    app.processEvents()
+    assert "utilize" in sg.rules_label.text(), sg.rules_label.text()
+    accept = [b for b in sg.findChildren(QPushButton)
+              if "use বসাও" in b.text()]
+    assert accept, [b.text() for b in sg.findChildren(QPushButton)]
+    assert tp.corrected_text() == tools_text  # not yet accepted
+    accept[0].click()
+    app.processEvents()
+    assert "আমরা use করবো।" in tp.corrected_text(), \
+        tp.corrected_text()
+    assert "utilize" not in tp.corrected_text()
+    tp.undo_btn.click()
+    app.processEvents()
+    assert tp.corrected_text() == tools_text
+    sg.close()
+    print("PASS style guide rule + warning + accept-only replace")
+
+    # Snippets: add, insert only on click.
+    tp.snippets_btn.click()
+    app.processEvents()
+    sn = tp._tool_dialogs[-1]
+    sn.shortcut_edit.setText("dhonnobad")
+    sn.text_edit.setText("আপনাকে অনেক ধন্যবাদ।")
+    sn.add_btn.click()
+    app.processEvents()
+    insert = [b for b in sn.findChildren(QPushButton)
+              if "dhonnobad" in b.text()]
+    assert insert, [b.text() for b in sn.findChildren(QPushButton)]
+    assert tp.corrected_text() == tools_text  # not yet inserted
+    insert[0].click()
+    app.processEvents()
+    assert tp.corrected_text().endswith("আপনাকে অনেক ধন্যবাদ।"), \
+        tp.corrected_text()
+    sn.close()
+    print("PASS snippet add + insert on click")
+
+    # Analytics: record this check, summary shows counts.
+    tp.analytics_btn.click()
+    app.processEvents()
+    an = tp._tool_dialogs[-1]
+    assert "পরীক্ষা: 0 বার" in an.summary_label.text(), \
+        an.summary_label.text()
+    an.record_btn.click()
+    app.processEvents()
+    assert "পরীক্ষা: 1 বার" in an.summary_label.text(), \
+        an.summary_label.text()
+    assert "প্রতি ১০০ শব্দে সমস্যা:" in an.summary_label.text()
+    an.close()
+    print("PASS analytics record + summary:",
+          an.summary_label.text().splitlines()[0])
+
+    # Citation: generate APA book, insert only on click.
+    before_citation = tp.corrected_text()
+    tp.citation_btn.click()
+    app.processEvents()
+    ct = tp._tool_dialogs[-1]
+    ct.fields["author"].setText("Rabindranath Tagore")
+    ct.fields["title"].setText("Gitanjali")
+    ct.fields["year"].setText("1912")
+    ct.fields["publisher"].setText("Macmillan")
+    ct.generate_btn.click()
+    app.processEvents()
+    assert "Tagore, R. (1912). Gitanjali. Macmillan." in \
+        ct.result_label.text(), ct.result_label.text()
+    assert tp.corrected_text() == before_citation  # not inserted yet
+    ct.insert_btn.click()
+    app.processEvents()
+    assert tp.corrected_text().endswith(
+        "Tagore, R. (1912). Gitanjali. Macmillan."), \
+        tp.corrected_text()
+    ct.close()
+    print("PASS citation generate + insert on click")
+
+    # Essay: structure report shown, text untouched.
+    before_essay = tp.corrected_text()
+    tp.essay_btn.click()
+    app.processEvents()
+    es = tp._tool_dialogs[-1]
+    report = es.report_label.text()
+    assert "অনুচ্ছেদ:" in report and "শব্দ:" in report, report
+    assert "ভূমিকার ইঙ্গিত: আছে" in report, report
+    assert "উপসংহারের ইঙ্গিত: আছে" in report, report
+    assert "প্রথমত" in report, report  # transition found
+    assert tp.corrected_text() == before_essay
+    es.close()
+    print("PASS essay report shown, text untouched")
+
+    # Persistence: JSON files written only inside the injected dir.
+    from pathlib import Path as _P
+    for name in ("style_guide.json", "snippets.json",
+                 "analytics.json"):
+        assert (_P(tools_dir) / name).is_file(), name
+    print("PASS writing-tools JSON persisted in injected dir")
     print("ALL PASS")
     return 0
 
