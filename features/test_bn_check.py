@@ -1431,7 +1431,7 @@ def test_round10_bn_en_unseen_slots():
             ("শিশুটি কাঁদি।", "কাঁদি", "কাঁদে"),
             ("আমি চিঠি পাঠাবে।", "পাঠাবে", "পাঠাব"),
             ("তিনজন গরু মাঠে চরছে।", "তিনজন", "তিনটি"),
-            ("দুইখানা ছেলে এসেছে।", "দুইখানা", "দুইজন"),
+            ("দুইখানা ছেলে এসেছে।", "দুইখানা", "দুজন"),
             ("কয়েকটি ছেলে মাঠে খেলছে।",
              "কয়েকটি", "কয়েকজন"),
             ("বন্দু আমার বাড়ি এসেছে।", "বন্দু", "বন্ধু"),
@@ -2191,6 +2191,70 @@ def test_round19_ranking_and_classes():
         errs = [i for i in c.check(text)
                 if i.severity == "error"]
         assert not errs, (text, errs)
+
+def test_round20_classes():
+    # Round 20: bn ditransitive recipient -ke, honorific
+    # subject, classifier dujon, chandrabindu/ref ranking;
+    # en fresh-frame confusable slots, indefinite-pronoun
+    # SVA, object-pronoun subject, since/for, irregular
+    # plurals; aux/clause FP guards. Correct counterparts
+    # must stay error-free.
+    c = get_checker()
+    cases = (
+        ("আমি চিঠিটি মা পাঠালাম।", "মা", "মাকে"),
+        ("শিক্ষক ছাত্র বইটি দিলেন।", "ছাত্র", "ছাত্রকে"),
+        ("মা শিশু দুধ খাওয়ালেন।", "শিশু", "শিশুকে"),
+        ("আমি টাকাটা ভাই পাঠিয়েছি।", "ভাই", "ভাইকে"),
+        ("প্রধান শিক্ষক বক্তব্য দিল।", "দিল", "দিলেন"),
+        ("দুইটা ডাক্তার হাসপাতালে আছেন।", "দুইটা", "দুজন"),
+        ("বাশের বেড়া দিলাম উঠানে।", "বাশের", "বাঁশের"),
+        ("কমচারী অফিসে এসেছেন সকালে।", "কমচারী", "কর্মচারী"),
+        ("তিনি একজন গুনী মানুষ।", "গুনী", "গুণী"),
+        ("He is a man of principal and honour.",
+         "principal", "principle"),
+        ("She has to brothers and one sister.", "to", "two"),
+        ("Come hear and sit beside me.", "hear", "here"),
+        ("Wear are you going now?", "Wear", "Where"),
+        ("We travelled by plain to Dhaka.", "plain", "plane"),
+        ("He ate the hole mango alone.", "hole", "whole"),
+        ("Read the poem allowed in class.", "allowed",
+         "aloud"),
+        ("Everyone in the class know the answer.", "know",
+         "knows"),
+        ("I have lots of works to do today.", "works",
+         "work"),
+        ("The mens are working in the field.", "mens", "men"),
+        ("Him is my best friend.", "Him", "He"),
+        ("He has been ill for Monday.", "for", "since"),
+        ("I have lived here since five years.", "since",
+         "for"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and i.suggestions[0].lower() == fix.lower()]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "বইটি মা দিলেন।",
+        "আমি বইটি আমার বন্ধুকে দিলাম।",
+        "শিক্ষক ছাত্রকে বইটি দিলেন।",
+        "সে টাকাটা ব্যাংকে পাঠাল।",
+        "তিনজন শিক্ষক সভায় এসেছেন।",
+        "Yesterday I went and she has gone home.",
+        "The principal spoke about the principle of "
+        "honesty.",
+        "Everyone in the class knows the answer.",
+        "She has two brothers and one sister.",
+        "He has to go home now.",
+        "Come here and hear the song.",
+        "We travelled by plane over the plain.",
+        "I have lived here for five years since 2020.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):

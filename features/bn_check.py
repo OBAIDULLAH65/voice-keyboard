@@ -1367,9 +1367,16 @@ class SpellChecker:
                         _bn_cost(low, c) <= 0.55:
                     s -= 0.35  # cheap confusable swap
                     # (রিক্সা->রিকশা, নদি->নদী)
+                _ins20 = (len(c) == len(low) + 1 and any(
+                    c[:i] + c[i + 1:] == low and c[i] == "ঁ"
+                    for i in range(len(c)))) or (
+                    len(c) == len(low) + 2 and any(
+                        c[i:i + 2] == "র্"
+                        and c[:i] + c[i + 2:] == low
+                        for i in range(len(c) - 1)))
                 if c not in self.freq_rank and \
                         c not in self.extra and c not in common \
-                        and not _morph_attested(c):
+                        and not _morph_attested(c) and not _ins20:
                     s += 1.00  # corpus-unattested candidate
                     # (সব্য/ক্রিপি/খিমা) must not beat an
                     # attested neighbour (সভ্য/কৃষি/ক্ষমা)
@@ -1447,6 +1454,21 @@ class SpellChecker:
                     if _i19 and 0 < _i19 < len(low) \
                             and low[_i19 - 1] == low[_i19]:
                         s -= 0.55
+            if self.lang == "bn" and len(c) == len(low) + 1:
+                # Round 20: omitted চন্দ্রবিন্দু (বাশের->বাঁশের)
+                # is one cheap insertion; rank it above plain
+                # substitutions (বাসের).
+                _i20 = next((i for i in range(len(c))
+                             if c[:i] + c[i + 1:] == low), None)
+                if _i20 is not None and c[_i20] == "ঁ":
+                    s -= 0.90
+            if self.lang == "bn" and len(c) == len(low) + 2:
+                # Round 20: omitted রেফ (কমচারী->কর্মচারী).
+                _j20 = next((i for i in range(len(c) - 1)
+                             if c[i:i + 2] == "র্"
+                             and c[:i] + c[i + 2:] == low), None)
+                if _j20 is not None:
+                    s -= 1.60
             if len(c) == len(low) \
                     and _skeleton(c) == _skeleton(low) and c != low:
                 s -= 0.25
@@ -2332,6 +2354,7 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
 # All guarded: only fire in contexts where the correction is safe.
 EN_PAST = {  # base -> past, for yesterday/last-* sentences
     "go": "went", "come": "came", "see": "saw", "do": "did",
+    "have": "had",
     "eat": "ate", "buy": "bought", "take": "took", "give": "gave",
     "write": "wrote", "read": "read", "speak": "spoke",
     "meet": "met", "send": "sent", "pay": "paid", "say": "said",
@@ -2381,7 +2404,8 @@ EN_UNCOUNTABLE = {  # wrong plural -> singular
     "advices": "advice", "equipments": "equipment", "luggages": "luggage", "homeworks": "homework",
     "knowledges": "knowledge", "traffics": "traffic",
     "childrens": "children",
-    "mans": "men", "womans": "women", "foots": "feet",
+    "mans": "men", "womans": "women", "mens": "men",
+    "womens": "women", "foots": "feet",
     "tooths": "teeth", "mouses": "mice",
     # Round 4: common ESL uncountable / invariant plurals.
     "softwares": "software", "hardwares": "hardware",
@@ -2917,6 +2941,9 @@ BN_GRAMMAR_FIXES = {
     "স্বর্ন": "স্বর্ণ", "গননা": "গণনা", "পুন্য": "পুণ্য", "অরন্য": "অরণ্য", "চরন": "চরণ", "কিরন": "কিরণ", "স্মরন": "স্মরণ", "বর্ন": "বর্ণ", "মরন": "মরণ",
     "হরন": "হরণ", "বরন": "বরণ", "শরন": "শরণ", "অত্যান্ত": "অত্যন্ত", "আশির্বাদ": "আশীর্বাদ",
     "মানষিক": "মানসিক", "ব্যতিত": "ব্যতীত",
+    # Round 20 ণত্ব known-word traps (গুনী/বানী/প্রান).
+    "গুনী": "গুণী", "বানী": "বাণী", "প্রান": "প্রাণ",
+    "ক্ষন": "ক্ষণ", "পন্য": "পণ্য",
     # Round 6: কী-পরিবার প্রমিত রূপ.
     "কিসের": "কীসের", "কিজন্য": "কীজন্য", "কিরূপ": "কীরূপ",
     "কিসে": "কীসে",
@@ -3546,6 +3573,22 @@ def _bn_pattern_repairs(nw, checker):
             "দের", "গুলো", "গুলি", "টা", "টি")
             for _v in BN_VARIANTS):
         return []  # inflected প্রচলিত variant: যাদুঘরে
+    # Round 20: dictionary stem + real বিভক্তি is a correct
+    # inflected form (ছাত্র+কে), never a pattern repair.
+    for _suf20 in ("গুলোকে", "দেরকে", "গুলো", "গুলি", "দের",
+                   "টাকে", "টিকে", "কে", "এর", "ের", "তে",
+                   "টা", "টি", "রা"):
+        _suf20 = _norm_bn(_suf20)
+        if nw.endswith(_suf20) and len(nw) > len(_suf20) + 1:
+            _stem20 = nw[:-len(_suf20)]
+            if _suf20 == _norm_bn("তে") and not _stem20 \
+                    .endswith(tuple("ািীুূেোয়")):
+                continue  # স্কুলতে is a typo, not স্কুল+তে
+            if (_stem20 in checker.words
+                    or _stem20 in checker.extra
+                    or _stem20 in BN_COMMON) and \
+                    checker.freq_rank.get(_stem20, 99999) < 20000:
+                return []
     typed_freq = checker.freq_rank.get(nw, 99999)
     if typed_freq < 3000:
         return []  # attested common form (তুলতে): never repair
@@ -4893,6 +4936,129 @@ def _rule_issues(text: str, tokens, strict: bool,
                     is not None and bn_checker.known(
                         nw + _norm_bn("ে")):
                 _r18bn(w + "ে", "sadhu-cholito")
+            # --- Round 20 bn: ditransitive recipient -কে ---
+            # আমি চিঠিটি মা পাঠালাম / শিক্ষক ছাত্র বইটি দিলেন:
+            # recipient noun without কে next to a ditransitive
+            # verb (দেওয়া/পাঠানো/জানানো/বলা/শেখানো/দেখানো/
+            # খাওয়ানো/পড়ানো), with subject + object present.
+            # বইটি মা দিলেন (মা = subject, no earlier subject)
+            # never flags; কে/দের-marked recipients never flag.
+            _DITR20 = tuple(_norm_bn(x) for x in (
+                "দিল", "দিয়", "দেব", "দিব", "দেন", "দাও",
+                "পাঠা", "জানাল", "জানাব", "জানান", "বলল",
+                "বলব", "বলেন", "শেখাল", "শেখাব", "শেখান",
+                "দেখাল", "দেখাব", "দেখান", "খাওয়াল",
+                "খাওয়াব", "খাওয়ান", "পড়াল", "পড়াব",
+                "পড়ান", "শোনাল", "শোনাব", "বোঝাল",
+                "বোঝাব", "পাঠিয়", "জানিয়", "শিখিয়",
+                "দেখিয়", "খাইয়", "পড়িয়", "শুনিয়",
+                "বুঝিয়", "বলেছ"))
+            _bn_toks20 = [(t[0], _norm_bn(t[0]))
+                          for t in tokens if t[3] == "bn"]
+            _pos20 = next((i for i, t in enumerate(tokens)
+                           if t[1] == start), None)
+            _bpos20 = sum(1 for t in tokens[:_pos20]
+                          if t[3] == "bn") if _pos20 is not None \
+                else -1
+            _SUBJ20 = {_norm_bn(x) for x in (
+                "আমি", "আমরা", "তুমি", "তোমরা", "আপনি",
+                "আপনারা", "সে", "তারা", "তিনি", "তুই")}
+            _TIME20 = {_norm_bn(x) for x in (
+                "কাল", "আজ", "এখন", "সকালে", "বিকেলে",
+                "রাতে", "আগামীকাল", "গতকাল", "তখন",
+                "সন্ধ্যায়", "দুপুরে", "প্রতিদিন", "রোজ")}
+            if bn_checker is not None and _bpos20 >= 1 and \
+                    nw not in _SUBJ20 and nw not in _TIME20 \
+                    and nw not in {_norm_bn(x) for x in (
+                        "আর", "এবং", "ও", "কিন্তু", "তাই",
+                        "তারপর", "দিয়ে", "জন্য", "থেকে",
+                        "সঙ্গে", "সাথে", "প্রতি", "মধ্যে",
+                        "করে", "হয়ে", "বলে", "নিয়ে",
+                        "কি", "কী", "কে", "কাকে", "কোন",
+                        "কীসের", "এটা", "ওটা", "সেটা",
+                        "এখানে", "ওখানে", "সেখানে",
+                        "কোথায়", "কখন", "কেন", "কীভাবে")} \
+                    and not nw.endswith(tuple(
+                        _norm_bn(x) for x in (
+                            "কে", "দের", "এর", "ের", "তে",
+                            "য়", "গুলো", "গুলি", "টি", "টা",
+                            "খানা", "খানি", "রা", "ে"))) \
+                    and (nw in bn_checker.words
+                         or nw in bn_checker.extra
+                         or nw in BN_COMMON):
+                _prev20 = _bn_toks20[_bpos20 - 1][1]
+                _next20 = (_bn_toks20[_bpos20 + 1][1]
+                           if _bpos20 + 1 < len(_bn_toks20)
+                           else "")
+                _next2_20 = (_bn_toks20[_bpos20 + 2][1]
+                             if _bpos20 + 2 < len(_bn_toks20)
+                             else "")
+                _earlier20 = [t[1] for t in
+                              _bn_toks20[:_bpos20]]
+                _ANIM20 = {_norm_bn(x) for x in (
+                    "মা", "বাবা", "ভাই", "বোন", "বন্ধু",
+                    "ছাত্র", "ছাত্রী", "শিক্ষক", "শিশু",
+                    "ছেলে", "মেয়ে", "লোক", "মানুষ",
+                    "ডাক্তার", "রোগী", "কৃষক", "শ্রমিক",
+                    "কর্মচারী", "স্যার", "ম্যাডাম", "দাদা",
+                    "দাদি", "নানা", "নানি", "চাচা", "চাচি",
+                    "মামা", "মামি", "খালা", "ফুফু", "স্বামী",
+                    "স্ত্রী", "পুত্র", "কন্যা", "শিক্ষার্থী",
+                    "অতিথি", "যাত্রী", "কর্মী", "সদস্য",
+                    "খেলোয়াড়", "গায়ক", "লেখক", "কবি",
+                    "নারী", "পুরুষ", "মহিলা", "বৃদ্ধ",
+                    "শিশুটি", "ছেলেটি", "মেয়েটি")}
+                _marked20 = tuple(_norm_bn(x) for x in (
+                    "টি", "টা", "খানা", "খানি", "গুলো",
+                    "গুলি"))
+                # Pattern A: subj ... object recipient verb.
+                # Object must be definite-marked (চিঠিটি মা)
+                # or recipient animate (উত্তর বন্ধু দিলাম);
+                # উত্তর দিলাম alone is object+verb, safe.
+                _pat_a20 = _next20.startswith(_DITR20) and \
+                    _next20 not in {_norm_bn(x) for x in (
+                        "দিয়ে", "দিয়া")} and \
+                    _prev20 not in _SUBJ20 and \
+                    _prev20 not in _TIME20 and \
+                    (_prev20.endswith(_marked20)
+                     or nw in _ANIM20) and any(
+                        t in _SUBJ20 for t in _earlier20[:-1])
+                # Pattern B: subject recipient object verb
+                _pat_b20 = _next2_20.startswith(_DITR20) \
+                    and _next2_20 not in {_norm_bn(x) for x in (
+                        "দিয়ে", "দিয়া")} \
+                    and not (nw in {_norm_bn(x) for x in (
+                        "শিক্ষক", "বাবা", "মা", "ডাক্তার",
+                        "অধ্যাপক", "স্যার", "মন্ত্রী", "দাদা",
+                        "নানা", "চাচা", "মামা", "অধ্যক্ষ")}
+                        and _prev20 not in _SUBJ20) \
+                    and _next20 not in _SUBJ20 \
+                    and _next20 not in _TIME20 \
+                    and not _next20.startswith(_DITR20) \
+                    and (_next20.endswith(_marked20)
+                         or nw in _ANIM20) \
+                    and (_prev20 in _SUBJ20 or _bpos20 == 1)
+                if _pat_a20 or _pat_b20:
+                    _r18bn(w + "কে", "grammar")
+            # Honorific subject + non-honorific past verb:
+            # প্রধান শিক্ষক বক্তব্য দিল -> দিলেন (warning).
+            _HON20 = {_norm_bn(x) for x in (
+                "শিক্ষক", "বাবা", "মা", "ডাক্তার", "অধ্যাপক",
+                "স্যার", "মন্ত্রী", "প্রধানমন্ত্রী",
+                "রাষ্ট্রপতি", "বিচারক", "ইমাম", "দাদা",
+                "নানা", "চাচা", "মামা", "চেয়ারম্যান",
+                "পরিচালক", "অধ্যক্ষ", "প্রধান")}
+            _HONV20 = {_norm_bn(x) for x in (
+                "দিল", "গেল", "এল", "বলল", "করল", "দেখল",
+                "শুনল", "পড়ল", "লিখল", "বসল", "উঠল",
+                "নামল", "চলল", "কিনল", "আনল", "নিল",
+                "পেল", "ধরল", "রাখল", "পাঠাল", "জানাল",
+                "খেলল", "দৌড়াল", "হাঁটল", "ছাড়ল")}
+            if nw in _HONV20 and _bn_sent & _HON20 and not (
+                    _bn_sent & {_norm_bn(x) for x in (
+                        "সে", "তারা", "ছাত্র", "ছেলে",
+                        "মেয়ে", "বন্ধু", "ভাই", "বোন")}):
+                _r18bn(w + "েন", "subject-verb")
             # Split verb: গিয়ে ছিল -> গিয়েছিল
             if nw in BN_SPLIT_VERB_HEADS and nxt is not None \
                     and nxt[3] == "bn" and _norm_bn(nxt[0]) in (
@@ -6180,7 +6346,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                     or nw.endswith(_norm_bn("টা"))
                     or nw.endswith(_norm_bn("খানা"))
                     or nw.endswith(_norm_bn("খানি"))):
-                _homo = _num_stem + _norm_bn("জন")
+                # দুইজন -> প্রমিত দুজন (round 20)
+                _homo = (_norm_bn("দুজন")
+                         if _num_stem == _norm_bn("দুই")
+                         else _num_stem + _norm_bn("জন"))
             if nw in {_norm_bn(x) for x in (
                     "প্রতিটি", "প্রত্যেকটি", "অনেকগুলো",
                     "অনেকগুলি", "প্রত্যেক", "সব", "অনেক",
@@ -6610,6 +6779,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
                     (not _sent or _sent_en & set(_sent)) and \
+                    _fix not in _sent_en and \
                     not any(i.start == start
                             for i in issues):
                 # Sentence-start imperative slots only:
@@ -6793,7 +6963,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix10 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist10 = [i for i in issues
@@ -7085,7 +7256,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix11 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist11 = [i for i in issues
@@ -7569,7 +7741,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix12 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist12 = [i for i in issues
@@ -7760,7 +7933,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix13 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist13 = [i for i in issues
@@ -7922,7 +8096,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix14 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist14 = [i for i in issues
@@ -7973,7 +8148,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix15 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist15 = [i for i in issues
@@ -8020,7 +8196,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix16 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist16 = [i for i in issues
@@ -8067,7 +8244,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if low == _typed and \
                     (not _prevs or _plow in _prevs) and \
                     (not _nexts or nlow in _nexts) and \
-                    (not _sent or _sent_en & set(_sent)):
+                    (not _sent or _sent_en & set(_sent)) \
+                    and _fix not in _sent_en:
                 _fix17 = (_fix.capitalize()
                           if w[:1].isupper() else _fix)
                 _exist17 = [i for i in issues
@@ -8263,6 +8441,96 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "cotton", "cushion", "filled", "jacket",
                     "padding", "quilt"}):
             _r18("wedding", "spelling")
+        # --- Round 20 en: fresh-frame confusable slots +
+        # ESL grammar classes (warning unless certain) ---
+        # man/woman/person of principal -> principle;
+        # principal + verb (spoke/is) is the person, safe.
+        if low == "principal" and _plow == "of" and \
+                _sent18 & {"man", "woman", "person",
+                           "matter", "honour", "honor"}:
+            _r18("principle")
+        # has/have to + plural noun -> two (numeral slot);
+        # has to go/come (verb next) never flags.
+        if low == "to" and _plow in ("has", "have", "had",
+                                     "with") and nlow.endswith("s") \
+                and nlow not in ("this", "is", "was") and \
+                _n2 in ("and", "in", "at", "on", "with",
+                        "who", "that", ""):
+            _r18("two", "homophone")
+        # come/go hear -> here (motion + place slot)
+        if low == "hear" and _plow in (
+                "come", "go", "comes", "went", "came",
+                "sit", "stand", "stay", "wait") and nlow in (
+                "and", "please", "now", "today", ""):
+            _r18("here", "homophone")
+        # sentence-initial Wear + be -> Where
+        if low == "wear" and idx == 0 and nlow in (
+                "are", "is", "was", "were", "do", "does",
+                "did", "can", "will"):
+            _r18("where", "homophone")
+        # by plain (transport) -> plane; plain + noun safe
+        if low == "plain" and _plow == "by" and nlow in (
+                "to", "from", "for", "and", ""):
+            _r18("plane", "homophone")
+        # the hole + noun -> whole; hole in/of safe
+        if low == "hole" and _plow in (
+                "the", "a", "an", "this", "that") and nlow \
+                and nlow not in ("in", "of", "was", "is",
+                                 "had", "has"):
+            _r18("whole", "homophone")
+        # read/say/speak allowed -> aloud
+        if low == "allowed" and _sent18 & {
+                "read", "reads", "reading", "say", "says",
+                "said", "speak", "speaks", "spoke", "sing",
+                "sings", "recite", "pronounce"}:
+            _r18("aloud", "homophone")
+        # indefinite pronoun + PP + base verb -> 3sg
+        # (Everyone in the class know -> knows)
+        if low in EN_VERBS and low not in (
+                "read", "put", "set", "cut", "hit", "shut",
+                "let", "cost", "hurt", "be", "have") and \
+                idx >= 2 and idx <= 5 and _plow not in (
+                    "the", "a", "an", "my", "his", "her",
+                    "their", "our", "your", "this", "that",
+                    "to", "will", "can", "could", "must",
+                    "should", "may", "would", "did", "do",
+                    "does", "not", "and", "or") and \
+                _en_lows[0] in (
+                    "everyone", "everybody", "someone",
+                    "somebody", "anyone", "anybody",
+                    "nobody", "each") and "of" not in \
+                _en_lows[:idx]:
+            _r18(EN_VERBS[low], "subject-verb")
+        # object pronoun in subject slot -> subject pronoun
+        if idx == 0 and low in ("him", "her", "them",
+                                "us", "me") and nlow in (
+                "is", "are", "was", "were", "has", "have",
+                "had", "will", "can", "could", "would",
+                "should", "goes", "comes", "lives",
+                "works", "studies", "plays", "likes",
+                "wants", "needs", "knows"):
+            _r18({"him": "he", "her": "she", "them": "they",
+                  "us": "we", "me": "i"}[low], "grammar")
+        # for + weekday/month/year point -> since;
+        # since + duration (five years) -> for
+        if low == "for" and nlow in (
+                "monday", "tuesday", "wednesday",
+                "thursday", "friday", "saturday",
+                "sunday", "january", "february", "march",
+                "april", "may", "june", "july", "august",
+                "september", "october", "november",
+                "december", "morning", "yesterday") and \
+                _sent18 & {"been", "since", "ill", "sick",
+                           "waiting", "living", "working",
+                           "absent"}:
+            _r18("since", "preposition")
+        if low == "since" and nlow in (
+                "two", "three", "four", "five", "six",
+                "seven", "eight", "nine", "ten", "many",
+                "several", "a") and _n2 in (
+                "years", "months", "weeks", "days",
+                "hours", "year", "month", "week", "day"):
+            _r18("for", "preposition")
         # chose in imperative/modal slot -> choose
         if low == "chose" and (_plow in (
                 "please", "to", "will", "can", "could", "must",
@@ -9083,7 +9351,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(
                     v[1], v[2], v[0], "subject-verb", "en",
                     [EN_VERB_3SG[v[0].lower()]]))
-        if low in ("many", "much", "more") and nlow == "works":
+        if (low in ("many", "much", "more")
+                or (low == "of" and _plow in ("lots",
+                                              "plenty"))) \
+                and nlow == "works":
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "uncountable", "en", ["work"]))
         # --- Homophones (guarded contexts only) -------------------
@@ -9238,6 +9509,13 @@ def _rule_issues(text: str, tokens, strict: bool,
         # pronoun and noun subjects, base and 3rd-person forms
         # (He goes yesterday / She come last night).
         _base_of = low if low in EN_VERBS else EN_VERB_3SG.get(low)
+        if low in ("has", "have", "had", "is", "are", "am",
+                   "was", "were") and (
+                nlow.endswith(("ed", "en")) or nlow in (
+                    "gone", "done", "seen", "been", "taken",
+                    "given", "written", "eaten", "known",
+                    "come", "run", "become")):
+            _base_of = None  # auxiliary, not main verb
         if _past_time and _base_of and prev is not None and \
                 prev[0].lower() not in (
                     # adjective + noun (the new plan yesterday)
@@ -9944,6 +10222,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                          ("trial", "error"), ("pros", "cons")):
                 pass  # singular verb is correct here
             elif _plow not in ("this", "that", "it") and \
+                    _plow not in EN_VERBS and \
+                    _plow not in EN_VERB_3SG and \
+                    _plow not in _EN_PAST_TO_BASE and \
                     nlow not in ("is", "are", "was", "were"):
                 _v = _after
                 issues.append(_issue(
