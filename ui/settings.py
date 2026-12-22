@@ -168,6 +168,10 @@ class SettingsWindow(QDialog):
             "যেখানে লিখছেন সেখানেই লাল দাগ + কার্ড "
             "(Word/Excel/browser; না পারলে panel)", self)
         form.addRow("In-place check:", self.bn_inplace_check)
+        self.bn_idle_sleep_check = QCheckBox(
+            "কাজ না থাকলে ঘুমাবে (dictionary RAM ছেড়ে দেবে); "
+            "লেখার জায়গায় গেলেই নিজে জাগবে", self)
+        form.addRow("Idle sleep:", self.bn_idle_sleep_check)
         self.bn_hotkey_edit = QLineEdit(self)
         self.bn_hotkey_edit.setPlaceholderText(
             "e.g. Ctrl+Alt+B (empty = off)")
@@ -211,6 +215,7 @@ class SettingsWindow(QDialog):
         self.review_check.setChecked(cfg.review_before_type)
         self.bn_auto_check.setChecked(cfg.bn_check_auto)
         self.bn_inplace_check.setChecked(cfg.bn_check_inplace)
+        self.bn_idle_sleep_check.setChecked(cfg.bn_check_idle_sleep)
         self.bn_hotkey_edit.setText(cfg.bn_check_hotkey)
 
     @staticmethod
@@ -237,6 +242,7 @@ class SettingsWindow(QDialog):
             "review_before_type": self.review_check.isChecked(),
             "bn_check_auto": self.bn_auto_check.isChecked(),
             "bn_check_inplace": self.bn_inplace_check.isChecked(),
+            "bn_check_idle_sleep": self.bn_idle_sleep_check.isChecked(),
             "bn_check_hotkey": self.bn_hotkey_edit.text().strip(),
         }
 

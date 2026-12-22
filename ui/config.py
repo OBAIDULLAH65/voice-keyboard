@@ -53,6 +53,11 @@ Fields:
                            the app exposes no geometry
   bn_check_hotkey    str   global hotkey opening the check panel
                            ("" = off; never registered silently)
+  bn_check_idle_sleep bool unload checker dictionaries after
+                           5 idle minutes; wake by itself when a
+                           writing field gains focus (Windows
+                           focus hook, no keyboard hook, no text
+                           read). Default ON (light app rule)
   bn_check_long_sentence_words int  long-sentence warning threshold
   learning_enabled   bool  learned corrections (offline, personal)
   online_check_enabled bool AI second opinion via owner VPS gateway
@@ -126,6 +131,7 @@ DEFAULTS = {
     "bn_check_auto": False,
     "bn_check_inplace": True,
     "bn_check_hotkey": "",
+    "bn_check_idle_sleep": True,
     "bn_check_long_sentence_words": 30,
     "learning_enabled": True,
     "online_check_enabled": False,
@@ -281,6 +287,10 @@ class Config:
         return bool(self._data.get("bn_check_inplace", True))
 
     @property
+    def bn_check_idle_sleep(self) -> bool:
+        return bool(self._data.get("bn_check_idle_sleep", True))
+
+    @property
     def bn_check_hotkey(self) -> str:
         return str(self._data.get("bn_check_hotkey", ""))
 
@@ -429,6 +439,7 @@ class Config:
                        "dictionary_enabled", "dictionary_hotwords",
                        "spelling_enabled", "bn_check_enabled", "bn_check_strict",
                        "bn_check_auto", "bn_check_inplace",
+                       "bn_check_idle_sleep",
                        "quiet_mode",
                        "quiet_noise_suppression", "screen_context_enabled",
                        "review_before_type"):

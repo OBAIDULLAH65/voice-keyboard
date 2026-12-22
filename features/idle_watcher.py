@@ -29,6 +29,15 @@ WAKE_EVENTS = frozenset({
     "panel_open",
 })
 
+# Activity keeps an awake engine awake but never loads one:
+# focus moving between ordinary windows must not pull ~28 MB of
+# dictionaries into RAM when the user is not writing/checking.
+ACTIVITY_EVENTS = frozenset({
+    "focus_other",       # focus moved to a non-editable control
+    "foreground",        # foreground app changed
+    "dictation",         # dictation started (GUI thread: no load)
+})
+
 
 class IdleWatcher:
     """Sleep/wake state machine with lazy engine load/unload.
@@ -74,6 +83,18 @@ class IdleWatcher:
             if self._engine is None:
                 self._engine = self._loader()
                 self.wake_count += 1
+            self._arm_timer_locked()
+            return self._engine
+
+    def notify_activity(self, event: str):
+        """Activity entry point: reset the idle timer only when
+        already awake; never loads. Returns engine or None."""
+        if event not in ACTIVITY_EVENTS:
+            return self._engine
+        with self._lock:
+            if self._engine is None:
+                return None
+            self._last_activity = self._clock()
             self._arm_timer_locked()
             return self._engine
 

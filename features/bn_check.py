@@ -15519,6 +15519,10 @@ def find_dic(name: str) -> Path | None:
 
 
 _checker_cache: BnEnChecker | None = None
+# The wake-hook thread may preload dictionaries while the GUI
+# thread opens the panel: one lock, one load, same object.
+import threading as _threading
+_checker_lock = _threading.Lock()
 
 
 def _load_language(stem: str):
@@ -15620,7 +15624,8 @@ def unload_checker():
     checker cache so RAM returns; next get_checker() reloads.
     Wired as the IdleWatcher unloader in the app."""
     global _checker_cache
-    _checker_cache = None
+    with _checker_lock:
+        _checker_cache = None
     import gc
     gc.collect()
 
@@ -15637,7 +15642,7 @@ def _load_hindi(personal: set[str] | None = None):
     return checker
 
 
-def get_checker(personal: set[str] | None = None,
+def _get_checker_impl(personal: set[str] | None = None,
                 strict: bool = False,
                 long_sentence_words: int = 30) -> BnEnChecker:
     """Lazily load bn_BD + en_US (.dic + .aff) once; missing file =
@@ -15680,3 +15685,12 @@ def get_checker(personal: set[str] | None = None,
                 _checker_cache._hi._known_cache.clear()
         _checker_cache.strict = strict
     return _checker_cache
+
+
+def get_checker(personal: set[str] | None = None,
+                strict: bool = False,
+                long_sentence_words: int = 30) -> BnEnChecker:
+    """Thread-safe get_checker (wake-hook preload vs panel)."""
+    with _checker_lock:
+        return _get_checker_impl(personal, strict,
+                                 long_sentence_words)

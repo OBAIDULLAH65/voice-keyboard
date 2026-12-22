@@ -103,6 +103,8 @@ _typer = None
 _dictionary = None
 _translator = None
 _mode_store = None
+_idle_watcher = None
+_wake_hooks = None
 
 
 def get_dictionary(cfg=None):
@@ -153,6 +155,67 @@ def _send_backspaces(count: int) -> bool:
             return False
 
 
+def get_idle_watcher(cfg=None):
+    """Idle sleep/wake for checker dictionaries (owner light-app
+    rule): unload after 5 idle minutes, wake by itself when a
+    writing field gains focus (Windows focus hook; no keyboard
+    hook, no text read). None when bn_check_idle_sleep is off —
+    dictionaries then simply stay loaded after first check."""
+    global _idle_watcher
+    cfg = cfg or load_config()
+    if not cfg.bn_check_idle_sleep or not cfg.bn_check_enabled:
+        return None
+    if _idle_watcher is None:
+        from features.bn_check import get_checker, unload_checker
+        from features.idle_watcher import IdleWatcher
+
+        def _load():
+            c = load_config()
+            personal = set()
+            d = get_dictionary(c)
+            if d is not None:
+                personal = {e["word"] for e in d.all_words()}
+            return get_checker(
+                personal, strict=c.bn_check_strict,
+                long_sentence_words=c.bn_check_long_sentence_words)
+
+        _idle_watcher = IdleWatcher(
+            _load, unloader=lambda _eng: unload_checker(),
+            idle_timeout_s=300.0)
+    return _idle_watcher
+
+
+def start_wake_hooks(cfg=None) -> bool:
+    """Start Windows focus wake hooks (no-op elsewhere)."""
+    global _wake_hooks
+    watcher = get_idle_watcher(cfg)
+    if watcher is None:
+        return False
+    try:
+        from features.win_wake import WakeHooks
+        _wake_hooks = WakeHooks(watcher)
+        started = _wake_hooks.start()
+        log.info("Idle sleep/wake: %s",
+                 "focus hooks on" if started else
+                 "on-demand load + idle unload (no focus hooks)")
+        return started
+    except Exception as exc:
+        log.warning("Wake hooks unavailable: %s", exc)
+        return False
+
+
+def stop_wake_hooks() -> None:
+    global _wake_hooks
+    if _wake_hooks is not None:
+        try:
+            _wake_hooks.stop()
+        except Exception:
+            pass
+        _wake_hooks = None
+    if _idle_watcher is not None:
+        _idle_watcher.sleep_now()
+
+
 def open_bn_check(tray, only_if_issues: bool = False) -> None:
     """Open the বানান পরীক্ষা panel on the last dictated segment.
 
@@ -177,9 +240,17 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
         d = get_dictionary(cfg)
         if d is not None:
             personal = {e["word"] for e in d.all_words()}
-        checker = get_checker(
-            personal, strict=cfg.bn_check_strict,
-            long_sentence_words=cfg.bn_check_long_sentence_words)
+        watcher = get_idle_watcher(cfg)
+        if watcher is not None:
+            checker = watcher.notify("panel_open")
+            # Personal words/strict may have changed since preload.
+            checker = get_checker(
+                personal, strict=cfg.bn_check_strict,
+                long_sentence_words=cfg.bn_check_long_sentence_words)
+        else:
+            checker = get_checker(
+                personal, strict=cfg.bn_check_strict,
+                long_sentence_words=cfg.bn_check_long_sentence_words)
         if only_if_issues:
             existing = getattr(open_bn_check, "_panel", None)
             if existing is not None and existing.isVisible():
@@ -1758,8 +1829,10 @@ def main(argv: list[str] | None = None) -> int:
         log.info("Running without a global hotkey (tray menu only). "
                  "No admin rights are needed or used by this app.")
 
+    start_wake_hooks(config)
     log.info("VoiceKeyboard tray running. Status: idle.")
     rc = app.exec()
+    stop_wake_hooks()
     unregister_hotkeys()
     return rc
 

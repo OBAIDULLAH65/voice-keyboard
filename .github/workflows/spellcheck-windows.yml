@@ -74,6 +74,10 @@ jobs:
         if: always()
         run: python features/test_languages.py
 
+      - name: Idle sleep/wake hook tests
+        if: always()
+        run: python features/test_idle_wake.py
+
       - name: Writing tools tests (tone/style/snippets/analytics/citation/essay)
         if: always()
         run: python features/test_writing_tools.py
