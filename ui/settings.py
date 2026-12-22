@@ -164,6 +164,10 @@ class SettingsWindow(QDialog):
             "বানান পরীক্ষা: dictation-এর পর ভুল থাকলে নিজে খুলবে",
             self)
         form.addRow("Auto spell check:", self.bn_auto_check)
+        self.bn_inplace_check = QCheckBox(
+            "যেখানে লিখছেন সেখানেই লাল দাগ + কার্ড "
+            "(Word/Excel/browser; না পারলে panel)", self)
+        form.addRow("In-place check:", self.bn_inplace_check)
         self.bn_hotkey_edit = QLineEdit(self)
         self.bn_hotkey_edit.setPlaceholderText(
             "e.g. Ctrl+Alt+B (empty = off)")
@@ -206,6 +210,7 @@ class SettingsWindow(QDialog):
         self.context_check.setChecked(cfg.screen_context_enabled)
         self.review_check.setChecked(cfg.review_before_type)
         self.bn_auto_check.setChecked(cfg.bn_check_auto)
+        self.bn_inplace_check.setChecked(cfg.bn_check_inplace)
         self.bn_hotkey_edit.setText(cfg.bn_check_hotkey)
 
     @staticmethod
@@ -231,6 +236,7 @@ class SettingsWindow(QDialog):
             "screen_context_enabled": self.context_check.isChecked(),
             "review_before_type": self.review_check.isChecked(),
             "bn_check_auto": self.bn_auto_check.isChecked(),
+            "bn_check_inplace": self.bn_inplace_check.isChecked(),
             "bn_check_hotkey": self.bn_hotkey_edit.text().strip(),
         }
 

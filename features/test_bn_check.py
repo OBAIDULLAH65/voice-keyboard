@@ -9,8 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from features.bn_check import (  # noqa: E402
-    AffixRule, AffixRules, BnEnChecker, apply_fix, get_checker,
-    parse_aff,
+    AffixRule, AffixRules, BnEnChecker, _norm_bn, apply_fix,
+    get_checker, parse_aff,
 )
 
 
@@ -205,11 +205,17 @@ def test_bengali_grammar_rules():
                for k, _w, _s in _kinds("গতকাল আমি যাবো", c))
     assert _kinds("আগামীকাল আমি যাবো", c) == []
     assert _kinds("গতকাল আমি গিয়েছিলাম", c) == []
-    # Strict প্রমিত variant: warning only in strict mode.
-    assert _kinds("আমি বর্ননা দিলাম", c) == []
+    # Accepted older spelling (বাড়ী): warning only in strict mode.
+    # Plain misspellings that hid in the variant list (বর্ননা) are
+    # now flagged in normal mode too (deep probe v2).
+    assert _kinds("আমার বাড়ী ঢাকায়", c) == []
+    kinds = _kinds("আমি বর্ননা দিলাম", c)
+    assert kinds and kinds[0][0] == "spelling" \
+        and "বর্ণনা" in kinds[0][2], kinds
     strict = get_checker(strict=True)
-    kinds = _kinds("আমি বর্ননা দিলাম", strict)
-    assert ("variant", "বর্ননা", ["বর্ণনা"]) in kinds, kinds
+    kinds = _kinds("আমার বাড়ী ঢাকায়", strict)
+    assert kinds and kinds[0][0] == "variant" and \
+        kinds[0][2][0].replace("\u09dc", "\u09a1\u09bc") == "বাড়ি", kinds
     get_checker(strict=False)  # restore shared cache mode
 
 
@@ -290,6 +296,2339 @@ def test_physical_document_cases():
         issues = c.check(wrong)
         assert issues and right in issues[0].suggestions[:3], \
             (wrong, issues)
+
+
+def test_deep_probe_v2_bengali():
+    # 69 correct bn sentences: 7 FP -> 0 after curated additions.
+    c = get_checker()
+    for text in (
+            "রমজান মাসে মুসলমানরা রোজা রাখেন এবং তারাবির নামাজ পড়েন।",
+            "ইনশাআল্লাহ আগামীকাল আমরা যাত্রা শুরু করব।",
+            "যাকাত দেওয়ার মাধ্যমে দরিদ্র মানুষের উপকার হয়।",
+            "কীবোর্ডে বাংলা টাইপ করা এখন অনেক সহজ।",
+            "তুমি কি আমার কথা শুনতে পাচ্ছো?",
+            "নিয়োগ বিজ্ঞপ্তিতে উল্লিখিত শর্তাবলি মেনে আবেদন করতে হবে।",
+            "আমি গাড়ি চালাই, সে বাড়ি যায়।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for wrong, right in (
+            ("প্রান", "প্রাণ"), ("সেষ", "শেষ"), ("সান্তি", "শান্তি"),
+            ("কস্ট", "কষ্ট"), ("সিক্ষা", "শিক্ষা"),
+            ("গারি", "গাড়ি"), ("মবাইল", "মোবাইল"),
+    ):
+        issues = c.check(wrong)
+        sug = [x.replace("\u09dc", "\u09a1\u09bc")
+               .replace("\u09df", "\u09af\u09bc")
+               for x in issues[0].suggestions[:3]] if issues else []
+        assert right in sug, (wrong, issues)
+    # Split verb + person-verb agreement.
+    assert any(x.replace("\u09df", "\u09af\u09bc") == "গিয়েছিল"
+               for i in c.check("সে গিয়ে ছিল বাজারে।")
+               for x in i.suggestions)
+    assert any(i.kind == "subject-verb"
+               for i in c.check("আমি আগামীকাল যাবে।"))
+    assert c.check("আমি আগামীকাল যাব।") == []
+    assert c.check("আপনি আগামীকাল যাবেন।") == []
+
+
+def test_deep_probe_v2_english():
+    c = get_checker()
+    for text in (
+            "Their house is bigger than ours.",
+            "You're welcome to join us.",
+            "Thank you for your kind cooperation in this matter.",
+            "It's a beautiful day, and the dog wagged its tail.",
+            "The price increase will affect many families.",
+            "The new policy had a positive effect on attendance.",
+            "Each of the boys has a pen.",
+            "Yesterday I went to the market.",
+            "I have gone to Dhaka many times.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, right in (
+            ("Their going to school today.", "They're"),
+            ("Your welcome to our home.", "You're"),
+            ("Its a sunny day today.", "It's"),
+            ("The dog wagged it's tail.", "its"),
+            ("He is taller then me.", "than"),
+            ("The weather will effect our plan.", "affect"),
+            ("Their is a book on the table.", "There"),
+            ("I will go their tomorrow.", "there"),
+            ("The students was present in class.", "were"),
+            ("Each of the boys have a pen.", "has"),
+            ("Yesterday I go to the market.", "went"),
+            ("I have went to Dhaka last week.", "gone"),
+            ("I have a informations for you.", "information"),
+            ("He is more better than me.", "better"),
+            ("I did a mistake in the exam.", "made"),
+            ("She is a good writter.", "writer"),
+    ):
+        issues = c.check(text)
+        assert any(right in i.suggestions for i in issues), \
+            (text, issues)
+
+
+def test_big_data_freq_and_extra():
+    """2026-12-21 bigger-data pass: 30k bn + 30k en frequency
+    ranks (CC BY-SA) for suggestion order, curated bn_extra
+    teaching list (districts/names/religious/tech), and common
+    subtitle-corpus misspellings flagged, never learned."""
+    c = get_checker()
+    assert len(c.bn.freq_rank) >= 25000, len(c.bn.freq_rank)
+    assert len(c.en.freq_rank) >= 25000, len(c.en.freq_rank)
+    assert len(c.bn.extra) >= 400, len(c.bn.extra)
+    # Names/places/religious/tech correct sentences stay clean.
+    for text in (
+            "আমি কুমিল্লা থেকে ঢাকায় যাব, ইনশাআল্লাহ।",
+            "সাকিব আর তামিম কাল খেলবে।",
+            "ময়মনসিংহ ও রংপুর বিভাগে বৃষ্টি হবে।",
+            "আলহামদুলিল্লাহ, যাকাতের টাকা পৌঁছে গেছে।",
+            "নতুন মোবাইল আর কীবোর্ড কিনেছি, ওয়াইফাই চলছে।",
+            "ছোট বাচ্চাটা সবসময় হাসে, কেবল ঘুমালে চুপ থাকে।",
+            "তুমি কি করছো? আমি শুনছি, তুমি বলছো না কেন?",
+            "আমি পারব, তুমি শুধু শোনো।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Common misspellings are flagged with the right fix first,
+    # even though the frequency corpus contains them.
+    for wrong, right in (
+            ("হ্যা", "হ্যাঁ"), ("কিন্ত", "কিন্তু"), ("কারন", "কারণ"),
+            ("উচিৎ", "উচিত"), ("ব্যাবহার", "ব্যবহার"),
+            ("জিনিষ", "জিনিস"), ("সাধারন", "সাধারণ"),
+            ("মবাইল", "মোবাইল"),
+    ):
+        issues = c.check(wrong)
+        assert issues and issues[0].suggestions[:1] == [right], \
+            (wrong, issues)
+    # Frequency ranking: common word beats rare neighbours.
+    assert c.en.suggest("teh")[0] == "the"
+    assert c.en.suggest("writter")[0] == "writer"
+    assert c.bn.suggest("বাংলাদেস")[0] == "বাংলাদেশ"
+
+
+def test_grammar_book_rules():
+    """2026-12-21 grammar-book pass: ণত্ব/ষত্ব context, রেফ দ্বিত্ব,
+    বিসর্গসন্ধি, ইন্-প্রত্যয়, প্রমিত ঈ->ই, কি/কী, এ্যা->অ্যা.
+    Rules learned from grammar sources (see
+    features/data/GRAMMAR-SOURCES.md); sentences written here."""
+    c = get_checker()
+    # Correct grammar-book-style sentences stay clean, including
+    # ণত্ব exceptions (দুর্নীতি, দর্শন) and both ঈদ/ইদ spellings.
+    for text in (
+            "ঘণ্টা বাজতেই শিক্ষার্থীরা শ্রেণিকক্ষে ঢুকল।",
+            "কৃষক মাঠে ধান কাটছেন, বৃষ্টি নামল।",
+            "মন্ত্রিসভার বৈঠকে সহযোগিতার কথা উঠল।",
+            "তুমি কি আগামীকাল যাবে? তোমার নাম কী?",
+            "কার্যত কাজ শেষ, সূর্য ডুবেছে।",
+            "তিনি নীরব হয়ে বসে রইলেন।",
+            "দুর্নীতি আর দুর্নাম দুটোই খারাপ।",
+            "দর্শন পড়া কঠিন, তবে মজার।",
+            "সরকারি অফিসে ঈদের ছুটি।",
+            "গরু ঘাস খায়, পাখি গান গায়।",
+            "আকাঙ্ক্ষা আর পরিশ্রম দুটোই লাগে।",
+            "নিষ্কাম কর্ম আর মনোযোগ জরুরি।",
+            "ঝরনা থেকে পানি পড়ছে।",
+            "স্টেশনে মাস্টার সাহেব দাঁড়িয়ে।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Planted grammar errors: caught, right fix first.
+    for text, right in (
+            ("ঘন্টা বাজল।", "ঘণ্টা"),
+            ("তার কন্ঠ শুকিয়ে গেছে।", "কণ্ঠ"),
+            ("কৃসক মাঠে কাজ করে।", "কৃষক"),
+            ("পুস্টি খাবার খাও।", "পুষ্টি"),
+            ("অভিসেক অনুষ্ঠান হলো।", "অভিষেক"),
+            ("কার্য্য শেষ হয়েছে।", "কার্য"),
+            ("কার্যতঃ কাজ শেষ।", "কার্যত"),
+            ("তিনি নিরব হয়ে বসলেন।", "নীরব"),
+            ("দূরবস্থা দেখে কষ্ট পেলাম।", "দুরবস্থা"),
+            ("মন্ত্রীসভার বৈঠক আজ।", "মন্ত্রিসভার"),
+            ("প্রাণীবিদ্যা পড়ি।", "প্রাণিবিদ্যা"),
+            ("সরকারী অফিস বন্ধ।", "সরকারি"),
+            ("তুমি কী যাবে?", "কি"),
+            ("কি করে যাব সেখানে?", "কী"),
+            ("এ্যাকাউন্ট খুলব।", "অ্যাকাউন্ট"),
+            ("আকাংখা পূরণ হলো।", "আকাঙ্ক্ষা"),
+            ("উচ্ছাস নিয়ে এলেন।", "উচ্ছ্বাস"),
+            ("মনযোগ দিয়ে পড়ো।", "মনোযোগ"),
+            ("নিস্কাম কর্ম করো।", "নিষ্কাম"),
+            ("বানিজ্য করে ধনী হলেন।", "বাণিজ্য"),
+            ("সান্তনা দিলেন তিনি।", "সান্ত্বনা"),
+            ("কৌতুহল নিয়ে দেখলাম।", "কৌতূহল"),
+    ):
+        issues = c.check(text)
+        assert any(i.suggestions[:1] == [right] for i in issues), \
+            (text, right, issues)
+    # Robustness criteria (owner, 2026-12-21): correct text must
+    # never be flagged, and every suggestion offered must itself
+    # be a correctly-spelled known word (never a non-word or a
+    # known misspelling), with the intended fix ranked first.
+    for text in (
+            "তৃণভূমিতে গরু চরে।", "উচ্ছ্বাসভরে তিনি বক্তৃতা দিলেন।",
+            "রান্না শেষ হলে খেতে বসব।", "রসুন ও পেঁয়াজ কিনলাম।",
+            "কেবল পরিশ্রমেই সাফল্য আসে।", "ঝরনার পানি ঠান্ডা।",
+            "দুর্নীতি আর দুর্নাম দুটোই খারাপ।",
+            "নিস্তেজ হয়ে পড়লেন তিনি।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    from features.bn_check import BN_GRAMMAR_FIXES, \
+        BN_KNOWN_MISSPELLINGS
+    for text in (
+            "ঘন্টা বাজল, কন্ঠ শুকাল।", "বানিজ্যে মুহুর্ত বদলে যায়।",
+            "teh writter recieve mesage tomorow.",
+            "বাংলাদেস আমার দেশ।",
+    ):
+        for issue in c.check(text):
+            for sug in issue.suggestions:
+                assert sug not in BN_KNOWN_MISSPELLINGS, (text, sug)
+                assert sug not in BN_GRAMMAR_FIXES, (text, sug)
+                for tok in sug.split():
+                    checker = c.bn if any(
+                        "\u0980" <= ch <= "\u09ff" for ch in tok) \
+                        else c.en
+                    assert checker.known(tok), (text, issue.word, sug)
+
+
+def test_name_categories():
+    """Owner instruction 2026-12-21: teach names of things --
+    flowers/fruits/birds/rivers/food and everyday categories,
+    incl. English names written in Bengali script (অর্কিড, পিজ্জা).
+    Correct sentences stay clean; misspellings get the correct
+    name as the top-1 suggestion."""
+    c = get_checker()
+    for text in (
+            "গোলাপ আর রজনীগন্ধা দিয়ে মালা গাঁথলাম।",
+            "বাগানে অর্কিড টিউলিপ আর ডালিয়া ফুটেছে।",
+            "শাপলা পুকুরে ভাসছে, কদম গাছে ফুল এসেছে।",
+            "আম কাঁঠাল লিচু গ্রীষ্মের ফল।",
+            "স্ট্রবেরি আর অ্যাভোকাডো এখন বাজারে পাওয়া যায়।",
+            "দোয়েল শালিক ময়না আমাদের পরিচিত পাখি।",
+            "পেঙ্গুইন বরফের দেশে থাকে, উটপাখি মরুভূমিতে।",
+            "পদ্মা মেঘনা যমুনা বাংলাদেশের বড় নদী।",
+            "কর্ণফুলী নদীর তীরে চট্টগ্রাম বন্দর।",
+            "ইলিশ রুই কাতলা বাজারে উঠেছে।",
+            "বিরিয়ানি আর কাবাব খেয়ে কোক খেলাম।",
+            "পিজ্জা বার্গার আর নুডলস বাচ্চাদের পছন্দ।",
+            "কেক আইসক্রিম আর চকলেট জন্মদিনে ছিল।",
+            "হলুদ মরিচ জিরা ধনে দিয়ে রান্না হলো।",
+            "আলু বেগুন টমেটো আর ফুলকপি কিনলাম।",
+            "শাড়ি সালোয়ার কামিজ আর পাঞ্জাবি পরলাম।",
+            "বাস ট্রেন আর লঞ্চে করে ঢাকা গেলাম।",
+            "ক্রিকেট ফুটবল আর ব্যাডমিন্টন খেলি।",
+            "জ্বর সর্দি কাশি হলে প্যারাসিটামল খাও।",
+            "মোবাইল ল্যাপটপ আর ইন্টারনেট এখন সবার কাছে।",
+            "ঈদ আর পহেলাবৈশাখে সবাই আনন্দ করে।",
+            "লাল নীল সবুজ আর হলুদ রং পছন্দ।",
+            "বাবা মা ভাই বোন সবাই একসাথে থাকি।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for wrong, right in (
+            ("রজনিগন্ধা", "রজনীগন্ধা"), ("সূর্যমুখি", "সূর্যমুখী"),
+            ("ষ্ট্রবেরি", "স্ট্রবেরি"), ("ব্রম্মপুত্র", "ব্রহ্মপুত্র"),
+            ("কৃষ্ণচুড়া", "কৃষ্ণচূড়া"), ("বিরিয়ানী", "বিরিয়ানি"),
+            ("পিজা", "পিজ্জা"), ("বারগার", "বার্গার"),
+            ("নুডুলস", "নুডলস"), ("আইসক্রীম", "আইসক্রিম"),
+            ("চকোলেট", "চকলেট"), ("ডেংগু", "ডেঙ্গু"),
+            ("মোবায়েল", "মোবাইল"),
+    ):
+        issues = c.check(wrong)
+        from features.bn_check import _norm_bn
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   for i in issues), (wrong, right, issues)
+
+
+def test_weighted_cost_and_more_teaching():
+    """2026-12-21 'merge করার আগে আরো শিখো': weighted Bengali edit
+    cost, phonetic candidates, split/join, context re-ranking,
+    verb-paradigm teaching, English missing-article."""
+    from features.bn_check import _bn_cost, _norm_bn
+    # Confusions are cheaper than unrelated changes.
+    assert _bn_cost("কারনে", "কারণে") < _bn_cost("কারনে", "কারকে")
+    assert _bn_cost("পরিক্ষা", "পরীক্ষা") < 0.5
+    c = get_checker()
+    # Correct verb forms in all tenses/persons stay clean.
+    for text in (
+            "আমি কাল স্কুলে যাব।", "তুমি কোথায় যাবে?",
+            "আপনি কেমন আছেন?", "সে বই পড়ছে।",
+            "আমরা আগামীকাল ঢাকা যাব।", "তিনি অফিসে গিয়েছেন।",
+            "আমি ভাত খেয়েছি।", "তারা মাঠে খেলছিল।",
+            "আমি কাজটা করে ফেলেছি।", "সে চিঠি লিখেছিল।",
+            "আপনারা বসুন, আমি আসছি।", "তুই কোথায় যাবি?",
+            "আমি তাকে চিনি।", "সে গান গাইতে পারে।",
+            "একটি বই দাও।", "He is a teacher.",
+            "I go to school every day.",
+            "She became a doctor last year.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Planted errors: correct fix must be top-1.
+    for wrong, right in (
+            ("কারনে", "কারণে"), ("পরিক্ষার", "পরীক্ষার"),
+            ("বাংলাদেসের", "বাংলাদেশের"), ("শিক্ষকগন", "শিক্ষকগণ"),
+            ("অত্যাধিক", "অত্যধিক"), ("সন্মান", "সম্মান"),
+            ("ব্যাবসা", "ব্যবসা"), ("আয়ত্ব", "আয়ত্ত"),
+    ):
+        issues = c.check(wrong)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   for i in issues), (wrong, right, issues)
+    # Split: joined word -> two words; join: এক টি -> একটি.
+    assert c.bn.suggest("যাবোনা")[:1] == [_norm_bn("যাব না")]
+    issues = c.check("এক টি বই দাও।")
+    assert any(i.suggestions[:1] == [_norm_bn("একটি")]
+               for i in issues), issues
+    # English missing article (guarded).
+    issues = c.check("I am student.")
+    assert any(i.suggestions[:1] == ["a student"]
+               for i in issues), issues
+    # Every suggestion is itself a known/correct form.
+    for typo in ("কারনে", "পরিক্ষা", "মবাইল", "বিরিয়ানী",
+                 "শিক্ষকগন", "কতৃপক্ষ"):
+        for sug in c.bn.suggest(typo):
+            assert " " in sug or c.bn.known(sug), (typo, sug)
+
+
+def test_training_round_20261221():
+    """Owner target 90-95% correction: orthographic-impossibility
+    rules, typo-model ranking priors, British English teaching,
+    bn_freq unknown audit, ESL patterns. Measured on frozen
+    synthetic dev probe (500 typos): top-1 77.2% -> 90.4%,
+    catch 92.6% -> 96.4%; gold correct corpus FP 0."""
+    from features.bn_check import _norm_bn
+    c = get_checker()
+    # Correct text must stay clean (incl. former FPs করুন,
+    # করতে করতে, পাঁচশ and British spellings).
+    for text in (
+            "আপনি অনুগ্রহ করে একটু অপেক্ষা করুন।",
+            "কম্পিউটারে কাজ করতে করতে চোখ ব্যথা করছে।",
+            "দাম মাত্র পাঁচশ টাকা।",
+            "আল্লাহ্ মহান।",
+            "আমি জানি, কাজটা হবে।",
+            "বইয়ের পাতা ছিঁড়ে গেছে।",
+            "তিনি গতরাতে এসেছেন। হয়ত সে আসবে।",
+            "ফুপুর বাড়ি যাব।",
+            "Honour and colour are British spellings.",
+            "The centre is near the theatre.",
+            "Americans and Indians are here.",
+            "I watch tv at night.",
+            "She will go tomorrow. I want to go home.",
+            "How much money do you have?",
+            "I have lived here since Monday.",
+            "We can cope with the problem.",
+            "He is angry with me.",
+            "Discuss the plan with the Swiss team.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Planted errors: correct fix ranked first.
+    for text, right in (
+            ("তোমার বই", "তোমার"), ("অামি যাব", "আমি"),
+            ("একসঙ্গেে যাব", "একসঙ্গে"), ("কিন্তুু সে আসেনি", "কিন্তু"),
+            ("ছিলনা", "ছিল না"), ("ধরণের", "ধরনের"),
+            ("হঠাত", "হঠাৎ"), ("সে দাড়ায়", "দাঁড়ায়"),
+            ("হেমো", "হেমা"),
+            ("graciouss", "gracious"), ("brasss", "brass"),
+            ("didn", "didn't"),
+            ("He will goes home.", "go"),
+            ("many money", "much"), ("much books", "many"),
+            ("since two years", "for"),
+            ("angry on me", "with"),
+            ("আমি আসবে।", "আসব"), ("আপনি খাবে।", "খাবেন"),
+            ("সে যাব।", "যাবে"),
+    ):
+        issues = c.check(text)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   or i.suggestions[:1] == [right]
+                   for i in issues), (text, right, issues)
+    # করছ is the standard তুমি continuous (round 24):
+    # never flagged. Warning-level only: colloquial/older
+    # forms, accept-only.
+    assert c.check("করছ") == []
+    for text, right in (("ভালবাসা", "ভালোবাসা"),
+                        ("ঠাণ্ডা পানি", "ঠান্ডা")):
+        issues = c.check(text)
+        assert issues and all(i.severity == "warning"
+                              for i in issues), (text, issues)
+        if right:
+            assert any(i.suggestions[:1] == [_norm_bn(right)]
+                       for i in issues), (text, issues)
+    # cope up with: dropping "up" is the fix.
+    issues = c.check("cope up with it")
+    assert any(i.suggestions == [""] for i in issues), issues
+    # Every suggestion is itself a known/correct form.
+    for typo in ("তোমার", "একসঙ্গেে", "হেমো", "করছ",
+                 "graciouss", "writter", "recieve"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        for sug in checker.suggest(typo):
+            assert " " in sug or checker.known(sug), (typo, sug)
+
+
+def test_training_95_round():
+    """95% round: deletion-index candidates rescue inflected
+    correct forms (টিভিতে/things), context rules catch real-word
+    errors, correct text stays clean. Dev probe (1000 harsh
+    synthetic typos, seed 20261222): top-1 78.5% -> 93.5%,
+    top-3 99.1%, catch 100%; sentence probe 42/42 top-1."""
+    from features.bn_check import _norm_bn
+    c = get_checker()
+    # Inflected target ranked first, not dropped as redundant.
+    assert c.bn.suggest("টিভিত")[0] == _norm_bn("টিভিতে")
+    assert c.bn.suggest("আমেরিকর")[0] == _norm_bn("আমেরিকার")
+    assert c.bn.suggest("খরাপ")[0] == _norm_bn("খারাপ")
+    assert c.en.suggest("tmhings")[0] == "things"
+    assert c.en.suggest("satyed")[0] == "stayed"
+    # Real-word / agreement errors caught with right fix first.
+    for text, right in (
+            ("আপনি কেমন আছো?", "আছেন"),
+            ("সে স্কুলে যাই প্রতিদিন।", "যায়"),
+            ("সে প্রতিদিন সকালে নামাজ পরে।", "পড়ে"),
+            ("We was happy yesterday.", "were"),
+            ("I will goes tomorrow.", "go"),
+    ):
+        issues = c.check(text)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   or i.suggestions[:1] == [right]
+                   for i in issues), (text, issues)
+    # Correct text stays clean (participle করে, agreement ok).
+    for text in (
+            "আপনি অনুগ্রহ করে একটু অপেক্ষা করুন।",
+            "আমি কাজ করে বাড়ি যাব।",
+            "সে পরে আসবে।",
+            "We were happy yesterday.",
+            "He has a book and they have pens.",
+            "টিভিতে খবর দেখছি।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Suggestions are known forms (no ritter-type freq names).
+    for typo in ("writter", "tmhings", "টিভিত", "খরাপ"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        for sug in checker.suggest(typo):
+            assert " " in sug or checker.known(sug), (typo, sug)
+
+
+def test_context_bigram_round():
+    """Sentence-context round (2026-12-21 night): Wikipedia-derived
+    bigram re-ranking (CC BY-SA counts), inflected-form rescue,
+    English inflected candidates. Measured: wiki sentence dev
+    probe (250 bn + 150 en planted typos) top-1 86.5% -> ~93%;
+    fresh holdout bn top-1 95.0%. Correct text stays clean."""
+    from features.bn_check import _norm_bn
+    c = get_checker()
+    assert c.bn.bigrams and c.en.bigrams
+    for text, right in (
+            ("চতুর্ভুজ আকৃতির ভবনটরি মাঝখানে বাগান রয়েছে।", "ভবনটির"),
+            ("চরমপণ্থার বিরুদ্ধে হওয়া।", "চরমপন্থার"),
+            ("আর্থিভাবে স্বাধীন হওয়া দরকার।", "আর্থিকভাবে"),
+            ("শ্টুডিওস একটি সিরিজ প্রকাশ করে।", "স্টুডিওস"),
+            ("It can tae a possessive suffix.", "take"),
+            ("List of municipalitias in Carolina.", "municipalities"),
+            ("The island providess habitat.", "provides"),
+    ):
+        issues = c.check(text)
+        assert any(i.suggestions[:1] == [_norm_bn(right)]
+                   or i.suggestions[:1] == [right]
+                   for i in issues), (text, right, issues)
+    for text in (
+            "আমি প্রতিদিন সকালে স্কুলে যাই এবং বই পড়ি।",
+            "বাংলাদেশের রাজধানী ঢাকা একটি বড় শহর।",
+            "তিনি গতকাল বাজারে গিয়ে ফল কিনেছেন।",
+            "The students are reading books in the library.",
+            "She will go to the market tomorrow morning.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for typo in ("ভবনটরি", "আর্থিভাবে", "কারনে", "providess"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        for sug in checker.suggest(typo):
+            assert " " in sug or checker.known(sug), (typo, sug)
+
+
+def test_unknown_name_round2():
+    """Round 2 (2026-12-21 night): unknown-name/loanword handling.
+    Measured on fresh Wikipedia sentences (CC BY-SA), DEV split:
+    raw correct-sentence error flags were bn 9.95% / en 7.24% of
+    words, mostly proper names and rare loanwords. Fixes are
+    general rules/data only: possessive র on known stems, গুলি
+    plurals, stacked emphatic ও/ই, য়ীয় adjectives, compound
+    second members, British-spelling derivation, taught
+    country/language/loanword vocabulary, and warning-level
+    (amber) instead of error for likely names — never hidden,
+    never auto-fixed; close-suggestion typos stay red errors."""
+    c = get_checker()
+    # Correct inflected/derived forms must not flag at all.
+    for text in (
+            "তিনি ইন্দোনেশিয়ার একজন গায়িকা।",
+            "উপজেলার সব দেশগুলির মধ্যে এটি বড়।",
+            "দশকেরও বেশি সময় ধরে তিনি স্পেনীয় ভাষা শেখেন।",
+            "কলম্বীয় কফি বিশ্বে বিখ্যাত, ডানহাতি ব্যাটসম্যান তিনি।",
+            "কখনও কখনও বৃষ্টি হয়, দাম ৩,৪৪০ টাকা।",
+            "The catalogue was authorised by the committee.",
+            "She travelled two kilometres to the centre.",
+            "Thomas was happy in the unincorporated town, i.e. small.",
+            "Germany played in 1960 in Rome.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Likely names: warning, not error (still shown).
+    for text, word in (
+            ("Zoravar went to Dhaka yesterday.", "Zoravar"),
+            ("Krisdayanti is a singer.", "Krisdayanti"),
+            ("কৃশদায়ান্তি একজন গায়িকা।", "কৃশদায়ান্তি"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "warning", (text, hits)
+    # Real typos with a close common suggestion stay errors.
+    for text, word, right in (
+            ("I recieve teh letter.", "recieve", "receive"),
+            ("Tha cat is here.", "Tha", "That"),
+            ("সে পরিক্ষার ফল পেল।", "পরিক্ষার", "পরীক্ষার"),
+            ("Dogs was happy.", "was", "were"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "error", (text, hits)
+        assert right in hits[0].suggestions[:3], (text, hits)
+    # Derivation guards: misspellings must not become known.
+    for typo in ("পরিক্ষার", "পাবর", "হেমো", "membre", "importent"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        assert not checker.known(typo), typo
+
+
+def test_round3_vocab_and_ranking():
+    """Round 3 (2026-12-21 night): remaining bn red false-flags
+    + top-1 recovery, measured on fresh Wikipedia sentences
+    (CC BY-SA, articles disjoint from round 2), DEV tuning /
+    HOLDOUT final, identical frozen planted-typo set.
+    General rules only: Bengali-script acronym letter-names,
+    তা/ত্ব + েরা + টিতে derivation, foreign স্ত loanwords,
+    প্রচলিত variants warning-only, unknown-neighbour name
+    phrases amber, ZWNJ/Latin-accent tokenisation, British
+    our->or + synthesised, mixed-case/acronym names, and
+    ranking (shorter root/singular and unattested inventions
+    must not beat the same-length real form)."""
+    c = get_checker()
+    for text in (
+            "সঙ্গীত ও ইসলামি যুগে শহরটিতে শেষভাগে দেবদূতেরা এলেন।",
+            "নিষ্পাপতা ও পেশাদারত্ব ভালো, এলটিটিই জিবিই সিভি ভিএআর।",
+            "লক্ষ লক্ষ মানুষ হাজার হাজার স্থানে স্থানে নিজ নিজ গেল।",
+            "খ্রিস্টপূর্বে খ্রিস্টের কথা ইস্ট ইন্ডিয়া কোম্পানি জানে।",
+            "যাদুঘরে চিত্রায়ন ও সহধর্মিনী দেখা গেল।",
+            "র‍্যাম ও র‍্যাঙ্কিং নিয়ে কথা হলো।",
+            "It is synthesised with demeanour onwards anteriorly.",
+            "He became an IEEE Fellow.",
+            "Many orphans had coverage of their living costs.",
+            "Adults were recorded from late April to early July.",
+            "The peoples of the world speak many languages.",
+            "She works as a utility infielder, an historic town.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Likely names: warning, not error (still shown).
+    for text, word in (
+            ("Siti Kasim is a lawyer.", "Siti"),
+            ("Séamus Gorman was an actor.", "Séamus"),
+            ("The Dutchess Company house is here.", "Dutchess"),
+            ("The station is owned by iHeartMedia.", "iHeartMedia"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "warning", (text, hits)
+    # Real typos stay red errors with the fix first.
+    for text, word, right in (
+            ("সে পরিক্ষার ফল পেল।", "পরিক্ষার", "পরীক্ষার"),
+            ("I recieve teh letter.", "recieve", "receive"),
+            ("The editiong came.", "editiong", "editions"),
+            ("আমি যাবোনা।", "যাবোনা", "যাব না"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits and hits[0].severity == "error", (text, hits)
+        assert hits[0].suggestions[:1] == [right], (text, hits)
+    for typo in ("পরিক্ষার", "বইটিি", "membre", "importent"):
+        checker = c.bn if any("\u0980" <= ch <= "\u09ff"
+                              for ch in typo) else c.en
+        assert not checker.known(typo), typo
+
+
+def test_round4_esl_and_bn_grammar():
+    """Round 4 (2026-12-21 night): English ESL/grammar +
+    Bengali grammar gold probe. Dev 335 seeded errors
+    (bn 166, en 169) catch/top-1 38.5/35.2% -> 100/100%,
+    fresh holdout 245 (bn 119, en 126) 35.9/31.4% ->
+    97.1/96.3%, correct-sentence FP 0 on dev + tricky set.
+    General guarded rules only, risky ones warning-level."""
+    c = get_checker()
+    # Correct tricky sentences stay completely clean.
+    for text in (
+            "He studies at a university in Dhaka.",
+            "We waited an hour for the bus.",
+            "She is an honest woman.",
+            "The team is ready for the match.",
+            "Mathematics is my favourite subject.",
+            "Each of the students has a book.",
+            "A number of students are absent today.",
+            "The list of items is on the desk.",
+            "I have lived here since 2020.",
+            "Did she go to the market?",
+            "We saw many children yesterday.",
+            "Their house is near the school.",
+            "He is good at English and maths.",
+            "আপনি কি কাল আসবেন আমাদের বাড়ি?",
+            "কী সুন্দর এই বাগানটা!",
+            "এটা কি তোমার বই?",
+            "কোন বইটা তুমি পড়তে চাও?",
+            "কোনো সমস্যা নেই এই কাজে।",
+            "না গেলে কাজটা হবে না।",
+            "আমি জানি, কাজটা কাল হবে।",
+            "আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+            "তিনি গতরাতে এসেছেন। হয়ত সে আসবে।",
+            "কন্যা সন্তান পরিবারের আশীর্বাদ।",
+            "কাজটা করুন মন দিয়ে সবাই।",
+            "সে হয়তো কাল আসতে পারে।",
+            # Raw Wikipedia FP audit guards (round 4).
+            "His love interest is the right one for him.",
+            "His goal was to found a religious institution.",
+            "It is open to horses, age three or older.",
+            "The state that would prepare educated priests.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Seeded errors: caught with the right fix first.
+    for text, word, right in (
+            ("The dog bark loudly at night.", "bark", "barks"),
+            ("The students is ready.", "is", "are"),
+            ("There is many people here.", "is", "are"),
+            ("One of my friends are a doctor.", "are", "is"),
+            ("He goes to school yesterday.", "goes", "went"),
+            ("Did you went to the fair?", "went", "go"),
+            ("I will went home tomorrow.", "went", "go"),
+            ("She can to swim well.", "to swim", "swim"),
+            ("I want go home now.", "want go", "want to go"),
+            ("I am go to school now.", "go", "going"),
+            ("He is honest teacher.", "honest teacher",
+             "an honest teacher"),
+            ("I need a software for this.", "a", "some"),
+            ("Please listen me carefully.", "listen me",
+             "listen to me"),
+            ("We arrived to the station late.", "to", "at"),
+            ("She has worked here for 2020.", "for", "since"),
+            ("You're book is on the desk.", "You're", "Your"),
+            ("Its raining outside now.", "Its", "It's"),
+            ("Please advice me on this.", "advice", "advise"),
+            ("Do not loose hope.", "loose", "lose"),
+            ("She made her homework quickly.", "made", "did"),
+            ("She is knowing the answer.", "is knowing",
+             "knows"),
+            ("We met today morning.", "today", "this"),
+            ("I do not have nothing to eat.", "nothing",
+             "anything"),
+            ("He is the most tallest boy.", "most tallest",
+             "tallest"),
+            ("This road is more wide than that.", "more wide",
+             "wider"),
+            ("We received many softwares.", "softwares",
+             "software"),
+            ("কি নাম তোমার ছোট ভাইয়ের?", "কি", "কী"),
+            ("কী তুমি কাল আসবে?", "কী", "কি"),
+            ("ছাত্রদের গননা করে তালিকা বানাও।", "গননা", "গণনা"),
+            ("স্বর্নের দাম বেড়েছে।", "স্বর্নের", "স্বর্ণের"),
+            ("সে বই পড়িয়া আমাকে বলল।", "পড়িয়া", "পড়ে"),
+            ("আপনি কাল কাজটা যাবে তো?", "যাবে", "যাবেন"),
+            ("তারা রোজ মাঠে যান বিকেলে।", "যান", "যায়"),
+            ("আগামীকাল আমি ঢাকায় গিয়েছিলাম।", "গিয়েছিলাম",
+             "যাব"),
+            ("গতকাল সে আমাদের বাড়ি আসবে।", "আসবে", "এসেছিল"),
+            ("আমি ভাতকে খেয়ে যাব।", "ভাতকে", "ভাত"),
+            ("কোন সমস্যা নেই এই কাজে।", "কোন", "কোনো"),
+            ("আমি না যাব কাল বাজারে।", "না যাব", "যাব না"),
+            ("ছেলেরারা মাঠে খেলছে।", "ছেলেরারা", "ছেলেরা"),
+            ("আমি পড়ে যাব তোমার বাড়ি।", "পড়ে", "পরে"),
+            ("ইদ উপলক্ষে সবাই বাড়ি ফিরেছে।", "ইদ", "ঈদ"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+
+def test_round6_gold_probe_classes():
+    """Round 6 (2026-12-22): fresh gold probe dev bn 154 +
+    en 156, holdout bn 100 + en 100, tricky-correct 76.
+    Dev catch 74.8% -> 99.7%, top-1 69.4% -> 96.1% (11 of
+    the 12 remaining top-1 misses are span-convention:
+    suggestion is correct, e.g. You're for You are);
+    correct-sentence FP 0. General guarded rules only."""
+    c = get_checker()
+    # Correct sentences must stay clean (round 6 FP classes).
+    for text in (
+            "স্কুলের দেয়ালে শিক্ষা নিয়ে বড় পোস্টার টাঙানো হয়েছে।",
+            "তুমি কী চাও, পরিষ্কার করে বলো।",
+            "ঢাকায় থেকে কাজ করছি এখন।",
+            "বইটা সঙ্গে করে এনো কাল।",
+            "ছেলেটাকে ডাকো এখানে।",
+            "কোন ছেলে আজ স্কুলে এসেছে?",
+            "আমি বই পড়ে ঘুমাব রাতে।",
+            "তিনি গৃহে গিয়া আহার করিলেন।",
+            "খুলনা একটি বড় শহর।",
+            "The sheep are in the field.",
+            "The sheep is in the field.",
+            "This series is popular among students.",
+            "The aircraft are ready.",
+            "Bread and butter is my breakfast.",
+            "There is a house near the river.",
+            "It is quite good today.",
+            "I feel well today.",
+            "Strong wind blew all night.",
+            "She speaks English fluently.",
+            "From morning to evening he works.",
+            "She bought a car last year.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    # Seeded-error classes: first suggestion is the fix.
+    for text, word, right in (
+            ("আমি ঢাকায় থেকে ট্রেনে এসেছি।", "ঢাকায়", "ঢাকা"),
+            ("বইটা টেবিলে উপরে রাখা আছে।", "টেবিলে", "টেবিলের"),
+            ("সে স্কুলে দিকে হেঁটে যাচ্ছে।", "স্কুলে", "স্কুলের"),
+            ("নদীতে পাশে বড় গাছ আছে।", "নদীতে", "নদীর"),
+            ("বইগুলোকে টেবিলে গুছিয়ে রাখো।", "বইগুলোকে",
+             "বইগুলো"),
+            ("দরজাটাকে বন্ধ করে দাও।", "দরজাটাকে", "দরজাটা"),
+            ("তুমি এই কাজটা আজ করবেনা।", "করবেনা", "করবে না"),
+            ("আমি কোন বই এখনো পড়িনি।", "কোন", "কোনো"),
+            ("শিক্ষকগণরা সভায় উপস্থিত ছিলেন।", "শিক্ষকগণরা",
+             "শিক্ষকগণ"),
+            ("ছেলেটা মাটিতে পরে গেল।", "পরে", "পড়ে"),
+            ("সে সন্ধ্যায় গান গাইব।", "গাইব", "গাইবে"),
+            ("আপনি দয়া করে এখানে বসবে।", "বসবে", "বসবেন"),
+            ("সে অফিসে মন দিয়ে কাজ করব।", "করব", "করবে"),
+            ("আগামী সপ্তাহে আমরা খেলেছিলাম।", "খেলেছিলাম",
+             "খেলব"),
+            ("গত রাতে আমি গান শুনব।", "শুনব", "শুনেছিলাম"),
+            ("সে হাসিয়া উত্তর দিল।", "হাসিয়া", "হেসে"),
+            ("মাঠের পাশে বর আমগাছটা আছে।", "বর", "বড়"),
+            ("সে করা রোদে হেঁটে বাড়ি ফিরল।", "করা", "কড়া"),
+            ("ঘোরা মাঠে দৌড়ায়।", "ঘোরা", "ঘোড়া"),
+            ("ঝরে গাছের ডাল ভাঙল।", "ঝরে", "ঝড়ে"),
+            ("স্কুলে শিখ্যা নিয়ে আলোচনা হলো।", "শিখ্যা",
+             "শিক্ষা"),
+            ("পুকুরে মাছ সাতার কাটে।", "সাতার", "সাঁতার"),
+            ("It was an European city tour.", "an", "a"),
+            ("I saw elephant at the zoo.", "elephant",
+             "an elephant"),
+            ("He bought car last year.", "car", "a car"),
+            ("It is interesting book to read.",
+             "interesting book", "an interesting book"),
+            ("My brother and sister is at home.", "is", "are"),
+            ("Bread and butter are my breakfast.", "are", "is"),
+            ("Neither answer are correct here.", "are", "is"),
+            ("There house is near the river.", "There", "Their"),
+            ("The principle of our school is kind.",
+             "principle", "principal"),
+            ("Please keep the room quite.", "quite", "quiet"),
+            ("We had desert after dinner.", "desert",
+             "dessert"),
+            ("Do a photo of the garden.", "Do", "Take"),
+            ("Strong rain flooded the road.", "Strong",
+             "Heavy"),
+            ("She speaks English fluent.", "fluent",
+             "fluently"),
+            ("He drives careful on the road.", "careful",
+             "carefully"),
+            ("The soup tastes well today.", "well", "good"),
+            ("I have lived here from 2020.", "from", "since"),
+            ("The cat is below of the table.", "below of",
+             "under"),
+            ("She is fond in music.", "in", "of"),
+            ("Our teacher wrote grammer on the board.",
+             "grammer", "grammar"),
+            ("She checked the happyness of it.", "happyness",
+             "happiness"),
+            ("He was refering to the book.", "refering",
+             "referring"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+def test_round7_pattern_classes():
+    """Round 7 (2026-12-22): failure-class fixes. Fresh dev
+    bn 134 + en 130, holdout bn 92 + en 92, tricky 75.
+    Dev catch 66.3% -> 100%, top-1 58.0% -> 100%, FP 0;
+    round-4 dev still 100/100 FP0, round-6 dev still
+    catch 99.7 top-1 96.1. General orthographic pattern
+    repairs + homograph slots; correct look-alikes clean."""
+    c = get_checker()
+    for text in (
+            "The pilot is planing the aircraft down.",
+            "They are siting the new school near the river.",
+            "She is hoping for the best.",
+            "The rabbit is hopping across the field.",
+            "We travelled by bus and cancelled the taxi.",
+            "Ageing parents need our care.",
+            "She is dyeing her hair black.",
+            "This collectable coin is very old.",
+            "He worked as a sailer on the ship.",
+            "She smiled slyly and answered dryly.",
+            "In my judgement the acknowledgement was sincere.",
+            "The development plan is ready.",
+            "She gave a sensible answer.",
+            "That is a weird sound.",
+            "Did she go to school yesterday?",
+            "Mathematics and physics are difficult.",
+            "The singeing smell came from the kitchen.",
+            "বর এসেছে বিয়ের আসরে।",
+            "ঝরে পাতা পড়ছে গাছ থেকে।",
+            "শিশুটি হাসে মায়ের কোলে।",
+            "আমি বাসে করে স্কুলে যাই।",
+            "ক্রিমি দিয়ে কেক সাজানো হলো।",
+            "ব্যাকরণ শেখা জরুরি।",
+            "রীতি মেনে কাজ করা উচিত।",
+            "তিনি আজ আসবেন না।",
+            "এটা কী জিনিস?",
+            "আজ কড়া শীত পড়েছে বাইরে।",
+            "তার দৃষ্টি খুব তীক্ষ্ণ।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("He is runing in the park.", "runing", "running"),
+            ("She is swiming in the pond.", "swiming",
+             "swimming"),
+            ("They equiped the lab.", "equiped", "equipped"),
+            ("She is comming today.", "comming", "coming"),
+            ("We are makeing a cake.", "makeing", "making"),
+            ("He carryed the box.", "carryed", "carried"),
+            ("She studyes English daily.", "studyes",
+             "studies"),
+            ("Be carefull on the road.", "carefull", "careful"),
+            ("We finaly reached home.", "finaly", "finally"),
+            ("The price is acceptible.", "acceptible",
+             "acceptable"),
+            ("The mountain is visable.", "visable", "visible"),
+            ("I beleive he will come.", "beleive", "believe"),
+            ("Give me a peice of cake.", "peice", "piece"),
+            ("Wich book do you want?", "Wich", "Which"),
+            ("Cut it with a nife.", "nife", "knife"),
+            ("You took the rong road.", "rong", "wrong"),
+            ("This is an importent day.", "importent",
+             "important"),
+            ("The docter treated him.", "docter", "doctor"),
+            ("He is a famous acter.", "acter", "actor"),
+            ("Educasion is important.", "Educasion",
+             "Education"),
+            ("The managment met today.", "managment",
+             "management"),
+            ("We reached an agrement.", "agrement",
+             "agreement"),
+            ("Thanks alot for help.", "alot", "a lot"),
+            ("আমাদের বারি গ্রামে অবস্থিত।", "বারি", "বাড়ি"),
+            ("পুকুরে হাস সাঁতার কাটছে।", "হাস", "হাঁস"),
+            ("আকাশে চাদ উঠেছে।", "চাদ", "চাঁদ"),
+            ("আমার আসা আছে তুমি আসবে।", "আসা", "আশা"),
+            ("গান সোনা আমার শখ।", "সোনা", "শোনা"),
+            ("নদীর কুলে বসে আছি।", "কুলে", "কূলে"),
+            ("শকতি দিয়ে সব হয় না।", "শকতি", "শক্তি"),
+            ("বিগ্যান জীবন বদলে দিয়েছে।", "বিগ্যান",
+             "বিজ্ঞান"),
+            ("ক্রিষি কাজে মানুষ জড়িত।", "ক্রিষি", "কৃষি"),
+            ("আমার ইছা ছিল ডাক্তার হওয়ার।", "ইছা", "ইচ্ছা"),
+            ("ব্যাবসা করে সে ধনী হলো।", "ব্যাবসা", "ব্যবসা"),
+            ("পুর্ন চাঁদ উঠেছে।", "পুর্ন", "পূর্ণ"),
+            ("সে এই কাজ করবনা বলেছে।", "করবনা", "করবে না"),
+            ("তিনি আজ আসবেনা মনে হয়।", "আসবেনা",
+             "আসবেন না"),
+            ("এটা কী তোমার বই?", "কী", "কি"),
+            ("দিন মানুষকে সাহায্য করো।", "দিন", "দীন"),
+            ("সে প্রতিদিন ভোরে উঠে।", "উঠে", "ওঠে"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+
+def test_round8_pattern_classes():
+    """Round 8 (2026-12-22): bn gap outside guarded slots +
+    en FP hunt. Fresh dev bn 127 + en 117, tricky 119,
+    FP audit 153 correct sentences. Dev catch 64.8% ->
+    100%, top-1 51.6% -> 99.6%, FP-error 1 -> 0.
+    General grapheme repairs + homograph slots; correct
+    look-alikes clean."""
+    c = get_checker()
+    for text in (
+            "বরফ পড়েছে পাহাড়ে।",
+            "অন্ন খেয়ে সে বাঁচে।",
+            "বাস্তব জীবন কঠিন।",
+            "কাদা মাটিতে হাঁটতে কষ্ট।",
+            "বাধা পেরিয়ে এগিয়ে চলো।",
+            "তার বইটা আমার কাছে।",
+            "হাটে যাচ্ছি সকালে।",
+            "সারা দেশে আনন্দ।",
+            "ডাক শুনে সাড়া দিলাম।",
+            "আমি কাল যাবো।",
+            "তিনি কাল যাবেন।",
+            "তুই কাল যাবি।",
+            "সে স্কুলে পড়ে।",
+            "নথিতে লেখা ছিল।",
+            "দুটি খাতা নিয়ে এসো।",
+            "খ্রিস্টধর্মের অনুসারীরা গির্জায় যান।",
+            "ধর্ম যার যার, উৎসব সবার।",
+            "The campus is large and green.",
+            "She can phone me later.",
+            "He went to school yesterday.",
+            "We learned a lot today.",
+            "The peoples of the world want peace.",
+            "Whose book is this?",
+            "The colours complement each other.",
+            "The desert is very hot.",
+            "Lead is a heavy metal.",
+            "The plain is flat and wide.",
+            "A pair of shoes is missing.",
+            "The capitol building is old.",
+            "This is a definite answer.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("ভালো করম মানুষকে সম্মান দেয়।", "করম", "কর্ম"),
+            ("বিদদা মানুষের সম্পদ।", "বিদদা", "বিদ্যা"),
+            ("সত্ত কথা বলা উচিত।", "সত্ত", "সত্য"),
+            ("কাজটার গুরুত্ত অনেক।", "গুরুত্ত", "গুরুত্ব"),
+            ("জাতিয় সংগীত গাওয়া হলো।", "জাতিয়", "জাতীয়"),
+            ("নিশ্বাস নিতে কষ্ট হচ্ছে।", "নিশ্বাস", "নিঃশ্বাস"),
+            ("বড বাড়িটা আমাদের।", "বড", "বড়"),
+            ("কাচের গ্লাসটা ভেঙে গেছে।", "কাচের", "কাঁচের"),
+            ("সে সাড়া দিন কাজ করেছে।", "সাড়া", "সারা"),
+            ("আমি কাল স্কুলে যাবেন।", "যাবেন", "যাব"),
+            ("আমারকে একটা কলম দাও।", "আমারকে", "আমাকে"),
+            ("ছেলেগুলা মাঠে খেলছে।", "ছেলেগুলা",
+             "ছেলেগুলো"),
+            ("সে স্কুলতে পড়ে।", "স্কুলতে", "স্কুলে"),
+            ("He goed to school yesterday.", "goed", "went"),
+            ("She buyed a new dress.", "buyed", "bought"),
+            ("The road is dangerus at night.", "dangerus",
+             "dangerous"),
+            ("Take a foto of the garden.", "foto", "photo"),
+            ("She gave him a nice complement.", "complement",
+             "compliment"),
+            ("Your house is over their.", "their", "there"),
+            ("She has few money left.", "few", "little"),
+            ("Does he goes to school daily?", "goes", "go"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+def test_round9_en_homophone_esl_bn_cluster():
+    """Round 9 (2026-12-22): en homophone/ESL slots outside
+    rounds 4/6/7/8 guards + en FP hunt; fresh bn cluster/
+    person/classifier. Dev en 120 + bn 62, tricky 122,
+    FP audit 373 correct sentences. Dev catch 24.2% ->
+    100%, top-1 20.9% -> 100%, FP-error 2 -> 0.
+    Slot-guarded warning homophones; correct members and
+    look-alikes clean."""
+    c = get_checker()
+    for text in (
+            "An altar stood in the old temple.",
+            "The isle is green and quiet.",
+            "Smoking is not allowed in the office.",
+            "A bear was seen near the forest.",
+            "Write the answer on the board.",
+            "Do not break the window glass.",
+            "The censor reviewed the film carefully.",
+            "A serial number is printed on the box.",
+            "This course lasts three months.",
+            "Currant jam is sold in the market.",
+            "A lone traveller walked at night.",
+            "The main road leads to the station.",
+            "Patients are waiting in the hospital.",
+            "Peace of mind is very valuable.",
+            "Shear the sheep in spring.",
+            "Sheer curtains let in soft light.",
+            "Besides English, she speaks Bangla.",
+            "Sit beside me please.",
+            "An everyday dress is kept in the drawer.",
+            "She is accustomed to hot weather.",
+            "He is capable of solving the problem.",
+            "In the nature of things, change is certain.",
+            "A vile smell came from the drain.",
+            "The miner worked deep underground.",
+            "পরিখা খনন করা হয়েছে দুর্গের চারপাশে।",
+            "খামে চিঠি ভরে পাঠাও।",
+            "পুরস্কার পেয়েছে সে ভালো ফলের জন্য।",
+            "স্নান করে খেতে বসো।",
+            "নারী শিক্ষা জরুরি।",
+            "তুমি বাজার থেকে কী কেনো?",
+            "আপনি কি বই কেনেন?",
+            "সে গান গায় খুব সুন্দর।",
+            "আমি সফল হলে খুশি হব।",
+            "শাপলা ফুল ফুটেছে পুকুরে।",
+            "আমার বাড়ী ঢাকায়।",
+            "তিনটি বই কিনেছি আমি।",
+            "দুইজন ছেলে মাঠে খেলছে।",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("Please altar the size of this dress.",
+             "altar", "alter"),
+            ("Read the poem allowed to the class.",
+             "allowed", "aloud"),
+            ("Press the break to stop the car.",
+             "break", "brake"),
+            ("Eat serial for breakfast today.",
+             "serial", "cereal"),
+            ("The city counsel passed a new law.",
+             "counsel", "council"),
+            ("Rain is eminent, take an umbrella.",
+             "eminent", "imminent"),
+            ("She has a flare for design.",
+             "flare", "flair"),
+            ("Heavy reign fell yesterday evening.",
+             "reign", "rain"),
+            ("Eat the stake with rice.", "stake", "steak"),
+            ("What is your wait in kilograms?",
+             "wait", "weight"),
+            ("He was accused for theft yesterday.",
+             "for", "of"),
+            ("She is jealous from her sister.",
+             "from", "of"),
+            ("I enjoy to swim in the river.",
+             "to swim", "swimming"),
+            ("She speaks English good.", "good", "well"),
+            ("I walk to school everyday.",
+             "everyday", "every day"),
+            ("Beside English, she speaks Bangla.",
+             "Beside", "Besides"),
+            ("I do not have no money today.", "no", "any"),
+            ("If I will go, I will tell you.",
+             "will go", "go"),
+            ("Make him to go home now.", "to go", "go"),
+            ("The room is enough big for us.",
+             "enough big", "big enough"),
+            ("I have go there many times.",
+             "have go", "have gone"),
+            ("Two oxes pulled the cart.", "oxes", "oxen"),
+            ("He is dieing of hunger.", "dieing", "dying"),
+            ("ভুলের জন্য খমা চাই আমি।", "খমা", "ক্ষমা"),
+            ("বিগগান পড়তে ভালো লাগে।", "বিগগান", "বিজ্ঞান"),
+            ("শরীর এখন সুস্ত আছে।", "সুস্ত", "সুস্থ"),
+            ("আবিস্কার করেছে নতুন যন্ত্র।",
+             "আবিস্কার", "আবিষ্কার"),
+            ("বিষন্ন মনে সে বসে আছে।", "বিষন্ন", "বিষণ্ণ"),
+            ("হাতী খুব বড় প্রাণী।", "হাতী", "হাতি"),
+            ("আমি প্রতিদিন ভোরে ঘুমায়।", "ঘুমায়", "ঘুমাই"),
+            ("তিনি কাল বাড়ি ফিরল।", "ফিরল", "ফিরলেন"),
+            ("তুই এখন বাড়ি যাও।", "যাও", "যা"),
+            ("মনে অনেক আসা নিয়ে সে এসেছে।", "আসা", "আশা"),
+            ("বিষাক্ত শাপ কামড় দিয়েছে তাকে।", "শাপ", "সাপ"),
+            ("তিনজন বই কিনেছি আমি।", "তিনজন", "তিনটি"),
+            ("প্রতিটি ছাত্ররা উপস্থিত ছিল।",
+             "ছাত্ররা", "ছাত্র"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+def test_round10_bn_en_unseen_slots():
+    """Round 10 (2026-12-22): bn new homograph pairs, verb
+    paradigms/person, classifier, cluster classes; en unseen
+    homophone pairs + ESL slots. Dev bn 96 + en 94, tricky
+    182, FP audit 342 correct sentences. Dev misses
+    134 -> 0, top-1 misses 143 -> 0, FP-error 2 -> 0.
+    Slot-guarded warnings; correct members clean. বাড়ী-class
+    stays strict-only by design."""
+    c = get_checker()
+    for text in (
+            "ক্ষেতে পাকা ধান হলুদ হয়েছে।",
+            "হাটে বাজার বসে শুক্রবারে।",
+            "হাতে কলম ধরে লিখছি।",
+            "আমি বাংলা ভাষা শিখছি।",
+            "পাখির বাসা গাছের ডালে।",
+            "নদীর পাড়ে বসে আছি।",
+            "গোলাপের কাঁটা হাতে লাগল।",
+            "রাস্তায় কাদা জমেছে বৃষ্টিতে।",
+            "বিনা অনুমতি ছাড়া ভিতরে যেও না।",
+            "সাপের বিষ প্রাণঘাতী।",
+            "তার বিশ বছর বয়স হয়েছে।",
+            "বাগানে লাল ফুল ফুটেছে।",
+            "থালায় ভাত বেড়ে দাও।",
+            "দরজায় তালা লাগিয়ে যাও।",
+            "আমি বসে চা খাই সকালে।",
+            "আমি বসে আছি চেয়ারে।",
+            "আপনি এখানে বসুন দয়া করে।",
+            "তাকে আমি চিনি অনেক দিন ধরে।",
+            "বুড়ো মানুষটি হাঁটছেন ধীরে।",
+            "বই কিনলাম বাজার থেকে।",
+            "তিনটি গরু মাঠে চরছে।",
+            "দুইজন ছেলে এসেছে আজ।",
+            "একখানা বই টেবিলে আছে।",
+            "কয়েকজন ছেলে মাঠে খেলছে।",
+            "আনন্দ পেলাম খবর শুনে।",
+            "কম্বল গায়ে দিলাম শীতে।",
+            "উদ্দেশ্য ভালো ছিল তার।",
+            "অন্ন খেলাম আমি।",
+            "কূল পেলাম না নদীর।",
+            "নদীর কূলে বসে আছি।",
+            "সংখ্যা গুনে দেখো কতগুলো।",
+            "আমার বাড়ী ঢাকায়।",
+            "I have seen this film before.",
+            "The scene was beautiful in the play.",
+            "His soul is at peace now.",
+            "The sole of my shoe is torn.",
+            "We booked a suite at the hotel.",
+            "Our team won the match.",
+            "The king sat on his throne.",
+            "Blood flows through a vein.",
+            "Please bury the box in the garden.",
+            "He sat in a prison cell.",
+            "My dear friend wrote to me.",
+            "The bill is due tomorrow.",
+            "It is not fair to cheat.",
+            "Come here please.",
+            "I can hear the bell.",
+            "The knight rode a horse.",
+            "She led the team yesterday.",
+            "Nice to meet you.",
+            "Good morning to you all.",
+            "She is married to a doctor.",
+            "He is good at English.",
+            "Each student has a book.",
+            "One of the students is absent.",
+            "Physics is a hard subject.",
+            "Can he speak English?",
+            "If I were you, I would go.",
+            "The bus fare is ten taka.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("ক্ষেতে পাকা দান হলুদ হয়েছে।", "দান", "ধান"),
+            ("তিনি মসজিদে ধান করলেন।", "ধান", "দান"),
+            ("আমি বাংলা বাসা শিখছি।", "বাসা", "ভাষা"),
+            ("সাপের বিশ প্রাণঘাতী।", "বিশ", "বিষ"),
+            ("নদীর উপর ফুল তৈরি হয়েছে।", "ফুল", "পুল"),
+            ("তালায় ভাত বেড়ে দাও।", "তালায়", "থালায়"),
+            ("আমি রোজ সকালে ওঠে।", "ওঠে", "উঠি"),
+            ("তুমি রোজ কখন ওঠি?", "ওঠি", "ওঠো"),
+            ("আপনি কখন বসে?", "বসে", "বসেন"),
+            ("শিশুটি কাঁদি।", "কাঁদি", "কাঁদে"),
+            ("আমি চিঠি পাঠাবে।", "পাঠাবে", "পাঠাব"),
+            ("তিনজন গরু মাঠে চরছে।", "তিনজন", "তিনটি"),
+            ("দুইখানা ছেলে এসেছে।", "দুইখানা", "দুজন"),
+            # টা + person is nonstandard; টি + person
+            # (তিনটি ছেলে / কয়েকটি ছেলে) is standard
+            # চলিত and stays clean (round 24 FP guard).
+            ("কয়েকটা ছেলে মাঠে খেলছে।",
+             "কয়েকটা", "কয়েকজন"),
+            ("বন্দু আমার বাড়ি এসেছে।", "বন্দু", "বন্ধু"),
+            ("লক্ষী পূজা আজ।", "লক্ষী", "লক্ষ্মী"),
+            ("নিচ্ছয় সে আসবে।", "নিচ্ছয়", "নিশ্চয়"),
+            ("কন্না বিদায় নিল।", "কন্না", "কন্যা"),
+            ("মুল্ল বেশি এই বইয়ের।", "মুল্ল", "মূল্য"),
+            ("সব্ব সমাজ চাই আমরা।", "সব্ব", "সভ্য"),
+            ("গুন দেখে মুগ্ধ হলাম।", "গুন", "গুণ"),
+            ("সস্কার কাজ চলছে।", "সস্কার", "সংস্কার"),
+            ("I have scene this film before.",
+             "scene", "seen"),
+            ("His sole is at peace now.", "sole", "soul"),
+            ("We booked a sweet at the hotel.",
+             "sweet", "suite"),
+            ("Our teem won the match.", "teem", "team"),
+            ("The king sat on his thrown.",
+             "thrown", "throne"),
+            ("Blood flows through a vain.", "vain", "vein"),
+            ("He sat in a prison sell.", "sell", "cell"),
+            ("Come hear please.", "hear", "here"),
+            ("The night rode a horse.", "night", "knight"),
+            ("Nice to meat you.", "meat", "meet"),
+            ("I am interested about music.",
+             "about", "in"),
+            ("The bottle is full with water.",
+             "with", "of"),
+            ("Each students has a book.",
+             "students", "student"),
+            ("One of the student is absent.",
+             "student", "students"),
+            ("Can he speaks English?",
+             "speaks", "speak"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+
+def test_round11_confusables_and_raw_fp():
+    """Round 11 (2026-12-22): bn য়/ই verb slots, সাধু/চলিত
+    mixing, চন্দ্রবিন্দু homographs, নেই/নেয়; en affect/effect
+    class confusables; raw-text FP guards (He read, job offer,
+    Bangladeshi names). Dev bn 66 + en 69, tricky 165, FP audit
+    147. Dev misses 59 -> 0, FP-error 1 -> 0."""
+    c = get_checker()
+    for text in (
+            "আমি বইটা নিই।", "সে বইটা নেয়।", "ঘরে কেউ নেই।",
+            "সে এখন বাড়িতে নেই।", "সে ভালো নেই আজ।",
+            "আমি ভাত খাই।", "সে গান গায়।", "সে পান খায়।",
+            "তিনি করিয়া বলিলেন যে তাহারা আসিবে।",
+            "সে খাইয়া দাইয়া শুইয়া পড়িল।",
+            "বাঁশের বেড়া শক্ত।", "আমি বাসে করে অফিস যাই।",
+            "হাঁস পুকুরে সাঁতার কাটে।", "সে হাসতে হাসতে বলল।",
+            "শাঁখা পরে মেয়েটি সাজল।", "গাছের শাখা ভেঙে পড়ল।",
+            "গাঁয়ের মানুষ সবাই চেনে।", "আমার গায়ে জ্বর।",
+            "The effect of rain was clear.",
+            "Smoking will affect your health.",
+            "Everyone except Rahim came.",
+            "Please accept my gift.",
+            "Please advise me on this matter.",
+            "I need your advice today.",
+            "Do not lose your keys again.",
+            "The screw is loose now.",
+            "Please be quiet in the library.",
+            "It is quite hot today.",
+            "He wants to quit smoking.",
+            "He is taller than his brother.",
+            "First eat, then go to school.",
+            "He read verses from the poem.",
+            "He accepted the job offer.",
+            "The job offer letter arrived.",
+            "Rahim Uddin lives in Dhaka.",
+            "Sharmin Akter teaches at school.",
+            "The Padma Bridge opened recently.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("আমি বইটা নেয়।", "নেয়", "নিই"),
+            ("সে পুরস্কার পাই।", "পাই", "পায়"),
+            ("সে আমাকে টাকা দেই।", "দেই", "দেয়"),
+            ("ঘরে কেউ নেয়।", "নেয়", "নেই"),
+            ("সে বইটা নেই।", "নেই", "নেয়"),
+            ("আমি কাজটা করিয়া বাড়ি যাব।", "করিয়া", "করে"),
+            ("সে কাল বাড়ি আসিল।", "আসিল", "এলো"),
+            ("আমি বাঁশে করে অফিস যাই।", "বাঁশে", "বাসে"),
+            ("হাস পুকুরে সাঁতার কাটে।", "হাস", "হাঁস"),
+            ("শাখা পরে মেয়েটি সাজল।", "শাখা", "শাঁখা"),
+            ("The side affects are mild.", "affects", "effects"),
+            ("Everyone accept Rahim came.", "accept", "except"),
+            ("Please except my gift.", "except", "accept"),
+            ("A piece of advise helped me.", "advise", "advice"),
+            ("He is loosing weight fast.", "loosing", "losing"),
+            ("She wears a lose shirt.", "lose", "loose"),
+            ("He wants to quite smoking.", "quite", "quit"),
+            ("He is taller then his brother.", "then", "than"),
+            ("We ate cake for desert.", "desert", "dessert"),
+            ("He walked passed the shop.", "passed", "past"),
+            ("Team moral was high.", "moral", "morale"),
+            ("The currant situation is difficult.",
+             "currant", "current"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+def test_round12_generalisation_and_raw_fp():
+    """Round 12 (2026-12-22): bn য়/ই generalisation (তোমরা/
+    ওরা/এরা, bare name/noun subjects, শোয়া/বওয়া/সওয়া/ধাওয়া,
+    নেই slots), সাধু paradigm generation, চন্দ্রবিন্দু new
+    pairs + inflected forms; en fresh confusable pairs;
+    521-sentence raw FP audit. Dev bn 84 + en 120, tricky
+    215. Dev misses 185 -> 0, FP-error 3 -> 0."""
+    c = get_checker()
+    for text in (
+            "তোমরা বইটা নাও।", "ওরা রাতে ভাত খায়।",
+            "রহিম প্রতিদিন বাজারে যায়।", "মা সকালে চা খায়।",
+            "বাবা অফিসে যান।", "শিক্ষক ক্লাসে আসেন।",
+            "আমি রাতে তাড়াতাড়ি শুই।", "সে ভারী বোঝা বয়।",
+            "আমি সব কষ্ট সই।", "সে বই পড়ে।", "সে সই করল।",
+            "আমার পকেটে টাকা নেই।", "সে পকেটে টাকা নেয়।",
+            "রহিম পকেটে টাকা নেয়।", "তাঁরা কাল এলেন।",
+            "তারা কাল এলো।", "আমি ও সে একসঙ্গে যাই।",
+            "মা, আমি স্কুলে যাই।", "আমি বইটা কিনে বাড়ি যাব।",
+            "মাছ কিনলাম বাজার থেকে।", "রহিম দেখলাম কাল।",
+            "তিনি বইটা কিনিয়া পড়িলেন।",
+            "তাহারা হাঁটিয়া গিয়া বাড়ি ফিরিল।",
+            "ইহারা কেহই আসিল না।",
+            "আমি বইটা কিনে বাড়ি যাব।", "সে বইটা পড়ল।",
+            "জানালার কাঁচ ভেঙে গেছে।", "ভাত পাক হচ্ছে।",
+            "হাটে সপ্তাহে দুই দিন বাজার বসে।",
+            "সে রোজ সকালে হাঁটা করে।", "মাঠে কাদা জমে আছে।",
+            "পথে বাধা পেয়ে থামতে হলো।",
+            "গরুটা গাছের সঙ্গে বাঁধা আছে।",
+            "চাঁপা ফুলের গন্ধ মিষ্টি।", "কথাটা চাপা পড়ে গেল।",
+            "তিনি মুখে দাড়ি রেখেছেন।",
+            "বাক্যের শেষে দাঁড়ি দাও।",
+            "সে বাঁশি বাজিয়ে গান গায়।", "বাসি ভাত খেয়ো না।",
+            "হাঁসগুলো পুকুরে সাঁতার কাটে।",
+            "The aisle in the shop was narrow.",
+            "We sailed to a small isle.",
+            "She was born in Dhaka in 1990.",
+            "The cost was borne by the company.",
+            "Keep it borne in mind please.",
+            "He paid in cash at the shop.",
+            "The browser cache stores old pages.",
+            "Plant the seed in wet soil.",
+            "A seed needs water and light.",
+            "The sight of the mountains was beautiful.",
+            "A group of students was present.",
+            "His conscience would not let him lie.",
+            "The patient is conscious after surgery.",
+            "She put flour in the cake batter.",
+            "A red flower bloomed in the garden.",
+            "The tenant pays rent every month.",
+            "The tenet of the theory is simple.",
+            "A poll was held last week.",
+            "A tall pole held the flag.",
+            "Rafiqul Islam lives in Khulna.",
+            "Nusrat Jahan came to the office today.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("তোমরা বইটা নেয়।", "নেয়", "নাও"),
+            ("ওরা রাতে ভাত খাই।", "খাই", "খায়"),
+            ("রহিম প্রতিদিন বাজারে যাই।", "যাই", "যায়"),
+            ("বাবা অফিসে যাই।", "যাই", "যান"),
+            ("শিক্ষক ক্লাসে আসি।", "আসি", "আসেন"),
+            ("আপা আমাকে বই দেই।", "দেই", "দেন"),
+            ("সে রাতে তাড়াতাড়ি শুই।", "শুই", "শোয়"),
+            ("সে ভারী বোঝা বই।", "বই", "বয়"),
+            ("সে সব কষ্ট সই।", "সই", "সয়"),
+            ("আমি বইটা নেই।", "নেই", "নিই"),
+            ("আমার পকেটে টাকা নেয়।", "নেয়", "নেই"),
+            ("তারা কাল সকালে এলেন।", "তারা", "তাঁরা"),
+            ("আমি বইটা কিনিয়া বাড়ি যাব।", "কিনিয়া", "কিনে"),
+            ("সে বইটা পড়িল।", "পড়িল", "পড়ল"),
+            ("তিনি চিঠিটা লিখিলেন।", "লিখিলেন", "লিখলেন"),
+            ("সে এখন চিঠি লিখিতেছে।", "লিখিতেছে", "লিখছে"),
+            ("সে ভাত খাইয়াছে।", "খাইয়াছে", "খেয়েছে"),
+            ("ইহারা আমার বন্ধু।", "ইহারা", "এরা"),
+            ("জানালার কাচ ভেঙে গেছে।", "কাচ", "কাঁচ"),
+            ("হাঁটে সপ্তাহে দুই দিন বাজার বসে।",
+             "হাঁটে", "হাটে"),
+            ("শিশুটি কাদতে কাদতে ঘুমাল।", "কাদতে", "কাঁদতে"),
+            ("সে বাসি বাজিয়ে গান গায়।", "বাসি", "বাঁশি"),
+            ("হাসগুলো পুকুরে সাঁতার কাটে।",
+             "হাসগুলো", "হাঁসগুলো"),
+            ("The isle in the shop was narrow.",
+             "isle", "aisle"),
+            ("She was borne in Dhaka in 1990.",
+             "borne", "born"),
+            ("He paid in cache at the shop.", "cache", "cash"),
+            ("The sealing of the room is white.",
+             "sealing", "ceiling"),
+            ("His conscious would not let him lie.",
+             "conscious", "conscience"),
+            ("She put flower in the cake batter.",
+             "flower", "flour"),
+            ("The tenet pays rent every month.",
+             "tenet", "tenant"),
+            ("Oxen wear a yolk on their necks.",
+             "yolk", "yoke"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+def test_round13_possessive_case_confusables_fp():
+    """Round 13 (2026-12-22): bn possessive/plural bare
+    subjects, pronoun-case slots, সাধু new verb rows,
+    চন্দ্রবিন্দু গাঁয়ে/গাঁদা/হাঁক; en fresh confusable pairs;
+    news/application/exam FP audit. Dev bn 88 + en 144,
+    tricky 110, FP audit 244. Dev misses 173 -> 0, FP 0.
+    Also: খেলে/বাড়িতে/data-are/তাকে-ছাড়া never flagged."""
+    c = get_checker()
+    for text in (
+            "আমার ভাই প্রতিদিন স্কুলে যায়।",
+            "ছাত্ররা মাঠে ফুটবল খেলে।",
+            "শিক্ষকরা সভায় বসেন।",
+            "আমাদের শিক্ষক ক্লাসে বলেন।",
+            "আমাকে বইটা দাও।",
+            "সে আমাকে বাজারে দেখল।",
+            "আমার নাম রহিম, আমার বাড়ি গ্রামে।",
+            "আমাকে আজ বাজারে যেতে হবে।",
+            "আমাকে একটি সাক্ষাৎকারের সুযোগ দিলে কৃতজ্ঞ থাকব।",
+            "তাকে ছাড়া যাবে না এখন।",
+            "সে সারাদিন বাড়িতে থাকল।",
+            "আমি এখন বাড়িতে থাকছি।",
+            "কুকুরটা ঘেউ ঘেউ করে ডাকছে।",
+            "আমার দাঁত ব্যথা করছে।",
+            "বাগানে গাঁদা ফুল ফুটেছে।",
+            "আমাদের গাঁয়ে অনেক পুকুর আছে।",
+            "গায়ে জ্বর আছে, বিশ্রাম নাও।",
+            "ঘণ্টা বাজল, ছাত্ররা ক্লাসে ঢুকল।",
+            "বরফ গলে পানি হলো।",
+            "The data falls into discrete groups.",
+            "The data are clear on this point.",
+            "The media is reporting the story widely.",
+            "Please appraise the house before buying it.",
+            "Rain is imminent this evening.",
+            "Lightning struck the tall tree.",
+            "Buy stationery from the school shop.",
+            "Whose book is this on the table?",
+            "I hope you will consider my application "
+            "favourably.",
+            "My address is village Palashpur, district "
+            "Tangail.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("আমার ভাই স্কুলে যাই।", "যাই", "যায়"),
+            ("শিক্ষকরা সভায় বসি।", "বসি", "বসেন"),
+            ("ছেলেরা রাস্তায় দৌড়াই।", "দৌড়াই", "দৌড়ায়"),
+            ("আমি বইটা দাও।", "আমি", "আমাকে"),
+            ("তাকে স্কুলে যায়।", "তাকে", "সে"),
+            ("আমাকে নাম রহিম।", "আমাকে", "আমার"),
+            ("সে আমি বাজারে দেখল।", "আমি", "আমাকে"),
+            ("ঘণ্টা বাজিল, ছাত্ররা ক্লাসে ঢুকল।",
+             "বাজিল", "বাজল"),
+            ("বরফ গলিয়া পানি হলো।", "গলিয়া", "গলে"),
+            ("আমার দাত ব্যথা করছে।", "দাত", "দাঁত"),
+            ("বাগানে গাদা ফুল ফুটেছে।", "গাদা", "গাঁদা"),
+            ("Please apprise the house before buying it.",
+             "apprise", "appraise"),
+            ("Rain is eminent this evening.",
+             "eminent", "imminent"),
+            ("Lightening struck the tall tree.",
+             "Lightening", "Lightning"),
+            ("Buy stationary from the school shop.",
+             "stationary", "stationery"),
+            ("Whose coming to dinner tonight?",
+             "Whose", "Who's"),
+            ("The principle of the school is kind.",
+             "principle", "principal"),
+            ("Do not waist your time on games.",
+             "waist", "waste"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+def test_round14_embedded_classifier_causative_confusables():
+    """Round 14 (2026-12-22): bn pronoun-case in embedded
+    clauses, possessive subjects with classifier heads,
+    sadhu causative rows; en generalisation (broadened
+    guards + fresh pairs); official-notice/social/mixed-chat
+    FP audit. Dev bn 72 + en 144, tricky 245, FP audit 157.
+    Dev misses 158 -> 0, FP 0."""
+    c = get_checker()
+    for text in (
+            "সে বলল, আমাকে বইটা দাও।",
+            "মা বললেন আমাকে আজ বাজারে যেতে হবে।",
+            "আমি জানি তাকে বইটা দিলাম।",
+            "আমার ছেলেটা প্রতিদিন স্কুলে যায়।",
+            "আমাদের শিক্ষকটি ক্লাসে বলেন।",
+            "ছেলেগুলো মাঠে ফুটবল খেলে।",
+            "সে কাজটা করিয়ে নিল।",
+            "তিনি কাজটা করাচ্ছেন।",
+            "তিনি করিয়া বলিলেন।",
+            "এতদ্বারা সকলকে জানানো যাচ্ছে যে আগামী সোমবার "
+            "ছুটি থাকবে।",
+            "পরীক্ষা আগামী সপ্তাহে অনুষ্ঠিত হবে বলে জানানো "
+            "হয়েছে।",
+            "আজ meeting আছে, পরে call করব।",
+            "তুমি কি report টা পাঠিয়েছ?",
+            "Our principal announced the holiday today.",
+            "The bus was stationary for an hour.",
+            "Tell me whether he will come tomorrow.",
+            "Flowers lay on the altar of the church.",
+            "She sent a letter yesterday.",
+            "Your scarf is a nice complement to the dress.",
+            "Fans worship the singer like an idol.",
+            "Tourists climbed to the peak at sunrise.",
+            "He was apprised of the new plan yesterday.",
+            "Happy Eid to all my friends and family.",
+            "Your presence at the meeting is needed.",
+            "Hold the rein tightly while riding.",
+    ):
+        assert c.check(text) == [], (text, c.check(text))
+    for text, word, right in (
+            ("সে বলল যে তাকে কাল আসবে।", "তাকে", "সে"),
+            ("মা বললেন, তোমাকে এখন পড়তে বসবে।",
+             "তোমাকে", "তুমি"),
+            ("সে বলল, আমি বইটা দাও।", "আমি", "আমাকে"),
+            ("আমরা জানি সে আমি কাল দেখেছে।",
+             "আমি", "আমাকে"),
+            ("আমার ছেলেটা স্কুলে যাই।", "যাই", "যায়"),
+            ("আমাদের শিক্ষকটি ক্লাসে বলি।", "বলি", "বলেন"),
+            ("ছেলেগুলো মাঠে খেলি।", "খেলি", "খেলে"),
+            ("সে কাজটা করাইয়া নিল।", "করাইয়া", "করিয়ে"),
+            ("তিনি কাজটা করাইতেছেন।",
+             "করাইতেছেন", "করাচ্ছেন"),
+            ("শিক্ষক বিষয়টা বুঝাইয়া বললেন।",
+             "বুঝাইয়া", "বুঝিয়ে"),
+            ("Our principle announced the holiday.",
+             "principle", "principal"),
+            ("The bus was stationery for an hour.",
+             "stationery", "stationary"),
+            ("Tell me weather he will come.",
+             "weather", "whether"),
+            ("Flowers lay on the alter of the church.",
+             "alter", "altar"),
+            ("She scent a letter to her friend.",
+             "scent", "sent"),
+            ("He played a soft cord on the guitar.",
+             "cord", "chord"),
+            ("Your presents at the meeting is needed.",
+             "presents", "presence"),
+            ("Hold the reign tightly while riding.",
+             "reign", "rein"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+
+def test_round15_confusables_inanimate_embedded():
+    """Round 15 (2026-12-22): en fresh pairs bough/bow,
+    cache/cash, cellar/seller, chute/shoot, aisle/isle,
+    cereal/serial, coarse/course, council/counsel,
+    device/devise, dye/die, earn/urn, envelope/envelop,
+    capital/capitol, fate/fete; bn sadhu causative rows
+    (লিখাই/শিখাই/পাঠাই), inanimate classifier subjects
+    (বইটা আছি -> আছে), embedded case after ভাবল/খবর এলো.
+    Dev bn 12 + en 28, tricky 42. Misses 27 -> 0, FP 0."""
+    c = get_checker()
+    for text in (
+            "The bird sat on the bough of the mango tree.",
+            "He took a deep bow before the king.",
+            "Police found a cache of weapons in the forest.",
+            "Please pay in cash at the counter.",
+            "We stored potatoes in the cellar under the house.",
+            "The seller sold us fresh fish at the market.",
+            "Do not shoot the birds in the park.",
+            "She walked down the aisle of the supermarket.",
+            "They sailed to a small isle in the sea.",
+            "He eats cereal with milk for breakfast.",
+            "The coarse cloth felt rough on his skin.",
+            "She joined a course in computer science.",
+            "Of course, you can come with us.",
+            "The city council passed a new rule yesterday.",
+            "He sought counsel from his teacher.",
+            "This small device measures blood pressure.",
+            "They will devise a new plan for the school.",
+            "She used red dye to colour the cloth.",
+            "Plants die without water in summer.",
+            "He works hard to earn money for his family.",
+            "The ashes were kept in a brass urn.",
+            "Put the letter in an envelope and post it.",
+            "Fog will envelop the whole valley tonight.",
+            "Dhaka is the capital of Bangladesh.",
+            "The school fete raised money for new books.",
+            "তিনি আমাকে দিয়ে চিঠি লেখালেন।",
+            "শিক্ষক ছাত্রদের অঙ্ক শেখালেন।",
+            "বইটা টেবিলে আছে।",
+            "গাড়িটা রাস্তায় চলে।",
+            "আমার বইটা হারিয়ে গেছে।",
+            "বইটা আমি পড়ি।",
+            "সে ভাবল সে কাল আসবে।",
+            "সে ভাবল তাকে ডাকবে।",
+            "আমি তাকে বইটা দিলাম।",
+    ):
+        bad = [i for i in c.check(text)
+               if i.severity == "error"]
+        assert not bad, (text, bad)
+    for text, word, right in (
+            ("The bird sat on the bow of the tree.",
+             "bow", "bough"),
+            ("Police found a cash of weapons.",
+             "cash", "cache"),
+            ("Please pay in cache at the counter.",
+             "cache", "cash"),
+            ("Do not chute the birds.", "chute", "shoot"),
+            ("He eats serial with milk.",
+             "serial", "cereal"),
+            ("Of coarse, you can come.",
+             "coarse", "course"),
+            ("Dhaka is the capitol of Bangladesh.",
+             "capitol", "capital"),
+            ("বইটা টেবিলে আছি।", "আছি", "আছে"),
+            ("গাড়িটা রাস্তায় চলি।", "চলি", "চলে"),
+            ("সে ভাবল তাকে কাল আসবে।", "তাকে", "সে"),
+            ("খবর এলো তাকে পাস করেছে।", "তাকে", "সে"),
+            ("তিনি চিঠি লিখাইলেন।", "লিখাইলেন", "লেখালেন"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0]) == _n(right), \
+            (text, hits)
+
+
+def test_round16_confusables_embedded2():
+    """Round 16 (2026-12-22): en fresh pairs ascent/assent,
+    bated/baited, canvas/canvass, caster/castor, cymbal/
+    symbol, gorilla/guerrilla, human/humane, incite/insight,
+    prophecy/prophesy, racket/racquet, sleight/slight,
+    rapt/wrapped; bn sadhu causative rows (লুকাই/গাওয়াই/
+    ধোয়াই/মোছাই), embedded case after বুঝলেন/দেখলেন/মনে
+    হলো/শোনা গেল, object+conjunctive guard (তাকে দেখে).
+    Dev bn 12 + en 24, tricky 42. Misses 25 -> 0, FP 3 -> 0."""
+    c = get_checker()
+    for text in (
+            "The ascent of the mountain took six hours.",
+            "The committee gave its assent to the plan.",
+            "We waited with bated breath for the result.",
+            "He baited the hook with a worm.",
+            "The tent is made of strong canvas.",
+            "Volunteers will canvass the village for votes.",
+            "She takes castor oil for her stomach.",
+            "Caster sugar is used in cakes.",
+            "The drummer hit the cymbal with a stick.",
+            "The dove is a symbol of peace.",
+            "A gorilla beat its chest in the zoo.",
+            "The guerrilla fighters hid in the jungle.",
+            "To err is human, to forgive divine.",
+            "Please be humane to the stray dogs.",
+            "His speech may incite violence in the town.",
+            "The book gives insight into village life.",
+            "The old man made a prophecy about the flood.",
+            "He bought a new tennis racquet for the match.",
+            "The children made a loud racket in the street.",
+            "It was a sleight of hand trick.",
+            "There is a slight chance of rain today.",
+            "The audience sat rapt with attention.",
+            "She wrapped the gift in colourful paper.",
+            "তিনি বইটা আলমারিতে লুকালেন।",
+            "শিক্ষক ছাত্রদের গান গাওয়াবেন।",
+            "মা বুঝলেন সে খুব অসুস্থ।",
+            "আমার মনে হলো সে কাল আসবে।",
+            "শোনা গেল সে পরীক্ষায় প্রথম হয়েছে।",
+            "বাবা দেখলেন সে মাঠে খেলছে।",
+            "চেয়ারটা ভেঙে গেছে।",
+            "দরজাটা খোলা আছে।",
+            "মা তাকে ডাকলেন।",
+            "সে ভাবল তাকে ডাকবে।",
+            "তাকে দেখে মা হাসলেন।",
+            "বাবা তাকে মাঠে দেখলেন।",
+    ):
+        bad = [i for i in c.check(text)
+               if i.severity == "error"]
+        assert not bad, (text, bad)
+    for text, word, right in (
+            ("We waited with baited breath.",
+             "baited", "bated"),
+            ("The tent is made of strong canvass.",
+             "canvass", "canvas"),
+            ("The dove is a cymbal of peace.",
+             "cymbal", "symbol"),
+            ("A guerrilla beat its chest in the zoo.",
+             "guerrilla", "gorilla"),
+            ("To err is humane, to forgive divine.",
+             "humane", "human"),
+            ("There is a sleight chance of rain.",
+             "sleight", "slight"),
+            ("The audience sat wrapped with attention.",
+             "wrapped", "rapt"),
+            ("Castor sugar is used in cakes.",
+             "Castor", "Caster"),
+            ("তিনি বইটা লুকাইলেন।", "লুকাইলেন", "লুকালেন"),
+            ("মা বুঝলেন তাকে খুব অসুস্থ।", "তাকে", "সে"),
+            ("আমার মনে হলো তাকে কাল আসবে।", "তাকে", "সে"),
+            ("শোনা গেল তাকে প্রথম হয়েছে।", "তাকে", "সে"),
+            ("চেয়ারটা ভেঙে গেছি।", "গেছি", "গেছে"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0].lower()) == \
+            _n(right.lower()), (text, hits)
+
+
+
+def test_round17_confusables_embedded3():
+    """Round 17 (2026-12-22): en fresh pairs callous/callus,
+    carat/caret, clique/click, coma/comma, confidant/
+    confident, moat/mote, sighs/size, sink/sync, slay/
+    sleigh, staid/stayed, tolled/told, fir/fur; bn sadhu
+    causative rows (চেনাই/ফেরাই/ঘোরাই/টানাই) + general
+    unseen-stem rule (কাটাইলেন->কাটালেন, চাইলেন untouched),
+    embedded case after জানলেন/শুনলেন/বোঝা গেল.
+    Dev bn 12 + en 24, tricky 42. Misses 30 -> 0, FP 1 -> 0."""
+    c = get_checker()
+    for text in (
+            "His callous remark hurt her feelings.",
+            "A callus formed on his heel from walking.",
+            "The ring holds a two carat diamond.",
+            "Put a caret mark where the word is missing.",
+            "A small clique of girls ruled the school.",
+            "Click the button to open the file.",
+            "He lay in a coma for three weeks.",
+            "Put a comma after the first word.",
+            "She told her secret to her confidant.",
+            "He felt confident before the exam.",
+            "A deep moat surrounded the old castle.",
+            "Please sync your phone with the computer.",
+            "The knight rode out to slay the dragon.",
+            "Santa rides a sleigh pulled by reindeer.",
+            "She is a staid and serious old lady.",
+            "The church bell tolled at noon.",
+            "She told me the story yesterday.",
+            "The fir tree stays green all winter.",
+            "The cat has soft fur on its back.",
+            "তিনি ছেলেটাকে সবার সঙ্গে চেনালেন।",
+            "মা বইটা লাইব্রেরিতে ফেরাবেন।",
+            "মা জানলেন সে খুব অসুস্থ।",
+            "বাবা শুনলেন সে ঘরে কাঁদছে।",
+            "বোঝা গেল সে খুব ক্লান্ত।",
+            "কলমটা ব্যাগে আছে।",
+            "তিনি বইটা চাইলেন।",
+            "তিনি গান গাইলেন।",
+            "তিনি কাল আসবেন, বইটা চাইবেন।",
+            "মা তাকে দেখে হাসলেন।",
+    ):
+        bad = [i for i in c.check(text)
+               if i.severity == "error"]
+        assert not bad, (text, bad)
+    for text, word, right in (
+            ("His callus remark hurt her feelings.",
+             "callus", "callous"),
+            ("He lay in a comma for three weeks.",
+             "comma", "coma"),
+            ("She told her secret to her confident.",
+             "confident", "confidant"),
+            ("A deep mote surrounded the castle.",
+             "mote", "moat"),
+            ("Please sink your phone with the computer.",
+             "sink", "sync"),
+            ("The knight rode out to sleigh the dragon.",
+             "sleigh", "slay"),
+            ("The church bell told at noon.",
+             "told", "tolled"),
+            ("The fur tree stays green all winter.",
+             "fur", "fir"),
+            ("তিনি ছেলেটাকে চেনাইলেন।", "চেনাইলেন", "চেনালেন"),
+            ("তিনি কাঠটা কাটাইলেন।", "কাটাইলেন", "কাটালেন"),
+            ("মা জানলেন তাকে খুব অসুস্থ।", "তাকে", "সে"),
+            ("বোঝা গেল তাকে খুব ক্লান্ত।", "তাকে", "সে"),
+            ("কলমটা ব্যাগে আছি।", "আছি", "আছে"),
+    ):
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0].lower()) == \
+            _n(right.lower()), (text, hits)
+
+
+def test_round18_benchmark_classes():
+    """Round 18: common confusables, bn case/agreement/join,
+    suspicious-known, FP guards on correct counterparts."""
+    c = get_checker()
+    bad = (
+        ("Your the best player in our team.", "Your",
+         "you're"),
+        ("She walked threw the crowded market.", "threw",
+         "through"),
+        ("He through the ball over the fence.", "through",
+         "threw"),
+        ("He could not breath properly at night.", "breath",
+         "breathe"),
+        ("Please chose a seat near the window.", "chose",
+         "choose"),
+        ("In the passed, letters took weeks.", "passed",
+         "past"),
+        ("Camels live in the hot dessert.", "dessert",
+         "desert"),
+        ("Weather it rains or not, we will go.", "Weather",
+         "whether"),
+        ("I need fewer sugar in my tea.", "fewer", "less"),
+        ("The amount of people was large.", "amount",
+         "number"),
+        ("He lead the team to victory yesterday.", "lead",
+         "led"),
+        ("Insure that the door is locked.", "Insure",
+         "ensure"),
+        ("I didn't knew the answer.", "knew", "know"),
+        ("The famly is big.", "famly", "family"),
+        ("তুমি কী আজ আসবে?", "কী", "কি"),
+        ("আমরা মাঠে খেলে বিকালে।", "খেলে", "খেলি"),
+        ("আমি গিয়েছিল ঢাকায় কাল।", "গিয়েছিল",
+         "গিয়েছিলাম"),
+        ("তুমি বসুন এখানে এখন।", "বসুন", "বসো"),
+        ("আমি করতেপারি কাজটি।", "করতেপারি",
+         "করতে পারি"),
+        ("তিনি বাজারে গিয়াছেন আজ।", "গিয়াছেন",
+         "গিয়েছেন"),
+        ("সে কাজটি করিয়াছে কাল।", "করিয়াছে", "করেছে"),
+        ("আমি বারি ফিরব সন্ধ্যায়।", "বারি", "বাড়ি"),
+        ("তারা ঢাকয় থাকে এখন।", "ঢাকয়", "ঢাকায়"),
+    )
+    for text, word, right in bad:
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0].lower()) == \
+            _n(right.lower()), (text, hits)
+    good = (
+        "Their house is bigger than ours.",
+        "You're welcome to stay with us.",
+        "Your notebook is on my desk.",
+        "Show your driving licence, please.",
+        "The monsoon rain flooded the low areas.",
+        "We ordered biryani and firni for the guests.",
+        "She walks quickly to school every day.",
+        "আমি মোবাইলে কথা বলছি।",
+        "ঈদের ছুটিতে বাড়ি যাব।",
+        "আমি ছবি তুলতে ভালোবাসি।",
+        "প্রজাপতি ফুলে ফুলে ওড়ে।",
+        "খরায় ফসল নষ্ট হয়েছে।",
+        "সংসদে আইন পাস হয়েছে।",
+        "আমি স্কুলে যাই প্রতিদিন।",
+        "কী সুন্দর ফুল ফুটেছে!",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
+
+def test_round19_ranking_and_classes():
+    # Round 19: bn truncation/morph ranking, তুই paradigm,
+    # পড়া/পরা + বেঁধে semantic, en adverb + slot guards.
+    # Correct counterparts must stay error-free.
+    c = get_checker()
+    import unicodedata
+    def _norm_bn(x):
+        return unicodedata.normalize("NFC", x).replace(
+            "\u09dc", "\u09a1\u09bc").replace(
+            "\u09dd", "\u09a2\u09bc").replace(
+            "\u09df", "\u09af\u09bc")
+    cases = (
+        ("কলমট টেবিলে রাখা আছে।", "কলমট", "কলমটি"),
+        ("দরজট খোলা ছিল রাতে।", "দরজট", "দরজাটি"),
+        ("নদিট শুকিয়ে গেছে গ্রীষ্মে।", "নদিট", "নদীটি"),
+        ("ছাত্রর মাঠে খেলছে সবাই।", "ছাত্রর", "ছাত্ররা"),
+        ("কষি কাজে বৃষ্টি দরকার।", "কষি", "কৃষি"),
+        ("তুই কখন যাও বাড়িতে?", "যাও", "যাস"),
+        ("আপনি কাল যাস তো?", "যাস", "যান"),
+        ("সে জামা পড়ে বের হলো।", "পড়ে", "পরে"),
+        ("আমি বই পরি প্রতিদিন।", "পরি", "পড়ি"),
+        ("গাছে পাখি বাসা বেধেছে।", "বেধেছে", "বেঁধেছে"),
+        ("She sings very good.", "good", "well"),
+        ("He runs very quick in races.", "quick", "quickly"),
+        ("Please open the door slow.", "slow", "slowly"),
+        ("The medicine had a good affect.", "affect", "effect"),
+        ("Everyone came accept Rahim today.", "accept",
+         "except"),
+        ("The counsel meeting starts at ten.", "counsel",
+         "council"),
+        ("She wrote in her dairy daily.", "dairy", "diary"),
+    )
+    for text, wrong, right in cases:
+        hits = [i for i in c.check(text)
+                if _norm_bn(i.word) == _norm_bn(wrong)]
+        assert hits and hits[0].suggestions \
+            and _norm_bn(hits[0].suggestions[0]) \
+            == _norm_bn(right), (text, hits)
+    good = (
+        "কলমটি টেবিলে রাখা আছে।", "দরজাটি খোলা ছিল রাতে।",
+        "ছাত্ররা মাঠে খেলছে সবাই।", "কৃষি কাজে বৃষ্টি দরকার।",
+        "তুই কখন যাস বাড়িতে?", "তুই এখন বাড়ি যা।",
+        "আপনি কাল যান তো?", "সে জামা পরে বের হলো।",
+        "আমি বই পড়ি প্রতিদিন।", "কাঁটা বেধেছে পায়ে আমার।",
+        "তুমি কী খাবে এখন?", "বন্ধুসহ তিনি মেলায় গেলেন।",
+        "ভবনটা অনেক উঁচু এখন।", "জুতা কিনলাম বাজার থেকে।",
+        "She sings very well.", "The soup looks very good.",
+        "She feels very good after rest.",
+        "Cotton wadding filled the cushion.",
+        "The council meeting starts at ten.",
+        "She wrote in her diary daily.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+def test_round20_classes():
+    # Round 20: bn ditransitive recipient -ke, honorific
+    # subject, classifier dujon, chandrabindu/ref ranking;
+    # en fresh-frame confusable slots, indefinite-pronoun
+    # SVA, object-pronoun subject, since/for, irregular
+    # plurals; aux/clause FP guards. Correct counterparts
+    # must stay error-free.
+    c = get_checker()
+    cases = (
+        ("আমি চিঠিটি মা পাঠালাম।", "মা", "মাকে"),
+        ("শিক্ষক ছাত্র বইটি দিলেন।", "ছাত্র", "ছাত্রকে"),
+        ("মা শিশু দুধ খাওয়ালেন।", "শিশু", "শিশুকে"),
+        ("আমি টাকাটা ভাই পাঠিয়েছি।", "ভাই", "ভাইকে"),
+        ("প্রধান শিক্ষক বক্তব্য দিল।", "দিল", "দিলেন"),
+        ("দুইটা ডাক্তার হাসপাতালে আছেন।", "দুইটা", "দুজন"),
+        ("বাশের বেড়া দিলাম উঠানে।", "বাশের", "বাঁশের"),
+        ("কমচারী অফিসে এসেছেন সকালে।", "কমচারী", "কর্মচারী"),
+        ("তিনি একজন গুনী মানুষ।", "গুনী", "গুণী"),
+        ("He is a man of principal and honour.",
+         "principal", "principle"),
+        ("She has to brothers and one sister.", "to", "two"),
+        ("Come hear and sit beside me.", "hear", "here"),
+        ("Wear are you going now?", "Wear", "Where"),
+        ("We travelled by plain to Dhaka.", "plain", "plane"),
+        ("He ate the hole mango alone.", "hole", "whole"),
+        ("Read the poem allowed in class.", "allowed",
+         "aloud"),
+        ("Everyone in the class know the answer.", "know",
+         "knows"),
+        ("I have lots of works to do today.", "works",
+         "work"),
+        ("The mens are working in the field.", "mens", "men"),
+        ("Him is my best friend.", "Him", "He"),
+        ("He has been ill for Monday.", "for", "since"),
+        ("I have lived here since five years.", "since",
+         "for"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and i.suggestions[0].lower() == fix.lower()]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "বইটি মা দিলেন।",
+        "আমি বইটি আমার বন্ধুকে দিলাম।",
+        "শিক্ষক ছাত্রকে বইটি দিলেন।",
+        "সে টাকাটা ব্যাংকে পাঠাল।",
+        "তিনজন শিক্ষক সভায় এসেছেন।",
+        "Yesterday I went and she has gone home.",
+        "The principal spoke about the principle of "
+        "honesty.",
+        "Everyone in the class knows the answer.",
+        "She has two brothers and one sister.",
+        "He has to go home now.",
+        "Come here and hear the song.",
+        "We travelled by plane over the plain.",
+        "I have lived here for five years since 2020.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
+def test_round21_classes():
+    # Round 21: bn case omission (locative/possessive),
+    # future o-kar, joined time words, pash->pas exam slot,
+    # keno=why, subject-ranked bare chh-final; en one-of-the
+    # superlative plural, by-my-own, number+hundreds,
+    # bare/bear, complemented+person+on, a/an+uncountable
+    # -> some, yesterday-night token fix; severity: punct
+    # spacing + capitalised names + rare-fix grammar are
+    # warnings, never red on correct text.
+    c = get_checker()
+    cases = (
+        ("বইটা টেবিল আছে।", "টেবিল", "টেবিলে"),
+        ("সে বাস আসলো আজ সকালে।", "বাস", "বাসে"),
+        ("সে ঢাকা থাকে এখন।", "ঢাকা", "ঢাকায়"),
+        ("আমি কলম লিখি প্রতিদিন।", "কলম", "কলমে"),
+        ("আমার বইটা রহিম কাছে আছে।", "রহিম", "রহিমের"),
+        ("সে মা সাথে বাজারে গেল।", "মা", "মায়ের"),
+        ("আমি তুমি জন্য অপেক্ষা করছি।", "তুমি", "তোমার"),
+        ("এটা আমি বই, ওটা তোমার।", "আমি", "আমার"),
+        ("বিশ্ববিদ্যালয় থেকে পাশ করেছি।", "পাশ", "পাস"),
+        ("সে কেনো আসেনি আজ?", "কেনো", "কেন"),
+        ("আমরা এখন বাড়ি যাচ্ছ।", "যাচ্ছ", "যাচ্ছি"),
+        ("তুই কোথায় যাচ্ছ?", "যাচ্ছ", "যাচ্ছিস"),
+        ("He is one of the best player.", "player",
+         "players"),
+        ("I did it by my own.", "by", "on"),
+        ("He gave me a five hundreds taka note.",
+         "hundreds", "hundred"),
+        ("I can't bare this pain.", "bare", "bear"),
+        ("He complemented her on her dress.",
+         "complemented", "complimented"),
+        ("I need an advice from you.", "an", "some"),
+        ("The thief was caught yesterday night.",
+         "yesterday", "last"),
+        ("Congratulation on your success!",
+         "Congratulation", "Congratulations"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    # Joined time word spans both tokens.
+    hits = [i for i in c.check("আমার জন্মদিন আগামী কাল।")
+            if i.suggestions
+            and i.suggestions[0] == "আগামীকাল"]
+    assert hits, c.check("আমার জন্মদিন আগামী কাল।")
+    good = (
+        "আমি স্কুল যাব কাল সকালে।",
+        "সে ঢাকা যাবে আগামীকাল।",
+        "বইটা টেবিলে আছে।",
+        "সে মায়ের সাথে বাজারে গেল।",
+        "ছেলেটা বাবার মতো দেখতে হয়েছে।",
+        "সূর্য উঠেছে পূর্ব দিকে।",
+        "আমি বাড়ি থেকে এলাম।",
+        "সে কলম দিয়ে লেখে।",
+        "শিরীন আজ স্কুলে যায়নি।",
+        "সে একটা মেয়ে, গান গাইছে।",
+        "Kamilla and Sofie came to school.",
+        "Jamei is my friend.",
+        "She gave me a stationary bike.",
+        "I need some advice from you.",
+        "He is one of the best players.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+    # Punct spacing is a style warning, never red.
+    for text in ("সে বাড়ি গেল ।", "Hello , world ."):
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
+
+def test_round22_classes():
+    # Round 22: en verb/adj/noun+preposition collocations,
+    # time/transport/home slots, among/between, beside(s),
+    # adverb confusables (maybe/may be, sometime, already/
+    # all ready, hardly/hard, enough placement, frequency
+    # placement), phrasal ESL classics (open the light,
+    # give an exam, eat medicine); bn verb paradigms,
+    # আমরা জন্য, institutional locative; raw correct-text
+    # names/loanwords amber, never red.
+    c = get_checker()
+    cases = (
+        ("He apologized with his friend.", "with", "to"),
+        ("I am tired with this work.", "with", "of"),
+        ("The answer of this question is easy.", "of", "to"),
+        ("He was born at June.", "at", "in"),
+        ("We went there with bus.", "with", "by"),
+        ("Sit besides me, please.", "besides", "beside"),
+        ("He maybe at home now.", "maybe", "may be"),
+        ("I need sometime to think.", "sometime",
+         "some time"),
+        ("He works hardly every day.", "hardly", "hard"),
+        ("This box is enough big.", "enough big",
+         "big enough"),
+        ("Please open the light.", "open", "turn on"),
+        ("I will give an exam tomorrow.", "give", "take"),
+        ("Eat this medicine after lunch.", "Eat", "Take"),
+        ("আমরা জন্য কিছু রাখো।", "আমরা", "আমাদের"),
+        ("আমি গাছে চড়ে প্রতিদিন।", "চড়ে", "চড়ি"),
+        ("তারা মাঠে দৌড়াচ্ছি।", "দৌড়াচ্ছি", "দৌড়াচ্ছে"),
+        ("আমি হাসপাতাল যাব আজ।", "হাসপাতাল", "হাসপাতালে"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "She is good with children.",
+        "We entered into an agreement.",
+        "Count me in for the trip.",
+        "He is angry at his brother.",
+        "This is my everyday dress.",
+        "Are you all ready to go?",
+        "He has already finished.",
+        "Maybe he is at home.",
+        "Come sometime tomorrow.",
+        "Sit beside me.",
+        "Besides English, she knows French.",
+        "He works hard every day.",
+        "He hardly works these days.",
+        "The box is big enough.",
+        "She always speaks English.",
+        "Open the door, please.",
+        "Close the window, please.",
+        "The teacher will give an exam tomorrow.",
+        "We beat their team yesterday.",
+        "Close to home, there is a park.",
+        "খাতাটা ব্যাগে আছে।",
+        "আমি তাদের জন্য খাবার আনলাম।",
+        "আমি সঙ্গে সঙ্গে উত্তর দিলাম।",
+        "দক্ষিণ দিকে নদী আছে।",
+        "সে গলি নিয়ে কথা বলল।",
+        "সে সোপ অপেরা দেখে।",
+        "তিনি দীর্ঘদিন সাংবাদিক ছিলেন।",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
+
+def test_round23_classes():
+    # Round 23: en article/determiner + verb-pattern frames,
+    # bn remaining case/agreement frames; FP guards for
+    # should+read, X-and-Y pronoun subjects, তার+সবাই.
+    c = get_checker()
+    cases = (
+        ("This books are very old.", "This", "These"),
+        ("I have much books at home.", "much", "many"),
+        ("I don't have some money today.", "some", "any"),
+        ("Each students must bring a pen.", "students",
+         "student"),
+        ("This book is my.", "my", "mine"),
+        ("He is teacher in our school.", "teacher",
+         "a teacher"),
+        ("She plays the football every day.",
+         "the football", "football"),
+        ("He is tallest boy in class.", "tallest",
+         "the tallest"),
+        ("Most of students were present.",
+         "Most of students", "Most of the students"),
+        ("I enjoy to play cricket.", "to play", "playing"),
+        ("I want going home now.", "going", "to go"),
+        ("He made me to cry.", "to cry", "cry"),
+        ("Wash your hands before eat.", "eat", "eating"),
+        ("Thank you for help me.", "help", "helping"),
+        ("Give the book to she.", "she", "her"),
+        ("Where you are going now?", "you are", "are you"),
+        ("I don't know where is he now.", "where is he",
+         "where he is"),
+        ("It is so a big house.", "so", "such"),
+        ("I don't can speak English well.", "don't can",
+         "can't"),
+        ("He used to playing cricket daily.", "playing",
+         "play"),
+        ("তুমি নাম কী?", "তুমি", "তোমার"),
+        ("রহিম কাছে আমার কলমটা আছে।", "রহিম", "রহিমের"),
+        ("বাড়ি ভিতরে কেউ নেই।", "বাড়ি", "বাড়ির"),
+        ("ছাত্র মধ্যে সবচেয়ে ভালো সে।", "ছাত্র",
+         "ছাত্রদের"),
+        ("রহিম বাবা একজন শিক্ষক।", "রহিম", "রহিমের"),
+        ("আমি থেকে সে অনেক বড়।", "আমি থেকে",
+         "আমার চেয়ে"),
+        ("দুজন কলম দাও আমাকে।", "দুজন", "দুটো"),
+        ("সব ছাত্ররা মাঠে গেল।", "ছাত্ররা", "ছাত্র"),
+        ("আমি না যাব আজ।", "না যাব", "যাব না"),
+        ("আমি সকাল স্কুলে যাব।", "সকাল", "সকালে"),
+        ("আমি রহিম দেখলাম বাজারে।", "রহিম", "রহিমকে"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "Every child should read daily.",
+        "Your bag is here and mine is there.",
+        "I have gone there and she has seen it.",
+        "It is such a big house and she is so happy.",
+        "She plays the piano very well.",
+        "Do you have some water for me?",
+        "I am used to playing cricket in the morning.",
+        "The freedom is very important for our family.",
+        "It is open to horses, age three or older.",
+        "e.g. this works",
+        "তার জন্য সবাই অপেক্ষা করছে।",
+        "বাবা মা ভাই বোন সবাই একসাথে থাকি।",
+        "দুইজন ছেলে এসেছে আজ।",
+        "শাঁখা পরে মেয়েটি সাজল।",
+        "আমি পরে যাব, তুমি এখন যাও।",
+        "ছাত্ররা সবাই মাঠে গেল।",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
+
+def test_round24_classes():
+    # Round 24: bn remaining frames (experiencer/obligation/
+    # existential/kinship/object-pronoun/postposition-case/
+    # duration/modal-infinitive/pronoun-ra/classifier-plural/
+    # conditional/aspect) + en tense/aspect frames; FP guards
+    # for তিনি+তার third person, তিনটি ছেলে, When-clause,
+    # know-if-will, very much interested, Rahim and I are.
+    c = get_checker()
+    cases = (
+        ("আমি এই গানটি ভালো লাগে।", "আমি", "আমার"),
+        ("সে ঘুম পাচ্ছে, তাই শুয়ে পড়ল।", "সে", "তার"),
+        ("আমি এখন যেতে হবে।", "আমি", "আমাকে"),
+        ("তুমি প্রতিদিন পড়তে হবে।", "তুমি", "তোমাকে"),
+        ("আমি এখন যাওয়া উচিত।", "আমি", "আমার"),
+        ("আমি একটি বই আছে।", "আমি", "আমার"),
+        ("তুমি সময় আছে কি?", "তুমি", "তোমার"),
+        ("আমি বাবা একজন শিক্ষক।", "আমি", "আমার"),
+        ("আমি নাম রহিম।", "আমি", "আমার"),
+        ("আপনি তোমার নিজের কাজ করুন।", "তোমার", "আপনার"),
+        ("আমি সে দেখলাম।", "সে", "তাকে"),
+        ("আমরা তারা চিনি।", "তারা", "তাদের"),
+        ("আমি সঙ্গে কেউ নেই।", "আমি", "আমার"),
+        ("রহিম দ্বারা কাজটি হয়েছে।", "রহিম", "রহিমের"),
+        ("বৃষ্টি কারণে খেলা বন্ধ।", "বৃষ্টি", "বৃষ্টির"),
+        ("নিয়মের অনুযায়ী কাজ করো।", "নিয়মের", "নিয়ম"),
+        ("বন্ধুর হিসেবে তাকে সাহায্য করো।", "বন্ধুর", "বন্ধু"),
+        ("আমি দুই ঘণ্টা থেকে অপেক্ষা করছি।", "থেকে", "ধরে"),
+        ("আমি যাব পারি না।", "যাব", "যেতে"),
+        ("সে পড়বে চায় না।", "পড়বে", "পড়তে"),
+        ("তিনিরা সভায় এসেছেন।", "তিনিরা", "তাঁরা"),
+        ("তিনটি ছেলেরা মাঠে খেলছে।", "ছেলেরা", "ছেলে"),
+        ("যদি সে আসত, আমি যাব।", "যাব", "যেতাম"),
+        ("এইমাত্র সে আসবে।", "আসবে", "এসেছে"),
+        ("প্রতিদিন সে স্কুলে গেছে।", "গেছে", "যায়"),
+        ("সে সবার থেকে লম্বা।", "থেকে", "চেয়ে"),
+        ("আমি না যেতে চাই।", "না যেতে চাই", "যেতে চাই না"),
+        ("তিনটা শিক্ষক সভায় এসেছেন।", "তিনটা", "তিনজন"),
+        ("আমরা এখন বাড়ি যাচ্ছ।", "যাচ্ছ", "যাচ্ছি"),
+        ("I have seen him yesterday.", "have seen", "saw"),
+        ("She has gone to Dhaka last week.", "has gone",
+         "went"),
+        ("I am working here since morning.", "am working",
+         "have been working"),
+        ("I know him since childhood.", "know",
+         "have known"),
+        ("He is a teacher since 2019.", "is", "has been"),
+        ("When I will reach home, I will call you.",
+         "will reach", "reach"),
+        ("If it will rain tomorrow, we will stay home.",
+         "will rain", "rains"),
+        ("If I would have money, I would travel.",
+         "would have", "had"),
+        ("I wish I can fly.", "can", "could"),
+        ("It is time we go home.", "go", "went"),
+        ("I would rather you go now.", "go", "went"),
+        ("I didn't used to smoke.", "used", "use"),
+        ("I am knowing the answer.", "am knowing", "know"),
+        ("She is having a pen.", "is having", "has"),
+        ("I am agree with you.", "am agree", "agree"),
+        ("I will going tomorrow.", "will going", "will go"),
+        ("She can sings well.", "sings", "sing"),
+        ("Tomorrow I went to Dhaka.", "went", "will go"),
+        ("Yesterday I am going to the market.", "am going",
+         "went"),
+        ("I have lived here for January.", "for", "since"),
+        ("She got her car repair yesterday.", "repair",
+         "repaired"),
+        ("I am interesting in music.", "interesting",
+         "interested"),
+        ("The book is bored.", "bored", "boring"),
+        ("There was three boys in the room.", "was", "were"),
+        ("He don't like tea.", "don't", "doesn't"),
+        ("I don't know nothing about it.", "nothing",
+         "anything"),
+        ("Each of the students have a book.", "have", "has"),
+        ("A number of students was absent.", "was", "were"),
+        ("This bag is too much big.", "too much", "too"),
+        ("He is taller then me.", "then", "than"),
+        ("He is good in English.", "in", "at"),
+        ("He is afraid from dogs.", "from", "of"),
+        ("We discussed about the problem.",
+         " about", ""),
+        ("She arrived to Dhaka yesterday.", "to", "in"),
+        ("He returned back home yesterday.",
+         "returned back", "returned"),
+        ("Me and Rahim are friends.", "Me and Rahim",
+         "Rahim and I"),
+        ("I look forward to see you soon.", "see",
+         "seeing"),
+        ("I am used to get up early.", "get", "getting"),
+        ("Despite of the rain, we went out.", "Despite of",
+         "Despite"),
+        ("Although he was ill, but he came to school.",
+         "but", ""),
+        ("What is the time in your watch?", "in", "by"),
+        ("I am in the bus now.", "in", "on"),
+        ("He goes to school by foot.", "by foot", "on foot"),
+        ("According to me, this is wrong.",
+         "According to me", "In my opinion"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "আমার এই গানটি ভালো লাগে।",
+        "আমাকে এখন যেতে হবে।",
+        "আমার একটি বই আছে।",
+        "আমি বাড়িতে আছি।",
+        "তিনি তার বই পড়ছেন।",
+        "আমি সে কথা জানি।",
+        "তুমি আমি দুজনেই যাব।",
+        "তিনটি ছেলে মাঠে খেলছে।",
+        "পাঁচজন ছাত্র পরীক্ষা দিয়েছে।",
+        "বন্ধু হিসেবে তাকে সাহায্য করো।",
+        "তুমি কোথায় যাচ্ছ?",
+        "বৃষ্টি সকাল থেকে হচ্ছে।",
+        "যদি বৃষ্টি হয়, আমি যাব না।",
+        "I saw him yesterday.",
+        "I have been working here since morning.",
+        "When I reach home, I will call you.",
+        "I don't know if he will come.",
+        "If you would wait here, I will check.",
+        "I am having lunch now.",
+        "I am very much interested in it.",
+        "Rahim and I are friends.",
+        "Yesterday I went and she has gone home.",
+        "She promised to help me tomorrow.",
+        "The cat is on the table.",
+        "I had him repair the car.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+        any_iss = c.check(text)
+        assert not any_iss, (text, any_iss)
 
 
 if __name__ == "__main__":
