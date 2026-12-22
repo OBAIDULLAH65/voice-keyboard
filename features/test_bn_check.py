@@ -2330,6 +2330,79 @@ def test_round21_classes():
         assert not errs, (text, errs)
 
 
+
+def test_round22_classes():
+    # Round 22: en verb/adj/noun+preposition collocations,
+    # time/transport/home slots, among/between, beside(s),
+    # adverb confusables (maybe/may be, sometime, already/
+    # all ready, hardly/hard, enough placement, frequency
+    # placement), phrasal ESL classics (open the light,
+    # give an exam, eat medicine); bn verb paradigms,
+    # আমরা জন্য, institutional locative; raw correct-text
+    # names/loanwords amber, never red.
+    c = get_checker()
+    cases = (
+        ("He apologized with his friend.", "with", "to"),
+        ("I am tired with this work.", "with", "of"),
+        ("The answer of this question is easy.", "of", "to"),
+        ("He was born at June.", "at", "in"),
+        ("We went there with bus.", "with", "by"),
+        ("Sit besides me, please.", "besides", "beside"),
+        ("He maybe at home now.", "maybe", "may be"),
+        ("I need sometime to think.", "sometime",
+         "some time"),
+        ("He works hardly every day.", "hardly", "hard"),
+        ("This box is enough big.", "enough big",
+         "big enough"),
+        ("Please open the light.", "open", "turn on"),
+        ("I will give an exam tomorrow.", "give", "take"),
+        ("Eat this medicine after lunch.", "Eat", "Take"),
+        ("আমরা জন্য কিছু রাখো।", "আমরা", "আমাদের"),
+        ("আমি গাছে চড়ে প্রতিদিন।", "চড়ে", "চড়ি"),
+        ("তারা মাঠে দৌড়াচ্ছি।", "দৌড়াচ্ছি", "দৌড়াচ্ছে"),
+        ("আমি হাসপাতাল যাব আজ।", "হাসপাতাল", "হাসপাতালে"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "She is good with children.",
+        "We entered into an agreement.",
+        "Count me in for the trip.",
+        "He is angry at his brother.",
+        "This is my everyday dress.",
+        "Are you all ready to go?",
+        "He has already finished.",
+        "Maybe he is at home.",
+        "Come sometime tomorrow.",
+        "Sit beside me.",
+        "Besides English, she knows French.",
+        "He works hard every day.",
+        "He hardly works these days.",
+        "The box is big enough.",
+        "She always speaks English.",
+        "Open the door, please.",
+        "Close the window, please.",
+        "The teacher will give an exam tomorrow.",
+        "We beat their team yesterday.",
+        "Close to home, there is a park.",
+        "খাতাটা ব্যাগে আছে।",
+        "আমি তাদের জন্য খাবার আনলাম।",
+        "আমি সঙ্গে সঙ্গে উত্তর দিলাম।",
+        "দক্ষিণ দিকে নদী আছে।",
+        "সে গলি নিয়ে কথা বলল।",
+        "সে সোপ অপেরা দেখে।",
+        "তিনি দীর্ঘদিন সাংবাদিক ছিলেন।",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

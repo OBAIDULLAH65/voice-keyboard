@@ -2352,6 +2352,62 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("reach", "to"): "", ("reached", "to"): "",
     ("angry", "on"): "with", ("independent", "from"): "of",
     ("emphasise", "on"): "", ("emphasize", "on"): "",
+    # Round 22 bulk verb/adjective/noun + preposition
+    # collocations (authored ESL classes; warning level in
+    # the handler for heads with a defensible variant).
+    ("apologize", "with"): "to", ("apologise", "with"): "to",
+    ("apologized", "with"): "to", ("apologised", "with"): "to",
+    ("inform", "to"): "", ("informed", "to"): "",
+    ("informs", "to"): "",
+    ("await", "for"): "", ("awaits", "for"): "",
+    ("awaited", "for"): "",
+    ("resemble", "with"): "", ("resembles", "with"): "",
+    ("resembled", "with"): "", ("resemble", "to"): "",
+    ("search", "about"): "for", ("searching", "about"): "for",
+    ("obey", "to"): "", ("obeys", "to"): "",
+    ("obeyed", "to"): "",
+    ("visited", "to"): "", ("visits", "to"): "",
+    ("laugh", "on"): "at", ("laughs", "on"): "at",
+    ("laughed", "on"): "at", ("laughing", "on"): "at",
+    ("smile", "to"): "at", ("smiles", "to"): "at",
+    ("smiled", "to"): "at",
+    ("shout", "on"): "at", ("shouts", "on"): "at",
+    ("shouted", "on"): "at", ("shouting", "on"): "at",
+    ("mention", "about"): "", ("mentioned", "about"): "",
+    ("mentions", "about"): "",
+    ("focus", "in"): "on", ("focused", "in"): "on",
+    ("concentrate", "in"): "on",
+    ("concentrated", "in"): "on",
+    ("specialize", "on"): "in", ("specialise", "on"): "in",
+    ("specializes", "on"): "in", ("specialises", "on"): "in",
+    ("focuses", "in"): "on", ("concentrates", "in"): "on",
+    ("apologizes", "with"): "to",
+    ("apologises", "with"): "to",
+    ("specialized", "on"): "in", ("specialised", "on"): "in",
+    ("major", "on"): "in", ("majored", "on"): "in",
+    ("refer", "about"): "to", ("referred", "about"): "to",
+    ("deal", "about"): "with", ("dealt", "about"): "with",
+    ("rely", "of"): "on", ("relies", "of"): "on",
+    ("reliance", "in"): "on",
+    ("tired", "with"): "of", ("bored", "from"): "with",
+    ("satisfied", "from"): "with",
+    ("pleased", "from"): "with",
+    ("disappointed", "from"): "with",
+    ("surprised", "from"): "at", ("amazed", "from"): "at",
+    ("shocked", "from"): "by", ("famous", "with"): "for",
+    ("allergic", "with"): "to", ("related", "with"): "to",
+    ("committed", "with"): "to", ("ashamed", "from"): "of",
+    ("guilty", "from"): "of", ("annoyed", "from"): "with",
+    ("involved", "to"): "in", ("attached", "with"): "to",
+    ("addicted", "in"): "to", ("sensitive", "for"): "to",
+    ("resistant", "for"): "to", ("dependent", "of"): "on",
+    ("covered", "of"): "with", ("filled", "of"): "with",
+    ("composed", "from"): "of", ("lack", "in"): "of",
+    ("answer", "of"): "to", ("key", "of"): "to",
+    ("reason", "of"): "for", ("solution", "of"): "to",
+    ("access", "of"): "to", ("impact", "to"): "on",
+    ("influence", "to"): "on",
+    ("increase", "of"): "in", ("decrease", "of"): "in",
 }
 # --- English homophone / tense / ESL rules (deep probe v2) -------
 # All guarded: only fire in contexts where the correction is safe.
@@ -2713,6 +2769,48 @@ _BN_VERB_QUADS = [
     ("টানি", "টানো", "টানে", "টানেন"),
     ("বাজি", "বাজো", "বাজে", "বাজেন"),
     ("ঝুলি", "ঝুলো", "ঝোলে", "ঝোলেন"),
+    # Round 22 bulk paradigms: চড়া/খোলা/ধোয়া/বাঁধা/মোছা/
+    # বোনা/হারা/বাঁচা/মরা/জ্বলা/নেভা/ফোটা/ঝরা/পালা/চেনা/
+    # মানা-class + continuous দৌড়ানো/লাফানো/চড়া/খোলা.
+    ("চড়ি", "চড়ো", "চড়ে", "চড়েন"),
+    ("খুলি", "খোলো", "খোলে", "খোলেন"),
+    ("ধুই", "ধোও", "ধোয়", "ধোন"),
+    ("বাঁধি", "বাঁধো", "বাঁধে", "বাঁধেন"),
+    ("মুছি", "মোছো", "মোছে", "মোছেন"),
+    ("বুনি", "বোনো", "বোনে", "বোনেন"),
+    ("হারি", "হারো", "হারে", "হারেন"),
+    ("বাঁচি", "বাঁচো", "বাঁচে", "বাঁচেন"),
+    ("মরি", "মরো", "মরে", "মরেন"),
+    ("জ্বলি", "জ্বলো", "জ্বলে", "জ্বলেন"),
+    ("নিভি", "নেভো", "নেভে", "নেভেন"),
+    ("ফুটি", "ফোটো", "ফোটে", "ফোটেন"),
+    ("ঝরি", "ঝরো", "ঝরে", "ঝরেন"),
+    ("পালি", "পালো", "পালে", "পালেন"),
+    ("চিনি", "চেনো", "চেনে", "চেনেন"),
+    ("সাজি", "সাজো", "সাজে", "সাজেন"),
+    ("বাজাই", "বাজাও", "বাজায়", "বাজান"),
+    ("থামি", "থামো", "থামে", "থামেন"),
+    ("জাগি", "জাগো", "জাগে", "জাগেন"),
+    ("ভিজি", "ভেজো", "ভেজে", "ভেজেন"),
+    ("শুকাই", "শুকাও", "শুকায়", "শুকান"),
+    ("পচি", "পচো", "পচে", "পচেন"),
+    ("গলি", "গলো", "গলে", "গলেন"),
+    ("দৌড়াচ্ছি", "দৌড়াচ্ছো", "দৌড়াচ্ছে", "দৌড়াচ্ছেন"),
+    ("লাফাচ্ছি", "লাফাচ্ছো", "লাফাচ্ছে", "লাফাচ্ছেন"),
+    ("চড়ছি", "চড়ছো", "চড়ছে", "চড়ছেন"),
+    ("খুলছি", "খুলছো", "খুলছে", "খুলছেন"),
+    ("ধুচ্ছি", "ধুচ্ছো", "ধুচ্ছে", "ধুচ্ছেন"),
+    ("বাঁধছি", "বাঁধছো", "বাঁধছে", "বাঁধছেন"),
+    ("হারছি", "হারছো", "হারছে", "হারছেন"),
+    ("চড়লাম", "চড়লে", "চড়ল", "চড়লেন"),
+    ("খুললাম", "খুললে", "খুলল", "খুললেন"),
+    ("ধুলাম", "ধুলে", "ধুল", "ধুলেন"),
+    ("বাঁধলাম", "বাঁধলে", "বাঁধল", "বাঁধলেন"),
+    ("হারলাম", "হারলে", "হারল", "হারলেন"),
+    ("থামলাম", "থামলে", "থামল", "থামলেন"),
+    ("জাগলাম", "জাগলে", "জাগল", "জাগলেন"),
+    ("সাজলাম", "সাজলে", "সাজল", "সাজলেন"),
+    ("চিনলাম", "চিনলে", "চিনল", "চিনলেন"),
 ]
 for _quad in _BN_VERB_QUADS:
     for _prons, _form in ((("আমি", "আমরা"), _quad[0]),
@@ -2734,6 +2832,16 @@ for _pron in BN_PERSON_VERB:
     BN_PERSON_VERB[_pron].pop("হাসি", None)
     # পান is also the noun 'betel leaf' (সে পান খায়).
     BN_PERSON_VERB[_pron].pop("পান", None)
+    # ধোন/বোন are also nouns (সে ধোন... rare; বোন 'sister'
+    # সে বোন নিয়ে এল): never verb-flag them.
+    BN_PERSON_VERB[_pron].pop("ধোন", None)
+    BN_PERSON_VERB[_pron].pop("বোন", None)
+    # চিনি is also 'sugar' (সে চিনি খায়), হারি/মরি rare.
+    BN_PERSON_VERB[_pron].pop("চিনি", None)
+    # গলি 'lane' / পালি 'Pali language' are nouns
+    # (সে গলি নিয়ে কথা বলল, সে পালি পড়ে).
+    BN_PERSON_VERB[_pron].pop("গলি", None)
+    BN_PERSON_VERB[_pron].pop("পালি", None)
     # বই 'book' / সই 'signature' are nouns in most slots
     # (সে বই পড়ে, সে সই করল): only the slot rules below
     # (বোঝা বই, কষ্ট সই sentence-final) may flag them.
@@ -2890,6 +2998,15 @@ _BN_BARE_EXCLUDE = {_norm_bn(x) for x in (
 # না-order and tense rules (খেলব was missing: না খেলব unflagged).
 BN_FUTURE_VERBS |= {_norm_bn(f) for _t in _BN_FUTURE_TRIPLES
                     for f in _t}
+# Continuous/past/future forms only: conjunctive -ে forms
+# (পড়ে/করে) must not block the subject scan, and locative
+# nouns ending ছে (গাছে) are not verb forms at all.
+_BN_VERB_FORM_SET = {
+    _norm_bn(f) for _q in _BN_VERB_QUADS for f in _q
+    if _norm_bn(f).endswith(tuple(
+        _norm_bn(x) for x in ("ছি", "ছে", "ছেন", "ছো",
+                              "লাম", "লে", "লেন")))} \
+    | BN_FUTURE_VERBS
 
 # ---------------------------------------------------------------------
 # Grammar-book rules (2026-12-21). Rules/facts learned from Bengali
@@ -3547,6 +3664,7 @@ EN_JOINED_WORDS = {
     "aswell": "as well", "eachother": "each other",
     "atleast": "at least", "infront": "in front",
     "ofcourse": "of course", "thankyou": "thank you",
+    "inspite": "in spite", "inspiteof": "in spite of",
 }
 
 
@@ -5135,7 +5253,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # পানি গ্লাস আছে); sentence-initial noun +
                 # আছে is a subject (টেবিল আছে = there is a
                 # table), never flag. কলম লিখি needs আমি/সে.
-                if (_exist21 or _veh21 or _inst21) and \
+                _motion22 = nw in {_norm_bn(x) for x in (
+                    "হাসপাতাল", "বিশ্ববিদ্যালয়",
+                    "মহাবিদ্যালয়", "আদালত")} and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "যাব", "যাবে", "যাবেন", "যাই", "যায়",
+                        "যাচ্ছি", "যাচ্ছে", "গেলাম", "গেল",
+                        "গেলেন", "আসব", "আসবে", "আসছি",
+                        "এলাম", "এলো", "ফিরলাম", "ফিরল")}
+                if (_exist21 or _veh21 or _inst21
+                        or _motion22) and \
                         _pw not in {_norm_bn(x) for x in (
                             "অনেক", "কয়েক", "সব", "প্রতি",
                             "একটা", "একটি", "দুইটা", "দুটি",
@@ -5145,7 +5272,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "তিন", "চার", "পাঁচ", "ছয়",
                             "সাত", "আট", "নয়", "দশ",
                             "এই", "ওই", "সেই", "আমার",
-                            "তোমার", "তার", "আমাদের")} and not (
+                            "তোমার", "তার", "আমাদের",
+                            # Round 22: দক্ষিণ দিকে নদী আছে —
+                            # postposition phrase before the
+                            # noun makes it the subject.
+                            "দিকে", "কাছে", "পাশে", "সামনে",
+                            "পেছনে", "পিছনে", "ভিতরে",
+                            "ভেতরে", "বাইরে", "উপর", "ওপর",
+                            "নিচে", "মধ্যে", "মাঝে", "এখানে",
+                            "ওখানে", "সেখানে", "ধারে",
+                            "কিনারে")} and not (
                         _inst21 and _pw not in {
                             _norm_bn(x) for x in (
                                 "আমি", "আমরা", "তুমি", "সে",
@@ -5168,9 +5304,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "আমরা": "আমাদের", "আপনি": "আপনার",
                        "তিনি": "তাঁর", "তুই": "তোর",
                        "তোমরা": "তোমাদের", "আপনারা": "আপনাদের"}
-            if _nw2 in _POST21 and prev is not None:
+            if _nw2 in _POST21 and (prev is not None
+                                    or w in _PRON21):
                 if w in _PRON21 and _nw2 not in {
-                        _norm_bn(x) for x in ("আগে", "পরে")}:
+                        _norm_bn(x) for x in ("আগে", "পরে")} \
+                        and not (_nw2 in {_norm_bn(x) for x in (
+                            "সঙ্গে", "সাথে")} and idx + 2
+                            < len(tokens) and _norm_bn(
+                                tokens[idx + 2][0]) == _nw2):
+                    # সঙ্গে সঙ্গে / সাথে সাথে = immediately,
+                    # not possessive postposition.
                     _r18bn(_PRON21[w], "grammar")
                 elif nw not in {_norm_bn(x) for x in (
                         "আমি", "তুমি", "সে", "তারা", "আমরা",
@@ -5319,8 +5462,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                     pron = t
                     break
                 if tw in BN_PAST_VERBS or tw in BN_FUTURE_VERBS \
-                        or tw.endswith(("ছি", "ছে", "ছেন", "ছো",
-                                        "লাম", "লেন")):
+                        or tw in _BN_VERB_FORM_SET:
                     break
             _pore_fix = False
             _prev_stem = _norm_bn(prev[0]) if prev else ""
@@ -9139,7 +9281,11 @@ def _rule_issues(text: str, tokens, strict: bool,
         }
         if (_plow, low) in _PREP18 and not (
                 _plow == "good" and low == "in" and _n2 in (
-                    "the", "a", "an", "this", "that")):
+                    "the", "a", "an", "this", "that")) and not (
+                _plow == "married" and low == "with" and not (
+                    idx >= 2 and tokens[idx - 2][0].lower() in (
+                        "is", "was", "are", "were", "get",
+                        "gets", "got", "be", "been"))):
             _r18(_PREP18[(_plow, low)], "preposition")
         # ordered for + a/the -> ordered a/the
         if low == "for" and _plow in (
@@ -9561,6 +9707,23 @@ def _rule_issues(text: str, tokens, strict: bool,
                           "we", "they"):
             issues.append(_issue(start, end, w, "subject-verb",
                                  "en", [EN_VERB_3SG[low]]))
+        # Round 22 last-token slots: on/at 2020 -> in,
+        # not seen him late -> lately.
+        if nxt is None and low in ("at", "on") and re.match(
+                r"\s+(19|20)\d\d\b", text[end:end + 8]):
+            issues.append(_issue(start, end, w, "preposition",
+                                 "en", ["in"],
+                                 severity="warning"))
+        if nxt is None and low == "late" and prev is not None \
+                and prev[0].lower() in (
+                    "me", "him", "her", "them", "us", "you",
+                    "it") and {t[0].lower() for t in tokens} & {
+                    "not", "n't", "haven't", "hasn't",
+                    "hadn't", "never", "don't", "doesn't",
+                    "didn't"}:
+            issues.append(_issue(start, end, w, "grammar",
+                                 "en", ["lately"],
+                                 severity="warning"))
         if nxt is None:
             continue
         nlow = nxt[0].lower()
@@ -10266,7 +10429,8 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low in ("enter", "enters", "entered", "entering") \
                 and nlow == "into":
             _dest = _alow
-            if _dest == "the" and idx + 3 < len(tokens):
+            if _dest in ("the", "a", "an") and \
+                    idx + 3 < len(tokens):
                 _dest = tokens[idx + 3][0].lower()
             if _dest not in ("agreement", "contract", "force",
                              "discussion", "negotiation",
@@ -10764,6 +10928,11 @@ def _rule_issues(text: str, tokens, strict: bool,
         # Preposition pairs (curated, safe only)
         if (low, nlow) in EN_PREP_FIX:
             right = EN_PREP_FIX[(low, nlow)]
+            if low == "married" and nlow == "with" and \
+                    _plow not in ("is", "was", "are", "were",
+                                  "get", "gets", "got", "be",
+                                  "been", "being"):
+                right = ""  # He married with her -> married her
             _sev = "warning" if low in (
                 "good", "bad", "weak", "strong", "clever",
                 "poor", "excellent", "aware", "engaged",
@@ -10771,7 +10940,23 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "complains", "accustomed", "addicted",
                 "innocent", "absent", "rely", "relies",
                 "accused", "deprived", "keen", "similar",
-                "responsible", "capable") else "error"
+                "responsible", "capable",
+                # Round 22 heads with a defensible variant
+                # in some register stay amber.
+                "apologize", "apologise", "apologized",
+                "apologised", "search", "searching", "smile",
+                "smiles", "smiled", "focus", "focused",
+                "concentrate", "concentrated", "major",
+                "majored", "tired", "bored", "satisfied",
+                "pleased", "disappointed", "surprised",
+                "amazed", "shocked", "famous", "allergic",
+                "related", "committed", "ashamed", "guilty",
+                "annoyed", "involved", "attached",
+                "addicted", "sensitive", "resistant",
+                "dependent", "covered", "filled", "composed",
+                "lack", "answer", "key", "reason", "solution",
+                "access", "impact", "influence", "increase",
+                "decrease") else "error"
             if _sev == "warning" and low in (
                     "good", "bad", "weak", "strong",
                     "clever", "poor", "excellent") and not (
@@ -10794,6 +10979,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "subject", "subjects", "exam",
                             "exams", "school", "class"))):
                 right = None  # good in bed / strong in faith
+            if low in ("focus", "focused", "concentrate",
+                       "concentrated") and nlow == "in" and \
+                    _alow == "on":
+                right = None  # focus in on = phrasal, correct
+            if low in ("increase", "decrease") and nlow == "of" \
+                    and (_alow in ("a", "an")
+                         or not _alow.isalpha()):
+                right = None  # an increase of 10% is correct
             if right is None and _sev == "warning":
                 pass
             elif right:
@@ -10805,6 +10998,401 @@ def _rule_issues(text: str, tokens, strict: bool,
                     prev_end(text, nxt), nxt[2],
                     text[prev_end(text, nxt):nxt[2]],
                     "preposition", "en", [""]))
+
+        # --- Round 22 en preposition/adverb/phrasal slots ----
+        # General slot mechanisms (warning unless certain):
+        # correct member of each pair in its own slot is never
+        # flagged (guards beside each rule).
+        def _r22(fix, kind="preposition", sev="warning",
+                 s0=None, e0=None):
+            if any(i.start == (start if s0 is None else s0)
+                   for i in issues):
+                return
+            issues.append(_issue(
+                start if s0 is None else s0,
+                end if e0 is None else e0,
+                text[start if s0 is None else s0:
+                     end if e0 is None else e0],
+                kind, "en", [_cap(fix) if fix else fix],
+                severity=sev))
+        _months22 = ("january", "february", "march", "april",
+                     "may", "june", "july", "august",
+                     "september", "october", "november",
+                     "december")
+        # Time slots: at/on June -> in June (on June 5 keeps:
+        # digit follows), at/on 2020 -> in, in 5 o'clock -> at,
+        # in night -> at night, on/at evening -> in the evening.
+        if low in ("at", "on") and nlow in _months22 and not (
+                low == "on" and re.match(
+                    r"\s+\d", text[nxt[2]:nxt[2] + 4])):
+            _r22("in")
+        if low in ("at", "on") and re.match(
+                r"\s+(19|20)\d\d\b", text[end:end + 8]):
+            _r22("in")
+        if low == "in" and re.match(
+                r"\s+\d{1,2}\s*o'clock", text[end:end + 14]):
+            _r22("at")
+        if low == "in" and nlow == "night":
+            _r22("at")
+        if low == "on" and nlow in ("morning", "afternoon",
+                                    "evening"):
+            _r22("in the " + nlow, s0=start, e0=nxt[2])
+        # Transport: with bus/train/car -> by (motion context
+        # or bare transport noun; with the bus stays).
+        if low == "with" and nlow in (
+                "bus", "train", "car", "plane", "boat",
+                "rickshaw", "cycle", "bicycle", "taxi",
+                "launch", "steamer"):
+            _r22("by")
+        # to home / to abroad / in abroad after motion verbs
+        # (close to home, at home stay).
+        if low == "to" and nlow in ("home", "abroad",
+                                    "overseas") and _plow in (
+                "go", "goes", "going", "went", "gone", "come",
+                "comes", "coming", "came", "return", "returns",
+                "returned", "returning", "get", "gets", "got",
+                "getting", "arrive", "arrives", "arrived",
+                "reach", "reaches", "reached", "travel",
+                "travels", "travelled", "traveled", "fly",
+                "flies", "flew", "send", "sends", "sent",
+                "bring", "brings", "brought", "take", "takes",
+                "took"):
+            _r22("", s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        if low == "in" and nlow in ("abroad", "overseas"):
+            _r22("", s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        # arrive at + city (capitalised) -> in; arrive in +
+        # station/airport -> at (arrive at the station stays).
+        if low == "at" and _plow in ("arrive", "arrives",
+                                     "arrived", "arriving") \
+                and nxt is not None and nxt[0][:1].isupper() \
+                and nlow not in ("home",):
+            _r22("in")
+        if low == "in" and _plow in ("arrive", "arrives",
+                                     "arrived", "arriving") \
+                and nlow in ("station", "airport"):
+            _r22("at")
+        # among + two -> between; between + all/everyone ->
+        # among (between the three is left to the old rule).
+        if low == "among" and (nlow == "two" or (
+                nlow == "the" and _alow == "two")):
+            _r22("between")
+        if low == "between" and nlow in ("all", "everyone",
+                                         "everybody"):
+            _r22("among")
+        # besides + pronoun after sit/stand/live -> beside;
+        # beside that/this -> besides (beside the house stays).
+        if low == "besides" and nlow in (
+                "me", "him", "her", "us", "them", "you") \
+                and _plow in ("sit", "sits", "sat", "sitting",
+                              "stand", "stands", "stood",
+                              "standing", "live", "lives",
+                              "lived", "lie", "lies", "lay",
+                              "put", "place", "placed"):
+            _r22("beside")
+        if low == "beside" and nlow in ("that", "this",
+                                        "these", "those"):
+            _r22("besides")
+        # Verb + pronoun object slots: explain me -> explain
+        # to me; tell/say to + pronoun -> drop to (was told
+        # to go stays: next word is a verb, not a pronoun);
+        # supply us by water -> with; accuse him for -ing ->
+        # of; congratulate you for -> on; join to the club ->
+        # drop to (join to form stays: verb follows).
+        if low in ("explain", "explains", "explained",
+                   "explaining") and nlow in (
+                "me", "him", "her", "us", "them", "you"):
+            _r22("to " + nxt[0], s0=nxt[1], e0=nxt[2])
+        if low == "to" and _plow in ("tell", "tells", "told",
+                                     "telling") and nlow in (
+                "me", "him", "her", "us", "them", "you"):
+            _r22("", s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        if low == "by" and _plow in ("me", "him", "her",
+                                     "us", "them", "you") \
+                and idx >= 2 and tokens[idx - 2][0].lower() \
+                in ("supply", "supplies", "supplied",
+                    "provide", "provides", "provided"):
+            _r22("with")
+        if low == "for" and nlow.endswith("ing") and any(
+                t[0].lower() in ("accuse", "accuses",
+                                 "accused", "accusing")
+                for t in tokens[max(0, idx - 3):idx]):
+            _r22("of")
+        if low == "for" and any(
+                t[0].lower() in ("congratulate",
+                                 "congratulates",
+                                 "congratulated")
+                for t in tokens[max(0, idx - 3):idx]):
+            _r22("on")
+        if low == "to" and _plow in ("join", "joins",
+                                     "joined", "joining") \
+                and nlow in ("the", "a", "an", "our", "my",
+                             "his", "her", "their"):
+            _r22("", s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        if low == "to" and _plow in ("visit",) and idx >= 1 \
+                and tokens[idx - 1][0].lower() == "visit" \
+                and idx >= 2 and tokens[idx - 2][0].lower() \
+                in ("i", "we", "you", "they", "he", "she",
+                    "will", "can", "to"):
+            _r22("", s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        # look forward for -> to; fed up from -> with;
+        # busy in work/studies -> with (busy in the office
+        # stays); interest for music -> in (interest for the
+        # loan stays); made by leather -> of (made by hand /
+        # by the company stays: material noun list).
+        if low == "for" and _plow == "forward" and any(
+                t[0].lower() in ("look", "looks", "looked",
+                                 "looking")
+                for t in tokens[max(0, idx - 2):idx]):
+            _r22("to")
+        if low == "from" and _plow == "up" and idx >= 2 \
+                and tokens[idx - 2][0].lower() == "fed":
+            _r22("with")
+        if low == "in" and _plow == "busy" and nlow in (
+                "work", "studies", "study", "reading",
+                "writing"):
+            _r22("with")
+        if low == "for" and _plow == "interest" and nlow \
+                not in ("the", "a", "an", "this", "that"):
+            _r22("in")
+        if low == "by" and _plow == "made" and nlow in (
+                "leather", "wood", "gold", "silver", "iron",
+                "steel", "plastic", "glass", "paper", "clay",
+                "bamboo", "cotton", "silk", "wool", "stone",
+                "marble", "bronze", "copper", "tin", "rubber"):
+            _r22("of")
+        # prevent/stop him to go -> from going; insist to
+        # pay -> on paying; worth/busy/object to + verb ->
+        # -ing (object to a noun stays).
+        if low == "to" and nlow in EN_VERBS and idx >= 2 \
+                and tokens[idx - 2][0].lower() in (
+                    "prevent", "prevents", "prevented",
+                    "stop", "stops", "stopped", "keep",
+                    "keeps", "kept") and _plow in (
+                    "me", "him", "her", "us", "them", "you",
+                    "it"):
+            _r22("from " + _en_ing(nlow), s0=start,
+                 e0=nxt[2])
+        if low == "to" and nlow in EN_VERBS and _plow in (
+                "insist", "insists", "insisted",
+                "insisting"):
+            _r22("on " + _en_ing(nlow), s0=start, e0=nxt[2])
+        if low == "to" and nlow in EN_VERBS and _plow in (
+                "worth", "busy", "object", "objects",
+                "objected"):
+            _r22(_en_ing(nlow), kind="grammar", s0=start,
+                 e0=nxt[2])
+        # Adverb confusables in slot (warning):
+        # maybe after subject + prep/adjective -> may be;
+        # sentence-start May be + subject -> Maybe;
+        # sometime after need/want/take or before ago ->
+        # some time; already + to/for after be -> all ready;
+        # all ready + past participle -> already;
+        # all together + a/the -> altogether;
+        # works hardly -> hard (hardly ever/works stays);
+        # not seen him late -> lately; nearly the river ->
+        # near; high educated / wide known -> -ly;
+        # enough big -> big enough; verb + always + object
+        # -> always + verb (am always late stays).
+        if low == "maybe" and _plow in (
+                "i", "you", "he", "she", "it", "we", "they") \
+                and (nlow in ("at", "in", "on", "here",
+                              "there", "busy", "late",
+                              "ready", "sick", "ill", "happy",
+                              "tired", "available", "free",
+                              "right", "wrong", "true")
+                     or nlow.endswith("ing")):
+            _r22("may be", kind="grammar")
+        if low == "may" and idx == 0 and nlow == "be" \
+                and _alow in ("it", "he", "she", "they",
+                              "we", "you", "there"):
+            _r22("Maybe", kind="grammar", s0=start,
+                 e0=nxt[2])
+        if low == "sometime" and (_plow in (
+                "need", "needs", "want", "wants", "take",
+                "takes", "have", "has", "spend", "spends",
+                "some") or nlow == "ago"):
+            _r22("some time", kind="grammar")
+        if low == "already" and nlow in ("to", "for") \
+                and any(t[0].lower() in (
+                    "am", "is", "are", "was", "were")
+                    for t in tokens[max(0, idx - 3):idx]):
+            _r22("all ready", kind="grammar")
+        if low == "all" and nlow == "ready" and _alow in (
+                "finished", "done", "gone", "seen", "eaten",
+                "written", "read", "paid", "sent", "taken",
+                "given", "made", "started", "reached",
+                "arrived", "left", "come", "known"):
+            _r22("already", kind="grammar", s0=start,
+                 e0=nxt[2])
+        if low == "all" and nlow == "together" and _alow \
+                in ("a", "an", "the", "different"):
+            _r22("altogether", kind="grammar", s0=start,
+                 e0=nxt[2])
+        if low == "hardly" and _plow in (
+                "work", "works", "worked", "working", "try",
+                "tries", "tried", "study", "studies",
+                "studied") and nlow not in ("ever", "any",
+                                            "anything"):
+            _r22("hard", kind="grammar")
+        if low == "late" and nxt is None and _plow in (
+                "me", "him", "her", "them", "us", "you",
+                "it") and {t[0].lower() for t in tokens} & {
+                "not", "n't", "haven't", "hasn't", "hadn't",
+                "never", "don't", "doesn't", "didn't"}:
+            _r22("lately", kind="grammar")
+        if low == "nearly" and nlow in ("the", "a", "an") \
+                and _alow in ("river", "house", "school",
+                              "road", "market", "station",
+                              "village", "town", "city",
+                              "door", "window", "sea", "lake",
+                              "bridge", "office", "hospital"):
+            _r22("near", kind="grammar")
+        if low in ("high", "wide", "deep") and nlow in (
+                "educated", "qualified", "skilled", "trained",
+                "developed", "known", "used", "accepted",
+                "read", "sorry", "concerned", "respected",
+                "paid", "placed", "regarded"):
+            _r22(low + "ly", kind="grammar")
+        if low == "enough" and nlow in (
+                "big", "small", "good", "old", "young",
+                "tall", "short", "strong", "weak", "fast",
+                "slow", "hot", "cold", "warm", "rich",
+                "poor", "happy", "easy", "hard", "long",
+                "wide", "deep", "high", "low", "clean",
+                "bright", "dark", "safe", "sure", "ready",
+                "kind", "sweet", "fresh", "soft", "rough",
+                "sharp", "cheap", "near", "far", "soon"):
+            _r22(nlow + " enough", kind="grammar",
+                 s0=start, e0=nxt[2])
+        if low in ("always", "usually", "often",
+                   "sometimes", "never", "rarely",
+                   "seldom") and prev is not None \
+                and (_plow in EN_VERBS
+                     or _plow in EN_VERB_3SG) \
+                and nxt is not None \
+                and (nxt[0][:1].isupper()
+                     or nlow in ("to", "rice", "tea",
+                                 "coffee", "water", "food",
+                                 "english", "bangla",
+                                 "bengali", "hindi", "music",
+                                 "football", "cricket",
+                                 "books", "homework")):
+            _r22(low + " " + prev[0], kind="grammar",
+                 s0=prev[1], e0=end)
+        # Phrasal / verb-choice ESL classics (warning):
+        # open/close the light/fan/tv -> turn on/off (open
+        # the door stays); put off shoes -> take off, take
+        # on coat -> put on (put off the meeting, take on
+        # responsibility stay); give an exam -> take (teacher
+        # in sentence stays); make homework -> do; eat
+        # medicine -> take; learn me -> teach me; borrow me
+        # -> lend me; beat the match -> won; win him -> beat.
+        _dev22 = ("light", "fan", "tv", "television",
+                  "radio", "ac")
+        if low in ("open", "opens", "opened", "opening",
+                   "close", "closes", "closed", "closing") \
+                and nlow in ("the", "a", "an") \
+                and _alow in _dev22:
+            _r22("turn on" if low.startswith("open")
+                 else "turn off", kind="grammar")
+        if low in ("put", "puts", "putting") and nlow == "off" \
+                and _alow in ("your", "his", "her", "my",
+                              "their", "the", "a"):
+            _obj22 = tokens[idx + 3][0].lower() \
+                if idx + 3 < len(tokens) else ""
+            if _obj22 in ("shoes", "shoe", "clothes",
+                          "coat", "hat", "glasses", "shirt",
+                          "dress", "socks", "jacket"):
+                _r22("take off" if low == "put" else
+                     "takes off", kind="grammar",
+                     s0=start, e0=nxt[2])
+        if low in ("take", "takes", "taking") \
+                and nlow == "on" and _alow in (
+                "your", "his", "her", "my", "their", "the",
+                "a"):
+            _obj22 = tokens[idx + 3][0].lower() \
+                if idx + 3 < len(tokens) else ""
+            if _obj22 in ("coat", "shirt", "clothes",
+                          "shoes", "hat", "dress", "jacket",
+                          "socks", "glasses"):
+                _r22("put on" if low == "take" else
+                     "puts on", kind="grammar",
+                     s0=start, e0=nxt[2])
+        if low in ("give", "gives", "gave", "giving",
+                   "given") and nlow in ("an", "a", "the",
+                                         "my", "his", "her",
+                                         "their") \
+                and _alow in ("exam", "exams", "test",
+                              "tests") and not (
+                {t[0].lower() for t in tokens} & {
+                    "teacher", "professor", "examiner",
+                    "sir", "madam"}):
+            _r22({"give": "take", "gives": "takes",
+                  "gave": "took", "giving": "taking",
+                  "given": "taken"}[low], kind="grammar")
+        if low in ("make", "makes", "made", "making") \
+                and (nlow in ("homework", "exercise",
+                              "exercises") or (
+                    nlow in ("my", "his", "her", "their",
+                             "your", "the") and _alow in (
+                        "homework", "exercise",
+                        "exercises"))):
+            _r22({"make": "do", "makes": "does",
+                  "made": "did", "making": "doing"}[low],
+                 kind="grammar")
+        if low in ("eat", "eats", "ate", "eating") \
+                and (nlow in ("medicine", "tablet",
+                              "tablets", "pill", "pills")
+                     or (nlow in ("this", "the", "a", "an",
+                                  "your", "my") and _alow
+                         in ("medicine", "tablet",
+                             "tablets", "pill", "pills"))):
+            _r22({"eat": "take", "eats": "takes",
+                  "ate": "took", "eating": "taking"}[low],
+                 kind="grammar")
+        if low in ("learn", "learns", "learned", "learnt") \
+                and nlow in ("me", "him", "her", "us",
+                             "them", "you"):
+            _r22({"learn": "teach", "learns": "teaches",
+                  "learned": "taught",
+                  "learnt": "taught"}[low], kind="grammar")
+        if low in ("borrow", "borrows", "borrowed") \
+                and nlow in ("me", "him", "her", "us",
+                             "them", "you"):
+            _r22({"borrow": "lend", "borrows": "lends",
+                  "borrowed": "lent"}[low], kind="grammar")
+        if low in ("beat", "beats", "beaten") \
+                and (nlow in ("the", "a", "an") and _alow in (
+                    "match", "game", "race", "competition",
+                    "tournament", "prize")):
+            _past22 = bool({t[0].lower() for t in tokens}
+                           & {"yesterday", "ago", "last"})
+            _r22("won" if _past22 else
+                 {"beat": "win", "beats": "wins",
+                  "beaten": "won"}[low], kind="grammar")
+        if low in ("win", "wins", "won") and nlow in (
+                "me", "him", "her", "us", "them", "you"):
+            _r22({"win": "beat", "wins": "beats",
+                  "won": "beat"}[low], kind="grammar")
+        if low in ("pass", "passes", "passed") \
+                and nlow == "in" and _alow in (
+                "the", "a", "an", "my", "his", "her"):
+            _obj22 = tokens[idx + 3][0].lower() \
+                if idx + 3 < len(tokens) else ""
+            if _obj22 in ("exam", "exams", "test", "tests"):
+                _r22("", kind="grammar",
+                     s0=prev_end(text, nxt), e0=nxt[2])
+        if low == "up" and _plow in ("cope", "copes",
+                                     "coped", "coping") \
+                and nlow == "with":
+            _r22("", kind="grammar",
+                 s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
 
     # --- Round 13 pronoun-case slots (warning) -------------------
     # আমি বইটা দাও -> আমাকে; তাকে স্কুলে যায় -> সে;
@@ -11348,7 +11936,14 @@ def _unknown_severity(lang, w, sugs, checker, sentence_start,
             # common suggestion still keeps it red.
             or (any(_n and len(_n) >= 3 and not checker.known(_n)
                     for _n in (prev_w, next_w))
-                and not (d == 1 and top_rank < 3000)))
+                and not (d == 1 and top_rank < 3000))
+            # Round 22 raw audit: unknown word whose closest
+            # suggestion needs an unrelated-letter change
+            # (দুধনই->দুজনই, ওলেভ->ওয়েভ, কপিচ->কপি) is a
+            # name/loanword, amber; confusion typos
+            # (আনুমাণিক, দীর্ঘদীন, রাজ্যর) cost <=0.6, stay red.
+            or (sugs and len(nw) >= 4
+                and _bn_cost(nw, _norm_bn(sugs[0])) >= 0.95))
     else:
         d = _damerau(w.lower(), sugs[0].lower()) if sugs else 99
         top_rank = checker.freq_rank.get(

@@ -573,3 +573,22 @@ sandesh
 doi
 lassi
 borhani
+# Round 22: common -ing/-ed forms the dictionary misses
+# (scarring was the sole raw correct-text red flag).
+scarring
+scarred
+scars
+barring
+barred
+starring
+starred
+jarring
+jarred
+warring
+sparring
+charring
+charred
+marring
+marred
+tarring
+tarred
