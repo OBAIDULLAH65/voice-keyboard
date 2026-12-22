@@ -2231,6 +2231,9 @@ EN_KNOWN_MISSPELLINGS = {
     "practisedd": "practised",
     # Round 9: adverb/reflexive ESL forms, never correct.
     "fastly": "fast", "hisself": "himself",
+    # Round 21: never-correct ESL forms.
+    "congratulation": "congratulations",
+    "shoeses": "shoes",
     "theirselves": "themselves", "ourself": "ourselves",
 }
 EN_PROPER = {
@@ -2985,6 +2988,8 @@ BN_PROMITO_FIXES = {
     "হাতী": "হাতি", "ঘড়ী": "ঘড়ি", "চাবী": "চাবি",
     "দাদী": "দাদি", "নানী": "নানি",
     "তাইলে": "তাহলে", "যেনো": "যেন",
+    # Round 21 প্রমিত ঈ -> ই everyday words.
+    "তৈরী": "তৈরি", "জরুরী": "জরুরি", "দরকারী": "দরকারি",
 }
 BN_PROMITO_FIXES = {_norm_bn(k): _norm_bn(v)
                     for k, v in BN_PROMITO_FIXES.items()}
@@ -4407,9 +4412,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # choice (পুরানো/চিত্রায়ন/সহধর্মিনী), warning
                 # only — correct text is never red-flagged.
                 _sev = "warning" if (
-                    nw in BN_FINAL_VISARGA
+                    nw in BN_PROMITO_FIXES
+                    or nw in BN_FINAL_VISARGA
                     or (bn_checker is not None
-                        and bn_checker._root_known(nw))) else "error"
+                        and bn_checker._root_known(nw))
+                    or (bn_checker is not None
+                        and _norm_bn(gfix[0])
+                        not in bn_checker.freq_rank
+                        and _norm_bn(gfix[0])
+                        not in bn_checker.extra
+                        and _norm_bn(gfix[0])
+                        not in BN_COMMON)) else "error"
                 issues.append(_issue(
                     start, end, w, "grammar", "bn", [gfix[0]],
                     severity=_sev, explanation=gfix[1]))
@@ -5059,6 +5072,195 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "সে", "তারা", "ছাত্র", "ছেলে",
                         "মেয়ে", "বন্ধু", "ভাই", "বোন")}):
                 _r18bn(w + "েন", "subject-verb")
+
+            # --- Round 21 bn: case omission in fresh frames ---
+            # Locative/instrumental -এ/-য়/-তে dropped before
+            # আছে/থাকে (বইটা টেবিল আছে), vehicle + motion
+            # (সে বাস আসলো), instrument + verb (কলম লিখি).
+            # Bare place + motion (আমি স্কুল যাব, সে ঢাকা যাবে)
+            # is normal colloquial and never flags. Warning.
+            _LOC21 = {_norm_bn(x) for x in (
+                "টেবিল", "চেয়ার", "গ্লাস", "বাটি", "প্লেট",
+                "ড্রয়ার", "আলমারি", "বাক্স", "ব্যাগ", "পকেট",
+                "ঘর", "বাড়ি", "স্কুল", "কলেজ", "অফিস",
+                "বাজার", "গ্রাম", "শহর", "ঢাকা", "খুলনা",
+                "রাজশাহী", "বরিশাল", "সিলেট", "চট্টগ্রাম",
+                "রংপুর", "ময়মনসিংহ", "কুমিল্লা", "নারায়ণগঞ্জ",
+                "গাজীপুর", "বাস", "ট্রেন", "রিকশা", "গাড়ি",
+                "নৌকা", "লঞ্চ", "বিমান", "সাইকেল",
+                "মোটরসাইকেল", "কলম", "পেনসিল", "হাত", "মাঠ",
+                "রাস্তা", "দোকান", "হাসপাতাল", "মসজিদ",
+                "মন্দির", "ছাদ", "বারান্দা", "রান্নাঘর",
+                "বাথরুম", "বিছানা", "সোফা", "তাক", "দেয়াল",
+                "পুকুর", "নদী", "সাগর", "পাহাড়", "বন",
+                "জমি", "ক্ষেত", "কারখানা", "গুদাম",
+                "লাইব্রেরি", "ক্লাস", "খাতা", "বই", "কাগজ",
+                "মোবাইল", "কম্পিউটার", "ফোন", "টিভি",
+                "ফ্রিজ", "চুলা", "কাপ", "বোতল", "জগ",
+                "থালা", "হাঁড়ি", "কড়াই", "ঝুড়ি", "স্যুটকেস",
+                "মানিব্যাগ", "ছাতা", "জুতা", "শার্ট", "প্যান্ট")}
+            _VEH21 = {_norm_bn(x) for x in (
+                "বাস", "ট্রেন", "রিকশা", "গাড়ি", "নৌকা",
+                "লঞ্চ", "বিমান", "সাইকেল", "মোটরসাইকেল")}
+            _INST21 = {_norm_bn(x) for x in (
+                "কলম", "পেনসিল", "হাত", "চামচ", "কাঁটা",
+                "ছুরি", "কাঁচি")}
+            def _loc21_form(noun):
+                if noun.endswith("া"):
+                    return noun + "য়"
+                if noun.endswith(("ি", "ী", "ু", "ূ", "ো")):
+                    return noun + "তে"
+                return noun + "ে"
+            if nw in _LOC21 and prev is not None and \
+                    bn_checker is not None:
+                _exist21 = _nw2 in {_norm_bn(x) for x in (
+                    "আছে", "ছিল", "থাকে", "থাকেন", "থাকি",
+                    "থাকো", "থাকবে", "থাকবেন", "নেই",
+                    "রয়েছে", "রয়েছেন")}
+                _veh21 = nw in _VEH21 and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "আসলো", "এলো", "এলাম", "এলেন", "গেলাম",
+                        "গেল", "গেলেন", "যাব", "যাবে", "যাবেন",
+                        "আসব", "আসবে", "ফিরলাম", "ফিরল",
+                        "উঠলাম", "উঠল", "নামলাম", "নামল",
+                        "চড়লাম", "চড়ল", "এসেছি", "গিয়েছি",
+                        "যাচ্ছি", "যাচ্ছে", "আসছি", "আসছে")}
+                _inst21 = nw in _INST21 and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "লিখি", "লেখে", "লিখলাম", "লিখল",
+                        "লিখছি", "লিখছে", "খাই", "খায়",
+                        "খেলাম", "খেল", "ধরলাম", "ধরল",
+                        "কাটলাম", "কাটল", "আঁকি", "আঁকে")}
+                # Subject/object must precede (বইটা টেবিল আছে,
+                # পানি গ্লাস আছে); sentence-initial noun +
+                # আছে is a subject (টেবিল আছে = there is a
+                # table), never flag. কলম লিখি needs আমি/সে.
+                if (_exist21 or _veh21 or _inst21) and \
+                        _pw not in {_norm_bn(x) for x in (
+                            "অনেক", "কয়েক", "সব", "প্রতি",
+                            "একটা", "একটি", "দুইটা", "দুটি",
+                            "তিনটা", "কোনো", "কিছু", "বড়",
+                            "ছোট", "ভালো", "নতুন", "পুরনো",
+                            "পুরানো", "সুন্দর", "এক", "দুই",
+                            "তিন", "চার", "পাঁচ", "ছয়",
+                            "সাত", "আট", "নয়", "দশ",
+                            "এই", "ওই", "সেই", "আমার",
+                            "তোমার", "তার", "আমাদের")} and not (
+                        _inst21 and _pw not in {
+                            _norm_bn(x) for x in (
+                                "আমি", "আমরা", "তুমি", "সে",
+                                "তারা", "তিনি", "আপনি", "তুই")}):
+                    _fix21 = _loc21_form(nw)
+                    if bn_checker.known(_fix21):
+                        _r18bn(_fix21, "grammar")
+            # Possessive before postposition: রহিম কাছে ->
+            # রহিমের কাছে, মা সাথে -> মায়ের সাথে, তুমি জন্য
+            # -> তোমার জন্য. থেকে/দিয়ে take the bare form
+            # (বাড়ি থেকে, কলম দিয়ে) and never flag.
+            _POST21 = {_norm_bn(x) for x in (
+                "কাছে", "সাথে", "সঙ্গে", "জন্য", "মতো",
+                "দিকে", "উপর", "ওপর", "নিচে", "ভিতরে",
+                "ভেতরে", "বাইরে", "প্রতি", "পাশে",
+                "সামনে", "পেছনে", "পিছনে", "মধ্যে", "মাঝে",
+                "ধারে", "কিনারে", "আগে", "পরে")}
+            _PRON21 = {"আমি": "আমার", "তুমি": "তোমার",
+                       "সে": "তার", "তারা": "তাদের",
+                       "আমরা": "আমাদের", "আপনি": "আপনার",
+                       "তিনি": "তাঁর", "তুই": "তোর",
+                       "তোমরা": "তোমাদের", "আপনারা": "আপনাদের"}
+            if _nw2 in _POST21 and prev is not None:
+                if w in _PRON21 and _nw2 not in {
+                        _norm_bn(x) for x in ("আগে", "পরে")}:
+                    _r18bn(_PRON21[w], "grammar")
+                elif nw not in {_norm_bn(x) for x in (
+                        "আমি", "তুমি", "সে", "তারা", "আমরা",
+                        "আপনি", "তিনি", "তুই", "তোমরা",
+                        "আপনারা", "আজ", "কাল", "এখন", "তখন",
+                        "সকাল", "বিকাল", "রাত", "দুপুর",
+                        "সন্ধ্যা", "কী", "কি", "কে", "কোন",
+                        "এটা", "ওটা", "সেটা", "এই", "ওই",
+                        "সেই", "খাওয়া", "যাওয়া", "আসা",
+                        "করা", "হওয়া", "দেখা", "শোনা",
+                        "আমার", "তোমার", "তার", "তাদের",
+                        "আমাদের", "আপনার", "তাঁর", "তোর",
+                        "তোমাদের", "আপনাদের", "ওর", "এর",
+                        "পূর্ব", "পশ্চিম", "উত্তর", "দক্ষিণ",
+                        "ডান", "বাম", "ঈশান", "নৈঋত",
+                        "অগ্নি", "বায়ু", "কাছে", "সাথে",
+                        "সঙ্গে", "জন্য", "মতো", "দিকে",
+                        "উপর", "ওপর", "নিচে", "ভিতরে",
+                        "ভেতরে", "বাইরে", "ছাড়া", "প্রতি",
+                        "পাশে", "সামনে", "পেছনে", "পিছনে",
+                        "মধ্যে", "মাঝে", "ধারে", "কিনারে",
+                        "আগে", "পরে", "ধীরে", "আস্তে",
+                        "সঙ্গে সঙ্গে")} \
+                        and not nw.endswith(tuple(
+                            _norm_bn(x) for x in (
+                                "ের", "এর", "ার", "ির", "ীর",
+                                "ুর", "ূর", "োর", "য়ের",
+                                "দের", "কে", "তে",
+                                "য়", "গুলো", "গুলি", "টি",
+                                "টা", "রা", "লাম", "লেন",
+                                "ছে", "ছি", "ছেন", "বে",
+                                "বো", "বেন", "য়ে", "তে"))) \
+                        and len(nw) >= 2:
+                    _kin21 = {"মা": "মায়ের", "ভাই": "ভাইয়ের",
+                              "বোন": "বোনের", "মেয়ে": "মেয়ের",
+                              "ছেলে": "ছেলের"}
+                    if w in _kin21:
+                        _r18bn(_kin21[w], "grammar")
+                    elif bn_checker is not None and (
+                            nw in bn_checker.words
+                            or nw in bn_checker.extra
+                            or nw in BN_COMMON
+                            or _nw2 in {_norm_bn(x) for x in (
+                                "কাছে", "সাথে", "সঙ্গে",
+                                "জন্য", "মতো")}):
+                        if nw.endswith("া"):
+                            _gen21 = nw + "র"
+                        elif nw.endswith(("ি", "ী", "ু", "ূ")):
+                            _gen21 = nw + "র"
+                        elif nw.endswith("ো"):
+                            _gen21 = nw + "র"
+                        else:
+                            _gen21 = nw + "ের"
+                        _r18bn(_gen21, "grammar")
+            # Demonstrative + pronoun + noun: এটা আমি বই
+            if w in _PRON21 and _pw in {_norm_bn(x) for x in (
+                    "এটা", "ওটা", "সেটা", "এই", "ওই", "সেই")} \
+                    and _nw2 and bn_checker is not None \
+                    and bn_checker.known(_nw2):
+                _r18bn(_PRON21[w], "grammar")
+            # Joined time words: আগামী কাল -> আগামীকাল,
+            # সব সময় -> সবসময়, গত কাল, প্রতি দিন.
+            _JOIN21 = {("আগামী", "কাল"): "আগামীকাল",
+                       ("গত", "কাল"): "গতকাল",
+                       ("সব", "সময়"): "সবসময়",
+                       ("সব", "কিছু"): "সবকিছু",
+                       ("প্রতি", "দিন"): "প্রতিদিন",
+                       ("প্রতি", "বছর"): "প্রতিবছর",
+                       ("কোনো", "দিন"): "কোনোদিন"}
+            if nxt is not None and nxt[3] == "bn" and \
+                    (w, nxt[0]) in _JOIN21:
+                issues.append(_issue(
+                    start, nxt[2], text[start:nxt[2]],
+                    "spelling", "bn", [_JOIN21[(w, nxt[0])]],
+                    severity="warning",
+                    explanation="শব্দটা একসঙ্গে লিখতে হয়।"))
+            # পাশ (side) in exam slot -> পাস (pass)
+            if nw == _norm_bn("পাশ") and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "পরীক্ষা", "পরীক্ষায়", "বিশ্ববিদ্যালয়",
+                        "স্কুল", "কলেজ", "করেছি", "করেছে",
+                        "করল", "হয়েছে", "ফেল", "পড়াশোনা",
+                        "ছাত্র", "ছাত্রী", "রেজাল্ট")}:
+                _r18bn("পাস", "homophone")
+            # কেনো = why (not কেনা buy) after 3rd/1st person
+            # subject or sentence-initially before a verb.
+            if nw == _norm_bn("কেনো") and _pw not in {
+                    _norm_bn(x) for x in (
+                        "কী", "কি", "তুমি", "তোমরা", "তুই")}:
+                _r18bn("কেন", "variant")
             # Split verb: গিয়ে ছিল -> গিয়েছিল
             if nw in BN_SPLIT_VERB_HEADS and nxt is not None \
                     and nxt[3] == "bn" and _norm_bn(nxt[0]) in (
@@ -5181,6 +5383,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # participles (অনুগ্রহ করে, কাজ করে): only flag
                 # when the pronoun is immediately before the verb.
                 if _pore_fix:
+                    fix = None
+                if nw == _norm_bn("কেনো") and any(
+                        i.start == start and i.kind == "variant"
+                        for i in issues):
                     fix = None
                 if fix and nw in {_norm_bn(x) for x in (
                         "কিনে",
@@ -6332,7 +6538,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "মোবাইল", "সাইকেল", "নৌকা")} and \
                     nw.endswith(_norm_bn("জন")):
                 _homo = _num_stem + _norm_bn("টি")
-            elif _num_stem and _nxt_forms & {_norm_bn(x)
+            elif _num_stem and _num_stem != _norm_bn("এক") \
+                    and _nxt_forms & {_norm_bn(x)
                     for x in (
                         "ছেলে", "মেয়ে", "মানুষ", "শিক্ষক",
                         "ছাত্র", "ছাত্রী", "শিক্ষার্থী", "লোক",
@@ -6491,6 +6698,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                      for r in _en_reps[:3]]
             issues.append(_issue(
                 start, end, w, "spelling", "en", _sugs,
+                severity="warning" if w[:1].isupper()
+                else "error",
                 explanation="বানানের নিয়ম অনুযায়ী এই রূপটি "
                             "শুদ্ধ নয়।"))
             continue
@@ -9265,6 +9474,73 @@ def _rule_issues(text: str, tokens, strict: bool,
                     nxt[1], nxt[2], nxt[0], "grammar", "en",
                     [_plur], severity="warning",
                     explanation="one of the-এর পরে বহুবচন হয়।"))
+        # Round 21 en: one of the best player -> players
+        if low == "the" and idx >= 2 and tokens[idx - 2][0] \
+                .lower() == "one" and _plow == "of" and \
+                nlow in ("best", "first", "last", "finest",
+                         "greatest", "biggest", "smallest",
+                         "oldest", "youngest", "richest",
+                         "poorest", "happiest", "busiest",
+                         "easiest", "hardest", "strongest",
+                         "weakest", "fastest", "slowest") and \
+                idx + 2 < len(tokens):
+            _n21 = tokens[idx + 2]
+            _nl21 = _n21[0].lower()
+            if not _nl21.endswith("s") and _nl21 not in (
+                    "one", "day", "time", "way", "thing"):
+                _pl21 = _nl21 + ("es" if _nl21.endswith(
+                    ("s", "x", "z", "ch", "sh")) else "s")
+                if _nl21.endswith("y") and len(_nl21) > 1 \
+                        and _nl21[-2] not in "aeiou":
+                    _pl21 = _nl21[:-1] + "ies"
+                if en_checker is None or \
+                        en_checker.known(_pl21):
+                    issues.append(_issue(
+                        _n21[1], _n21[2], _n21[0], "grammar",
+                        "en", [_pl21], severity="warning",
+                        explanation="one of the-এর পরে "
+                                    "বহুবচন হয়।"))
+        # by my own -> on my own (by + possessive + own)
+        if low == "by" and nlow in (
+                "my", "your", "his", "her", "our", "their") \
+                and idx + 2 < len(tokens) and tokens[
+                    idx + 2][0].lower() == "own":
+            issues.append(_issue(
+                start, end, w, "preposition", "en", ["on"],
+                severity="warning"))
+        # five hundreds taka -> five hundred (number +
+        # hundreds/thousands/millions + noun)
+        if low in ("hundreds", "thousands", "millions",
+                   "billions", "dozens") and _plow in (
+                "one", "two", "three", "four", "five", "six",
+                "seven", "eight", "nine", "ten", "eleven",
+                "twelve", "twenty", "thirty", "forty",
+                "fifty", "sixty", "seventy", "eighty",
+                "ninety", "a", "an") and nlow not in (
+                "of", ""):
+            issues.append(_issue(
+                start, end, w, "grammar", "en", [low[:-1]],
+                severity="warning",
+                explanation="সংখ্যার পরে hundred/thousand "
+                            "একবচনে থাকে।"))
+        # bare this pain -> bear (bare + pain/cold/hunger)
+        if low == "bare" and _plow in (
+                "can't", "cannot", "can", "couldn't",
+                "could", "to", "not") and nlow in (
+                "this", "the", "it", "that"):
+            issues.append(_issue(
+                start, end, w, "confusable", "en", ["bear"],
+                severity="warning"))
+        # complemented her on -> complimented (person + on)
+        if low in ("complemented", "complements",
+                   "complementing", "complement") and nlow in (
+                "her", "him", "me", "us", "them", "you") \
+                and idx + 2 < len(tokens) and tokens[
+                    idx + 2][0].lower() in ("on", "for"):
+            issues.append(_issue(
+                start, end, w, "confusable", "en",
+                ["compliment" + low[len("complement"):]],
+                severity="warning"))
         if low == "less" and nxt is not None and nlow in (
                 "people", "students", "books", "children",
                 "days", "friends", "cars", "members",
@@ -9563,8 +9839,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "shop", "store", "market", "job",
                         "career", "course", "degree", "job")):
             issues.append(_issue(
-                start, nxt[2], text[start:nxt[2]], "uncountable",
-                "en", [_cap(nlow)], severity="warning"))
+                start, end, w, "uncountable",
+                "en", [_cap("some")], severity="warning"))
         if low == "more" and nlow in EN_COMPARATIVES:
             issues.append(_issue(
                 start, nxt[2], text[start:nxt[2]], "collocation",
@@ -10183,12 +10459,12 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low == "today" and nlow in ("morning", "afternoon",
                                        "evening"):
             issues.append(_issue(
-                start, nxt[2], text[start:nxt[2]], "collocation",
-                "en", [_cap("this " + nlow)], severity="warning"))
+                start, end, w, "collocation",
+                "en", [_cap("this")], severity="warning"))
         if low == "yesterday" and nlow == "night":
             issues.append(_issue(
-                start, nxt[2], text[start:nxt[2]], "collocation",
-                "en", [_cap("last night")], severity="warning"))
+                start, end, w, "collocation",
+                "en", [_cap("last")], severity="warning"))
         if low in ("can", "could") and nlow == "be" \
                 and _alow == "able" and idx + 3 < len(tokens) \
                 and tokens[idx + 3][0].lower() == "to":
@@ -11087,7 +11363,13 @@ def _unknown_severity(lang, w, sugs, checker, sentence_start,
                 and (d >= 2 or top_rank > 3000
                      # Siti Kasim: capitalised neighbour = name
                      or (next_w is not None
-                         and next_w[:1].isupper())))
+                         and next_w[:1].isupper())
+                     # Round 21: capitalised unknown whose
+                     # closest word is itself a name (Kamilla->
+                     # Camilla, Jamei->Jamie) is a name, amber.
+                     or (sugs and sugs[0][:1].isupper()
+                         and sugs[0].lower()
+                         not in EN_COMMON)))
             or (w.islower() and len(w) >= 6 and d >= 2)
             or (len(w) >= 7 and prev_w is not None
                 and prev_w[:1].isupper()
@@ -11191,9 +11473,33 @@ class BnEnChecker:
                 # Bare ছ-final verb form (করছ/করেছ/আনছ) is
                 # colloquial, not প্রমিত (করছো/করেছো/আনছো).
                 # Direct words মাছ/গাছ are exempt above.
+                # Subject person ranks first (আমরা যাচ্ছ ->
+                # যাচ্ছি, তুই যাচ্ছ -> যাচ্ছিস).
+                _sug21 = self.bn.suggest(w)
+                _subj21 = None
+                for _t21 in reversed(tokens[max(0, ti - 4):ti]):
+                    if _t21[3] != "bn":
+                        break
+                    if _norm_bn(_t21[0]) in {
+                            _norm_bn(x) for x in (
+                                "আমি", "আমরা", "তুমি", "তোমরা",
+                                "আপনি", "আপনারা", "সে", "তারা",
+                                "তিনি", "তুই")}:
+                        _subj21 = _norm_bn(_t21[0])
+                        break
+                _end21 = {
+                    "আমি": "ি", "আমরা": "ি", "তুমি": "ো",
+                    "তোমরা": "ো", "আপনি": "েন",
+                    "আপনারা": "েন", "তিনি": "েন",
+                    "সে": "ে", "তারা": "ে", "তুই": "িস"}
+                if _subj21 in _end21:
+                    _form21 = _norm_bn(w) + _end21[_subj21]
+                    if _form21 in _sug21:
+                        _sug21.remove(_form21)
+                    _sug21.insert(0, _form21)
                 issues.append(_issue(
                     start, end, w, "spelling", "bn",
-                    self.bn.suggest(w), severity="warning",
+                    _sug21, severity="warning",
                     explanation="প্রমিত রূপে শেষে ছি/ছে/ছো/ছেন "
                                 "হয়, শুধু ছ নয়।"))
             elif lang == "en" and not (
@@ -11239,8 +11545,24 @@ class BnEnChecker:
                     # Rome") means they are not adjacent words.
                     and not any(ch.isdigit() for ch in between)
                     and not re.search(r"[।.!?]", between)):
-                issues.append(_issue(prev[1], end, w, "repeated",
-                                     lang, [w]))
+                _org21 = ti + 1 < len(tokens) and \
+                    _norm_bn(tokens[ti + 1][0]).startswith(
+                        tuple(_norm_bn(x) for x in (
+                            "ফাউন্ডেশন", "স্কুল", "কলেজ",
+                            "বিশ্ববিদ্যালয়", "কোম্পানি",
+                            "ইনস্টিটিউট", "হাসপাতাল"))) or \
+                    ti + 1 < len(tokens) and \
+                    _norm_bn(tokens[ti + 1][0]) in {
+                        _norm_bn(x) for x in (
+                            "ফাউন্ডেশন", "স্কুল", "কলেজ",
+                            "বিশ্ববিদ্যালয়", "কোম্পানি",
+                            "ইনস্টিটিউট", "হাসপাতাল",
+                            "Foundation", "School",
+                            "College", "University")}
+                issues.append(_issue(
+                    prev[1], end, w, "repeated", lang, [w],
+                    severity="error" if checker.known(w)
+                    and not _org21 else "warning"))
             elif start in covered or any(ch.isdigit() for ch in w) \
                     or (start > 0 and text[start - 1].isdigit()) \
                     or (end < len(text) and text[end].isdigit()):
@@ -11339,7 +11661,8 @@ class BnEnChecker:
         # "12345 !!!" was falsely flagged).
         for m in re.finditer(r"\s+([।,;:?!])(?![।,;:?!.])", text):
             issues.append(_issue(m.start(), m.end(), m.group(),
-                                 "punct-space", "bn", [m.group(1)]))
+                                 "punct-space", "bn", [m.group(1)],
+                                 severity="warning"))
         # No space after । , ? ! ; : before a letter (digit:digit
         # times and "?!" clusters are not matched: lookahead is a
         # letter and the mark must be single).
@@ -11350,10 +11673,12 @@ class BnEnChecker:
                 r"(?=[\u0980-\u09e5\u09f0-\u09ffA-Za-z])", text):
             issues.append(_issue(m.start(), m.end(), m.group(),
                                  "punct-nospace", "bn",
-                                 [m.group(1) + " "]))
+                                 [m.group(1) + " "],
+                                 severity="warning"))
         for m in re.finditer(r"(?<=\S) {2,}(?=\S)", text):
             issues.append(_issue(m.start(), m.end(), m.group(),
-                                 "double-space", "bn", [" "]))
+                                 "double-space", "bn", [" "],
+                                 severity="warning"))
         # De-duplicate identical spans/kinds (rules can overlap).
         seen, uniq = set(), []
         for i in sorted(issues, key=lambda x: (x.start, x.end, x.kind)):

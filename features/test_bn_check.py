@@ -9,8 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from features.bn_check import (  # noqa: E402
-    AffixRule, AffixRules, BnEnChecker, apply_fix, get_checker,
-    parse_aff,
+    AffixRule, AffixRules, BnEnChecker, _norm_bn, apply_fix,
+    get_checker, parse_aff,
 )
 
 
@@ -898,8 +898,7 @@ def test_round4_esl_and_bn_grammar():
             ("I am go to school now.", "go", "going"),
             ("He is honest teacher.", "honest teacher",
              "an honest teacher"),
-            ("I need a software for this.", "a software",
-             "software"),
+            ("I need a software for this.", "a", "some"),
             ("Please listen me carefully.", "listen me",
              "listen to me"),
             ("We arrived to the station late.", "to", "at"),
@@ -910,8 +909,7 @@ def test_round4_esl_and_bn_grammar():
             ("Do not loose hope.", "loose", "lose"),
             ("She made her homework quickly.", "made", "did"),
             ("She is knowing the answer.", "knowing", "knows"),
-            ("We met today morning.", "today morning",
-             "this morning"),
+            ("We met today morning.", "today", "this"),
             ("I do not have nothing to eat.", "nothing",
              "anything"),
             ("He is the most tallest boy.", "most tallest",
@@ -2251,6 +2249,82 @@ def test_round20_classes():
         "I have lived here for five years since 2020.",
     )
     for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
+def test_round21_classes():
+    # Round 21: bn case omission (locative/possessive),
+    # future o-kar, joined time words, pash->pas exam slot,
+    # keno=why, subject-ranked bare chh-final; en one-of-the
+    # superlative plural, by-my-own, number+hundreds,
+    # bare/bear, complemented+person+on, a/an+uncountable
+    # -> some, yesterday-night token fix; severity: punct
+    # spacing + capitalised names + rare-fix grammar are
+    # warnings, never red on correct text.
+    c = get_checker()
+    cases = (
+        ("বইটা টেবিল আছে।", "টেবিল", "টেবিলে"),
+        ("সে বাস আসলো আজ সকালে।", "বাস", "বাসে"),
+        ("সে ঢাকা থাকে এখন।", "ঢাকা", "ঢাকায়"),
+        ("আমি কলম লিখি প্রতিদিন।", "কলম", "কলমে"),
+        ("আমার বইটা রহিম কাছে আছে।", "রহিম", "রহিমের"),
+        ("সে মা সাথে বাজারে গেল।", "মা", "মায়ের"),
+        ("আমি তুমি জন্য অপেক্ষা করছি।", "তুমি", "তোমার"),
+        ("এটা আমি বই, ওটা তোমার।", "আমি", "আমার"),
+        ("বিশ্ববিদ্যালয় থেকে পাশ করেছি।", "পাশ", "পাস"),
+        ("সে কেনো আসেনি আজ?", "কেনো", "কেন"),
+        ("আমরা এখন বাড়ি যাচ্ছ।", "যাচ্ছ", "যাচ্ছি"),
+        ("তুই কোথায় যাচ্ছ?", "যাচ্ছ", "যাচ্ছিস"),
+        ("He is one of the best player.", "player",
+         "players"),
+        ("I did it by my own.", "by", "on"),
+        ("He gave me a five hundreds taka note.",
+         "hundreds", "hundred"),
+        ("I can't bare this pain.", "bare", "bear"),
+        ("He complemented her on her dress.",
+         "complemented", "complimented"),
+        ("I need an advice from you.", "an", "some"),
+        ("The thief was caught yesterday night.",
+         "yesterday", "last"),
+        ("Congratulation on your success!",
+         "Congratulation", "Congratulations"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    # Joined time word spans both tokens.
+    hits = [i for i in c.check("আমার জন্মদিন আগামী কাল।")
+            if i.suggestions
+            and i.suggestions[0] == "আগামীকাল"]
+    assert hits, c.check("আমার জন্মদিন আগামী কাল।")
+    good = (
+        "আমি স্কুল যাব কাল সকালে।",
+        "সে ঢাকা যাবে আগামীকাল।",
+        "বইটা টেবিলে আছে।",
+        "সে মায়ের সাথে বাজারে গেল।",
+        "ছেলেটা বাবার মতো দেখতে হয়েছে।",
+        "সূর্য উঠেছে পূর্ব দিকে।",
+        "আমি বাড়ি থেকে এলাম।",
+        "সে কলম দিয়ে লেখে।",
+        "শিরীন আজ স্কুলে যায়নি।",
+        "সে একটা মেয়ে, গান গাইছে।",
+        "Kamilla and Sofie came to school.",
+        "Jamei is my friend.",
+        "She gave me a stationary bike.",
+        "I need some advice from you.",
+        "He is one of the best players.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+    # Punct spacing is a style warning, never red.
+    for text in ("সে বাড়ি গেল ।", "Hello , world ."):
         errs = [i for i in c.check(text)
                 if i.severity == "error"]
         assert not errs, (text, errs)
