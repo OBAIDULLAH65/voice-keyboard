@@ -44,6 +44,8 @@ class BnCheckPanel(QDialog):
             "নিলেই কেবল বদলাবে — নিজে থেকে কিছু বদলায় না।"))
         self.stats_label = QLabel("", self)
         layout.addWidget(self.stats_label)
+        self.tone_label = QLabel("", self)
+        layout.addWidget(self.tone_label)
         self.editor = QPlainTextEdit(self)
         self.editor.setPlainText(text)
         self.editor.setReadOnly(True)
@@ -102,6 +104,13 @@ class BnCheckPanel(QDialog):
                 f"পড়ার সহজতা: {st['readability']}")
         except Exception:
             self.stats_label.setText("")
+        try:
+            from features.writing_tools import detect_tone
+            tone = detect_tone(self._text)
+            self.tone_label.setText(
+                f"🎭 লেখার ভঙ্গি (tone): {tone.summary_bn()}")
+        except Exception:
+            self.tone_label.setText("")
         self.editor.setPlainText(self._text)
         # Wavy underline: red = error, amber = warning.
         doc = self.editor.document()

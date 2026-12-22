@@ -281,3 +281,46 @@ def read_focused_segment(segment: str) -> FocusedText | None:
             pattern, segment, hwnd=foreground_hwnd())
     except Exception:
         return None
+
+
+def _selected_from_pattern(pattern) -> str | None:
+    """Selected text from a TextPattern (testable seam).
+
+    Clipboard-free: reads the UIA selection range directly.
+    Returns None when nothing is selected or on any failure.
+    """
+    sel = _first_selection(pattern)
+    if sel is None:
+        return None
+    try:
+        text = sel.GetText(-1) or ""
+    except Exception:
+        return None
+    return text if text.strip() else None
+
+
+def read_selected_text() -> str | None:
+    """Text selected in the focused app, or None.
+
+    For selected-text check: the caller runs the offline checker
+    on the returned text and shows the panel; replacing stays
+    accept-only through the existing apply path. No clipboard
+    is read or written. Windows-only; None elsewhere.
+    """
+    if sys.platform != "win32":
+        return None
+    try:
+        import comtypes.client  # type: ignore
+    except ImportError:
+        return None
+    try:
+        uia = comtypes.client.CreateObject(_UIA_CLSID)
+        element = uia.GetFocusedElement()
+        if element is None:
+            return None
+        pattern = element.GetCurrentPattern(_TEXT_PATTERN_ID)
+        if pattern is None:
+            return None
+        return _selected_from_pattern(pattern)
+    except Exception:
+        return None

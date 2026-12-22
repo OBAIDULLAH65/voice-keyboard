@@ -14262,6 +14262,77 @@ def _rule_issues(text: str, tokens, strict: bool,
         issues.append(_issue(m.start(), m.end(), m.group(),
                              "punct-space", "bn", [m.group(1)],
                              severity="warning"))
+
+    # --- Offline teaching round (2026-12-22, Muse as teacher) ---
+    # Fresh dev probe families: office/notice Bengali + workplace
+    # English. General classes only; accepted colloquial forms
+    # (নাই, যাচ্ছো, কি for কী) deliberately NOT flagged.
+    _covered = {i.start for i in issues}
+    _bn_toks = [(i, _norm_bn(t[0]), t) for i, t in enumerate(tokens)
+                if t[3] == "bn"]
+    _person_subj = {_norm_bn(x) for x in (
+        "তিনি", "আপনি", "আপনারা", "তাঁরা", "স্যার", "ম্যাডাম",
+        "শিক্ষক", "ছাত্র", "ছাত্রী", "কর্মকর্তা", "মন্ত্রী",
+        "সভাপতি", "অতিথি", "বাবা", "মা", "ভাই", "বোন")}
+    _inanimate = {_norm_bn(x) for x in (
+        "সভা", "সভাটি", "কাজ", "কাজটি", "অনুষ্ঠান", "অনুষ্ঠানটি",
+        "কার্যক্রম", "প্রকল্প", "প্রকল্পটি", "পরীক্ষা", "পরীক্ষাটি",
+        "খেলা", "খেলাটি", "বৈঠক", "বৈঠকটি", "আলোচনা", "সিদ্ধান্ত",
+        "ফলাফল", "ঘোষণা", "বিজ্ঞপ্তি", "নোটিশ", "চিঠি", "রিপোর্ট",
+        "প্রতিবেদন", "আবেদন", "আবেদনটি", "বাজেট", "পরিকল্পনা")}
+    _hon_fix = {_norm_bn("হবেন"): "হবে",
+                _norm_bn("হয়েছেন"): "হয়েছে",
+                _norm_bn("ছিলেন"): "ছিল",
+                _norm_bn("হচ্ছেন"): "হচ্ছে"}
+    _bn_set = {nw for _i, nw, _t in _bn_toks}
+    for _i, _nw, _t in _bn_toks:
+        if _t[1] in _covered:
+            continue
+        if _nw in _hon_fix and (_bn_set & _inanimate) \
+                and not (_bn_set & _person_subj):
+            issues.append(_issue(
+                _t[1], _t[2], _t[0], "grammar", "bn",
+                [_hon_fix[_nw]], severity="warning",
+                explanation="অপ্রাণীবাচক কর্তার সঙ্গে সম্মানসূচক "
+                            "ক্রিয়ারূপ বসে না।"))
+        elif _nw.endswith(_norm_bn("দেরকে")) and len(_nw) > 5:
+            issues.append(_issue(
+                _t[1], _t[2], _t[0], "grammar", "bn",
+                [_t[0][:-len("কে")]], severity="warning",
+                explanation="‘দের’-এর পরে আবার ‘কে’ বসে না — "
+                            "দ্বৈত বিভক্তি হয়েছে।"))
+        elif _nw.startswith(_norm_bn("পড়াশুনা")):
+            _suf = _nw[len(_norm_bn("পড়াশুনা")):]
+            issues.append(_issue(
+                _t[1], _t[2], _t[0], "variant", "bn",
+                ["পড়াশোনা" + _suf], severity="warning",
+                explanation="প্রমিত রূপ ‘পড়াশোনা’।"))
+    # English double comparative/superlative: more smarter,
+    # most smartest, more better. Adverbs (more beautifully)
+    # and more + noun are never touched.
+    _comp = {"better", "worse", "best", "worst", "smarter",
+             "easier", "bigger", "smaller", "faster", "slower",
+             "happier", "stronger", "weaker", "higher", "lower",
+             "greater", "larger", "longer", "shorter", "older",
+             "younger", "richer", "poorer", "busier", "prettier",
+             "smartest", "easiest", "biggest", "smallest",
+             "fastest", "slowest", "happiest", "strongest",
+             "weakest", "highest", "lowest", "greatest",
+             "largest", "longest", "shortest", "oldest",
+             "youngest", "richest", "poorest", "busiest",
+             "prettiest"}
+    for _i in range(len(tokens) - 1):
+        _w, _st, _en, _lang = tokens[_i]
+        _w2, _st2, _en2, _lang2 = tokens[_i + 1]
+        if _lang != "en" or _lang2 != "en" or _st in _covered:
+            continue
+        if _w.lower() in ("more", "most") \
+                and _w2.lower() in _comp:
+            issues.append(_issue(
+                _st, _en2, text[_st:_en2], "grammar", "en",
+                [_w2], severity="warning",
+                explanation="Comparative/superlative-এর আগে "
+                            "more/most বসে না।"))
     return issues
 
 

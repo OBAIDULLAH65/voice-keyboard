@@ -78,13 +78,13 @@ tone, rewrite, translation — revenue funds the paid API/VPS.
 |---|---|
 | Grammar Checker | HAVE (bn+en offline, benchmark 95%+, in-place) |
 | Generative AI (draft/reply/summarise) | API-NEEDED (gateway, later phase) |
-| Tone Detector | API-NEEDED (offline rules can do a rough version) |
+| Tone Detector | HAVE-OFFLINE (lexicon signals bn+en, panel; depth API later) |
 | Brand Tones / tone adjustment | API-NEEDED |
-| Style Guide | OFFLINE-DOABLE (rule toggles + word lists; team sync via gateway later) |
-| Snippets | OFFLINE-DOABLE (text expansion, local store) |
-| Analytics | OFFLINE-DOABLE (local stats exist; dashboard + opt-in aggregate later) |
-| Essay Checker | PARTLY HAVE (grammar/style/stats); depth API-NEEDED |
-| Citation Generator | OFFLINE-DOABLE (format templates APA/MLA/Chicago; lookup API later) |
+| Style Guide | HAVE-OFFLINE (prefer/avoid rules, JSON store; team sync later) |
+| Snippets | HAVE-OFFLINE (shortcut expansion, local store) |
+| Analytics | HAVE-OFFLINE (local counts over time; dashboard later) |
+| Essay Checker | HAVE-OFFLINE basics (structure signals); depth API-NEEDED |
+| Citation Generator | HAVE-OFFLINE (APA/MLA/Chicago book/journal/web) |
 | Plagiarism Checker | NOT ADVISABLE now (needs huge web index; API service exists but costly, privacy) |
 | AI Detector | NOT ADVISABLE (unreliable, false accusations; do not ship) |
 
