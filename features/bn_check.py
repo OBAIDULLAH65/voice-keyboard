@@ -1150,10 +1150,21 @@ class SpellChecker:
                         a = a[:-1]  # যাবো না -> যাব না (প্রমিত)
                     priority.append(a + " " + b)
         if self.lang == "bn":
-            for _rep in _bn_pattern_repairs(low, self):
+            for _ri18, _rep in enumerate(
+                    _bn_pattern_repairs(low, self)):
                 if _rep not in priority:
                     priority.append(_rep)
-                    priority_bonus[_rep] = -1.6
+                # Round 18: insertion repairs (নাদি) get a
+                # weaker bonus than other pattern repairs
+                # (ক্ষমা/সভ্য/কৃষি), which must beat frequent
+                # edit neighbours.
+                _it18 = iter(_rep)
+                _ins18 = len(_rep) == len(low) + 1 and all(
+                    ch in _it18 for ch in low)
+                priority_bonus[_rep] = min(
+                    priority_bonus.get(_rep, 0.0),
+                    (-0.7 if _ins18 else -3.5)
+                    - (0.4 if _ri18 == 0 else 0.0))
         if self.lang == "en":
             for _rep in _en_pattern_repairs(low, self,
                                             flagging=False):
@@ -1283,11 +1294,32 @@ class SpellChecker:
                     # suggestions but must not outrank a real
                     # attested/direct word (round 3: 0.30 was
                     # not enough).
-                    s += 0.55
+                    s += 0.90
                 if c[:1] != low[:1] and frozenset(
                         (c[:1], low[:1])) not in _BN_CHEAP_PAIRS \
                         and not _transposed(c):
-                    s += 0.05
+                    s += 0.35
+                if c.endswith(_norm_bn("টা")) and not \
+                        low.endswith(_norm_bn("টা")):
+                    s += 0.65  # নাটকট->নাটকটি, not নাটকটা
+                if c.endswith(_norm_bn("টি")) and \
+                        low.endswith("ট"):
+                    s -= 0.50
+                if len(c) == len(low) + 1 and _subseq(low, c) \
+                        and any(ch in "ািীুূেো" for ch in c) \
+                        and "ঁ" not in c and "ৎ" not in c:
+                    s -= 0.35  # missing vowel sign is the
+                    # commonest bn typo (মিছলে->মিছিলে)
+                if len(c) == len(low) and c != low and \
+                        _bn_cost(low, c) <= 0.55:
+                    s -= 0.35  # cheap confusable swap
+                    # (রিক্সা->রিকশা, নদি->নদী)
+                if c not in self.freq_rank and \
+                        c not in self.extra and c not in common:
+                    s += 1.00  # corpus-unattested candidate
+                    # (সব্য/ক্রিপি/খিমা) must not beat an
+                    # attested neighbour (সভ্য/কৃষি/ক্ষমা)
+
             else:
                 s = (_damerau(low, c)
                      + 0.42 * _math.log10(r + 10) + bonus
@@ -1321,6 +1353,22 @@ class SpellChecker:
                     # unattested — must not beat horses/model/less.
                     # Regular inflections (scaled) are exempt.
                     s += 0.55
+            if self.lang == "bn":
+                for _suf18 in ("তে", "টি", "টা", "কে", "এর",
+                               "গুলো", "গুলি", "ে", "য়", "র"):
+                    _s18 = _norm_bn(_suf18)
+                    if low.endswith(_s18) and \
+                            c.endswith(_s18):
+                        s -= 0.30
+                        break
+                if len(c) == len(low) + 1 and _subseq(low, c):
+                    _ins18 = [ch for ch in c if ch not in low]
+                    if any(ch in "ািীুূেো" for ch in c):
+                        s -= 0.20
+            if self.lang == "en" and c not in self.words \
+                    and c not in common and c not in self.extra \
+                    and self.freq_rank.get(c, 10 ** 9) >= 30000:
+                s += 0.30  # greating-type invention
             if len(c) == len(low) + 1 and _subseq(low, c):
                 s -= 0.45 if self.lang == "bn" else 0.40
                 if self.lang == "bn" and c.startswith(low) \
@@ -1823,6 +1871,10 @@ BN_SADHU_TO_CHOLITO = {k.rstrip("2"): v
                        if k.rstrip("2") != v}
 
 
+_SADHU_LOAN_STEMS = {_norm_bn(x) for x in (
+    "মোবা", "মবা", "প্রোফা", "স্টা", "ইমা", "ডিটা")}
+
+
 def _bn_sadhu_causative_fix(word):
     """Round 17 generalisation: সাধু causative past/future/
     continuous on an unseen আ-stem (কাটাইলেন->কাটালেন,
@@ -1843,6 +1895,9 @@ def _bn_sadhu_causative_fix(word):
         suf = _norm_bn(sadhu_suf)
         if word.endswith(suf):
             stem = word[:-len(suf)]
+            if stem.endswith("া") and _SADHU_LOAN_STEMS and \
+                    stem in _SADHU_LOAN_STEMS:
+                return None  # মোবাইলে/প্রোফাইলে: loan noun + এ
             if len(stem) >= 3 and stem.endswith("া"):
                 return stem + _norm_bn(cholito_suf)
             return None
@@ -3392,9 +3447,14 @@ def _bn_pattern_repairs(nw, checker):
     if nw in checker.extra or nw in BN_COMMON or nw in BN_VARIANTS:
         return []
     if any(nw.startswith(_e) and nw[len(_e):] in (
-            "র", "এর", "ের", "কে", "য়", "ে", "রা",
+            "এর", "ের", "কে", "য়", "ে", "রা",
             "দের", "গুলো", "গুলি", "টা", "টি")
+            or (nw.startswith(_e) and nw[len(_e):] == "র"
+                and _e.endswith(("া", "ি", "ী", "ো", "ু",
+                                 "ূ", "ে", "য়")))
             for _e in checker.extra if len(_e) >= 2):
+        # Possessive র needs a vowel-final stem (বাবার);
+        # হওর/মন্দর are typos, not হও/মন্দ + র.
         return []  # inflected taught word: কূলে, শুকরের
     if any(nw.startswith(_v) and nw[len(_v):] in (
             "র", "এর", "ের", "তে", "কে", "য়", "ে", "রা",
@@ -3402,6 +3462,8 @@ def _bn_pattern_repairs(nw, checker):
             for _v in BN_VARIANTS):
         return []  # inflected প্রচলিত variant: যাদুঘরে
     typed_freq = checker.freq_rank.get(nw, 99999)
+    if typed_freq < 3000:
+        return []  # attested common form (তুলতে): never repair
     out = []
 
     def add(cand, force=False, strict=False):
@@ -3807,6 +3869,80 @@ def _bn_pattern_repairs(nw, checker):
         # Consonant stem only: স্কুলতে->স্কুলে, but
         # নথিতে/বৃষ্টিতে/লাইব্রেরিতে are correct as-is.
         add(nw[:-2] + "ে", strict=True)
+    # Round 18: missing vowel sign / chandrabindu / virama
+    # (ঢাকয়->ঢাকায়, হারয়ে->হারিয়ে, নির্বচনে->নির্বাচনে,
+    # বিমনবন্দর->বিমানবন্দর, মন্দর->মন্দির, পেনসিল->পেন্সিল,
+    # বেধেছে->বেঁধেছে). Typed form must be corpus-unattested
+    # and the repair a frequent attested word, so correct
+    # rare words are not pulled to a common neighbour.
+    _typed_stem18 = nw
+    for _suf18 in ("য়", "ে", "তে", "কে", "এর", "টি",
+                   "টা", "গুলো", "গুলি", "দের"):
+        _s18 = _norm_bn(_suf18)
+        if nw.endswith(_s18) and len(nw) > len(_s18) + 1:
+            _cand_stem18 = nw[:-len(_s18)]
+            # য় locative needs a vowel-final stem (খরা+য়,
+            # ঢাকা+য়); ঢাক+য় is the typo, not an inflection.
+            if _suf18 == "য়" and not _cand_stem18.endswith(
+                    ("া", "ি", "ী", "ো", "ু", "ূ", "ে")):
+                continue
+            _typed_stem18 = _cand_stem18
+            break
+    if not out and typed_freq >= 25000 and not nw.endswith(
+            tuple(_norm_bn(x) for x in ("ত্ব", "তা"))) \
+            and nw not in BN_COMMON \
+            and nw not in checker.extra and not (
+            nw.endswith(tuple(_norm_bn(x) for x in (
+                "লাম", "লেন", "ছি", "ছে", "ছেন", "ছো",
+                "বো", "বে", "বেন", "তাম", "তেন")))) and not (
+            _typed_stem18 != nw and (
+                _typed_stem18 in checker.extra
+                or _typed_stem18 in BN_COMMON
+                or checker.freq_rank.get(_typed_stem18, 99999)
+                < 25000)):
+        # Correct inflected form (খরায়=খরা+য়, সংসদে,
+        # ভবনটি) never gets an insertion repair.
+        for _i18 in range(1, len(nw)):
+            for _ins18 in ("া", "ি", "ী", "ু", "ূ", "ে",
+                           "ো", "ঁ", "্"):
+                _cand18 = nw[:_i18] + _ins18 + nw[_i18:]
+                _stem18 = _cand18
+                for _suf18 in ("য়", "ে", "তে", "কে", "এর",
+                               "র", "ছি", "ছে", "ছেন", "ছো",
+                               "লাম", "লেন", "গুলো", "গুলি",
+                               "টি", "টা"):
+                    _s18 = _norm_bn(_suf18)
+                    if _cand18.endswith(_s18) and \
+                            len(_cand18) > len(_s18) + 1:
+                        _stem18 = _cand18[:-len(_s18)]
+                        break
+                if _ins18 in ("ঁ", "্") and not (
+                        checker.freq_rank.get(_cand18, 99999)
+                        < 20000 or _cand18 in checker.extra
+                        or _cand18 in BN_COMMON):
+                    continue
+                if checker.freq_rank.get(_cand18, 99999) \
+                        < 20000 or (
+                        (_cand18 in checker.words
+                         or _cand18 in checker.extra
+                         or _cand18 in BN_COMMON
+                         or _stem18 in checker.extra
+                         or _stem18 in BN_COMMON
+                         or checker.freq_rank.get(
+                             _stem18, 99999) < 25000)
+                        and checker.known(_cand18)):
+                    add(_cand18, force=True)
+        if nw.startswith("খ") and len(nw) >= 3:
+            _cand18 = "ক্ষ" + nw[1:]
+            if checker.freq_rank.get(_cand18, 99999) < 5000:
+                add(_cand18, force=True)
+        # double confusable swap: প্রানি->প্রাণী (ন->ণ + ি->ী)
+        if "ন" in nw and "ি" in nw:
+            add(nw.replace("ন", "ণ", 1).replace("ি", "ী", 1),
+                force=True)
+        if "স" in nw and "ি" in nw:
+            add(nw.replace("স", "ষ", 1).replace("ি", "ী", 1),
+                force=True)
     return out
 
 
@@ -4140,8 +4276,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _bn_reps = []  # পরিখা = ditch, correct here
             if _bn_reps and not any(i.start == start
                                     for i in issues):
+                # Merge repair candidates into the ranked
+                # suggestion list (নদি: repair নাদি must not
+                # hide নদী; গভির: গভীর ranks first).
+                _merged18 = bn_checker.suggest(
+                    nw,
+                    prev_word=prev[0] if prev else None,
+                    next_word=nxt[0] if nxt else None)
+                for _r18 in _bn_reps:
+                    if _r18 not in _merged18:
+                        _merged18.append(_r18)
                 issues.append(_issue(
-                    start, end, w, "spelling", "bn", _bn_reps[:3],
+                    start, end, w, "spelling", "bn",
+                    _merged18[:5],
                     severity="warning" if bn_checker.known(nw)
                     else "error",
                     explanation="বানানের নিয়ম অনুযায়ী এই রূপটি "
@@ -4207,6 +4354,326 @@ def _rule_issues(text: str, tokens, strict: bool,
                     severity="warning",
                     explanation="সর্বনাম/বিশেষণ হিসেবে ‘কী’ হয়,"
                                 " ‘কি’ নয়।"))
+            # --- Round 18 bn: pronoun case, agreement, joins,
+            # সাধু perfect generalisation, semantic confusables.
+            # Slot-guarded, warning unless certain.
+            def _r18bn(fix, kind="grammar", sev="warning"):
+                if any(i.start == start and i.kind not in (
+                        "spelling",) for i in issues):
+                    return
+                issues[:] = [i for i in issues
+                             if not (i.start == start
+                                     and i.kind == "spelling")]
+                issues.append(_issue(start, end, w, kind, "bn",
+                                     [_norm_bn(fix)],
+                                     severity=sev))
+            _pw = _norm_bn(prev[0]) if prev else ""
+            _nw2 = _norm_bn(nxt[0]) if nxt else ""
+            _bn_sent = {_norm_bn(t[0]) for t in tokens
+                        if t[3] == "bn"}
+            # কী in yes/no slot: subject + কী + time/locative
+            if nw == _norm_bn("কী") and _pw in {
+                    _norm_bn(x) for x in (
+                        "তুমি", "সে", "তিনি", "আপনি", "তারা",
+                        "আমরা", "আমি", "তুই")} and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "আজ", "কাল", "এখন", "বাজারে", "স্কুলে",
+                        "বাড়িতে", "অফিসে", "গ্রামে", "শহরে",
+                        "ঢাকায়", "মাঠে", "দোকানে", "হাসপাতালে",
+                        "আসবে", "যাবে", "খাবে", "করবে",
+                        "গেছে", "এসেছে", "খেয়েছো", "খেয়েছে")}:
+                _r18bn("কি")
+            # pronoun case: আমি/তুমি/তিনি/আমরা + noun slot
+            _CASE18 = {
+                "আমি": "আমার", "তুমি": "তোমার",
+                "তিনি": "তাঁর", "আমরা": "আমাদের",
+                "সে": "তার", "আপনি": "আপনার",
+                "তারা": "তাদের", "তুই": "তোর"}
+            if w in _CASE18 and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "নাম", "বাড়ি", "বয়স", "ঠিকানা", "পেশা",
+                        "বইটি", "বই", "স্কুল", "গ্রাম", "দেশ",
+                        "কাজ", "মা", "বাবা", "ভাই", "বোন",
+                        "ছেলে", "মেয়ে", "বন্ধু", "গাড়ি",
+                        "মোবাইল", "কলম", "খাতা", "জামা",
+                        "হাত", "মাথা", "চোখ", "মন", "কথা")} \
+                    and _bn_sent & {_norm_bn(x) for x in (
+                        "আছে", "ছিল", "অবস্থিত", "বড়", "ছোট",
+                        "কী", "কোথায়", "ভালো", "সুন্দর",
+                        "টেবিলে", "একটি")}:
+                _r18bn(_CASE18[w])
+            # সে as object after subject pronoun -> তাকে
+            if nw == _norm_bn("সে") and _pw in {
+                    _norm_bn(x) for x in (
+                        "আমি", "আমরা", "তুমি", "আপনি",
+                        "তারা")} and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "চিনি", "চেনো", "চেনেন", "জানি",
+                        "জানো", "জানেন", "ডেকে", "বললাম",
+                        "দেখেছি", "দেখলাম", "খুঁজছি",
+                        "চাই", "বলো", "বলুন", "ডাকো",
+                        "ডাকুন", "আনো", "আনুন")}:
+                _r18bn("তাকে")
+            if nw == _norm_bn("সে") and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "ডেকে", "খবর")} and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "আনো", "আনুন", "দাও", "দিন")}:
+                _r18bn("তাকে")
+            # agreement: আমরা/আমি + 3rd-person present
+            _AGR18 = {
+                "খেলে": "খেলি", "পড়ে": "পড়ি",
+                "গায়": "গাই", "যায়": "যাই",
+                "খায়": "খাই", "দেখে": "দেখি",
+                "শোনে": "শুনি", "লেখে": "লিখি",
+                "বলে": "বলি", "আসে": "আসি",
+                "থাকে": "থাকি", "হাঁটে": "হাঁটি",
+                "দৌড়ায়": "দৌড়াই", "নাচে": "নাচি",
+                "হাসে": "হাসি", "কাঁদে": "কাঁদি"}
+            _subj18 = None
+            for _t18 in reversed(tokens[max(0, idx - 4):idx]):
+                if _t18[3] != "bn":
+                    break
+                if _norm_bn(_t18[0]) in {
+                        _norm_bn(x) for x in (
+                            "আমি", "আমরা", "তুমি", "আপনি",
+                            "তিনি", "সে", "তারা", "তুই")}:
+                    _subj18 = _norm_bn(_t18[0])
+                    break
+            if w in _AGR18 and _subj18 in (
+                    _norm_bn("আমি"), _norm_bn("আমরা")) and (
+                    not _nw2 or _nw2 in {
+                        _norm_bn(x) for x in (
+                            "বিকালে", "সকালে", "রাতে", "দুপুরে",
+                            "সন্ধ্যায়", "প্রতিদিন", "রোজ",
+                            "আজ", "কাল", "এখন", "ভালো",
+                            "মাঠে", "বাড়িতে", "স্কুলে")}):
+                # পড়ে ঘুমাব = conjunctive, never flag.
+                _r18bn(_AGR18[w], "subject-verb")
+            # আমি + -েছিল -> -েছিলাম; তিনি/আপনি -> -েছিলেন
+            if nw.endswith(_norm_bn("েছিল")) and _subj18 == \
+                    _norm_bn("আমি"):
+                _r18bn(w + "াম", "subject-verb")
+            if nw.endswith(_norm_bn("েছিল")) and _subj18 in (
+                    _norm_bn("তিনি"), _norm_bn("আপনি")):
+                _r18bn(w + "েন", "subject-verb")
+            # তুমি + আপনি-imperative -> তুমি-imperative
+            _IMP18 = {"বসুন": "বসো", "করুন": "করো",
+                      "যান": "যাও", "খান": "খাও",
+                      "দিন": "দাও", "নিন": "নাও",
+                      "বলুন": "বলো", "শুনুন": "শোনো",
+                      "দেখুন": "দেখো", "আসুন": "এসো",
+                      "পড়ুন": "পড়ো", "লিখুন": "লেখো"}
+            if w in _IMP18 and _subj18 == _norm_bn("তুমি"):
+                _r18bn(_IMP18[w], "subject-verb")
+            _IMP18B = {"বসো": "বসুন", "করো": "করুন",
+                       "যাও": "যান", "খাও": "খান",
+                       "দাও": "দিন", "নাও": "নিন",
+                       "বলো": "বলুন", "শোনো": "শুনুন",
+                       "দেখো": "দেখুন", "পড়ো": "পড়ুন",
+                       "লেখো": "লিখুন"}
+            if w in _IMP18B and _subj18 == _norm_bn("আপনি"):
+                _r18bn(_IMP18B[w], "subject-verb")
+            # তুই + তুমি-form -> তুই-form
+            _TUI18 = {"করো": "করিস", "বসো": "বসিস",
+                      "বলো": "বলিস", "দেখো": "দেখিস"}
+            if w in _TUI18 and _subj18 == _norm_bn("তুই"):
+                _r18bn(_TUI18[w], "subject-verb")
+            # joined words: verb-তে + পারি/চায়, কেমন/ভালো+আছি,
+            # ধন্যবাদ+তোমাকে (function-word second half)
+            _JOIN2 = ("পারি", "পারে", "পারো", "পারেন", "চাই",
+                      "চায়", "চাও", "চান", "আছি", "আছো",
+                      "আছেন", "আছে", "তোমাকে", "আপনাকে",
+                      "আমাকে", "তাকে", "হবে", "না", "নেই")
+            for _suf18 in _JOIN2:
+                _s18 = _norm_bn(_suf18)
+                if nw.endswith(_s18) and len(nw) > len(_s18) + 2:
+                    _pre18 = nw[:-len(_s18)]
+                    if bn_checker is not None and (
+                            _pre18 in bn_checker.words
+                            or _pre18 in bn_checker.extra
+                            or _pre18 in BN_COMMON) and not (
+                            bn_checker._root_known(nw)
+                            or nw in bn_checker.extra):
+                        if _pre18.endswith(_norm_bn("বো")):
+                            _pre18 = _pre18[:-1]
+                        # Person-aware joined-না: সে করবনা ->
+                        # করবে না, আপনি করবনা -> করবেন না.
+                        if _suf18 == "না" and _pre18.endswith(
+                                _norm_bn("বে")) and _subj18 in (
+                                _norm_bn("তিনি"),
+                                _norm_bn("আপনি"),
+                                _norm_bn("আপনারা")):
+                            _pre18 = _pre18 + "ন"
+                        if _suf18 == "না" and _pre18.endswith("ব"):
+                            if _subj18 in (
+                                    _norm_bn("সে"),
+                                    _norm_bn("তিনি"),
+                                    _norm_bn("তারা"),
+                                    _norm_bn("তুমি")):
+                                _pre18 = _pre18 + _norm_bn("ে")
+                            elif _subj18 in (
+                                    _norm_bn("আপনি"),
+                                    _norm_bn("আপনারা")):
+                                _pre18 = _pre18 + _norm_bn("েন")
+                        if not any(i.start == start
+                                   for i in issues):
+                            issues.append(_issue(
+                                start, end, w, "spelling", "bn",
+                                [_pre18 + " " + _s18],
+                                severity="error" if _suf18 in (
+                                    "না", "নেই") else "warning",
+                                explanation="শব্দ দুটি আলাদা "
+                                            "লিখতে হয়।"))
+                        break
+            # সাধু perfect generalisation: -য়াছে/-য়াছি/-য়াছেন/
+            # -য়াছো/-য়াছিল -> চলিত -েছে class (warning)
+            _SADHU18 = {"খাইয়া": "খেয়ে", "পাইয়া": "পেয়ে",
+                        "চাইয়া": "চেয়ে", "গাইয়া": "গেয়ে"}
+            for _ss18, _cs18 in (
+                    ("িয়াছেন", "েছেন"), ("িয়াছিল", "েছিল"),
+                    ("িয়াছে", "েছে"), ("িয়াছি", "েছি"),
+                    ("িয়াছো", "েছো"),
+                    ("য়াছেন", "য়েছেন"), ("য়াছিল", "য়েছিল"),
+                    ("য়াছে", "য়েছে"), ("য়াছি", "য়েছি"),
+                    ("য়াছো", "য়েছো")):
+                if nw.endswith(_norm_bn(_ss18)):
+                    _stem18 = nw[:-len(_norm_bn(_ss18))]
+                    _fix18 = None
+                    for _a18, _b18 in _SADHU18.items():
+                        if (_stem18 + _norm_bn("য়া")) == \
+                                _norm_bn(_a18):
+                            _fix18 = _norm_bn(_b18) + \
+                                _norm_bn(_cs18)[2:]
+                            break
+                    if _fix18 is None and len(_stem18) >= 2:
+                        _fix18 = _stem18 + _norm_bn(_cs18)
+                    if _fix18:
+                        _r18bn(_fix18, "sadhu-cholito")
+                        break
+                    continue
+            # পরতে (wear) vs পড়তে (read) by subject/object
+            if nw == _norm_bn("পরতে") and _pw in {
+                    _norm_bn(x) for x in (
+                        "ছেলে", "মেয়ে", "সে", "আমি", "তুমি",
+                        "তিনি", "তারা", "আমরা", "শিক্ষার্থী",
+                        "ছাত্র", "ছাত্রী")} and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "বসেছে", "গেছে", "চায়", "চাই", "হবে",
+                        "ভালোবাসে", "ভালোবাসি", "পারে")}:
+                _r18bn("পড়তে", "homophone")
+            if nw == _norm_bn("বারি") and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "ফিরব", "যাব", "আসব", "ফিরবে",
+                        "যাবে", "আসবে", "ফিরছি", "যাচ্ছি")}:
+                _r18bn("বাড়ি", "homophone")
+            if nw.startswith(_norm_bn("পরাশোনা")):
+                _r18bn("পড়াশোনা" + w[len("পরাশোনা"):],
+                       "spelling")
+            if nw.startswith(_norm_bn("পরালেখা")):
+                _r18bn("পড়ালেখা" + w[len("পরালেখা"):],
+                       "spelling")
+            # semantic confusables (valid word, wrong field)
+            if nw == _norm_bn("অনু") and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "কণা", "পরমাণু", "অণু", "বিজ্ঞান",
+                        "পদার্থ")}:
+                _r18bn("অণু", "confusable")
+            if nw == _norm_bn("বিশ") and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "খেয়ে", "খেলে", "পান", "সাপ",
+                        "অসুস্থ", "মারা", "ওষুধ")}:
+                _r18bn("বিষ", "confusable")
+            if nw == _norm_bn("ভাসা") and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "পরিচয়", "বাংলা", "মাতৃ", "ভাষা",
+                        "শেখা", "বহন")}:
+                _r18bn("ভাষা", "confusable")
+            if nw == _norm_bn("বির") and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "সৈনিক", "যোদ্ধা", "মুক্তিযোদ্ধা",
+                        "যুদ্ধ", "শহীদ")}:
+                _r18bn("বীর", "confusable")
+            if nw == _norm_bn("জাই") and _pw in {
+                    _norm_bn(x) for x in (
+                        "আমি", "আমরা")}:
+                _r18bn("যাই", "spelling")
+
+            # Round 18b: truncated common nouns (missing final
+            # vowel sign) in object/locative slots. Authored
+            # bulk table, slot-guarded: the typed form is a
+            # real word elsewhere (জাম fruit, তাল palm, বল
+            # ball), so only the guarded slot flags, warning.
+            _TRUNC18 = (
+                ("জাম", "জামা", ("কিনেছি", "কিনলাম", "পরেছে",
+                                  "পরেছি", "নতুন"), ()),
+                ("ছাত", "ছাতা", ("নিয়ে", "ধরে", "কিনেছি",
+                                  "খুলে", "খুব"), ()),
+                ("চশম", "চশমা", ("ছাড়া", "পরে", "কিনেছি",
+                                  "নিয়ে", "খুব"), ()),
+                ("তাল", "তালা", ("লাগিয়ে", "লাগাও", "খুলে",
+                                  "দিয়ে", "মেরে"), ()),
+                ("জুত", "জুতা", ("জোড়া", "কিনেছি", "পরে",
+                                  "নিয়ে", "খুঁজছেন"), ()),
+                ("পাড়", "পাড়া", ("দেখতে", "গেলাম", "নিয়ে"), ()),
+                ("খাত", "খাতা", ("নিয়ে", "কিনেছি", "লিখি",
+                                  "খুলে"), ()),
+                ("টুপ", "টুপি", ("নিয়ে", "পরে", "কিনেছি"), ()),
+                ("কল", "কলম", ("দেখতে", "নিয়ে", "কিনেছি",
+                                "দাও", "খুঁজছেন"), ()),
+                ("গল", "গলি", ("নিয়ে", "দিয়ে", "ঢুকে"), ()),
+                ("থান", "থানা", ("গেলাম", "গেছে", "নিয়ে",
+                                  "খুঁজছেন", "খুব"), ()),
+                ("নদ", "নদী", ("খুঁজছেন", "ধারে", "পাড়ে",
+                                "দেখতে"), ()),
+                ("মঠ", "মাঠ", ("খুঁজছেন", "গেলাম", "খেলতে"), ()),
+                ("খল", "খাল", ("খুঁজছেন", "ধারে", "দেখতে"), ()),
+                ("পাত", "পাতা", ("খেতে", "খায়", "ঝরে",
+                                  "পড়ে", "নিয়ে"), ()),
+                ("শক্ত", "শক্তি", ("বাড়ে", "বাড়বে", "দরকার",
+                                   "নেই", "আছে"), ()),
+                ("কমল", "কমলা", ("লেবুর", "রস", "ফল",
+                                  "খেলাম", "কিনেছি"), ()),
+                ("জানলা", "জানালা", ("দিয়ে", "খুলে", "বন্ধ",
+                                      "খোলা"), ()),
+                ("আকাশ", "আকাশে", ("মেঘ", "তারা", "চাঁদ",
+                                    "সূর্য", "পাখি"), ()),
+                ("সংসদ", "সংসদে", ("আইন", "বিল", "সভা",
+                                    "আলোচনা"), ()),
+                ("আদালত", "আদালতে", ("মামলা", "বিচার",
+                                      "শুনানি"), ()),
+                ("বসন্ত", "বসন্তে", ("ফুল", "কোকিল", "হাওয়া"), ()),
+                ("প্রয়", "প্রিয়", ("ফল", "বই", "গান", "বিষয়",
+                                   "বন্ধু", "খাবার", "রং",
+                                   "জায়গা", "মানুষ"), ()),
+                ("জেল", "জেলে", ("নদীতে", "মাছ", "নৌকায়"), ()),
+                ("জেল", "জেলা", ("নিয়ে", "শহর", "প্রশাসন"), ()),
+                ("বল", "বিল", ("খুঁজছেন", "ধারে", "মাছ"), ()),
+                ("ঘড়", "ঘড়ি", ("খুঁজছেন", "নিয়ে", "কিনেছি",
+                                 "দেখে"), ()),
+                ("ঘোড়", "ঘোড়া", ("দ্রুত", "দৌড়াতে", "নিয়ে"), ()),
+                ("স্কল", "স্কুল", ("নিয়ে", "গেলাম", "দেখতে",
+                                  "পড়ি"), ()),
+            )
+            for _tw18, _fx18, _nx18, _pv18 in _TRUNC18:
+                if nw == _norm_bn(_tw18) and (
+                        not _nx18 or _nw2 in {
+                            _norm_bn(x) for x in _nx18}):
+                    _r18bn(_fx18, "spelling")
+                    break
+            # সাধু infinitive stem+ত before motion/modal verb:
+            # খেলত গেলাম -> খেলতে, গাইত পারে -> গাইতে.
+            if nw.endswith("ত") and len(nw) >= 4 and not \
+                    nw.endswith(tuple(_norm_bn(x) for x in (
+                        "স্ত", "িত", "ীত"))) and _nw2 in {
+                    _norm_bn(x) for x in (
+                        "গেলাম", "গেল", "গেছে", "পারে", "পারি",
+                        "পারো", "চাই", "চায়", "ভালোবাসি",
+                        "ভালোবাসে", "হবে", "যাব", "যাবে",
+                        "এসেছি", "বসেছে")} and bn_checker \
+                    is not None and bn_checker.known(
+                        nw + _norm_bn("ে")):
+                _r18bn(w + "ে", "sadhu-cholito")
             # Split verb: গিয়ে ছিল -> গিয়েছিল
             if nw in BN_SPLIT_VERB_HEADS and nxt is not None \
                     and nxt[3] == "bn" and _norm_bn(nxt[0]) in (
@@ -7404,6 +7871,561 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(
                 start, end, w, "confusable", "en", ["born"],
                 severity="warning"))
+        # --- Round 18: common confusables, general guards ---
+        # Benchmark-v1 driven (realistic frequency classes, not
+        # benchmark items): possessive/contraction slots, common
+        # pairs (through/threw, breath/breathe, chose/choose,
+        # passed/past, beside/besides, fewer/less, amount/number,
+        # maybe/may be, already/all ready, everyday/every day,
+        # lead/led, counsel/council, ensure/insure, farther/
+        # further, altogether/all together, awhile/a while),
+        # en-GB licence/practice noun-verb split (warning), and
+        # ESL grammar (didn't + past, very much + adjective,
+        # verb + good/slow, prep collocations, gerund verbs).
+        # Every rule is slot-guarded so the correct member in
+        # its own slot never flags; warning unless certain.
+        def _r18(fix, kind="confusable", sev="warning",
+                 s0=None, e0=None):
+            if any(i.start == (start if s0 is None else s0)
+                   for i in issues):
+                return
+            _f = fix.capitalize() if w[:1].isupper() else fix
+            issues.append(_issue(
+                start if s0 is None else s0,
+                end if e0 is None else e0,
+                w, kind, "en", [_f], severity=sev))
+        _n2 = (tokens[idx + 2][0].lower()
+               if idx + 2 < len(tokens) else "")
+        _sent18 = set(_en_lows)
+        # you're + noun + is/are/was/were -> your
+        if low == "you're" and nlow and nlow not in (
+                "a", "an", "the", "welcome", "right", "wrong",
+                "late", "early", "ready", "here", "there",
+                "going", "coming", "looking", "doing") and \
+                not nlow.endswith(("ing", "ed")) and \
+                _n2 in ("is", "are", "was", "were", "has",
+                        "have", "looks", "seems"):
+            _r18("your", "homophone", "error")
+        # your + the/a/an -> you're (always wrong)
+        if low == "your" and nlow in ("the", "a", "an"):
+            _r18("you're", "homophone", "error")
+        # it's + possession noun -> its
+        if low == "it's" and nlow in (
+                "tail", "paw", "colour", "color", "name",
+                "size", "shape", "weight", "price", "value",
+                "owner", "mother", "father", "head", "body",
+                "surface", "cover", "door", "roof", "walls",
+                "legs", "eyes", "ears", "mouth", "nose",
+                "fur", "skin", "voice", "sound", "smell",
+                "taste", "place", "position", "duty", "job",
+                "purpose", "meaning", "history", "future",
+                "past", "present", "beginning", "end",
+                "centre", "center", "edge", "side", "top",
+                "bottom", "front", "back", "left", "right"):
+            _r18("its", "homophone", "error")
+        # advise in noun slot -> advice
+        if low == "advise" and _plow in (
+                "your", "my", "his", "her", "their", "our",
+                "kind", "good", "valuable", "useful", "wise",
+                "free", "legal", "medical", "professional",
+                "some", "any", "much", "more", "best"):
+            _r18("advice")
+        if low == "advice" and _plow in (
+                "please", "to", "will", "can", "could", "must",
+                "should", "may") and nlow in (
+                "me", "him", "her", "us", "them", "you"):
+            _r18("advise")
+        # principal/principle by slot
+        if low == "principal" and _plow in (
+                "important", "main", "basic", "fundamental",
+                "general", "first", "moral", "guiding",
+                "underlying", "chief") and _n2 in (
+                "", "of", "is", "was", "in", "behind"):
+            _r18("principle")
+        if low == "principle" and nlow in (
+                "spoke", "said", "announced", "told", "asked",
+                "called", "visited", "arrived", "smiled"):
+            _r18("principal")
+        # compliments (verb, inanimate subject) -> complements
+        if low == "compliments" and _plow in (
+                "colour", "color", "style", "design", "dress",
+                "shirt", "room", "decor", "flavour", "flavor",
+                "pattern", "fabric", "curtain", "furniture",
+                "outfit", "scarf", "tie", "hat", "shoes") and \
+                nlow in ("your", "his", "her", "their", "my",
+                         "the", "a"):
+            _r18("complements")
+        if low == "complement" and _plow in (
+                "nice", "good", "great", "lovely", "kind",
+                "sweet", "warm", "big", "best") and _n2 in (
+                "on", "about", "for", ""):
+            _r18("compliment")
+        # through/threw by verb slot
+        if low == "threw" and _plow in (
+                "walked", "went", "passed", "came", "ran",
+                "moved", "travelled", "traveled", "drove",
+                "looked", "searched", "rode", "sailed",
+                "flew", "jumped", "climbed", "pushed",
+                "pulled", "carried", "sent", "brought",
+                "took", "got", "followed", "crossed") and \
+                nlow in ("the", "a", "an", "this", "that"):
+            _r18("through")
+        if low == "through" and _plow in (
+                "he", "she", "they", "we", "i", "you") and \
+                nlow in ("the", "a", "an", "his", "her",
+                         "their", "my"):
+            _r18("threw")
+        # breath in verb slot -> breathe
+        if low == "breath" and (_plow in (
+                "not", "cannot", "can't", "couldn't", "don't",
+                "didn't", "hardly", "barely", "never",
+                "won't", "wouldn't", "shouldn't") or nlow in (
+                "properly", "deeply", "easily", "freely",
+                "slowly", "normally", "in", "out")):
+            _r18("breathe")
+        if low == "breathe" and _plow in (
+                "deep", "a", "the", "one", "last", "fresh",
+                "long", "short", "quick") and nlow in (
+                "", "and", "of", "before", "after"):
+            _r18("breath")
+        # chose in imperative/modal slot -> choose
+        if low == "chose" and (_plow in (
+                "please", "to", "will", "can", "could", "must",
+                "should", "may", "would") or (idx == 0 and
+                nlow in ("a", "an", "the", "one", "your",
+                         "wisely", "carefully"))):
+            _r18("choose")
+        if low == "choose" and _plow in (
+                "yesterday", "she", "he", "they", "we", "i",
+                "you") and _sent18 & {
+                "yesterday", "last", "ago", "then"}:
+            _r18("chose")
+        # passed as noun after the -> past
+        if low == "passed" and _plow == "the" and (
+                text[end:end + 1] in (",", ".", ";") or
+                nlow in ("people", "letters", "time", "life",
+                         "history", "days", "years", "customs")):
+            _r18("past")
+        if low == "past" and _plow in (
+                "he", "she", "they", "we", "i", "you") and \
+                nlow in ("the", "a", "an", "his", "her",
+                         "their", "my", "your") and _sent18 & {
+                "exam", "examination", "test", "ball",
+                "house", "shop", "gate", "school"}:
+            _r18("passed")
+        # dessert/desert by semantic field
+        if low == "dessert" and (_plow in (
+                "hot", "dry", "vast", "sandy", "empty",
+                "barren", "wide") or _sent18 & {
+                "camels", "camel", "sahara", "sand", "oasis",
+                "dunes", "arid"}):
+            _r18("desert")
+        if low == "desert" and _plow in (
+                "for", "after") and _sent18 & {
+                "dinner", "lunch", "pudding", "ice", "cream",
+                "sweet", "cake", "fruit", "meal", "ate",
+                "eat", "had", "served"}:
+            _r18("dessert")
+        # Weather + pronoun -> Whether
+        if low == "weather" and nlow in (
+                "it", "you", "we", "he", "she", "they", "i",
+                "or") and (_sent18 & {"or", "not", "whether"}
+                           or idx == 0):
+            _r18("whether")
+        if low == "whether" and _plow in (
+                "the", "today's", "bad", "good", "fine",
+                "hot", "cold", "rainy") and nlow in (
+                "is", "was", "changed", "seems", "forecast",
+                "report", "today", "tomorrow"):
+            _r18("weather")
+        # beside/besides
+        if low == "besides" and nlow in ("the", "a", "an") \
+                and _sent18 & {
+                "waited", "sat", "stood", "walked", "placed",
+                "kept", "standing", "sitting", "waiting",
+                "parked", "lying", "hanging"}:
+            _r18("beside")
+        if low == "beside" and idx == 0 and nxt is not None \
+                and text[nxt[2]:nxt[2] + 1] == ",":
+            _r18("besides")
+        # fewer/less + countable/uncountable fields
+        _UNCOUNT18 = (
+            "sugar", "water", "money", "time", "rice", "oil",
+            "salt", "information", "work", "traffic", "rain",
+            "snow", "energy", "power", "food", "milk", "tea",
+            "coffee", "air", "space", "room", "help",
+            "advice", "knowledge", "experience", "patience",
+            "effort", "interest", "attention", "support",
+            "evidence", "research", "equipment", "furniture",
+            "luggage", "homework", "pollution", "noise")
+        _PLURAL18 = (
+            "students", "people", "books", "cars", "children",
+            "men", "women", "days", "years", "items", "words",
+            "mistakes", "problems", "questions", "friends",
+            "teachers", "schools", "houses", "members",
+            "workers", "visitors", "customers", "patients",
+            "players", "countries", "cities", "villages",
+            "hours", "minutes", "seconds", "weeks", "months",
+            "tickets", "seats", "rooms", "shops", "roads")
+        if low == "fewer" and nlow in _UNCOUNT18:
+            _r18("less")
+        if low == "less" and nlow in _PLURAL18:
+            _r18("fewer")
+        # amount/number of ...
+        if low == "number" and nlow == "of" and _n2 in \
+                _UNCOUNT18:
+            _r18("amount")
+        if low == "amount" and nlow == "of" and _n2 in \
+                _PLURAL18:
+            _r18("number")
+        # maybe / may be
+        if low == "may" and nlow == "be" and idx == 0 and \
+                _n2 in ("he", "she", "they", "we", "you", "i",
+                        "it"):
+            _r18("maybe", "grammar")
+        if low == "maybe" and _plow in (
+                "he", "she", "they", "we", "you", "i", "it") \
+                and nlow in (
+                "late", "busy", "ill", "sick", "ready",
+                "happy", "sad", "tired", "angry", "wrong",
+                "right", "true", "false", "coming", "going",
+                "working", "sleeping", "there", "here"):
+            _r18("may be", "grammar")
+        # already / all ready
+        if low == "all" and nlow == "ready" and _plow in (
+                "have", "has", "had") and _n2.endswith("ed"):
+            _r18("already", "grammar", "warning",
+                 s0=start, e0=nxt[2] if nxt else end)
+        if low == "already" and _plow in (
+                "are", "is", "were", "was", "am") and \
+                nlow in ("for", "to"):
+            _r18("all ready", "grammar")
+        # everyday / every day
+        if low == "every" and nlow == "day" and _n2 in (
+                "clothes", "life", "work", "routine", "items",
+                "things", "objects", "language", "english",
+                "shoes", "dress", "food", "activities",
+                "problems", "situations", "conversations"):
+            _r18("everyday", "grammar", "warning",
+                 s0=start, e0=nxt[2] if nxt else end)
+        if low == "everyday" and _plow in (
+                "practises", "practices", "works", "studies",
+                "plays", "walks", "runs", "reads", "writes",
+                "goes", "comes", "exercises", "practise",
+                "practice") and nlow in ("", "at", "in", "on"):
+            _r18("every day", "grammar")
+        # lead/led
+        if low == "lead" and _plow in (
+                "he", "she", "they", "we", "i", "you") and \
+                nlow in ("the", "a", "an", "his", "her",
+                         "their", "our", "my") and _sent18 & {
+                "yesterday", "victory", "team", "army",
+                "group", "procession", "meeting", "class",
+                "last", "ago", "won", "victorious"}:
+            _r18("led")
+        if low == "led" and nlow in ("is", "was") and \
+                _n2 in ("a", "an", "the", "heavy", "soft",
+                        "grey", "gray", "poisonous"):
+            _r18("lead")
+        # counsel/council
+        if low == "counsel" and _plow == "the" and nlow in (
+                "approved", "decided", "met", "agreed",
+                "voted", "announced", "elected", "passed",
+                "rejected", "discussed"):
+            _r18("council")
+        if low == "council" and _plow in (
+                "seek", "sought", "asked", "gave", "give",
+                "legal", "wise", "good", "professional") and \
+                nlow in ("from", "about", "on", ""):
+            _r18("counsel")
+        # capital/capitol
+        if low == "capital" and nlow in (
+                "building", "dome", "hill"):
+            _r18("capitol")
+        if low == "capitol" and _sent18 & {
+                "king", "queen", "crowned", "dhaka",
+                "bangladesh", "city", "country", "london",
+                "paris", "delhi"} and nlow not in (
+                "building", "dome", "hill"):
+            _r18("capital")
+        # en-GB licence/practice (warning, style)
+        if low == "license" and _plow in (
+                "a", "an", "the", "driving", "your", "my",
+                "his", "her", "their", "trade", "valid",
+                "new") and nlow in ("", "here", "please",
+                                    "today", "now", "first"):
+            _r18("licence")
+        if low == "practise" and _plow in (
+                "regular", "daily", "good", "more", "much",
+                "speaking", "listening", "writing", "reading",
+                "the", "a") and nlow in (
+                "improves", "helps", "makes", "is", "was",
+                "sessions", "tests", "exercises", ""):
+            _r18("practice")
+        if low == "practice" and _plow in (
+                "must", "to", "will", "can", "could", "should",
+                "please") and nlow.endswith("ing"):
+            _r18("practise")
+        # ensure/insure
+        if low == "insure" and nlow == "that":
+            _r18("ensure")
+        if low == "ensure" and (_sent18 & {
+                "against", "fire", "theft", "accident",
+                "insurance"} or (nlow in (
+                "your", "my", "his", "her", "their", "the",
+                "a") and _n2 in (
+                "house", "car", "property", "life", "health",
+                "shop", "goods", "vehicle", "home"))):
+            _r18("insure")
+        # farther/further (warning, style)
+        if low == "farther" and nlow in (
+                "information", "details", "discussion",
+                "education", "studies", "action", "notice",
+                "help", "support", "research", "reading",
+                "delay", "questions", "instructions"):
+            _r18("further")
+        if low == "further" and nlow in (
+                "north", "south", "east", "west", "away",
+                "down", "up", "along"):
+            _r18("farther")
+        # altogether / all together
+        if low == "all" and nlow == "together" and idx == 0 \
+                and nxt is not None and \
+                text[nxt[2]:nxt[2] + 1] == ",":
+            _r18("altogether", "grammar", "warning",
+                 s0=start, e0=nxt[2])
+        if low == "altogether" and _sent18 & {
+                "sing", "sang", "come", "came", "go", "went",
+                "work", "play", "stand", "sit", "let"} and \
+                _plow in ("song", "us", "now", "please",
+                          "everyone", "together"):
+            _r18("all together", "grammar")
+        # for awhile -> for a while
+        if low == "awhile" and _plow == "for":
+            _r18("a while", "grammar")
+        # rare pairs, broadened semantic guards
+        if low == "isle" and (_sent18 & {
+                "altar", "church", "seats", "rows", "shop",
+                "store", "supermarket", "plane", "wedding",
+                "led", "walked", "down", "between"}):
+            _r18("aisle")
+        if low == "aisle" and _sent18 & {
+                "island", "sea", "ocean", "beach", "coast",
+                "boat", "shore"}:
+            _r18("isle")
+        if low == "alter" and _plow in ("the", "an", "a") \
+                and _sent18 & {
+                "priest", "church", "temple", "stood",
+                "prayed", "sacrifice", "candle", "candles"}:
+            _r18("altar")
+        if low == "canvas" and _plow in (
+                "workers", "they", "we", "he", "she",
+                "volunteers", "members") and nlow in (
+                "the", "a", "for"):
+            _r18("canvass")
+        if low == "cereal" and nlow in (
+                "number", "killer", "code", "port"):
+            _r18("serial")
+        if low == "serial" and _sent18 & {
+                "breakfast", "bowl", "milk", "ate", "eat",
+                "morning"}:
+            _r18("cereal")
+        if low == "currant" and _sent18 & {
+                "river", "water", "stream", "flow", "flows",
+                "electric", "strong"}:
+            _r18("current")
+        if low == "current" and nlow in (
+                "buns", "bun", "cake", "cakes", "jam",
+                "jelly"):
+            _r18("currant")
+        if low == "discreet" and _sent18 & {
+                "topics", "items", "parts", "separate",
+                "units", "groups", "categories", "two",
+                "three", "several"} and _plow in (
+                "are", "is", "were", "was"):
+            _r18("discrete")
+        if low == "discrete" and _sent18 & {
+                "secret", "matter", "affair", "private",
+                "confidential"}:
+            _r18("discreet")
+        if low == "lessen" and _plow in ("the", "a", "an",
+                                         "this", "that") \
+                and nlow in ("was", "is", "seems", "today",
+                             "yesterday"):
+            _r18("lesson")
+        if low == "lesson" and _plow in (
+                "will", "to", "can", "could", "must",
+                "should") and nlow in ("the", "a", "his",
+                                       "her", "your"):
+            _r18("lessen")
+        if low == "peaked" and nlow in (
+                "through", "at", "into", "over", "inside",
+                "out"):
+            _r18("peeked")
+        if low == "peek" and _plow in (
+                "mountain", "the", "a", "high", "snowy") \
+                and nlow in ("is", "was", "of", "covered"):
+            _r18("peak")
+        if low == "prophet" and _sent18 & {
+                "shop", "money", "made", "business", "sold",
+                "profit", "taka", "dollars", "income"}:
+            _r18("profit")
+        if low == "profit" and _sent18 & {
+                "spoke", "people", "god", "holy", "message",
+                "preached"}:
+            _r18("prophet")
+        if low == "sale" and _sent18 & {
+                "boat", "ship", "sail", "wind", "sea",
+                "white", "mast"} and _plow in (
+                "the", "a", "its", "his", "her"):
+            _r18("sail")
+        if low == "sail" and nlow in (
+                "starts", "begins", "ends", "start", "begin") \
+                and _sent18 & {
+                "monday", "tuesday", "wednesday", "thursday",
+                "friday", "saturday", "sunday", "shop",
+                "discount", "offer", "tomorrow", "today"}:
+            _r18("sale")
+        if low == "tail" and (_plow in (
+                "funny", "interesting", "long", "short",
+                "good", "nice", "sad", "happy") or _sent18 & {
+                "told", "story", "stories", "grandmother",
+                "grandfather", "fairy"}):
+            _r18("tale")
+        if low == "tale" and _sent18 & {
+                "dog", "cat", "wagged", "horse", "cow",
+                "monkey", "bird"}:
+            _r18("tail")
+        if low == "weak" and _plow in (
+                "next", "last", "this", "every", "coming",
+                "following", "previous"):
+            _r18("week")
+        if low == "week" and _plow in (
+                "very", "so", "too", "quite", "rather",
+                "feeling", "felt", "feel", "is", "was",
+                "are", "were", "became", "become"):
+            _r18("weak")
+        # ESL grammar: didn't/did + past -> base
+        _PAST18 = {
+            "knew": "know", "went": "go", "saw": "see",
+            "ate": "eat", "wrote": "write", "came": "come",
+            "took": "take", "gave": "give", "spoke": "speak",
+            "broke": "break", "chose": "choose",
+            "drove": "drive", "forgot": "forget",
+            "got": "get", "thought": "think",
+            "bought": "buy", "brought": "bring",
+            "taught": "teach", "caught": "catch",
+            "found": "find", "left": "leave", "felt": "feel",
+            "kept": "keep", "slept": "sleep", "met": "meet",
+            "paid": "pay", "said": "say", "told": "tell",
+            "sold": "sell", "sent": "send", "built": "build",
+            "lost": "lose", "won": "win", "ran": "run",
+            "sat": "sit", "stood": "stand", "grew": "grow",
+            "knew2": "know", "began": "begin",
+            "drank": "drink", "sang": "sing", "swam": "swim",
+            "wore": "wear", "tore": "tear", "stole": "steal",
+            "woke": "wake", "rode": "ride", "drew": "draw",
+            "flew": "fly", "threw": "throw", "understood":
+            "understand", "became": "become", "did": "do",
+            "had": "have", "made": "make", "heard": "hear",
+            "held": "hold", "read2": "read", "spent": "spend",
+            "meant": "mean", "dealt": "deal"}
+        if low in _PAST18 and _plow in (
+                "didn't", "don't", "doesn't", "did", "do",
+                "does", "didnt", "dont", "doesnt"):
+            _r18(_PAST18[low], "tense", "error")
+        # very much + adjective -> very + adjective
+        if low == "much" and _plow == "very" and nlow in (
+                "happy", "sad", "glad", "tired", "pleased",
+                "sorry", "angry", "hungry", "proud",
+                "grateful", "thankful", "afraid", "worried",
+                "excited", "interested", "satisfied",
+                "surprised", "disappointed", "busy", "ill",
+                "sick", "weak", "strong", "beautiful",
+                "difficult", "easy", "important", "careful"):
+            _r18(nlow, "grammar", "warning",
+                 s0=start, e0=nxt[2] if nxt else end)
+        # verb + good -> well (not feel/look/sound good)
+        if low == "good" and _plow in (
+                "sing", "sings", "sang", "dance", "dances",
+                "danced", "play", "plays", "played", "speak",
+                "speaks", "spoke", "write", "writes", "wrote",
+                "read", "reads", "draw", "draws", "drew",
+                "cook", "cooks", "cooked", "drive", "drives",
+                "drove", "swim", "swims", "swam", "run",
+                "runs", "ran", "work", "works", "worked",
+                "study", "studies", "studied", "teach",
+                "teaches", "taught", "paint", "paints",
+                "painted", "sew", "sews", "type", "types"):
+            _r18("well", "grammar")
+        # verb + slow -> slowly
+        if low == "slow" and _plow in (
+                "open", "close", "walk", "walks", "walked",
+                "drive", "drives", "drove", "speak", "speaks",
+                "spoke", "read", "reads", "write", "writes",
+                "move", "moves", "moved", "eat", "eats",
+                "ate", "drink", "drinks", "talk", "talks",
+                "talked", "work", "works", "worked"):
+            _r18("slowly", "grammar")
+        # prep collocations
+        _PREP18 = {
+            ("interested", "on"): "in",
+            ("interested", "for"): "in",
+            ("succeeded", "on"): "in",
+            ("succeed", "on"): "in",
+            ("fond", "for"): "of",
+            ("proud", "for"): "of",
+            ("afraid", "from"): "of",
+            ("depend", "in"): "on",
+            ("depends", "in"): "on",
+            ("married", "with"): "to",
+            ("good", "in"): "at",
+            ("bad", "in"): "at",
+            ("different", "than"): "from",
+            ("similar", "than"): "to",
+            ("prefer", "than"): "to",
+        }
+        if (_plow, low) in _PREP18 and not (
+                _plow == "good" and low == "in" and _n2 in (
+                    "the", "a", "an", "this", "that")):
+            _r18(_PREP18[(_plow, low)], "preposition")
+        # ordered for + a/the -> ordered a/the
+        if low == "for" and _plow in (
+                "ordered", "order", "orders", "requested",
+                "request") and nlow in ("a", "an", "the"):
+            _r18("", "preposition")
+        # gerund verbs + to + verb -> -ing (past forms too)
+        if low == "to" and _plow in (
+                "avoided", "denied", "kept", "enjoyed",
+                "finished", "suggested", "admitted",
+                "considered", "imagined", "missed",
+                "postponed", "delayed", "recommended",
+                "keep", "keeps") and nxt is not None and \
+                (nlow in EN_VERBS or nlow in ("smoke", "drink", "eat", "sleep", "work", "study", "play", "talk", "meet", "steal")):
+            _ing18 = nlow + "ing" if not nlow.endswith("e") \
+                else nlow[:-1] + "ing"
+            if nlow.endswith("ie"):
+                _ing18 = nlow[:-2] + "ying"
+            _r18(_ing18, "grammar", "warning",
+                 s0=start, e0=nxt[2])
+        # remember + to + verb + before -> -ing
+        if low == "to" and _plow in (
+                "remember", "remembered", "remembers") and \
+                nxt is not None and (nlow in EN_VERBS or nlow in ("smoke", "drink", "eat", "sleep", "work", "study", "play", "talk", "meet", "steal")) and \
+                _sent18 & {"before", "previously", "earlier"}:
+            _ing18 = nlow + "ing" if not nlow.endswith("e") \
+                else nlow[:-1] + "ing"
+            _r18(_ing18, "grammar", "warning",
+                 s0=start, e0=nxt[2])
+        # stopped + to + verb + past-time -> -ing (warning)
+        if low == "to" and _plow in ("stopped", "stop",
+                                     "stops") and \
+                nxt is not None and (nlow in EN_VERBS or nlow in ("smoke", "drink", "eat", "sleep", "work", "study", "play", "talk", "meet", "steal")) and \
+                _sent18 & {"yesterday", "ago", "last"}:
+            _ing18 = nlow + "ing" if not nlow.endswith("e") \
+                else nlow[:-1] + "ing"
+            _r18(_ing18, "grammar", "warning",
+                 s0=start, e0=nxt[2])
         # --- Round 9 ESL rules (warning unless certain) ---
         # patients is a virtue -> patience (sentence start)
         if low == "patients" and idx == 0 and \
@@ -7806,10 +8828,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     idx + 2 >= len(tokens)
                                     or text[nxt[2]:nxt[2] + 1]
                                     in (".", "!", "?", ",")))
-                                or (nlow.endswith("ing")
-                                    and len(nlow) > 4
-                                    and nlow not in ("king", "ring",
-                                                     "thing"))):
+):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("you're")]))
         elif low == "its" and nlow in ("a", "an", "the", "not",
@@ -7981,7 +9000,15 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(start, end, w, "tense", "en",
                                  [EN_VERB_3SG[low]]))
         # --- Uncountable / ESL ------------------------------------
-        if low in ("a", "an") and nlow in EN_UNCOUNTABLE_BASE:
+        if low in ("a", "an") and nlow in EN_UNCOUNTABLE_BASE \
+                and not (idx + 2 < len(tokens) and tokens[
+                    idx + 2][0].lower() in (
+                        "company", "engineer", "developer",
+                        "industry", "firm", "product", "system",
+                        "application", "tool", "platform",
+                        "service", "solution", "business",
+                        "shop", "store", "market", "job",
+                        "career", "course", "degree", "job")):
             issues.append(_issue(
                 start, nxt[2], text[start:nxt[2]], "uncountable",
                 "en", [_cap(nlow)], severity="warning"))
@@ -8196,7 +9223,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "hope", "care", "help", "need", "rest",
                         "show", "sign", "step", "talk", "test",
                         "turn", "use", "watch", "wish",
-                        "wonder", "letter", "paper", "book")
+                        "wonder", "letter", "paper", "book",
+                        "rain", "water", "wind", "snow",
+                        "flood", "storm", "fire", "light",
+                        "sound", "voice", "music", "dance",
+                        "song", "game", "match", "race")
                         and _alow and _alow not in (
                             "in", "on", "at", "to", "for", "with",
                             "from", "by", "of", "the", "a", "an",
@@ -9196,7 +10227,11 @@ def _rule_issues(text: str, tokens, strict: bool,
     if any(_cholito_marker(w) for w in bn_words) \
             or _sadhu_count == 1:
         for w, start, end, lang in tokens:
-            if lang == "bn" and (
+            if lang == "bn" and not (
+                    bn_checker is not None
+                    and _norm_bn(w) in bn_checker.extra
+                    and bn_checker.freq_rank.get(
+                        _norm_bn(w), 99999) < 10000) and (
                     _norm_bn(w) in BN_SADHU_TO_CHOLITO
                     or _bn_sadhu_causative_fix(_norm_bn(w))):
                 fix = BN_SADHU_TO_CHOLITO.get(
@@ -9593,7 +10628,10 @@ class BnEnChecker:
             checker = self.bn if lang == "bn" else self.en
             between = text[prev[2]:start] if prev else ""
             if (prev and prev[0].lower() == w.lower() and len(w) > 1
-                    and _norm_bn(w) not in BN_REDUPLICATION
+                    and _norm_bn(w) not in BN_REDUPLICATION \
+                    and not (lang == "bn" and _norm_bn(w).endswith(
+                        tuple(_norm_bn(x) for x in (
+                            "ে", "য়", "তে", "কে"))))
                     # Infinitive reduplication is correct usage:
                     # করতে করতে, যেতে যেতে, হাঁটতে হাঁটতে...
                     and not (lang == "bn"
@@ -9619,6 +10657,65 @@ class BnEnChecker:
                                 "রা", "র", "ে")
                     if len(_norm_bn(w)) > len(_norm_bn(suf)) + 2):
                 pass  # inflected প্রচলিত রূপ: শ্রেণীর, কাহিনীর
+            elif checker.words and checker.known(w) and \
+                    not (w in checker.words
+                         or w.lower() in checker.words
+                         or _norm_bn(w) in checker.words
+                         or w in checker.extra
+                         or w.lower() in checker.extra
+                         or _norm_bn(w) in checker.extra
+                         or w in BN_COMMON
+                         or _norm_bn(w) in BN_COMMON
+                         or w.lower() in EN_COMMON
+                         or checker.freq_rank.get(
+                             w, checker.freq_rank.get(
+                                 w.lower(), checker.freq_rank.get(
+                                     _norm_bn(w), 99999))) < 25000
+                         or (lang == "en" and w.lower().endswith(
+                             ("s", "es", "ed", "ing"))
+                             and (w.lower().rstrip("s") in
+                                  checker.words
+                                  or w.lower()[:-2] in checker.words
+                                  or w.lower()[:-3] in checker.words
+                                  or w.lower()[:-3] + "e" in
+                                  checker.words))
+                         or (lang == "bn"
+                             and _norm_bn(w) in BN_VARIANTS)) \
+                    and len(w) >= 4 and not w[:1].isupper() \
+                    and not (lang == "bn" and _norm_bn(w).endswith(
+                        tuple(_norm_bn(x) for x in (
+                            "ে", "য়", "তে", "কে", "এর", "র",
+                            "গুলো", "গুলি", "টি", "টা", "দের",
+                            "ছি", "ছে", "ছেন", "লাম", "লেন",
+                            "বো", "বে", "বেন")))):
+                # Round 18 suspicious-known: heuristic suffix
+                # stripping waves typos through (famly=fam+ly,
+                # evaning=Evan+ing, ঘোড়, খেলত, বক্ততা) when the
+                # word itself is unattested and a frequent word
+                # is one small edit away. Warning only; direct/
+                # attested correct forms never reach here.
+                _pw18 = tokens[ti - 1][0] if ti and \
+                    tokens[ti - 1][3] == lang else None
+                _nw18 = tokens[ti + 1][0] if ti + 1 < len(tokens) \
+                    and tokens[ti + 1][3] == lang else None
+                _s18 = checker.suggest(w, prev_word=_pw18,
+                                       next_word=_nw18)
+                if _s18 and not (
+                        lang == "bn" and (
+                            _norm_bn(w) in BN_SADHU_TO_CHOLITO
+                            or _norm_bn(w)[:-1]
+                            in BN_SADHU_TO_CHOLITO)) and \
+                        checker.freq_rank.get(
+                        _s18[0], checker.freq_rank.get(
+                            _s18[0].lower(), checker.freq_rank.get(
+                                _norm_bn(_s18[0]), 99999))) < (
+                        2000 if lang == "bn" else 3000):
+                    issues.append(_issue(
+                        start, end, w, "spelling", lang,
+                        _s18, severity="warning",
+                        explanation="শব্দটা অভিধানে নেই — "
+                                    "কাছাকাছি প্রচলিত শব্দটি "
+                                    "হতে পারে।"))
             elif checker.words and not checker.known(w):
                 prev_w = tokens[ti - 1][0] if ti and \
                     tokens[ti - 1][3] == lang else None

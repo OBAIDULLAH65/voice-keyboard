@@ -2059,6 +2059,81 @@ def test_round17_confusables_embedded3():
             _n(right.lower()), (text, hits)
 
 
+def test_round18_benchmark_classes():
+    """Round 18: common confusables, bn case/agreement/join,
+    suspicious-known, FP guards on correct counterparts."""
+    c = get_checker()
+    bad = (
+        ("Your the best player in our team.", "Your",
+         "you're"),
+        ("She walked threw the crowded market.", "threw",
+         "through"),
+        ("He through the ball over the fence.", "through",
+         "threw"),
+        ("He could not breath properly at night.", "breath",
+         "breathe"),
+        ("Please chose a seat near the window.", "chose",
+         "choose"),
+        ("In the passed, letters took weeks.", "passed",
+         "past"),
+        ("Camels live in the hot dessert.", "dessert",
+         "desert"),
+        ("Weather it rains or not, we will go.", "Weather",
+         "whether"),
+        ("I need fewer sugar in my tea.", "fewer", "less"),
+        ("The amount of people was large.", "amount",
+         "number"),
+        ("He lead the team to victory yesterday.", "lead",
+         "led"),
+        ("Insure that the door is locked.", "Insure",
+         "ensure"),
+        ("I didn't knew the answer.", "knew", "know"),
+        ("The famly is big.", "famly", "family"),
+        ("তুমি কী আজ আসবে?", "কী", "কি"),
+        ("আমরা মাঠে খেলে বিকালে।", "খেলে", "খেলি"),
+        ("আমি গিয়েছিল ঢাকায় কাল।", "গিয়েছিল",
+         "গিয়েছিলাম"),
+        ("তুমি বসুন এখানে এখন।", "বসুন", "বসো"),
+        ("আমি করতেপারি কাজটি।", "করতেপারি",
+         "করতে পারি"),
+        ("তিনি বাজারে গিয়াছেন আজ।", "গিয়াছেন",
+         "গিয়েছেন"),
+        ("সে কাজটি করিয়াছে কাল।", "করিয়াছে", "করেছে"),
+        ("আমি বারি ফিরব সন্ধ্যায়।", "বারি", "বাড়ি"),
+        ("তারা ঢাকয় থাকে এখন।", "ঢাকয়", "ঢাকায়"),
+    )
+    for text, word, right in bad:
+        hits = [i for i in c.check(text) if i.word == word]
+        assert hits, (text, c.check(text))
+        def _n(x):
+            return (x.replace("\u09dc", "\u09a1\u09bc")
+                     .replace("\u09dd", "\u09a2\u09bc")
+                     .replace("\u09df", "\u09af\u09bc"))
+        assert _n(hits[0].suggestions[0].lower()) == \
+            _n(right.lower()), (text, hits)
+    good = (
+        "Their house is bigger than ours.",
+        "You're welcome to stay with us.",
+        "Your notebook is on my desk.",
+        "Show your driving licence, please.",
+        "The monsoon rain flooded the low areas.",
+        "We ordered biryani and firni for the guests.",
+        "She walks quickly to school every day.",
+        "আমি মোবাইলে কথা বলছি।",
+        "ঈদের ছুটিতে বাড়ি যাব।",
+        "আমি ছবি তুলতে ভালোবাসি।",
+        "প্রজাপতি ফুলে ফুলে ওড়ে।",
+        "খরায় ফসল নষ্ট হয়েছে।",
+        "সংসদে আইন পাস হয়েছে।",
+        "আমি স্কুলে যাই প্রতিদিন।",
+        "কী সুন্দর ফুল ফুটেছে!",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
