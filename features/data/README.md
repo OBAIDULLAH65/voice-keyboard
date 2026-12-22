@@ -98,8 +98,12 @@ so updated dictionary files can be dropped there without a rebuild.
 
 - Worldwide language packs (2026-12-22): `packs/*.dic.gz/.aff.gz`
   are lazy-download spelling packs built from the LibreOffice
-  dictionaries project (per-language licences GPL/LGPL/MPL/BSD/
-  CC as recorded in `PACKS.md` and `LANGUAGES.md`), pruned to
+  dictionaries project, Debian hunspell/Aspell packages, GNU
+  Aspell dictionaries and wooorm/dictionaries (batch 2,
+  2026-12-22; per-language licences GPL/LGPL/MPL/BSD/CC/MIT/
+  Apache/EUPL/GFDL/public-domain as recorded in `PACKS.md`
+  and `LANGUAGES.md`, licence text verified inside each
+  upstream package), pruned to
   at most 70,000 roots and converted to UTF-8. They are NOT in
   the core app bundle; the app downloads only the user's
   locale/manual packs into `models/`. Licence texts for the

@@ -9,23 +9,33 @@ built packs: `PACKS.md` in this folder.
 
 ## Status summary
 - **Core (bundled in app):** bn, en, hi — ~6 MB data.
-- **Pack-ready (57):** clean-licence verified, pruned to
+- **Pack-ready (79):** clean-licence verified, pruned to
   ≤70,000 roots, gzip lazy-download packs in
   `features/data/packs/` (repo) → served to the app into
   `models/` only when chosen/locale-default. Typical pack
-  0.1–0.3 MB compressed; all 57 together ~14 MB.
+  0.1–0.3 MB compressed; all 79 together ~19 MB.
   Asia: ar, as, mr, te, ta, kn, gu, pa, ne, si, fa, id, vi,
-  th, lo, ko, bo, ku, tr. Europe: es, fr, de, pt, it, nl, pl,
+  th, lo, ko, bo, ku, tr, ml, ms, tl, kk, uz (Cyrillic), hy,
+  ka, tk, az, ckb, dz. Europe: es, fr, de, pt, it, nl, pl,
   cs, uk, ru, bg, hr, sr, bs, sl, sk, da, no, sv, is, gd, br,
-  ca, gl, oc, an, sq, el, lv, lt, et, hu, ro, be, lij.
-  Africa: sw, af. Global: eo.
-- **Planned (196):** registry entry with script/tier/source
+  ca, gl, oc, an, sq, el, lv, lt, et, hu, ro, be, lij, mk, ga,
+  cy, lb, fo, fy, fur, ia, la. Africa: sw, af, am.
+  Oceania: mi. Global: eo.
+  Batch 2 (2026-12-22) sources: Debian (ml, tl, kk, uz, dz),
+  LibreOffice (ckb), wooorm (hy, ka, tk, mk, ga, cy, lb, fo,
+  fy, fur, ia, la), GNU Aspell (ms, az, mi, am) — licence
+  text verified inside each upstream package.
+- **Planned (174):** registry entry with script/tier/source
   candidate; licence must be verified in the data itself
-  before bundling (Urdu rule). Includes ml, or, sa, mai, sat,
+  before bundling (Urdu rule). Includes or, sa, mai, sat,
   ks, sd, doi, mni, brx, kok, ps, bal, skr, hno, brh, scl,
-  khw, thr, tmg, new, dz, tsj, dv, ms, km, my, tl, fil, jv,
-  su, kk, uz, ky, tg, tk, az, hy, ka, fi, zu, gn, ha, yo, ig,
-  am, qu, ay, nah, mi, sm, to, fj, haw and the rest.
+  khw, thr, tmg, new, tsj, dv, km, my, fil, jv, su, ky, tg,
+  fi, zu, gn, ha, yo, ig, qu, ay, nah, sm, to, fj, haw and
+  the rest. Checked 2026-12-22: km/my/ps/jv/su/tg/ha/yo/ig/
+  qu/haw/sm/to/fj/fil have no clean hunspell source in
+  LibreOffice/wooorm/Debian; eu (no licence file in wooorm
+  package), rw (38 MB affix-generated .aff) and ky (Aspell
+  cwl decode unverified) were attempted and not bundled.
 - **Blocked (3):** ur (hunspell-ur licence text unverifiable,
   upstream dead), mn (readme restricts redistribution),
   he (AGPL-3.0+ in a commercial app — licence path undecided).

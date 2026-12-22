@@ -40,16 +40,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 BN_WORD_RE = re.compile(r"[\u0980-\u09FF\u200c\u200d]+")
+# \u0259 = Azerbaijani schwa (ə), outside Latin Extended-A.
 EN_WORD_RE = re.compile(
-    r"[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+"
-    r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+)?")
+    r"[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u0259]+"
+    r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u0259]+)?")
 TOKEN_RE = re.compile(
     r"[\u0980-\u09FF\u200c\u200d]+|"
     r"[\u0900-\u0963\u0970-\u097F\u200c\u200d]+|"
     r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF"
     r"\u200c\u200d]+|"
-    r"[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+"
-    r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+)?")
+    r"[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u0259]+"
+    r"(?:'[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u0259]+)?")
 HI_WORD_RE = re.compile(
     r"[\u0900-\u0963\u0970-\u097F\u200c\u200d]+")
 UR_WORD_RE = re.compile(
