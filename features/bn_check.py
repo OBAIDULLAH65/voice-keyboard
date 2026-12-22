@@ -54,7 +54,7 @@ BN_SUFFIXES = (
     "গুলির", "গুলিতে", "গুলি", "দেরকে", "দের", "টাকে", "টার", "টা",
     "টিকে", "টির", "টি", "টিতে", "টায়", "খানা", "খানি", "খানায়", "এরা", "েরা", "ভাবে", "থেকে", "জন্য",
     "সাথে", "দিয়ে", "করে", "হয়ে", "দেরও", "গুলোও", "কেও", "কেই", "রা",
-    "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো", "গণ",
+    "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো", "গণ", "সহ",
     "য়েরা", "য়ের", "য়ে", "য়েই", "য়েও", "ছিলো",
     # dependent vowel signs + verb endings (স্কুলে, এসেছি, যাবো)
     "েছিলাম", "েছিলেন", "েছিল", "েছি", "েছে", "েছেন", "ছিলাম",
@@ -414,6 +414,10 @@ def _bn_phonetic_key(w: str) -> str:
 # text bundled: a clean small open bigram source was not available
 # without a multi-hundred-MB Wikipedia dump; see DATA notes).
 BN_COLLOCATIONS = {
+    # Round 19 everyday pairs (authored):
+    ("ঈদের", "ছুটিতে"), ("ছুটিতে", "বাড়ি"), ("কবিতা", "আবৃত্তি"),
+    ("তরকারি", "রাঁধলাম"), ("তরকারি", "রাঁধা"), ("আলু", "দিয়ে"),
+    ("বাজেট", "তৈরি"), ("সেতু", "নদীর"),
     ("আসসালামু", "আলাইকুম"), ("কেমন", "আছেন"), ("কেমন", "আছো"),
     ("ভালো", "আছি"), ("ধন্যবাদ", "আপনাকে"), ("বাংলাদেশের", "রাজধানী"),
     ("আগামীকাল", "যাব"), ("গতকাল", "গিয়েছিলাম"), ("এখন", "করছি"),
@@ -1005,6 +1009,14 @@ class SpellChecker:
                 "আমাদের")}:
             if cand.endswith(_verb_end):
                 adj += 0.4
+            # Round 19: after possessive/demonstrative a noun
+            # is expected, not a ো-particle form (আমাদের সেত
+            # -> সেতু, not সেতো; সে তো stays a separate word).
+            if cand.endswith("ো") and cand not in {
+                    _norm_bn(x) for x in (
+                        "ভালো", "বড়ো", "ছোটো", "কালো",
+                        "সাদা", "লাল", "নতুন", "পুরনো")}:
+                adj += 0.45
         if next_word in {_norm_bn(x) for x in (
                 "থেকে", "জন্য", "সাথে", "দিয়ে", "কাছে", "পরে",
                 "আগে", "মধ্যে", "উপরে", "নিচে", "ভিতরে",
@@ -1227,6 +1239,45 @@ class SpellChecker:
                 return best
             return 10 ** 9
 
+        def _morph_attested(c: str) -> bool:
+            # Round 19: stem + real বিভক্তি (নাটক+টি, মিছিল+ে,
+            # ছাত্র+রা) is a real inflected form even when the
+            # exact form is absent from the 30k frequency list;
+            # it must not eat the unattested-candidate penalties
+            # that let নাটকে/মিলে/ছাত্রের outrank the truncation
+            # repair. Stem must itself be attested/common.
+            if self.lang != "bn":
+                return False
+            for suf in ("গুলোকে", "গুলোর", "গুলোতে", "গুলো",
+                        "গুলিকে", "গুলির", "গুলি", "দেরকে",
+                        "দের", "টাকে", "টার", "টা", "টিকে",
+                        "টির", "টিতে", "টি", "তে", "কে",
+                        "এর", "রা", "য়", "ে", "র"):
+                s = _norm_bn(suf)
+                if c.endswith(s) and len(c) > len(s) + 1:
+                    stem = c[:-len(s)]
+                    # Stem-final shape must fit the suffix:
+                    # একসঙ্গেকে/কারাে are nonsense, not
+                    # inflections (test_bn_check round 19).
+                    if suf in ("কে", "তে", "এর", "দের",
+                               "দেরকে") and stem.endswith(
+                            ("ে", "ো", "ৈ", "ৌ")):
+                        continue
+                    if suf == "ে" and stem.endswith(
+                            ("া", "ি", "ী", "ু", "ূ", "ে",
+                             "ো", "ৈ", "ৌ")):
+                        continue
+                    if suf == "য়" and not stem.endswith(
+                            ("া", "ি", "ী", "ু", "ূ", "ে",
+                             "ো", "য়")):
+                        continue
+                    if stem in common or stem in self.extra \
+                            or stem in self.words \
+                            or self.freq_rank.get(stem, 99999) \
+                            < 25000:
+                        return True
+            return False
+
         def _undoubled(c: str) -> bool:
             return any(low[i] == low[i + 1]
                        and c == low[:i] + low[i + 1:]
@@ -1288,12 +1339,14 @@ class SpellChecker:
                                             next_word))
                 if c not in self.words and c not in common \
                         and c not in self.extra \
-                        and self.freq_rank.get(c, 10 ** 9) >= 30000:
+                        and self.freq_rank.get(c, 10 ** 9) >= 30000 \
+                        and not _morph_attested(c):
                     # Unattested inflected form (কারেনে, ভরিতে,
                     # গুডছেন, উচ্চাকাঙ্ক্ষাএ): may rescue empty
                     # suggestions but must not outrank a real
                     # attested/direct word (round 3: 0.30 was
-                    # not enough).
+                    # not enough). Round 19: stem+বিভক্তি forms
+                    # (নাটকটি) are exempt via _morph_attested.
                     s += 0.90
                 if c[:1] != low[:1] and frozenset(
                         (c[:1], low[:1])) not in _BN_CHEAP_PAIRS \
@@ -1315,7 +1368,8 @@ class SpellChecker:
                     s -= 0.35  # cheap confusable swap
                     # (রিক্সা->রিকশা, নদি->নদী)
                 if c not in self.freq_rank and \
-                        c not in self.extra and c not in common:
+                        c not in self.extra and c not in common \
+                        and not _morph_attested(c):
                     s += 1.00  # corpus-unattested candidate
                     # (সব্য/ক্রিপি/খিমা) must not beat an
                     # attested neighbour (সভ্য/কৃষি/ক্ষমা)
@@ -1372,8 +1426,27 @@ class SpellChecker:
             if len(c) == len(low) + 1 and _subseq(low, c):
                 s -= 0.45 if self.lang == "bn" else 0.40
                 if self.lang == "bn" and c.startswith(low) \
-                        and r < 10000:
-                    s -= 0.25
+                        and c[-1] in "ািীুূেো":
+                    # Round 19: pure truncation — typed word is
+                    # the candidate minus its final vowel sign
+                    # (নাটকট->নাটকটি, ছাত্রর->ছাত্ররা,
+                    # তরকার->তরকারি). Strongest typo model;
+                    # unconditional on rank (তরকারি rank 22228
+                    # still lost to তারকার before).
+                    s -= 0.45
+                if self.lang == "bn" and c == low + "র" \
+                        and r < 3000:
+                    s -= 0.40  # শহ->শহর, বাজর->বাজার class
+                if self.lang == "bn" and "্" in c \
+                        and len(c) == len(low) + 1:
+                    # Missing যুক্তাক্ষর between identical
+                    # consonants: আবৃততি->আবৃত্তি.
+                    _i19 = next((i for i in range(len(low))
+                                 if c[:i] == low[:i]
+                                 and c[i] == "্"), None)
+                    if _i19 and 0 < _i19 < len(low) \
+                            and low[_i19 - 1] == low[_i19]:
+                        s -= 0.55
             if len(c) == len(low) \
                     and _skeleton(c) == _skeleton(low) and c != low:
                 s -= 0.25
@@ -1446,6 +1519,14 @@ class SpellChecker:
                 # (measured 2026-12-21 on Wikipedia sentence
                 # probe). Guard the nonsense pattern কারাে
                 # (root ending া + ে) so robustness holds.
+                # Round 19 truncated classifier: দরজট->দরজাটি,
+                # খাতট->খাতাটি (stem-final া and টির ি both
+                # dropped; distance 2 but a real standard form).
+                if c.endswith(_norm_bn("টি")) \
+                        and low.endswith("ট") \
+                        and _direct(c[:-2]) \
+                        and c[:-2][:-1] == low[:-1]:
+                    return True
                 if _damerau(low, c) <= 1 and self.known(c) \
                         and not (c.endswith(("ে", "ো"))
                                  and c[:-1].endswith(
@@ -1462,6 +1543,10 @@ class SpellChecker:
                 # the typo as the inflected form: টিভিত->টিভিতে
                 # (distance 1) must not be dropped just because
                 # টিভি is also offered (measured 2026-12-21).
+                if c.endswith(_norm_bn("টি")) \
+                        and low.endswith("ট") \
+                        and c[:-2][:-1] == low[:-1]:
+                    return False  # দরজাটি is the fix, not noise
                 return " " not in c and not _direct(c) and any(
                     c.endswith(suf) and c[: -len(suf)] in _all
                     and _damerau(low, c[: -len(suf)])
@@ -3869,6 +3954,25 @@ def _bn_pattern_repairs(nw, checker):
         # Consonant stem only: স্কুলতে->স্কুলে, but
         # নথিতে/বৃষ্টিতে/লাইব্রেরিতে are correct as-is.
         add(nw[:-2] + "ে", strict=True)
+    # Truncated classifier stem (round 19): খাতট->খাতাটি,
+    # দরজট->দরজাটি (missing া before ট), নদিট->নদীটি
+    # (stem ি for ী before ট). Repair = known stem + টি;
+    # outside the `if not out` insertion block below, which
+    # earlier repairs (দরজা) would otherwise suppress.
+    if nw.endswith("ট") and len(nw) >= 3 and typed_freq >= 25000:
+        _stem19 = nw[:-1]
+        # stem+া must be the common noun (খাতা/দরজা), not a
+        # rare look-alike (কলমা/গাছা/ফুলা) when the bare stem
+        # is itself the common noun (কলমট->কলমটি).
+        if checker.freq_rank.get(_stem19 + "া", 99999) < 20000 \
+                and checker.freq_rank.get(_stem19, 99999) \
+                > checker.freq_rank.get(_stem19 + "া", 99999):
+            add(_stem19 + "াটি", force=True)
+        if _stem19.endswith("ি") and (
+                _stem19[:-1] + "ী" in checker.words
+                or _stem19[:-1] + "ী" in checker.extra
+                or _stem19[:-1] + "ী" in BN_COMMON):
+            add(_stem19[:-1] + "ীটি", force=True)
     # Round 18: missing vowel sign / chandrabindu / virama
     # (ঢাকয়->ঢাকায়, হারয়ে->হারিয়ে, নির্বচনে->নির্বাচনে,
     # বিমনবন্দর->বিমানবন্দর, মন্দর->মন্দির, পেনসিল->পেন্সিল,
@@ -3889,7 +3993,7 @@ def _bn_pattern_repairs(nw, checker):
             _typed_stem18 = _cand_stem18
             break
     if not out and typed_freq >= 25000 and not nw.endswith(
-            tuple(_norm_bn(x) for x in ("ত্ব", "তা"))) \
+            _norm_bn("ত্ব")) \
             and nw not in BN_COMMON \
             and nw not in checker.extra and not (
             nw.endswith(tuple(_norm_bn(x) for x in (
@@ -3904,7 +4008,7 @@ def _bn_pattern_repairs(nw, checker):
         # ভবনটি) never gets an insertion repair.
         for _i18 in range(1, len(nw)):
             for _ins18 in ("া", "ি", "ী", "ু", "ূ", "ে",
-                           "ো", "ঁ", "্"):
+                           "ো", "ঁ", "্", "ৃ"):
                 _cand18 = nw[:_i18] + _ins18 + nw[_i18:]
                 _stem18 = _cand18
                 for _suf18 in ("য়", "ে", "তে", "কে", "এর",
@@ -4380,8 +4484,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "আজ", "কাল", "এখন", "বাজারে", "স্কুলে",
                         "বাড়িতে", "অফিসে", "গ্রামে", "শহরে",
                         "ঢাকায়", "মাঠে", "দোকানে", "হাসপাতালে",
-                        "আসবে", "যাবে", "খাবে", "করবে",
-                        "গেছে", "এসেছে", "খেয়েছো", "খেয়েছে")}:
+                        "আসবে", "যাবে",
+                        "গেছে", "এসেছে")}:
                 _r18bn("কি")
             # pronoun case: আমি/তুমি/তিনি/আমরা + noun slot
             _CASE18 = {
@@ -4474,11 +4578,52 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "লেখো": "লিখুন"}
             if w in _IMP18B and _subj18 == _norm_bn("আপনি"):
                 _r18bn(_IMP18B[w], "subject-verb")
-            # তুই + তুমি-form -> তুই-form
+            # তুই + তুমি-form -> তুই-form (round 19: full
+            # present paradigm; যাও/খাও only in question/
+            # habitual context, else imperative যা/খা stands)
             _TUI18 = {"করো": "করিস", "বসো": "বসিস",
-                      "বলো": "বলিস", "দেখো": "দেখিস"}
+                      "বলো": "বলিস", "দেখো": "দেখিস",
+                      "আসো": "আসিস", "পড়ো": "পড়িস",
+                      "লেখো": "লিখিস", "শোনো": "শুনিস",
+                      "খেলো": "খেলিস", "থাকো": "থাকিস",
+                      "জানো": "জানিস", "বোঝো": "বুঝিস",
+                      "শেখো": "শিখিস", "পারো": "পারিস",
+                      "ঘুমাও": "ঘুমাস", "কেনো": "কিনিস",
+                      "নাচো": "নাচিস", "হাঁটো": "হাঁটিস",
+                      "আছো": "আছিস", "হও": "হোস"}
+            _TUI19Q = {"যাও": "যাস", "খাও": "খাস",
+                       "চাও": "চাস", "দাও": "দিস",
+                       "নাও": "নিস", "পাও": "পাস"}
             if w in _TUI18 and _subj18 == _norm_bn("তুই"):
                 _r18bn(_TUI18[w], "subject-verb")
+            if w in _TUI19Q and _subj18 == _norm_bn("তুই") \
+                    and _bn_sent & {_norm_bn(x) for x in (
+                        "কোথায়", "কখন", "কেন", "কী", "কি",
+                        "প্রতিদিন", "রোজ", "কবে", "কেমন")}:
+                # এখন/আজ/কাল excluded: তুই এখন বাড়ি যাও is
+                # imperative (যা), not present (যাস).
+                _r18bn(_TUI19Q[w], "subject-verb")
+            # আপনি/তুমি + তুই-form -> আপনি/তুমি-form
+            _TUI19A = {"যাস": "যান", "খাস": "খান",
+                       "করিস": "করেন", "বসিস": "বসেন",
+                       "বলিস": "বলেন", "দেখিস": "দেখেন",
+                       "আসিস": "আসেন", "পড়িস": "পড়েন",
+                       "খেলিস": "খেলেন", "থাকিস": "থাকেন",
+                       "জানিস": "জানেন", "চাস": "চান",
+                       "দিস": "দেন", "নিস": "নেন",
+                       "আছিস": "আছেন", "হোস": "হন"}
+            _TUI19T = {"যাস": "যাও", "খাস": "খাও",
+                       "করিস": "করো", "বসিস": "বসো",
+                       "বলিস": "বলো", "দেখিস": "দেখো",
+                       "আসিস": "আসো", "পড়িস": "পড়ো",
+                       "খেলিস": "খেলো", "থাকিস": "থাকো",
+                       "জানিস": "জানো", "চাস": "চাও",
+                       "দিস": "দাও", "নিস": "নাও",
+                       "আছিস": "আছো", "হোস": "হও"}
+            if w in _TUI19A and _subj18 == _norm_bn("আপনি"):
+                _r18bn(_TUI19A[w], "subject-verb")
+            if w in _TUI19T and _subj18 == _norm_bn("তুমি"):
+                _r18bn(_TUI19T[w], "subject-verb")
             # joined words: verb-তে + পারি/চায়, কেমন/ভালো+আছি,
             # ধন্যবাদ+তোমাকে (function-word second half)
             _JOIN2 = ("পারি", "পারে", "পারো", "পারেন", "চাই",
@@ -4613,7 +4758,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                                   "নিয়ে", "খুব"), ()),
                 ("তাল", "তালা", ("লাগিয়ে", "লাগাও", "খুলে",
                                   "দিয়ে", "মেরে"), ()),
-                ("জুত", "জুতা", ("জোড়া", "কিনেছি", "পরে",
+                ("জুত", "জুতো", ("জোড়া", "কিনেছি", "পরে",
                                   "নিয়ে", "খুঁজছেন"), ()),
                 ("পাড়", "পাড়া", ("দেখতে", "গেলাম", "নিয়ে"), ()),
                 ("খাত", "খাতা", ("নিয়ে", "কিনেছি", "লিখি",
@@ -4661,6 +4806,80 @@ def _rule_issues(text: str, tokens, strict: bool,
                             _norm_bn(x) for x in _nx18}):
                     _r18bn(_fx18, "spelling")
                     break
+            # --- Round 19 bn rules ---
+            # Truncated plural রা in subject slot with plural
+            # marker (ছাত্রর মাঠে খেলছে সবাই, শিক্ষকর সভায়
+            # বসেছেন, দর্শকর হাততালি দিল সবাই): typed র-final
+            # noun, repair appends া. Genitive ছাত্রর বই has
+            # no plural marker and is never flagged.
+            if nw.endswith("র") and len(nw) >= 3 \
+                    and bn_checker is not None \
+                    and bn_checker.known(nw + "া") \
+                    and nw[:-1] in bn_checker.words \
+                    and idx <= 1 and _bn_sent & {
+                        _norm_bn(x) for x in (
+                            "সবাই", "বসেছেন", "এসেছেন",
+                            "গেছেন", "খেলছেন", "করছেন",
+                            "দিলেন", "বললেন", "তারা",
+                            "সকলে", "একসঙ্গে")}:
+                _r18bn(w + "া", "spelling")
+            # Truncated classifier ট (আমট পাকা ছিল): stem is a
+            # known noun, typed form unattested, stem+টি real.
+            if nw.endswith("ট") and len(nw) >= 3 \
+                    and bn_checker is not None \
+                    and nw not in bn_checker.extra \
+                    and nw not in BN_COMMON \
+                    and bn_checker.freq_rank.get(nw, 99999) \
+                    >= 25000 \
+                    and bn_checker.known(nw + _norm_bn("ি")):
+                _stem19 = nw[:-1]
+                if bn_checker.freq_rank.get(
+                        _stem19 + "া", 99999) < 20000 \
+                        and bn_checker.freq_rank.get(
+                            _stem19, 99999) > bn_checker \
+                        .freq_rank.get(_stem19 + "া", 99999):
+                    _r18bn(_stem19 + "াটি", "spelling")
+                elif _stem19.endswith("ি") and (
+                        _stem19[:-1] + "ী" in bn_checker.words
+                        or _stem19[:-1] + "ী"
+                        in bn_checker.extra):
+                    _r18bn(_stem19[:-1] + "ীটি", "spelling")
+                elif nw[:-1] in bn_checker.words \
+                        and bn_checker.freq_rank.get(
+                            nw[:-1], 99999) < 10000:
+                    _r18bn(w + "ি", "spelling")
+            # বেঁধে (tie) vs বেধে (pierce): tie-object in
+            # sentence decides; কাঁটা বেধেছে পায়ে never flags.
+            _BEDH19 = {"বেধে": "বেঁধে", "বেধেছে": "বেঁধেছে",
+                       "বেধেছেন": "বেঁধেছেন",
+                       "বেধেছি": "বেঁধেছি",
+                       "বেধেছো": "বেঁধেছো",
+                       "বেধে।": "বেঁধে"}
+            if w in _BEDH19 and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "বাসা", "দড়ি", "নৌকা", "গরু",
+                        "ছাগল", "চুল", "গাঁট", "বোঝা",
+                        "খুঁটি", "বেড়া", "পুঁটলি")}:
+                _r18bn(_BEDH19[w], "spelling")
+            # পড়া (read/fall) vs পরা (wear): object field.
+            _POR19 = {"পড়ে": "পরে", "পড়ি": "পরি",
+                      "পড়ো": "পরো", "পড়েন": "পরেন",
+                      "পড়ছি": "পরছি", "পড়েছে": "পরেছে"}
+            _POR19B = {"পরে": "পড়ে", "পরি": "পড়ি",
+                       "পরো": "পড়ো", "পরেন": "পড়েন",
+                       "পরছি": "পড়ছি", "পরেছে": "পড়েছে"}
+            if w in _POR19 and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "জামা", "শাড়ি", "পাঞ্জাবি", "টুপি",
+                        "চশমা", "জুতা", "জুতো", "পোশাক",
+                        "কাপড়", "ঘড়ি", "আংটি", "হার")}:
+                _r18bn(_POR19[w], "confusable")
+            if w in _POR19B and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "বই", "পত্রিকা", "গল্প", "উপন্যাস",
+                        "কবিতা", "চিঠি", "কাগজ", "প্রবন্ধ",
+                        "নাটক", "পাঠ")}:
+                _r18bn(_POR19B[w], "confusable")
             # সাধু infinitive stem+ত before motion/modal verb:
             # খেলত গেলাম -> খেলতে, গাইত পারে -> গাইতে.
             if nw.endswith("ত") and len(nw) >= 4 and not \
@@ -7988,6 +8207,62 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "long", "short", "quick") and nlow in (
                 "", "and", "of", "before", "after"):
             _r18("breath")
+        # --- Round 19 en semantic/slot guards (warning) ---
+        # affect in noun slot -> effect (a good affect)
+        if low == "affect" and _plow in (
+                "a", "an", "the", "good", "bad", "great",
+                "strong", "positive", "negative", "side",
+                "harmful", "desired", "immediate", "lasting",
+                "no", "any", "little", "much"):
+            _r18("effect")
+        # accept after motion/quantifier -> except
+        if low == "accept" and (_plow in (
+                "came", "come", "comes", "went", "go",
+                "arrived", "everyone", "everybody", "nobody",
+                "all", "everything", "nothing", "anyone")
+                or nlow == "for"):
+            _r18("except")
+        # counsel + meeting/members -> council
+        if low == "counsel" and nlow in (
+                "meeting", "members", "member", "election",
+                "elections", "office", "chairman", "room"):
+            _r18("council")
+        # all ready + past participle -> already
+        if low == "all" and nlow == "ready" and _n2 in (
+                "finished", "done", "gone", "started",
+                "left", "arrived", "eaten", "written",
+                "read", "paid", "sent", "taken", "given"):
+            _r18("already", "grammar", "warning",
+                 s0=start, e0=nxt[2] if nxt else end)
+        # dairy in writing slot -> diary; angle animate -> angel
+        if low == "dairy" and (_sent18 & {
+                "wrote", "writing", "write", "writes",
+                "entry", "entries", "daily", "journal"}
+                or _plow in ("her", "his", "my", "your")) \
+                and not (_sent18 & {
+                    "milk", "farm", "cow", "cows", "cheese",
+                    "products", "shop"}):
+            _r18("diary")
+        if low == "angle" and nlow in (
+                "drew", "sang", "flew", "appeared", "spoke",
+                "smiled", "came", "stood", "watched",
+                "guarded", "descended"):
+            _r18("angel")
+        # farer (rare comparative) as person object -> farmer;
+        # wadding in wedding field -> wedding. Correct uses
+        # (farer shore, cotton wadding) have no such slot.
+        if low == "farer" and _sent18 & {
+                "bring", "call", "ask", "asked", "told",
+                "met", "meet", "help", "helped", "visit"}:
+            _r18("farmer", "spelling")
+        if low == "wadding" and _sent18 & {
+                "yesterday", "evening", "invitation",
+                "ceremony", "bride", "groom", "married",
+                "talking", "attended", "celebrated"} \
+                and not (_sent18 & {
+                    "cotton", "cushion", "filled", "jacket",
+                    "padding", "quilt"}):
+            _r18("wedding", "spelling")
         # chose in imperative/modal slot -> choose
         if low == "chose" and (_plow in (
                 "please", "to", "will", "can", "could", "must",
@@ -9853,6 +10128,49 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(
                 _after[1], _after[2], _after[0], "grammar",
                 "en", [_EN_ADV_ADJ[_alow]], severity="warning",
+                explanation="ক্রিয়ার পরে adverb বসে।"))
+        _ADV19 = dict(_EN_ADV_ADJ, good="well", bad="badly")
+        _ACT19 = ("speak", "speaks", "spoke", "drive",
+                  "drives", "drove", "sing", "sings", "sang",
+                  "dance", "dances", "danced", "run", "runs",
+                  "ran", "walk", "walks", "walked", "write",
+                  "writes", "wrote", "read", "reads", "work",
+                  "works", "worked", "play", "plays",
+                  "played", "talk", "talks", "talked",
+                  "swim", "swims", "swam", "cook", "cooks",
+                  "cooked", "teach", "teaches", "taught")
+        if low in _ACT19 and nlow in (
+                "very", "so", "really", "too") \
+                and _alow in _ADV19 \
+                and _ADV19[_alow] != _alow:
+            issues.append(_issue(
+                _after[1], _after[2], _after[0], "grammar",
+                "en", [_ADV19[_alow]], severity="warning",
+                explanation="ক্রিয়ার পরে adverb বসে।"))
+        if low in _ACT19 and nlow in (
+                "english", "bangla", "bengali", "hindi",
+                "arabic", "music", "football", "cricket") \
+                and _alow in ("very", "so", "really") \
+                and idx + 3 < len(tokens) \
+                and tokens[idx + 3][0].lower() in _ADV19:
+            _t19 = tokens[idx + 3]
+            issues.append(_issue(
+                _t19[1], _t19[2], _t19[0], "grammar", "en",
+                [_ADV19[_t19[0].lower()]],
+                severity="warning",
+                explanation="ক্রিয়ার পরে adverb বসে।"))
+        if low in ("open", "close", "opened", "closed",
+                   "opens", "closes") and nlow in (
+                "the", "a", "an", "this", "that") \
+                and idx + 3 < len(tokens) \
+                and tokens[idx + 3][0].lower() in (
+                    "slow", "quick", "careful", "quiet",
+                    "gentle") and idx + 4 >= len(tokens):
+            _t19 = tokens[idx + 3]
+            issues.append(_issue(
+                _t19[1], _t19[2], _t19[0], "grammar", "en",
+                [_ADV19[_t19[0].lower()]],
+                severity="warning",
                 explanation="ক্রিয়ার পরে adverb বসে।"))
         if low in ("tastes", "taste", "smells", "smell") and \
                 nlow == "well" and _plow in (

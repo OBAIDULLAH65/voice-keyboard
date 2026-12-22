@@ -2134,6 +2134,64 @@ def test_round18_benchmark_classes():
         assert not errs, (text, errs)
 
 
+
+def test_round19_ranking_and_classes():
+    # Round 19: bn truncation/morph ranking, তুই paradigm,
+    # পড়া/পরা + বেঁধে semantic, en adverb + slot guards.
+    # Correct counterparts must stay error-free.
+    c = get_checker()
+    import unicodedata
+    def _norm_bn(x):
+        return unicodedata.normalize("NFC", x).replace(
+            "\u09dc", "\u09a1\u09bc").replace(
+            "\u09dd", "\u09a2\u09bc").replace(
+            "\u09df", "\u09af\u09bc")
+    cases = (
+        ("কলমট টেবিলে রাখা আছে।", "কলমট", "কলমটি"),
+        ("দরজট খোলা ছিল রাতে।", "দরজট", "দরজাটি"),
+        ("নদিট শুকিয়ে গেছে গ্রীষ্মে।", "নদিট", "নদীটি"),
+        ("ছাত্রর মাঠে খেলছে সবাই।", "ছাত্রর", "ছাত্ররা"),
+        ("কষি কাজে বৃষ্টি দরকার।", "কষি", "কৃষি"),
+        ("তুই কখন যাও বাড়িতে?", "যাও", "যাস"),
+        ("আপনি কাল যাস তো?", "যাস", "যান"),
+        ("সে জামা পড়ে বের হলো।", "পড়ে", "পরে"),
+        ("আমি বই পরি প্রতিদিন।", "পরি", "পড়ি"),
+        ("গাছে পাখি বাসা বেধেছে।", "বেধেছে", "বেঁধেছে"),
+        ("She sings very good.", "good", "well"),
+        ("He runs very quick in races.", "quick", "quickly"),
+        ("Please open the door slow.", "slow", "slowly"),
+        ("The medicine had a good affect.", "affect", "effect"),
+        ("Everyone came accept Rahim today.", "accept",
+         "except"),
+        ("The counsel meeting starts at ten.", "counsel",
+         "council"),
+        ("She wrote in her dairy daily.", "dairy", "diary"),
+    )
+    for text, wrong, right in cases:
+        hits = [i for i in c.check(text)
+                if _norm_bn(i.word) == _norm_bn(wrong)]
+        assert hits and hits[0].suggestions \
+            and _norm_bn(hits[0].suggestions[0]) \
+            == _norm_bn(right), (text, hits)
+    good = (
+        "কলমটি টেবিলে রাখা আছে।", "দরজাটি খোলা ছিল রাতে।",
+        "ছাত্ররা মাঠে খেলছে সবাই।", "কৃষি কাজে বৃষ্টি দরকার।",
+        "তুই কখন যাস বাড়িতে?", "তুই এখন বাড়ি যা।",
+        "আপনি কাল যান তো?", "সে জামা পরে বের হলো।",
+        "আমি বই পড়ি প্রতিদিন।", "কাঁটা বেধেছে পায়ে আমার।",
+        "তুমি কী খাবে এখন?", "বন্ধুসহ তিনি মেলায় গেলেন।",
+        "ভবনটা অনেক উঁচু এখন।", "জুতা কিনলাম বাজার থেকে।",
+        "She sings very well.", "The soup looks very good.",
+        "She feels very good after rest.",
+        "Cotton wadding filled the cushion.",
+        "The council meeting starts at ten.",
+        "She wrote in her diary daily.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
