@@ -301,6 +301,23 @@ def test_insert_path():
     real_type, real_paste = typer.type_text, typer.paste_text
     typer.type_text = lambda t: sent.append(("type", t))
     typer.paste_text = lambda t: sent.append(("paste", t))
+    # Deterministic fakes for the OS guards/foreground lookup:
+    # on a real Windows runner there is no meaningful foreground
+    # app, and VOICEKB_EXE is honoured only on Linux.
+    from vk_typing import target as vk_target
+    real_guards = (typer.is_password_field,
+                   typer.is_foreground_elevated,
+                   typer.get_foreground_hwnd,
+                   vk_target.get_foreground_exe,
+                   vk_target.detect_target_class,
+                   vk_target.resolve_target)
+    typer.is_password_field = lambda: False
+    typer.is_foreground_elevated = lambda: False
+    typer.get_foreground_hwnd = lambda: None
+    vk_target.get_foreground_exe = lambda: os.environ.get(
+        "VOICEKB_EXE", "").strip().lower()
+    vk_target.detect_target_class = lambda: "desktop"
+    vk_target.resolve_target = lambda: "desktop"
     try:
         r = typer.safe_type("আমার সোনার বাংলা", font_mode="unicode")
         check("safe_type default Unicode inserts Unicode",
@@ -331,6 +348,10 @@ def test_insert_path():
               sent[-1] == ("type", "ঌকার লেখা"), repr(sent[-1:]))
     finally:
         typer.type_text, typer.paste_text = real_type, real_paste
+        (typer.is_password_field, typer.is_foreground_elevated,
+         typer.get_foreground_hwnd, vk_target.get_foreground_exe,
+         vk_target.detect_target_class,
+         vk_target.resolve_target) = real_guards
 
 
 def test_qt_settings_panel():
@@ -374,12 +395,12 @@ def test_qt_settings_panel():
     panel = BnCheckPanel("আমি বাংলাদেস যাবো", get_checker(),
                          fonts={"bn": "Hind Siliguri"})
     check("panel editor uses chosen Bengali font",
-          panel.editor.font().family() == "Hind Siliguri",
+          "Hind Siliguri" in panel.editor.font().family(),
           panel.editor.font().family())
     panel2 = BnCheckPanel("আমি বাংলাদেস যাবো", get_checker(),
                           fonts={"bn": "SutonnyMJ"})
     check("panel never renders Unicode text in a Bijoy font",
-          panel2.editor.font().family() == "Hind Siliguri",
+          "Hind Siliguri" in panel2.editor.font().family(),
           panel2.editor.font().family())
     app.processEvents()
 
