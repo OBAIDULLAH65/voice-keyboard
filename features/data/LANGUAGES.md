@@ -86,8 +86,8 @@ English is the default second language; manual choice wins.
   gzip packs.
 
 ## Tiered depth
-- Tier 1 full grammar: bn, en, hi, ur (done), ar (pack
-  now, grammar next).
+- Tier 1 full grammar: bn, en, hi, ur, ar (all done;
+  ar grammar basics 2026-12-22, see Arabic notes).
 - Tier 2 spelling + basic grammar: major world/Asian
   languages (es, fr, de, pt, it, ru, tr, id, ms, vi, th, fa,
   mr, ta, te, gu, pa, kn, ml, ne, si, ko, as, ps, km, my…).
@@ -115,6 +115,23 @@ correct-text FP 0/215. Not covered: reflexive اپنا (میری ماں
 is also correct), honorific verb choice, subjunctive/
 imperative agreement beyond auxiliaries, compound-verb and
 subordinate-clause agreement, unknown-name gender.
+
+## Arabic notes
+Arabic grammar basics added 2026-12-22 (authored slot rules in
+bn_check.py, warning-only, only when Arabic selected and Urdu
+not — same script): demonstrative/adjective/relative/كان-ليس
+gender, pronoun-verb person (present+past, أنت never judged —
+ambiguous without diacritics), plural/dual agreement, non-human
+plural feminine-singular, verb-first singular, لم + past,
+subjunctive ون -> وا, إضافة definite first term, ة written ه
+(definite only — indefinite can be possessive), standard
+variants (الى -> إلى), repeated function word. Authored
+ar_extra.txt (7,131 common MSA forms: definite/possessive/
+plural/verb forms the ar pack missed — الكتاب/الولد were
+warning-flagged before). Probes: dev 44/44, holdout 42/42 +
+36/36, correct-text FP 0/245. Not covered: case endings
+(إعراب, usually unwritten), broken-plural generation beyond
+listed plurals, weak-verb imperatives, dialect Arabic.
 
 ## Adding a language (checklist)
 1. Registry entry (script, stem, tier, size, source/licence).

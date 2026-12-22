@@ -16091,6 +16091,531 @@ def _ur_grammar_issues(text, tokens):
     return issues
 
 
+# Arabic grammar (Tier-1, conservative slot rules; warning only,
+# accept-only, correct sentences must stay clean — probe-tested
+# 2026-12-22). Runs only when the user selected Arabic and not
+# Urdu: Arabic script is ambiguous (Urdu/Persian/Pashto share
+# it), so unselected text is never grammar-flagged. Authored
+# word lists (standard MSA spellings, no copied text). Unknown
+# words/names never trigger a rule: every rule needs a known
+# slot word. Diacritised text simply does not match the lists
+# and stays silent.
+_AR_MASC_NOUNS = {
+    "كتاب", "بيت", "ولد", "رجل", "طالب", "معلم", "باب", "قلم",
+    "مكتب", "وقت", "يوم", "عام", "شهر", "بلد", "طريق", "سوق",
+    "مسجد", "عمل", "درس", "سؤال", "جواب", "اسم", "صديق", "أخ",
+    "أب", "ابن", "طبيب", "مهندس", "كاتب", "شاعر", "ملك", "أمير",
+    "جبل", "نهر", "بحر", "مطر", "هواء", "صباح", "مساء", "ليل",
+    "نهار", "قلب", "عقل", "وجه", "رأس", "مستشفى", "شاي", "ماء",
+    "موت", "سلام", "طعام", "خبز", "أرز", "لحم", "سمك", "هاتف",
+    "حاسوب", "تلفاز", "مفتاح", "كرسي", "سرير", "جدار", "سقف",
+    "مطبخ", "حمام", "شارع", "جسر", "مطار", "فندق", "مطعم",
+    "متجر", "بنك", "مصنع", "حقل", "بستان", "قمر", "نجم",
+    "كوكب", "ثلج", "حر", "برد", "ضوء", "صوت", "لون", "حجم",
+    "عدد", "ثمن", "مال", "ذهب", "فضة", "حديد", "خشب", "ورق",
+    "زجاج", "قماش", "جلد", "شعر", "جسم", "دم", "عظم", "جلد",
+    "فم", "أنف", "صدر", "ظهر", "بطن", "كتف", "إصبع", "ظفر",
+    "حذاء", "ثوب", "قميص", "بنطال", "معطف", "قبعة", "خاتم",
+    "سوار", "عقد", "حزام", "جيب", "زر", "خيط", "إبرة",
+}
+_AR_FEM_NOUNS = {
+    "سيارة", "مدرسة", "بنت", "امرأة", "طالبة", "معلمة", "جامعة",
+    "مدينة", "غرفة", "طاولة", "كلمة", "لغة", "سنة", "ساعة",
+    "شمس", "أرض", "سماء", "قصة", "رسالة", "صورة", "حديقة",
+    "مكتبة", "شركة", "حكومة", "دولة", "قرية", "جزيرة", "محطة",
+    "طائرة", "سفينة", "دراجة", "حقيبة", "نافذة", "شجرة", "زهرة",
+    "قهوة", "أم", "أخت", "ابنة", "طبيبة", "مهندسة", "كاتبة",
+    "ملكة", "أميرة", "يد", "عين", "أذن", "نار", "ريح", "حرب",
+    "حياة", "ليلة", "وجبة", "فاكهة", "تفاحة", "برتقالة", "موزة",
+    "عنبة", "خضرة", "بطاطا", "طماطم", "خيارة", "جزرة", "بصلة",
+    "ملعقة", "شوكة", "سكينة", "زجاجة", "علبة", "صابونة", "منشفة",
+    "وسادة", "بطانية", "مرآة", "سجادة", "ستارة", "لمبة", "شمعة",
+    "ورقة", "صفحة", "جريدة", "مجلة", "رواية", "قصيدة", "أغنية",
+    "موسيقى", "لوحة", "لعبة", "كرة", "دمية", "هدية", "حفلة",
+    "رحلة", "زيارة", "إجازة", "عطلة", "وظيفة", "مهنة", "حرفة",
+    "صناعة", "تجارة", "زراعة", "رياضة", "سباحة", "قراءة", "كتابة",
+    "دراسة", "معرفة", "حكمة", "قوة", "سرعة", "حركة", "راحة",
+    "صحة", "سعادة", "حرية", "عدالة", "حقيقة", "فكرة", "خطة",
+    "مشكلة", "نتيجة", "بداية", "نهاية", "لحظة", "دقيقة", "ثانية",
+    "فترة", "مرحلة", "درجة", "قيمة", "كمية", "مسافة", "مساحة",
+    "جهة", "زاوية", "دائرة", "نقطة", "خطوة", "كلمة", "جملة",
+    "فقرة", "مقدمة", "خاتمة", "قاعدة", "طريقة", "وسيلة", "غاية",
+}
+# ة-final masculine names/titles: never treat as feminine.
+_AR_TA_MASC = {"حمزة", "أسامة", "طلحة", "معاوية", "خليفة",
+               "علامة", "رحالة", "نسابة"}
+_AR_ADJ_PAIRS = {  # masc -> fem (regular ة feminines only)
+    "جميل": "جميلة", "كبير": "كبيرة", "صغير": "صغيرة",
+    "جديد": "جديدة", "قديم": "قديمة", "سريع": "سريعة",
+    "بطيء": "بطيئة", "سهل": "سهلة", "صعب": "صعبة",
+    "قريب": "قريبة", "بعيد": "بعيدة", "طويل": "طويلة",
+    "قصير": "قصيرة", "مجتهد": "مجتهدة", "نشيط": "نشيطة",
+    "ذكي": "ذكية", "قوي": "قوية", "ضعيف": "ضعيفة",
+    "سعيد": "سعيدة", "حزين": "حزينة", "نظيف": "نظيفة",
+    "واسع": "واسعة", "ضيق": "ضيقة", "حار": "حارة",
+    "بارد": "باردة", "لذيذ": "لذيذة", "مهم": "مهمة",
+    "مشهور": "مشهورة", "معروف": "معروفة", "غني": "غنية",
+    "فقير": "فقيرة", "كريم": "كريمة", "بخيل": "بخيلة",
+    "صادق": "صادقة", "أمين": "أمينة",
+    "هادئ": "هادئة", "مفتوح": "مفتوحة", "مغلق": "مغلقة",
+    "جاهز": "جاهزة", "متعب": "متعبة", "مريض": "مريضة",
+    "صحيح": "صحيحة", "ثقيل": "ثقيلة", "خفيف": "خفيفة",
+    "رخيص": "رخيصة", "غال": "غالية", "حلو": "حلوة",
+"ناعم": "ناعمة", "خشن": "خشنة",
+    "لامع": "لامعة", "مظلم": "مظلمة", "مضيء": "مضيئة",
+    "آمن": "آمنة", "خطير": "خطيرة", "مفيد": "مفيدة",
+    "ضار": "ضارة", "نافع": "نافعة", "كامل": "كاملة",
+    "ناقص": "ناقصة", "تام": "تامة", "واضح": "واضحة",
+    "غامض": "غامضة", "بسيط": "بسيطة", "معقد": "معقدة",
+    "حر": "حرة", "أسير": "أسيرة", "حي": "حية",
+    "ميت": "ميتة", "نائم": "نائمة", "يقظ": "يقظة",
+    "جائع": "جائعة", "عطشان": "عطشانة", "شبعان": "شبعانة",
+}
+_AR_ADJ_FEM = {v: k for k, v in _AR_ADJ_PAIRS.items()}
+# (هو present, هو past); other persons generated, overrides below.
+_AR_VERBS = [
+    ("يذهب", "ذهب"), ("يدرس", "درس"), ("يكتب", "كتب"),
+    ("يقرأ", "قرأ"), ("يعمل", "عمل"), ("يلعب", "لعب"),
+    ("يسكن", "سكن"), ("يسافر", "سافر"), ("يرجع", "رجع"),
+    ("يخرج", "خرج"), ("يدخل", "دخل"), ("يجلس", "جلس"),
+    ("يستيقظ", "استيقظ"), ("يأكل", "أكل"), ("يشرب", "شرب"),
+    ("يتكلم", "تكلم"), ("يستمع", "استمع"), ("يشاهد", "شاهد"),
+    ("يتعلم", "تعلم"), ("ينجح", "نجح"), ("يساعد", "ساعد"),
+    ("يبدأ", "بدأ"), ("يفتح", "فتح"), ("يغلق", "أغلق"),
+    ("يسأل", "سأل"), ("يفكر", "فكر"), ("يعرف", "عرف"),
+    ("يفهم", "فهم"), ("يحفظ", "حفظ"), ("يضحك", "ضحك"),
+    ("يبكي", "بكى"), ("يسبح", "سبح"), ("يركض", "ركض"),
+    ("يمشي", "مشى"), ("يجري", "جرى"), ("يقفز", "قفز"),
+    ("يسقط", "سقط"), ("يصل", "وصل"), ("يقف", "وقف"),
+    ("ينام", "نام"), ("يزور", "زار"), ("يبيع", "باع"),
+    ("يأتي", "أتى"), ("يجيء", "جاء"), ("يريد", "أراد"),
+    ("يستطيع", "استطاع"), ("يحب", "أحب"), ("يجيب", "أجاب"),
+    ("يشتري", "اشترى"), ("ينتهي", "انتهى"), ("يبقى", "بقي"),
+    ("يجد", "وجد"), ("يأخذ", "أخذ"), ("يضع", "وضع"),
+    ("يرى", "رأى"), ("يسمع", "سمع"), ("ينظر", "نظر"),
+    ("يبحث", "بحث"), ("يحاول", "حاول"), ("يستعمل", "استعمل"),
+    ("يستخدم", "استخدم"), ("يختار", "اختار"), ("ينتظر", "انتظر"),
+    ("يتذكر", "تذكر"), ("ينسى", "نسي"), ("يتمنى", "تمنى"),
+    ("يأمل", "أمل"), ("يخاف", "خاف"), ("يغضب", "غضب"),
+    ("يفرح", "فرح"), ("يحزن", "حزن"), ("يتعب", "تعب"),
+    ("يمرض", "مرض"), ("يشفى", "شفي"), ("يموت", "مات"),
+    ("يعيش", "عاش"), ("يولد", "ولد"), ("يكبر", "كبر"),
+    ("يصغر", "صغر"), ("يزيد", "زاد"), ("ينقص", "نقص"),
+    ("يتغير", "تغير"), ("يتحرك", "تحرك"), ("يتوقف", "توقف"),
+    ("يستمر", "استمر"), ("يحدث", "حدث"), ("يقع", "وقع"),
+    ("يظهر", "ظهر"), ("يختفي", "اختفى"), ("يبدو", "بدا"),
+]
+# Irregular generated forms: pres -> {person: form}
+_AR_VERB_OVERRIDES = {
+    "يأتي": {"أنتِ": "تأتين", "أنا": "آتي", "أنت": "تأتي", "هي": "تأتي",
+             "نحن": "نأتي", "هم": "يأتون", "هن": "يأتين",
+             "أنتم": "تأتون", "أنتن": "تأتين",
+             "dual_m": "يأتيان", "dual_f": "تأتيان",
+             "subj_pl": "يأتوا"},
+    "يجيء": {"أنتِ": "تجيئين", "أنا": "أجيء", "هي": "تجيء", "نحن": "نجيء",
+             "هم": "يجيئون", "هن": "يجيئن", "أنتم": "تجيئون",
+             "أنتن": "تجيئن", "dual_m": "يجيئان",
+             "dual_f": "تجيئان", "subj_pl": "يجيئوا"},
+    "يرى": {"أنتِ": "ترين", "أنا": "أرى", "هي": "ترى", "نحن": "نرى",
+            "هم": "يرون", "هن": "يرين", "أنتم": "ترون",
+            "أنتن": "ترين", "dual_m": "يريان",
+            "dual_f": "تريان", "subj_pl": "يروا"},
+    "يبقى": {"أنتِ": "تبقين", "أنا": "أبقى", "هي": "تبقى", "نحن": "نبقى",
+             "هم": "يبقون", "هن": "يبقين", "أنتم": "تبقون",
+             "أنتن": "تبقين", "dual_m": "يبقيان",
+             "dual_f": "تبقيان", "subj_pl": "يبقوا"},
+    "ينسى": {"أنتِ": "تنسين", "أنا": "أنسى", "هي": "تنسى", "نحن": "ننسى",
+             "هم": "ينسون", "هن": "ينسين", "أنتم": "تنسون",
+             "أنتن": "تنسين", "dual_m": "ينسيان",
+             "dual_f": "تنسيان", "subj_pl": "ينسوا"},
+    "يتمنى": {"أنتِ": "تتمنين", "أنا": "أتمنى", "هي": "تتمنى", "نحن": "نتمنى",
+              "هم": "يتمنون", "هن": "يتمنين",
+              "أنتم": "تتمنون", "أنتن": "تتمنين",
+              "dual_m": "يتمنيان", "dual_f": "تتمنيان",
+              "subj_pl": "يتمنوا"},
+    "يشتري": {"أنتِ": "تشترين", "هم": "يشترون", "هن": "يشترين",
+              "أنتم": "تشترون", "أنتن": "تشترين",
+              "dual_m": "يشتريان", "dual_f": "تشتريان",
+              "subj_pl": "يشتروا"},
+    "ينتهي": {"أنتِ": "تنتهين", "هم": "ينتهون", "هن": "ينتهين",
+              "أنتم": "تنتهون", "أنتن": "تنتهين",
+              "dual_m": "ينتهيان", "dual_f": "تنتهيان",
+              "subj_pl": "ينتهوا"},
+    "يختفي": {"أنتِ": "تختفين", "هم": "يختفون", "هن": "يختفين",
+              "أنتم": "تختفون", "أنتن": "تختفين",
+              "dual_m": "يختفيان", "dual_f": "تختفيان",
+              "subj_pl": "يختفوا"},
+    "يمشي": {"أنتِ": "تمشين", "هم": "يمشون", "هن": "يمشين",
+             "أنتم": "تمشون", "أنتن": "تمشين",
+             "dual_m": "يمشيان", "dual_f": "تمشيان",
+             "subj_pl": "يمشوا"},
+    "يجري": {"أنتِ": "تجرين", "هم": "يجرون", "هن": "يجرين",
+             "أنتم": "تجرون", "أنتن": "تجرين",
+             "dual_m": "يجريان", "dual_f": "تجريان",
+             "subj_pl": "يجروا"},
+    "يبكي": {"أنتِ": "تبكين", "هم": "يبكون", "هن": "يبكين",
+             "أنتم": "تبكون", "أنتن": "تبكين",
+             "dual_m": "يبكيان", "dual_f": "تبكيان",
+             "subj_pl": "يبكوا"},
+    "يبدو": {"أنتِ": "تبدين", "أنا": "أبدو", "هي": "تبدو", "نحن": "نبدو",
+             "هم": "يبدون", "هن": "يبدون", "أنتم": "تبدون",
+             "أنتن": "تبدون", "dual_m": "يبدوان",
+             "dual_f": "تبدوان", "subj_pl": "يبدوا"},
+    "يضع": {"أنا": "أضع", "هي": "تضع", "نحن": "نضع"},
+    "يجد": {"أنا": "أجد", "هي": "تجد", "نحن": "نجد"},
+    "يقع": {"أنا": "أقع", "هي": "تقع", "نحن": "نقع"},
+    "يقف": {"أنا": "أقف", "هي": "تقف", "نحن": "نقف"},
+    "يصل": {"أنا": "أصل", "هي": "تصل", "نحن": "نصل"},
+}
+_AR_PAST_OVERRIDES = {  # past -> (هي, هم, هن, dual_m, dual_f)
+    "أتى": ("أتت", "أتوا", "أتين", "أتيا", "أتتا"),
+    "جاء": ("جاءت", "جاءوا", "جئن", "جاءا", "جاءتا"),
+    "اشترى": ("اشترت", "اشتروا", "اشترين", "اشتريا", "اشترتا"),
+    "انتهى": ("انتهت", "انتهوا", "انتهين", "انتهيا", "انتهتا"),
+    "بقي": ("بقيت", "بقوا", "بقين", "بقيا", "بقيتا"),
+    "نسي": ("نسيت", "نسوا", "نسين", "نسيا", "نسيتا"),
+    "تمنى": ("تمنت", "تمنوا", "تمنين", "تمنيا", "تمنتا"),
+    "اختفى": ("اختفت", "اختفوا", "اختفين", "اختفيا", "اختفتا"),
+    "مشى": ("مشت", "مشوا", "مشين", "مشيا", "مشتا"),
+    "جرى": ("جرت", "جروا", "جرين", "جريا", "جرتا"),
+    "بكى": ("بكت", "بكوا", "بكين", "بكيا", "بكتا"),
+    "رأى": ("رأت", "رأوا", "رأين", "رأيا", "رأتا"),
+    "بدا": ("بدت", "بدوا", "بدون", "بدوا", "بدتا"),
+    "شفي": ("شفيت", "شفوا", "شفين", "شفيا", "شفيتا"),
+    "ولد": ("ولدت", "ولدوا", "ولدن", "ولدا", "ولدتا"),
+}
+
+
+def _ar_paradigms():
+    """form -> (pres هو-form, person) for present forms;
+    past form -> (past هو-form, person)."""
+    pres, past = {}, {}
+    for p, pa in _AR_VERBS:
+        stem = p[1:]
+        forms = {"هو": p, "أنا": "أ" + stem, "هي": "ت" + stem,
+                 "أنتِ": "ت" + stem + "ين",
+                 "نحن": "ن" + stem, "هم": p + "ون",
+                 "هن": p + "ن", "أنتم": "ت" + stem + "ون",
+                 "أنتن": "ت" + stem + "ن",
+                 "dual_m": p + "ان", "dual_f": "ت" + stem + "ان",
+                 "subj_pl": p + "وا"}
+        forms.update(_AR_VERB_OVERRIDES.get(p, {}))
+        for person, form in forms.items():
+            pres.setdefault(form, (p, person, forms))
+        if pa in _AR_PAST_OVERRIDES:
+            f, mpl, fpl, dm, df = _AR_PAST_OVERRIDES[pa]
+        else:
+            f, mpl, fpl = pa + "ت", pa + "وا", pa + "ن"
+            dm, df = pa + "ا", pa + "تا"
+        pforms = {"هو": pa, "هي": f, "هم": mpl, "هن": fpl,
+                  "dual_m": dm, "dual_f": df}
+        for person, form in pforms.items():
+            past.setdefault(form, (pa, person, pforms))
+    return pres, past
+
+
+_AR_PRES, _AR_PAST = _ar_paradigms()
+_AR_MASC_PL_HUMAN = {
+    "الطلاب", "المعلمون", "المهندسون", "الأطباء", "الرجال",
+    "الأولاد", "الأصدقاء", "المسلمون", "المؤمنون", "العمال",
+    "الفلاحون", "التجار", "الجنود", "الأمراء", "الملوك",
+    "الشعراء", "الآباء", "الأبناء", "الإخوة",
+    "الضيوف", "الزوار", "المسافرون", "السائقون", "البائعون",
+    "المشترون", "القراء", "المستمعون", "المشاهدون",
+    "الأطفال",
+}
+_AR_FEM_PL_HUMAN = {
+    "الطالبات", "المعلمات", "الطبيبات", "المهندسات", "النساء",
+    "البنات", "الأخوات", "الأمهات", "المسلمات", "المؤمنات",
+    "العاملات", "الفلاحات", "الكاتبات", "الشاعرات", "الملكات",
+    "الأميرات", "الضيفات", "الزائرات", "المسافرات",
+}
+_AR_NONHUMAN_PL = {
+    "الكتب", "السيارات", "البيوت", "المدارس", "المدن",
+    "الأبواب", "الأقلام", "الغرف", "الكلمات", "القصص",
+    "الرسائل", "الصور", "الحدائق", "الجامعات", "الشركات",
+    "الدول", "القرى", "المحطات", "الطائرات", "السفن",
+    "الحقائب", "النوافذ", "الأشجار", "الأيام", "الشهور",
+    "السنوات", "الساعات", "الأنهار", "الجبال", "البحار",
+    "الشوارع", "الجسور", "المطارات", "الفنادق", "المطاعم",
+    "المتاجر", "المصانع", "الحقول", "النجوم", "الألوان",
+    "الأسماء", "الأسئلة", "الأجوبة", "الدروس", "الأعمال",
+    "الطرق", "الأسواق", "المساجد", "المكاتب", "المستشفيات",
+    "المكتبات", "الحكومات", "الجزر", "الدراجات", "الزهور",
+    "الأطعمة", "المفاتيح", "الكراسي", "الجدران", "المطابخ",
+    "الصفوف", "الفصول", "الأقسام", "الأجزاء", "الأنواع",
+}
+_AR_DUAL_M = {"الولدان", "الطالبان", "الرجلان", "المعلمان",
+              "الطبيبان", "المهندسان", "الصديقان", "الأخوان",
+              "الكتابان", "البيتان", "البابان", "القلمان"}
+_AR_DUAL_F = {"البنتان", "الطالبتان", "المرأتان", "المعلمتان",
+              "الطبيبتان", "المهندستان", "السيارتان",
+              "المدرستان", "المدينتان", "الغرفتان"}
+_AR_VARIANT_FIXES = {  # nonstandard -> standard (warning)
+    "الى": "إلى", "انا": "أنا", "انت": "أنت", "انتم": "أنتم",
+    "هاذا": "هذا", "هاذه": "هذه", "لاكن": "لكن", "حتي": "حتى",
+    "متي": "متى", "ايضا": "أيضا", "اهلا": "أهلا", "اذا": "إذا",
+    "انتي": "أنت", "نحنا": "نحن", "هوا": "هو", "هيا": "هي",
+    "الذيي": "الذي", "شكرن": "شكرا", "جداا": "جدا",
+}
+_AR_REPEAT_FUNC = {"في", "إلى", "على", "أن", "لم", "لن", "عن"}
+_AR_HUMAN_DEF = {
+    "الطالب", "الطالبة", "المعلم", "المعلمة", "الرجل",
+    "المرأة", "الولد", "البنت", "الطبيب", "الطبيبة",
+    "المهندس", "المهندسة", "الكاتب", "الكاتبة", "الصديق",
+    "الصديقة", "الأخ", "الأخت", "الأب", "الأم", "الابن",
+    "الابنة", "الملك", "الملكة", "الأمير", "الأميرة",
+} | _AR_MASC_PL_HUMAN | _AR_FEM_PL_HUMAN
+
+
+def _ar_gender(w):
+    """'m'/'f'/None for a known noun (definite or not)."""
+    base = w[2:] if w.startswith("ال") and len(w) > 3 else w
+    if base in _AR_TA_MASC or w in _AR_TA_MASC:
+        return "m"
+    if base in _AR_FEM_NOUNS:
+        return "f"
+    if base in _AR_MASC_NOUNS:
+        return "m"
+    if base.endswith("ة") and len(base) > 2:
+        return "f"  # ة-final common noun is feminine
+    return None
+
+
+def _ar_grammar_issues(text, tokens):
+    """Arabic slot rules (warning throughout): demonstrative /
+    adjective / relative / كان-ليس gender, pronoun-verb person
+    (present and past), plural and dual agreement, non-human
+    plural feminine-singular, verb-first singular agreement,
+    لم + past, subjunctive ون -> وا, إضافة definite first
+    term, ة written ه, standard variants, repeated function
+    word. أنت is ambiguous without diacritics and never judged.
+    Unknown words never trigger a rule."""
+    issues = []
+    ar = [(w, st, en) for w, st, en, lang in tokens
+          if lang == "ur"]
+    words = [w for w, _s, _e in ar]
+    sent = []
+    cur = 0
+    prev_end = 0
+    for _w, st, en in ar:
+        if any(c in text[prev_end:st] for c in ".؟?!"):
+            cur += 1
+        sent.append(cur)
+        prev_end = en
+
+    def same_sent(i, j):
+        return 0 <= j < len(words) and sent[i] == sent[j]
+
+    def add(st, en, word, fix, why):
+        issues.append(_issue(st, en, word, "grammar", "ar",
+                             [fix], severity="warning",
+                             explanation=why))
+
+    for i, (w, st, en) in enumerate(ar):
+        prev = words[i - 1] if same_sent(i, i - 1) else ""
+        nxt = words[i + 1] if same_sent(i, i + 1) else ""
+        fix = None
+        why = ""
+        span = (st, en, w)
+        if w in _AR_VARIANT_FIXES:
+            fix, why = _AR_VARIANT_FIXES[w], \
+                "الإملاء الصحيح هكذا."
+        # ة written ه on a known feminine noun (المدرسه).
+        if fix is None:
+            # Definite only: indefinite مدرسه/جامعه can be a
+            # possessive (his teacher / his mosque), but
+            # المدرسه can only be المدرسة misspelt.
+            base = w[2:] if w.startswith("ال") else ""
+            if base.endswith("ه") and \
+                    base[:-1] + "ة" in _AR_FEM_NOUNS:
+                fix = "ال" + base[:-1] + "ة"
+                why = "آخر الكلمة تاء مربوطة (ة) لا هاء."
+        if fix is None and w == prev and w in _AR_REPEAT_FUNC:
+            span = (ar[i - 1][1], en, prev + " " + w)
+            fix, why = w, "تكررت الكلمة مرتين."
+        # Demonstrative gender / number.
+        if fix is None and w in ("هذا", "ذلك") and nxt:
+            if nxt in _AR_MASC_PL_HUMAN or \
+                    nxt in _AR_FEM_PL_HUMAN:
+                fix, why = "هؤلاء", "للجمع العاقل: هؤلاء."
+            elif nxt in _AR_NONHUMAN_PL or \
+                    _ar_gender(nxt) == "f":
+                fix = "هذه" if w == "هذا" else "تلك"
+                why = "المؤنث يشار إليه بـهذه/تلك."
+        if fix is None and w in ("هذه", "تلك") and nxt:
+            if nxt in _AR_MASC_PL_HUMAN or \
+                    nxt in _AR_FEM_PL_HUMAN:
+                fix, why = "هؤلاء", "للجمع العاقل: هؤلاء."
+            elif _ar_gender(nxt) == "m" and \
+                    nxt not in _AR_NONHUMAN_PL:
+                fix = "هذا" if w == "هذه" else "ذلك"
+                why = "المذكر يشار إليه بـهذا/ذلك."
+        # Relative pronoun gender / number.
+        if fix is None and w in ("الذي", "التي") and prev:
+            g = _ar_gender(prev)
+            if prev in _AR_MASC_PL_HUMAN:
+                fix, why = "الذين", "لجمع المذكر العاقل: الذين."
+            elif prev in _AR_FEM_PL_HUMAN:
+                fix, why = "اللاتي", "لجمع المؤنث العاقل: اللاتي."
+            elif prev in _AR_NONHUMAN_PL:
+                if w == "الذي":
+                    fix, why = "التي", \
+                        "جمع غير العاقل يعامل معاملة المؤنث."
+            elif prev == "هو" and w == "التي":
+                fix, why = "الذي", "للمذكر: الذي."
+            elif prev == "هي" and w == "الذي":
+                fix, why = "التي", "للمؤنث: التي."
+            elif g == "f" and w == "الذي":
+                fix, why = "التي", "للمؤنث: التي."
+            elif g == "m" and w == "التي":
+                fix, why = "الذي", "للمذكر: الذي."
+        # كان/ليس agreement with adjacent known subject.
+        if fix is None and w in ("كان", "كانت", "ليس", "ليست"):
+            pair = {"كان": "كانت", "كانت": "كان",
+                    "ليس": "ليست", "ليست": "ليس"}
+            subj = prev if _ar_gender(prev) or prev in (
+                "هو", "هي") else nxt if _ar_gender(nxt) or \
+                nxt in ("هو", "هي") else ""
+            g = _ar_gender(subj) or ("m" if subj == "هو"
+                                     else "f" if subj == "هي"
+                                     else None)
+            if g == "f" and w in ("كان", "ليس"):
+                fix, why = pair[w], \
+                    "الفاعل مؤنث، فالفعل مؤنث."
+            elif g == "m" and w in ("كانت", "ليست"):
+                fix, why = pair[w], \
+                    "الفاعل مذكر، فالفعل مذكر."
+        # Pronoun + present verb person.
+        if fix is None and prev in ("أنا", "نحن", "هو", "هي",
+                                   "هم", "هن", "أنتم", "أنتن") \
+                and w in _AR_PRES:
+            _p, person, forms = _AR_PRES[w]
+            if person != prev and forms[prev] != w and not (
+                    prev == "هي" and person == "dual_f"):
+                fix, why = forms[prev], \
+                    "الفعل لا يوافق الضمير قبله."
+        # Pronoun + past verb gender/number (هو/هي/هم/هن).
+        if fix is None and prev in ("هو", "هي", "هم", "هن") \
+                and w in _AR_PAST:
+            _pa, person, pforms = _AR_PAST[w]
+            if person != prev and pforms[prev] != w:
+                fix, why = pforms[prev], \
+                    "الفعل لا يوافق الضمير قبله."
+        # لم + past -> present; لم/لن/أن/كي + ون -> وا.
+        if fix is None and prev == "لم" and w in _AR_PAST:
+            pa, person, _pf = _AR_PAST[w]
+            pres = next((p for p, q in _AR_VERBS if q == pa),
+                        None)
+            if pres:
+                _p, _per, forms = _AR_PRES[pres]
+                fix = forms[{"هو": "هو", "هي": "هي",
+                             "هم": "subj_pl", "هن": "هن",
+                             "dual_m": "dual_m",
+                             "dual_f": "dual_f"}[person]]
+                why = "بعد لم يأتي الفعل المضارع."
+        if fix is None and prev in ("لم", "لن", "أن", "كي") \
+                and w in _AR_PRES and \
+                _AR_PRES[w][1] in ("هم", "أنتم"):
+            fix, why = _AR_PRES[w][2]["subj_pl"], \
+                "الفعل منصوب/مجزوم: تحذف النون."
+        # Dual subject + singular verb.
+        if fix is None and prev in _AR_DUAL_M | _AR_DUAL_F:
+            want = "dual_m" if prev in _AR_DUAL_M else "dual_f"
+            if w in _AR_PRES and _AR_PRES[w][1] in (
+                    "هو", "هي"):
+                fix, why = _AR_PRES[w][2][want], \
+                    "الفاعل مثنى، فالفعل مثنى."
+            elif w in _AR_PAST and _AR_PAST[w][1] in (
+                    "هو", "هي"):
+                fix, why = _AR_PAST[w][2][want], \
+                    "الفاعل مثنى، فالفعل مثنى."
+        # Verb-first: verb stays singular before its subject
+        # (ذهبوا الطلاب -> ذهب الطلاب).
+        if fix is None and nxt in _AR_MASC_PL_HUMAN:
+            if w in _AR_PAST and _AR_PAST[w][1] == "هم":
+                fix, why = _AR_PAST[w][2]["هو"], \
+                    "إذا تقدم الفعل على الفاعل بقي مفردا."
+            elif w in _AR_PRES and _AR_PRES[w][1] == "هم":
+                fix, why = _AR_PRES[w][2]["هو"], \
+                    "إذا تقدم الفعل على الفاعل بقي مفردا."
+        if fix is None and nxt in _AR_FEM_PL_HUMAN:
+            if w in _AR_PAST and _AR_PAST[w][1] == "هن":
+                fix, why = _AR_PAST[w][2]["هي"], \
+                    "إذا تقدم الفعل على الفاعل بقي مفردا."
+            elif w in _AR_PRES and _AR_PRES[w][1] == "هن":
+                fix, why = _AR_PRES[w][2]["هي"], \
+                    "إذا تقدم الفعل على الفاعل بقي مفردا."
+        # Plural subject + singular adjective predicate.
+        if fix is None and prev in _AR_MASC_PL_HUMAN and \
+                w in _AR_ADJ_PAIRS:
+            fix, why = w + "ون", \
+                "الخبر يوافق المبتدأ الجمع المذكر."
+        if fix is None and prev in _AR_FEM_PL_HUMAN and \
+                w in _AR_ADJ_FEM:
+            fix, why = w[:-1] + "ات", \
+                "الخبر يوافق المبتدأ الجمع المؤنث."
+        if fix is None and prev in _AR_NONHUMAN_PL and \
+                (w in _AR_ADJ_PAIRS or
+                 (w.endswith("ون") and
+                  w[:-2] in _AR_ADJ_PAIRS)):
+            base = w[:-2] if w.endswith("ون") else w
+            fix, why = _AR_ADJ_PAIRS[base], \
+                "جمع غير العاقل خبره مفرد مؤنث."
+        if fix is None and prev in _AR_MASC_PL_HUMAN and \
+                w in _AR_ADJ_FEM:
+            fix, why = _AR_ADJ_FEM[w] + "ون", \
+                "الخبر يوافق المبتدأ الجمع المذكر."
+        if fix is None and prev in _AR_FEM_PL_HUMAN and \
+                w in _AR_ADJ_PAIRS:
+            fix, why = _AR_ADJ_PAIRS[w][:-1] + "ات", \
+                "الخبر يوافق المبتدأ الجمع المؤنث."
+        if fix is None and prev in _AR_NONHUMAN_PL and \
+                w.endswith("ات") and w[:-2] + "ة" in _AR_ADJ_FEM:
+            fix, why = w[:-2] + "ة", \
+                "جمع غير العاقل خبره مفرد مؤنث."
+        if fix is None and prev in _AR_DUAL_M and \
+                w in _AR_ADJ_PAIRS:
+            fix, why = w + "ان", "الخبر يوافق المثنى."
+        if fix is None and prev in _AR_DUAL_F and \
+                w in _AR_ADJ_FEM:
+            fix, why = w[:-1] + "تان", "الخبر يوافق المثنى."
+        # Noun / pronoun + adjective gender.
+        if fix is None and prev:
+            adj_m = w[2:] if w.startswith("ال") else w
+            g = _ar_gender(prev)
+            # سيارة المعلم جديدة: the adjective agrees with
+            # the إضافة head (سيارة), not the second term.
+            prev2 = words[i - 2] if same_sent(i, i - 2) else ""
+            if prev.startswith("ال") and prev2 and \
+                    not prev2.startswith("ال") and \
+                    _ar_gender(prev2):
+                g = _ar_gender(prev2)
+            if prev == "هو":
+                g = "m"
+            elif prev == "هي":
+                g = "f"
+            if g == "m" and adj_m in _AR_ADJ_FEM:
+                fix = (("ال" if w.startswith("ال") else "")
+                       + _AR_ADJ_FEM[adj_m])
+                why = "الصفة توافق الموصوف المذكر."
+            elif g == "f" and adj_m in _AR_ADJ_PAIRS and \
+                    prev not in _AR_NONHUMAN_PL:
+                fix = (("ال" if w.startswith("ال") else "")
+                       + _AR_ADJ_PAIRS[adj_m])
+                why = "الصفة توافق الموصوف المؤنث."
+        # إضافة: first term never takes ال (الكتاب الطالب).
+        if fix is None and w.startswith("ال") and \
+                _ar_gender(w) and nxt in _AR_HUMAN_DEF and \
+                w not in _AR_HUMAN_DEF:
+            fix, why = w[2:], \
+                "المضاف لا يعرف بـال: كتاب الطالب."
+        if fix:
+            add(span[0], span[1], span[2], fix, why)
+    return issues
+
+
+
 def _bn_en_extra_issues(text, tokens):
     """Fresh-frame classes (2026-12-22): bn split negation
     (ধরে নি -> ধরেনি), en modal+participle (will held -> will be
@@ -16452,6 +16977,13 @@ class BnEnChecker:
         if "ur" in self.selected_languages and \
                 any(t[3] == "ur" for t in tokens):
             issues += _ur_grammar_issues(text, tokens)
+        # Arabic grammar only when Arabic is user-selected and
+        # Urdu is not (same script; ambiguous selection stays
+        # silent rather than guessing the language).
+        if "ar" in self.selected_languages and \
+                "ur" not in self.selected_languages and \
+                any(t[3] == "ur" for t in tokens):
+            issues += _ar_grammar_issues(text, tokens)
         issues += _bn_en_extra_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
