@@ -34,6 +34,8 @@ from __future__ import annotations
 import os
 import re
 import sys
+from array import array
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -276,7 +278,160 @@ def load_dic_flags(path: str | Path) -> dict[str, frozenset[str]]:
             word = word.strip().lstrip("*")
             if word:
                 out.setdefault(word, set()).update(flags)
-    return {w: frozenset(fl) for w, fl in out.items()}
+    return {w: _intern_flags(frozenset(fl)) for w, fl in out.items()}
+
+
+# RAM (owner optimize rule, 2026-12-22): most dictionary roots
+# share the same few affix-flag combinations, but a fresh
+# frozenset per root cost ~15 MB (bn) of the active footprint.
+# Interning keeps one object per distinct combination; semantics
+# are identical (frozensets are immutable and compared by value).
+_FLAG_CACHE: dict[frozenset, frozenset] = {}
+
+
+def _intern_flags(fl: frozenset) -> frozenset:
+    hit = _FLAG_CACHE.get(fl)
+    if hit is None:
+        _FLAG_CACHE[fl] = fl
+        return fl
+    return hit
+
+
+class _PackedIndex:
+    """Sorted key -> words index stored as one UTF-8 blob plus
+    array('I') offsets/word-ids instead of dict[str, list[str]].
+
+    The deletion index (bn 184k keys) and phonetic index (82k
+    keys) as plain dicts cost ~60 MB traced RAM once suggest()
+    had run; packed they cost a few MB. Lookup is a binary
+    search over the blob (UTF-8 byte order == codepoint order,
+    so encoded keys compare exactly like the strings). The
+    candidate SET returned is identical to the dict version.
+    """
+
+    __slots__ = ("blob", "offsets", "word_idx", "words")
+
+    def __init__(self, words, pairs):
+        # words: list[str] (sorted by caller for determinism);
+        # pairs: list[(key_bytes, word_index)], duplicates ok.
+        pairs = sorted(set(pairs))
+        self.words = words
+        self.offsets = array("I", [0]) * (len(pairs) + 1)
+        self.word_idx = array("I", [0]) * len(pairs)
+        blob = bytearray()
+        for i, (key, wi) in enumerate(pairs):
+            blob += key
+            self.offsets[i + 1] = len(blob)
+            self.word_idx[i] = wi
+        self.blob = bytes(blob)
+
+    def get(self, key: str) -> list[str]:
+        kb = key.encode("utf-8")
+        off, blob = self.offsets, self.blob
+        lo, hi = 0, len(self.word_idx)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if blob[off[mid]:off[mid + 1]] < kb:
+                lo = mid + 1
+            else:
+                hi = mid
+        out = []
+        i = lo
+        while i < len(self.word_idx) \
+                and blob[off[i]:off[i + 1]] == kb:
+            out.append(self.words[self.word_idx[i]])
+            i += 1
+        return out
+
+
+class _FreqRank:
+    """{word: rank} as a sorted word list + array('I') ranks.
+
+    Same .get()/in/len/iter surface the checker uses, without a
+    30k-entry dict table and 30k separate int objects per
+    language. Lookup is bisect over the sorted list.
+    """
+
+    __slots__ = ("_words", "_ranks")
+
+    def __init__(self, items=()):
+        # items: iterable of (word, rank); first rank wins.
+        seen = {}
+        for w, r in items:
+            seen.setdefault(w, r)
+        self._words = sorted(seen)
+        self._ranks = array("I", (seen[w] for w in self._words))
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d.items())
+
+    def get(self, word, default=None):
+        i = bisect_left(self._words, word)
+        if i < len(self._words) and self._words[i] == word:
+            return self._ranks[i]
+        return default
+
+    def __contains__(self, word):
+        i = bisect_left(self._words, word)
+        return i < len(self._words) and self._words[i] == word
+
+    def __getitem__(self, word):
+        i = bisect_left(self._words, word)
+        if i < len(self._words) and self._words[i] == word:
+            return self._ranks[i]
+        raise KeyError(word)
+
+    def __len__(self):
+        return len(self._words)
+
+    def __iter__(self):
+        return iter(self._words)
+
+    def __bool__(self):
+        return bool(self._words)
+
+
+class _BigramCounts:
+    """{(prev, next): count} packed like _PackedIndex: sorted
+    UTF-8 blob of "prev\\x1fnext" keys + array('I') counts.
+    Only .get((a, b), 0) / len / truthiness are used."""
+
+    __slots__ = ("blob", "offsets", "counts")
+
+    def __init__(self, items=()):
+        pairs = sorted(
+            ((a + "\x1f" + b).encode("utf-8"), n)
+            for (a, b), n in items)
+        self.offsets = array("I", [0]) * (len(pairs) + 1)
+        self.counts = array("I", [0]) * len(pairs)
+        blob = bytearray()
+        for i, (key, n) in enumerate(pairs):
+            blob += key
+            self.offsets[i + 1] = len(blob)
+            self.counts[i] = n
+        self.blob = bytes(blob)
+
+    def get(self, pair, default=0):
+        kb = (pair[0] + "\x1f" + pair[1]).encode("utf-8")
+        off, blob = self.offsets, self.blob
+        lo, hi = 0, len(self.counts)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if blob[off[mid]:off[mid + 1]] < kb:
+                lo = mid + 1
+            else:
+                hi = mid
+        if lo < len(self.counts) \
+                and blob[off[lo]:off[lo + 1]] == kb:
+            return self.counts[lo]
+        return default
+
+    def __len__(self):
+        return len(self.counts)
+
+    def __bool__(self):
+        return bool(self.counts)
 
 
 @dataclass
@@ -315,10 +470,10 @@ def parse_aff(path: str | Path) -> AffixRules:
                 continue
             strip, add = parts[2], parts[3]
             cond_raw = parts[4] if len(parts) > 4 else "."
-            add_flags = frozenset()
+            add_flags = _intern_flags(frozenset())
             if "/" in add:
                 add, fl = add.split("/", 1)
-                add_flags = frozenset(fl)
+                add_flags = _intern_flags(frozenset(fl))
             if add == "0":
                 add = ""
             cond = None
@@ -595,16 +750,28 @@ class SpellChecker:
                  flags: dict[str, frozenset[str]] | None = None,
                  affix: AffixRules | None = None,
                  strict: bool = False,
-                 freq_rank: dict[str, int] | None = None,
+                 freq_rank=None,
                  extra: set[str] | None = None):
-        self.words = words
+        # RAM: when flags covers exactly the wordlist (the
+        # bundled-dictionary load path), words is a view on the
+        # flags dict keys instead of a second 80k-entry set
+        # holding the same strings. Membership/len/union behave
+        # the same; nothing mutates .words.
+        if flags and isinstance(words, (set, frozenset)) \
+                and len(flags) == len(words) \
+                and words <= flags.keys():
+            self.words = flags.keys()
+        else:
+            self.words = words
         self.lang = lang
         # Frequency rank (0 = most common) from bn_freq/en_freq.txt
         # (FrequencyWords/OpenSubtitles, CC BY-SA 4.0). Used ONLY to
         # rank suggestions and as extra suggestion candidates --
         # never to mark a word known, because subtitle corpora
         # contain common misspellings (হ্যা, কিন্ত, কারন).
-        self.freq_rank = freq_rank or {}
+        self.freq_rank = _FreqRank.from_dict(freq_rank) \
+            if isinstance(freq_rank, dict) else \
+            (freq_rank or _FreqRank())
         # Curated supplementary teaching list (bn_extra.txt):
         # district/city/personal names, religious/tech vocabulary
         # and correct common words the .dic misses. These DO count
@@ -620,12 +787,12 @@ class SpellChecker:
             lang, EN_ALPHABET)
         self._known_cache: dict[str, bool] = {}
         self._suggest_cache: dict[str, list[str]] = {}
-        self._phonetic_index: dict[str, list[str]] | None = None
-        self._deletion_index: dict[str, list[str]] | None = None
+        self._phonetic_index: _PackedIndex | None = None
+        self._deletion_index: _PackedIndex | None = None
         # Bigram collocation counts (bn_bigrams.txt/en_bigrams.txt,
         # derived from Wikipedia text, CC BY-SA 4.0): context
         # re-ranking only, never creates flags.
-        self.bigrams: dict[tuple[str, str], int] = {}
+        self.bigrams = _BigramCounts()
 
     def _suffixes(self) -> tuple[str, ...]:
         return {"bn": BN_SUFFIXES, "hi": HI_SUFFIXES}.get(
@@ -1012,19 +1179,20 @@ class SpellChecker:
         if self._deletion_index is None:
             common = {"en": EN_COMMON, "hi": HI_COMMON}.get(
                 self.lang, BN_COMMON)
-            vocab = set(self.freq_rank) | self.extra | common
-            idx: dict[str, list[str]] = {}
-            for w in vocab:
-                if len(w) < 3:
-                    continue
+            vocab = sorted(
+                w for w in set(self.freq_rank) | self.extra | common
+                if len(w) >= 3)
+            pairs = []
+            for wi, w in enumerate(vocab):
                 for i in range(len(w)):
-                    idx.setdefault(w[:i] + w[i + 1:], []).append(w)
-            self._deletion_index = idx
+                    pairs.append(
+                        ((w[:i] + w[i + 1:]).encode("utf-8"), wi))
+            self._deletion_index = _PackedIndex(vocab, pairs)
         idx = self._deletion_index
-        found: set[str] = set(idx.get(low, ()))
+        found: set[str] = set(idx.get(low))
         for i in range(len(low)):
             d = low[:i] + low[i + 1:]
-            found.update(idx.get(d, ()))
+            found.update(idx.get(d))
             if d in self.freq_rank or d in self.extra:
                 found.add(d)
         # known() filter: freq corpus contains names/misspellings
@@ -1133,13 +1301,14 @@ class SpellChecker:
 
     def _phonetic_candidates(self, low: str) -> list[str]:
         if self._phonetic_index is None:
-            idx: dict[str, list[str]] = {}
-            for w in self.words | self.extra | BN_COMMON:
-                if len(w) >= 3:
-                    idx.setdefault(_bn_phonetic_key(w), []).append(w)
-            self._phonetic_index = idx
+            vocab = sorted(
+                w for w in self.words | self.extra | BN_COMMON
+                if len(w) >= 3)
+            pairs = [(_bn_phonetic_key(w).encode("utf-8"), wi)
+                     for wi, w in enumerate(vocab)]
+            self._phonetic_index = _PackedIndex(vocab, pairs)
         return [c for c in self._phonetic_index.get(
-            _bn_phonetic_key(low), [])
+            _bn_phonetic_key(low))
             if c != low and _bn_cost(low, c) <= 1.6]
 
     def _suggest_uncached(self, w: str, limit: int = 5,
@@ -14916,8 +15085,11 @@ class BnEnChecker:
                 # never flag text we cannot judge.
                 prev = (w, start, end)
                 continue
-            checker = {"bn": self.bn, "hi": self.hi}.get(
-                lang, self.en)
+            # Not a dict literal: {"hi": self.hi} would evaluate
+            # the property for every token and load the Hindi
+            # pack even for bn/en-only text (RAM rule).
+            checker = self.bn if lang == "bn" else \
+                self.hi if lang == "hi" else self.en
             if checker is None or not checker.words:
                 prev = (w, start, end)
                 continue
@@ -15145,22 +15317,24 @@ def _load_language(stem: str):
             affix = parse_aff(aff_path)
         except OSError:
             affix = None
-    # Drop empty flag entries: ~150k Hindi roots carry no affix
-    # flags; keeping empty frozensets wastes tens of MB RAM.
-    return set(flags), {w: f for w, f in flags.items() if f}, affix
+    # Keep every root in flags (empty flag sets are one interned
+    # frozenset, shared) so SpellChecker.words can be a view on
+    # flags.keys() instead of a second set of the same strings.
+    return flags.keys(), flags, affix
 
 
-def _load_freq(name: str, lang: str) -> dict[str, int]:
+def _load_freq(name: str, lang: str) -> _FreqRank:
     """{word: rank} from a one-word-per-line frequency file
-    (bn_freq.txt / en_freq.txt, most common first). Missing or
-    unreadable = {} (ranking falls back to curated common words)."""
+    (bn_freq.txt / en_freq.txt, most common first), packed as
+    _FreqRank. Missing or unreadable = empty (ranking falls
+    back to curated common words)."""
     path = find_dic(name)
     if not path:
-        return {}
+        return _FreqRank()
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return {}
+        return _FreqRank()
     out: dict[str, int] = {}
     for line in lines:
         w = line.strip()
@@ -15169,7 +15343,7 @@ def _load_freq(name: str, lang: str) -> dict[str, int]:
         w = _norm_bn(w) if lang == "bn" else \
             w if lang == "hi" else w.lower()
         out.setdefault(w, len(out))
-    return out
+    return _FreqRank(out.items())
 
 
 def _load_extra(name: str) -> set[str]:
@@ -15186,18 +15360,18 @@ def _load_extra(name: str) -> set[str]:
             if w.strip() and not w.strip().startswith("#")}
 
 
-def _load_bigrams(name: str, lang: str) -> dict[tuple[str, str], int]:
+def _load_bigrams(name: str, lang: str) -> _BigramCounts:
     """{(prev, next): count} from bn_bigrams.txt/en_bigrams.txt
     (derived from Wikipedia article text, CC BY-SA 4.0; counts
-    only, no article text). Missing = {} (context falls back to
-    curated collocations)."""
+    only, no article text), packed as _BigramCounts. Missing =
+    empty (context falls back to curated collocations)."""
     path = find_dic(name)
     if not path:
-        return {}
+        return _BigramCounts()
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return {}
+        return _BigramCounts()
     out: dict[tuple[str, str], int] = {}
     for line in lines:
         parts = line.split()
@@ -15212,7 +15386,7 @@ def _load_bigrams(name: str, lang: str) -> dict[tuple[str, str], int]:
             out[(a, b)] = int(n)
         except ValueError:
             continue
-    return out
+    return _BigramCounts(out.items())
 
 
 def unload_checker():

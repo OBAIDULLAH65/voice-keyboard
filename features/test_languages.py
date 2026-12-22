@@ -135,5 +135,49 @@ check("sleep_now unloads", not w.awake)
 check("memory measure returns int", isinstance(
     w.memory_bytes(), int))
 
+# RAM optimize (owner rule): active bn+en must stay compact and
+# Hindi must not load for bn/en-only text. Structural checks +
+# a generous traced-memory bound in a fresh subprocess (measured
+# ~28 MB traced after load + typo checks, 2026-12-22; the old
+# dict indexes + eager Hindi load measured ~117 MB).
+from features.bn_check import BnEnChecker  # noqa: E402
+
+small = BnEnChecker(bn_words={"আমি", "স্কুলে", "যাব"},
+                    en_words={"school", "big"})
+small.check("আমি স্কুলে যাব। Teh schol is big.")
+check("hindi not loaded for bn/en text", small._hi is None
+      and not small._hi_tried)
+c.bn.suggest("স্কুলx")
+c.en.suggest("schol")
+check("suggest indexes packed (not dict)",
+      type(c.bn._deletion_index).__name__ == "_PackedIndex"
+      and type(c.en._deletion_index).__name__ == "_PackedIndex"
+      and type(c.bn._phonetic_index).__name__ == "_PackedIndex")
+_flag_sets = [f for f in c.bn.flags.values() if f]
+check("affix flag sets interned",
+      len({id(f) for f in _flag_sets}) < len(_flag_sets) // 10)
+check("words view shares flags keys",
+      len(c.bn.words) == len(c.bn.flags)
+      and "স্কুল" in c.bn.words)
+
+import subprocess  # noqa: E402
+
+_ram_script = (
+    "import tracemalloc; tracemalloc.start();"
+    "from features.bn_check import get_checker;"
+    "c = get_checker();"
+    "c.check('আমি স্কুলে যাবো। Teh schol is big.');"
+    "c.check('সে বই পড়ছে। She recieved the mesage.');"
+    "assert c._hi is None, 'hindi loaded for bn/en text';"
+    "print(tracemalloc.get_traced_memory()[0])"
+)
+_ram = subprocess.run(
+    [sys.executable, "-c", _ram_script],
+    capture_output=True, text=True,
+    cwd=str(Path(__file__).resolve().parent.parent))
+_ram_mb = int(_ram.stdout.strip() or 0) / 1e6
+check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 45 MB",
+      _ram.returncode == 0 and 0 < _ram_mb < 45)
+
 print("ALL PASS" if not FAIL else f"FAILURES: {FAIL}")
 sys.exit(1 if FAIL else 0)
