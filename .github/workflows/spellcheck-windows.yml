@@ -66,6 +66,10 @@ jobs:
         if: always()
         run: python features/test_branding.py
 
+      - name: Store packaging / MSIX template tests
+        if: always()
+        run: python features/test_store_packaging.py
+
       - name: Learning system tests
         if: always()
         run: python features/test_learning.py

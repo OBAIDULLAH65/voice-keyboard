@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lingvox MSIX manifest TEMPLATE (prepared 2026-12-22, packaging round).
+  NOT submittable as-is. Every [BRACKETED] value is a placeholder that
+  only the owner can fill from Partner Center after reserving the
+  "Lingvox" name; do not invent identity values. See
+  docs/store/PACKAGING-MSIX-VS-EXE.md for the route decision, the
+  model-size problem, and the owner-laptop tests still required.
+
+  Shape: full-trust desktop bridge (Windows.FullTrustApplication).
+  Lingvox is a tray app using a global hotkey, UI Automation overlay
+  and keystroke insertion, so it cannot run in the UWP sandbox;
+  runFullTrust is a restricted capability and must be justified in
+  the Partner Center submission notes (HOW-IT-WORKS.md has the text).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap rescap desktop">
+
+  <!-- Identity values come from Partner Center (App identity page)
+       after the name is reserved. Version must increase every
+       submission; keep the 4th part 0 for Store packages. -->
+  <Identity
+    Name="[PARTNER-CENTER-IDENTITY-NAME]"
+    Publisher="CN=[PARTNER-CENTER-PUBLISHER-ID]"
+    Version="1.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Lingvox</DisplayName>
+    <PublisherDisplayName>[PUBLISHER DISPLAY NAME]</PublisherDisplayName>
+    <!-- Asset not created yet: final icon waits on the owner's
+         design choice. Generate the full tile set from it then. -->
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <!-- MinVersion 10.0.17763 = Windows 10 1809, the oldest Windows
+         the PyInstaller/Qt 6 build supports (packaging/PACKAGING.md).
+         Raise MaxVersionTested only after testing on that build. -->
+    <TargetDeviceFamily Name="Windows.Desktop"
+      MinVersion="10.0.17763.0" MaxVersionTested="10.0.17763.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="bn" />
+    <Resource Language="en" />
+    <Resource Language="hi" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Lingvox"
+      Executable="VoiceKeyboard.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Lingvox: Voice Typing &amp; Grammar Checker"
+        Description="Voice typing and offline spelling/grammar checking where you write."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Start with Windows. Enabled="false": off by default, the
+             user turns it on in Settings/Task Manager. NOTE: the app
+             has no autostart code or settings toggle yet; this task
+             simply launches the tray app. Add the in-app toggle
+             before advertising the feature. -->
+        <desktop:Extension Category="windows.startupTask"
+          Executable="VoiceKeyboard.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="LingvoxStartup"
+            Enabled="false" DisplayName="Lingvox" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Restricted: full Win32 access (tray, global hotkey, UI
+         Automation overlay, typing into other apps). Justify in
+         certification notes; expect reviewer questions. -->
+    <rescap:Capability Name="runFullTrust" />
+    <!-- Dictation only, user-started; no background recording. -->
+    <DeviceCapability Name="microphone" />
+    <!-- No internetClient declaration: full-trust apps are not
+         network-sandboxed. Network use stays: language-pack and
+         model downloads, update check (MUST be disabled in the
+         Store flavour - the Store owns updates), optional online
+         help behind consent. -->
+  </Capabilities>
+</Package>

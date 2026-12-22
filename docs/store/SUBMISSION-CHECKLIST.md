@@ -23,7 +23,9 @@ owner's action/money/identity. [READY] = prepared in this pack.
 Options:
 - **MSIX (recommended for Store):** package the app as MSIX; Store handles
   install/update/uninstall cleanly. Needs packaging work + signing via
-  Partner Center identity.
+  Partner Center identity. Decision doc: PACKAGING-MSIX-VS-EXE.md;
+  manifest template: packaging/msix/AppxManifest.xml (placeholders
+  only — identity values come from Partner Center).
 - **EXE/MSI installer:** Store also accepts unpackaged Win32 installers
   hosted at a stable URL. Our current one-file double-click installer
   (professional window, no console, preserves settings/models on upgrade,
@@ -69,7 +71,8 @@ Answer truthfully in the IARC questionnaire in Partner Center.
 
 ## 8. Pricing and availability [OWNER decision]
 - [ ] Free core app (recommended launch) vs paid. Premium plan (online AI
-      help) later via Store in-app purchases/subscriptions — design ready,
+      help) later via Store in-app purchases/subscriptions — design in
+      ACCOUNT-FREEMIUM-DESIGN.md,
       not built; do not advertise premium until it exists.
 - [ ] Markets: all markets, or start with Bangladesh/India + English-
       speaking markets. Language packs make worldwide listing sensible.
@@ -83,7 +86,7 @@ overlay explanation, data locations.
 ## 10. Common rejection reasons — how we avoid them
 - **Privacy policy missing/inaccessible** → hosted URL, matches behaviour.
 - **Claims not matching app** → listing claims only built features;
-  plagiarism/AI-detector explicitly not claimed; 60 packs, not 262.
+  plagiarism/AI-detector explicitly not claimed; 82 languages (79 packs + bn/en/hi core), not 262.
 - **App crashes / incomplete** → CI-tested installer + owner-laptop test
   before submission; no placeholder buttons in release build.
 - **Confusing permissions** → microphone purpose explained in listing,

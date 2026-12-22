@@ -11,7 +11,9 @@ ready. Nothing has been submitted, no account created, no fee paid.
 | HOW-IT-WORKS.md | How the app works + certification reviewer notes | Certification notes / support |
 | SUBMISSION-CHECKLIST.md | Step-by-step checklist, owner actions marked | Working checklist |
 | SUPPORT.md | Support page text + FAQ | Support URL page |
+| PACKAGING-MSIX-VS-EXE.md | MSIX vs EXE decision, verified current state, risks | Working doc (owner decision) |
+| ACCOUNT-FREEMIUM-DESIGN.md | Free/premium tiers + licence options (design only) | Working doc (owner decision) |
 
 Product: **Lingvox: Voice Typing & Grammar Checker** (formerly Bolun).
-Honest-claims rule: 60 language packs live today, 262-language registry,
+Honest-claims rule: 82 languages live today (79 packs + bn/en/hi core), 262-language registry,
 more coming; no plagiarism checker, no AI detector.
