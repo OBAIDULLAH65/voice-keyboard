@@ -18336,11 +18336,15 @@ class BnEnChecker:
                 # Drop core flags on the word or on sub-tokens of
                 # it (core tokeniser splits Latin Extended
                 # Additional letters like Yoruba ṣ/ẹ/ọ, so a
-                # known pack word can carry fragment flags).
+                # known pack word can carry fragment flags; it
+                # also splits at modifier letters like Yucatec
+                # Maya ʼ, leaving a bogus English contraction
+                # flag on the tail fragment, e.g. ixiʼim -> im).
                 for i in issues:
                     if start <= i.start and i.end <= end and (
                             i.kind in ("spelling",
-                                       "capitalization")
+                                       "capitalization",
+                                       "contraction")
                             # Fragment-only grammar flags (core
                             # split "a" off Sicilian aḍḍumirà and
                             # article-checked it) also go; a

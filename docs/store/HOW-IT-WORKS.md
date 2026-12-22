@@ -39,7 +39,7 @@ Checking is rule- and dictionary-based on your device:
 - English: Hunspell en base plus frequency/context ranking, confusables,
   capitalisation, contractions, a/an, subject–verb, preposition patterns.
 - Hindi: spelling plus gender/number/postposition basics.
-- 171 language packs (174 languages total with the core): dictionary-based spelling with
+- 208 language packs (211 languages total with the core): dictionary-based spelling with
   suggestions; unknown words in unique-script languages are amber warnings,
   never hard red errors, so correct names are not falsely accused.
 - Design rule: correct spelling must never be flagged or spoiled; risky

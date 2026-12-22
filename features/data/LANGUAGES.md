@@ -9,11 +9,11 @@ built packs: `PACKS.md` in this folder.
 
 ## Status summary
 - **Core (bundled in app):** bn, en, hi — ~6 MB data.
-- **Pack-ready (171):** clean-licence verified, pruned to
+- **Pack-ready (208):** clean-licence verified, pruned to
   ≤70,000 roots, gzip lazy-download packs in
   `features/data/packs/` (repo) → served to the app into
   `models/` only when chosen/locale-default. Typical pack
-  0.1–0.3 MB compressed; all 171 together ~23 MB.
+  0.1–0.3 MB compressed; all 208 together ~23 MB.
   Asia: ar, as, mr, te, ta, kn, gu, pa, ne, si, fa, id, vi,
   th, lo, ko, bo, ku, tr, ml, ms, tl, kk, uz (Cyrillic), hy,
   ka, tk, az, ckb, dz. Europe: es, fr, de, pt, it, nl, pl,
@@ -48,14 +48,23 @@ built packs: `PACKS.md` in this folder.
   No kaikki file for doi/bho/tn/ts/ve/nr/lg/ff/kg/kab/fil/
   rw and most remaining planned (checked 2026-12-23) —
   those need Wiktionary lemma lists or another clean source.
-- **Planned (90):** registry entry with script/tier/source
+  Batch 7 (2026-12-23, +37 = 208): wal/arn/ik/nv/mah/pon/chk
+  via kaikki.org (files missed in earlier checks) and
+  ht/se/tpi/nr/yua/gez/bho/ve/ts/tcy/skr/rap/kg/tn/kab/hop/
+  khw/pau/sid/ch/min/kha/bi/brh/hif/lg/na/ay/niu/jam from
+  en.wiktionary CC BY-SA 4.0 lemma lists (jam via POS
+  categories); lemma packs are thin starters, mostly
+  100–550 words. xsr/lif/brx/awa held back (<100 usable
+  words; lif auto-checks as a unique script, so a thin list
+  would warn on most correct text).
+- **Planned (53):** registry entry with script/tier/source
   candidate; licence must be verified in the data itself
-  before bundling (Urdu rule). Includes doi,
-  brx, bal, skr, hno, brh, scl, khw, thr, tmg, new,
-  tsj, fil, gn, ay, nah, sm, to, fj, haw and
-  the rest. Checked 2026-12-22: tg/haw/sm/to/fj/fil
-  have no clean source verified yet (not in LibreOffice/
-  wooorm/Debian hunspell, no usable Wiktionary list found);
+  before bundling (Urdu rule). Includes doi, brx, bal, hno,
+  scl, thr, tmg, new, tsj, fil, gn, nah, rw, ff and the
+  rest. Checked 2026-12-23: no kaikki file and no
+  en.wiktionary lemma category for gn/nah/vec/rw/ff/fil and
+  most of the rest; native-Wiktionary title lists or another
+  clean source are the remaining route.
   mai/ig shipped batch 4 from Wiktionary lemma lists;
   eu (no licence file in wooorm package), rw (38 MB
   affix-generated .aff) and ky (Aspell cwl decode
