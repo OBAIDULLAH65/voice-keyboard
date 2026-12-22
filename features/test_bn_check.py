@@ -637,8 +637,11 @@ def test_training_round_20261221():
         assert any(i.suggestions[:1] == [_norm_bn(right)]
                    or i.suggestions[:1] == [right]
                    for i in issues), (text, right, issues)
-    # Warning-level only: colloquial/older forms, accept-only.
-    for text, right in (("করছ", None), ("ভালবাসা", "ভালোবাসা"),
+    # করছ is the standard তুমি continuous (round 24):
+    # never flagged. Warning-level only: colloquial/older
+    # forms, accept-only.
+    assert c.check("করছ") == []
+    for text, right in (("ভালবাসা", "ভালোবাসা"),
                         ("ঠাণ্ডা পানি", "ঠান্ডা")):
         issues = c.check(text)
         assert issues and all(i.severity == "warning"
@@ -908,7 +911,8 @@ def test_round4_esl_and_bn_grammar():
             ("Please advice me on this.", "advice", "advise"),
             ("Do not loose hope.", "loose", "lose"),
             ("She made her homework quickly.", "made", "did"),
-            ("She is knowing the answer.", "knowing", "knows"),
+            ("She is knowing the answer.", "is knowing",
+             "knows"),
             ("We met today morning.", "today", "this"),
             ("I do not have nothing to eat.", "nothing",
              "anything"),
@@ -1430,8 +1434,11 @@ def test_round10_bn_en_unseen_slots():
             ("আমি চিঠি পাঠাবে।", "পাঠাবে", "পাঠাব"),
             ("তিনজন গরু মাঠে চরছে।", "তিনজন", "তিনটি"),
             ("দুইখানা ছেলে এসেছে।", "দুইখানা", "দুজন"),
-            ("কয়েকটি ছেলে মাঠে খেলছে।",
-             "কয়েকটি", "কয়েকজন"),
+            # টা + person is nonstandard; টি + person
+            # (তিনটি ছেলে / কয়েকটি ছেলে) is standard
+            # চলিত and stays clean (round 24 FP guard).
+            ("কয়েকটা ছেলে মাঠে খেলছে।",
+             "কয়েকটা", "কয়েকজন"),
             ("বন্দু আমার বাড়ি এসেছে।", "বন্দু", "বন্ধু"),
             ("লক্ষী পূজা আজ।", "লক্ষী", "লক্ষ্মী"),
             ("নিচ্ছয় সে আসবে।", "নিচ্ছয়", "নিশ্চয়"),
@@ -2480,6 +2487,148 @@ def test_round23_classes():
         errs = [i for i in c.check(text)
                 if i.severity == "error"]
         assert not errs, (text, errs)
+
+
+
+def test_round24_classes():
+    # Round 24: bn remaining frames (experiencer/obligation/
+    # existential/kinship/object-pronoun/postposition-case/
+    # duration/modal-infinitive/pronoun-ra/classifier-plural/
+    # conditional/aspect) + en tense/aspect frames; FP guards
+    # for তিনি+তার third person, তিনটি ছেলে, When-clause,
+    # know-if-will, very much interested, Rahim and I are.
+    c = get_checker()
+    cases = (
+        ("আমি এই গানটি ভালো লাগে।", "আমি", "আমার"),
+        ("সে ঘুম পাচ্ছে, তাই শুয়ে পড়ল।", "সে", "তার"),
+        ("আমি এখন যেতে হবে।", "আমি", "আমাকে"),
+        ("তুমি প্রতিদিন পড়তে হবে।", "তুমি", "তোমাকে"),
+        ("আমি এখন যাওয়া উচিত।", "আমি", "আমার"),
+        ("আমি একটি বই আছে।", "আমি", "আমার"),
+        ("তুমি সময় আছে কি?", "তুমি", "তোমার"),
+        ("আমি বাবা একজন শিক্ষক।", "আমি", "আমার"),
+        ("আমি নাম রহিম।", "আমি", "আমার"),
+        ("আপনি তোমার নিজের কাজ করুন।", "তোমার", "আপনার"),
+        ("আমি সে দেখলাম।", "সে", "তাকে"),
+        ("আমরা তারা চিনি।", "তারা", "তাদের"),
+        ("আমি সঙ্গে কেউ নেই।", "আমি", "আমার"),
+        ("রহিম দ্বারা কাজটি হয়েছে।", "রহিম", "রহিমের"),
+        ("বৃষ্টি কারণে খেলা বন্ধ।", "বৃষ্টি", "বৃষ্টির"),
+        ("নিয়মের অনুযায়ী কাজ করো।", "নিয়মের", "নিয়ম"),
+        ("বন্ধুর হিসেবে তাকে সাহায্য করো।", "বন্ধুর", "বন্ধু"),
+        ("আমি দুই ঘণ্টা থেকে অপেক্ষা করছি।", "থেকে", "ধরে"),
+        ("আমি যাব পারি না।", "যাব", "যেতে"),
+        ("সে পড়বে চায় না।", "পড়বে", "পড়তে"),
+        ("তিনিরা সভায় এসেছেন।", "তিনিরা", "তাঁরা"),
+        ("তিনটি ছেলেরা মাঠে খেলছে।", "ছেলেরা", "ছেলে"),
+        ("যদি সে আসত, আমি যাব।", "যাব", "যেতাম"),
+        ("এইমাত্র সে আসবে।", "আসবে", "এসেছে"),
+        ("প্রতিদিন সে স্কুলে গেছে।", "গেছে", "যায়"),
+        ("সে সবার থেকে লম্বা।", "থেকে", "চেয়ে"),
+        ("আমি না যেতে চাই।", "না যেতে চাই", "যেতে চাই না"),
+        ("তিনটা শিক্ষক সভায় এসেছেন।", "তিনটা", "তিনজন"),
+        ("আমরা এখন বাড়ি যাচ্ছ।", "যাচ্ছ", "যাচ্ছি"),
+        ("I have seen him yesterday.", "have seen", "saw"),
+        ("She has gone to Dhaka last week.", "has gone",
+         "went"),
+        ("I am working here since morning.", "am working",
+         "have been working"),
+        ("I know him since childhood.", "know",
+         "have known"),
+        ("He is a teacher since 2019.", "is", "has been"),
+        ("When I will reach home, I will call you.",
+         "will reach", "reach"),
+        ("If it will rain tomorrow, we will stay home.",
+         "will rain", "rains"),
+        ("If I would have money, I would travel.",
+         "would have", "had"),
+        ("I wish I can fly.", "can", "could"),
+        ("It is time we go home.", "go", "went"),
+        ("I would rather you go now.", "go", "went"),
+        ("I didn't used to smoke.", "used", "use"),
+        ("I am knowing the answer.", "am knowing", "know"),
+        ("She is having a pen.", "is having", "has"),
+        ("I am agree with you.", "am agree", "agree"),
+        ("I will going tomorrow.", "will going", "will go"),
+        ("She can sings well.", "sings", "sing"),
+        ("Tomorrow I went to Dhaka.", "went", "will go"),
+        ("Yesterday I am going to the market.", "am going",
+         "went"),
+        ("I have lived here for January.", "for", "since"),
+        ("She got her car repair yesterday.", "repair",
+         "repaired"),
+        ("I am interesting in music.", "interesting",
+         "interested"),
+        ("The book is bored.", "bored", "boring"),
+        ("There was three boys in the room.", "was", "were"),
+        ("He don't like tea.", "don't", "doesn't"),
+        ("I don't know nothing about it.", "nothing",
+         "anything"),
+        ("Each of the students have a book.", "have", "has"),
+        ("A number of students was absent.", "was", "were"),
+        ("This bag is too much big.", "too much", "too"),
+        ("He is taller then me.", "then", "than"),
+        ("He is good in English.", "in", "at"),
+        ("He is afraid from dogs.", "from", "of"),
+        ("We discussed about the problem.",
+         " about", ""),
+        ("She arrived to Dhaka yesterday.", "to", "in"),
+        ("He returned back home yesterday.",
+         "returned back", "returned"),
+        ("Me and Rahim are friends.", "Me and Rahim",
+         "Rahim and I"),
+        ("I look forward to see you soon.", "see",
+         "seeing"),
+        ("I am used to get up early.", "get", "getting"),
+        ("Despite of the rain, we went out.", "Despite of",
+         "Despite"),
+        ("Although he was ill, but he came to school.",
+         "but", ""),
+        ("What is the time in your watch?", "in", "by"),
+        ("I am in the bus now.", "in", "on"),
+        ("He goes to school by foot.", "by foot", "on foot"),
+        ("According to me, this is wrong.",
+         "According to me", "In my opinion"),
+    )
+    for text, target, fix in cases:
+        hits = [i for i in c.check(text)
+                if i.word == target and i.suggestions
+                and _norm_bn(i.suggestions[0].lower())
+                == _norm_bn(fix.lower())]
+        assert hits, (text, target, fix, c.check(text))
+    good = (
+        "আমার এই গানটি ভালো লাগে।",
+        "আমাকে এখন যেতে হবে।",
+        "আমার একটি বই আছে।",
+        "আমি বাড়িতে আছি।",
+        "তিনি তার বই পড়ছেন।",
+        "আমি সে কথা জানি।",
+        "তুমি আমি দুজনেই যাব।",
+        "তিনটি ছেলে মাঠে খেলছে।",
+        "পাঁচজন ছাত্র পরীক্ষা দিয়েছে।",
+        "বন্ধু হিসেবে তাকে সাহায্য করো।",
+        "তুমি কোথায় যাচ্ছ?",
+        "বৃষ্টি সকাল থেকে হচ্ছে।",
+        "যদি বৃষ্টি হয়, আমি যাব না।",
+        "I saw him yesterday.",
+        "I have been working here since morning.",
+        "When I reach home, I will call you.",
+        "I don't know if he will come.",
+        "If you would wait here, I will check.",
+        "I am having lunch now.",
+        "I am very much interested in it.",
+        "Rahim and I are friends.",
+        "Yesterday I went and she has gone home.",
+        "She promised to help me tomorrow.",
+        "The cat is on the table.",
+        "I had him repair the car.",
+    )
+    for text in good:
+        errs = [i for i in c.check(text)
+                if i.severity == "error"]
+        assert not errs, (text, errs)
+        any_iss = c.check(text)
+        assert not any_iss, (text, any_iss)
 
 
 if __name__ == "__main__":
