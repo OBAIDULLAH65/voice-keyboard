@@ -9,6 +9,7 @@ on:
     branches:
       - 'feature/bn-spell-check'
       - 'feature/bn-check-v2'
+      - 'feature/learning-system'
   workflow_dispatch:
 
 permissions:
@@ -60,6 +61,10 @@ jobs:
       - name: feature test_vocab_import
         continue-on-error: true
         run: python features/test_vocab_import.py
+
+      - name: Learning system tests
+        if: always()
+        run: python features/test_learning.py
 
       - name: In-place geometry/state tests
         if: always()

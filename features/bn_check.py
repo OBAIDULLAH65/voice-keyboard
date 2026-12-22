@@ -154,6 +154,7 @@ class Issue:
     suggestions: list[str] = field(default_factory=list)
     explanation: str = ""   # short Bengali "কেন ভুল" for the panel
     severity: str = "error"  # error | warning | info
+    confidence: float = 0.0  # 0 = unset; learning.issue_confidence fills
 
 
 # Bengali label + explanation per issue kind (panel shows both).
@@ -14697,6 +14698,11 @@ class BnEnChecker:
             if key not in seen:
                 seen.add(key)
                 uniq.append(i)
+        # Learned corrections (features/learning.py): re-rank only,
+        # never new flags; default no store = benchmark-identical.
+        store = getattr(self, "learned", None)
+        if store is not None:
+            uniq = store.apply_to_issues(uniq)
         return uniq
 
 

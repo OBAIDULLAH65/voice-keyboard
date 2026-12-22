@@ -54,6 +54,11 @@ Fields:
   bn_check_hotkey    str   global hotkey opening the check panel
                            ("" = off; never registered silently)
   bn_check_long_sentence_words int  long-sentence warning threshold
+  learning_enabled   bool  learned corrections (offline, personal)
+  online_check_enabled bool AI second opinion via owner VPS gateway
+                           (default OFF; only uncertain sentences)
+  online_gateway_url str   gateway base URL ("" = none)
+  online_api_key     str   gateway key ("" = none; never provider key)
   vocab_import_sources list last-used vocabulary import file paths
   translate_mode     str   "off" | "bn-en" | "en-bn"
   translate_model_dir str  dir with the NLLB translation model ("" = none)
@@ -115,6 +120,10 @@ DEFAULTS = {
     "bn_check_inplace": True,
     "bn_check_hotkey": "",
     "bn_check_long_sentence_words": 30,
+    "learning_enabled": True,
+    "online_check_enabled": False,
+    "online_gateway_url": "",
+    "online_api_key": "",
     "vocab_import_sources": [],
     "translate_mode": "off",
     "translate_model_dir": "",
@@ -271,6 +280,22 @@ class Config:
     @property
     def bn_check_long_sentence_words(self) -> int:
         return int(self._data.get("bn_check_long_sentence_words", 30))
+
+    @property
+    def learning_enabled(self) -> bool:
+        return bool(self._data.get("learning_enabled", True))
+
+    @property
+    def online_check_enabled(self) -> bool:
+        return bool(self._data.get("online_check_enabled", False))
+
+    @property
+    def online_gateway_url(self) -> str:
+        return str(self._data.get("online_gateway_url", ""))
+
+    @property
+    def online_api_key(self) -> str:
+        return str(self._data.get("online_api_key", ""))
 
     @property
     def vocab_import_sources(self) -> list:
