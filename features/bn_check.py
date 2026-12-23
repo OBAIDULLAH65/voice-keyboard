@@ -10375,6 +10375,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "shake": "shaken", "steal": "stolen",
                 "wake": "woken", "freeze": "frozen",
                 "beat": "beaten",
+                # participle == base: never "have came/ran"
+                "come": "come", "become": "become",
+                "run": "run", "overcome": "overcome",
             }.get(nlow) or EN_PAST.get(nlow)
             if _part and _part != nlow:
                 _aux = low
@@ -10448,11 +10451,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                     nxt[1], nxt[2], nxt[0], "grammar", "en",
                     [_sing], severity="warning",
                     explanation="each/every-এর পরে একবচন হয়।"))
-        if low == "the" and idx >= 2 and tokens[idx - 2][0] \
-                .lower() == "one" and _plow == "of" and \
-                nxt is not None and not nlow.endswith("s") \
-                and nlow not in ("best", "first", "same",
-                                 "only", "most", "last"):
+        if low in ("the", "my", "his", "her", "our",
+                   "their", "your") and idx >= 2 and \
+                tokens[idx - 2][0].lower() == "one" and \
+                _plow == "of" and nxt is not None and \
+                not nlow.endswith("s") and \
+                not nxt[0][:1].isupper() and \
+                nlow not in ("best", "first", "same",
+                             "only", "most", "last",
+                             "family", "work", "advice",
+                             "information", "furniture",
+                             "equipment", "homework",
+                             "money", "kind", "type"):
             _plur = nlow + ("es" if nlow.endswith(
                 ("s", "x", "z", "ch", "sh")) else "s")
             if nlow.endswith("y") and len(nlow) > 1 and \
@@ -10462,7 +10472,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "grammar", "en",
                     [_plur], severity="warning",
-                    explanation="one of the-এর পরে বহুবচন হয়।"))
+                    explanation="one of-এর পরে বহুবচন হয়।"))
         # Round 21 en: one of the best player -> players
         if low == "the" and idx >= 2 and tokens[idx - 2][0] \
                 .lower() == "one" and _plow == "of" and \
@@ -14569,7 +14579,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                              "grammar")
                         break
                     if _vw24 in EN_VERBS and _k24 > \
-                            _i24 + 2:
+                            _i24 + 2 and not (
+                            # noun slot: one of his work
+                            _k24 == _i24 + 3 and tokens[
+                                _i24 + 2][0].lower() in (
+                                "the", "my", "his", "her",
+                                "our", "their", "your",
+                                "a", "an")):
                         _r23(tokens[_k24],
                              _sg24(_vw24), "grammar")
                         break
@@ -15099,7 +15115,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                 [_hon_fix[_nw]], severity="warning",
                 explanation="অপ্রাণীবাচক কর্তার সঙ্গে সম্মানসূচক "
                             "ক্রিয়ারূপ বসে না।"))
-        elif _nw.endswith(_norm_bn("দেরকে")) and len(_nw) > 5:
+        elif _nw.endswith(_norm_bn("দেরকে")) and len(_nw) > 5 \
+                and _nw not in {_norm_bn(x) for x in (
+                    # plural pronoun accusatives are standard
+                    "তাদেরকে", "আমাদেরকে", "তোমাদেরকে",
+                    "আপনাদেরকে", "এদেরকে", "ওদেরকে",
+                    "যাদেরকে", "কাদেরকে", "তাঁদেরকে")}:
             issues.append(_issue(
                 _t[1], _t[2], _t[0], "grammar", "bn",
                 [_t[0][:-len("কে")]], severity="warning",
@@ -18457,6 +18478,209 @@ def _bn_en_extra_issues(text, tokens):
                                         "के बाद विधिलिङ् "
                                         "आता है (कि तुम "
                                         "जाओ)।"))
+        # --- 2026-12-23g teaching: bn reflexive/possessive-ke/
+        # gulo-ra stacking, en cousin brother, I and Name,
+        # hi mere ko / maine+infinitive / mere se / place ko
+        # motion / agar+future / numeral+feminine plural ---
+        if lang == "bn":
+            _nw7 = _norm_bn(w)
+            _poss7 = {"আপনারকে": "আপনাকে", "যারকে": "যাকে",
+                      "কারকে": None}
+            _poss7 = {_norm_bn(k): _norm_bn(v)
+                      for k, v in _poss7.items() if v}
+            if _nw7 in _poss7:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn", [_poss7[_nw7]],
+                    severity="warning",
+                    explanation="সর্বনামের কর্মকারকে ‘র’ "
+                                "থাকে না (আপনাকে)।"))
+            _refl7 = {("আমি", "আমাকে"): "নিজেকে",
+                      ("তুমি", "তোমাকে"): "নিজেকে",
+                      ("আপনি", "আপনাকে"): "নিজেকে",
+                      ("তুই", "তোকে"): "নিজেকে",
+                      ("আমরা", "আমাদেরকে"): "নিজেদেরকে",
+                      ("তোমরা", "তোমাদেরকে"): "নিজেদেরকে",
+                      ("আপনারা", "আপনাদেরকে"): "নিজেদেরকে"}
+            _refl7 = {(_norm_bn(a), _norm_bn(b)):
+                      _norm_bn(v)
+                      for (a, b), v in _refl7.items()}
+            if prev and (_norm_bn(prev), _nw7) in _refl7:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_refl7[(_norm_bn(prev), _nw7)]],
+                    severity="warning",
+                    explanation="নিজের দিকে কর্ম হলে "
+                                "নিজেকে/নিজেদেরকে বসে।"))
+            _gra7 = _norm_bn("গুলোরা")
+            if _nw7.endswith(_gra7) and len(_nw7) > len(_gra7):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_nw7[:-2]], severity="warning",
+                    explanation="গুলো আর রা একসঙ্গে বসে না; "
+                                "একটা রাখুন।"))
+        if lang == "en":
+            _low7 = w.lower()
+            _nl7 = lows[i + 1] if i + 1 < len(lows) else ""
+            if _low7 == "cousin" and _nl7 in (
+                    "brother", "sister") and nxt_tok:
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w,
+                    "grammar", "en", ["cousin"],
+                    severity="warning",
+                    explanation="Cousin-এর পরে brother/"
+                                "sister লাগে না।"))
+            # I/Me and Ram went -> Ram and I went (sentence
+            # start only; name or possessive+noun partner).
+            if w in ("I", "Me") and _nl7 == "and" and \
+                    text[:st].rstrip()[-1:] in ("", ".", "!",
+                                                "?", "।"):
+                _p7 = words[i + 2] if i + 2 < len(words) \
+                    else ""
+                _pl7 = _p7.lower()
+                _kin7 = ("friend", "brother", "sister",
+                         "father", "mother", "teacher",
+                         "cousin", "husband", "wife", "son",
+                         "daughter", "colleague",
+                         "classmate", "neighbour",
+                         "neighbor")
+                _partner7 = ""
+                _pend7 = None
+                if _p7[:1].isupper() and _pl7 != "i" and \
+                        i + 3 < len(words):
+                    _partner7 = _p7
+                    _pend7 = tokens[i + 2][2]
+                elif _pl7 in ("my", "his", "her", "our",
+                              "their") and i + 4 < len(words) \
+                        and lows[i + 3] in _kin7:
+                    _partner7 = _pl7.capitalize() + " " + \
+                        lows[i + 3]
+                    _pend7 = tokens[i + 3][2]
+                if _partner7 and _pend7 is not None:
+                    issues.append(_issue(
+                        st, _pend7,
+                        text[st:_pend7], "grammar", "en",
+                        [_partner7 + " and I"],
+                        severity="warning",
+                        explanation="অন্যের নাম আগে, I পরে "
+                                    "বসে (Ram and I)।"))
+        if lang == "hi":
+            _n17 = words[i + 1] if i + 1 < len(words) else ""
+            _pair7 = {("मेरे", "को"): "मुझे",
+                      ("तेरे", "को"): "तुझे",
+                      ("तुम्हारे", "को"): "तुम्हें",
+                      ("हमारे", "को"): "हमें",
+                      ("उनके", "को"): "उन्हें",
+                      ("मैं", "को"): "मुझे",
+                      ("वह", "को"): "उसे",
+                      ("यह", "को"): "इसे",
+                      ("वे", "को"): "उन्हें",
+                      ("ये", "को"): "इन्हें",
+                      ("मेरे", "से"): "मुझसे",
+                      ("तेरे", "से"): "तुझसे",
+                      ("उसके", "से"): "उससे",
+                      ("इसके", "से"): "इससे",
+                      ("किसके", "से"): "किससे",
+                      ("जिसके", "से"): "जिससे",
+                      ("उनके", "से"): "उनसे",
+                      ("इनके", "से"): "इनसे"}
+            if (w, _n17) in _pair7 and nxt_tok:
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w,
+                    "grammar", "hi", [_pair7[(w, _n17)]],
+                    severity="warning",
+                    explanation="सर्वनाम का सही तिर्यक रूप "
+                                "आता है (मुझे/मुझसे)।"))
+            # मैंने जाना/काम करना है -> मुझे ... है
+            if w == "मैंने":
+                _stems7 = ("जा", "आ", "कर", "पढ़", "लिख",
+                           "खा", "पी", "सो", "बोल", "खेल",
+                           "सीख", "देख", "सुन", "मिल",
+                           "उठ", "बैठ", "चल", "रह", "ले",
+                           "दे", "ला", "भेज", "बना",
+                           "खरीद", "बेच", "रख", "धो")
+                _inf7 = {_s7 + _e7 for _s7 in _stems7
+                         for _e7 in ("ना", "नी", "ने")}
+                for _j7 in range(i + 1,
+                                 min(len(words), i + 4)):
+                    if words[_j7] in _inf7 and \
+                            _j7 + 1 < len(words) and \
+                            words[_j7 + 1] in (
+                                "है", "था", "थी", "होगा",
+                                "होगी", "चाहिए"):
+                        issues.append(_issue(
+                            st, en, w, "grammar", "hi",
+                            ["मुझे"], severity="warning",
+                            explanation="करना है/जाना है के "
+                                        "साथ मुझे आता है, "
+                                        "मैंने नहीं।"))
+                        break
+                    if words[_j7] in ("है", "था", "हैं"):
+                        break
+            # स्कूल को जाता / घर को गया -> drop को
+            _place7 = ("स्कूल", "घर", "बाज़ार", "बाजार",
+                       "दफ़्तर", "दफ्तर", "ऑफिस", "गाँव",
+                       "शहर", "बैंक", "अस्पताल", "स्टेशन",
+                       "कॉलेज", "विश्वविद्यालय", "मंदिर",
+                       "मस्जिद", "खेत", "मैदान", "दुकान")
+            _motion7 = ("जाता", "जाती", "जाते", "गया",
+                        "गई", "गए", "जाऊँगा", "जाऊँगी",
+                        "जाएगा", "जाएगी", "जाएँगे",
+                        "आता", "आती", "आया", "आई", "आए",
+                        "पहुँचा", "पहुँची", "पहुँचे",
+                        "लौटा", "लौटी", "भागा", "चला",
+                        "चली", "चले", "जाना", "जाने")
+            if w == "को" and prev in _place7 and \
+                    _n17 in _motion7:
+                issues.append(_issue(
+                    st - 1 if st and text[st - 1] == " "
+                    else st, en, " " + w, "grammar", "hi",
+                    [""], severity="warning",
+                    explanation="जगह की ओर जाने में को "
+                                "नहीं लगता (स्कूल "
+                                "जाता हूँ)।"))
+            # अगर वह आएगा तो -> आए (subjunctive)
+            if any(x in words[max(0, i - 4):i]
+                   for x in ("अगर", "यदि")) and \
+                    "तो" in words[i + 1:i + 7] and \
+                    len(w) >= 3 and w.endswith(
+                        ("गा", "गी", "गे")) and \
+                    w not in ("जगह",):
+                _stem7 = w[:-2]
+                if _stem7 and _stem7[-1] not in "ं":
+                    issues.append(_issue(
+                        st, en, w, "grammar", "hi",
+                        [_stem7], severity="warning",
+                        explanation="अगर के बाद विधिलिङ् "
+                                    "आता है (अगर वह आए "
+                                    "तो)।"))
+            # तीन किताब हैं -> किताबें
+            _fpl7 = {"किताब": "किताबें", "लड़की": "लड़कियाँ",
+                     "गाड़ी": "गाड़ियाँ", "बस": "बसें",
+                     "ट्रेन": "ट्रेनें", "कुर्सी": "कुर्सियाँ",
+                     "मेज़": "मेज़ें", "खिड़की": "खिड़कियाँ",
+                     "दीवार": "दीवारें", "बात": "बातें",
+                     "कहानी": "कहानियाँ",
+                     "चिट्ठी": "चिट्ठियाँ",
+                     "तस्वीर": "तस्वीरें", "दुकान": "दुकानें",
+                     "सड़क": "सड़कें", "नदी": "नदियाँ",
+                     "भाषा": "भाषाएँ", "कक्षा": "कक्षाएँ",
+                     "परीक्षा": "परीक्षाएँ",
+                     "नौकरी": "नौकरियाँ",
+                     "समस्या": "समस्याएँ",
+                     "योजना": "योजनाएँ", "रात": "रातें",
+                     }
+            if w in _fpl7 and prev in (
+                    "दो", "तीन", "चार", "पाँच", "छह",
+                    "सात", "आठ", "नौ", "दस", "कई",
+                    "दोनों", "कुछ") and any(
+                    x in words[i + 1:i + 5]
+                    for x in ("हैं", "थीं", "होंगी")):
+                issues.append(_issue(
+                    st, en, w, "grammar", "hi",
+                    [_fpl7[w]], severity="warning",
+                    explanation="संख्या के बाद स्त्रीलिंग "
+                                "बहुवचन आता है (तीन "
+                                "किताबें हैं)।"))
     return issues
 
 
