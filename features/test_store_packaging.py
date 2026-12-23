@@ -87,5 +87,28 @@ check("checklist points at packaging doc",
 check("placeholders still marked for owner",
       "[OWNER EMAIL]" in joined)
 
+# --- frozen-bundle data (2026-12-23 Build failure investigation) -----
+# legacy-font-converter was removed in eaba1dd (own features/bijoy.py)
+# but the Build Windows bundle gate still demanded its sutonnymj.json,
+# guaranteeing a gate failure; and app.spec did not bundle the Tier-1
+# ur/ar extra vocab or bn/en bigrams, so the frozen app silently lost
+# them (loaders fall back to empty). Guard both.
+spec = (ROOT / "packaging/app.spec").read_text(encoding="utf-8")
+for data in ("ur_extra.txt", "ar_extra.txt",
+             "bn_bigrams.txt", "en_bigrams.txt"):
+    check(f"app.spec bundles {data}", f'"{data}"' in spec)
+    check(f"{data} exists in features/data",
+          (ROOT / "features/data" / data).is_file())
+build_yml = (ROOT / ".github/workflows/build-windows.yml").read_text(
+    encoding="utf-8")
+check("bundle gate has no removed legacy_font_converter table",
+      "legacy_font_converter/resources/sutonnymj.json" not in build_yml)
+for gate in ("features/data/fonts/HindSiliguri-Regular.ttf",
+             "features/data/ur_extra.txt",
+             "features/data/ar_extra.txt"):
+    check(f"bundle gate proves {gate}", gate in build_yml)
+check("bundled Hind Siliguri font on disk",
+      (ROOT / "features/data/fonts/HindSiliguri-Regular.ttf").is_file())
+
 print(f"\n{sum(PASS)}/{len(PASS)} passed")
 sys.exit(0 if all(PASS) else 1)

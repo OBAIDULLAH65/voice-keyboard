@@ -16149,9 +16149,9 @@ def _hi_grammar_issues(text, tokens):
                 nxt in _HI_MASC_NOUNS:
             fix, why = "वाला", \
                 "पुल्लिंग संज्ञा से पहले वाला आता है।"
-        # हर/हरेक + oblique plural -> singular oblique
-        # (हर लड़कों को -> हर लड़के को).
-        if fix is None and prev in ("हर", "हरेक"):
+        # हर/हरेक/प्रत्येक + oblique plural -> singular oblique
+        # (हर लड़कों को -> हर लड़के को; round 23o प्रत्येक too).
+        if fix is None and prev in ("हर", "हरेक", "प्रत्येक"):
             _har = {"लड़कों": "लड़के", "छात्रों": "छात्र",
                     "छात्रो": "छात्र", "बच्चों": "बच्चे",
                     "किताबों": "किताब", "घरों": "घर",
@@ -16162,10 +16162,28 @@ def _hi_grammar_issues(text, tokens):
             if w in _har:
                 fix, why = _har[w], \
                     "हर के बाद एकवचन आता है।"
-        # दोनों/तीनों/चारों + singular noun -> plural
-        # (दोनों लड़का -> लड़के, दोनों लड़की -> लड़कियाँ).
+        # Round 23o: हर + oblique singular without a
+        # postposition -> nominative (हर लड़के आया -> लड़का;
+        # हर लड़के को keeps लड़के).
+        if fix is None and prev == "हर" and w in (
+                "लड़के", "बच्चे", "बेटे") and nxt not in (
+                "को", "में", "से", "पर", "ने", "का", "की",
+                "के", "तक", "लिए"):
+            fix, why = {"लड़के": "लड़का", "बच्चे": "बच्चा",
+                        "बेटे": "बेटा"}[w], \
+                "हर के बाद कर्ता रूप आता है।"
+        # Round 23o: ज़्यादा/अधिक + बेहतर doubling (बेहतर is
+        # already comparative; ज़्यादा अच्छा stays clean).
+        if fix is None and w == "बेहतर" and prev in (
+                "ज़्यादा", "ज्यादा", "अधिक"):
+            span = (hi[i - 1][1], en, prev + " " + w)
+            fix, why = "बेहतर", \
+                "बेहतर स्वयं तुलनात्मक है; ज़्यादा अतिरिक्त है।"
+        # दोनों/तीनों/चारों/सभी + singular noun -> plural
+        # (दोनों लड़का -> लड़के, दोनों लड़की -> लड़कियाँ;
+        # round 23o सभी लड़का/किताब too).
         if fix is None and prev in ("दोनों", "तीनों",
-                                   "चारों", "पाँचों"):
+                                   "चारों", "पाँचों", "सभी"):
             if w in _HI_OBLIQUE:
                 fix, why = _HI_OBLIQUE[w], \
                     "दोनों के बाद बहुवचन आता है।"
@@ -17211,6 +17229,36 @@ def _ur_grammar_issues(text, tokens):
                 w in _UR_FEM_SG_OF_PL:
             fix, why = _UR_FEM_SG_OF_PL[w], \
                 "ہر کے ساتھ واحد اسم آتا ہے۔"
+        # Round 23o: دونوں/تینوں/چاروں + singular noun ->
+        # plural (دونوں لڑکا -> لڑکے, دونوں کتاب -> کتابیں).
+        # Postposition next (دونوں لڑکوں کو) is left alone.
+        if fix is None and prev in ("دونوں", "تینوں",
+                                   "چاروں", "پانچوں") and \
+                nxt not in _UR_POSTPOSITIONS:
+            if w in _UR_OBLIQUE:
+                fix, why = _UR_OBLIQUE[w], \
+                    "دونوں کے بعد جمع اسم آتا ہے۔"
+            elif w in _UR_FEM_SG_OF_PL.values():
+                fix = {v: k for k, v in
+                       _UR_FEM_SG_OF_PL.items()}[w]
+                why = "دونوں کے بعد جمع اسم آتا ہے۔"
+        # Round 23o: زیادہ + بہتر doubling (بہتر is already
+        # comparative; زیادہ اچھا stays clean).
+        if fix is None and w == "بہتر" and prev == "زیادہ":
+            span = (ur[i - 1][1], en, prev + " " + w)
+            fix, why = "بہتر", \
+                "بہتر خود تقابلی ہے؛ زیادہ زائد ہے۔"
+        # Round 23o: honorific صاحب subject + singular
+        # intransitive (والد صاحب آیا -> آئے). نے کہا keeps
+        # کہا (not in the table), so it stays clean.
+        if fix is None and "صاحب" in words[max(0, i - 3):i] \
+                and w in (
+                "آیا", "گیا", "بیٹھا", "بولا", "کھڑا") and \
+                "نے" not in words[:i]:
+            fix, why = {"آیا": "آئے", "گیا": "گئے",
+                        "بیٹھا": "بیٹھے", "بولا": "بولے",
+                        "کھڑا": "کھڑے"}[w], \
+                "صاحب کے ساتھ احترامی جمع فعل آتا ہے۔"
         # کے لیے slot: میرا لیے -> میرے لیے; علی کا لیے ->
         # علی کے لیے. کے طرف/طرح/جانب -> کی (طرف/طرح مؤنث).
         if fix is None and w == "لیے" and prev in (
@@ -17642,6 +17690,9 @@ _AR_VERBS = [
 ]
 # Irregular generated forms: pres -> {person: form}
 _AR_VERB_OVERRIDES = {
+    # Round 23o: يقرأون is misspelt; هم form is يقرؤون.
+    "يقرأ": {"هم": "يقرؤون", "أنتم": "تقرؤون",
+             "subj_pl": "يقرؤوا"},
     "يأتي": {"أنتِ": "تأتين", "أنا": "آتي", "أنت": "تأتي", "هي": "تأتي",
              "نحن": "نأتي", "هم": "يأتون", "هن": "يأتين",
              "أنتم": "تأتون", "أنتن": "تأتين",
@@ -17943,6 +17994,29 @@ def _ar_grammar_issues(text, tokens):
                     nxt not in _AR_NONHUMAN_PL:
                 fix = "هذا" if w == "هذه" else "ذلك"
                 why = "المذكر يشار إليه بـهذا/ذلك."
+        # Round 23o: subject-first plural human + singular
+        # verb -> plural verb (الطلاب يكتب -> يكتبون,
+        # الطالبات تكتب -> يكتبن, الطلاب كتب -> كتبوا).
+        # Verb-first (يكتب الطلاب) is correct and untouched:
+        # the subject must immediately precede the verb.
+        if fix is None and prev in _AR_MASC_PL_HUMAN | \
+                _AR_FEM_PL_HUMAN:
+            _want = "هم" if prev in _AR_MASC_PL_HUMAN else "هن"
+            if w in _AR_PRES and _AR_PRES[w][1] in (
+                    "هو", "هي") and \
+                    w not in _AR_COMPARATIVES:
+                fix = _AR_PRES[w][2][_want]
+                why = "الفاعل جمع، فالفعل جمع."
+            elif w in _AR_PAST and _AR_PAST[w][1] in (
+                    "هو", "هي"):
+                fix = _AR_PAST[w][2][_want]
+                why = "الفاعل جمع، فالفعل جمع."
+        # Round 23o: أكثر + elative doubling (هو أكثر أفضل
+        # مني -> أفضل; أكثر من/أكثر الطلاب stay clean).
+        if fix is None and w in _AR_COMPARATIVES and \
+                w not in ("أكثر", "أقل") and prev == "أكثر":
+            span = (ar[i - 1][1], en, prev + " " + w)
+            fix, why = w, "أفعل التفضيل لا يحتاج أكثر قبله."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
             g = _ar_gender(prev)
@@ -20432,6 +20506,7 @@ class BnEnChecker:
                 any(t[3] == "ur" for t in tokens):
             issues += _ar_grammar_issues(text, tokens)
         issues += _bn_en_extra_issues(text, tokens)
+        issues += _teaching_23o_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -20805,6 +20880,87 @@ def _load_freq(name: str, lang: str) -> _FreqRank:
             w if lang == "hi" else w.lower()
         out.setdefault(w, len(out))
     return _FreqRank(out.items())
+
+
+def _teaching_23o_issues(text, tokens):
+    """Round 23o fresh frames (warning only): bn correlative
+    number (যারা এসেছে সে -> তারা, যে এসেছে তারা -> সে),
+    honorific possessive (তিনির -> তাঁর, ইনির -> এঁর,
+    উনির -> ওঁর, যিনির -> যাঁর), গুলো + সমূহ doubling
+    (অনেকগুলো ছাত্রসমূহ -> ছাত্র); en be + third-person verb
+    (he is knows -> knows). Listed slots only; correct
+    correlatives/possessives never match."""
+    issues = []
+    words = [t[0] for t in tokens]
+    # Sentence-initial correlative per sentence.
+    sent_start = {}
+    cur = 0
+    prev_end = 0
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        if any(c in text[prev_end:st] for c in "।.?!"):
+            cur += 1
+        sent_start.setdefault(cur, idx)
+        prev_end = en
+        tokens_sent = cur
+        if lang == "bn":
+            nw = _norm_bn(w)
+            _poss = {"তিনির": "তাঁর", "ইনির": "এঁর",
+                     "উনির": "ওঁর", "যিনির": "যাঁর"}
+            if w in _poss:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn(_poss[w])], severity="warning",
+                    explanation="সম্মানসূচক সর্বনামের সম্বন্ধ পদ "
+                                "তাঁর/এঁর/ওঁর/যাঁর হয়।"))
+            first = words[sent_start[tokens_sent]] \
+                if sent_start[tokens_sent] < idx else ""
+            if first == "যারা" and w == "সে":
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn("তারা")], severity="warning",
+                    explanation="যারা বহুবচন, তাই তারা বসে।"))
+            elif first == "যে" and w == "তারা":
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn("সে")], severity="warning",
+                    explanation="যে একবচন, তাই সে বসে।"))
+            prev = words[idx - 1] if idx else ""
+            if prev in ("অনেকগুলো", "সবগুলো", "কতগুলো") \
+                    and nw.endswith(_norm_bn("সমূহ")) \
+                    and len(nw) > len(_norm_bn("সমূহ")):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [nw[:-len(_norm_bn("সমূহ"))]],
+                    severity="warning",
+                    explanation="গুলো আর সমূহ দুটোই বহুবচন; "
+                                "একটা যথেষ্ট।"))
+        if lang == "en" and w.lower() in (
+                "knows", "goes", "has", "does", "likes",
+                "wants", "needs", "comes", "takes", "makes",
+                "gives", "sees", "says", "gets", "works",
+                "lives", "plays", "reads", "writes",
+                "speaks", "thinks", "feels", "looks",
+                "seems", "tries", "helps", "asks", "calls",
+                "turns", "starts", "shows", "hears", "runs",
+                "moves", "brings", "sits", "stands", "loses",
+                "pays", "meets", "learns", "changes",
+                "leads", "watches", "follows", "stops",
+                "creates", "allows", "spends", "grows",
+                "opens", "walks", "wins", "teaches",
+                "offers", "remembers", "appears", "buys",
+                "waits", "serves", "sends", "expects",
+                "stays", "falls", "cuts", "reaches",
+                "remains", "raises", "passes", "sells",
+                "requires", "reports", "decides", "pulls",
+                "happens", "understands") and idx and \
+                words[idx - 1].lower() in ("is", "are", "am"):
+            issues.append(_issue(
+                tokens[idx - 1][1], en,
+                words[idx - 1] + " " + w, "grammar", "en",
+                [w.lower()], severity="warning",
+                explanation="Be-verb-এর পরে মূল ক্রিয়ার "
+                            "s-রূপ বসে না (he knows)।"))
+    return issues
 
 
 def _load_extra(name: str) -> set[str]:

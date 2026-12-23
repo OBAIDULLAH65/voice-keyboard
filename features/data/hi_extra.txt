@@ -692,3 +692,6 @@
 # 2026-12-23 Talkvia rename: brand words (old name kept taught)
 टॉकविया
 लिंगवॉक्स
+
+# 2026-12-23o teaching: correct honorific (was FP error)
+गुरुजी

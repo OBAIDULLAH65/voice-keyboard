@@ -121,3 +121,8 @@
 
 # 2026-12-23n teaching: both-plural subject
 دونوں
+
+# 2026-12-23o teaching: both/all-of numerals (were FP warning)
+تینوں
+چاروں
+پانچوں

@@ -170,6 +170,12 @@ _bundle_data_dir(_fonts_dir, "features/data/fonts")
 for _dic in ("bn_BD.dic", "bn_BD.aff", "en_US.dic", "en_US.aff",
              "hi_IN.dic", "hi_IN.aff", "hi_freq.txt", "hi_extra.txt",
              "bn_freq.txt", "en_freq.txt", "bn_extra.txt", "en_extra.txt",
+             # Tier-1 ur/ar authored vocab + bn/en bigram context
+             # (2026-12-23: these were missing, so the frozen app
+             # silently lost ur/ar extra words and bigram ranking;
+             # loaders fall back to empty, never crash, which hid it).
+             "ur_extra.txt", "ar_extra.txt",
+             "bn_bigrams.txt", "en_bigrams.txt",
              "LICENSE-GPL-2.0.txt", "LICENSE-CC-BY-SA-4.0.txt",
              "README.md"):
     _dic_path = os.path.join(APP_ROOT, "features", "data", _dic)

@@ -173,11 +173,23 @@ jobs:
           # weights dir. The spec and the copy steps had placed the files
           # correctly - the zip step removed them. Fail loudly if any required
           # file is missing from the app zip, so a bad bundle never becomes a release.
+          # 2026-12-23: legacy_font_converter/sutonnymj.json REMOVED
+          # from this gate -- the legacy-font-converter package was
+          # dropped in eaba1dd (own Bijoy converter features/bijoy.py,
+          # bundled Hind Siliguri OFL fonts), but the gate still
+          # demanded its table, so every Build since then would fail
+          # here even when PyInstaller succeeded. Gate now proves the
+          # bundled fonts + Tier-1 checker data (ur/ar extra vocab,
+          # bn/en bigrams) actually ship in the zip.
           $need = @(
             'VoiceKeyboard/_internal/transformers/models/qwen3_asr/modeling_qwen3_asr.py',
             'VoiceKeyboard/_internal/capture/models/silero_vad.onnx',
             'VoiceKeyboard/capture/models/silero_vad.onnx',
-            'VoiceKeyboard/_internal/legacy_font_converter/resources/sutonnymj.json'
+            'VoiceKeyboard/_internal/features/data/fonts/HindSiliguri-Regular.ttf',
+            'VoiceKeyboard/_internal/features/data/ur_extra.txt',
+            'VoiceKeyboard/_internal/features/data/ar_extra.txt',
+            'VoiceKeyboard/_internal/features/data/bn_bigrams.txt',
+            'VoiceKeyboard/_internal/features/data/en_bigrams.txt'
           )
           # Build-17: normalize slashes first. 7z on Windows lists paths
           # with backslashes, which the forward-slash gate paths below
