@@ -6136,6 +6136,48 @@ def test_teaching_2026_12_25r_bn_en_hi_ur_ar():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_25s_bn_en_hi_ur_ar():
+    """Round 25s: bn ban/jangal reduplication + ra-plural;
+    en its socially/politically/economically + article;
+    hi/ur pronoun + 99/100-oblique + singular;
+    ar dual noun + idhan + present singular -> dual -an."""
+    c = get_checker()
+    cases = {
+        "bn": ((("বন বন ছাত্ররা এসেছে।", "ছাত্র"),
+                ("জঙ্গল জঙ্গল কর্মীরা এসেছে।", "কর্মী")),
+               ("বন বন মানুষ এসেছে।",
+                "জঙ্গল জঙ্গল মানুষ এসেছে।")),
+        "hi": ((("वे निन्यानवेओं कल बैठा।", "बैठे"),
+                ("हम सौओं कल बोला।", "बोले")),
+               ("वे निन्यानवेओं कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ ننانوےوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم سوؤں کل بولا۔", "بولے")),
+               ("وہ ننانوےوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("الطالبان إذن يذهب.", "يذهبان"),
+                ("الطالبتان إذن تكتب.", "تكتبان")),
+               ("الطالبان إذن يذهبان.", "الطالب إذن يذهب.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv in ("socially", "politically", "economically"):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            good = f"Its {adv} polished surface shines."
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
