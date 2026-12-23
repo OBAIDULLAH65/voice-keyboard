@@ -16221,7 +16221,7 @@ def _hi_grammar_issues(text, tokens):
         # -> plural (हम दोनों गया -> गए).
         if fix is None and w in ("आया", "गया", "बैठा",
                                  "खड़ा", "बोला") and \
-                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों","ग्यारहों","बारहों","तेरहों","चौदहों")) and "ने" not in sw and any(
+                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों","ग्यारहों","बारहों","तेरहों","चौदहों","पंद्रहों","सोलहों")) and "ने" not in sw and any(
                     x in sw for x in
                     ("हम", "वे", "तुम", "आप")):
             fix, why = {"आया": "आए", "गया": "गए",
@@ -16234,7 +16234,8 @@ def _hi_grammar_issues(text, tokens):
         if fix is None and prev in ("दोनों", "तीनों",
                                    "चारों", "पाँचों", "छहों", "सातों",
                                    "आठों", "नौओं", "दसों", "ग्यारहों",
-                                   "बारहों", "तेरहों", "चौदहों", "सभी"):
+                                   "बारहों", "तेरहों", "चौदहों", "पंद्रहों",
+                                   "सोलहों", "सभी"):
             if w in _HI_OBLIQUE:
                 fix, why = _HI_OBLIQUE[w], \
                     "दोनों के बाद बहुवचन आता है।"
@@ -17287,7 +17288,8 @@ def _ur_grammar_issues(text, tokens):
                                    "چاروں", "پانچوں", "چھوں", "ساتوں",
                                    "آٹھوں", "نوؤں", "دسوں",
                                    "گیارہوں", "بارہوں",
-                                   "تیرہوں", "چودہوں") and \
+                                   "تیرہوں", "چودہوں",
+                                   "پندرہوں", "سولہوں") and \
                 nxt not in _UR_POSTPOSITIONS:
             if w in _UR_OBLIQUE:
                 fix, why = _UR_OBLIQUE[w], \
@@ -17350,7 +17352,7 @@ def _ur_grammar_issues(text, tokens):
         # -> plural (ہم دونوں گیا -> گئے).
         if fix is None and w in ("آیا", "گیا", "بیٹھا",
                                  "کھڑا", "بولا") and \
-                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں","گیارہوں","بارہوں","تیرہوں","چودہوں")) and "نے" not in sw and any(
+                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں","گیارہوں","بارہوں","تیرہوں","چودہوں","پندرہوں","سولہوں")) and "نے" not in sw and any(
                     x in sw for x in
                     ("ہم", "وہ", "تم", "آپ")):
             fix, why = {"آیا": "آئے", "گیا": "گئے",
@@ -18324,6 +18326,24 @@ def _ar_grammar_issues(text, tokens):
                    "يقف": "تقفان", "ينام": "تنامان",
                    "يقوم": "تقومان", "يرى": "تريان",
                    "يسمع": "تسمعان"}[w]
+            why = "أنتما مع المضارع: تذهبان."
+        # Round 24c: أنتما + أنتم-form present -> تذهبان.
+        if fix is None and prev == "أنتما" and w in (
+                "تذهبون", "تكتبون", "تقرؤون", "تحضرون",
+                "تلعبون", "تأكلون", "تشربون", "تعملون",
+                "تدرسون", "تسافرون", "ترجعون", "تخرجون",
+                "تدخلون", "تجلسون", "تقفون", "تنامون",
+                "تقومون", "ترون", "تسمعون"):
+            fix = {"تذهبون": "تذهبان", "تكتبون": "تكتبان",
+                   "تقرؤون": "تقرآن", "تحضرون": "تحضران",
+                   "تلعبون": "تلعبان", "تأكلون": "تأكلان",
+                   "تشربون": "تشربان", "تعملون": "تعملان",
+                   "تدرسون": "تدرسان", "تسافرون": "تسافران",
+                   "ترجعون": "ترجعان", "تخرجون": "تخرجان",
+                   "تدخلون": "تدخلان", "تجلسون": "تجلسان",
+                   "تقفون": "تقفان", "تنامون": "تنامان",
+                   "تقومون": "تقومان", "ترون": "تريان",
+                   "تسمعون": "تسمعان"}[w]
             why = "أنتما مع المضارع: تذهبان."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
@@ -20825,6 +20845,7 @@ class BnEnChecker:
         issues += _teaching_23y_issues(text, tokens)
         issues += _teaching_23z_issues(text, tokens)
         issues += _teaching_24b_issues(text, tokens)
+        issues += _teaching_24c_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -21757,6 +21778,45 @@ def _teaching_24b_issues(text, tokens):
         if lang == "en" and w.lower() == "its" and \
                 nxt.lower() in ("going", "coming", "not",
                                 "never", "always", "already"):
+            cap = w[:1].isupper()
+            issues.append(_issue(
+                st, en, w, "grammar", "en",
+                ["It's" if cap else "it's"],
+                severity="warning",
+                explanation="It is বোঝালে it's হয়; "
+                            "its মানে তার।"))
+    return issues
+
+def _teaching_24c_issues(text, tokens):
+    """Round 24c (warning only): bn কয়েক + রা-plural
+    (কয়েক কর্মীরা -> কর্মী); en its + still/just/now
+    -> it's. Listed slots only."""
+    issues = []
+    words = [t[0] for t in tokens]
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        prev = words[idx - 1] if idx else ""
+        nxt = words[idx + 1] if idx + 1 < len(tokens) else ""
+        if lang == "bn" and prev == "কয়েক" and w in (
+                "কর্মীরা", "নারীরা", "পুরুষেরা", "অতিথিরা",
+                "সদস্যরা", "রোগীরা", "ক্রেতারা",
+                "বিক্রেতারা"):
+            issues.append(_issue(
+                st, en, w, "grammar", "bn",
+                [_norm_bn({"কর্মীরা": "কর্মী",
+                           "নারীরা": "নারী",
+                           "পুরুষেরা": "পুরুষ",
+                           "অতিথিরা": "অতিথি",
+                           "সদস্যরা": "সদস্য",
+                           "রোগীরা": "রোগী",
+                           "ক্রেতারা": "ক্রেতা",
+                           "বিক্রেতারা": "বিক্রেতা"}[w])],
+                severity="warning",
+                explanation="কয়েক-এর পরে একবচন বসে "
+                            "(কয়েক কর্মী)।"))
+        if lang == "en" and w.lower() == "its" and \
+                nxt.lower() in ("still", "just", "now",
+                                "here", "there", "okay",
+                                "fine", "ready"):
             cap = w[:1].isupper()
             issues.append(_issue(
                 st, en, w, "grammar", "en",
