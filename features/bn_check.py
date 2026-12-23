@@ -16205,6 +16205,17 @@ def _hi_grammar_issues(text, tokens):
                         "बैठा": "बैठे", "खड़ा": "खड़े",
                         "बोला": "बोले"}[w], \
                 "सब लोग बहुवचन है, क्रिया भी बहुवचन होगी।"
+        # Round 23q: हम/वे/तुम/आप + सब + singular
+        # intransitive -> plural (हम सब गया -> गए).
+        if fix is None and w in ("आया", "गया", "बैठा",
+                                 "खड़ा", "बोला") and \
+                "सब" in sw and "ने" not in sw and any(
+                    x in sw for x in
+                    ("हम", "वे", "तुम", "आप")):
+            fix, why = {"आया": "आए", "गया": "गए",
+                        "बैठा": "बैठे", "खड़ा": "खड़े",
+                        "बोला": "बोले"}[w], \
+                "हम/वे सब बहुवचन है, क्रिया भी बहुवचन होगी।"
         # दोनों/तीनों/चारों/सभी + singular noun -> plural
         # (दोनों लड़का -> लड़के, दोनों लड़की -> लड़कियाँ;
         # round 23o सभी लड़का/किताब too).
@@ -17307,6 +17318,17 @@ def _ur_grammar_issues(text, tokens):
                         "بیٹھا": "بیٹھے", "کھڑا": "کھڑے",
                         "بولا": "بولے"}[w], \
                 "سب لوگ جمع ہے، فعل بھی جمع ہوگا۔"
+        # Round 23q: ہم/وہ/تم/آپ + سب + singular
+        # intransitive -> plural (ہم سب گیا -> گئے).
+        if fix is None and w in ("آیا", "گیا", "بیٹھا",
+                                 "کھڑا", "بولا") and \
+                "سب" in sw and "نے" not in sw and any(
+                    x in sw for x in
+                    ("ہم", "وہ", "تم", "آپ")):
+            fix, why = {"آیا": "آئے", "گیا": "گئے",
+                        "بیٹھا": "بیٹھے", "کھڑا": "کھڑے",
+                        "بولا": "بولے"}[w], \
+                "ہم/وہ سب جمع ہے، فعل بھی جمع ہوگا۔"
         # Round 23p: آپ/تم imperative mismatch (آپ جاؤ ->
         # جائیے, تم جائیے -> جاؤ). Both pronouns in one
         # sentence (quoted speech) stays silent.
@@ -18117,6 +18139,28 @@ def _ar_grammar_issues(text, tokens):
                 "العامل": "العمال", "العاملة": "العاملات",
                 "الضيف": "الضيوف", "الجار": "الجيران"}[w], \
                 "هؤلاء للجمع، فالاسم بعدها جمع."
+        # Round 23q: أنا/أنت/نحن + 3rd-person masc past ->
+        # 1st/2nd form (أنا ذهب -> ذهبت, نحن ذهب -> ذهبنا).
+        # Listed verbs only; هو/هي + ذهب stays clean.
+        if fix is None and prev in ("أنا", "أنت", "نحن") \
+                and w in ("ذهب", "كتب", "قرأ", "جاء",
+                          "حضر", "لعب", "أكل", "شرب",
+                          "عمل", "درس", "سافر", "رجع",
+                          "خرج", "دخل", "جلس", "وقف",
+                          "نام", "قام", "رأى", "سمع"):
+            _base = {"ذهب": "ذهبت", "كتب": "كتبت",
+                     "قرأ": "قرأت", "جاء": "جئت",
+                     "حضر": "حضرت", "لعب": "لعبت",
+                     "أكل": "أكلت", "شرب": "شربت",
+                     "عمل": "عملت", "درس": "درست",
+                     "سافر": "سافرت", "رجع": "رجعت",
+                     "خرج": "خرجت", "دخل": "دخلت",
+                     "جلس": "جلست", "وقف": "وقفت",
+                     "نام": "نمت", "قام": "قمت",
+                     "رأى": "رأيت", "سمع": "سمعت"}[w]
+            fix = _base[:-1] + "نا" if prev == "نحن" \
+                else _base
+            why = "أنا/أنت مع الماضي: ذهبت، ونحن: ذهبنا."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
             g = _ar_gender(prev)
@@ -20608,6 +20652,7 @@ class BnEnChecker:
         issues += _bn_en_extra_issues(text, tokens)
         issues += _teaching_23o_issues(text, tokens)
         issues += _teaching_23p_issues(text, tokens)
+        issues += _teaching_23q_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -21169,6 +21214,80 @@ def _teaching_23p_issues(text, tokens):
                     severity="warning",
                     explanation="Your মানে তোমার; you are "
                                 "হলে you're।"))
+    return issues
+
+
+def _teaching_23q_issues(text, tokens):
+    """Round 23q fresh frames (warning only): bn প্রত্যেকে/
+    সকলে + রা-plural noun (প্রত্যেকে ছাত্ররা -> ছাত্র;
+    প্রত্যেকে এসেছে stays clean); en mines -> mine,
+    her's -> hers, whos + noun -> whose / whos + verb-ing
+    -> who's, lets + base verb -> let's (lets him go
+    stays clean). Listed slots only."""
+    issues = []
+    words = [t[0] for t in tokens]
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        prev = words[idx - 1] if idx else ""
+        nxt = words[idx + 1] if idx + 1 < len(tokens) \
+            else ""
+        if lang == "bn" and prev in ("প্রত্যেকে", "সকলে") \
+                and w in ("ছাত্ররা", "মেয়েরা", "ছেলেরা",
+                          "শিক্ষকরা", "লোকেরা", "বন্ধুরা",
+                          "মানুষেরা", "শিশুরা"):
+            issues.append(_issue(
+                st, en, w, "grammar", "bn",
+                [_norm_bn({"ছাত্ররা": "ছাত্র",
+                           "মেয়েরা": "মেয়ে",
+                           "ছেলেরা": "ছেলে",
+                           "শিক্ষকরা": "শিক্ষক",
+                           "লোকেরা": "লোক",
+                           "বন্ধুরা": "বন্ধু",
+                           "মানুষেরা": "মানুষ",
+                           "শিশুরা": "শিশু"}[w])],
+                severity="warning",
+                explanation="প্রত্যেকে/সকলে-র পরে একবচন "
+                            "বসে (প্রত্যেক ছাত্র)।"))
+        if lang == "en":
+            lw = w.lower()
+            cap = w[:1].isupper()
+            def _cap(x):
+                return x[:1].upper() + x[1:] if cap else x
+            if lw == "mines":
+                issues.append(_issue(
+                    st, en, w, "grammar", "en",
+                    [_cap("mine")], severity="warning",
+                    explanation="Mine-এর শেষে s হয় না।"))
+            elif lw == "her's":
+                issues.append(_issue(
+                    st, en, w, "grammar", "en",
+                    [_cap("hers")], severity="warning",
+                    explanation="Hers-এ apostrophe হয় না।"))
+            elif lw == "whos" and nxt:
+                if nxt.lower().endswith("ing"):
+                    sug = "who's"
+                elif nxt.lower() in (
+                        "book", "pen", "bag", "car",
+                        "house", "phone", "name", "idea",
+                        "turn", "fault", "child", "dog"):
+                    sug = "whose"
+                else:
+                    sug = ""
+                if sug:
+                    issues.append(_issue(
+                        st, en, w, "grammar", "en",
+                        [_cap(sug)], severity="warning",
+                        explanation="কার জিনিস বোঝালে whose, "
+                                    "who is হলে who's।"))
+            elif lw == "lets" and nxt.lower() in (
+                    "go", "see", "start", "begin", "try",
+                    "eat", "play", "read", "write",
+                    "check", "wait", "meet", "talk",
+                    "finish", "help"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "en",
+                    [_cap("let's")], severity="warning",
+                    explanation="Let us বোঝালে let's হয়; "
+                                "lets him go আলাদা।"))
     return issues
 
 

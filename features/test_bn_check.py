@@ -3862,6 +3862,68 @@ def test_teaching_2026_12_23p_bn_en_hi_ur_ar_round10():
         c.set_languages([])
 
 
+def test_teaching_2026_12_23q_bn_en_hi_ur_ar_round11():
+    """Round 23q (warning only): bn প্রত্যেকে/সকলে + রা-
+    plural (প্রত্যেকে ছাত্ররা -> ছাত্র; প্রত্যেকে এসেছে
+    clean); en mines -> mine, her's -> hers, whos book
+    -> whose, whos coming -> who's, lets go -> let's
+    (lets him go clean); hi/ur pronoun + सब/سب +
+    singular (हम सब गया -> गए, ہم سب گیا -> گئے);
+    ar أنا/أنت/نحن + 3msg past (أنا ذهب -> ذهبت,
+    نحن ذهب -> ذهبنا; هو ذهب clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("প্রত্যেকে ছাত্ররা বই পেয়েছে।", "ছাত্র"),
+             ("সকলে মেয়েরা এসেছে।", "মেয়ে")),
+            ("প্রত্যেকে এসেছে।", "সকলে এসেছে।",
+             "প্রত্যেক ছাত্র এসেছে।")),
+        "en": (
+            (("The book is mines.", "mine"),
+             ("It is her's.", "hers"),
+             ("Whos book is this.", "Whose"),
+             ("Whos coming today.", "Who's"),
+             ("Lets go home.", "Let's")),
+            ("The book is mine.", "It is hers.",
+             "Whose book is this.",
+             "Who's coming today.",
+             "Let's go home.",
+             "She lets him go home.")),
+        "hi": (
+            (("हम सब कल गया।", "गए"),
+             ("वे सब कल आया।", "आए"),
+             ("तुम सब कल बोला।", "बोले")),
+            ("हम सब कल गए।", "सब लोग कल आए।",
+             "मैं कल गया।")),
+        "ur": (
+            (("ہم سب کل گیا۔", "گئے"),
+             ("وہ سب کل آیا۔", "آئے")),
+            ("ہم سب کل گئے۔", "میں کل گیا۔")),
+        "ar": (
+            (("أنا ذهب إلى المدرسة.", "ذهبت"),
+             ("نحن ذهب إلى المدرسة.", "ذهبنا"),
+             ("أنت كتب الدرس.", "كتبت")),
+            ("أنا ذهبت إلى المدرسة.",
+             "نحن ذهبنا إلى المدرسة.",
+             "هو ذهب إلى المدرسة.",
+             "هي ذهبت إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
