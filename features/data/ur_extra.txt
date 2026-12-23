@@ -118,3 +118,6 @@
 # 2026-12-23 Talkvia rename: brand words (old name kept taught)
 ٹاکویا
 لنگووکس
+
+# 2026-12-23n teaching: both-plural subject
+دونوں

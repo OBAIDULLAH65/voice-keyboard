@@ -3668,7 +3668,8 @@ BN_PERSON_VERB = {
 # Round 23l: honorific noun/relative subjects take the
 # আপনি-form (স্যার/ম্যাডাম কাল আসবে -> আসবেন; যাঁরা এসেছে ->
 # এসেছেন). Exact-token keys only, so স্যারকে/স্যারের never match.
-for _hon in ("স্যার", "ম্যাডাম", "যাঁরা"):
+for _hon in ("স্যার", "ম্যাডাম", "যাঁরা", "উনি", "ইনি",
+             "যিনি"):  # round 23n: উনি/ইনি/যিনি honorific
     BN_PERSON_VERB[_norm_bn(_hon)] = dict(
         BN_PERSON_VERB[_norm_bn("আপনি")])
 # Round 13 collision cleanup (see above): drop any mapping
@@ -15859,7 +15860,12 @@ def _hi_grammar_issues(text, tokens):
             elif pron in ("हम", "आप", "वे", "ये") and (
                     w not in _HI_HAB_P and w != "रहे"
                     or nxt != "हैं"):
-                want = ((stem + "े") if stem else "रहे", "हैं")
+                # Round 23n: feminine habitual stays feminine
+                # for plural pronouns (वे दोनों जाती हैं is
+                # correct; जाती है -> जाती हैं, never जाते).
+                want = ((w if w in _HI_HAB_F or w == "रही"
+                         else stem + "े" if stem else "रहे"),
+                        "हैं")
             elif pron == "तुम" and (w not in _HI_HAB_P
                                     and w != "रहे" or nxt != "हो"):
                 want = ((stem + "े") if stem else "रहे", "हो")
@@ -16329,13 +16335,21 @@ def _hi_grammar_issues(text, tokens):
         _hab_pl23.update({x + "ती": x + "ते"
                           for x in _HI_VERB_STEMS})
         if fix is None and w in ("था", "थी", "है") and \
-                "और" in _before[:5] and "ने" not in _before and \
+                ("और" in _before[:5]
+                 or "दोनों" in _before[:5]) and \
+                "ने" not in _before and \
                 (prev in _perf_pl23 or prev in _hab_pl23):
             _conj = [x for x in _before[:5]
                      if x not in ("और", "कल", "आज", "अब", "रोज़",
-                                  "रोज", prev)]
+                                  "रोज", "दोनों", prev)]
             _fem_c = _HI_FEM_NOUNS | _HI_FEM_NAMES | {
                 "सीता", "गीता", "बहन", "माँ", "लड़की"}
+            # Round 23n: दोनों + feminine participle is
+            # itself the gender signal (वे दोनों गई थी ->
+            # गई थीं); pronoun gender is unknown.
+            if "दोनों" in _before[:5]:
+                _conj = ["सीता"] if prev.endswith(
+                    ("ी", "ई", "ती")) else ["राम"]
             _masc_c = _HI_MASC_NOUNS | _HI_MASC_NAMES | {
                 "मैं", "तुम", "हम", "आप", "वह", "यह",
                 "राम", "श्याम"}
@@ -17021,8 +17035,11 @@ def _ur_grammar_issues(text, tokens):
                 fix, why = plural_verb + " ہیں", \
                     "ہم/آپ کے ساتھ جمع فعل اور ہیں آتا ہے۔"
             elif pron in ("ہم", "آپ") and nxt != "ہیں":
-                span = (ur[i + 1][1], ur[i + 1][2], nxt)
-                fix, why = "ہیں", "ہم/آپ کے ساتھ ہیں آتا ہے۔"
+                # Round 23n: full span so the feminine form
+                # is shown kept (ہم دونوں جاتی ہے -> جاتی ہیں).
+                span = (st, ur[i + 1][2], w + " " + nxt)
+                fix, why = w + " ہیں", \
+                    "ہم/آپ کے ساتھ ہیں آتا ہے۔"
             elif pron == "تم" and nxt != "ہو":
                 span = (ur[i + 1][1], ur[i + 1][2], nxt)
                 fix, why = "ہو", "تم کے ساتھ ہو آتا ہے۔"
@@ -17085,6 +17102,7 @@ def _ur_grammar_issues(text, tokens):
                 not poss_early and "نے" not in sw:
             fix, why = "تھیں", "مؤنث جمع کے ساتھ تھیں آتا ہے۔"
         if fix is None and w in ("تھا", "تھی") and \
+                "دونوں" not in sw and "اور" not in sw and \
                 first in ("ہم", "آپ", "تم"):
             fix, why = "تھے", "ہم/آپ/تم کے ساتھ تھے آتا ہے۔"
         if fix is None and w == "تھے" and "اور" not in sw and \
@@ -17444,11 +17462,18 @@ def _ur_grammar_issues(text, tokens):
         _hab_pl23.update({"دیتا": "دیتے", "دیتی": "دیتے",
                           "لیتا": "لیتے", "لیتی": "لیتے"})
         if fix is None and w in ("تھا", "تھی", "ہے") and \
-                "اور" in _before[:5] and "نے" not in _before and \
+                ("اور" in _before[:5]
+                 or "دونوں" in _before[:5]) and \
+                "نے" not in _before and \
                 (prev in _perf_pl23 or prev in _hab_pl23):
             _conj = [x for x in _before[:5]
                      if x not in ("اور", "کل", "آج", "اب", "روز",
-                                  prev)]
+                                  "دونوں", prev)]
+            # Round 23n: دونوں + feminine participle signals
+            # feminine plural (وہ دونوں گئی تھی -> گئی تھیں).
+            if "دونوں" in _before[:5] and \
+                    prev.endswith(("ی", "تی")):
+                _conj = ["سیتا"]
             _fem_c = _UR_FEM_NOUNS | _UR_FEM_NAMES | {
                 "ماں", "بہن", "لڑکی", "سیتا", "گیتا", "بیٹی"}
             _masc_c = _UR_MASC_NOUNS | _UR_MASC_NAMES | {
@@ -17564,6 +17589,8 @@ _AR_ADJ_PAIRS = {  # masc -> fem (regular ة feminines only)
     "مشهور": "مشهورة", "معروف": "معروفة", "غني": "غنية",
     "فقير": "فقيرة", "كريم": "كريمة", "بخيل": "بخيلة",
     "صادق": "صادقة", "أمين": "أمينة",
+    "حاضر": "حاضرة", "ناجح": "ناجحة", "جاهز": "جاهزة",
+    "ماهر": "ماهرة",
     "هادئ": "هادئة", "مفتوح": "مفتوحة", "مغلق": "مغلقة",
     "جاهز": "جاهزة", "متعب": "متعبة", "مريض": "مريضة",
     "صحيح": "صحيحة", "ثقيل": "ثقيلة", "خفيف": "خفيفة",
@@ -17965,7 +17992,8 @@ def _ar_grammar_issues(text, tokens):
                     "الفاعل مذكر، فالفعل مذكر."
         # Pronoun + present verb person.
         if fix is None and prev in ("أنا", "نحن", "هو", "هي",
-                                   "هم", "هن", "أنتم", "أنتن") \
+                                   "هم", "هن", "أنتم", "أنتن",
+                                   "أنتِ") \
                 and w in _AR_PRES and \
                 w not in _AR_COMPARATIVES:
             # هو أكبر من أخيه: أكبر is the elative predicate,
@@ -18370,6 +18398,38 @@ def _ar_grammar_issues(text, tokens):
                 w in _fem_pred23:
             fix, why = _fem_pred23[w], \
                 "خبر جمع المؤنث: إن المعلمات حاضرات."
+        # --- round 23n: إنّ + oblique masc-plural subject +
+        # singular masc predicate -> ون (إن المعلمين حاضر ->
+        # حاضرون; إن الطلاب ناجح -> ناجحون). كان predicate
+        # stays accusative, so إنّ/أنّ before the subject (or
+        # a broken-plural subject) is required.
+        _prev2_23n = words[i - 2] if same_sent(i, i - 2) \
+            else ""
+        _obl_pl23 = {x[:-2] + "ين" for x in _AR_MASC_PL_HUMAN
+                     if x.endswith("ون")}
+        if fix is None and w in _AR_ADJ_PAIRS and (
+                prev in _obl_pl23
+                or prev in _AR_MASC_PL_HUMAN) and \
+                _prev2_23n in ("إن", "أن", "إنّ", "أنّ"):
+            fix, why = w + "ون", \
+                "خبر إنّ لجمع المذكر: إن المعلمين حاضرون."
+        # Dual subject (nominative or إنّ-oblique) + singular
+        # predicate -> dual predicate (الطالبان حاضرة ->
+        # حاضران; إن الطالبتين حاضرة -> حاضرتان). كان dual
+        # predicate is accusative ين (round 23l), guarded by
+        # requiring no كان sister before the subject.
+        _dual_m23 = _AR_DUAL_M | {x[:-2] + "ين"
+                                  for x in _AR_DUAL_M}
+        _dual_f23 = _AR_DUAL_F | {x[:-2] + "ين"
+                                  for x in _AR_DUAL_F}
+        if fix is None and prev in _dual_m23 | _dual_f23 \
+                and _prev2_23n not in _kana_sis and (
+                w in _AR_ADJ_PAIRS or w in _AR_ADJ_FEM):
+            _base23 = w if w in _AR_ADJ_PAIRS \
+                else _AR_ADJ_FEM[w]
+            fix = (_base23 + "ان" if prev in _dual_m23
+                   else _AR_ADJ_PAIRS[_base23][:-1] + "تان")
+            why = "الخبر يوافق المثنى: الطالبان حاضران."
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -20021,7 +20081,9 @@ def _bn_en_extra_issues(text, tokens):
                      "তুমি": "েছো", "তোমরা": "েছো",
                      "আপনি": "েছেন", "আপনারা": "েছেন",
                      "তিনি": "েছেন", "সে": "েছে",
-                     "তারা": "েছে"}
+                     "তারা": "েছে", "উনি": "েছেন",
+                     "ইনি": "েছেন", "যিনি": "েছেন",
+                     "তাঁরা": "েছেন"}
             for _end in ("েছেন", "েছি", "েছো", "েছে"):
                 if w.endswith(_end) and \
                         len(w) > len(_end) + 1:
@@ -20081,6 +20143,55 @@ def _bn_en_extra_issues(text, tokens):
                     severity="warning",
                     explanation="Join মানেই একসঙ্গে; "
                                 "together বাড়তি।"))
+    # --- round 23n: bn pronoun oblique (কেউকে -> কাউকে,
+    # কেউর -> কারো, সবাইর -> সবার), যত-তত person agreement
+    # (আপনি যত পড়বেন তত শিখবে -> শিখবেন); en they're +
+    # noun -> their (they're book -> their book; they're
+    # going/happy never match). Warning only.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        nxt_tok = tokens[i + 1] if i + 1 < len(tokens) else None
+        nxt_w = nxt_tok[0] if nxt_tok else ""
+        if lang == "bn":
+            _obl23n = {"কেউকে": "কাউকে", "কেউর": "কারো",
+                       "সবাইর": "সবার"}
+            if w in _obl23n:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn(_obl23n[w])], severity="warning",
+                    explanation="কেউ/সবাই-এর পরে কে/র বসে না; "
+                                "কাউকে/কারো/সবার বসে।"))
+            if i >= 2 and tokens[i - 1][0] == "তত" and \
+                    "যত" in [t[0] for t in
+                             tokens[max(0, i - 5):i - 1]]:
+                _pron23n = next(
+                    (t[0] for t in reversed(
+                        tokens[max(0, i - 6):i])
+                     if _norm_bn(t[0]) in BN_PERSON_VERB),
+                    None)
+                if _pron23n:
+                    _fix23n = BN_PERSON_VERB[
+                        _norm_bn(_pron23n)].get(_norm_bn(w))
+                    if _fix23n:
+                        issues.append(_issue(
+                            st, en, w, "grammar", "bn",
+                            [_fix23n], severity="warning",
+                            explanation="যত-তত দুই জায়গাতেই "
+                                        "একই কর্তার রূপ বসে।"))
+        if lang == "en" and w.lower() == "they're" and \
+                nxt_w.lower() in (
+                    "book", "house", "car", "school", "home",
+                    "family", "children", "parents", "teacher",
+                    "friend", "friends", "room", "class",
+                    "country", "city", "work", "job", "name",
+                    "mother", "father", "brother", "sister",
+                    "dog", "cat", "phone", "computer", "bag",
+                    "table", "garden", "village", "office"):
+            issues.append(_issue(
+                st, en, w, "confusable", "en",
+                ["Their" if w[:1].isupper() else "their"],
+                severity="warning",
+                explanation="They're মানে they are; noun-এর "
+                            "আগে their বসে।"))
     return issues
 
 

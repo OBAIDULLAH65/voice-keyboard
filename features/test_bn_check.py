@@ -3647,6 +3647,75 @@ def test_teaching_2026_12_23m_bn_en_hi_ur_ar_round7():
         c.set_languages([])
 
 
+def test_teaching_2026_12_23n_bn_en_hi_ur_ar_round8():
+    """Round 23n (warning only): bn pronoun oblique
+    (কেউকে -> কাউকে, কেউর -> কারো, সবাইর -> সবার),
+    honorific উনি/ইনি/যিনি perfect (উনি পড়েছে ->
+    পড়েছেন), যত-তত person (আপনি যত পড়বেন তত শিখবে ->
+    শিখবেন); en they're + noun -> their; hi/ur both-plural
+    (वे दोनों जाती है -> जाती हैं, گئی تھی -> گئی تھیں;
+    correct जाती हैं/جاتی ہیں clean — was FP जाते हैं);
+    ar إنّ masc-plural predicate (إن المعلمين حاضر ->
+    حاضرون), dual predicate (الطالبان حاضرة -> حاضران,
+    إن الطالبتين حاضرة -> حاضرتان), أنتِ verb (تكتبون ->
+    تكتبين; correct أنتِ تكتبين clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("আমি কেউকে দেখিনি।", "কাউকে"),
+             ("কেউর বই এখানে।", "কারো"),
+             ("সবাইর বই এখানে।", "সবার"),
+             ("উনি বই পড়েছে।", "পড়েছেন"),
+             ("ইনি কাল এসেছে।", "এসেছেন"),
+             ("আপনি যত পড়বেন তত শিখবে।", "শিখবেন"),
+             ("তুমি যত পড়বে তত শিখবেন।", "শিখবে")),
+            ("আমি কাউকে দেখিনি।", "সবার বই এখানে।",
+             "উনি বই পড়েছেন।",
+             "আপনি যত পড়বেন তত শিখবেন।",
+             "সে যত পড়বে তত শিখবে।")),
+        "en": (
+            (("They're book is new.", "Their"),
+             ("They're teacher is kind.", "Their")),
+            ("Their book is new.", "They're going home.",
+             "They're happy.")),
+        "hi": (
+            (("वे दोनों रोज़ जाती है।", "जाती हैं"),
+             ("वे दोनों कल गई थी।", "गई थीं"),
+             ("वे दोनों कल आया था।", "आए थे")),
+            ("वे दोनों रोज़ जाती हैं।",
+             "हम दोनों कल आई थीं।",
+             "वह रोज़ जाती है।")),
+        "ur": (
+            (("وہ دونوں روز جاتی ہے۔", "جاتی ہیں"),
+             ("وہ دونوں کل گئی تھی۔", "گئی تھیں")),
+            ("وہ دونوں روز جاتی ہیں۔",
+             "ہم دونوں کل آئی تھیں۔")),
+        "ar": (
+            (("إن المعلمين حاضر.", "حاضرون"),
+             ("إن الطلاب ناجح.", "ناجحون"),
+             ("الطالبان حاضرة.", "حاضران"),
+             ("إن الطالبتين حاضرة.", "حاضرتان"),
+             ("أنتِ تكتبون الدرس.", "تكتبين")),
+            ("إن المعلمين حاضرون.", "الطالبان حاضران.",
+             "أنتِ تكتبين الدرس.",
+             "كان الطالبان مجتهدين.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

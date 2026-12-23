@@ -7281,3 +7281,12 @@
 # 2026-12-23 Talkvia rename: brand words (old name kept taught)
 تالكفيا
 لينغفوكس
+
+# 2026-12-23n teaching: dual/plural predicates + أنتِ
+حاضرون
+ناجحون
+حاضران
+حاضرتان
+أنتِ
+جاهزون
+ماهرون
