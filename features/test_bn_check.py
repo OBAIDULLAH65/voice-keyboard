@@ -4388,6 +4388,49 @@ def test_teaching_2026_12_24e_bn_en_hi_ur_ar():
         c.set_languages([])
 
 
+def test_teaching_2026_12_24f_bn_en_hi_ur_ar():
+    """Round 24f: bn ডজন ডজন/কুড়ি কুড়ি + রা-plural; en its
+    often/usually + adj/article -> it's (its often repeated
+    phrase stays clean); hi/ur pronoun + इक्कीसों/बाईसों,
+    اکیسوں/بائیسوں + singular; ar هما/أنتما + وا-past -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("ডজন ডজন ছাত্ররা এসেছে।", "ছাত্র"),
+                ("কুড়ি কুড়ি লোকেরা এসেছে।", "লোক")),
+               ("ডজন ডজন ছাত্র এসেছে।", "কুড়ি কুড়ি টাকা দিল।")),
+        "hi": ((("वे इक्कीसों कल बैठा।", "बैठे"),
+                ("हम बाईसों कल बोला।", "बोले")),
+               ("वे इक्कीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ اکیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم بائیسوں کل بولا۔", "بولے")),
+               ("وہ اکیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما ذهبوا إلى المدرسة.", "ذهبا"),
+                ("أنتما كتبوا الدرس.", "كتبتما")),
+               ("هما ذهبا إلى المدرسة.", "هم ذهبوا إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its often cold here.",
+                     "Its usually a problem."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its often repeated phrase is famous.",
+                     "Its tail is often long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
