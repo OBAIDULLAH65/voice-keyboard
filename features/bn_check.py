@@ -3333,6 +3333,7 @@ _BN_FUTURE_TRIPLES = [
     ("হারব", "হারবে", "হারবেন"), ("লড়ব", "লড়বে", "লড়বেন"),
     ("খাটব", "খাটবে", "খাটবেন"), ("মরব", "মরবে", "মরবেন"),
     ("হাসাব", "হাসাবে", "হাসাবেন"), ("কাঁদাব", "কাঁদাবে", "কাঁদাবেন"),
+    ("পড়াব", "পড়াবে", "পড়াবেন"), ("লেখাব", "লেখাবে", "লেখাবেন"),
     ("নাচাব", "নাচাবে", "নাচাবেন"), ("বসাব", "বসাবে", "বসাবেন"),
     ("নামাব", "নামাবে", "নামাবেন"), ("ফেরাব", "ফেরাবে", "ফেরাবেন"),
 ]
@@ -3664,6 +3665,12 @@ for _pron, _right in (("তুমি", "ওঠো"), ("সে", "ওঠে"),
 BN_PERSON_VERB = {
     _norm_bn(k): {_norm_bn(a): _norm_bn(b) for a, b in v.items()}
     for k, v in BN_PERSON_VERB.items()}
+# Round 23l: honorific noun/relative subjects take the
+# আপনি-form (স্যার/ম্যাডাম কাল আসবে -> আসবেন; যাঁরা এসেছে ->
+# এসেছেন). Exact-token keys only, so স্যারকে/স্যারের never match.
+for _hon in ("স্যার", "ম্যাডাম", "যাঁরা"):
+    BN_PERSON_VERB[_norm_bn(_hon)] = dict(
+        BN_PERSON_VERB[_norm_bn("আপনি")])
 # Round 13 collision cleanup (see above): drop any mapping
 # whose "wrong" form is a correct form for that pronoun group
 # in some paradigm. Correct spelling is never flagged.
@@ -15942,7 +15949,7 @@ def _hi_grammar_issues(text, tokens):
                     break
             if _fut and _first in ("मैं", "हम", "तुम", "आप",
                                    "वह", "यह", "वे", "ये") \
-                    and not any(x in ("ने", "को", "कि")
+                    and not any(x in ("ने", "को", "कि", "और")
                                 for x in _before):
                 _stem, _end = _fut
                 _fem = _end.endswith("गी")
@@ -16233,7 +16240,7 @@ def _hi_grammar_issues(text, tokens):
         if fix is None and len(w) > 2 and \
                 w[:-2] in _fut_stems and \
                 w.endswith(("गा", "गी")) and \
-                "ने" not in _before and \
+                "ने" not in _before and "और" not in _before and \
                 not any(x.endswith(("ियाँ", "ें"))
                         for x in _before[:3]):
             _sg = subject_gender(i)
@@ -16245,6 +16252,34 @@ def _hi_grammar_issues(text, tokens):
                 fix, why = w[:-2] + "गा", \
                     "पुल्लिंग कर्ता के साथ भविष्यत् -गा " \
                     "आता है (लड़का जाएगा)।"
+        # --- round 23l: compound subject X और Y + singular
+        # future -> plural (राम और श्याम जाएगा -> जाएँगे;
+        # सीता और गीता जाएगी -> जाएँगी; mixed लड़का और
+        # लड़की आएगा -> आएँगे). All-feminine known conjuncts
+        # take -एँगी, otherwise -एँगे.
+        if fix is None and len(w) > 2 and \
+                w[:-2] in _fut_stems and \
+                w.endswith(("गा", "गी")) and \
+                "और" in _before[:4] and "ने" not in _before:
+            _conj = [x for x in _before[:4]
+                     if x not in ("और", "कल", "आज", "अब")]
+            _fem_c = _HI_FEM_NOUNS | _HI_FEM_NAMES
+            _masc_c = _HI_MASC_NOUNS | _HI_MASC_NAMES | {
+                "मैं", "तुम", "हम", "आप", "वह", "यह"}
+            _stem23 = w[:-2]
+            _pl23 = (_stem23 + "ँ" if _stem23.endswith("ए")
+                     and len(_stem23) > 1
+                     and _stem23[-2] in "ाीूोआईऊओ"
+                     else _stem23[:-1] + "ें")
+            if _conj and all(x in _fem_c for x in _conj):
+                fix, why = _pl23 + "गी", \
+                    "दो स्त्रीलिंग कर्ताओं के साथ बहुवचन " \
+                    "भविष्यत् आता है (सीता और गीता जाएँगी)।"
+            elif any(x in _masc_c or x in _fem_c
+                     for x in _conj):
+                fix, why = _pl23 + "गे", \
+                    "दो कर्ताओं के साथ बहुवचन भविष्यत् " \
+                    "आता है (राम और श्याम जाएँगे)।"
         # Feminine-plural subject + था/थी -> थीं (किताबें
         # मेज़ पर था -> थीं); overrides the singular था->थी
         # gender fix for the same token.
@@ -16878,9 +16913,11 @@ def _ur_grammar_issues(text, tokens):
             why = "مذکر فاعل کے ساتھ فعل بھی مذکر ہوتا ہے۔"
         # Future گا/گی and ہوگا/ہوگی gender.
         if fix is None and w == "گا" and prev in _UR_FUTURE_STEMS \
+                and "اور" not in words[max(0, i - 4):i] \
                 and subject_gender(i, True) == "f":
             fix, why = "گی", "مؤنث فاعل کے ساتھ گی آتا ہے۔"
         if fix is None and w == "گی" and prev in _UR_FUTURE_STEMS \
+                and "اور" not in words[max(0, i - 4):i] \
                 and subject_gender(i, True) == "m":
             fix, why = "گا", "مذکر فاعل کے ساتھ گا آتا ہے۔"
         if fix is None and w == "ہوگا" and \
@@ -17279,6 +17316,31 @@ def _ur_grammar_issues(text, tokens):
             elif _obj in _masc_o and w == "لی":
                 fix, why = "لیا", \
                     "مذکر مفعول کے ساتھ لیا آتا ہے۔"
+        # --- round 23l: compound subject X اور Y + singular
+        # future -> plural span (رام اور شیام جائے گا ->
+        # جائیں گے; ماں اور بہن آئے گی -> آئیں گیں). Stem
+        # جائے/آئے -> جائیں/آئیں (ے -> یں), otherwise stem+یں.
+        if fix is None and w in ("گا", "گی") and \
+                prev in _UR_FUTURE_STEMS and \
+                "اور" in _before[:4] and "نے" not in _before:
+            _conj = [x for x in _before[:4]
+                     if x not in ("اور", "کل", "آج", "اب")]
+            _fem_c = _UR_FEM_NOUNS | {"ماں", "بہن", "لڑکی",
+                                      "سیتا", "گیتا", "بیٹی"}
+            _masc_c = _UR_MASC_NOUNS | {
+                "میں", "تم", "ہم", "آپ", "وہ", "یہ",
+                "رام", "شیام", "موہن", "سوہن", "لڑکا"}
+            _stem_pl = (prev[:-1] + "یں" if prev.endswith("ے")
+                        else prev + "یں")
+            if _conj and all(x in _fem_c for x in _conj):
+                span = (ur[i - 1][1], en, prev + " " + w)
+                fix, why = _stem_pl + " گیں", \
+                    "دو مؤنث فاعلوں کے ساتھ جمع مستقبل آتا ہے۔"
+            elif any(x in _masc_c or x in _fem_c
+                     for x in _conj):
+                span = (ur[i - 1][1], en, prev + " " + w)
+                fix, why = _stem_pl + " گے", \
+                    "دو فاعلوں کے ساتھ جمع مستقبل آتا ہے۔"
         # Feminine-plural subject + تھا/تھی/تھے -> تھیں
         # (کتابیں میز پر تھا -> تھیں); overrides singular fix.
         if w in ("تھا", "تھی", "تھے") and _before and \
@@ -18141,6 +18203,29 @@ def _ar_grammar_issues(text, tokens):
                     or _prev2_10.startswith("ال")))):
             fix, why = w + "ا", \
                 "خبر كان منصوب: كان الطالب مجتهدا."
+        # --- round 23l: إنّ + dual/masc-plural nominative
+        # subject -> oblique ين (إن الطالبان -> الطالبين;
+        # إن المعلمون -> المعلمين). Feminine plural ـات is
+        # already accusative-shaped and never matches.
+        if fix is None and prev in ("إن", "أن", "إنّ", "أنّ") \
+                and (w in _AR_DUAL_M or w in _AR_DUAL_F
+                     or (w in _AR_MASC_PL_HUMAN
+                         and w.endswith("ون"))):
+            fix, why = w[:-2] + "ين", \
+                "اسم إنّ منصوب: إن الطالبين/المعلمين."
+        # كان + dual/plural subject + nominative predicate
+        # -> oblique ين (كان الطالبان مجتهدان -> مجتهدين;
+        # كان الطلاب مجتهدون -> مجتهدين). إنّ predicate
+        # stays nominative (إن الطالبين مجتهدان) and never
+        # matches: prev2 must be a كان sister.
+        if fix is None and _prev2_10 in _kana_sis and (
+                prev in _AR_DUAL_M or prev in _AR_DUAL_F
+                or prev in _AR_MASC_PL_HUMAN
+                or prev in _AR_FEM_PL_HUMAN) and (
+                w.endswith("ان") or w.endswith("ون")) \
+                and len(w) > 4:
+            fix, why = w[:-2] + "ين", \
+                "خبر كان منصوب: كان الطالبان مجتهدين."
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -19020,7 +19105,7 @@ def _bn_en_extra_issues(text, tokens):
                    and _norm_bn(x) not in {
                        _norm_bn(y) for y in (
                            "তাঁরা", "যাঁরা", "এঁরা", "ওঁরা",
-                           "আমরা", "তোমরা")}
+                           "আমরা", "তোমরা", "আপনারা")}
                    for x in _before5) and not any(
                        _norm_bn(x) in {
                            _norm_bn(y) for y in (

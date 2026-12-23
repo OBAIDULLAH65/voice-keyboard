@@ -3520,6 +3520,72 @@ def test_ram5_big_text_latency():
         assert dt < bound, (len(doc.split()), dt, bound)
 
 
+def test_teaching_2026_12_23l_bn_en_hi_ur_ar_round6():
+    """Round 23l (warning only): bn honorific noun/relative
+    subject future (স্যার আসবে -> আসবেন, যাঁরা এসেছে ->
+    এসেছেন), আপনারা যাবেন stays clean; en fewer/less and
+    much/many slots (already taught, guard); hi compound
+    future (राम और श्याम जाएगा -> जाएँगे, सीता और गीता
+    जाएगी -> जाएँगी); ur compound future span (جائے گا ->
+    جائیں گے, آئے گی -> آئیں گیں); ar إنّ dual/plural
+    subject (إن الطالبان -> الطالبين) and كان dual/plural
+    predicate (كان الطالبان مجتهدان -> مجتهدين). Correct
+    إن الطالبين مجتهدان / मैं और तुम जाएँगे stay clean."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("স্যার কাল আসবে।", "আসবেন"),
+             ("ম্যাডাম কাল যাবে।", "যাবেন"),
+             ("যাঁরা এসেছে তাঁরা বসুন।", "এসেছেন"),
+             ("আপনি কাল যাবে।", "যাবেন"),
+             ("স্যার আগামীকাল পড়াবে।", "পড়াবেন")),
+            ("স্যার কাল আসবেন।", "আপনারা কাল যাবেন।",
+             "যাঁরা এসেছেন তাঁরা বসুন।", "তুমি কাল যাবে।")),
+        "en": (
+            (("Less people came today.", "Fewer"),
+             ("Fewer water is in the tank.", "Less"),
+             ("Much books are on the table.", "Many")),
+            ("Fewer people came today.",
+             "Less water is in the tank.",
+             "Less than ten people came.")),
+        "hi": (
+            (("राम और श्याम कल जाएगा।", "जाएँगे"),
+             ("सीता और गीता कल जाएगी।", "जाएँगी"),
+             ("लड़का और लड़की कल आएगा।", "आएँगे"),
+             ("राम और श्याम कल खेलेगा।", "खेलेंगे")),
+            ("राम और श्याम कल जाएँगे।",
+             "सीता और गीता कल जाएँगी।",
+             "मैं और तुम कल जाएँगे।", "राम कल जाएगा।")),
+        "ur": (
+            (("رام اور شیام کل جائے گا۔", "جائیں گے"),
+             ("ماں اور بہن کل آئے گی۔", "آئیں گیں"),
+             ("لڑکی اور لڑکا کل کھیلے گا۔", "کھیلیں گے")),
+            ("رام اور شیام کل جائیں گے۔",
+             "ماں اور بہن کل آئیں گیں۔", "رام کل جائے گا۔")),
+        "ar": (
+            (("إن الطالبان مجتهدان.", "الطالبين"),
+             ("إن المعلمون حاضرون.", "المعلمين"),
+             ("كان الطالبان مجتهدان.", "مجتهدين"),
+             ("كان الطلاب مجتهدون.", "مجتهدين")),
+            ("إن الطالبين مجتهدان.", "كان الطالبان مجتهدين.",
+             "إن الطالبات مجتهدات.", "كان الطالب مجتهدا.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
