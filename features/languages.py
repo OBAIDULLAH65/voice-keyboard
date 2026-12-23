@@ -956,8 +956,19 @@ TOKEN_RE = _token_pattern()
 
 def tokens(text: str) -> list[tuple[str, int, int, str]]:
     """(word, start, end, lang) for every known script."""
-    return [(m.group(), m.start(), m.end(), lang_of(m.group()))
-            for m in TOKEN_RE.finditer(text)]
+    out = []
+    for m in TOKEN_RE.finditer(text):
+        w, st, en = m.group(), m.start(), m.end()
+        # Arabic-script punctuation (۔ ؟ ، ؛) is inside the
+        # Arabic block and glues onto words (ہے۔): trim it so
+        # pack lookup sees the bare word.
+        while w and w[0] in "\u060c\u061b\u061f\u06d4":
+            w, st = w[1:], st + 1
+        while w and w[-1] in "\u060c\u061b\u061f\u06d4":
+            w, en = w[:-1], en - 1
+        if w:
+            out.append((w, st, en, lang_of(w)))
+    return out
 
 
 def registry_summary() -> dict:

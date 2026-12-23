@@ -3951,11 +3951,21 @@ def _tokens(text: str):
         lambda m: " " * len(m.group()), text)
     out = []
     for m in TOKEN_RE.finditer(masked):
-        w = m.group()
+        w, st, en = m.group(), m.start(), m.end()
+        # Arabic-script punctuation (۔ ؟ ، ؛) sits inside the
+        # Arabic Unicode block, so the regex glues it onto the
+        # word (ہے۔ / عندك؟): dictionary and grammar slots then
+        # never match sentence-final words. Trim it off.
+        while w and w[0] in "\u060c\u061b\u061f\u06d4":
+            w, st = w[1:], st + 1
+        while w and w[-1] in "\u060c\u061b\u061f\u06d4":
+            w, en = w[:-1], en - 1
+        if not w:
+            continue
         lang = ("bn" if BN_WORD_RE.fullmatch(w)
                 else "hi" if HI_WORD_RE.fullmatch(w)
                 else "ur" if UR_WORD_RE.fullmatch(w) else "en")
-        out.append((w, m.start(), m.end(), lang))
+        out.append((w, st, en, lang))
     return out
 
 
@@ -16417,6 +16427,64 @@ _UR_SKIP_DET = {"یہ", "وہ", "اس", "ان", "کل", "آج", "اب", "ابھ�
     set(_UR_ADJ_OBL_TO_FEM)
 
 
+# --- Urdu round 2 (2026-12-23h): چاہیے number, obligation
+# infinitive gender, experiencer لگتا/ملتا/آتا, والا/سا/جیسا
+# agreement, آپ/تم imperatives, numeral + feminine plural,
+# ہر + plural, کے لیے/کی طرف slots, نے + چاہیے. Authored
+# lists, warning only, known slot words only.
+_UR_MASC_NOUNS |= {"ڈر", "بخار", "غصہ", "شوق", "انتظار", "یقین"}
+_UR_FEM_NOUNS |= {"تکلیف", "فکر", "ضرورت", "اجازت", "مہلت",
+                  "فرصت", "عادت", "شرم", "حیرت", "خواہش"}
+_UR_INF_PAIRS = {  # masculine infinitive -> feminine
+    "کرنا": "کرنی", "پڑھنا": "پڑھنی", "لکھنا": "لکھنی",
+    "سننا": "سننی", "دیکھنا": "دیکھنی", "جانا": "جانی",
+    "آنا": "آنی", "دینا": "دینی", "لینا": "لینی",
+    "بنانا": "بنانی", "خریدنا": "خریدنی", "بیچنا": "بیچنی",
+    "پینا": "پینی", "بولنا": "بولنی", "سیکھنا": "سیکھنی",
+    "سکھانا": "سکھانی", "بتانا": "بتانی", "دکھانا": "دکھانی",
+    "پڑھانا": "پڑھانی", "کھیلنا": "کھیلنی", "لانا": "لانی",
+    "بھیجنا": "بھیجنی", "بلانا": "بلانی", "پکانا": "پکانی",
+    "دھونا": "دھونی", "پہننا": "پہننی", "رکھنا": "رکھنی",
+    "توڑنا": "توڑنی", "جوڑنا": "جوڑنی", "چھوڑنا": "چھوڑنی",
+    "پکڑنا": "پکڑنی", "گانا": "گانی", "بجانا": "بجانی",
+    "چلانا": "چلانی", "اٹھانا": "اٹھانی", "مانگنا": "مانگنی",
+    "کاٹنا": "کاٹنی", "مارنا": "مارنی", "گننا": "گننی",
+    "تیرنا": "تیرنی", "نہانا": "نہانی", "ہونا": "ہونی",
+    "کھانا": "کھانی", "سمجھنا": "سمجھنی", "سوچنا": "سوچنی",
+}
+_UR_INF_FEM = {v: k for k, v in _UR_INF_PAIRS.items()}
+_UR_EXPERIENCER = {"لگتا": "لگتی", "ملتا": "ملتی", "آتا": "آتی",
+                   "ہوتا": "ہوتی", "رہتا": "رہتی"}
+_UR_IMPERATIVES = {  # تم form -> آپ form
+    "جاؤ": "جائیں", "کھاؤ": "کھائیں", "بیٹھو": "بیٹھیں",
+    "آؤ": "آئیں", "پڑھو": "پڑھیں", "لکھو": "لکھیں",
+    "دیکھو": "دیکھیں", "سنو": "سنیں", "بولو": "بولیں",
+    "کرو": "کریں", "پیو": "پیئیں", "سوؤ": "سوئیں",
+    "اٹھو": "اٹھیں", "چلو": "چلیں", "کھیلو": "کھیلیں",
+    "دو": "دیں", "لو": "لیں", "لاؤ": "لائیں",
+    "بتاؤ": "بتائیں", "دکھاؤ": "دکھائیں", "بلاؤ": "بلائیں",
+    "بھیجو": "بھیجیں", "رکھو": "رکھیں", "پہنو": "پہنیں",
+    "بناؤ": "بنائیں", "خریدو": "خریدیں", "بیچو": "بیچیں",
+    "کھولو": "کھولیں", "بند": "بند کریں",
+}
+_UR_IMPERATIVES.pop("بند")
+_UR_IMP_AP = {v: k for k, v in _UR_IMPERATIVES.items()}
+_UR_FEM_PL_OF = {v: k for k, v in _UR_FEM_PL_OBL.items()}
+_UR_FEM_SG_OF_PL = {}
+for _pl in _UR_FEM_PL_OBL:
+    _UR_FEM_SG_OF_PL[_pl] = {
+        "لڑکیاں": "لڑکی", "کتابیں": "کتاب", "عورتیں": "عورت",
+        "بہنیں": "بہن", "گاڑیاں": "گاڑی", "کہانیاں": "کہانی",
+        "راتیں": "رات", "باتیں": "بات", "زبانیں": "زبان",
+        "دکانیں": "دکان", "کرسیاں": "کرسی", "میزیں": "میز",
+        "چابیاں": "چابی", "گھڑیاں": "گھڑی", "سڑکیں": "سڑک",
+        "گلیاں": "گلی", "خبریں": "خبر", "تصویریں": "تصویر",
+        "کھڑکیاں": "کھڑکی", "بلیاں": "بلی"}[_pl]
+_UR_NUMERALS = {"دو", "تین", "چار", "پانچ", "چھ", "سات",
+                "آٹھ", "نو", "دس", "گیارہ", "بارہ", "بیس",
+                "کئی", "چند", "کتنی"}
+
+
 def _ur_grammar_issues(text, tokens):
     """Urdu slot rules (warning throughout): کا/کی/کے and
     adjective gender, subject-verb gender (habitual/perfective/
@@ -16460,7 +16528,16 @@ def _ur_grammar_issues(text, tokens):
         idx = [j for j in sent_idx(i) if j < i][:5]
         cand = None
         cand_j = None
+        # علی جیسی لڑکی اچھی ہے: the head noun after
+        # جیسا/جیسی/والا/والی is the subject, not علی.
         for n, j in enumerate(idx):
+            if words[j] in ("جیسا", "جیسی", "جیسے", "والا",
+                            "والی", "والے") and \
+                    n + 1 < len(idx) and \
+                    gender_of(words[idx[n + 1]]):
+                cand, cand_j = words[idx[n + 1]], idx[n + 1]
+                break
+        for n, j in enumerate(idx if cand is None else []):
             w = words[j]
             if w in ("کا", "کی", "کے"):
                 if n + 1 < len(idx) and gender_of(
@@ -16761,11 +16838,14 @@ def _ur_grammar_issues(text, tokens):
                 "نے" not in sw:
             fix, why = "ہیں", "جمع کے ساتھ ہیں آتا ہے۔"
         if fix is None and w == "ہے" and first in ("ہم", "آپ") \
-                and not any(x in ("کا", "کی", "کے") for x in sw):
+                and "نے" not in sw and \
+                not any(x in ("کا", "کی", "کے") for x in sw):
             fix, why = "ہیں", "ہم/آپ کے ساتھ ہیں آتا ہے۔"
-        if fix is None and w == "ہے" and first == "میں":
+        if fix is None and w == "ہے" and first == "میں" and \
+                "نے" not in sw:
             fix, why = "ہوں", "میں کے ساتھ ہوں آتا ہے۔"
         if fix is None and w == "ہے" and first == "تم" and \
+                "نے" not in sw and \
                 not any(x in ("کا", "کی", "کے") for x in sw):
             fix, why = "ہو", "تم کے ساتھ ہو آتا ہے۔"
         if fix is None and w in ("ہوں", "ہو") and \
@@ -16793,6 +16873,125 @@ def _ur_grammar_issues(text, tokens):
                 first in _UR_SING_SUBJ:
             fix = "تھی" if _UR_SING_SUBJ[first] == "f" else "تھا"
             why = "واحد کے ساتھ تھا/تھی آتا ہے۔"
+        # --- round 2 (2026-12-23h) ---
+        _before = [words[j] for j in idx if j < i]
+        _dative_before = any(x in _UR_DATIVE or x in (
+            "آپ", "تم") for x in _before[:2])
+        # چاہیے/چاہئیں number agrees with the thing wanted:
+        # مجھے کتابیں چاہیے -> چاہئیں; کتاب چاہئیں -> چاہیے.
+        # Infinitive wanted (جانا چاہیے) never matches: the
+        # word before is not a known noun/plural.
+        if fix is None and w == "چاہیے" and \
+                prev in _UR_FEM_PL_OBL:
+            fix, why = "چاہئیں", "جمع چیز کے ساتھ چاہئیں آتا ہے۔"
+        if fix is None and w == "چاہئیں" and gender_of(prev):
+            fix, why = "چاہیے", "واحد چیز کے ساتھ چاہیے آتا ہے۔"
+        # نے + infinitive + چاہیے -> dative (میں نے جانا
+        # چاہیے -> مجھے جانا چاہیے). Obligation with ہے
+        # (میں نے جانا ہے) is heard and never flagged.
+        if fix is None and w == "چاہیے" and \
+                (prev in _UR_INF_PAIRS or prev in _UR_INF_FEM) \
+                and len(idx) >= 3 and words[idx[1]] == "نے" \
+                and not any(x in _UR_DATIVE for x in sw):
+            _subj = words[idx[0]]
+            _dat = {"میں": "مجھے", "ہم": "ہمیں", "تم": "تمہیں",
+                    "آپ": "آپ کو", "تو": "تجھے", "وہ": "اسے",
+                    "یہ": "اسے", "اس": "اسے", "ان": "انہیں",
+                    "کس": "کسے", "جس": "جسے"}.get(_subj)
+            if _dat is None and _subj in _UR_ANIMATE:
+                _dat = _UR_OBLIQUE.get(_subj, _subj) + " کو"
+            if _dat:
+                span = (ur[idx[0]][1], ur[idx[1]][2],
+                        _subj + " نے")
+                fix, why = _dat, \
+                    "چاہیے کے ساتھ فاعل کو مجھے/اسے ہوتا ہے۔"
+        # Obligation infinitive gender: مجھے کتاب پڑھنا ہے
+        # -> پڑھنی; مجھے کام کرنی ہے -> کرنا. Needs a dative
+        # experiencer and a known-gender object noun.
+        if fix is None and nxt in ("ہے", "ہیں", "تھا", "تھی",
+                                   "چاہیے", "ہوگا", "ہوگی") \
+                and _dative_before and gender_of(prev):
+            if w in _UR_INF_PAIRS and \
+                    noun_slot_gender(prev) == "f":
+                fix, why = _UR_INF_PAIRS[w], \
+                    "مؤنث چیز کے ساتھ مصدر مؤنث ہوتا ہے۔"
+            elif w in _UR_INF_FEM and \
+                    noun_slot_gender(prev) == "m":
+                fix, why = _UR_INF_FEM[w], \
+                    "مذکر چیز کے ساتھ مصدر مذکر ہوتا ہے۔"
+        # Experiencer verbs agree with the thing felt/known:
+        # مجھے بھوک لگتا ہے -> لگتی; مجھے اردو آتا ہے -> آتی;
+        # اسے تیرنا آتی ہے -> آتا (infinitive is masculine).
+        if fix is None and _dative_before and (
+                w in _UR_EXPERIENCER or
+                w in _UR_EXPERIENCER.values()):
+            _pg = noun_slot_gender(prev)
+            if prev in _UR_INF_PAIRS:
+                _pg = "m"
+            if w in _UR_EXPERIENCER and _pg == "f":
+                fix, why = _UR_EXPERIENCER[w], \
+                    "مؤنث چیز کے ساتھ فعل مؤنث ہوتا ہے۔"
+            elif w in _UR_EXPERIENCER.values() and _pg == "m":
+                fix = {v: k for k, v in
+                       _UR_EXPERIENCER.items()}[w]
+                why = "مذکر چیز کے ساتھ فعل مذکر ہوتا ہے۔"
+        # والا/والی, سا/سی, جیسا/جیسی agree with the head
+        # noun that follows (کتاب والا لڑکی -> والی;
+        # چھوٹی سا کتاب -> سی; علی جیسا لڑکی -> جیسی).
+        if fix is None and gender_of(nxt):
+            _ng = noun_slot_gender(nxt)
+            _pairs = {"والا": "والی", "سا": "سی",
+                      "جیسا": "جیسی"}
+            if w in _pairs and _ng == "f":
+                fix, why = _pairs[w], \
+                    "یہ لفظ اگلے اسم کی جنس کے مطابق بدلتا ہے۔"
+            elif w in _pairs.values() and _ng == "m":
+                fix = {v: k for k, v in _pairs.items()}[w]
+                why = "یہ لفظ اگلے اسم کی جنس کے مطابق بدلتا ہے۔"
+        # آپ/تم imperatives: آپ جاؤ -> جائیں; تم جائیں -> جاؤ.
+        # Future slot (آپ جاؤ گے) is left alone.
+        if fix is None and nxt not in ("گے", "گی", "گا"):
+            _who = prev if prev in ("آپ", "تم") else \
+                prev2 if prev == "مت" and \
+                prev2 in ("آپ", "تم") else ""
+            if _who == "آپ" and w in _UR_IMPERATIVES:
+                fix, why = _UR_IMPERATIVES[w], \
+                    "آپ کے ساتھ امر کی مؤدب صورت آتی ہے۔"
+            elif _who == "تم" and w in _UR_IMP_AP:
+                fix, why = _UR_IMP_AP[w], \
+                    "تم کے ساتھ امر کی سادہ صورت آتی ہے۔"
+        # Numeral + feminine singular + ہیں: دو کتاب ہیں
+        # -> کتابیں. (Masculine دو لڑکا ہیں is the oblique
+        # rule above.)
+        if fix is None and prev in _UR_NUMERALS and \
+                nxt in ("ہیں", "تھیں") and \
+                w in _UR_FEM_SG_OF_PL.values():
+            fix = {v: k for k, v in
+                   _UR_FEM_SG_OF_PL.items()}[w]
+            why = "عدد کے ساتھ جمع اسم آتا ہے۔"
+        # ہر + feminine plural -> singular (ہر کتابیں).
+        if fix is None and prev == "ہر" and \
+                w in _UR_FEM_SG_OF_PL:
+            fix, why = _UR_FEM_SG_OF_PL[w], \
+                "ہر کے ساتھ واحد اسم آتا ہے۔"
+        # کے لیے slot: میرا لیے -> میرے لیے; علی کا لیے ->
+        # علی کے لیے. کے طرف/طرح/جانب -> کی (طرف/طرح مؤنث).
+        if fix is None and w == "لیے" and prev in (
+                "میرا", "تمہارا", "ہمارا", "اپنا", "تیرا"):
+            span = (ur[i - 1][1], ur[i - 1][2], prev)
+            fix = {"میرا": "میرے", "تمہارا": "تمہارے",
+                   "ہمارا": "ہمارے", "اپنا": "اپنے",
+                   "تیرا": "تیرے"}[prev]
+            why = "لیے سے پہلے میرے/تمہارے آتا ہے۔"
+        if fix is None and w == "لیے" and prev == "کا" and \
+                (prev2 in _UR_ANIMATE or prev2 in (
+                    "اس", "ان", "کس", "جس")):
+            span = (ur[i - 1][1], ur[i - 1][2], prev)
+            fix, why = "کے", "لیے سے پہلے کے آتا ہے، کا نہیں۔"
+        if fix is None and w in ("طرف", "طرح", "جانب") and \
+                prev == "کے":
+            span = (ur[i - 1][1], ur[i - 1][2], prev)
+            fix, why = "کی", "طرف/طرح مؤنث ہے، کی آتا ہے۔"
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -16809,6 +17008,7 @@ def _ur_grammar_issues(text, tokens):
 # and stays silent.
 _AR_MASC_NOUNS = {
     "كتاب", "بيت", "ولد", "رجل", "طالب", "معلم", "باب", "قلم",
+    "جو", "صف", "فصل", "قسم", "نوع", "جزء",
     "مكتب", "وقت", "يوم", "عام", "شهر", "بلد", "طريق", "سوق",
     "مسجد", "عمل", "درس", "سؤال", "جواب", "اسم", "صديق", "أخ",
     "أب", "ابن", "طبيب", "مهندس", "كاتب", "شاعر", "ملك", "أمير",
@@ -17089,6 +17289,63 @@ def _ar_gender(w):
     return None
 
 
+# --- Arabic round 2 (2026-12-23h): number gender polarity
+# (ثلاثة كتب / ثلاث سيارات), كم + accusative, كان-sisters,
+# verb-first gender before plural subjects, لم/لن + أنتِ/dual
+# jussive, سوف + past, لا + past, dual demonstrative/relative,
+# comparative + عن, verb-preposition collocations, هما/أنتما.
+# Authored lists, warning only, known slot words only.
+_AR_NUM_PAIRS = {  # feminine-noun form -> masculine-noun form
+    "ثلاث": "ثلاثة", "أربع": "أربعة", "خمس": "خمسة",
+    "ست": "ستة", "سبع": "سبعة", "ثماني": "ثمانية",
+    "تسع": "تسعة", "عشر": "عشرة",
+}
+_AR_NUM_MASC = {v: k for k, v in _AR_NUM_PAIRS.items()}
+# Indefinite plurals by the gender of their singular.
+_AR_PL_MASC = {
+    "كتب", "أقلام", "أبواب", "بيوت", "طلاب", "معلمون",
+    "مهندسون", "أطباء", "رجال", "أولاد", "أصدقاء", "عمال",
+    "فلاحون", "تجار", "جنود", "شعراء", "آباء", "أبناء",
+    "إخوة", "ضيوف", "زوار", "مسافرون", "أطفال", "دروس",
+    "أسئلة", "أجوبة", "أعمال", "أسماء", "أيام", "شهور",
+    "أنهار", "جبال", "بحار", "شوارع", "جسور", "مطارات",
+    "فنادق", "مطاعم", "متاجر", "مصانع", "حقول", "نجوم",
+    "ألوان", "مكاتب", "مساجد", "أسواق", "طرق", "صفوف",
+    "فصول", "أقسام", "أجزاء", "أنواع", "مفاتيح", "كراسي",
+    "جدران", "مطابخ", "أطعمة", "أشجار",
+}
+_AR_PL_MASC.discard("أشجار")  # شجرة is feminine
+_AR_PL_FEM = {
+    "سيارات", "طالبات", "بنات", "أشجار", "مدارس", "مدن",
+    "غرف", "كلمات", "قصص", "رسائل", "صور", "حدائق",
+    "جامعات", "شركات", "دول", "قرى", "محطات", "طائرات",
+    "سفن", "حقائب", "نوافذ", "زهور", "سنوات", "ساعات",
+    "معلمات", "طبيبات", "مهندسات", "نساء", "أخوات",
+    "أمهات", "عاملات", "فلاحات", "كاتبات", "شاعرات",
+    "ملكات", "أميرات", "مكتبات", "حكومات", "جزر",
+    "دراجات", "مستشفيات",
+}
+_AR_COMPARATIVES = {
+    "أكبر", "أصغر", "أسرع", "أبطأ", "أجمل", "أفضل", "أحسن",
+    "أكثر", "أقل", "أطول", "أقصر", "أقوى", "أضعف", "أغنى",
+    "أفقر", "أقرب", "أبعد", "أسهل", "أصعب", "أهم", "أشهر",
+    "أذكى", "أنشط", "أسعد", "أحزن", "أنظف", "أوسع", "أضيق",
+}
+_AR_PREP_FIXES = {  # verb form -> (wrong prep, right prep)
+    "يعتمد": ("في", "على"), "تعتمد": ("في", "على"),
+    "نعتمد": ("في", "على"), "أعتمد": ("في", "على"),
+    "يعتمدون": ("في", "على"),
+    "يفكر": ("عن", "في"), "تفكر": ("عن", "في"),
+    "نفكر": ("عن", "في"), "أفكر": ("عن", "في"),
+    "يفكرون": ("عن", "في"),
+    "يبحث": ("على", "عن"), "تبحث": ("على", "عن"),
+    "نبحث": ("على", "عن"), "أبحث": ("على", "عن"),
+    "يشتكي": ("عن", "من"), "تشتكي": ("عن", "من"),
+    "يستمع": ("على", "إلى"), "تستمع": ("على", "إلى"),
+    "نستمع": ("على", "إلى"), "أستمع": ("على", "إلى"),
+}
+
+
 def _ar_grammar_issues(text, tokens):
     """Arabic slot rules (warning throughout): demonstrative /
     adjective / relative / كان-ليس gender, pronoun-verb person
@@ -17178,25 +17435,40 @@ def _ar_grammar_issues(text, tokens):
             elif g == "m" and w == "التي":
                 fix, why = "الذي", "للمذكر: الذي."
         # كان/ليس agreement with adjacent known subject.
-        if fix is None and w in ("كان", "كانت", "ليس", "ليست"):
+        if fix is None and w in ("كان", "كانت", "ليس", "ليست",
+                                "أصبح", "أصبحت", "صار", "صارت",
+                                "ظل", "ظلت", "بات", "باتت",
+                                "أمسى", "أمست", "أضحى", "أضحت"):
             pair = {"كان": "كانت", "كانت": "كان",
-                    "ليس": "ليست", "ليست": "ليس"}
+                    "ليس": "ليست", "ليست": "ليس",
+                    "أصبح": "أصبحت", "أصبحت": "أصبح",
+                    "صار": "صارت", "صارت": "صار",
+                    "ظل": "ظلت", "ظلت": "ظل",
+                    "بات": "باتت", "باتت": "بات",
+                    "أمسى": "أمست", "أمست": "أمسى",
+                    "أضحى": "أضحت", "أضحت": "أضحى"}
             subj = prev if _ar_gender(prev) or prev in (
                 "هو", "هي") else nxt if _ar_gender(nxt) or \
                 nxt in ("هو", "هي") else ""
             g = _ar_gender(subj) or ("m" if subj == "هو"
                                      else "f" if subj == "هي"
                                      else None)
-            if g == "f" and w in ("كان", "ليس"):
+            _masc_forms = ("كان", "ليس", "أصبح", "صار",
+                           "ظل", "بات", "أمسى", "أضحى")
+            if g == "f" and w in _masc_forms:
                 fix, why = pair[w], \
                     "الفاعل مؤنث، فالفعل مؤنث."
-            elif g == "m" and w in ("كانت", "ليست"):
+            elif g == "m" and w in pair and \
+                    w not in _masc_forms:
                 fix, why = pair[w], \
                     "الفاعل مذكر، فالفعل مذكر."
         # Pronoun + present verb person.
         if fix is None and prev in ("أنا", "نحن", "هو", "هي",
                                    "هم", "هن", "أنتم", "أنتن") \
-                and w in _AR_PRES:
+                and w in _AR_PRES and \
+                w not in _AR_COMPARATIVES:
+            # هو أكبر من أخيه: أكبر is the elative predicate,
+            # not the أنا verb form of يكبر.
             _p, person, forms = _AR_PRES[w]
             if person != prev and forms[prev] != w and not (
                     prev == "هي" and person == "dual_f"):
@@ -17221,10 +17493,21 @@ def _ar_grammar_issues(text, tokens):
                              "dual_m": "dual_m",
                              "dual_f": "dual_f"}[person]]
                 why = "بعد لم يأتي الفعل المضارع."
-        if fix is None and prev in ("لم", "لن", "أن", "كي") \
+        if fix is None and prev in ("لم", "لن", "أن", "كي",
+                                   "حتى", "لكي") \
                 and w in _AR_PRES and \
                 _AR_PRES[w][1] in ("هم", "أنتم"):
             fix, why = _AR_PRES[w][2]["subj_pl"], \
+                "الفعل منصوب/مجزوم: تحذف النون."
+        # لم/لن + أنتِ/dual: تحذف النون (لم تذهبين -> تذهبي,
+        # لم يذهبان -> يذهبا).
+        if fix is None and prev in ("لم", "لن", "أن", "كي",
+                                   "حتى", "لكي") \
+                and w in _AR_PRES and \
+                _AR_PRES[w][1] in ("أنتِ", "dual_m",
+                                   "dual_f") and \
+                w.endswith("ن"):
+            fix, why = w[:-1], \
                 "الفعل منصوب/مجزوم: تحذف النون."
         # Dual subject + singular verb.
         if fix is None and prev in _AR_DUAL_M | _AR_DUAL_F:
@@ -17311,6 +17594,123 @@ def _ar_grammar_issues(text, tokens):
                 fix = (("ال" if w.startswith("ال") else "")
                        + _AR_ADJ_PAIRS[adj_m])
                 why = "الصفة توافق الموصوف المؤنث."
+        # --- round 2 (2026-12-23h) ---
+        _sent_start = not prev
+        # Number gender polarity 3-10: ثلاثة كتب (masculine
+        # noun takes ة form), ثلاث سيارات (feminine noun
+        # takes bare form). Definite plurals never match.
+        if fix is None and w in _AR_NUM_PAIRS and \
+                nxt in _AR_PL_MASC:
+            fix, why = _AR_NUM_PAIRS[w], \
+                "العدد من ثلاثة إلى عشرة يخالف المعدود."
+        if fix is None and w in _AR_NUM_MASC and \
+                nxt in _AR_PL_FEM:
+            fix, why = _AR_NUM_MASC[w], \
+                "العدد من ثلاثة إلى عشرة يخالف المعدود."
+        # كم + masculine noun + عندك/في: كم كتاب عندك ->
+        # كتابا (accusative). كم عمرك (خبرية) has no such
+        # slot word after the noun and stays silent.
+        if fix is None and w in _AR_MASC_NOUNS and \
+                prev == "كم":
+            _after = words[i + 1] if same_sent(i, i + 1) \
+                else ""
+            if _after in ("عندك", "عنده", "عندها", "عندهم",
+                          "في", "لدى", "معك", "معه", "معها"):
+                fix, why = w + "ا", \
+                    "بعد كم الاستفهامية يأتي الاسم منصوبا."
+        # ما زال / لا يزال gender with the following subject.
+        if fix is None and prev == "ما" and \
+                w in ("زال", "زالت") and _ar_gender(nxt):
+            if w == "زال" and _ar_gender(nxt) == "f":
+                fix, why = "زالت", "الفاعل مؤنث، فالفعل مؤنث."
+            elif w == "زالت" and _ar_gender(nxt) == "m":
+                fix, why = "زال", "الفاعل مذكر، فالفعل مذكر."
+        if fix is None and prev == "لا" and \
+                w in ("يزال", "تزال") and _ar_gender(nxt):
+            if w == "يزال" and _ar_gender(nxt) == "f":
+                fix, why = "تزال", "الفاعل مؤنث، فالفعل مؤنث."
+            elif w == "تزال" and _ar_gender(nxt) == "m":
+                fix, why = "يزال", "الفاعل مذكر، فالفعل مذكر."
+        # Verb-first gender before a plural subject: ذهب
+        # الطالبات -> ذهبت; ذهبت الطلاب -> ذهب; وصل السيارات
+        # -> وصلت (non-human plural is feminine singular).
+        if fix is None and _sent_start and nxt in (
+                _AR_FEM_PL_HUMAN | _AR_NONHUMAN_PL):
+            if w in _AR_PAST and _AR_PAST[w][1] == "هو":
+                fix, why = _AR_PAST[w][2]["هي"], \
+                    "الفعل قبل الفاعل المؤنث يؤنث."
+            elif w in _AR_PRES and _AR_PRES[w][1] == "هو":
+                fix, why = _AR_PRES[w][2]["هي"], \
+                    "الفعل قبل الفاعل المؤنث يؤنث."
+        if fix is None and _sent_start and \
+                nxt in _AR_MASC_PL_HUMAN:
+            if w in _AR_PAST and _AR_PAST[w][1] == "هي":
+                fix, why = _AR_PAST[w][2]["هو"], \
+                    "الفعل قبل الفاعل المذكر يذكر."
+            elif w in _AR_PRES and _AR_PRES[w][1] == "هي":
+                fix, why = _AR_PRES[w][2]["هو"], \
+                    "الفعل قبل الفاعل المذكر يذكر."
+        # سوف + past -> present (سوف ذهب -> يذهب).
+        if fix is None and prev == "سوف" and w in _AR_PAST:
+            _pa, _person, _pf = _AR_PAST[w]
+            _pres = next((q for q, r in _AR_VERBS
+                          if r == _pa), None)
+            if _pres:
+                _forms = _AR_PRES[_pres][2]
+                fix = _forms[{"هو": "هو", "هي": "هي",
+                              "هم": "هم", "هن": "هن",
+                              "dual_m": "dual_m",
+                              "dual_f": "dual_f"}[_person]]
+                why = "بعد سوف يأتي الفعل المضارع."
+        # لا + past (sentence-initial) -> ما: لا ذهب إلى
+        # المدرسة -> ما ذهب. لا الناهية takes the present
+        # and never matches a past form.
+        if fix is None and w == "لا" and _sent_start and \
+                nxt in _AR_PAST:
+            fix, why = "ما", "نفي الماضي بما أو لم، لا بلا."
+        # Dual demonstrative / relative: هذان البنتان ->
+        # هاتان; الولدان اللتان -> اللذان.
+        if fix is None and w == "هذان" and \
+                nxt in _AR_DUAL_F:
+            fix, why = "هاتان", "للمثنى المؤنث: هاتان."
+        if fix is None and w == "هاتان" and \
+                nxt in _AR_DUAL_M:
+            fix, why = "هذان", "للمثنى المذكر: هذان."
+        if fix is None and w == "اللتان" and \
+                prev in _AR_DUAL_M:
+            fix, why = "اللذان", "للمثنى المذكر: اللذان."
+        if fix is None and w == "اللذان" and \
+                prev in _AR_DUAL_F:
+            fix, why = "اللتان", "للمثنى المؤنث: اللتان."
+        # Comparative + عن -> من (أكبر عن أخيه -> من أخيه).
+        # يختلف عن / يبحث عن are correct: only a listed
+        # comparative before عن triggers.
+        if fix is None and w == "عن" and \
+                prev in _AR_COMPARATIVES:
+            fix, why = "من", "بعد اسم التفضيل تأتي من."
+        # Verb-preposition collocations (يعتمد في -> على,
+        # يفكر عن -> في, يبحث على -> عن, يشتكي عن -> من,
+        # يستمع على -> إلى).
+        if fix is None and prev in _AR_PREP_FIXES and \
+                w == _AR_PREP_FIXES[prev][0]:
+            fix, why = _AR_PREP_FIXES[prev][1], \
+                "هذا الفعل يتعدى بحرف آخر."
+        # هما/أنتما + singular verb -> dual (هما يذهب ->
+        # يذهبان; هما ذهبت -> ذهبتا; أنتما يدرسان -> تدرسان).
+        if fix is None and prev in ("هما", "أنتما"):
+            if w in _AR_PRES and _AR_PRES[w][1] in (
+                    "هو", "هي", "dual_m"):
+                _want = "dual_f" if prev == "أنتما" or \
+                    _AR_PRES[w][1] == "هي" else "dual_m"
+                if _AR_PRES[w][2][_want] != w:
+                    fix, why = _AR_PRES[w][2][_want], \
+                        "الفاعل مثنى، فالفعل مثنى."
+            elif prev == "هما" and w in _AR_PAST and \
+                    _AR_PAST[w][1] in ("هو", "هي"):
+                _want = "dual_f" if \
+                    _AR_PAST[w][1] == "هي" else "dual_m"
+                fix, why = _AR_PAST[w][2][_want], \
+                    "الفاعل مثنى، فالفعل مثنى."
         # إضافة: first term never takes ال (الكتاب الطالب).
         if fix is None and w.startswith("ال") and \
                 _ar_gender(w) and nxt in _AR_HUMAN_DEF and \
@@ -18079,7 +18479,14 @@ def _bn_en_extra_issues(text, tokens):
                        ("द्वारा", "से"): "द्वारा",
                        ("ऊपर", "पर"): "ऊपर",
                        ("पर", "में"): "में",
-                       ("हमलोगों", "लोग"): "हम लोग"}
+                       ("हमलोगों", "लोग"): "हम लोग",
+                       ("वापस", "लौट"): "लौट",
+                       ("वापस", "लौटो"): "लौटो",
+                       ("वापस", "लौटा"): "लौटा",
+                       ("वापस", "लौटी"): "लौटी",
+                       ("वापस", "लौटे"): "लौटे",
+                       ("दोबारा", "फिर"): "दोबारा",
+                       ("फिर", "दोबारा"): "दोबारा"}
             _dbl = _dbl_bn if lang == "bn" else _dbl_hi
             if _pair3 in _dbl:
                 issues.append(_issue(
