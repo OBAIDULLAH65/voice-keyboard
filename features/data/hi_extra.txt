@@ -695,3 +695,5 @@
 
 # 2026-12-23o teaching: correct honorific (was FP error)
 गुरुजी
+सातों
+आठों

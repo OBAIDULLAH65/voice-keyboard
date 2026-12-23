@@ -16221,7 +16221,7 @@ def _hi_grammar_issues(text, tokens):
         # -> plural (हम दोनों गया -> गए).
         if fix is None and w in ("आया", "गया", "बैठा",
                                  "खड़ा", "बोला") and \
-                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों")) and "ने" not in sw and any(
+                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों")) and "ने" not in sw and any(
                     x in sw for x in
                     ("हम", "वे", "तुम", "आप")):
             fix, why = {"आया": "आए", "गया": "गए",
@@ -16232,7 +16232,8 @@ def _hi_grammar_issues(text, tokens):
         # (दोनों लड़का -> लड़के, दोनों लड़की -> लड़कियाँ;
         # round 23o सभी लड़का/किताब too).
         if fix is None and prev in ("दोनों", "तीनों",
-                                   "चारों", "पाँचों", "छहों", "सभी"):
+                                   "चारों", "पाँचों", "छहों", "सातों",
+                                   "आठों", "सभी"):
             if w in _HI_OBLIQUE:
                 fix, why = _HI_OBLIQUE[w], \
                     "दोनों के बाद बहुवचन आता है।"
@@ -17282,7 +17283,8 @@ def _ur_grammar_issues(text, tokens):
         # plural (دونوں لڑکا -> لڑکے, دونوں کتاب -> کتابیں).
         # Postposition next (دونوں لڑکوں کو) is left alone.
         if fix is None and prev in ("دونوں", "تینوں",
-                                   "چاروں", "پانچوں", "چھوں") and \
+                                   "چاروں", "پانچوں", "چھوں", "ساتوں",
+                                   "آٹھوں") and \
                 nxt not in _UR_POSTPOSITIONS:
             if w in _UR_OBLIQUE:
                 fix, why = _UR_OBLIQUE[w], \
@@ -17345,7 +17347,7 @@ def _ur_grammar_issues(text, tokens):
         # -> plural (ہم دونوں گیا -> گئے).
         if fix is None and w in ("آیا", "گیا", "بیٹھا",
                                  "کھڑا", "بولا") and \
-                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں")) and "نے" not in sw and any(
+                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں")) and "نے" not in sw and any(
                     x in sw for x in
                     ("ہم", "وہ", "تم", "آپ")):
             fix, why = {"آیا": "آئے", "گیا": "گئے",
@@ -18252,6 +18254,23 @@ def _ar_grammar_issues(text, tokens):
                    "نام": "نمتِ", "قام": "قمتِ",
                    "رأى": "رأيتِ", "سمع": "سمعتِ"}[w]
             why = "أنتِ مع الماضي: ذهبتِ."
+        # Round 23x: أنتَ + 3rd-person masc past -> ذهبتَ.
+        if fix is None and prev == "أنتَ" and w in (
+                "ذهب", "كتب", "قرأ", "جاء", "حضر", "لعب",
+                "أكل", "شرب", "عمل", "درس", "سافر", "رجع",
+                "خرج", "دخل", "جلس", "وقف", "نام", "قام",
+                "رأى", "سمع"):
+            fix = {"ذهب": "ذهبتَ", "كتب": "كتبتَ",
+                   "قرأ": "قرأتَ", "جاء": "جئتَ",
+                   "حضر": "حضرتَ", "لعب": "لعبتَ",
+                   "أكل": "أكلتَ", "شرب": "شربتَ",
+                   "عمل": "عملتَ", "درس": "درستَ",
+                   "سافر": "سافرتَ", "رجع": "رجعتَ",
+                   "خرج": "خرجتَ", "دخل": "دخلتَ",
+                   "جلس": "جلستَ", "وقف": "وقفتَ",
+                   "نام": "نمتَ", "قام": "قمتَ",
+                   "رأى": "رأيتَ", "سمع": "سمعتَ"}[w]
+            why = "أنتَ مع الماضي: ذهبتَ."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
             g = _ar_gender(prev)
@@ -20748,6 +20767,7 @@ class BnEnChecker:
         issues += _teaching_23s_issues(text, tokens)
         issues += _teaching_23t_issues(text, tokens)
         issues += _teaching_23u_issues(text, tokens)
+        issues += _teaching_23x_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -21537,6 +21557,43 @@ def _teaching_23u_issues(text, tokens):
                 severity="warning",
                 explanation="We are বোঝালে We're হয়; "
                             "were মানে ছিল।"))
+    return issues
+
+def _teaching_23x_issues(text, tokens):
+    """Round 23x fresh frames (warning only): bn কিছু +
+    রা-plural (কিছু ছাত্ররা -> ছাত্র; কিছু ছাত্র clean);
+    en sentence-initial There + -ing (There going ->
+    They're; There is/are clean). Listed slots only."""
+    issues = []
+    words = [t[0] for t in tokens]
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        prev = words[idx - 1] if idx else ""
+        nxt = words[idx + 1] if idx + 1 < len(tokens) else ""
+        if lang == "bn" and prev == "কিছু" and w in (
+                "ছাত্ররা", "মেয়েরা", "ছেলেরা", "শিক্ষকরা",
+                "লোকেরা", "বন্ধুরা", "মানুষেরা", "শিশুরা"):
+            issues.append(_issue(
+                st, en, w, "grammar", "bn",
+                [_norm_bn({"ছাত্ররা": "ছাত্র",
+                           "মেয়েরা": "মেয়ে",
+                           "ছেলেরা": "ছেলে",
+                           "শিক্ষকরা": "শিক্ষক",
+                           "লোকেরা": "লোক",
+                           "বন্ধুরা": "বন্ধু",
+                           "মানুষেরা": "মানুষ",
+                           "শিশুরা": "শিশু"}[w])],
+                severity="warning",
+                explanation="কিছু-এর পরে একবচন বসে "
+                            "(কিছু ছাত্র)।"))
+        if lang == "en" and idx == 0 and w == "There" and \
+                nxt.lower() in ("going", "coming", "leaving",
+                                "waiting", "working", "ready",
+                                "happy", "here"):
+            issues.append(_issue(
+                st, en, w, "grammar", "en", ["They're"],
+                severity="warning",
+                explanation="They are বোঝালে They're হয়; "
+                            "there মানে সেখানে।"))
     return issues
 
 def _load_extra(name: str) -> set[str]:
