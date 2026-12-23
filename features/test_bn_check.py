@@ -3791,6 +3791,77 @@ def test_teaching_2026_12_23o_bn_en_hi_ur_ar_round9():
         c.set_languages([])
 
 
+def test_teaching_2026_12_23p_bn_en_hi_ur_ar_round10():
+    """Round 23p (warning only): bn possessive+দের doubling
+    (আমারদের -> আমাদের), যদিও...কিন্তু -> তবুও, কালকে/আজকে
+    -> কাল/আজ; en your+ing/your+adj -> You're (your writing
+    is good / your happy face clean); hi/ur possessive
+    oblique before पास/پاس (मेरा पास -> मेरे, رام کا پاس ->
+    کے), सब लोग/سب لوگ + singular (आया -> आए, آیا -> آئے);
+    ur آپ/تم imperative (آپ جاؤ -> جائیے, تم جائیے -> جاؤ),
+    نے+intransitive (رام نے گیا -> رام); ar هؤلاء/أولئك +
+    singular human noun (هؤلاء الطالب -> الطلاب; correct
+    حضروا clean — was FP warning)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("আমারদের বই এখানে।", "আমাদের"),
+             ("তাদেরদের বই এখানে।", "তাদের"),
+             ("যদিও সে এসেছে কিন্তু বসেনি।", "তবুও"),
+             ("আমি কালকে যাব।", "কাল"),
+             ("আমি আজকে যাব।", "আজ")),
+            ("আমাদের বই এখানে।",
+             "যদিও সে এসেছে তবুও বসেনি।",
+             "কিন্তু সে আসেনি।", "আমি কাল যাব।")),
+        "en": (
+            (("Your going home.", "You're"),
+             ("Your writing a letter.", "You're"),
+             ("Your happy.", "You're"),
+             ("Your busy.", "You're")),
+            ("You're going home.", "Your book is new.",
+             "Your writing is good.",
+             "Your happy face is nice.")),
+        "hi": (
+            (("मेरा पास एक किताब है।", "मेरे"),
+             ("राम का पास एक किताब है।", "के"),
+             ("सब लोग कल आया।", "आए")),
+            ("मेरे पास एक किताब है।",
+             "राम के पास एक किताब है।",
+             "सब लोग कल आए।", "मेरा घर बड़ा है।")),
+        "ur": (
+            (("میرا پاس ایک کتاب ہے۔", "میرے"),
+             ("رام کا پاس ایک کتاب ہے۔", "کے"),
+             ("سب لوگ کل آیا۔", "آئے"),
+             ("آپ گھر جاؤ۔", "جائیے"),
+             ("تم گھر جائیے۔", "جاؤ"),
+             ("رام نے کل گیا۔", "رام")),
+            ("میرے پاس ایک کتاب ہے۔",
+             "سب لوگ کل آئے۔", "آپ گھر جائیے۔",
+             "تم گھر جاؤ۔", "رام نے کھانا کھایا۔")),
+        "ar": (
+            (("هؤلاء الطالب حاضرون.", "الطلاب"),
+             ("هؤلاء الطالبة حاضرات.", "الطالبات"),
+             ("أولئك الطبيب حاضرون.", "الأطباء")),
+            ("هؤلاء الطلاب حاضرون.",
+             "هؤلاء الطالبات حاضرات.",
+             "ثلاثة طلاب حضروا.", "هذا الطالب مجتهد.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

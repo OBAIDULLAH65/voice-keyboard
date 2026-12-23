@@ -16179,6 +16179,32 @@ def _hi_grammar_issues(text, tokens):
             span = (hi[i - 1][1], en, prev + " " + w)
             fix, why = "बेहतर", \
                 "बेहतर स्वयं तुलनात्मक है; ज़्यादा अतिरिक्त है।"
+        # Round 23p: possessive oblique before पास (मेरा पास
+        # -> मेरे पास, राम का पास -> राम के पास; मेरा घर and
+        # राम का घर keep का/मेरा).
+        if fix is None and nxt == "पास" and w in (
+                "मेरा", "तेरा", "हमारा", "तुम्हारा", "अपना",
+                "उसका", "इसका", "किसका", "जिसका"):
+            fix, why = {"मेरा": "मेरे", "तेरा": "तेरे",
+                        "हमारा": "हमारे",
+                        "तुम्हारा": "तुम्हारे",
+                        "अपना": "अपने", "उसका": "उसके",
+                        "इसका": "इसके", "किसका": "किसके",
+                        "जिसका": "जिसके"}[w], \
+                "पास से पहले मेरे/उसके जैसा तिर्यक रूप आता है।"
+        if fix is None and w == "का" and nxt == "पास" and prev:
+            fix, why = "के", \
+                "पास से पहले के आता है, का नहीं।"
+        # Round 23p: सब/सभी लोग + singular intransitive ->
+        # plural (सब लोग आया -> आए). ने sentences untouched.
+        if fix is None and w in ("आया", "गया", "बैठा",
+                                 "खड़ा", "बोला") and \
+                "लोग" in sw and ("सब" in sw or "सभी" in sw) \
+                and "ने" not in sw:
+            fix, why = {"आया": "आए", "गया": "गए",
+                        "बैठा": "बैठे", "खड़ा": "खड़े",
+                        "बोला": "बोले"}[w], \
+                "सब लोग बहुवचन है, क्रिया भी बहुवचन होगी।"
         # दोनों/तीनों/चारों/सभी + singular noun -> plural
         # (दोनों लड़का -> लड़के, दोनों लड़की -> लड़कियाँ;
         # round 23o सभी लड़का/किताब too).
@@ -17259,6 +17285,56 @@ def _ur_grammar_issues(text, tokens):
                         "بیٹھا": "بیٹھے", "بولا": "بولے",
                         "کھڑا": "کھڑے"}[w], \
                 "صاحب کے ساتھ احترامی جمع فعل آتا ہے۔"
+        # Round 23p: possessive oblique before پاس (میرا پاس
+        # -> میرے پاس, رام کا پاس -> رام کے پاس; میرا گھر and
+        # رام کا گھر keep کا/میرا).
+        if fix is None and nxt == "پاس" and w in (
+                "میرا", "تیرا", "ہمارا", "تمہارا", "اپنا"):
+            fix, why = {"میرا": "میرے", "تیرا": "تیرے",
+                        "ہمارا": "ہمارے",
+                        "تمہارا": "تمہارے",
+                        "اپنا": "اپنے"}[w], \
+                "پاس سے پہلے میرے/ہمارے جیسی اضافی حالت آتی ہے۔"
+        if fix is None and w == "کا" and nxt == "پاس" and prev:
+            fix, why = "کے", \
+                "پاس سے پہلے کے آتا ہے، کا نہیں۔"
+        # Round 23p: سب لوگ + singular intransitive -> plural
+        # (سب لوگ آیا -> آئے). نے sentences untouched.
+        if fix is None and w in ("آیا", "گیا", "بیٹھا",
+                                 "کھڑا", "بولا") and \
+                "لوگ" in sw and "سب" in sw and "نے" not in sw:
+            fix, why = {"آیا": "آئے", "گیا": "گئے",
+                        "بیٹھا": "بیٹھے", "کھڑا": "کھڑے",
+                        "بولا": "بولے"}[w], \
+                "سب لوگ جمع ہے، فعل بھی جمع ہوگا۔"
+        # Round 23p: آپ/تم imperative mismatch (آپ جاؤ ->
+        # جائیے, تم جائیے -> جاؤ). Both pronouns in one
+        # sentence (quoted speech) stays silent.
+        if fix is None and first == "آپ" and "تم" not in sw \
+                and nxt not in ("گے", "گی", "گا") \
+                and w in ("جاؤ", "بیٹھو", "پڑھو", "کھاؤ",
+                          "سنو", "لکھو"):
+            fix, why = {"جاؤ": "جائیے", "بیٹھو": "بیٹھیے",
+                        "پڑھو": "پڑھیے", "کھاؤ": "کھائیے",
+                        "سنو": "سنیے", "لکھو": "لکھیے"}[w], \
+                "آپ کے ساتھ جائیے/بیٹھیے جیسا احترامی امر آتا ہے۔"
+        if fix is None and first == "تم" and "آپ" not in sw \
+                and w in ("جائیے", "بیٹھیے", "پڑھیے",
+                          "کھائیے", "سنیے", "لکھیے"):
+            fix, why = {"جائیے": "جاؤ", "بیٹھیے": "بیٹھو",
+                        "پڑھیے": "پڑھو", "کھائیے": "کھاؤ",
+                        "سنیے": "سنو", "لکھیے": "لکھو"}[w], \
+                "تم کے ساتھ جاؤ/بیٹھو آتا ہے، جائیے نہیں۔"
+        # Round 23p: نے + masculine intransitive perfective
+        # as last word (رام نے کل گیا -> رام کل گیا). کر
+        # conjunctive (پڑھ کر گیا) justifies نے, untouched.
+        if fix is None and w == "نے" and prev and \
+                sw and sw[-1] in ("گیا", "آیا", "بیٹھا",
+                                  "سویا", "ہنسا") and \
+                "کر" not in sw:
+            span = (ur[i - 1][1], en, prev + " " + w)
+            fix, why = prev, \
+                "لازم فعل (گیا/آیا) کے ساتھ نے نہیں آتا۔"
         # کے لیے slot: میرا لیے -> میرے لیے; علی کا لیے ->
         # علی کے لیے. کے طرف/طرح/جانب -> کی (طرف/طرح مؤنث).
         if fix is None and w == "لیے" and prev in (
@@ -18017,6 +18093,30 @@ def _ar_grammar_issues(text, tokens):
                 w not in ("أكثر", "أقل") and prev == "أكثر":
             span = (ar[i - 1][1], en, prev + " " + w)
             fix, why = w, "أفعل التفضيل لا يحتاج أكثر قبله."
+        # Round 23p: هؤلاء/أولئك + singular human noun ->
+        # plural (هؤلاء الطالب -> الطلاب). Listed nouns only;
+        # هؤلاء الطلاب stays clean.
+        if fix is None and prev in ("هؤلاء", "أولئك") and w in (
+                "الطالب", "الطالبة", "المعلم", "المعلمة",
+                "الطبيب", "الطبيبة", "المهندس", "المهندسة",
+                "الولد", "البنت", "الرجل", "المرأة",
+                "الصديق", "الصديقة", "الأستاذ", "الأستاذة",
+                "العامل", "العاملة", "الضيف", "الجار"):
+            fix, why = {
+                "الطالب": "الطلاب", "الطالبة": "الطالبات",
+                "المعلم": "المعلمون", "المعلمة": "المعلمات",
+                "الطبيب": "الأطباء", "الطبيبة": "الطبيبات",
+                "المهندس": "المهندسون",
+                "المهندسة": "المهندسات",
+                "الولد": "الأولاد", "البنت": "البنات",
+                "الرجل": "الرجال", "المرأة": "النساء",
+                "الصديق": "الأصدقاء",
+                "الصديقة": "الصديقات",
+                "الأستاذ": "الأساتذة",
+                "الأستاذة": "الأستاذات",
+                "العامل": "العمال", "العاملة": "العاملات",
+                "الضيف": "الضيوف", "الجار": "الجيران"}[w], \
+                "هؤلاء للجمع، فالاسم بعدها جمع."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
             g = _ar_gender(prev)
@@ -20507,6 +20607,7 @@ class BnEnChecker:
             issues += _ar_grammar_issues(text, tokens)
         issues += _bn_en_extra_issues(text, tokens)
         issues += _teaching_23o_issues(text, tokens)
+        issues += _teaching_23p_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -20960,6 +21061,114 @@ def _teaching_23o_issues(text, tokens):
                 [w.lower()], severity="warning",
                 explanation="Be-verb-এর পরে মূল ক্রিয়ার "
                             "s-রূপ বসে না (he knows)।"))
+    return issues
+
+
+def _teaching_23p_issues(text, tokens):
+    """Round 23p fresh frames (warning only): bn possessive +
+    দের doubling (আমারদের -> আমাদের), যদিও ... কিন্তু ->
+    তবুও, কালকে/আজকে -> কাল/আজ; en your + verb-ing / your +
+    adjective -> you're (your writing is good, your happy
+    face and your book stay clean). Listed slots only."""
+    issues = []
+    words = [t[0] for t in tokens]
+    sent = []
+    cur = 0
+    prev_end = 0
+    for _w, st, en, _lang in tokens:
+        if any(c in text[prev_end:st] for c in "।.?!"):
+            cur += 1
+        sent.append(cur)
+        prev_end = en
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn":
+            _poss = {"আমারদের": "আমাদের",
+                     "তোমারদের": "তোমাদের",
+                     "তারদের": "তাদের",
+                     "আপনারদের": "আপনাদের",
+                     "তাদেরদের": "তাদের",
+                     "আমাদেরদের": "আমাদের",
+                     "তোমাদেরদের": "তোমাদের",
+                     "আপনাদেরদের": "আপনাদের",
+                     "ওরদের": "ওদের",
+                     "নিজেদেরদের": "নিজেদের"}
+            if w in _poss:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn(_poss[w])], severity="warning",
+                    explanation="সম্বন্ধ পদের পরে আবার দের "
+                                "বসে না (আমাদের)।"))
+            elif w in ("কালকে", "আজকে"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn("কাল" if w == "কালকে"
+                              else "আজ")],
+                    severity="warning",
+                    explanation="প্রমিত লেখায় কাল/আজ হয়, "
+                                "কালকে/আজকে কথ্য রূপ।"))
+            elif w == "কিন্তু" and any(
+                    words[j] == "যদিও"
+                    for j in range(idx)
+                    if sent[j] == sent[idx]):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn("তবুও")], severity="warning",
+                    explanation="যদিও-র সঙ্গে তবুও বসে, "
+                                "কিন্তু নয়।"))
+        if lang == "en" and w.lower() == "your" and \
+                idx + 1 < len(tokens):
+            nxt = words[idx + 1].lower()
+            nxt2 = words[idx + 2].lower() \
+                if idx + 2 < len(tokens) else ""
+            _ing = ("going", "coming", "writing",
+                    "reading", "leaving", "arriving",
+                    "working", "playing", "sleeping",
+                    "eating", "driving", "calling",
+                    "waiting", "starting", "trying",
+                    "looking", "feeling", "sitting",
+                    "standing", "running", "walking")
+            _adj = ("happy", "busy", "hungry", "sorry",
+                    "angry", "glad", "afraid", "alone",
+                    "awake", "asleep", "sick", "fine",
+                    "okay", "proud", "certain", "aware",
+                    "alive")
+            # your going to be... is already taught in
+            # _bn_en_extra_issues; do not double-flag it.
+            _taught = nxt in ("going", "coming") and \
+                nxt2 == "to" and idx + 3 < len(tokens) and \
+                words[idx + 3].lower() in (
+                    "be", "get", "have", "see", "meet",
+                    "miss", "need", "win", "lose", "fail",
+                    "pass", "arrive", "leave", "stay",
+                    "work", "play", "eat", "sleep")
+            # Nominal gerund subject (your coming to dinner
+            # made us happy / your reading the book helped)
+            # has a finite verb later; never flag it.
+            _finite = any(
+                words[j].lower() in (
+                    "is", "was", "are", "were", "made",
+                    "helped", "means", "seems", "looks",
+                    "feels")
+                for j in range(idx + 2, len(tokens))
+                if sent[j] == sent[idx])
+            if not _taught and not _finite and (
+                    (nxt in _ing and nxt2 in (
+                        "home", "tomorrow", "today", "now",
+                        "soon", "a", "an", "the", "this",
+                        "that", "back", "here",
+                        "there"))
+                    or (nxt in _adj and (
+                        idx + 2 >= len(tokens)
+                        or text[tokens[idx + 1][2]:
+                                tokens[idx + 1][2] + 1]
+                        in (".", "!", "?", ",")))):
+                issues.append(_issue(
+                    st, en, w, "grammar", "en",
+                    ["You're" if w[:1].isupper()
+                     else "you're"],
+                    severity="warning",
+                    explanation="Your মানে তোমার; you are "
+                                "হলে you're।"))
     return issues
 
 

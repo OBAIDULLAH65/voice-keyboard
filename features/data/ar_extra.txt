@@ -7290,3 +7290,6 @@
 أنتِ
 جاهزون
 ماهرون
+
+# 2026-12-23p teaching: حضروا correct plural verb (was FP)
+حضروا
