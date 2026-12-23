@@ -1,18 +1,18 @@
-# Lingvox Support
+# Talkvia Support
 
 Contact: [OWNER EMAIL]
 Response target: within 3 business days.
 
 ## Getting started
-1. Install Lingvox from Microsoft Store (or the one-file installer).
+1. Install Talkvia from Microsoft Store (or the one-file installer).
 2. A small bubble appears on screen. Click it to open the panel and settings.
 3. Click into any text field (Word, Excel, browser, chat), dictate or type.
 4. Red underline = likely error. Click it, read why, click the correction
-   to accept — or choose "This spelling is correct" to teach Lingvox.
+   to accept — or choose "This spelling is correct" to teach Talkvia.
 
 ## FAQ
 
-**Does Lingvox work offline?**
+**Does Talkvia work offline?**
 Yes. Dictation models and checking for Bengali, English and Hindi run on
 your device. Internet is needed only to download extra language packs or
 if you turn on optional online help.
@@ -29,15 +29,15 @@ flagged as errors.
 
 **Why did it underline a correct name?**
 Rare names may show as an amber warning. Click it and choose "This spelling
-is correct" — Lingvox remembers it in your personal dictionary.
+is correct" — Talkvia remembers it in your personal dictionary.
 
 **Microphone not working?**
 Check Windows Settings → Privacy → Microphone allows desktop apps; confirm
-the correct input device in Windows sound settings; then restart Lingvox.
+the correct input device in Windows sound settings; then restart Talkvia.
 Dictation only listens while you have started it from the bubble/hotkey.
 
 **No underline in my app?**
-Some apps do not expose word positions. Lingvox then uses its panel for
+Some apps do not expose word positions. Talkvia then uses its panel for
 checking instead of guessing. Make sure "In-place check" is enabled in
 settings, and that the text field has focus.
 
@@ -52,14 +52,14 @@ the uncertain sentence is sent via our gateway to a named AI provider.
 See the Privacy Policy for details.
 
 **How much space/memory does it use?**
-Language data for a typical user is a few MB. Lingvox sleeps and unloads
+Language data for a typical user is a few MB. Talkvia sleeps and unloads
 dictionaries when idle, wakes when you type, and uses tens of MB while
 active.
 
 **How do I remove my data?**
-Uninstall Lingvox and delete `%APPDATA%\VoiceKeyboard`. Personal
+Uninstall Talkvia and delete `%APPDATA%\VoiceKeyboard`. Personal
 dictionary, snippets, style rules and local analytics live there.
 
 **Found a wrong suggestion?**
-Email [OWNER EMAIL] with the sentence and what Lingvox suggested. Verified
+Email [OWNER EMAIL] with the sentence and what Talkvia suggested. Verified
 corrections improve the offline engine for everyone.

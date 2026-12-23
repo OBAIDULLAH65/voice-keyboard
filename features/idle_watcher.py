@@ -1,4 +1,4 @@
-"""Tiny idle watcher — Lingvox sleeps when unused, wakes by itself.
+"""Tiny idle watcher — Talkvia sleeps when unused, wakes by itself.
 
 Owner rule (2026-12-22): very little RAM/storage, no GPU. When
 unused the app sleeps using ~nothing; it wakes without a click

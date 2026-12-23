@@ -22,7 +22,7 @@ Used offline by `features/bn_check.py`. No network at runtime.
 - `hi_freq.txt` — top-20,000 Hindi frequency order, adapted
   from FrequencyWords (hi, OpenSubtitles 2018 via OPUS),
   CC BY-SA 4.0; ranking only, never marks a word known.
-- `hi_extra.txt` — Lingvox-curated Hindi teaching list
+- `hi_extra.txt` — Talkvia-curated Hindi teaching list
   (modern/tech vocabulary, names), 2026-12-22.
 - `LANGUAGES.md` — per-language source/licence/size/tier
   roadmap, Urdu pack, locale pack rules.
@@ -40,11 +40,11 @@ so updated dictionary files can be dropped there without a rebuild.
   dropped, script-filtered, Bengali nukta-normalized. Used ONLY
   to rank suggestions — never to mark a word known, because
   subtitle corpora contain common misspellings.
-- `bn_extra.txt` — Lingvox-curated supplementary teaching list
+- `bn_extra.txt` — Talkvia-curated supplementary teaching list
   (Bangladesh districts/cities, common personal names,
   religious/tech vocabulary, correct common words measured
   missing from bn_BD). Factual names + curated words, 2026-12-21.
-- `en_extra.txt` — Lingvox-curated English teaching list: British
+- `en_extra.txt` — Talkvia-curated English teaching list: British
   spellings (honour/colour/centre/realise…, Bangladesh follows
   British English but en_US flags them) + common abbreviations.
   Factual standard spellings, curated 2026-12-21.

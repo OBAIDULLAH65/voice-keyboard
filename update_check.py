@@ -31,7 +31,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = "OBAIDULLAH65/voice-keyboard"
-USER_AGENT = "Lingvox/1.0"
+USER_AGENT = "Talkvia/1.0"
 
 QWEN_FILES = (
     "config.json",

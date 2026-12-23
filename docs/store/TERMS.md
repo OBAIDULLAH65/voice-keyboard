@@ -1,14 +1,14 @@
-# Terms of Use — Lingvox
+# Terms of Use — Talkvia
 
 Effective date: [EFFECTIVE DATE]
 Contact: [OWNER EMAIL]
 
-By installing or using Lingvox you agree to these terms. If you do not
+By installing or using Talkvia you agree to these terms. If you do not
 agree, do not use the app.
 
 ## 1. Licence
 We grant you a personal, non-exclusive, non-transferable licence to install
-and use Lingvox on devices you own or control, subject to the Microsoft
+and use Talkvia on devices you own or control, subject to the Microsoft
 Store terms and these terms. You may not copy, redistribute, rent, lease,
 sublicense, or reverse-engineer the app except where applicable law or the
 licences of bundled open-source components expressly allow it.
@@ -21,13 +21,13 @@ will be shown in the Store listing or in the app before you buy. Purchases
 through Microsoft Store are governed by Microsoft's terms.
 
 ## 3. Acceptable use
-You agree not to use Lingvox to: break the law; infringe others' rights;
+You agree not to use Talkvia to: break the law; infringe others' rights;
 submit text you have no right to process to the optional online help;
 attempt to disrupt the online gateway or abuse free quotas; or misrepresent
-Lingvox output as guaranteed-correct professional advice.
+Talkvia output as guaranteed-correct professional advice.
 
 ## 4. Suggestions are suggestions
-Lingvox offers spelling, grammar and style suggestions. It can be wrong.
+Talkvia offers spelling, grammar and style suggestions. It can be wrong.
 You are responsible for reviewing your text before sending, publishing or
 submitting it. Corrections are applied only when you accept them.
 
@@ -38,7 +38,7 @@ provider, whose terms also apply. Availability and quality of online help
 are not guaranteed, and free quotas may limit use.
 
 ## 6. Open-source components
-Lingvox includes open-source dictionaries and data under GPL/LGPL/MPL/BSD/CC
+Talkvia includes open-source dictionaries and data under GPL/LGPL/MPL/BSD/CC
 licences, with attribution in the app. Those components are provided under
 their own licence terms, which prevail for those components.
 
@@ -48,19 +48,19 @@ change or remove features; material changes will be noted in the Store
 listing ("What's new").
 
 ## 8. Warranty disclaimer
-Lingvox is provided "as is" and "as available", without warranties of any
+Talkvia is provided "as is" and "as available", without warranties of any
 kind, express or implied, including fitness for a particular purpose and
 non-infringement, to the maximum extent permitted by law.
 
 ## 9. Limitation of liability
 To the maximum extent permitted by law, we are not liable for indirect,
 incidental or consequential damages, or loss of data, profits or goodwill,
-arising from use of Lingvox. Nothing in these terms limits liability that
+arising from use of Talkvia. Nothing in these terms limits liability that
 cannot be limited by law. Your statutory consumer rights are unaffected.
 
 ## 10. Termination
 We may suspend optional online services for abuse. You may stop using
-Lingvox and uninstall it at any time.
+Talkvia and uninstall it at any time.
 
 ## 11. Governing law
 These terms are governed by the laws of [GOVERNING LAW JURISDICTION],

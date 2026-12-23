@@ -1,4 +1,4 @@
-"""Lingvox বানান পরীক্ষা panel — Bengali + English spell check.
+"""Talkvia বানান পরীক্ষা panel — Bengali + English spell check.
 
 Grammarly-style: the last dictated text is shown with wrong words
 underlined in red; each issue lists suggestions; the text changes
@@ -30,7 +30,7 @@ class BnCheckPanel(QDialog):
     def __init__(self, text: str, checker, parent=None,
                  tools_dir=None, fonts=None):
         super().__init__(parent)
-        self.setWindowTitle("Lingvox — বানান পরীক্ষা (বাংলা + English)")
+        self.setWindowTitle("Talkvia — বানান পরীক্ষা (বাংলা + English)")
         self.setMinimumSize(460, 380)
         self.setWindowFlags(
             self.windowFlags() | Qt.WindowType.WindowStaysOnTopHint)
@@ -362,7 +362,7 @@ class _StyleGuideDialog(QDialog):
     def __init__(self, panel: BnCheckPanel):
         super().__init__(panel)
         self.panel = panel
-        self.setWindowTitle("Lingvox — স্টাইল গাইড (Style Guide)")
+        self.setWindowTitle("Talkvia — স্টাইল গাইড (Style Guide)")
         self.setMinimumSize(420, 320)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
@@ -453,7 +453,7 @@ class _SnippetsDialog(QDialog):
     def __init__(self, panel: BnCheckPanel):
         super().__init__(panel)
         self.panel = panel
-        self.setWindowTitle("Lingvox — স্নিপেট (Snippets)")
+        self.setWindowTitle("Talkvia — স্নিপেট (Snippets)")
         self.setMinimumSize(420, 320)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
@@ -514,7 +514,7 @@ class _AnalyticsDialog(QDialog):
     def __init__(self, panel: BnCheckPanel):
         super().__init__(panel)
         self.panel = panel
-        self.setWindowTitle("Lingvox — লেখার হিসাব (Analytics)")
+        self.setWindowTitle("Talkvia — লেখার হিসাব (Analytics)")
         self.setMinimumSize(380, 240)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
@@ -556,7 +556,7 @@ class _CitationDialog(QDialog):
     def __init__(self, panel: BnCheckPanel):
         super().__init__(panel)
         self.panel = panel
-        self.setWindowTitle("Lingvox — উদ্ধৃতি (Citation)")
+        self.setWindowTitle("Talkvia — উদ্ধৃতি (Citation)")
         self.setMinimumSize(420, 420)
         layout = QVBoxLayout(self)
         row = QHBoxLayout()
@@ -632,7 +632,7 @@ class _EssayDialog(QDialog):
     def __init__(self, panel: BnCheckPanel):
         super().__init__(panel)
         self.panel = panel
-        self.setWindowTitle("Lingvox — রচনা পরীক্ষা (Essay)")
+        self.setWindowTitle("Talkvia — রচনা পরীক্ষা (Essay)")
         self.setMinimumSize(400, 280)
         layout = QVBoxLayout(self)
         self.run_btn = QPushButton("রচনা পরীক্ষা করো", self)

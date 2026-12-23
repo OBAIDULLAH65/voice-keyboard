@@ -1,7 +1,7 @@
-"""Lingvox spell check — Bengali + English (Grammarly-style, offline).
+"""Talkvia spell check — Bengali + English (Grammarly-style, offline).
 
 Owner request 2026-12-21: like Grammarly's check option, but for
-Bengali AND English, inside Lingvox. Grammarly/LanguageTool do not
+Bengali AND English, inside Talkvia. Grammarly/LanguageTool do not
 support Bengali, so v1 is an offline Hunspell wordlist check for both
 languages (bn_BD + en_US, LibreOffice dictionaries, GPL) plus a
 small grammar rule set (repeated word, punctuation spacing).

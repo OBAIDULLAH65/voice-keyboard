@@ -1,11 +1,11 @@
-"""Lingvox floating bubble (owner design correction 2026-12-16).
+"""Talkvia floating bubble (owner design correction 2026-12-16).
 
 Like a mobile screen-recorder bubble: very small, parked in one
 corner/side, smart looking, draggable, hideable. A round mic bubble
 shows ON/OFF by colour (green = listening, grey = off, red = error)
 with a small timer underneath so the user can see it is working.
 Tap = ON/OFF. Drag = move (position remembered). Long-press or
-right-click = menu (Settings / Open Lingvox / Hide 10 minutes).
+right-click = menu (Settings / Open Talkvia / Hide 10 minutes).
 
 CRITICAL: never steal keyboard focus from the dictation target app
 (WindowDoesNotAcceptFocus + WA_ShowWithoutActivating).
@@ -57,7 +57,7 @@ class FloatingWidget(QWidget):
         self._font_mode = 'unicode'
         self._live_text = ''
 
-        self.setWindowTitle("Lingvox")
+        self.setWindowTitle("Talkvia")
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
@@ -68,7 +68,7 @@ class FloatingWidget(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setFixedSize(64, 84)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip("Lingvox — tap: ON/OFF, hold: talk, double-tap/right-click: options, drag: move")
+        self.setToolTip("Talkvia — tap: ON/OFF, hold: talk, double-tap/right-click: options, drag: move")
 
         self._tick = QTimer(self)
         self._tick.setInterval(500)
@@ -107,7 +107,7 @@ class FloatingWidget(QWidget):
         self._live_text = (text or '').strip()[-42:]
         if self._live_text:
             self.setFixedSize(120, 112)  # grow only to show live words
-        self.setToolTip(self._live_text or 'Lingvox')
+        self.setToolTip(self._live_text or 'Talkvia')
         self.update()
 
     def set_level(self, level: float) -> None:
@@ -269,9 +269,9 @@ class FloatingWidget(QWidget):
             ("✓  বানান পরীক্ষা (বাংলা+English)",
              self.bn_check_requested.emit),
             ("⚙  Settings", self.settings_requested.emit),
-            ("⤢  Open Lingvox", self.expand_requested.emit),
+            ("⤢  Open Talkvia", self.expand_requested.emit),
             ("🙈  Hide bubble (10 min)", self._snooze),
-            ("Quit Lingvox", self.quit_requested.emit),
+            ("Quit Talkvia", self.quit_requested.emit),
         ]
         for label, fn in items:
             btn = QPushButton(label)

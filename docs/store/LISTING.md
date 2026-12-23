@@ -1,35 +1,35 @@
-# Microsoft Store Listing — Lingvox
+# Microsoft Store Listing — Talkvia
 
 Ready to paste into Partner Center. Honest claims only; update numbers when
 they change.
 
 ## App name (reserve this exact name)
-Lingvox
+Talkvia
 
 ## Store title
-Lingvox: Voice Typing & Grammar Checker
+Talkvia: Voice Typing & Grammar Checker
 
 ## Short description (≤1000 characters)
-Speak, and Lingvox writes — then checks your spelling and grammar right where
+Speak, and Talkvia writes — then checks your spelling and grammar right where
 you are typing. Deep offline checking for Bengali, English and Hindi, spelling
 packs for 211 languages today (more on the way), in-place underlines with
 one-click corrections you approve, tone and style tools, snippets, citations
 and essay checks. Works in Word, Excel, your browser and anywhere you type.
 Your text stays on your device: no account needed for the core app, nothing
 is sent anywhere unless you turn on the optional online help. Light on your
-PC — Lingvox sleeps when you are not writing and wakes when you start.
+PC — Talkvia sleeps when you are not writing and wakes when you start.
 
 ## Full description
-Lingvox is a voice-typing keyboard with a built-in writing checker. Dictate
+Talkvia is a voice-typing keyboard with a built-in writing checker. Dictate
 in Bengali or English and your words appear at the cursor as normal, editable
-text — then Lingvox checks what you wrote, in place, in the app you are
+text — then Talkvia checks what you wrote, in place, in the app you are
 already using.
 
 **Correction where you write.** A misspelled word gets a red wavy underline
 in Word, Excel, your browser or any text field. Click it and a small card
 shows why it looks wrong and the suggested correction. Nothing ever changes
 without your click: every fix is accept-only, and you can always say "this
-spelling is correct" and Lingvox learns the word.
+spelling is correct" and Talkvia learns the word.
 
 **Deep offline checking.** Bengali, English and Hindi get full spelling,
 grammar, punctuation and style rules on your device — no internet, no
@@ -45,7 +45,7 @@ Thai, Korean, Persian, Nepali, Sinhala, Tamil, Telugu, Kannada, Gujarati,
 Marathi, Punjabi, Assamese and many European languages. Our registry tracks
 269 languages; packs are added in verified batches, so your language may be
 next. Packs are tiny (about 0.1–0.3 MB) and download only when you need
-them. Lingvox picks sensible defaults from your region — for example
+them. Talkvia picks sensible defaults from your region — for example
 Bengali + English in Bangladesh, French + English in France — and your
 manual choice always wins.
 
@@ -57,15 +57,15 @@ text you reuse, local writing analytics, a citation generator
 **Private by design.** Checking runs on your device. Your text is not sent
 anywhere by default. An optional online help can be turned on for difficult
 sentences; it asks for your consent first, sends only the sentence being
-checked, and Lingvox learns verified corrections so the same case stays
+checked, and Talkvia learns verified corrections so the same case stays
 offline next time.
 
-**Light on your PC.** When you are not writing, Lingvox sleeps and unloads
+**Light on your PC.** When you are not writing, Talkvia sleeps and unloads
 its dictionaries. Start typing and it wakes by itself. Active memory use is
 small (tens of MB), and language data on disk is only a few MB for a typical
 user.
 
-Note: Lingvox does not include a plagiarism checker or an AI-text detector.
+Note: Talkvia does not include a plagiarism checker or an AI-text detector.
 
 ## Feature list (Store "features" bullets)
 - Voice typing in Bengali and English, text lands at your cursor
@@ -90,7 +90,7 @@ Microphone is used only for dictation you start. Optional online feature is
 off by default. Expected rating: Everyone / 3+ (confirm via questionnaire).
 
 ## What's new (first release text)
-First Microsoft Store release of Lingvox: voice typing, in-place offline
+First Microsoft Store release of Talkvia: voice typing, in-place offline
 spelling and grammar checking for Bengali, English and Hindi, spelling packs
 for 211 languages, tone/style/snippet/citation/essay tools, and a light
 sleep-and-wake design that keeps your text on your device.

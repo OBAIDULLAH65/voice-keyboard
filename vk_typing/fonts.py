@@ -1,4 +1,4 @@
-"""Bengali font conversion for the Lingvox typing path.
+"""Bengali font conversion for the Talkvia typing path.
 
 Internal text is ALWAYS Unicode (dictation, spell check, panel).
 Conversion to Bijoy (SutonnyMJ) codes happens only here, at
@@ -31,7 +31,7 @@ FONT_INSTALL_HELP = (
     "SutonnyMJ (Bijoy) mode will show as English-looking letters in "
     "desktop apps. To fix: install the SutonnyMJ font you already "
     "use for your Bijoy documents (right-click the .ttf and choose "
-    "Install, per-user, no admin needed), then restart Lingvox. "
+    "Install, per-user, no admin needed), then restart Talkvia. "
     "Until then, use Unicode output -- browsers and Unicode apps "
     "work without the font."
 )

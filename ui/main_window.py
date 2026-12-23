@@ -1,4 +1,4 @@
-"""Lingvox main window (build-8).
+"""Talkvia main window (build-8).
 
 Why this exists (owner, 2026-11-29): a tray-only app with a hidden
 icon is not a professional app - on launch the user saw nothing and
@@ -51,7 +51,7 @@ STATUS_COLORS = {
 
 
 class MainWindow(QWidget):
-    """The visible face of Lingvox."""
+    """The visible face of Talkvia."""
 
     start_requested = Signal()
     stop_requested = Signal()
@@ -67,7 +67,7 @@ class MainWindow(QWidget):
         self._status = "idle"
         self._listen_started: float | None = None
 
-        self.setWindowTitle("Lingvox — Voice Typing & Grammar Checker")
+        self.setWindowTitle("Talkvia — Voice Typing & Grammar Checker")
         self.setMinimumSize(360, 400)
         self.setStyleSheet(
             "MainWindow { background-color: #ffffff; }"
@@ -79,7 +79,7 @@ class MainWindow(QWidget):
         layout.setContentsMargins(24, 20, 24, 20)
         layout.setSpacing(12)
 
-        title = QLabel("Lingvox — Voice Typing & Grammar Checker")
+        title = QLabel("Talkvia — Voice Typing & Grammar Checker")
         title.setStyleSheet(
             "font-size: 24px; font-weight: bold; color: #202124;")
         layout.addWidget(title)
@@ -251,7 +251,7 @@ class MainWindow(QWidget):
         """
         self.update_label.setText(
             f"নতুন ভার্সন ({tag}) নিজে থেকে বসছে — একটু পর "
-            "Lingvox আবার খুলবে, কিছু করতে হবে না")
+            "Talkvia আবার খুলবে, কিছু করতে হবে না")
         self.update_label.setStyleSheet(
             "font-size: 14px; color: #137333;")
         self.update_button.setText("Update")

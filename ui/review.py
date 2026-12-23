@@ -36,7 +36,7 @@ class ReviewDialog(QDialog):
 
     def __init__(self, text: str = "", parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Lingvox — Review before typing")
+        self.setWindowTitle("Talkvia — Review before typing")
         self.setMinimumSize(420, 220)
         self.setWindowFlags(
             self.windowFlags() | Qt.WindowType.WindowStaysOnTopHint

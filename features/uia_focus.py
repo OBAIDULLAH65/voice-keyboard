@@ -27,7 +27,7 @@ Honest limits (owner-laptop verification still needed):
   * Works only where the app exposes UIA TextPattern with real
     geometry — Word/Excel/modern browsers generally do; some apps
     expose text without rects, or nothing at all. Every failure
-    returns None and the caller falls back to the Lingvox panel.
+    returns None and the caller falls back to the Talkvia panel.
   * Rects are a snapshot: scrolling/moving makes them stale, which
     is why OverlayState hides marks on drift/focus/caret change.
   * Late-bound COM via comtypes (same approach as

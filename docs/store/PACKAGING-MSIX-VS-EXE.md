@@ -10,10 +10,10 @@ storedeveloper.microsoft.com "Get started for free".
 
 - **App build:** PyInstaller onedir (`packaging/app.spec`,
   `console=False` tray app, exe name `VoiceKeyboard.exe`, version
-  metadata ProductName "Lingvox", FileVersion 1.0.0). Built on GitHub
+  metadata ProductName "Talkvia", FileVersion 1.0.0). Built on GitHub
   Actions windows-latest (`.github/workflows/build-windows.yml`,
   manual trigger only — code pushes do not rebuild the exe).
-- **Installer:** one-file `Lingvox-Setup.exe`
+- **Installer:** one-file `Talkvia-Setup.exe`
   (`packaging/installer.py`, stdlib-only, windowed, no console).
   Embeds the payload, installs per-user to
   `%LOCALAPPDATA%\VoiceKeyboard` (no admin), preserves
@@ -80,7 +80,7 @@ Costs and risks:
    unpackaged install (settings/personal dictionary migration) —
    existing direct-install users must not lose their dictionary.
 5. **Identity placeholders.** Identity Name/Publisher come from
-   Partner Center after reserving "Lingvox"; tile/logo assets wait
+   Partner Center after reserving "Talkvia"; tile/logo assets wait
    on the owner's design choice. Neither can be invented here.
 6. **Versioning.** Manifest Version must rise each submission and
    stay in step with the exe FileVersion (currently hard-coded

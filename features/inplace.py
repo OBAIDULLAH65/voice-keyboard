@@ -2,7 +2,7 @@
 
 Owner clarification (2026-12-21): correction must appear where the
 user writes (Word / Excel / browser / anywhere), as an underline
-under the wrong word with a card on click — not only in Lingvox's own
+under the wrong word with a card on click — not only in Talkvia's own
 panel. This module is the platform-free half of that layer:
 
   * Rect / wavy-underline geometry for a word's screen rectangle
@@ -18,7 +18,7 @@ panel. This module is the platform-free half of that layer:
     changes, the text scrolls/moves, or the caret leaves the
     segment — a stale underline over the wrong word, or an accept
     that backspaces from the wrong caret, is worse than none.
-    Lingvox's own mark/card windows and an unknown (0) foreground
+    Talkvia's own mark/card windows and an unknown (0) foreground
     handle never hide marks.
   * UIA physical pixels -> Qt logical pixels conversion (Windows
     display scaling), so marks land on the word at 125%/150%.
@@ -382,7 +382,7 @@ class OverlayState:
     Marks are shown for one foreground window + one text snapshot.
     Any of these hides them immediately:
       * foreground window handle changes (app switch / focus loss)
-        — except Lingvox's own mark/card windows (clicking a mark
+        — except Talkvia's own mark/card windows (clicking a mark
         must not hide the card it just opened) and an unknown (0)
         handle on either side
       * the anchor rect drifts (scroll, window move, reflow)

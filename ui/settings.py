@@ -1,4 +1,4 @@
-"""Settings window for Lingvox.
+"""Settings window for Talkvia.
 
 Fields (all bound to ui.config.Config):
   - model path      (file picker)
@@ -86,7 +86,7 @@ class SettingsWindow(QDialog):
     def __init__(self, config: Config, parent: QWidget | None = None):
         super().__init__(parent)
         self._config = config
-        self.setWindowTitle("Lingvox — Settings")
+        self.setWindowTitle("Talkvia — Settings")
         self.setMinimumSize(460, 340)
 
         form = QFormLayout()

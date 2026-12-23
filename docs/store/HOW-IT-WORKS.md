@@ -1,33 +1,33 @@
-# How Lingvox Works
+# How Talkvia Works
 
 Plain-English explanation for users, support and Microsoft certification
 reviewers.
 
-## What Lingvox is
+## What Talkvia is
 A Windows voice-typing keyboard with a built-in writing checker. You dictate
-or type in any app; Lingvox writes at your cursor and checks spelling,
+or type in any app; Talkvia writes at your cursor and checks spelling,
 grammar and style in place. It is offline-first: the core works with no
 internet and no account.
 
 ## Dictation
-Tap the Lingvox bubble (or hotkey), speak Bengali or English, and text is
+Tap the Talkvia bubble (or hotkey), speak Bengali or English, and text is
 inserted at the cursor as normal editable text in the app you are using.
 The microphone is active only while you dictate. Speech models and
 dictionaries are stored locally.
 
 ## In-place checking (the underline)
-Lingvox uses Windows UI Automation to read the text and the on-screen
+Talkvia uses Windows UI Automation to read the text and the on-screen
 position of words in the focused text field — the same accessibility
 technology screen readers use. It draws a lightweight overlay: a red wavy
 underline under a likely error, yellow/amber for warnings (for example a
 rare name it does not know). It does not steal focus, does not block typing,
 and hides when you scroll or switch apps. If an app does not expose word
-positions, Lingvox falls back to its panel instead of guessing.
+positions, Talkvia falls back to its panel instead of guessing.
 
 Clicking an underline opens a small card beside the word: what looks wrong,
 why (in Bengali for Bengali text), and the suggested correction as a button.
 **Accept-only rule:** text changes only when you click the correction.
-"This spelling is correct" teaches Lingvox the word; "Dismiss" ignores it.
+"This spelling is correct" teaches Talkvia the word; "Dismiss" ignores it.
 Undo is available after an accepted fix. The clipboard is not used for
 checking or replacing text.
 
@@ -59,7 +59,7 @@ are added in licence-verified batches (82 live today — we do not claim all
 yet; unknown scripts are never flagged.
 
 ## Light: sleep and wake
-When you stop writing, Lingvox unloads its dictionaries after an idle
+When you stop writing, Talkvia unloads its dictionaries after an idle
 period; sleeping dictionary memory is effectively zero. Typing, focusing a
 text field, the hotkey or the bubble wakes it automatically — no click
 needed to "start" checking. Active memory is tens of MB; typical disk use

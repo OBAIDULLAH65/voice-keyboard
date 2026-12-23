@@ -1,4 +1,4 @@
-"""Windows wake hooks for the idle watcher (Lingvox sleep/wake).
+"""Windows wake hooks for the idle watcher (Talkvia sleep/wake).
 
 Owner rule (2026-12-22): when unused the app sleeps using
 ~nothing; it wakes by itself when the user starts writing, with
@@ -114,7 +114,7 @@ class WakeHooks:
         ready = threading.Event()
         self._thread = threading.Thread(
             target=self._run, args=(ready,),
-            name="lingvox-wake-hooks", daemon=True)
+            name="talkvia-wake-hooks", daemon=True)
         self._thread.start()
         ready.wait(timeout=5.0)
         return self.running

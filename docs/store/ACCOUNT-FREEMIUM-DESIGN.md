@@ -1,4 +1,4 @@
-# Account & Freemium Design — Lingvox (design only, not built)
+# Account & Freemium Design — Talkvia (design only, not built)
 
 Design prepared 2026-12-22. No payment integration, no accounts, no
 keys, no server changes exist or are authorised by this document.

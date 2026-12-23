@@ -1,4 +1,4 @@
-"""Lingvox window icon (PNG, base64-embedded; see packaging note).
+"""Talkvia window icon (PNG, base64-embedded; see packaging note).
 
 Used for the main window / taskbar icon at runtime. The exe and
 shortcut icons come from packaging/bolun_icon_data.py (ICO).
@@ -497,7 +497,7 @@ ICON_PNG_B64 = (
 
 
 def app_icon():
-    """QIcon for the Lingvox artwork (empty QIcon on any failure)."""
+    """QIcon for the Talkvia artwork (empty QIcon on any failure)."""
     try:
         from PySide6.QtCore import QByteArray
         from PySide6.QtGui import QIcon, QPixmap

@@ -1,4 +1,4 @@
-# Microsoft Store Submission Checklist — Lingvox
+# Microsoft Store Submission Checklist — Talkvia
 
 Preparation only — nothing here has been submitted. [OWNER] = needs the
 owner's action/money/identity. [READY] = prepared in this pack.
@@ -14,9 +14,9 @@ owner's action/money/identity. [READY] = prepared in this pack.
 - [ ] Decide publisher display name (shown on Store listing).
 
 ## 2. Reserve the name [OWNER, after account]
-- [ ] Reserve app name **Lingvox** in Partner Center. If taken, fallbacks
+- [ ] Reserve app name **Talkvia** in Partner Center. If taken, fallbacks
       prepared earlier: Scriptly, Voxling (re-verify before use).
-- [ ] Note: a web search on 2026-12-22 found no existing app named Lingvox,
+- [ ] Note: a web search on 2026-12-22 found no existing app named Talkvia,
       but Store name availability is only confirmed at reservation.
 
 ## 3. Package [READY to build / OWNER to approve final]
@@ -91,7 +91,7 @@ overlay explanation, data locations.
   before submission; no placeholder buttons in release build.
 - **Confusing permissions** → microphone purpose explained in listing,
   policy and certification notes; no background recording.
-- **Name/trademark conflict** → Lingvox checked by web search; reserve
+- **Name/trademark conflict** → Talkvia checked by web search; reserve
   early; fallback names ready.
 - **Installer behaviour (Win32 route)** → one-file installer, no bundled
   offers, preserves user data on upgrade, clean uninstall.
@@ -100,7 +100,7 @@ overlay explanation, data locations.
 
 ## Owner-action summary
 1. Free developer account (storedeveloper.microsoft.com,
-"Get started for free"). 2. Reserve "Lingvox".
+"Get started for free"). 2. Reserve "Talkvia".
 3. Support/privacy email + host privacy policy URL. 4. Publisher name.
 5. Pricing decision (free launch recommended). 6. Design/icon final choice.
 7. Owner-laptop live test sign-off. 8. Governing-law jurisdiction for terms.

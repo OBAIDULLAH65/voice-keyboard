@@ -1,4 +1,4 @@
-# Lingvox supplementary Bengali teaching list (curated 2026-12-21).
+# Talkvia supplementary Bengali teaching list (curated 2026-12-21).
 # Factual names (districts/cities) + common correct words the
 # bn_BD dictionary misses, measured against frequency data.
 # One word per line; lines starting with # are comments.
@@ -4599,6 +4599,7 @@ Bazar
 ধরেছ
 রেখেছ
 পাঠিয়েছ
+টকভিয়া
 লিংভক্স
 # 2026-12-23a teaching: মাজা paradigm (দাঁত মাজতে হয়)
 মাজা

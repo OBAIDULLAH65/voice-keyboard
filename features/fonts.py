@@ -1,4 +1,4 @@
-"""Per-language font choice for Lingvox (pure Python, lazy Qt).
+"""Per-language font choice for Talkvia (pure Python, lazy Qt).
 
 Owner request 2026-12-22: Bengali fonts (Unicode + SutonnyMJ /
 Sonar Bangla) and other languages' fonts must be selectable while

@@ -1,9 +1,9 @@
-# Privacy Policy — Lingvox
+# Privacy Policy — Talkvia
 
 Effective date: [EFFECTIVE DATE]
 Contact: [OWNER EMAIL]
 
-Lingvox is built offline-first. This policy explains what stays on your
+Talkvia is built offline-first. This policy explains what stays on your
 device, what (if anything) can leave it, and the choices you control.
 
 ## The short version
@@ -12,11 +12,11 @@ device, what (if anything) can leave it, and the choices you control.
 - We do not sell personal data. We do not run advertising trackers.
 - Optional online help is off until you turn it on and consent.
 
-## What Lingvox processes on your device
+## What Talkvia processes on your device
 - **Text you type or dictate**, to check spelling, grammar and style and to
   show suggestions. This happens locally.
 - **Microphone audio**, only while you are actively dictating (you start and
-  stop dictation). Audio is used to produce text on your device. Lingvox
+  stop dictation). Audio is used to produce text on your device. Talkvia
   does not record in the background.
 - **Personal dictionary and preferences**: words you mark as correct, style
   guide rules, snippets, language choices and settings.
@@ -32,7 +32,7 @@ removes this data. You can also clear personal dictionary, snippets, style
 rules and analytics from within the app where those controls are provided.
 
 ## Optional online help (off by default)
-If you explicitly enable online help, Lingvox may send **only the sentence
+If you explicitly enable online help, Talkvia may send **only the sentence
 being checked** (not your whole document) to our gateway, which forwards it
 to a third-party AI provider to suggest a correction. Important:
 - This happens only after your consent, and only for sentences the offline
@@ -53,7 +53,7 @@ accounts, this policy will be updated before that feature ships, describing
 what account data is collected and why.
 
 ## Children
-Lingvox is a general writing tool and is not directed at children under 13.
+Talkvia is a general writing tool and is not directed at children under 13.
 We do not knowingly collect personal data from children.
 
 ## Your rights
@@ -69,6 +69,6 @@ above. Material changes to data handling will be announced in the app or
 Store listing.
 
 ## Third-party components
-Lingvox bundles open-source dictionaries and data under their licences
+Talkvia bundles open-source dictionaries and data under their licences
 (GPL/LGPL/MPL/BSD/CC variants) with attribution in the app data files.
 Those components do not collect your data.

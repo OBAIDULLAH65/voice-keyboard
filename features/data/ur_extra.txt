@@ -1,4 +1,4 @@
-# Lingvox-curated Urdu teaching list: common standard forms
+# Talkvia-curated Urdu teaching list: common standard forms
 # the ur pack misses (imperatives, چاہیے/چاہئیں, والا/سا/جیسا
 # agreement forms, feminine infinitives). Authored 2026-12-23.
 چاہیے
@@ -115,3 +115,6 @@
 شیام
 گیں
 موہن
+# 2026-12-23 Talkvia rename: brand words (old name kept taught)
+ٹاکویا
+لنگووکس

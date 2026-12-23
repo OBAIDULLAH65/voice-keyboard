@@ -1,4 +1,4 @@
-"""Configuration for the Lingvox tray app.
+"""Configuration for the Talkvia tray app.
 
 Pure-Python module (no Qt dependency) so it can be imported and tested
 anywhere, including headless CI.
@@ -106,12 +106,12 @@ import os
 import platform
 from pathlib import Path
 
-# Product identity (owner, 2026-12-22; formerly Bolun). Display name
+# Product identity (owner, 2026-12-23; formerly Lingvox/Bolun). Display name
 # only: on-disk paths below keep the legacy VoiceKeyboard /
 # voice-keyboard names so existing users' settings and models are
 # found unchanged after the rename -- no migration.
-APP_NAME = "Lingvox"
-STORE_TITLE = "Lingvox: Voice Typing & Grammar Checker"
+APP_NAME = "Talkvia"
+STORE_TITLE = "Talkvia: Voice Typing & Grammar Checker"
 
 ENV_OVERRIDE = "VOICE_KEYBOARD_CONFIG_PATH"
 

@@ -1,4 +1,4 @@
-# Lingvox — Microsoft Store Submission Pack
+# Talkvia — Microsoft Store Submission Pack
 
 Prepared 2026-12-22 so the app can be submitted whenever the owner is
 ready. Nothing has been submitted, no account created, no fee paid.
@@ -14,6 +14,6 @@ ready. Nothing has been submitted, no account created, no fee paid.
 | PACKAGING-MSIX-VS-EXE.md | MSIX vs EXE decision, verified current state, risks | Working doc (owner decision) |
 | ACCOUNT-FREEMIUM-DESIGN.md | Free/premium tiers + licence options (design only) | Working doc (owner decision) |
 
-Product: **Lingvox: Voice Typing & Grammar Checker** (formerly Bolun).
+Product: **Talkvia: Voice Typing & Grammar Checker** (formerly Lingvox, before that Bolun).
 Honest-claims rule: 211 languages live today (208 packs + bn/en/hi core), 269-language registry,
 more coming; no plagiarism checker, no AI detector.

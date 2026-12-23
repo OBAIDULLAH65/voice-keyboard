@@ -257,7 +257,7 @@ mean rare words become amber warnings, never red errors.
 | udm | Udmurt | 19,081→19,081 | 0.056 | Wiktionary (Udmurt) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | ug | Uyghur | 162,257→70,000 | 0.194 | Wiktionary (Uyghur) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, pruned to 70,000 shortest forms |
 | uk | Ukrainian | 337,053→70,000 | 0.31 | LibreOffice dictionaries uk_UA, GPL-3.0 |
-| ur | Urdu | 14,302→14,647 | 0.042 | Wiktionary (Urdu) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only; +345 Lingvox-authored common words/names/verb forms (2026-12-22 grammar round) |
+| ur | Urdu | 14,302→14,647 | 0.042 | Wiktionary (Urdu) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only; +345 Talkvia-authored common words/names/verb forms (2026-12-22 grammar round) |
 | uz | Uzbek (Cyrillic) | 97,000→70,000 | 0.28 | Debian uzbek-wordlist 0.6, GPL-2+; Cyrillic wordlist (Latin Uzbek planned), wordlist-only |
 | ve | Venda | 382→382 | 0.001 | Wiktionary (Venda) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
 | vi | Vietnamese | 6,631→6,631 | 0.02 | LibreOffice dictionaries vi, GPL-2.0 |

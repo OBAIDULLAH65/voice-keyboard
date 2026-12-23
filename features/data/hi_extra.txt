@@ -1,4 +1,4 @@
-# Lingvox-curated Hindi teaching list: common modern words, names,
+# Talkvia-curated Hindi teaching list: common modern words, names,
 # tech/loanwords and accepted variants the hi_IN .dic misses.
 # Factual standard spellings, curated 2026-12-22.
 स्मार्टफोन
@@ -689,3 +689,6 @@
 किताबो
 लड़कियो
 लोगो
+# 2026-12-23 Talkvia rename: brand words (old name kept taught)
+टॉकविया
+लिंगवॉक्स

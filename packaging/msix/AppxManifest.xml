@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Lingvox MSIX manifest TEMPLATE (prepared 2026-12-22, packaging round).
+  Talkvia MSIX manifest TEMPLATE (prepared 2026-12-22, packaging round).
   NOT submittable as-is. Every [BRACKETED] value is a placeholder that
   only the owner can fill from Partner Center after reserving the
-  "Lingvox" name; do not invent identity values. See
+  "Talkvia" name; do not invent identity values. See
   docs/store/PACKAGING-MSIX-VS-EXE.md for the route decision, the
   model-size problem, and the owner-laptop tests still required.
 
   Shape: full-trust desktop bridge (Windows.FullTrustApplication).
-  Lingvox is a tray app using a global hotkey, UI Automation overlay
+  Talkvia is a tray app using a global hotkey, UI Automation overlay
   and keystroke insertion, so it cannot run in the UWP sandbox;
   runFullTrust is a restricted capability and must be justified in
   the Partner Center submission notes (HOW-IT-WORKS.md has the text).
@@ -30,7 +30,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Lingvox</DisplayName>
+    <DisplayName>Talkvia</DisplayName>
     <PublisherDisplayName>[PUBLISHER DISPLAY NAME]</PublisherDisplayName>
     <!-- Asset not created yet: final icon waits on the owner's
          design choice. Generate the full tile set from it then. -->
@@ -52,11 +52,11 @@
   </Resources>
 
   <Applications>
-    <Application Id="Lingvox"
+    <Application Id="Talkvia"
       Executable="VoiceKeyboard.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Lingvox: Voice Typing &amp; Grammar Checker"
+        DisplayName="Talkvia: Voice Typing &amp; Grammar Checker"
         Description="Voice typing and offline spelling/grammar checking where you write."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -70,8 +70,8 @@
         <desktop:Extension Category="windows.startupTask"
           Executable="VoiceKeyboard.exe"
           EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="LingvoxStartup"
-            Enabled="false" DisplayName="Lingvox" />
+          <desktop:StartupTask TaskId="TalkviaStartup"
+            Enabled="false" DisplayName="Talkvia" />
         </desktop:Extension>
       </Extensions>
     </Application>

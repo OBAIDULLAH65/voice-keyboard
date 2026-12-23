@@ -1,6 +1,6 @@
 """Unicode Bengali <-> Bijoy (SutonnyMJ) conversion, pure Python.
 
-Lingvox keeps ALL internal text Unicode: dictation, spell check,
+Talkvia keeps ALL internal text Unicode: dictation, spell check,
 learning and the panel never see Bijoy codes. Conversion happens
 only at the moment text is inserted into the target app, and only
 when the user explicitly selects Bijoy output (settings

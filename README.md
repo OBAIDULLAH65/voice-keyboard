@@ -1,6 +1,6 @@
-# Lingvox — Voice Typing & Grammar Checker (Windows)
+# Talkvia — Voice Typing & Grammar Checker (Windows)
 
-Lingvox is the product name (owner, 2026-12-22; formerly Bolun). Internal file names (VoiceKeyboard.exe, release zip assets, install/config folders) keep the old name so existing users' settings, models, installer and updater paths stay stable — no migration needed.
+Talkvia is the product name (owner, 2026-12-23; formerly Lingvox, before that Bolun). Internal file names (VoiceKeyboard.exe, release zip assets, install/config folders) keep the old name so existing users' settings, models, installer and updater paths stay stable — no migration needed.
 
 Speak Bengali (or English); the app types at the cursor in any Windows
 app. Default Bengali output is SutonnyMJ; browsers always get Unicode.

@@ -1,4 +1,4 @@
-# Lingvox-curated Arabic teaching list: common MSA words,
+# Talkvia-curated Arabic teaching list: common MSA words,
 # definite/possessive/plural/verb forms the ar pack misses.
 # Factual standard spellings, authored 2026-12-22.
 آتي
@@ -7278,3 +7278,6 @@
 ماهرات
 قويات
 سريعات
+# 2026-12-23 Talkvia rename: brand words (old name kept taught)
+تالكفيا
+لينغفوكس

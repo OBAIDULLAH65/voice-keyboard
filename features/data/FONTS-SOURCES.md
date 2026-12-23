@@ -15,9 +15,9 @@ choice, SutonnyMJ/Bijoy support for legacy Word/office files).
   Regular `45071a7da902a74877f432722f525d00502d61aef71fca4cab3da8a23156c33d`,
   Bold `d135765781d1a4aebc7dd4a2af221427ec8689060121d8a48b19bca3eeb3977e`.
 - **SutonnyMJ / Sonar Bangla are NOT bundled** — proprietary legacy
-  Bijoy fonts with no open redistribution licence. Lingvox supports
+  Bijoy fonts with no open redistribution licence. Talkvia supports
   them only when already installed on the user's PC: the user picks
-  Bijoy output and Lingvox converts Unicode -> Bijoy codes at
+  Bijoy output and Talkvia converts Unicode -> Bijoy codes at
   insert time. No other third-party font files ship; every other
   font choice names a font installed on the user's PC.
 

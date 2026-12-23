@@ -1,4 +1,4 @@
-# Lingvox learning architecture (owner design, 2026-12-22)
+# Talkvia learning architecture (owner design, 2026-12-22)
 
 Goal: match Grammarly's feature set, with Bengali first (Grammarly
 has no Bengali writing check), offline-first, $0 to start,
