@@ -4770,3 +4770,6 @@ Bazar
 # 2026-12-23o teaching: honorific possessives (were FP error)
 এঁর
 ওঁর
+উভয়
+উভয়ের
+উভয়েই
