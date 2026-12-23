@@ -74,7 +74,7 @@ class TrayApp(QObject):
 
         self.tray = QSystemTrayIcon(self)
         self.tray.setIcon(_status_icon("idle"))
-        self.tray.setToolTip("Bolun — Idle")
+        self.tray.setToolTip("Talkvia — Idle")
         self.tray.activated.connect(self._on_activated)
 
         self.menu = QMenu()
@@ -140,7 +140,7 @@ class TrayApp(QObject):
         self._error_message = error_message
         self.tray.setIcon(_status_icon(status))
         label = STATUS_LABELS[status]
-        tip = f"VoiceKeyboard — {label}"
+        tip = f"Talkvia — {label}"
         if status == "error" and error_message:
             tip += f": {error_message}"
         self.tray.setToolTip(tip)

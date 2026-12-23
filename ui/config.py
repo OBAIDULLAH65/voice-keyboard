@@ -1,4 +1,4 @@
-"""Configuration for the VoiceKeyboard tray app.
+"""Configuration for the Talkvia tray app.
 
 Pure-Python module (no Qt dependency) so it can be imported and tested
 anywhere, including headless CI.
@@ -22,7 +22,17 @@ Fields:
                           verified English engine — Distil-Whisper
                           distil-small.en via faster-whisper)
   language           str   "bn" | "en" | "auto"  (Bengali / English / Auto)
-  font_mode          str   "auto" | "sutonnymj" | "unicode"
+  font_mode          str   legacy output-font mode (see FONT_MODES);
+                           "sutonnymj"/"sonar_bangla" = Bijoy output
+  fonts              dict  per-language font family choice, generic
+                           for every language: {"bn": "Hind Siliguri",
+                           "en": "Calibri", "hi": ...}. ""/missing =
+                           per-language default (features/fonts.py).
+                           Any font installed on the PC is allowed.
+  output_encoding    str   "unicode" (default) | "bijoy" -- encoding
+                           used ONLY when inserting into the target
+                           app; internal text/spell check stay
+                           Unicode always (features/bijoy.py)
   engine             str   "offline" | "online"
   hotkey             str   e.g. "Ctrl+Alt+V"
   vad_auto_stop      bool  stop recording automatically on silence
@@ -53,7 +63,17 @@ Fields:
                            the app exposes no geometry
   bn_check_hotkey    str   global hotkey opening the check panel
                            ("" = off; never registered silently)
+  bn_check_idle_sleep bool unload checker dictionaries after
+                           5 idle minutes; wake by itself when a
+                           writing field gains focus (Windows
+                           focus hook, no keyboard hook, no text
+                           read). Default ON (light app rule)
   bn_check_long_sentence_words int  long-sentence warning threshold
+  learning_enabled   bool  learned corrections (offline, personal)
+  online_check_enabled bool AI second opinion via owner VPS gateway
+                           (default OFF; only uncertain sentences)
+  online_gateway_url str   gateway base URL ("" = none)
+  online_api_key     str   gateway key ("" = none; never provider key)
   vocab_import_sources list last-used vocabulary import file paths
   translate_mode     str   "off" | "bn-en" | "en-bn"
   translate_model_dir str  dir with the NLLB translation model ("" = none)
@@ -86,6 +106,13 @@ import os
 import platform
 from pathlib import Path
 
+# Product identity (owner, 2026-12-23; formerly Lingvox/Bolun). Display name
+# only: on-disk paths below keep the legacy VoiceKeyboard /
+# voice-keyboard names so existing users' settings and models are
+# found unchanged after the rename -- no migration.
+APP_NAME = "Talkvia"
+STORE_TITLE = "Talkvia: Voice Typing & Grammar Checker"
+
 ENV_OVERRIDE = "VOICE_KEYBOARD_CONFIG_PATH"
 
 DEFAULTS = {
@@ -96,6 +123,8 @@ DEFAULTS = {
     "english_engine": "distil",
     "language": "auto",
     "font_mode": "unicode",
+    "fonts": {},
+    "output_encoding": "unicode",
     "engine": "offline",
     "hotkey": "Ctrl+Alt+V",
     "vad_auto_stop": True,
@@ -114,7 +143,12 @@ DEFAULTS = {
     "bn_check_auto": False,
     "bn_check_inplace": True,
     "bn_check_hotkey": "",
+    "bn_check_idle_sleep": True,
     "bn_check_long_sentence_words": 30,
+    "learning_enabled": True,
+    "online_check_enabled": False,
+    "online_gateway_url": "",
+    "online_api_key": "",
     "vocab_import_sources": [],
     "translate_mode": "off",
     "translate_model_dir": "",
@@ -146,6 +180,7 @@ ENGINES = ("offline", "online")
 BENGALI_ENGINES = ("qwen", "whisper")
 ENGLISH_ENGINES = ("distil", "omikhan", "whisper")
 TRANSLATE_MODES = ("off", "bn-en", "en-bn")
+OUTPUT_ENCODINGS = ("unicode", "bijoy")
 DICTATION_MODES = ("push_to_talk", "continuous")
 SPREADSHEET_MODES = ("auto", "off")
 
@@ -198,6 +233,33 @@ class Config:
     @property
     def font_mode(self) -> str:
         return str(self._data["font_mode"])
+
+    @property
+    def fonts(self) -> dict:
+        return dict(self._data.get("fonts") or {})
+
+    @property
+    def output_encoding(self) -> str:
+        return str(self._data.get("output_encoding", "unicode"))
+
+    def font_for(self, lang: str) -> str:
+        """Per-language font family (generic: bn/en/hi/ur/...)."""
+        from features.fonts import font_for as _font_for
+        return _font_for(self.fonts, lang)
+
+    def bijoy_output(self) -> bool:
+        """True when inserted text should be Bijoy-encoded.
+
+        Explicit output_encoding wins; legacy font_mode values
+        sutonnymj/sonar_bangla keep working for old configs.
+        """
+        if self.output_encoding == "bijoy":
+            return True
+        return self.font_mode in ("sutonnymj", "sonar_bangla")
+
+    def effective_font_mode(self) -> str:
+        """font_mode for the typing path (safe_type)."""
+        return "sutonnymj" if self.bijoy_output() else self.font_mode
 
     @property
     def engine(self) -> str:
@@ -265,12 +327,32 @@ class Config:
         return bool(self._data.get("bn_check_inplace", True))
 
     @property
+    def bn_check_idle_sleep(self) -> bool:
+        return bool(self._data.get("bn_check_idle_sleep", True))
+
+    @property
     def bn_check_hotkey(self) -> str:
         return str(self._data.get("bn_check_hotkey", ""))
 
     @property
     def bn_check_long_sentence_words(self) -> int:
         return int(self._data.get("bn_check_long_sentence_words", 30))
+
+    @property
+    def learning_enabled(self) -> bool:
+        return bool(self._data.get("learning_enabled", True))
+
+    @property
+    def online_check_enabled(self) -> bool:
+        return bool(self._data.get("online_check_enabled", False))
+
+    @property
+    def online_gateway_url(self) -> str:
+        return str(self._data.get("online_gateway_url", ""))
+
+    @property
+    def online_api_key(self) -> str:
+        return str(self._data.get("online_api_key", ""))
 
     @property
     def vocab_import_sources(self) -> list:
@@ -381,6 +463,17 @@ class Config:
                     f"english_engine must be one of {ENGLISH_ENGINES}, got {value!r}")
             if key == "font_mode" and value not in FONT_MODES:
                 raise ValueError(f"font_mode must be one of {FONT_MODES}, got {value!r}")
+            if key == "output_encoding" and value not in OUTPUT_ENCODINGS:
+                raise ValueError(
+                    f"output_encoding must be one of {OUTPUT_ENCODINGS}, got {value!r}")
+            if key == "fonts":
+                if not isinstance(value, dict):
+                    raise ValueError(
+                        "fonts must be a dict lang->font name, got %r" % (value,))
+                from features.fonts import normalise_lang, sanitise_font_name
+                value = {normalise_lang(str(k)): sanitise_font_name(v)
+                         for k, v in value.items()
+                         if normalise_lang(str(k))}
             if key == "engine" and value not in ENGINES:
                 raise ValueError(f"engine must be one of {ENGINES}, got {value!r}")
             if key == "translate_mode" and value not in TRANSLATE_MODES:
@@ -397,6 +490,7 @@ class Config:
                        "dictionary_enabled", "dictionary_hotwords",
                        "spelling_enabled", "bn_check_enabled", "bn_check_strict",
                        "bn_check_auto", "bn_check_inplace",
+                       "bn_check_idle_sleep",
                        "quiet_mode",
                        "quiet_noise_suppression", "screen_context_enabled",
                        "review_before_type"):

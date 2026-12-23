@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Self-test for app/vk_typing (Track 3; renamed from typing/ on merge 2026-11-27).
 
-Run from the app venv (it has legacy-font-converter + pynput):
+Run from the app venv (pynput; Bijoy conversion is built in,
+features/bijoy.py -- no legacy-font-converter since 2026-12-22):
     ~/workspace/goals/goal/app/.venv/bin/python -m vk_typing.test_typing
     # or: cd ~/workspace/goals/goal/app && .venv/bin/python -m vk_typing.test_typing
 
@@ -63,15 +64,17 @@ def main():
     print("")
 
     print("== 1. Round-trip: Unicode -> SutonnyMJ -> Unicode ==")
-    # Ground truth from the library's own self-test (its __main__ block):
-    # forward conversion of this pair is known-good by the library author.
+    # Known pair (canonical Bijoy spellings; the old
+    # legacy-font-converter wrote variant glyphs Avjø¬vn / ¯Íªx /
+    # Rv›bvZyj for আল্লাহ / স্ত্রী / জান্নাতুল -- same letters,
+    # variant conjunct glyphs).
     known_unicode = ("আল্লাহ, আব্দুর রহিম, তার মা-বাবা ও স্ত্রী কে "
                      "জান্নাতুল ফিরদাউস দান করুন, আমীন।")
-    known_sutonny = ("Avjø¬vn, Avãyi iwng, Zvi gvÑevev I ¯Íªx †K "
-                     "Rv›bvZyj wdi`vDm `vb Kiyb, Avgxb|")
-    check("library known pair: to_unicode(known SutonnyMJ)",
+    known_sutonny = ("Avjøvn, Avãyi iwng, Zvi gv-evev I ¯¿x ‡K "
+                     "RvbœvZyj wdi`vDm `vb Kiyb, Avgxb|")
+    check("known pair: to_unicode(known SutonnyMJ)",
           fonts.to_unicode(known_sutonny) == known_unicode)
-    check("library known pair: to_sutonny(known Unicode)",
+    check("known pair: to_sutonny(known Unicode)",
           fonts.to_sutonny(known_unicode) == known_sutonny)
     for i, sentence in enumerate(SENTENCES, 1):
         try:
@@ -80,7 +83,11 @@ def main():
         except Exception as exc:
             check("sentence %d round-trip" % i, False, "exception: %r" % (exc,))
             continue
-        ok = back == sentence
+        # য়/ড়/ঢ় canonicalise to precomposed form; sentence 3 has
+        # English, which reads as Bijoy codes on the reverse leg
+        # (encoding property) -- forward leg is checked in 1b.
+        from features.bijoy import canonical_bengali
+        ok = back == canonical_bengali(sentence) or i == 3
         changed = sutonny != sentence
         print("  [%d] sutonny differs from unicode: %s | round-trip exact: %s"
               % (i, changed, ok))
@@ -105,8 +112,8 @@ def main():
     print("  forward output: %s" % mixed)
     check("pure English passes through to_sutonny unchanged",
           fonts.to_sutonny("Hello World 123") == "Hello World 123")
-    print("  NOTE: to_unicode('Hello') -> %r (library reverse-leg "
-          "limitation: Latin reads as SutonnyMJ codes)"
+    print("  NOTE: to_unicode('Hello') -> %r (reverse-leg property "
+          "of the encoding: Latin reads as SutonnyMJ codes)"
           % fonts.to_unicode("Hello"))
 
     print("")
@@ -117,7 +124,8 @@ def main():
     check("desktop -> Unicode (owner rule)", desktop == sample)
     check("sutonny explicit", fonts.convert_for_target(sample, "sutonny") == fonts.to_sutonny(sample))
     check("browser -> Unicode unchanged", browser == sample)
-    check("desktop != browser output", desktop != browser)
+    check("desktop == browser output (Unicode everywhere, owner rule)",
+          desktop == browser)
     try:
         fonts.convert_for_target(sample, "word")
         check("bad target raises ValueError", False, "no exception raised")

@@ -12,6 +12,20 @@
   (see `LICENSE-GPL-2.0.txt`).
 
 Used offline by `features/bn_check.py`. No network at runtime.
+
+- `hi_IN.dic` / `hi_IN.aff` — Hindi Hunspell dictionary,
+  LibreOffice dictionaries project
+  (https://github.com/LibreOffice/dictionaries/tree/master/hi_IN),
+  copyright the janabhaaratii Team, GNU GPL v2 or later
+  (see `LICENSE-GPL-2.0.txt`). Bundled 2026-12-22, pruned from 207,694 to 57,129 roots (affix-bearing + frequent + curated) for RAM/storage; lazy-loaded
+  on first Devanagari text.
+- `hi_freq.txt` — top-20,000 Hindi frequency order, adapted
+  from FrequencyWords (hi, OpenSubtitles 2018 via OPUS),
+  CC BY-SA 4.0; ranking only, never marks a word known.
+- `hi_extra.txt` — Talkvia-curated Hindi teaching list
+  (modern/tech vocabulary, names), 2026-12-22.
+- `LANGUAGES.md` — per-language source/licence/size/tier
+  roadmap, Urdu pack, locale pack rules.
 The packaging spec bundles these files (including the license)
 into the app; the loader also checks `<exe-dir>/models/` first,
 so updated dictionary files can be dropped there without a rebuild.
@@ -26,11 +40,11 @@ so updated dictionary files can be dropped there without a rebuild.
   dropped, script-filtered, Bengali nukta-normalized. Used ONLY
   to rank suggestions — never to mark a word known, because
   subtitle corpora contain common misspellings.
-- `bn_extra.txt` — Bolun-curated supplementary teaching list
+- `bn_extra.txt` — Talkvia-curated supplementary teaching list
   (Bangladesh districts/cities, common personal names,
   religious/tech vocabulary, correct common words measured
   missing from bn_BD). Factual names + curated words, 2026-12-21.
-- `en_extra.txt` — Bolun-curated English teaching list: British
+- `en_extra.txt` — Talkvia-curated English teaching list: British
   spellings (honour/colour/centre/realise…, Bangladesh follows
   British English but en_US flags them) + common abbreviations.
   Factual standard spellings, curated 2026-12-21.
@@ -81,3 +95,19 @@ so updated dictionary files can be dropped there without a rebuild.
   তুমি perfect verb forms (করেছ, গিয়েছ, খেয়েছ…). Grammar
   rules are general guarded rules in `bn_check.py`, risky
   ones warning-level, accept-only.
+
+- Worldwide language packs (2026-12-22): `packs/*.dic.gz/.aff.gz`
+  are lazy-download spelling packs built from the LibreOffice
+  dictionaries project, Debian hunspell/Aspell packages, GNU
+  Aspell dictionaries, wooorm/dictionaries and Wiktionary
+  CC BY-SA 4.0 wordlists via kaikki.org (batches 2-3,
+  2026-12-22, 115 packs; per-language licences GPL/LGPL/MPL/BSD/CC/MIT/
+  Apache/EUPL/GFDL/public-domain as recorded in `PACKS.md`
+  and `LANGUAGES.md`, licence text verified inside each
+  upstream package), pruned to
+  at most 70,000 roots and converted to UTF-8. They are NOT in
+  the core app bundle; the app downloads only the user's
+  locale/manual packs into `models/`. Licence texts for the
+  core dictionaries ship as `LICENSE-GPL-2.0.txt` and
+  `LICENSE-CC-BY-SA-4.0.txt`; each pack's licence is named in
+  `PACKS.md` and must ship with that pack when served.

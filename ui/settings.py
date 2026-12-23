@@ -1,9 +1,14 @@
-"""Settings window for VoiceKeyboard.
+"""Settings window for Talkvia.
 
 Fields (all bound to ui.config.Config):
   - model path      (file picker)
   - language mode   Bengali / English / Auto
-  - font mode       Auto / SutonnyMJ / Unicode
+  - font mode       Auto / SutonnyMJ / Unicode (legacy)
+  - fonts           per-language font family (bn/en; any installed
+                    font; Bengali default = bundled Hind Siliguri)
+  - output encoding Unicode (default) / SutonnyMJ (Bijoy) -- Bijoy
+                    converts only when inserting into the target
+                    app; internal text stays Unicode
   - engine          Offline / Online
   - hotkey          configurable text, default Ctrl+Alt+V
   - VAD auto-stop   toggle
@@ -81,7 +86,7 @@ class SettingsWindow(QDialog):
     def __init__(self, config: Config, parent: QWidget | None = None):
         super().__init__(parent)
         self._config = config
-        self.setWindowTitle("VoiceKeyboard — Settings")
+        self.setWindowTitle("Talkvia — Settings")
         self.setMinimumSize(460, 340)
 
         form = QFormLayout()
@@ -104,11 +109,40 @@ class SettingsWindow(QDialog):
             self.language_combo.addItem(LANGUAGE_LABELS[code], code)
         form.addRow("Language:", self.language_combo)
 
-        # Font mode
+        # Font mode (legacy output-font choice)
         self.font_combo = QComboBox(self)
         for code in FONT_MODES:
             self.font_combo.addItem(FONT_LABELS[code], code)
         form.addRow("Font:", self.font_combo)
+
+        # Per-language fonts (owner 2026-12-22): editable combos --
+        # suggested choices first, then every font installed on
+        # this PC. Enumerated here, on settings open, never at
+        # startup (light app). Bundled Hind Siliguri registered
+        # so Bengali preview renders even with no Bengali font.
+        from features.fonts import (
+            font_choices, installed_font_families,
+            register_bundled_fonts)
+        register_bundled_fonts()
+        installed = installed_font_families()
+        self.bn_font_combo = self._font_combo(
+            font_choices("bn"), installed)
+        form.addRow("বাংলা font:", self.bn_font_combo)
+        self.en_font_combo = self._font_combo(
+            font_choices("en"), installed)
+        form.addRow("English font:", self.en_font_combo)
+        self.encoding_combo = QComboBox(self)
+        self.encoding_combo.addItem(
+            "Unicode (default — সব app-এ চলবে)", "unicode")
+        self.encoding_combo.addItem(
+            "SutonnyMJ (Bijoy — পুরনো Word/office file-এর জন্য)",
+            "bijoy")
+        form.addRow("লেখা বসানোর encoding:", self.encoding_combo)
+        form.addRow("", QLabel(
+            "Bijoy বাছলে শুধু target app-এ বসানোর সময় convert হবে; "
+            "ভেতরে লেখা ও বানান পরীক্ষা সবসময় Unicode। "
+            "SutonnyMJ font PC-তে installed থাকতে হবে "
+            "(app-এর সঙ্গে দেওয়া হয় না)।"))
 
         # Engine
         self.engine_combo = QComboBox(self)
@@ -168,6 +202,10 @@ class SettingsWindow(QDialog):
             "যেখানে লিখছেন সেখানেই লাল দাগ + কার্ড "
             "(Word/Excel/browser; না পারলে panel)", self)
         form.addRow("In-place check:", self.bn_inplace_check)
+        self.bn_idle_sleep_check = QCheckBox(
+            "কাজ না থাকলে ঘুমাবে (dictionary RAM ছেড়ে দেবে); "
+            "লেখার জায়গায় গেলেই নিজে জাগবে", self)
+        form.addRow("Idle sleep:", self.bn_idle_sleep_check)
         self.bn_hotkey_edit = QLineEdit(self)
         self.bn_hotkey_edit.setPlaceholderText(
             "e.g. Ctrl+Alt+B (empty = off)")
@@ -191,12 +229,34 @@ class SettingsWindow(QDialog):
 
         self._load_from_config()
 
+    def _font_combo(self, choices, installed) -> QComboBox:
+        combo = QComboBox(self)
+        combo.setEditable(True)
+        seen = set()
+        for name in list(choices) + list(installed):
+            label = name or "(system default)"
+            if label in seen:
+                continue
+            seen.add(label)
+            combo.addItem(label, name)
+        return combo
+
+    @staticmethod
+    def _combo_font_value(combo: QComboBox) -> str:
+        text = combo.currentText().strip()
+        if text == "(system default)":
+            return ""
+        return text
+
     # -- config binding -------------------------------------------------
     def _load_from_config(self) -> None:
         cfg = self._config
         self.model_edit.setText(cfg.model_path)
         self._set_combo(self.language_combo, cfg.language)
         self._set_combo(self.font_combo, cfg.font_mode)
+        self.bn_font_combo.setCurrentText(cfg.font_for("bn"))
+        self.en_font_combo.setCurrentText(cfg.font_for("en"))
+        self._set_combo(self.encoding_combo, cfg.output_encoding)
         self._set_combo(self.engine_combo, cfg.engine)
         self.hotkey_edit.setText(cfg.hotkey)
         self.vad_check.setChecked(cfg.vad_auto_stop)
@@ -211,6 +271,7 @@ class SettingsWindow(QDialog):
         self.review_check.setChecked(cfg.review_before_type)
         self.bn_auto_check.setChecked(cfg.bn_check_auto)
         self.bn_inplace_check.setChecked(cfg.bn_check_inplace)
+        self.bn_idle_sleep_check.setChecked(cfg.bn_check_idle_sleep)
         self.bn_hotkey_edit.setText(cfg.bn_check_hotkey)
 
     @staticmethod
@@ -224,6 +285,12 @@ class SettingsWindow(QDialog):
             "model_path": self.model_edit.text().strip(),
             "language": self.language_combo.currentData(),
             "font_mode": self.font_combo.currentData(),
+            "fonts": {
+                **self._config.fonts,
+                "bn": self._combo_font_value(self.bn_font_combo),
+                "en": self._combo_font_value(self.en_font_combo),
+            },
+            "output_encoding": self.encoding_combo.currentData(),
             "engine": self.engine_combo.currentData(),
             "hotkey": self.hotkey_edit.text().strip() or "Ctrl+Alt+V",
             "vad_auto_stop": self.vad_check.isChecked(),
@@ -237,6 +304,7 @@ class SettingsWindow(QDialog):
             "review_before_type": self.review_check.isChecked(),
             "bn_check_auto": self.bn_auto_check.isChecked(),
             "bn_check_inplace": self.bn_inplace_check.isChecked(),
+            "bn_check_idle_sleep": self.bn_idle_sleep_check.isChecked(),
             "bn_check_hotkey": self.bn_hotkey_edit.text().strip(),
         }
 

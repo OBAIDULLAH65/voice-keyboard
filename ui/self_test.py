@@ -184,8 +184,8 @@ def test_qt() -> None:
         from ui.main_window import MainWindow
         mwin = MainWindow(cfg)
         check("main window constructs", mwin is not None)
-        check("window title is Bolun",
-              mwin.windowTitle() == "Bolun — বলুন")
+        check("window title is Talkvia",
+              mwin.windowTitle() == "Talkvia — Voice Typing & Grammar Checker")
         check("window starts Ready, not dictating",
               mwin.status == "idle" and mwin.dictating is False
               and mwin.status_label.text() == "Ready"

@@ -103,6 +103,8 @@ _typer = None
 _dictionary = None
 _translator = None
 _mode_store = None
+_idle_watcher = None
+_wake_hooks = None
 
 
 def get_dictionary(cfg=None):
@@ -153,6 +155,67 @@ def _send_backspaces(count: int) -> bool:
             return False
 
 
+def get_idle_watcher(cfg=None):
+    """Idle sleep/wake for checker dictionaries (owner light-app
+    rule): unload after 5 idle minutes, wake by itself when a
+    writing field gains focus (Windows focus hook; no keyboard
+    hook, no text read). None when bn_check_idle_sleep is off —
+    dictionaries then simply stay loaded after first check."""
+    global _idle_watcher
+    cfg = cfg or load_config()
+    if not cfg.bn_check_idle_sleep or not cfg.bn_check_enabled:
+        return None
+    if _idle_watcher is None:
+        from features.bn_check import get_checker, unload_checker
+        from features.idle_watcher import IdleWatcher
+
+        def _load():
+            c = load_config()
+            personal = set()
+            d = get_dictionary(c)
+            if d is not None:
+                personal = {e["word"] for e in d.all_words()}
+            return get_checker(
+                personal, strict=c.bn_check_strict,
+                long_sentence_words=c.bn_check_long_sentence_words)
+
+        _idle_watcher = IdleWatcher(
+            _load, unloader=lambda _eng: unload_checker(),
+            idle_timeout_s=300.0)
+    return _idle_watcher
+
+
+def start_wake_hooks(cfg=None) -> bool:
+    """Start Windows focus wake hooks (no-op elsewhere)."""
+    global _wake_hooks
+    watcher = get_idle_watcher(cfg)
+    if watcher is None:
+        return False
+    try:
+        from features.win_wake import WakeHooks
+        _wake_hooks = WakeHooks(watcher)
+        started = _wake_hooks.start()
+        log.info("Idle sleep/wake: %s",
+                 "focus hooks on" if started else
+                 "on-demand load + idle unload (no focus hooks)")
+        return started
+    except Exception as exc:
+        log.warning("Wake hooks unavailable: %s", exc)
+        return False
+
+
+def stop_wake_hooks() -> None:
+    global _wake_hooks
+    if _wake_hooks is not None:
+        try:
+            _wake_hooks.stop()
+        except Exception:
+            pass
+        _wake_hooks = None
+    if _idle_watcher is not None:
+        _idle_watcher.sleep_now()
+
+
 def open_bn_check(tray, only_if_issues: bool = False) -> None:
     """Open the বানান পরীক্ষা panel on the last dictated segment.
 
@@ -162,12 +225,12 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
     popups for clean segments."""
     cfg = load_config()
     if not cfg.bn_check_enabled:
-        tray.show_info("Bolun", "বানান পরীক্ষা বন্ধ আছে (Settings)")
+        tray.show_info("Talkvia", "বানান পরীক্ষা বন্ধ আছে (Settings)")
         return
     text = _last_typed["text"].strip()
     if not text:
         tray.show_info(
-            "Bolun",
+            "Talkvia",
             "আগে কিছু বলুন — শেষ লেখাটাই বানান পরীক্ষা হবে।")
         return
     try:
@@ -177,9 +240,17 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
         d = get_dictionary(cfg)
         if d is not None:
             personal = {e["word"] for e in d.all_words()}
-        checker = get_checker(
-            personal, strict=cfg.bn_check_strict,
-            long_sentence_words=cfg.bn_check_long_sentence_words)
+        watcher = get_idle_watcher(cfg)
+        if watcher is not None:
+            checker = watcher.notify("panel_open")
+            # Personal words/strict may have changed since preload.
+            checker = get_checker(
+                personal, strict=cfg.bn_check_strict,
+                long_sentence_words=cfg.bn_check_long_sentence_words)
+        else:
+            checker = get_checker(
+                personal, strict=cfg.bn_check_strict,
+                long_sentence_words=cfg.bn_check_long_sentence_words)
         if only_if_issues:
             existing = getattr(open_bn_check, "_panel", None)
             if existing is not None and existing.isVisible():
@@ -190,8 +261,14 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
             if corrected.strip() == text:
                 return
             # Cursor must still sit right after the dictated text
-            # (+ its trailing space); replace it in place.
-            if not _send_backspaces(len(text) + 1):
+            # (+ its trailing space); replace it in place. In Bijoy
+            # output mode the typed segment is the converted text,
+            # whose length differs from the Unicode original.
+            typed_len = len(text) + 1
+            if cfg.bijoy_output():
+                from vk_typing.fonts import to_sutonny
+                typed_len = len(to_sutonny(text + " "))
+            if not _send_backspaces(typed_len):
                 tray.set_status("error", "বানান প্রয়োগ হয়নি")
                 return
             from vk_typing import safe_type
@@ -199,7 +276,7 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
                 corrected.strip() + " ", password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
-                app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+                app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
             if result["status"] in ("typed", "pasted"):
                 _last_typed["text"] = corrected.strip()
                 tray.set_status("idle")
@@ -282,7 +359,7 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
             except Exception as exc:
                 log.warning("in-place check failed, panel: %s", exc)
 
-        panel = BnCheckPanel(text, checker)
+        panel = BnCheckPanel(text, checker, fonts=cfg.fonts)
         panel.apply_requested.connect(_apply)
         panel.learn_requested.connect(_learn)
         panel.show()
@@ -474,7 +551,7 @@ def start_meeting_notes(tray: TrayApp, notes_state: dict | None = None) -> None:
         tray.set_status("error", msg)
         log.warning(msg)
         try:
-            tray.show_warning("Bolun — meeting notes", msg)
+            tray.show_warning("Talkvia — meeting notes", msg)
         except Exception:
             pass
         return
@@ -976,7 +1053,7 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
-                app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+                app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
             status = result["status"]
             if status in ("typed", "pasted"):
                 _last_typed["text"] = edited.strip()
@@ -1002,7 +1079,7 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 tray.set_status("error", result["detail"])
                 log.warning("Typing blocked (%s): %s", status, result["detail"])
                 try:
-                    tray.show_warning("Bolun did not type",
+                    tray.show_warning("Talkvia did not type",
                                       result["detail"])
                 except Exception:
                     pass
@@ -1284,7 +1361,7 @@ def main(argv: list[str] | None = None) -> int:
         _time.sleep(delay)
         from vk_typing import safe_type
         cfg = load_config()
-        result = safe_type(" ".join(rest) or "Bolun test", app_profiles=cfg.app_profiles, font_mode=cfg.font_mode)
+        result = safe_type(" ".join(rest) or "Talkvia test", app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
         print("TYPE-TEST", result, flush=True)
         return 0 if result["status"] in ("typed", "pasted") else 1
     if "--engine-smoke-test" in args:
@@ -1293,7 +1370,7 @@ def main(argv: list[str] | None = None) -> int:
         rest = args[args.index("--engine-smoke-test") + 1:]
         return _run_engine_smoke_test(rest)
     app = QApplication(argv or sys.argv)
-    app.setApplicationName("Bolun")
+    app.setApplicationName("Talkvia")
     try:
         from ui.icon_data import app_icon
         app.setWindowIcon(app_icon())
@@ -1317,7 +1394,7 @@ def main(argv: list[str] | None = None) -> int:
     if not _ensure_single_instance():
         # A copy is already running in the tray - tell the user and quit.
         # The balloon needs a moment to render, so quit on a timer.
-        tray.show_warning("Bolun", "Bolun already running")
+        tray.show_warning("Talkvia", "Talkvia already running")
         QTimer.singleShot(4000, app.quit)
         return app.exec()
     check_sutonny_font(tray)
@@ -1350,11 +1427,11 @@ def main(argv: list[str] | None = None) -> int:
         window.set_models_status(
             False, "missing — run the installer again")
     # Owner order 2026-12-16: the small side widget is the primary
-    # surface — Bolun opens as the widget only; the full window opens
+    # surface — Talkvia opens as the widget only; the full window opens
     # from the widget expand button, never required for ON/OFF.
     window.hide()
-    tray.show_info("Bolun",
-                   "Bolun পাশে ছোট হয়ে আছে — ON চাপলেই লেখা শুরু")
+    tray.show_info("Talkvia",
+                   "Talkvia পাশে ছোট হয়ে আছে — ON চাপলেই লেখা শুরু")
 
     # Build-9 fail-fast engine check: the engine loads LAZILY at the
     # first transcription, so a broken engine used to hide behind the
@@ -1391,11 +1468,11 @@ def main(argv: list[str] | None = None) -> int:
     # "when a new version comes, Mim must never uninstall/reinstall").
     # The shortcut opens the app directly (Chrome-style launch); a
     # worker thread asks GitHub for the newest release tag. When a
-    # newer version exists (or a model file is missing), Bolun
+    # newer version exists (or a model file is missing), Talkvia
     # applies it ITSELF: after a short delay, once the user is not
     # dictating, it launches the installer copy in --auto-update
     # mode (silent: downloads only what changed, models/settings
-    # kept, replaces files, relaunches Bolun) and quits. Opening is
+    # kept, replaces files, relaunches Talkvia) and quits. Opening is
     # never blocked; a failed download changes nothing and the next
     # launch retries. The note + button remain as a manual fallback.
     update_check_emitter = _UpdateCheckEmitter()
@@ -1467,7 +1544,7 @@ def main(argv: list[str] | None = None) -> int:
                      result["installed"])
 
     threading.Thread(target=_startup_update_check, daemon=True).start()
-    # Re-check every 6 hours while Bolun stays open, so a version
+    # Re-check every 6 hours while Talkvia stays open, so a version
     # released mid-day also lands by itself.
     _update_recheck = QTimer()
     _update_recheck.setInterval(6 * 60 * 60 * 1000)
@@ -1525,7 +1602,7 @@ def main(argv: list[str] | None = None) -> int:
     tray.status_changed.connect(
         lambda st, msg='': widget.set_status_text(
             ('⚠ ' + msg[:34]) if st == 'error' and msg else
-            ('● Listening — বলুন' if st == 'listening' else 'Bolun — OFF')))
+            ('● Listening — বলুন' if st == 'listening' else 'Talkvia — OFF')))
 
     def _widget_moved(x: int, y: int) -> None:
         try:
@@ -1547,7 +1624,7 @@ def main(argv: list[str] | None = None) -> int:
         tray.set_status("error", msg)
         log.warning(msg)
         try:
-            tray.show_warning("Bolun — no microphone", msg)
+            tray.show_warning("Talkvia — no microphone", msg)
         except Exception:
             pass
 
@@ -1742,7 +1819,7 @@ def main(argv: list[str] | None = None) -> int:
     window.quit_requested.connect(app.quit)
     window.closed_to_tray.connect(
         lambda: tray.show_info(
-            "Bolun", "Bolun ট্রে-তে চলছে"))
+            "Talkvia", "Talkvia ট্রে-তে চলছে"))
 
     # No admin rights are needed or used: if the hotkey cannot be
     # registered (e.g. the `keyboard` package is missing, or the hook
@@ -1758,8 +1835,10 @@ def main(argv: list[str] | None = None) -> int:
         log.info("Running without a global hotkey (tray menu only). "
                  "No admin rights are needed or used by this app.")
 
+    start_wake_hooks(config)
     log.info("VoiceKeyboard tray running. Status: idle.")
     rc = app.exec()
+    stop_wake_hooks()
     unregister_hotkeys()
     return rc
 

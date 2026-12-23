@@ -148,7 +148,7 @@ jobs:
           @"
 
           ## Install
-          Easiest: download Bolun-Setup.exe below and double-click
+          Easiest: download Talkvia-Setup.exe below and double-click
           it - it downloads the zips, installs app + models, puts a
           Desktop shortcut in place and launches the app. No manual
           steps, no admin, no Python needed.
@@ -173,11 +173,23 @@ jobs:
           # weights dir. The spec and the copy steps had placed the files
           # correctly - the zip step removed them. Fail loudly if any required
           # file is missing from the app zip, so a bad bundle never becomes a release.
+          # 2026-12-23: legacy_font_converter/sutonnymj.json REMOVED
+          # from this gate -- the legacy-font-converter package was
+          # dropped in eaba1dd (own Bijoy converter features/bijoy.py,
+          # bundled Hind Siliguri OFL fonts), but the gate still
+          # demanded its table, so every Build since then would fail
+          # here even when PyInstaller succeeded. Gate now proves the
+          # bundled fonts + Tier-1 checker data (ur/ar extra vocab,
+          # bn/en bigrams) actually ship in the zip.
           $need = @(
             'VoiceKeyboard/_internal/transformers/models/qwen3_asr/modeling_qwen3_asr.py',
             'VoiceKeyboard/_internal/capture/models/silero_vad.onnx',
             'VoiceKeyboard/capture/models/silero_vad.onnx',
-            'VoiceKeyboard/_internal/legacy_font_converter/resources/sutonnymj.json'
+            'VoiceKeyboard/_internal/features/data/fonts/HindSiliguri-Regular.ttf',
+            'VoiceKeyboard/_internal/features/data/ur_extra.txt',
+            'VoiceKeyboard/_internal/features/data/ar_extra.txt',
+            'VoiceKeyboard/_internal/features/data/bn_bigrams.txt',
+            'VoiceKeyboard/_internal/features/data/en_bigrams.txt'
           )
           # Build-17: normalize slashes first. 7z on Windows lists paths
           # with backslashes, which the forward-slash gate paths below
@@ -234,7 +246,7 @@ jobs:
           gh release download "build-$env:GITHUB_RUN_NUMBER" --pattern "VoiceKeyboard-*.zip" --pattern "sha256.txt"
           Get-ChildItem VoiceKeyboard-*.zip, sha256.txt | Format-Table Name, Length
 
-      - name: Build Bolun-Setup.exe (full, payload embedded) + slim updater
+      - name: Build Talkvia-Setup.exe (full, payload embedded) + slim updater
         # One professional installer: everything inside, click and it
         # installs. --windowed: progress window, never a black console.
         run: python packaging/build-installer.py
@@ -244,7 +256,7 @@ jobs:
         # process and check its exit code explicitly.
         shell: powershell
         run: |
-          $p = Start-Process -FilePath '.\dist\Bolun-Setup.exe' -ArgumentList '--help' -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath '.\dist\Talkvia-Setup.exe' -ArgumentList '--help' -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "installer --help exited $($p.ExitCode)" }
 
       - name: GUI smoke-test the installer (non-blocking)
@@ -254,7 +266,7 @@ jobs:
         continue-on-error: true
         shell: powershell
         run: |
-          $p = Start-Process -FilePath '.\dist\Bolun-Setup.exe' -ArgumentList '--gui-smoke-test' -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath '.\dist\Talkvia-Setup.exe' -ArgumentList '--gui-smoke-test' -Wait -PassThru -NoNewWindow
           if (Test-Path 'installer-gui-smoke-result.txt') { Get-Content 'installer-gui-smoke-result.txt' } else { Write-Warning 'gui smoke result file missing' }
 
       - name: Attach to the release
@@ -262,4 +274,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "build-$env:GITHUB_RUN_NUMBER" dist\Bolun-Setup.exe dist\VoiceKeyboard-Setup.exe
+          gh release upload "build-$env:GITHUB_RUN_NUMBER" dist\Talkvia-Setup.exe dist\VoiceKeyboard-Setup.exe

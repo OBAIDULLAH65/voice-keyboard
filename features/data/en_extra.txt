@@ -1,4 +1,4 @@
-# Bolun supplementary English teaching list (curated 2026-12-21).
+# Talkvia supplementary English teaching list (curated 2026-12-21).
 # British spellings (Bangladesh follows British English; the
 # bundled en_US Hunspell dictionary flags them) + common
 # abbreviations. Factual standard spellings, one per line;
@@ -592,3 +592,7 @@ marring
 marred
 tarring
 tarred
+Talkvia
+talkvia
+Lingvox
+lingvox

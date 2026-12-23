@@ -2631,6 +2631,2901 @@ def test_round24_classes():
         assert not any_iss, (text, any_iss)
 
 
+
+def test_teaching_2026_12_22b():
+    """Offline teaching round 2026-12-22b: bn কি/কী final,
+    জন্য possessive, split যেখানে/কীভাবে, redundant plural stem,
+    en their+preposition / your going to / prep+to+verb /
+    double comparative, hi gender/ने/का-की/oblique/nukta/
+    chandrabindu/agreement/कि-की/और-ओर/अपना/comparative से.
+    Correct counterparts must stay completely clean."""
+    c = get_checker()
+    cases = (
+        ("তুমি কাল যাবে কী?", "কী", "কি"),
+        ("আমি তাকে জন্য অপেক্ষা করছি।", "তাকে", "তার"),
+        ("তুমি যে খানে যাবে আমিও যাব।", "যে খানে", "যেখানে"),
+        ("কি ভাবে এই কাজটা করব?", "কি ভাবে", "কীভাবে"),
+        ("অনেক ছেলেরা মাঠে খেলছে।", "ছেলেরা", "ছেলে"),
+        ("অনেক শিক্ষকেরা সভায় এসেছেন।", "শিক্ষকেরা", "শিক্ষক"),
+        ("তার শরির আজ ভালো নেই।", "শরির", "শরীর"),
+        ("সে আমাদের বিদ্যালায় পড়ে।", "বিদ্যালায়", "বিদ্যালয়ে"),
+        ("The book is their on the table.", "their", "there"),
+        ("Your going to be late.", "Your", "You're"),
+        ("He is afraid of to fall.", "to fall", "falling"),
+        ("She sings more sweeter than her sister.",
+         "more sweeter", "sweeter"),
+        ("I am tired from this work.", "from", "of"),
+        ("Its time to go home.", "Its", "It's"),
+        ("वह लड़की बहुत अच्छा है।", "अच्छा", "अच्छी"),
+        ("सीता खाना खाता है।", "खाता", "खाती"),
+        ("मैं खाना खाया।", "मैं", "मैंने"),
+        ("राम ने स्कूल गया।", "राम ने", "राम"),
+        ("वह ने किताब पढ़ी।", "वह ने", "उसने"),
+        ("मुझे को यह फिल्म पसंद है।", "मुझे को", "मुझे"),
+        ("राम की भाई आया है।", "की", "का"),
+        ("लड़का ने खाना खाया।", "लड़का", "लड़के"),
+        ("यह बहुत बडा घर है।", "बडा", "बड़ा"),
+        ("मेरा गांव बहुत सुंदर है।", "गांव", "गाँव"),
+        ("कल मेरी परिक्षा है।", "परिक्षा", "परीक्षा"),
+        ("लड़के मैदान में खेल रहा है।", "रहा है", "रहे हैं"),
+        ("तुम कहाँ जाता है?", "जाता है", "जाते हो"),
+        ("मेरा नाम राम हैं।", "हैं", "है"),
+        ("उसने कहा की वह कल आएगा।", "की", "कि"),
+        ("राम ओर श्याम दोनों आए।", "ओर", "और"),
+        ("मैं मेरा काम खुद करता हूँ।", "मेरा", "अपना"),
+        ("राम श्याम को बड़ा है।", "को", "से"),
+        ("पिताजी कल आया।", "आया", "आए"),
+    )
+    for text, wrong, right in cases:
+        hits = [i for i in c.check(text)
+                if _norm_bn(i.word) == _norm_bn(wrong)]
+        assert hits and hits[0].suggestions \
+            and _norm_bn(hits[0].suggestions[0]) \
+            == _norm_bn(right), (text, hits)
+    good = (
+        "তুমি কী খাবে আজ?", "তোমার নাম কী?",
+        "আপনি কি বই কেনেন?", "আমি তার জন্য অপেক্ষা করছি।",
+        "শিক্ষকেরা সভায় এসেছেন।", "অনেক ছেলে মাঠে খেলছে।",
+        "Their house is very big.",
+        "Your coming to dinner made us happy.",
+        "I am about to leave.",
+        "सीता खाना खाती है।", "उसने खाना खाकर स्कूल गया।",
+        "राजा ने मंत्री को बुलाया।", "वह घर की ओर गया।",
+        "राम की बहन आई है।", "एक लड़का और एक लड़की हैं।",
+        "किताब मेज़ पर रखी है।", "मेज़ में दराज़ है।",
+        "पिताजी कल आए।", "हम अपना काम करेंगे।",
+        "मेरा नाम राम है।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
+
+def test_teaching_2026_12_23a():
+    """Offline teaching round 2026-12-23a (fresh frames): bn
+    যদি-conditional, verbal-noun আগে/পরে genitive, numeral+
+    plural, কোনো->কেউ, পরা/পড়া, মত/মতো, এখনো...নি, spelling
+    classes; en could-of, me-and-him, gooder, quite/quiet,
+    preposition collocations, modal-perfect FP guards; hi
+    future agreement, imperative honorific, experiencer,
+    चाहिए dative, passive gender, वाला/हर/दोनों/सा-सी,
+    लिए+को, conjunct spellings, यह+ने FP guard.
+    Correct counterparts must stay completely clean."""
+    c = get_checker()
+    cases = (
+        ("যদি তুমি কাল আসবে, তাহলে আমি যাব।", "আসবে", "আসো"),
+        ("যদি আমি কাল যাবে, তোমাকে জানাব।", "যাবে", "যাই"),
+        ("যদি আপনি সময় পাবেন, তাহলে আসুন।", "পাবেন", "পান"),
+        ("খাওয়া আগে হাত ধুয়ে নাও।", "খাওয়া", "খাওয়ার"),
+        ("দুইটা বইগুলো টেবিলে রাখো।", "বইগুলো", "বই"),
+        ("পাঁচজন ছেলেরা মাঠে খেলছে।", "ছেলেরা", "ছেলে"),
+        ("কোনো আজ স্কুলে আসেনি।", "কোনো", "কেউ"),
+        ("সবাইরা মাঠে জড়ো হয়েছে।", "সবাইরা", "সবাই"),
+        ("সে মন দিয়ে বই পরছে।", "পরছে", "পড়ছে"),
+        ("সে নতুন জামা পড়েছে।", "পড়েছে", "পরেছে"),
+        ("সে কাল আমাদের বাড়ি আশবে।", "আশবে", "আসবে"),
+        ("গুরুজনকে প্রনাম করো।", "প্রনাম", "প্রণাম"),
+        ("তার সাস্থ্য এখন ভালো আছে।", "সাস্থ্য", "স্বাস্থ্য"),
+        ("তার মত করে কাজটা করো।", "মত", "মতো"),
+        ("আমি এখনো খাই না, পরে খাব।", "খাই না", "খাইনি"),
+        ("সে সে বইটা পড়ছে।", "সে সে", "সে"),
+        ("I could of helped you yesterday.",
+         "could of", "could have"),
+        ("Me and him went to the market.",
+         "Me and him", "He and I"),
+        ("This one is gooder than that.", "gooder", "better"),
+        ("The room was very quite last night.",
+         "quite", "quiet"),
+        ("She is married with a doctor.", "with", "to"),
+        ("It depends of the weather.", "of", "on"),
+        ("He arrived to the station late.", "to", "at"),
+        ("She is good in English.", "in", "at"),
+        ("मैं कल दिल्ली जाएगा।", "जाएगा", "जाऊँगा"),
+        ("मैं कल तुम्हें किताब देगा।", "देगा", "दूँगा"),
+        ("तुम कल मुझे फ़ोन करेगा?", "करेगा", "करोगे"),
+        ("आप कृपया यहाँ बैठो।", "बैठो", "बैठिए"),
+        ("तुम कृपया यहाँ बैठिए।", "बैठिए", "बैठो"),
+        ("मुझे बहुत भूख लगा है।", "लगा", "लगी"),
+        ("मुझे हिंदी आता है।", "आता", "आती"),
+        ("मैं जाना चाहिए।", "मैं", "मुझे"),
+        ("यह किताब कल पढ़ा गया।", "पढ़ा गया", "पढ़ी गई"),
+        ("यह काम कल किया गई।", "किया गई", "किया गया"),
+        ("पढ़ने वाला लड़की मेरी बहन है।", "वाला", "वाली"),
+        ("हर लड़कों को किताब मिली।", "लड़कों", "लड़के"),
+        ("दोनों लड़का स्कूल गए।", "लड़का", "लड़के"),
+        ("यह किताब तुम्हारे लिए को है।", "लिए को", "लिए"),
+        ("वह बड़ी सा लड़की है।", "सा", "सी"),
+        ("मुझे छमा कर दीजिए।", "छमा", "क्षमा"),
+        ("मुझे ग्यान चाहिए।", "ग्यान", "ज्ञान"),
+    )
+    for text, wrong, right in cases:
+        hits = [i for i in c.check(text)
+                if _norm_bn(i.word) == _norm_bn(wrong)]
+        assert hits and hits[0].suggestions \
+            and _norm_bn(hits[0].suggestions[0]) \
+            == _norm_bn(right), (text, hits)
+    good = (
+        "যদি তুমি কাল আসো, তাহলে আমি যাব।",
+        "যদি সে আসবে বলে থাকে, অপেক্ষা করো।",
+        "খাওয়ার আগে হাত ধুয়ে নাও।",
+        "রান্না আগে সবজি কেটে নাও।",
+        "দুইটা বই টেবিলে রাখো।", "ছেলেরা মাঠে খেলছে।",
+        "কোনো ছেলে আজ আসেনি।", "সবাই মাঠে জড়ো হয়েছে।",
+        "সে মন দিয়ে বই পড়ছে।", "সে নতুন জামা পরেছে।",
+        "আমার মত তুমি জানো।", "তার মতামত আমি জানি।",
+        "আমি ভাত খাই না।", "আমি এখনো খাইনি, পরে খাব।",
+        "ঘুমানোর পরে দাঁত মাজতে হয়।",
+        "I could have helped you yesterday.",
+        "He would have come yesterday.",
+        "She and I are good friends.",
+        "She is quite happy today.",
+        "She is married to a doctor.",
+        "It depends on the weather.",
+        "मैं कल दिल्ली जाऊँगा।", "तुम कल कहाँ जाओगे?",
+        "आप कृपया यहाँ बैठिए।", "मुझे बहुत भूख लगी है।",
+        "मुझे हिंदी आती है।", "मुझे जाना चाहिए।",
+        "यह किताब कल पढ़ी गई।", "यह काम कल किया गया।",
+        "यह किताब तुम्हारे लिए है।",
+        "पढ़ने वाली लड़की मेरी बहन है।",
+        "हर लड़के को किताब मिली।", "दोनों लड़के स्कूल गए।",
+        "वह बड़ी सी लड़की है।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
+def test_teaching_2026_12_23b():
+    """Offline teaching round 2026-12-23b (fresh frames): bn
+    যিনি/যাঁর honorific agreement, measure-classifier+plural,
+    classifier/postposition stacking; en profession/superlative/
+    unique/instrument articles, relative who/which/whom/whose,
+    afraid/similar/full/prefer/senior collocations; hi relative
+    number, चाहिए gender, compound-verb gender. Correct
+    counterparts must stay completely clean."""
+    c = get_checker()
+    cases = (
+        ("যিনি গতকাল এসেছিল, তিনি আমার শিক্ষক।", "এসেছিল", "এসেছিলেন"),
+        ("যাঁর বইটা টেবিলে আছে, তার নাম রহিম।", "তার", "তাঁর"),
+        ("যে ছেলেটা এসেছে, যাঁর ব্যাগটা এখানে।", "যাঁর", "যার"),
+        ("তিন লিটার দুধগুলো ফ্রিজে রাখো।", "দুধগুলো", "দুধ"),
+        ("তিনটা টা কলম আমার ব্যাগে আছে।", "তিনটা টা", "তিনটা"),
+        ("দুইজনটা ছেলে মাঠে দাঁড়িয়ে আছে।", "দুইজনটা", "দুইজন"),
+        ("বইটা টেবিলের উপরে তে রাখো।", "উপরে তে", "উপরে"),
+        ("এটা আমার এর বই।", "আমার এর", "আমার"),
+        ("My father is doctor in this hospital.",
+         "doctor", "a doctor"),
+        ("She is engineer at a big company.",
+         "engineer", "an engineer"),
+        ("He is most intelligent boy in the class.",
+         "most", "the most"),
+        ("Sun rises in the east.", "Sun", "The sun"),
+        ("He plays piano very well.", "piano", "the piano"),
+        ("The man which came yesterday is my uncle.",
+         "which", "who"),
+        ("The girl who's bag is red is my sister.",
+         "who's", "whose"),
+        ("The teacher whom called me is kind.", "whom", "who"),
+        ("She is afraid from dogs.", "from", "of"),
+        ("I prefer tea than coffee.", "than", "to"),
+        ("जो लड़कियाँ कल आईं, वह बहुत खुश है।", "वह", "वे"),
+        ("जिन लड़कों को बुलाया था, उसे खाना दिया।", "उसे", "उन्हें"),
+        ("मुझे दवाई खाना चाहिए।", "खाना", "खानी"),
+        ("उसने चिट्ठी लिख दिया।", "दिया", "दी"),
+        ("मैंने खाना खा ली।", "ली", "लिया"),
+    )
+    for text, wrong, right in cases:
+        hits = [i for i in c.check(text)
+                if _norm_bn(i.word) == _norm_bn(wrong)]
+        assert hits and hits[0].suggestions \
+            and _norm_bn(hits[0].suggestions[0]) \
+            == _norm_bn(right), (text, hits)
+    good = (
+        "যিনি গতকাল এসেছিলেন, তিনি আমার শিক্ষক।",
+        "যাঁর বইটা টেবিলে আছে, তাঁর নাম রহিম।",
+        "যে ছেলেটা এসেছে, তার ব্যাগটা এখানে।",
+        "তিন লিটার দুধ ফ্রিজে রাখো।",
+        "তিনটা কলম আমার ব্যাগে আছে।",
+        "বইটা টেবিলের উপরে রাখো।", "এটা আমার বই।",
+        "তিনি খুব ভালো মানুষ।",
+        "My father is a doctor in this hospital.",
+        "He is the most intelligent boy in the class.",
+        "The sun rises in the east.",
+        "He plays the piano very well.",
+        "The man who came yesterday is my uncle.",
+        "The girl whose bag is red is my sister.",
+        "The teacher whom I called is kind.",
+        "She is afraid of dogs.", "I prefer tea to coffee.",
+        "जो लड़कियाँ कल आईं, वे बहुत खुश हैं।",
+        "मुझे दवाई खानी चाहिए।", "उसने चिट्ठी लिख दी।",
+        "मैंने खाना खा लिया।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
+
+def test_teaching_2026_12_23c_sadhu_uncountable_hi_kin():
+    c = get_checker()
+    bad = (
+        ("ইহা সত্যি কথা।", "ইহা", "এটা"),
+        ("উহা আমি জানি না।", "উহা", "ওটা"),
+        ("কেহ আসেনি আজ।", "কেহ", "কেউ"),
+        ("কেহই জানে না।", "কেহই", "কেউই"),
+        ("She gave me a advice yesterday.", "a", "some"),
+        ("I need a information about the train.", "a", "some"),
+        ("He has a equipments.", "a", "some"),
+        ("We need a machineries.", "a", "some"),
+        ("She bought a jewelries.", "a", "some"),
+        ("मेरी पिता ऑफिस गए हैं।", "मेरी", "मेरे"),
+        ("मेरी दादा गाँव में रहते हैं।", "मेरी", "मेरे"),
+        ("उसकी मामा आए हैं।", "उसकी", "उसके"),
+        ("उसका किताबें खो गईं।", "उसका", "उसकी"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text) if i.word == word]
+        assert iss and iss[0].suggestions[:1] == [want], (text, iss)
+    good = (
+        "এটা সত্যি কথা।", "কেউ আসেনি আজ।", "তিনি ইহা জানিতেন।",
+        "ইহা সত্য।", "She gave me advice yesterday.",
+        "An apple a day keeps the doctor away.",
+        "मेरे पिता ऑफिस गए हैं।", "मेरा पिता घर पर हैं।",
+        "उसकी किताबें खो गईं।",
+    )
+    for text in good:
+        iss = [i for i in c.check(text) if i.severity == "error"]
+        assert not iss, (text, iss)
+
+def test_teaching_2026_12_23d_zero_article_doubling():
+    c = get_checker()
+    bad = (
+        ("I go to the school every day.", "to the school",
+         "to school"),
+        ("They go to the mosque every Friday.", "to the mosque",
+         "to mosque"),
+        ("I go to the bed at ten every night.", "to the bed",
+         "to bed"),
+        ("He is at the home now.", "at the home", "at home"),
+        ("রহিম এবং আর করিম মাঠে খেলছে।", "এবং আর", "এবং"),
+        ("সে আসতে চেয়েছিল কিন্তু তবে সময় পায়নি।",
+         "কিন্তু তবে", "কিন্তু"),
+        ("রহিমের থেকে চেয়ে করিম বড়।", "থেকে চেয়ে", "চেয়ে"),
+        ("वह आया लेकिन परंतु देर से आया।", "लेकिन परंतु",
+         "लेकिन"),
+        ("तुम नहीं मत जाओ।", "नहीं मत", "मत"),
+        ("यह काम उसके द्वारा से हुआ।", "द्वारा से", "द्वारा"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text) if i.word == word]
+        assert iss and iss[0].suggestions[:1] == [want], (text, iss)
+    good = (
+        "I go to school every day.",
+        "I went to the school to meet the teacher.",
+        "The cat is sleeping on the bed.",
+        "He stayed at the home of his uncle.",
+        "রহিম এবং করিম মাঠে খেলছে।",
+        "সে পড়তে চায় কিন্তু বই নেই।",
+        "तुम मत जाओ।", "तुम सोओ।",
+        "वह आया लेकिन देर से आया।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
+def test_teaching_2026_12_23e_plural_habitual_ergative():
+    c = get_checker()
+    bad = (
+        ("ছেলেরা মাঠে খেলছেন।", "খেলছেন", "খেলছে"),
+        ("ছাত্ররা ক্লাসে পড়ছেন।", "পড়ছেন", "পড়ছে"),
+        ("আমি প্রতিদিন সকালে উঠেছিলাম।", "উঠেছিলাম", "উঠি"),
+        ("সে রোজ স্কুলে গিয়েছিল।", "গিয়েছিল", "যায়"),
+        ("वह किताब पढ़ा।", "वह किताब पढ़ा", "उसने किताब पढ़ी"),
+        ("तुम चिट्ठी लिखा।", "तुम चिट्ठी लिखा",
+         "तुमने चिट्ठी लिखी"),
+        ("वह रोज़ स्कूल गया।", "गया", "जाता है"),
+        ("मैं हर दिन सुबह उठा था।", "उठा था", "उठता हूँ"),
+        ("मैं पानी चाहिए।", "मैं पानी चाहिए",
+         "मुझे पानी चाहिए"),
+        ("हम पानी चाहिए।", "हम पानी चाहिए",
+         "हमें पानी चाहिए"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text) if i.word == word]
+        assert iss and [_norm_bn(s) for s in
+                        iss[0].suggestions[:1]] == \
+            [_norm_bn(want)], (text, iss)
+    good = (
+        "ছেলেরা মাঠে খেলছে।", "তাঁরা মাঠে খেলছেন।",
+        "শিক্ষকরা ক্লাসে বসেছেন।", "মহিলারা সভায় বসেন।",
+        "ছেলেরা বলল যে স্যার আসবেন।",
+        "আমি প্রতিদিন সকালে উঠি।",
+        "গত সপ্তাহে প্রতিদিন স্কুলে গিয়েছিলাম।",
+        "उसने किताब पढ़ी।", "वह रोज़ स्कूल जाता है।",
+        "पिछले हफ्ते वह रोज़ स्कूल गया।",
+        "मुझे पानी चाहिए।", "मैं तुम्हें चाहिए।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
+
+def test_teaching_2026_12_23f_infinitive_ordinal_subjunctive():
+    c = get_checker()
+    bad = (
+        ("আমি খেতে জন্য বাজারে গেলাম।", "খেতে জন্য",
+         "খাওয়ার জন্য"),
+        ("সে পড়তে জন্য লাইব্রেরিতে গেছে।", "পড়তে জন্য",
+         "পড়ার জন্য"),
+        ("সে একতম হয়েছে।", "একতম", "প্রথম"),
+        ("সে তিনতম হয়েছে।", "তিনতম", "তৃতীয়"),
+        ("কাজটা করা হয়েছি।", "হয়েছি", "হয়েছে"),
+        ("বইগুলোটি টেবিলে আছে।", "বইগুলোটি", "বইগুলো"),
+        ("সে স্কুলে থেকে ফিরেছে।", "স্কুলে", "স্কুল"),
+        ("The letter was written by a pen.", "by", "with"),
+        ("He cut the rope by a knife.", "by", "with"),
+        ("We met at Friday.", "at", "on"),
+        ("He arrived on the morning.", "on", "in"),
+        ("लड़कों आए।", "लड़कों", "लड़के"),
+        ("लड़कियों आईं।", "लड़कियों", "लड़कियाँ"),
+        ("मैं चाहता हूँ कि तुम जाते हो।", "जाते हो", "जाओ"),
+        ("वह चाहती है कि मैं जाता हूँ।", "जाता हूँ", "जाऊँ"),
+        ("माँ चाहती है कि हम पढ़ते हैं।", "पढ़ते हैं", "पढ़ें"),
+        ("लड़को को बुलाओ।", "लड़को", "लड़कों"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text)
+               if _norm_bn(i.word) == _norm_bn(word)]
+        assert iss and [_norm_bn(x) for x in
+                        iss[0].suggestions[:1]] == \
+            [_norm_bn(want)], (text, iss)
+    good = (
+        "আমি খাওয়ার জন্য বাজারে গেলাম।",
+        "আমি তাকে খেতে বললাম।", "সে প্রথম হয়েছে।",
+        "কাজটা করা হয়েছে।", "আমি তৈরি হয়েছি।",
+        "বইগুলো টেবিলে আছে।", "সে স্কুল থেকে ফিরেছে।",
+        "সে বাইরে থেকে এল।", "সে দূরে থেকে দেখল।",
+        "The letter was written with a pen.",
+        "The letter was written by Ram.",
+        "We met on Friday.", "He arrived in the morning.",
+        "लड़के आए।", "लड़कों को बुलाओ।",
+        "मैं चाहता हूँ कि तुम जाओ।",
+        "मैं चाहता हूँ कि वह खाए।",
+        "लड़को, सुनो।", "वह खाता है।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
+def test_teaching_2026_12_23g_reflexive_cousin_mere_ko():
+    c = get_checker()
+    bad = (
+        ("আপনারকে বলছি।", "আপনারকে", "আপনাকে"),
+        ("যারকে ডেকেছি সে আসেনি।", "যারকে", "যাকে"),
+        ("আমি আমাকে আয়নায় দেখলাম।", "আমাকে", "নিজেকে"),
+        ("আমরা আমাদেরকে দোষ দিলাম।", "আমাদেরকে",
+         "নিজেদেরকে"),
+        ("ছেলেগুলোরা খেলছে।", "ছেলেগুলোরা", "ছেলেগুলো"),
+        ("My cousin brother lives in Dhaka.",
+         "cousin brother", "cousin"),
+        ("Her cousin sister called me.", "cousin sister",
+         "cousin"),
+        ("One of my friend came.", "friend", "friends"),
+        ("One of his brother lives abroad.", "brother",
+         "brothers"),
+        ("I and Ram went to school.", "I and Ram",
+         "Ram and I"),
+        ("Me and Karim played cricket.", "Me and Karim",
+         "Karim and I"),
+        ("मेरे को पानी दो।", "मेरे को", "मुझे"),
+        ("तेरे से कोई बड़ा नहीं।", "तेरे से", "तुझसे"),
+        ("मैंने जाना है।", "मैंने", "मुझे"),
+        ("मैंने किताब पढ़नी है।", "मैंने", "मुझे"),
+        ("मैं स्कूल को जाता हूँ।", " को", ""),
+        ("अगर वह आएगा तो मैं जाऊँगा।", "आएगा", "आए"),
+        ("तीन किताब टेबल पर हैं।", "किताब", "किताबें"),
+        ("ছাত্রদেরকে ডাকো।", "ছাত্রদেরকে", "ছাত্রদের"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text)
+               if _norm_bn(i.word) == _norm_bn(word)]
+        assert iss and [_norm_bn(x) for x in
+                        iss[0].suggestions[:1]] == \
+            [_norm_bn(want)], (text, iss)
+    good = (
+        "আপনাকে বলছি।", "সে তাকে দেখল।",
+        "তারা তাদেরকে ডাকল।", "ছেলেগুলো খেলছে।",
+        "My cousin lives in Dhaka.",
+        "One of my friends came.",
+        "One of his work was famous.",
+        "Ram and I went to school.",
+        "They have come home.", "I have run fast.",
+        "मुझे पानी दो।", "मैंने खाना खाया है।",
+        "मैंने सोना खरीदा है।", "मैं स्कूल जाता हूँ।",
+        "उसने घर को बेच दिया।",
+        "अगर वह आए तो मैं जाऊँगा।",
+        "जब वह आएगा तब मैं जाऊँगा।",
+        "तीन किताबें टेबल पर हैं।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
+
+def test_teaching_2026_12_23h_ur_ar_round2():
+    """Urdu + Arabic grammar basics round 2 (warning only):
+    چاہیے number, obligation infinitive, experiencer,
+    والا/سا/جیسا, آپ/تم imperatives, numeral + feminine
+    plural, کے لیے/کی طرف, نے + چاہیے; Arabic number
+    polarity, كم accusative, كان-sisters, verb-first gender,
+    jussive ن-drop, سوف + past, لا + past, duals,
+    comparative + من, collocations, هما/أنتما. Sentence-final
+    ۔/؟ no longer glues onto the last word."""
+    c = get_checker()
+    ur_bad = (
+        ("مجھے کتابیں چاہیے۔", "چاہئیں"),
+        ("مجھے کتاب چاہئیں۔", "چاہیے"),
+        ("مجھے کتاب پڑھنا ہے۔", "پڑھنی"),
+        ("مجھے کام کرنی ہے۔", "کرنا"),
+        ("مجھے بھوک لگتا ہے۔", "لگتی"),
+        ("مجھے اردو آتا ہے۔", "آتی"),
+        ("اسے تیرنا آتی ہے۔", "آتا"),
+        ("کتاب والا لڑکی آئی۔", "والی"),
+        ("چھوٹی سا کتاب میز پر ہے۔", "سی"),
+        ("علی جیسا لڑکی اچھی ہے۔", "جیسی"),
+        ("آپ جاؤ۔", "جائیں"), ("تم جائیں۔", "جاؤ"),
+        ("دو کتاب ہیں۔", "کتابیں"),
+        ("ہر کتابیں اچھی ہیں۔", "کتاب"),
+        ("میرا لیے پانی لاؤ۔", "میرے"),
+        ("علی کا لیے کتاب لاؤ۔", "کے"),
+        ("گھر کے طرف جاؤ۔", "کی"),
+        ("میں نے جانا چاہیے۔", "مجھے"),
+        ("اس نے کتاب پڑھنی چاہیے۔", "اسے"),
+        ("ہمیں گاڑیاں چاہیے۔", "چاہئیں"),
+        ("آپ مت جاؤ۔", "جائیں"),
+    )
+    ur_good = (
+        "مجھے کتاب چاہیے۔", "مجھے کتابیں چاہئیں۔",
+        "مجھے کتاب پڑھنی ہے۔", "مجھے بھوک لگتی ہے۔",
+        "کتاب والی لڑکی آئی۔", "چھوٹی سی کتاب میز پر ہے۔",
+        "علی جیسی لڑکی اچھی ہے۔", "آپ جائیں۔", "تم جاؤ۔",
+        "آپ جاؤ گے۔", "دو کتابیں ہیں۔", "ہر کتاب اچھی ہے۔",
+        "میرے لیے پانی لاؤ۔", "علی کے لیے کتاب لاؤ۔",
+        "گھر کی طرف جاؤ۔", "مجھے جانا چاہیے۔",
+        "میں نے جانا ہے۔", "میں نے کھانا کھایا ہے۔",
+        "وہ کتاب پڑھتا ہے۔",
+    )
+    ar_bad = (
+        ("عندي ثلاث كتب.", "ثلاثة"),
+        ("عندي ثلاثة سيارات.", "ثلاث"),
+        ("في الصف خمسة طالبات.", "خمس"),
+        ("كم كتاب عندك؟", "كتابا"),
+        ("أصبح السيارة جديدة.", "أصبحت"),
+        ("صارت الجو حار.", "صار"),
+        ("ذهب الطالبات إلى المدرسة.", "ذهبت"),
+        ("ذهبت الطلاب إلى المدرسة.", "ذهب"),
+        ("لم تذهبين إلى المدرسة.", "تذهبي"),
+        ("سوف ذهب إلى السوق.", "يذهب"),
+        ("لا ذهب إلى المدرسة.", "ما"),
+        ("هذان البنتان في المدرسة.", "هاتان"),
+        ("الولدان اللتان في الصف.", "اللذان"),
+        ("هو أكبر عن أخيه.", "من"),
+        ("هو يعتمد في صديقه.", "على"),
+        ("هو يفكر عن الدرس.", "في"),
+        ("درسوا حتى ينجحون.", "ينجحوا"),
+        ("هما يذهب إلى المدرسة.", "يذهبان"),
+        ("أنتما يدرسان الدرس.", "تدرسان"),
+        ("ما زال السيارة جديدة.", "زالت"),
+        ("عندي أربع كتب.", "أربعة"),
+        ("هما كتبت الدرس.", "كتبتا"),
+    )
+    ar_good = (
+        "عندي ثلاثة كتب.", "عندي ثلاث سيارات.",
+        "في الصف خمس طالبات.", "كم كتابا عندك؟",
+        "كم عمرك؟", "أصبحت السيارة جديدة.",
+        "ذهبت الطالبات إلى المدرسة.",
+        "ذهب الطلاب إلى المدرسة.",
+        "لم تذهبي إلى المدرسة.", "سوف يذهب إلى السوق.",
+        "ما ذهب إلى المدرسة.", "لا تذهب إلى المدرسة.",
+        "هاتان البنتان في المدرسة.",
+        "الولدان اللذان في الصف.", "هو أكبر من أخيه.",
+        "يعتمد على صديقه.", "يفكر في الدرس.",
+        "هما يذهبان إلى المدرسة.",
+        "ما زالت السيارة جديدة.", "بات الطالب في البيت.",
+        "يختلف عن أخيه.", "يبحث عن الكتاب.",
+    )
+    try:
+        c.set_languages(["ur"])
+        for text, want in ur_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ur_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["ar"])
+        for text, want in ar_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ar_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["bn", "en", "hi"])
+        for text, want in (("वापस लौट आओ।", "लौट"),
+                           ("दोबारा फिर बोलो।", "दोबारा")):
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       for i in iss), (text, iss)
+        assert not c.check("लौट आओ।")
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23i_ur_ar_bn_round3():
+    """Urdu/Arabic grammar round 3 + Bengali causative /
+    compound-verb person (warning only): ur relative
+    جو/جس/جن oblique, چکا/چکی/چکے agreement, postposition
+    stacking کے اندر میں; ar إن/أن + attached pronoun,
+    إضافة with place second term, subject-first كان
+    dual/plural; bn causative আমি করালে -> করালাম and
+    compound আমি খেয়ে ফেললে -> ফেললাম (যদি conditional
+    and main-clause future stay clean)."""
+    c = get_checker()
+    ur_bad = (
+        ("جو نے کتاب پڑھی وہ میرا دوست ہے۔", "جس"),
+        ("جو کو کتاب دی وہ آیا۔", "جس"),
+        ("جو میں لکھا ہے وہ پڑھو۔", "جس"),
+        ("جس آیا وہ میرا بھائی ہے۔", "جو"),
+        ("جن لڑکا آیا وہ اچھا ہے۔", "جو"),
+        ("جن کتاب میں لکھا ہے وہ پڑھو۔", "جس"),
+        ("لڑکی کام کر چکا ہے۔", "چکی"),
+        ("لڑکا کام کر چکی ہے۔", "چکا"),
+        ("لڑکے کام کر چکا ہیں۔", "چکے"),
+        ("لڑکیاں کھیل رہا ہیں۔", "رہی ہیں"),
+        ("کتاب کے اندر میں ہے۔", "اندر"),
+        ("میز کے اوپر پر کتاب ہے۔", "اوپر"),
+        ("وہ میرے سامنے میں بیٹھا ہے۔", "سامنے"),
+    )
+    ur_good = (
+        "جس نے کتاب پڑھی وہ میرا دوست ہے۔",
+        "جو آیا وہ میرا بھائی ہے۔",
+        "جن لڑکوں کو بلایا وہ آئے۔",
+        "لڑکی کام کر چکی ہے۔", "لڑکے کام کر چکے ہیں۔",
+        "لڑکیاں کھیل رہی ہیں۔", "کتاب کے اندر ہے۔",
+        "وہ میرے سامنے بیٹھا ہے۔", "وہ میرے ساتھ میں آیا۔",
+        "وہ بعد میں آیا۔", "کتاب میز پر ہے۔",
+    )
+    ar_bad = (
+        ("إن هو طالب مجتهد.", "إنه"),
+        ("إن هي معلمة.", "إنها"),
+        ("إن أنا طالب.", "إنني"),
+        ("أن هو يدرس جيدا.", "أنه"),
+        ("لأن هي مريضة.", "لأنها"),
+        ("الباب المدرسة مفتوح.", "باب"),
+        ("السيارة المعلم جديدة.", "سيارة"),
+        ("الطالبان كان مجتهدين.", "كانا"),
+        ("الطلاب كان مجتهدين.", "كانوا"),
+        ("الطالبات كانت مجتهدات.", "كن"),
+        ("الطالبتان كانت مجتهدتين.", "كانتا"),
+        ("الأخوان أصبح طبيبين.", "أصبحا"),
+    )
+    ar_good = (
+        "إنه طالب مجتهد.", "إنها معلمة.", "إنني طالب.",
+        "باب المدرسة مفتوح.", "الكتاب جديد.",
+        "الكتاب الجديد على المكتب.",
+        "الطالبان كانا مجتهدين.", "الطلاب كانوا مجتهدين.",
+        "الطالبات كن مجتهدات.",
+        "الطالبتان كانتا مجتهدتين.",
+        "كان الطلاب مجتهدين.", "أن يذهب إلى المدرسة.",
+    )
+    bn_bad = (
+        ("আমি তাকে দিয়ে কাজ করালে।", "করালাম"),
+        ("সে তাকে দিয়ে কাজ করালাম।", "করাল"),
+        ("আপনি তাকে দিয়ে কাজ করাল।", "করালেন"),
+        ("তুমি তাকে খাওয়ালাম।", "খাওয়ালে"),
+        ("সে আমাকে পড়াই।", "পড়ায়"),
+        ("আমি খেয়ে ফেললে।", "ফেললাম"),
+        ("সে কাজ করে ফেললাম।", "ফেলল"),
+        ("তুমি বইটা দিয়ে দিলাম।", "দিলে"),
+    )
+    bn_good = (
+        "আমি তাকে দিয়ে কাজ করালাম।",
+        "সে তাকে দিয়ে কাজ করাল।",
+        "আপনি তাকে দিয়ে কাজ করালেন।",
+        "আমি তাকে পড়াই।", "সে আমাকে পড়ায়।",
+        "আমি খেয়ে ফেললাম।", "তারা কাজ করাল।",
+        "আমি যদি তাকে শেখালে সে শিখবে।",
+    )
+    try:
+        c.set_languages(["ur"])
+        for text, want in ur_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ur_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["ar"])
+        for text, want in ar_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ar_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["bn"])
+        for text, want in bn_bad:
+            iss = c.check(text)
+            assert any(
+                [_norm_bn(x) for x in i.suggestions[:1]]
+                == [_norm_bn(want)]
+                and i.severity == "warning"
+                for i in iss), (text, iss)
+        for text in bn_good:
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23j_ur_ar_bn_round4():
+    """Urdu/Arabic grammar round 4 + Bengali stacking
+    (warning only): ur passive کتاب پڑھی گیا -> گئی,
+    چاہیے تھا number, obligation-past auxiliary, نہیں +
+    habitual drops ہے; ar ليت/لعل/كأن + attached pronoun
+    and indefinite accusative, قد after سوف/لم/لن, ما زال
+    number; bn -টা/-এর stacking, বাড়িরতে -> বাড়িতে,
+    missing locative আমি অফিস আছি -> অফিসে. Correct
+    لكن هي / তারটাকে / ঢাকাতে stay clean."""
+    c = get_checker()
+    ur_bad = (
+        ("کتاب پڑھی گیا ہے۔", "گئی"),
+        ("خط لکھا گئی ہے۔", "گیا"),
+        ("کتاب پڑھا گئی ہے۔", "پڑھی"),
+        ("کتابیں پڑھی گیا ہیں۔", "گئیں"),
+        ("مجھے کتابیں چاہئیں تھا۔", "تھیں"),
+        ("مجھے کتاب چاہیے تھیں۔", "تھی"),
+        ("مجھے جانا چاہیے تھی۔", "تھا"),
+        ("مجھے کتاب پڑھنی تھا۔", "تھی"),
+        ("مجھے کام کرنا تھی۔", "تھا"),
+        ("وہ نہیں جاتا ہے۔", "جاتا"),
+        ("میں نہیں کھیلتا ہوں۔", "کھیلتا"),
+    )
+    ur_good = (
+        "کتاب پڑھی گئی ہے۔", "خط لکھا گیا ہے۔",
+        "کتابیں پڑھی گئیں ہیں۔",
+        "مجھے کتابیں چاہئیں تھیں۔", "مجھے کتاب چاہیے تھی۔",
+        "مجھے جانا چاہیے تھا۔", "مجھے کتاب پڑھنی تھی۔",
+        "مجھے کام کرنا تھا۔", "وہ نہیں جاتا۔",
+        "وہ نہیں آتا تھا۔", "وہ نہیں جا رہا ہے۔",
+        "کام کر گیا۔", "کھانا کھا گیا۔",
+    )
+    ar_bad = (
+        ("ليت أنا طالب مجتهد.", "ليتني"),
+        ("ليت هو حاضر.", "ليته"),
+        ("لعل هي ناجحة.", "لعلها"),
+        ("كأن هو أسد.", "كأنه"),
+        ("ليت طالب مجتهد في الصف.", "طالبا"),
+        ("لعل كتاب جديد على المكتب.", "كتابا"),
+        ("سوف قد يذهب إلى المدرسة.", "يذهب"),
+        ("لم قد يذهب أمس.", "يذهب"),
+        ("الطلاب ما زال مجتهدين.", "زالوا"),
+        ("الطالبات ما زالت مجتهدات.", "زلن"),
+        ("الطلاب لا يزال مجتهدين.", "يزالون"),
+    )
+    ar_good = (
+        "ليتني طالب.", "ليته حاضر.", "لعلها ناجحة.",
+        "كأنه أسد.", "ليت الطالب حاضر.",
+        "ليت طالبا مجتهدا.", "قد ذهب الطالب.",
+        "قد يذهب الطالب غدا.", "سوف يذهب الطالب.",
+        "الطلاب ما زالوا مجتهدين.",
+        "الطالبات ما زلن مجتهدات.",
+        "لا يزال الطلاب مجتهدين.", "لكن هي مجتهدة.",
+        "ليت طالب العلم حاضر.",
+    )
+    bn_bad = (
+        ("আমারটারটা এখানে।", "আমারটা"),
+        ("মায়েরটারটা দাও।", "মায়েরটা"),
+        ("বইগুলোটা দাও।", "বইগুলো"),
+        ("দুটোটা বই দাও।", "দুটো"),
+        ("আমারের বই।", "আমার"),
+        ("বইয়েরের দাম বেশি।", "বইয়ের"),
+        ("স্কুলেরের ছাত্র।", "স্কুলের"),
+        ("বাড়িরতে আছে।", "বাড়িতে"),
+        ("স্কুলেরতে যায়।", "স্কুলে"),
+        ("আমি অফিস আছি।", "অফিসে"),
+    )
+    bn_good = (
+        "আমারটা এখানে।", "তারটাকে দাও।", "মায়েরটা দাও।",
+        "বইগুলো দাও।", "দুটো বই দাও।", "তিনটে বই দাও।",
+        "আমার বই।", "বইয়ের দাম বেশি।", "স্কুলের ছাত্র।",
+        "সে বাড়িতে আছে।", "আমি অফিসে আছি।",
+        "আমি বাড়ি যাব।", "ঢাকাতে থাকি।",
+        "তারের দাম বেশি।", "বইগুলোতে নাম লেখা আছে।",
+    )
+    try:
+        c.set_languages(["ur"])
+        for text, want in ur_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ur_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["ar"])
+        for text, want in ar_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ar_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["bn"])
+        for text, want in bn_bad:
+            iss = c.check(text)
+            assert any(
+                [_norm_bn(x) for x in i.suggestions[:1]]
+                == [_norm_bn(want)]
+                and i.severity == "warning"
+                for i in iss), (text, iss)
+        for text in bn_good:
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23k_bn_en_hi_ur_ar_round5():
+    """Round 23k (warning only): bn কে/কার/যার + দিয়ে,
+    কে + সাথে/কাছে, খানা/খানি stacking, present-perfect
+    person (আমি পড়েছে -> পড়েছি); en requested for,
+    succeeded to -> in -ing, join together, Much/Many
+    capital top-1; hi future gender (लड़की जाएगा ->
+    जाएगी), किताबें था -> थीं; ur compound لیا/لی object
+    gender, کتابیں تھا -> تھیں, کمرا تھی -> تھا; ar كان
+    predicate accusative (كان الطالب مجتهد -> مجتهدا).
+    Correct আমি জানি সে এসেছে / a request for / वह जाएगी /
+    كان الطالب في المدرسة stay clean."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("আমি বইটা পড়েছে।", "পড়েছি"),
+             ("তারা বইটা পড়েছি।", "পড়েছে"),
+             ("তুমি চিঠিটা লিখেছে।", "লিখেছো"),
+             ("আপনি ভাত খেয়েছি।", "খেয়েছেন"),
+             ("কে দিয়ে কাজটা করালে?", "কাকে"),
+             ("যার দিয়ে কাজটা করালে?", "যাকে"),
+             ("কে সাথে যাবে?", "কার"),
+             ("কে কাছে বইটা আছে?", "কার"),
+             ("একখানাটা বই দাও।", "একখানা"),
+             ("একখানিগুলো বই দাও।", "একখানি")),
+            ("আমি বইটা পড়েছি।", "সে ভাত খেয়েছে।",
+             "আমি জানি সে এসেছে।", "আমার বইটা পড়েছে।",
+             "কাকে দিয়ে কাজটা করালে?", "কার সাথে যাবে?",
+             "একখানা বই দাও।", "তিনখানা বই কিনলাম।")),
+        "en": (
+            (("Much students came today.", "Many"),
+             ("Many water is in the tank.", "Much"),
+             ("He requested for help.", "requested"),
+             ("He succeeded to pass.", "in passing"),
+             ("Join together with us.", "Join")),
+            ("Many students came today.",
+             "Much water is in the tank.",
+             "A request for help came.",
+             "He succeeded in passing.", "Join us.")),
+        "hi": (
+            (("लड़की कल जाएगा।", "जाएगी"),
+             ("लड़का कल जाएगी।", "जाएगा"),
+             ("बहन कल जाएगा।", "जाएगी"),
+             ("किताबें मेज़ पर था।", "थीं")),
+            ("लड़की कल जाएगी।", "लड़का कल जाएगा।",
+             "वह कल जाएगी।", "किताबें मेज़ पर थीं।")),
+        "ur": (
+            (("اس نے کتاب پڑھ لیا ہے۔", "لی"),
+             ("اس نے کام کر لی ہے۔", "لیا"),
+             ("کتابیں میز پر تھا۔", "تھیں"),
+             ("کمرا بڑا تھی۔", "تھا"),
+             ("چٹھی میز پر تھا۔", "تھی")),
+            ("اس نے کتاب پڑھ لی ہے۔",
+             "اس نے کام کر لیا ہے۔",
+             "کتابیں میز پر تھیں۔", "کمرا بڑا تھا۔",
+             "چٹھی میز پر تھی۔")),
+        "ar": (
+            (("كان الطالب مجتهد.", "مجتهدا"),
+             ("كان الجو بارد.", "باردا"),
+             ("أصبح الجو بارد.", "باردا"),
+             ("الدرس كان سهل.", "سهلا")),
+            ("كان الطالب مجتهدا.", "كان الجو باردا.",
+             "كان الطالب في المدرسة.", "إنكم حاضرون.",
+             "إنكما حاضران.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_ram5_big_text_latency():
+    """RAM round 5: big-text check must stay near-linear.
+
+    _rule_issues used to rebuild the lowered token list and
+    rescan whole-text facts for every token (O(n^2): 2000-word
+    English ~2.2s, Bengali ~8.4s locally), _norm_bn ran ~10k
+    times per token unmemoised, and _bn_pattern_repairs scanned
+    all ~6.6k extra words per unknown word. Bounds are generous
+    for slow CI; locally these docs take ~0.5-3.8s."""
+    import time
+
+    from features.bn_check import _NORM_BN_CACHE, _prefix_inflected
+
+    # _norm_bn memo: identical results incl. nukta/ZW cases,
+    # and the cache stays bounded.
+    for raw, want in (("বাংলা", "বাংলা"),
+                      ("য\u09bc", "\u09df"),
+                      ("ড\u09bc", "\u09dc"), ("a\u200cb", "ab"),
+                      ("x\u200dy", "xy"), ("", "")):
+        assert _norm_bn(raw) == want, raw
+        assert _norm_bn(raw) == want, raw  # cached path
+    assert len(_NORM_BN_CACHE) <= 8192
+
+    # Prefix lookup == old whole-set scan semantics.
+    extra = {"বাবা", "কূল", "হও", "শুকর"}
+    assert _prefix_inflected("বাবার", extra, ("এর",), r_vowel=True)
+    assert not _prefix_inflected("হওর", extra, ("এর",),
+                                 r_vowel=True)
+    assert _prefix_inflected("কূলে", extra, ("ে",), r_vowel=True)
+    assert not _prefix_inflected("বাবা", extra, ("এর",),
+                                 r_vowel=True)
+
+    c = get_checker()
+    bn = ("আমি প্রতিদিন সকালে উঠে স্কুলে যাই এবং মন দিয়ে "
+          "পড়াশুনা করি। বাংলাদেশ একটি সুন্দর দেশ যেখানে অনেক "
+          "নদী ও সবুজ মাঠ আছে। ")
+    en = ("I go to school every morning and study with great "
+          "attention. The teacher told us that regular practice "
+          "brings sucess. ")
+    c.check(bn + en)  # warm lazy loads
+    for doc, bound in ((bn * 90, 20.0), (en * 90, 5.0)):
+        t0 = time.perf_counter()
+        issues = c.check(doc)
+        dt = time.perf_counter() - t0
+        assert issues, "seeded typos must still be caught"
+        assert dt < bound, (len(doc.split()), dt, bound)
+
+
+def test_teaching_2026_12_23l_bn_en_hi_ur_ar_round6():
+    """Round 23l (warning only): bn honorific noun/relative
+    subject future (স্যার আসবে -> আসবেন, যাঁরা এসেছে ->
+    এসেছেন), আপনারা যাবেন stays clean; en fewer/less and
+    much/many slots (already taught, guard); hi compound
+    future (राम और श्याम जाएगा -> जाएँगे, सीता और गीता
+    जाएगी -> जाएँगी); ur compound future span (جائے گا ->
+    جائیں گے, آئے گی -> آئیں گیں); ar إنّ dual/plural
+    subject (إن الطالبان -> الطالبين) and كان dual/plural
+    predicate (كان الطالبان مجتهدان -> مجتهدين). Correct
+    إن الطالبين مجتهدان / मैं और तुम जाएँगे stay clean."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("স্যার কাল আসবে।", "আসবেন"),
+             ("ম্যাডাম কাল যাবে।", "যাবেন"),
+             ("যাঁরা এসেছে তাঁরা বসুন।", "এসেছেন"),
+             ("আপনি কাল যাবে।", "যাবেন"),
+             ("স্যার আগামীকাল পড়াবে।", "পড়াবেন")),
+            ("স্যার কাল আসবেন।", "আপনারা কাল যাবেন।",
+             "যাঁরা এসেছেন তাঁরা বসুন।", "তুমি কাল যাবে।")),
+        "en": (
+            (("Less people came today.", "Fewer"),
+             ("Fewer water is in the tank.", "Less"),
+             ("Much books are on the table.", "Many")),
+            ("Fewer people came today.",
+             "Less water is in the tank.",
+             "Less than ten people came.")),
+        "hi": (
+            (("राम और श्याम कल जाएगा।", "जाएँगे"),
+             ("सीता और गीता कल जाएगी।", "जाएँगी"),
+             ("लड़का और लड़की कल आएगा।", "आएँगे"),
+             ("राम और श्याम कल खेलेगा।", "खेलेंगे")),
+            ("राम और श्याम कल जाएँगे।",
+             "सीता और गीता कल जाएँगी।",
+             "मैं और तुम कल जाएँगे।", "राम कल जाएगा।")),
+        "ur": (
+            (("رام اور شیام کل جائے گا۔", "جائیں گے"),
+             ("ماں اور بہن کل آئے گی۔", "آئیں گیں"),
+             ("لڑکی اور لڑکا کل کھیلے گا۔", "کھیلیں گے")),
+            ("رام اور شیام کل جائیں گے۔",
+             "ماں اور بہن کل آئیں گیں۔", "رام کل جائے گا۔")),
+        "ar": (
+            (("إن الطالبان مجتهدان.", "الطالبين"),
+             ("إن المعلمون حاضرون.", "المعلمين"),
+             ("كان الطالبان مجتهدان.", "مجتهدين"),
+             ("كان الطلاب مجتهدون.", "مجتهدين")),
+            ("إن الطالبين مجتهدان.", "كان الطالبان مجتهدين.",
+             "إن الطالبات مجتهدات.", "كان الطالب مجتهدا.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23m_bn_en_hi_ur_ar_round7():
+    """Round 23m (warning only): bn possessive + bare noun +
+    আছে is correct (তাদের/যাদের/কার বই আছে, আপনাদের বাড়ি
+    আছে — was FP বই->বইে), locative omission still flags
+    (বইটা টেবিল আছে -> টেবিলে); en doesn't + -s verb
+    (doesn't knows -> know, doesn't goes -> go); hi/ur
+    compound past/habitual (राम और श्याम गया था -> गए थे,
+    सीता और गीता जाती है -> जाती हैं; رام اور شیام جاتا
+    ہے -> جاتے ہیں, ماں اور بہن گئی تھی -> گئی تھیں);
+    ar fem-plural predicate (إن المعلمات حاضرة -> حاضرات).
+    Correct doesn't know / गए थे / إن الطبيبات نشيطات clean."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("বইটা টেবিল আছে।", "টেবিলে"),),
+            ("তাদের বই আছে।", "যাদের বই আছে তারা আসুক।",
+             "কার বই আছে?", "আপনাদের বাড়ি আছে।",
+             "তাঁদের বই আছে।", "তাদের কাছে বই আছে।")),
+        "en": (
+            (("She doesn't knows.", "know"),
+             ("He doesn't goes to school.", "go"),
+             ("He don't likes it.", "like")),
+            ("She doesn't know.", "He doesn't go to school.")),
+        "hi": (
+            (("राम और श्याम कल गया था।", "गए थे"),
+             ("सीता और गीता कल गई थी।", "गई थीं"),
+             ("राम और श्याम रोज़ जाता है।", "जाते हैं"),
+             ("सीता और गीता रोज़ जाती है।", "जाती हैं")),
+            ("राम और श्याम कल गए थे।",
+             "सीता और गीता रोज़ जाती हैं।",
+             "राम रोज़ जाता है।")),
+        "ur": (
+            (("رام اور شیام کل گیا تھا۔", "گئے تھے"),
+             ("ماں اور بہن کل گئی تھی۔", "گئی تھیں"),
+             ("رام اور شیام روز جاتا ہے۔", "جاتے ہیں"),
+             ("ماں اور بہن روز جاتی ہے۔", "جاتی ہیں")),
+            ("رام اور شیام کل گئے تھے۔",
+             "ماں اور بہن روز جاتی ہیں۔")),
+        "ar": (
+            (("إن المعلمات حاضرة.", "حاضرات"),
+             ("إن الطالبات ناجحة.", "ناجحات"),
+             ("كانت المعلمات جاهزة.", "جاهزات")),
+            ("إن المعلمات حاضرات.", "إن الطالبة مجتهدة.",
+             "إن الطبيبات نشيطات.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23n_bn_en_hi_ur_ar_round8():
+    """Round 23n (warning only): bn pronoun oblique
+    (কেউকে -> কাউকে, কেউর -> কারো, সবাইর -> সবার),
+    honorific উনি/ইনি/যিনি perfect (উনি পড়েছে ->
+    পড়েছেন), যত-তত person (আপনি যত পড়বেন তত শিখবে ->
+    শিখবেন); en they're + noun -> their; hi/ur both-plural
+    (वे दोनों जाती है -> जाती हैं, گئی تھی -> گئی تھیں;
+    correct जाती हैं/جاتی ہیں clean — was FP जाते हैं);
+    ar إنّ masc-plural predicate (إن المعلمين حاضر ->
+    حاضرون), dual predicate (الطالبان حاضرة -> حاضران,
+    إن الطالبتين حاضرة -> حاضرتان), أنتِ verb (تكتبون ->
+    تكتبين; correct أنتِ تكتبين clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("আমি কেউকে দেখিনি।", "কাউকে"),
+             ("কেউর বই এখানে।", "কারো"),
+             ("সবাইর বই এখানে।", "সবার"),
+             ("উনি বই পড়েছে।", "পড়েছেন"),
+             ("ইনি কাল এসেছে।", "এসেছেন"),
+             ("আপনি যত পড়বেন তত শিখবে।", "শিখবেন"),
+             ("তুমি যত পড়বে তত শিখবেন।", "শিখবে")),
+            ("আমি কাউকে দেখিনি।", "সবার বই এখানে।",
+             "উনি বই পড়েছেন।",
+             "আপনি যত পড়বেন তত শিখবেন।",
+             "সে যত পড়বে তত শিখবে।")),
+        "en": (
+            (("They're book is new.", "Their"),
+             ("They're teacher is kind.", "Their")),
+            ("Their book is new.", "They're going home.",
+             "They're happy.")),
+        "hi": (
+            (("वे दोनों रोज़ जाती है।", "जाती हैं"),
+             ("वे दोनों कल गई थी।", "गई थीं"),
+             ("वे दोनों कल आया था।", "आए थे")),
+            ("वे दोनों रोज़ जाती हैं।",
+             "हम दोनों कल आई थीं।",
+             "वह रोज़ जाती है।")),
+        "ur": (
+            (("وہ دونوں روز جاتی ہے۔", "جاتی ہیں"),
+             ("وہ دونوں کل گئی تھی۔", "گئی تھیں")),
+            ("وہ دونوں روز جاتی ہیں۔",
+             "ہم دونوں کل آئی تھیں۔")),
+        "ar": (
+            (("إن المعلمين حاضر.", "حاضرون"),
+             ("إن الطلاب ناجح.", "ناجحون"),
+             ("الطالبان حاضرة.", "حاضران"),
+             ("إن الطالبتين حاضرة.", "حاضرتان"),
+             ("أنتِ تكتبون الدرس.", "تكتبين")),
+            ("إن المعلمين حاضرون.", "الطالبان حاضران.",
+             "أنتِ تكتبين الدرس.",
+             "كان الطالبان مجتهدين.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23o_bn_en_hi_ur_ar_round9():
+    """Round 23o (warning only): bn correlative number
+    (যারা এসেছে সে -> তারা, যে এসেছে তারা -> সে), honorific
+    possessive (তিনির -> তাঁর, ইনির -> এঁর; correct এঁর/ওঁর
+    clean — was FP error), গুলো+সমূহ (অনেকগুলো বইসমূহ -> বই);
+    en be + s-verb (he is knows -> knows); hi सभी + singular,
+    प्रत्येक + oblique plural, हर लड़के आया -> लड़का,
+    ज़्यादा बेहतर -> बेहतर (correct गुरुजी clean — was FP
+    error); ur دونوں/تینوں/چاروں + singular, زیادہ بہتر,
+    والد صاحب آیا -> آئے (correct تینوں/چاروں clean — was FP
+    warning); ar plural subject + singular verb (الطلاب يكتب
+    -> يكتبون, الطالبات تكتب -> يكتبن, الطلاب كتب -> كتبوا),
+    أكثر + elative (أكثر أفضل -> أفضل)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("যারা এসেছে সে বসেছে।", "তারা"),
+             ("যে এসেছে তারা বসেছে।", "সে"),
+             ("তিনির বই এখানে।", "তাঁর"),
+             ("ইনির বই এখানে।", "এঁর"),
+             ("অনেকগুলো বইসমূহ এখানে।", "বই")),
+            ("যারা এসেছে তারা বসেছে।", "যে এসেছে সে বসেছে।",
+             "তাঁর বই এখানে।", "এঁর বই এখানে।",
+             "ওঁর বই এখানে।", "অনেক বই এখানে।")),
+        "en": (
+            (("He is knows the answer.", "knows"),
+             ("She is wants a pen.", "wants")),
+            ("He knows the answer.", "She wants a pen.",
+             "She is happy.", "He is going home.")),
+        "hi": (
+            (("सभी लड़का आए।", "लड़के"),
+             ("सभी किताब नई हैं।", "किताबें"),
+             ("प्रत्येक छात्रों को किताब मिली।", "छात्र"),
+             ("हर लड़के आया।", "लड़का"),
+             ("वह मुझसे ज़्यादा बेहतर है।", "बेहतर")),
+            ("सभी लड़के आए।", "सभी किताबें नई हैं।",
+             "प्रत्येक छात्र को किताब मिली।",
+             "हर लड़के को किताब मिली।",
+             "वह मुझसे बेहतर है।", "गुरुजी आए।",
+             "यह उससे ज़्यादा बड़ा है।")),
+        "ur": (
+            (("دونوں لڑکا آئے۔", "لڑکے"),
+             ("دونوں کتاب نئی ہیں۔", "کتابیں"),
+             ("تینوں لڑکی آئیں۔", "لڑکیاں"),
+             ("وہ مجھ سے زیادہ بہتر ہے۔", "بہتر"),
+             ("والد صاحب کل آیا۔", "آئے")),
+            ("دونوں لڑکے آئے۔", "دونوں کتابیں نئی ہیں۔",
+             "تینوں کتابیں نئی ہیں۔", "چاروں لڑکے آئے۔",
+             "وہ مجھ سے بہتر ہے۔", "والد صاحب کل آئے۔",
+             "والد صاحب نے کہا۔")),
+        "ar": (
+            (("الطلاب يكتب الدرس.", "يكتبون"),
+             ("الطالبات تكتب الدرس.", "يكتبن"),
+             ("الطلاب كتب الدرس.", "كتبوا"),
+             ("هو أكثر أفضل مني.", "أفضل")),
+            ("الطلاب يكتبون الدرس.", "الطالبات يكتبن الدرس.",
+             "يكتب الطلاب الدرس.", "هو أفضل مني.",
+             "أكثر الطلاب حاضرون.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23p_bn_en_hi_ur_ar_round10():
+    """Round 23p (warning only): bn possessive+দের doubling
+    (আমারদের -> আমাদের), যদিও...কিন্তু -> তবুও, কালকে/আজকে
+    -> কাল/আজ; en your+ing/your+adj -> You're (your writing
+    is good / your happy face clean); hi/ur possessive
+    oblique before पास/پاس (मेरा पास -> मेरे, رام کا پاس ->
+    کے), सब लोग/سب لوگ + singular (आया -> आए, آیا -> آئے);
+    ur آپ/تم imperative (آپ جاؤ -> جائیے, تم جائیے -> جاؤ),
+    نے+intransitive (رام نے گیا -> رام); ar هؤلاء/أولئك +
+    singular human noun (هؤلاء الطالب -> الطلاب; correct
+    حضروا clean — was FP warning)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("আমারদের বই এখানে।", "আমাদের"),
+             ("তাদেরদের বই এখানে।", "তাদের"),
+             ("যদিও সে এসেছে কিন্তু বসেনি।", "তবুও"),
+             ("আমি কালকে যাব।", "কাল"),
+             ("আমি আজকে যাব।", "আজ")),
+            ("আমাদের বই এখানে।",
+             "যদিও সে এসেছে তবুও বসেনি।",
+             "কিন্তু সে আসেনি।", "আমি কাল যাব।")),
+        "en": (
+            (("Your going home.", "You're"),
+             ("Your writing a letter.", "You're"),
+             ("Your happy.", "You're"),
+             ("Your busy.", "You're")),
+            ("You're going home.", "Your book is new.",
+             "Your writing is good.",
+             "Your happy face is nice.")),
+        "hi": (
+            (("मेरा पास एक किताब है।", "मेरे"),
+             ("राम का पास एक किताब है।", "के"),
+             ("सब लोग कल आया।", "आए")),
+            ("मेरे पास एक किताब है।",
+             "राम के पास एक किताब है।",
+             "सब लोग कल आए।", "मेरा घर बड़ा है।")),
+        "ur": (
+            (("میرا پاس ایک کتاب ہے۔", "میرے"),
+             ("رام کا پاس ایک کتاب ہے۔", "کے"),
+             ("سب لوگ کل آیا۔", "آئے"),
+             ("آپ گھر جاؤ۔", "جائیے"),
+             ("تم گھر جائیے۔", "جاؤ"),
+             ("رام نے کل گیا۔", "رام")),
+            ("میرے پاس ایک کتاب ہے۔",
+             "سب لوگ کل آئے۔", "آپ گھر جائیے۔",
+             "تم گھر جاؤ۔", "رام نے کھانا کھایا۔")),
+        "ar": (
+            (("هؤلاء الطالب حاضرون.", "الطلاب"),
+             ("هؤلاء الطالبة حاضرات.", "الطالبات"),
+             ("أولئك الطبيب حاضرون.", "الأطباء")),
+            ("هؤلاء الطلاب حاضرون.",
+             "هؤلاء الطالبات حاضرات.",
+             "ثلاثة طلاب حضروا.", "هذا الطالب مجتهد.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23q_bn_en_hi_ur_ar_round11():
+    """Round 23q (warning only): bn প্রত্যেকে/সকলে + রা-
+    plural (প্রত্যেকে ছাত্ররা -> ছাত্র; প্রত্যেকে এসেছে
+    clean); en mines -> mine, her's -> hers, whos book
+    -> whose, whos coming -> who's, lets go -> let's
+    (lets him go clean); hi/ur pronoun + सब/سب +
+    singular (हम सब गया -> गए, ہم سب گیا -> گئے);
+    ar أنا/أنت/نحن + 3msg past (أنا ذهب -> ذهبت,
+    نحن ذهب -> ذهبنا; هو ذهب clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("প্রত্যেকে ছাত্ররা বই পেয়েছে।", "ছাত্র"),
+             ("সকলে মেয়েরা এসেছে।", "মেয়ে")),
+            ("প্রত্যেকে এসেছে।", "সকলে এসেছে।",
+             "প্রত্যেক ছাত্র এসেছে।")),
+        "en": (
+            (("The book is mines.", "mine"),
+             ("It is her's.", "hers"),
+             ("Whos book is this.", "Whose"),
+             ("Whos coming today.", "Who's"),
+             ("Lets go home.", "Let's")),
+            ("The book is mine.", "It is hers.",
+             "Whose book is this.",
+             "Who's coming today.",
+             "Let's go home.",
+             "She lets him go home.")),
+        "hi": (
+            (("हम सब कल गया।", "गए"),
+             ("वे सब कल आया।", "आए"),
+             ("तुम सब कल बोला।", "बोले")),
+            ("हम सब कल गए।", "सब लोग कल आए।",
+             "मैं कल गया।")),
+        "ur": (
+            (("ہم سب کل گیا۔", "گئے"),
+             ("وہ سب کل آیا۔", "آئے")),
+            ("ہم سب کل گئے۔", "میں کل گیا۔")),
+        "ar": (
+            (("أنا ذهب إلى المدرسة.", "ذهبت"),
+             ("نحن ذهب إلى المدرسة.", "ذهبنا"),
+             ("أنت كتب الدرس.", "كتبت")),
+            ("أنا ذهبت إلى المدرسة.",
+             "نحن ذهبنا إلى المدرسة.",
+             "هو ذهب إلى المدرسة.",
+             "هي ذهبت إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_23r_bn_en_hi_ur_ar_round12():
+    """Round 23r (warning only): bn দুজন ছাত্ররা -> ছাত্র;
+    en their's/our's/your's -> theirs/ours/yours;
+    hi/ur pronoun + दोनों/دونوں + singular -> plural;
+    ar أنتم ذهب -> ذهبتم (أنتم ذهبتم clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("দুজন ছাত্ররা এসেছে।", "ছাত্র"),
+             ("তিনজন মেয়েরা বই পেয়েছে।", "মেয়ে")),
+            ("দুজন ছাত্র এসেছে।", "ছাত্ররা এসেছে।")),
+        "en": (
+            (("The book is their's.", "theirs"),
+             ("It is our's.", "ours"),
+             ("The pen is your's.", "yours")),
+            ("The book is theirs.", "It is ours.")),
+        "hi": (
+            (("हम दोनों कल गया।", "गए"),
+             ("तुम दोनों कल आया।", "आए")),
+            ("हम दोनों कल गए।", "मैं कल गया।")),
+        "ur": (
+            (("ہم دونوں کل گیا۔", "گئے"),
+             ("تم دونوں کل آیا۔", "آئے")),
+            ("ہم دونوں کل گئے۔", "میں کل گیا۔")),
+        "ar": (
+            (("أنتم ذهب إلى المدرسة.", "ذهبتم"),
+             ("أنتم كتب الدرس.", "كتبتم")),
+            ("أنتم ذهبتم إلى المدرسة.",
+             "هو ذهب إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_23s_bn_en_hi_ur_ar_round13():
+    """Round 23s (warning only): bn সকল ছাত্ররা -> ছাত্র;
+    en its mine -> it's; hi/ur pronoun + तीनों/تینوں +
+    singular -> plural; ar أنتن ذهب -> ذهبتن."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("সকল ছাত্ররা এসেছে।", "ছাত্র"),
+             ("সকল মেয়েরা বই পেয়েছে।", "মেয়ে")),
+            ("সকল ছাত্র এসেছে।", "ছাত্ররা এসেছে।")),
+        "en": (
+            (("Its mine.", "It's"),
+             ("The book, its yours.", "it's")),
+            ("Its color is red.", "It's mine.")),
+        "hi": (
+            (("हम तीनों कल गया।", "गए"),
+             ("वे चारों कल आया।", "आए")),
+            ("हम तीनों कल गए।", "मैं कल गया।")),
+        "ur": (
+            (("ہم تینوں کل گیا۔", "گئے"),
+             ("وہ چاروں کل آیا۔", "آئے")),
+            ("ہم تینوں کل گئے۔", "میں کل گیا۔")),
+        "ar": (
+            (("أنتن ذهب إلى المدرسة.", "ذهبتن"),
+             ("أنتن كتب الدرس.", "كتبتن")),
+            ("أنتن ذهبتن إلى المدرسة.",
+             "هي ذهبت إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_23t_bn_en_hi_ur_ar_round14():
+    """Round 23t (warning only): bn কয়েক ছাত্ররা -> ছাত্র;
+    en its been -> it's; hi/ur pronoun + पाँचों/پانچوں +
+    singular -> plural; ar أنتما ذهب -> ذهبتما (correct
+    ذهبتما must stay clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("কয়েক ছাত্ররা এসেছে।", "ছাত্র"),
+             ("কয়েক মেয়েরা বই পেয়েছে।", "মেয়ে")),
+            ("কয়েক ছাত্র এসেছে।", "ছাত্ররা এসেছে।")),
+        "en": (
+            (("Its been a long day.", "It's"),
+             ("Now its gone.", "it's")),
+            ("Its color is red.", "It's been a long day.")),
+        "hi": (
+            (("हम पाँचों कल गया।", "गए"),
+             ("वे पाँचों कल आया।", "आए")),
+            ("हम पाँचों कल गए।", "मैं कल गया।")),
+        "ur": (
+            (("ہم پانچوں کل گیا۔", "گئے"),
+             ("وہ پانچوں کل آیا۔", "آئے")),
+            ("ہم پانچوں کل گئے۔", "میں کل گیا۔")),
+        "ar": (
+            (("أنتما ذهب إلى المدرسة.", "ذهبتما"),
+             ("أنتما كتب الدرس.", "كتبتما")),
+            ("أنتما ذهبتما إلى المدرسة.",
+             "هي ذهبت إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_23u_bn_en_hi_ur_ar_round15():
+    """Round 23u (warning only): bn উভয় ছাত্ররা -> ছাত্র;
+    en Were going -> We're; hi/ur pronoun + छहों/چھوں +
+    singular -> plural; ar أنتِ ذهب -> ذهبتِ (correct
+    ذهبتِ/چھوں must stay clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("উভয় ছাত্ররা এসেছে।", "ছাত্র"),
+             ("উভয় মেয়েরা বই পেয়েছে।", "মেয়ে")),
+            ("উভয় ছাত্র এসেছে।", "ছাত্ররা এসেছে।")),
+        "en": (
+            (("Were going home now.", "We're"),
+             ("Were waiting for you.", "We're")),
+            ("We were going home.", "Were they going home?")),
+        "hi": (
+            (("हम छहों कल गया।", "गए"),
+             ("वे छहों कल आया।", "आए")),
+            ("हम छहों कल गए।", "मैं कल गया।")),
+        "ur": (
+            (("ہم چھوں کل گیا۔", "گئے"),
+             ("وہ چھوں کل آیا۔", "آئے")),
+            ("ہم چھوں کل گئے۔", "میں کل گیا۔")),
+        "ar": (
+            (("أنتِ ذهب إلى المدرسة.", "ذهبتِ"),
+             ("أنتِ كتب الدرس.", "كتبتِ")),
+            ("أنتِ ذهبتِ إلى المدرسة.",
+             "هي ذهبت إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23x_bn_en_hi_ur_ar_round16():
+    """Round 23x (warning only): bn কিছু ছাত্ররা -> ছাত্র;
+    en There going -> They're; hi/ur pronoun + सातों/आठों,
+    ساتوں/آٹھوں + singular -> plural; ar أنتَ ذهب ->
+    ذهبتَ (correct forms must stay clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("কিছু শিক্ষকরা এসেছেন।", "শিক্ষক"),
+             ("কিছু বন্ধুরা বই পেয়েছে।", "বন্ধু")),
+            ("কিছু শিক্ষক এসেছেন।", "শিক্ষকরা এসেছেন।")),
+        "en": (
+            (("There waiting for you.", "They're"),
+             ("There coming home now.", "They're")),
+            ("There is a book here.", "They're waiting.")),
+        "hi": (
+            (("वे आठों कल बैठा।", "बैठे"),
+             ("हम सातों कल बोला।", "बोले")),
+            ("वे आठों कल बैठे।", "मैं कल बैठा।")),
+        "ur": (
+            (("وہ آٹھوں کل بیٹھا۔", "بیٹھے"),
+             ("ہم ساتوں کل بولا۔", "بولے")),
+            ("وہ آٹھوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": (
+            (("أنتَ سافر إلى المدينة.", "سافرتَ"),
+             ("أنتَ درس الدرس.", "درستَ")),
+            ("أنتَ سافرتَ إلى المدينة.",
+             "هو سافر إلى المدينة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23y_bn_en_hi_ur_ar_round17():
+    """Round 23y (warning only): bn নানা ছাত্ররা -> ছাত্র;
+    en its ready -> it's; hi/ur pronoun + नौओं/दसों,
+    نوؤں/دسوں + singular -> plural; ar أنتَ يذهب ->
+    تذهب (correct forms must stay clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("নানা শিক্ষকরা এসেছেন।", "শিক্ষক"),
+             ("নানা বন্ধুরা বই পেয়েছে।", "বন্ধু")),
+            ("নানা শিক্ষক এসেছেন।", "শিক্ষকরা এসেছেন।")),
+        "en": (
+            (("Its ready now.", "It's"),
+             ("Its fine today.", "It's")),
+            ("Its color is red.", "It's ready.")),
+        "hi": (
+            (("वे दसों कल बैठा।", "बैठे"),
+             ("हम नौओं कल बोला।", "बोले")),
+            ("वे दसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": (
+            (("وہ دسوں کل بیٹھا۔", "بیٹھے"),
+             ("ہم نوؤں کل بولا۔", "بولے")),
+            ("وہ دسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": (
+            (("أنتَ يذهب إلى المدرسة.", "تذهب"),
+             ("أنتَ يكتب الدرس.", "تكتب")),
+            ("أنتَ تذهب إلى المدرسة.",
+             "هو يذهب إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_23z_bn_en_hi_ur_ar_round18():
+    """Round 23z (warning only): bn বিভিন্ন ছাত্ররা -> ছাত্র;
+    en its late -> it's; hi/ur pronoun + ग्यारहों/बारहों,
+    گیارہوں/بارہوں + singular; ar أنتِ يذهب -> تذهبين."""
+    c = get_checker()
+    cases = {
+        "bn": ((("বিভিন্ন শিক্ষকরা এসেছেন।", "শিক্ষক"),
+                ("বিভিন্ন বন্ধুরা বই পেয়েছে।", "বন্ধু")),
+               ("বিভিন্ন শিক্ষক এসেছেন।", "শিক্ষকরা এসেছেন।")),
+        "en": ((("Its late now.", "It's"),
+                ("Its raining today.", "It's")),
+               ("Its color is red.", "It's late.")),
+        "hi": ((("वे बारहों कल बैठा।", "बैठे"),
+                ("हम ग्यारहों कल बोला।", "बोले")),
+               ("वे बारहों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ بارہوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم گیارہوں کل بولا۔", "بولے")),
+               ("وہ بارہوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتِ يذهب إلى المدرسة.", "تذهبين"),
+                ("أنتِ يكتب الدرس.", "تكتبين")),
+               ("أنتِ تذهبين إلى المدرسة.",
+                "هو يذهب إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24b_bn_en_hi_ur_ar():
+    """Round 24b (warning only): bn অনেক ছাত্ররা -> ছাত্র;
+    en its going -> it's; hi/ur pronoun + तेरहों/चौदहों,
+    تیرہوں/چودہوں + singular; ar أنتما يذهب -> تذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("অনেক শিক্ষকরা এসেছেন।", "শিক্ষক"),
+                ("অনেক বন্ধুরা বই পেয়েছে।", "বন্ধু")),
+               ("অনেক শিক্ষক এসেছেন।", "শিক্ষকরা এসেছেন।")),
+        "en": ((("Its going to rain.", "It's"),
+                ("Its not fair.", "It's")),
+               ("Its color is red.", "It's going to rain.")),
+        "hi": ((("वे चौदहों कल बैठा।", "बैठे"),
+                ("हम तेरहों कल बोला।", "बोले")),
+               ("वे चौदहों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ چودہوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم تیرہوں کل بولا۔", "بولے")),
+               ("وہ چودہوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما يذهب إلى المدرسة.", "تذهبان"),
+                ("أنتما يكتب الدرس.", "تكتبان")),
+               ("أنتما تذهبان إلى المدرسة.",
+                "هو يذهب إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24c_bn_en_hi_ur_ar():
+    """Round 24c (warning only): bn কয়েক অতিথিরা -> অতিথি;
+    en its just -> it's; hi/ur pronoun + पंद्रहों/सोलहों,
+    پندرہوں/سولہوں + singular; ar أنتما تذهبون -> تذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("কয়েক অতিথিরা বই পেয়েছে।", "অতিথি"),
+                ("কয়েক সদস্যরা বই পেয়েছে।", "সদস্য")),
+               ("কয়েক অতিথি বই পেয়েছে।", "অতিথিরা বই পেয়েছে।")),
+        "en": ((("Its just a game.", "It's"),
+                ("Its now or never.", "It's")),
+               ("Its tail is long.", "It's just a game.")),
+        "hi": ((("वे पंद्रहों कल बैठा।", "बैठे"),
+                ("हम सोलहों कल बोला।", "बोले")),
+               ("वे पंद्रहों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ پندرہوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم سولہوں کل بولا۔", "بولے")),
+               ("وہ پندرہوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما تكتبون الدرس.", "تكتبان"),
+                ("أنتما تقرؤون الدرس.", "تقرآن")),
+               ("أنتما تكتبان الدرس.",
+                "أنتم تكتبون الدرس.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_24d_bn_en_hi_ur_ar():
+    """Round 24d (warning only): bn কয়েক শত কর্মীরা ->
+    কর্মী; en its quite -> it's; hi/ur pronoun +
+    सत्रहों/अठारहों, سترہوں/اٹھارہوں + singular;
+    ar أنتما تذهبن -> تذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("কয়েক হাজার ছাত্ররা এসেছে।", "ছাত্র"),
+                ("কয়েক লাখ রোগীরা এসেছে।", "রোগী")),
+               ("কয়েক শত কর্মী এসেছে।", "কর্মীরা এসেছে।")),
+        "en": ((("Its almost done.", "It's"),
+                ("Its hardly fair.", "It's")),
+               ("Its tail is long.", "It's quite late.")),
+        "hi": ((("वे सत्रहों कल बैठा।", "बैठे"),
+                ("हम अठारहों कल बोला।", "बोले")),
+               ("वे सत्रहों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ سترہوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم اٹھارہوں کل بولا۔", "بولے")),
+               ("وہ سترہوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما تكتبن الدرس.", "تكتبان"),
+                ("أنتما تقرأن الدرس.", "تقرآن")),
+               ("أنتما تكتبان الدرس.",
+                "أنتن تكتبن الدرس.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_24e_bn_en_hi_ur_ar():
+    """Round 24e: bn শত শত কর্মীরা -> কর্মী; en its very
+    existence NOT flagged (FP fix), its very late -> it's;
+    hi/ur pronoun + उन्नीसों/बीसों, انیسوں/بیسوں + singular;
+    ar أنتما تذهبين -> تذهبان. Warning except en homophone."""
+    c = get_checker()
+    cases = {
+        "bn": ((("হাজার হাজার ছাত্ররা এসেছে।", "ছাত্র"),
+                ("লক্ষ লক্ষ মানুষেরা এসেছে।", "মানুষ")),
+               ("শত শত কর্মী এসেছে।", "কর্মীরা এসেছে।")),
+        "hi": ((("वे उन्नीसों कल बैठा।", "बैठे"),
+                ("हम बीसों कल बोला।", "बोले")),
+               ("वे उन्नीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ انیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم بیسوں کل بولا۔", "بولے")),
+               ("وہ انیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما تكتبين الدرس.", "تكتبان"),
+                ("أنتما تقرئين الدرس.", "تقرآن")),
+               ("أنتما تكتبان الدرس.",
+                "أنتِ تكتبين الدرس.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        assert any(i.suggestions[:1] == ["It's"]
+                   for i in c.check("Its very late."))
+        for text in ("Its very existence matters.",
+                     "Its so-called leader left.",
+                     "Its tail is long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24f_bn_en_hi_ur_ar():
+    """Round 24f: bn ডজন ডজন/কুড়ি কুড়ি + রা-plural; en its
+    often/usually + adj/article -> it's (its often repeated
+    phrase stays clean); hi/ur pronoun + इक्कीसों/बाईसों,
+    اکیسوں/بائیسوں + singular; ar هما/أنتما + وا-past -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("ডজন ডজন ছাত্ররা এসেছে।", "ছাত্র"),
+                ("কুড়ি কুড়ি লোকেরা এসেছে।", "লোক")),
+               ("ডজন ডজন ছাত্র এসেছে।", "কুড়ি কুড়ি টাকা দিল।")),
+        "hi": ((("वे इक्कीसों कल बैठा।", "बैठे"),
+                ("हम बाईसों कल बोला।", "बोले")),
+               ("वे इक्कीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ اکیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم بائیسوں کل بولا۔", "بولے")),
+               ("وہ اکیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما ذهبوا إلى المدرسة.", "ذهبا"),
+                ("أنتما كتبوا الدرس.", "كتبتما")),
+               ("هما ذهبا إلى المدرسة.", "هم ذهبوا إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its often cold here.",
+                     "Its usually a problem."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its often repeated phrase is famous.",
+                     "Its tail is often long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24g_bn_en_hi_ur_ar():
+    """Round 24g: bn ঝাঁক ঝাঁক/জোড়া জোড়া + রা-plural (reduplication
+    FP fix); en its frequently/generally/normally + adj/article
+    -> it's; hi/ur pronoun + तेईसों/चौबीसों, تئیسوں/چوبیسوں +
+    singular; ar هما/أنتما + plural present -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("ঝাঁক ঝাঁক ছাত্ররা এসেছে।", "ছাত্র"),
+                ("জোড়া জোড়া লোকেরা এসেছে।", "লোক")),
+               ("ঝাঁক ঝাঁক পাখি উড়ছে।", "জোড়া জোড়া জুতা কিনল।")),
+        "hi": ((("वे तेईसों कल बैठा।", "बैठे"),
+                ("हम चौबीसों कल बोला।", "बोले")),
+               ("वे तेईसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ تئیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چوبیسوں کل بولا۔", "بولے")),
+               ("وہ تئیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما يذهبون إلى المدرسة.", "يذهبان"),
+                ("أنتما يكتبون الدرس.", "تكتبان")),
+               ("هما يذهبان إلى المدرسة.", "هم يذهبون إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its frequently cold here.",
+                     "Its generally a problem."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its frequently repeated phrase is famous.",
+                     "Its tail is generally long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24h_bn_en_hi_ur_ar():
+    """Round 24h: bn গুচ্ছ গুচ্ছ/থোকা থোকা + রা-plural (reduplication
+    FP fix); en its regularly/typically/commonly + adj/article
+    -> it's; hi/ur pronoun + पच्चीसों/छब्बीसों, پچیسوں/چھبیسوں +
+    singular; ar هما + fem plural present -> تذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("গুচ্ছ গুচ্ছ ছাত্ররা এসেছে।", "ছাত্র"),
+                ("থোকা থোকা লোকেরা এসেছে।", "লোক")),
+               ("গুচ্ছ গুচ্ছ ফুল ফুটেছে।", "থোকা থোকা আঙুর কিনল।")),
+        "hi": ((("वे पच्चीसों कल बैठा।", "बैठे"),
+                ("हम छब्बीसों कल बोला।", "बोले")),
+               ("वे पच्चीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ پچیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چھبیسوں کل بولا۔", "بولے")),
+               ("وہ پچیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما يذهبن إلى المدرسة.", "تذهبان"),
+                ("هما يكتبن الدرس.", "تكتبان")),
+               ("هما تذهبان إلى المدرسة.", "هن يذهبن إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its regularly cold here.",
+                     "Its typically a problem."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its regularly repeated phrase is famous.",
+                     "Its tail is typically long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24i_bn_en_hi_ur_ar():
+    """Round 24i: bn রাশি রাশি/স্তূপ স্তূপ + রা-plural (reduplication
+    FP fix); en its ordinarily/customarily/habitually + adj/article
+    -> it's; hi/ur pronoun + सत्ताईसों/अट्ठाईसों, ستائیسوں/اٹھائیسوں +
+    singular; ar أنتما + fem plural present -> تذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("রাশি রাশি শিক্ষকরা এসেছে।", "শিক্ষক"),
+                ("স্তূপ স্তূপ অতিথিরা এসেছে।", "অতিথি")),
+               ("রাশি রাশি তারা জ্বলছে।", "স্তূপ স্তূপ ধুলো জমেছে।")),
+        "hi": ((("वे सत्ताईसों कल गया।", "गए"),
+                ("हम अट्ठाईसों कल आया।", "आए")),
+               ("वे सत्ताईसों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ ستائیسوں کل گیا۔", "گئے"),
+                ("ہم اٹھائیسوں کل آیا۔", "آئے")),
+               ("وہ ستائیسوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("أنتما يقرأن الدرس.", "تقرآن"),
+                ("أنتما يحضرن الاجتماع.", "تحضران")),
+               ("أنتما تذهبان إلى المدرسة.", "هن يذهبن إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its habitually late here.",
+                     "Its ordinarily a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its habitually repeated phrase is famous.",
+                     "Its tail is ordinarily long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24j_bn_en_hi_ur_ar():
+    """Round 24j: bn পাল পাল/দল দল + রা-plural; en its mainly/mostly/
+    largely + adj/article -> it's; hi/ur pronoun + उनतीसों/तीसों,
+    انتیسوں/تیسوں + singular; ar هما + أنتنّ-form present -> تذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("পাল পাল শিক্ষকরা এসেছে।", "শিক্ষক"),
+                ("দল দল অতিথিরা এসেছে।", "অতিথি")),
+               ("পাল পাল গরু চরছে।", "দল দল পাখি উড়ছে।")),
+        "hi": ((("वे उनतीसों कल गया।", "गए"),
+                ("हम तीसों कल आया।", "आए")),
+               ("वे उनतीसों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ انتیسوں کل گیا۔", "گئے"),
+                ("ہم تیسوں کل آیا۔", "آئے")),
+               ("وہ انتیسوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("هما تقرأن الدرس.", "تقرآن"),
+                ("هما تحضرن الاجتماع.", "تحضران")),
+               ("هما تذهبان إلى المدرسة.", "هن يذهبن إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its mainly late here.",
+                     "Its mostly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its mainly repeated phrase is famous.",
+                     "Its tail is mostly long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24k_bn_en_hi_ur_ar():
+    """Round 24k: bn সারি সারি/ভিড় ভিড় + রা-plural; en its partly/
+    wholly/entirely + adj/article -> it's; hi/ur pronoun +
+    इकतीसों/बत्तीसों, اکتیسوں/بتیسوں + singular; ar هما + أنتِ-form
+    present -> تذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("সারি সারি শিক্ষকরা এসেছে।", "শিক্ষক"),
+                ("ভিড় ভিড় অতিথিরা এসেছে।", "অতিথি")),
+               ("সারি সারি গাছ লাগানো হয়েছে।", "ভিড় ভিড় মানুষ জমেছে।")),
+        "hi": ((("वे इकतीसों कल गया।", "गए"),
+                ("हम बत्तीसों कल आया।", "आए")),
+               ("वे इकतीसों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ اکتیسوں کل گیا۔", "گئے"),
+                ("ہم بتیسوں کل آیا۔", "آئے")),
+               ("وہ اکتیسوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("هما تذهبين إلى المدرسة.", "تذهبان"),
+                ("هما تكتبين الدرس.", "تكتبان")),
+               ("هما تذهبان إلى المدرسة.", "أنتِ تذهبين إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its partly late here.",
+                     "Its wholly a quiet place.",
+                     "Its entirely late here."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its partly repeated phrase is famous.",
+                     "Its tail is wholly long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24l_bn_en_hi_ur_ar():
+    """Round 24l: bn লাইন লাইন/কাতার কাতার + রা-plural; en its
+    chiefly/principally/primarily + adj/article -> it's; hi/ur
+    pronoun + तैंतीसों/चौंतीसों, تینتیسوں/چونتیسوں + singular;
+    ar هما + أنتم-form present -> يذهبان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("লাইন লাইন শিক্ষকরা এসেছে।", "শিক্ষক"),
+                ("কাতার কাতার অতিথিরা এসেছে।", "অতিথি")),
+               ("লাইন লাইন মানুষ দাঁড়িয়েছে।", "কাতার কাতার মানুষ এসেছে।")),
+        "hi": ((("वे तैंतीसों कल गया।", "गए"),
+                ("हम चौंतीसों कल आया।", "आए")),
+               ("वे तैंतीसों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ تینتیسوں کل گیا۔", "گئے"),
+                ("ہم چونتیسوں کل آیا۔", "آئے")),
+               ("وہ تینتیسوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("هما تذهبون إلى المدرسة.", "يذهبان"),
+                ("هما تكتبون الدرس.", "يكتبان")),
+               ("هما يذهبان إلى المدرسة.", "أنتم تذهبون إلى المدرسة.",
+                "هما يقرآن الكتاب.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its chiefly late here.",
+                     "Its principally a quiet place.",
+                     "Its primarily late here."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its chiefly repeated phrase is famous.",
+                     "Its tail is primarily long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24m_bn_en_hi_ur_ar():
+    """Round 24m: bn মিছিল মিছিল/স্রোত স্রোত + রা-plural; en its
+    predominantly/essentially/basically + adj/article -> it's;
+    hi/ur pronoun + पैंतीसों/छत्तीसों, پینتیسوں/چھتیسوں + singular;
+    ar هما/أنتما + أنا-form present -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("মিছিল মিছিল শিক্ষকরা এসেছে।", "শিক্ষক"),
+                ("স্রোত স্রোত অতিথিরা এসেছে।", "অতিথি")),
+               ("মিছিল মিছিল মানুষ এসেছে।", "স্রোত স্রোত মানুষ এসেছে।")),
+        "hi": ((("वे पैंतीसों कल गया।", "गए"),
+                ("हम छत्तीसों कल आया।", "आए")),
+               ("वे पैंतीसों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ پینتیسوں کل گیا۔", "گئے"),
+                ("ہم چھتیسوں کل آیا۔", "آئے")),
+               ("وہ پینتیسوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("هما أذهب إلى المدرسة.", "يذهبان"),
+                ("أنتما أكتب الدرس.", "تكتبان")),
+               ("هما يذهبان إلى المدرسة.", "أنا أذهب إلى المدرسة.",
+                "أنتما تكتبان الدرس.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its predominantly late here.",
+                     "Its essentially a quiet place.",
+                     "Its basically late here."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its predominantly repeated phrase is famous.",
+                     "Its tail is basically long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24n_bn_en_hi_ur_ar():
+    """Round 24n: bn ঝুড়ি ঝুড়ি/বস্তা বস্তা + রা-plural; en its
+    literally/simply/clearly + adj/article -> it's; hi/ur pronoun
+    + सैंतीसों/अड़तीसों, سینتیسوں/اڑتیسوں + singular; ar
+    هما/أنتما + نحن-form present -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("ঝুড়ি ঝুড়ি ছাত্ররা এসেছে।", "ছাত্র"),
+                ("বস্তা বস্তা কর্মীরা এসেছে।", "কর্মী")),
+               ("ঝুড়ি ঝুড়ি মানুষ এসেছে।", "বস্তা বস্তা মানুষ এসেছে।")),
+        "hi": ((("वे सैंतीसों कल बैठा।", "बैठे"),
+                ("हम अड़तीसों कल बोला।", "बोले")),
+               ("वे सैंतीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ سینتیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم اڑتیسوں کل بولا۔", "بولے")),
+               ("وہ سینتیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما نلعب في الحديقة.", "يلعبان"),
+                ("أنتما نسافر غدا.", "تسافران")),
+               ("هما يلعبان في الحديقة.", "نحن نلعب في الحديقة.",
+                "أنتما تسافران غدا.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its literally a quiet place.",
+                     "Its simply late here.",
+                     "Its clearly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its clearly written instructions are famous.",
+                     "Its simply stated purpose is clear.",
+                     "Its tail is literally long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24o_bn_en_hi_ur_ar():
+    """Round 24o: bn হাঁড়ি হাঁড়ি/কলসি কলসি + রা-plural; en its
+    apparently/obviously/certainly + adj/article -> it's; hi/ur
+    pronoun + उनतालीसों/चालीसों, انتالیسوں/چالیسوں + singular;
+    ar هما/أنتما + هو-form present -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("হাঁড়ি হাঁড়ি ছাত্ররা এসেছে।", "ছাত্র"),
+                ("কলসি কলসি কর্মীরা এসেছে।", "কর্মী")),
+               ("হাঁড়ি হাঁড়ি মানুষ এসেছে।", "কলসি কলসি মানুষ এসেছে।")),
+        "hi": ((("वे उनतालीसों कल बैठा।", "बैठे"),
+                ("हम चालीसों कल बोला।", "बोले")),
+               ("वे उनतालीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ انتالیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چالیسوں کل بولا۔", "بولے")),
+               ("وہ انتالیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما يلعب في الحديقة.", "يلعبان"),
+                ("أنتما يسافر غدا.", "تسافران")),
+               ("هما يلعبان في الحديقة.", "هو يلعب في الحديقة.",
+                "أنتما تسافران غدا.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its apparently a quiet place.",
+                     "Its obviously late here.",
+                     "Its certainly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its apparently polished surface shines.",
+                     "Its obviously stated purpose is clear.",
+                     "Its tail is certainly long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24p_bn_en_hi_ur_ar():
+    """Round 24p: bn ঘড়া ঘড়া/বালতি বালতি + রা-plural; en its
+    probably/possibly/undoubtedly + adj/article -> it's; hi/ur
+    pronoun + इकतालीसों/बयालीसों, اکتالیسوں/بیالیسوں + singular;
+    ar هما/أنتما + ون-plural -> dual ان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("ঘড়া ঘড়া ছাত্ররা এসেছে।", "ছাত্র"),
+                ("বালতি বালতি কর্মীরা এসেছে।", "কর্মী")),
+               ("ঘড়া ঘড়া মানুষ এসেছে।", "বালতি বালতি মানুষ এসেছে।")),
+        "hi": ((("वे इकतालीसों कल बैठा।", "बैठे"),
+                ("हम बयालीसों कल बोला।", "बोले")),
+               ("वे इकतालीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ اکتالیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم بیالیسوں کل بولا۔", "بولے")),
+               ("وہ اکتالیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما مجتهدون.", "مجتهدان"),
+                ("أنتما معلمون.", "معلمان")),
+               ("هما مجتهدان.", "هم مجتهدون.", "أنتما معلمان.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its probably a quiet place.",
+                     "Its possibly late here.",
+                     "Its undoubtedly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its probably stated purpose is clear.",
+                     "Its possibly polished surface shines.",
+                     "Its tail is probably long."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24q_bn_en_hi_ur_ar():
+    """Round 24q: bn পাতিল পাতিল/কড়াই কড়াই + রা-plural; en its
+    definitely/surely/truly + adj/article -> it's; hi/ur pronoun +
+    तैंतालीसों/चवालीसों, تینتالیسوں/چوالیسوں + singular; ar
+    هما/أنتما + ات-plural -> dual تان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("পাতিল পাতিল ছাত্ররা এসেছে।", "ছাত্র"),
+                ("কড়াই কড়াই কর্মীরা এসেছে।", "কর্মী")),
+               ("পাতিল পাতিল মানুষ এসেছে।", "কড়াই কড়াই মানুষ এসেছে।")),
+        "hi": ((("वे तैंतालीसों कल बैठा।", "बैठे"),
+                ("हम चवालीसों कल बोला।", "बोले")),
+               ("वे तैंतालीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ تینتالیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چوالیسوں کل بولا۔", "بولے")),
+               ("وہ تینتالیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما مجتهدات.", "مجتهدتان"),
+                ("أنتما معلمات.", "معلمتان")),
+               ("هما مجتهدتان.", "هن مجتهدات.", "أنتما معلمتان.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its definitely a quiet place.",
+                     "Its surely late here.",
+                     "Its truly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its definitely stated purpose is clear.",
+                     "Its tail is surely long.",
+                     "Its truly polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24r_bn_en_hi_ur_ar():
+    """Round 24r: bn থালা থালা/বাটি বাটি + রা-plural; en its
+    actually/frankly/genuinely + adj/article -> it's; hi/ur pronoun +
+    पैंतालीसों/छियालीसों, پینتالیسوں/چھیالیسوں + singular; ar
+    أنتما + تم-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("থালা থালা ছাত্ররা এসেছে।", "ছাত্র"),
+                ("বাটি বাটি কর্মীরা এসেছে।", "কর্মী")),
+               ("থালা থালা মানুষ এসেছে।", "বাটি বাটি মানুষ এসেছে।")),
+        "hi": ((("वे पैंतालीसों कल बैठा।", "बैठे"),
+                ("हम छियालीसों कल बोला।", "बोले")),
+               ("वे पैंतालीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ پینتالیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چھیالیسوں کل بولا۔", "بولے")),
+               ("وہ پینتالیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبتم.", "ذهبتما"),
+                ("أنتما كتبتم.", "كتبتما")),
+               ("أنتما ذهبتما.", "أنتم ذهبتم.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its actually a quiet place.",
+                     "Its frankly a quiet place.",
+                     "Its genuinely a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its actually stated purpose is clear.",
+                     "Its frankly stated purpose is clear.",
+                     "Its just reward is clear.",
+                     "Its just deserts are clear.",
+                     "Its genuinely polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24s_bn_en_hi_ur_ar():
+    """Round 24s: bn গামলা গামলা/ডেকচি ডেকচি + রা-plural; en its
+    honestly/seriously/naturally + adj/article -> it's; hi/ur pronoun +
+    सैंतालीसों/अड़तालीसों, سینتالیسوں/اڑتالیسوں + singular; ar
+    أنتما + تن-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("গামলা গামলা ছাত্ররা এসেছে।", "ছাত্র"),
+                ("ডেকচি ডেকচি কর্মীরা এসেছে।", "কর্মী")),
+               ("গামলা গামলা মানুষ এসেছে।", "ডেকচি ডেকচি মানুষ এসেছে।")),
+        "hi": ((("वे सैंतालीसों कल बैठा।", "बैठे"),
+                ("हम अड़तालीसों कल बोला।", "बोले")),
+               ("वे सैंतालीसों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ سینتالیسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم اڑتالیسوں کل بولا۔", "بولے")),
+               ("وہ سینتالیسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبتن.", "ذهبتما"),
+                ("أنتما كتبتن.", "كتبتما")),
+               ("أنتما ذهبتما.", "أنتن ذهبتن.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its honestly a quiet place.",
+                     "Its seriously a quiet place.",
+                     "Its naturally a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its honestly stated purpose is clear.",
+                     "Its seriously stated purpose is clear.",
+                     "Its naturally polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24t_bn_en_hi_ur_ar():
+    """Round 24t: bn চামচ চামচ/খুন্তি খুন্তি + রা-plural; en its
+    interestingly/surprisingly/remarkably + adj/article -> it's; hi/ur
+    pronoun + उनचासों/पचासों, انچاسوں/پچاسوں + singular; ar
+    أنتما + نا-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("চামচ চামচ ছাত্ররা এসেছে।", "ছাত্র"),
+                ("খুন্তি খুন্তি কর্মীরা এসেছে।", "কর্মী")),
+               ("চামচ চামচ মানুষ এসেছে।", "খুন্তি খুন্তি মানুষ এসেছে।")),
+        "hi": ((("वे उनचासों कल बैठा।", "बैठे"),
+                ("हम पचासों कल बोला।", "बोले")),
+               ("वे उनचासों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ انچاسوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم پچاسوں کل بولا۔", "بولے")),
+               ("وہ انچاسوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبنا.", "ذهبتما"),
+                ("أنتما كتبنا.", "كتبتما")),
+               ("أنتما ذهبتما.", "نحن ذهبنا.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its interestingly a quiet place.",
+                     "Its surprisingly a quiet place.",
+                     "Its remarkably a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its interestingly shaped handle is clear.",
+                     "Its surprisingly stated purpose is clear.",
+                     "Its remarkably polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24u_bn_en_hi_ur_ar():
+    """Round 24u: bn কাপ কাপ/গ্লাস গ্লাস + রা-plural; en its
+    fortunately/unfortunately/curiously + adj/article -> it's; hi/ur
+    pronoun + इक्यावनों/बावनों, اکیاونوں/باونوں + singular; ar
+    أنتما + تُ/تَ-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("কাপ কাপ ছাত্ররা এসেছে।", "ছাত্র"),
+                ("গ্লাস গ্লাস কর্মীরা এসেছে।", "কর্মী")),
+               ("কাপ কাপ মানুষ এসেছে।", "গ্লাস গ্লাস মানুষ এসেছে।")),
+        "hi": ((("वे इक्यावनों कल बैठा।", "बैठे"),
+                ("हम बावनों कल बोला।", "बोले")),
+               ("वे इक्यावनों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ اکیاونوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم باونوں کل بولا۔", "بولے")),
+               ("وہ اکیاونوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبتُ.", "ذهبتما"),
+                ("أنتما كتبتَ.", "كتبتما")),
+               ("أنتما ذهبتما.", "أنا ذهبتُ.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its fortunately a quiet place.",
+                     "Its unfortunately a quiet place.",
+                     "Its curiously a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its fortunately placed handle is clear.",
+                     "Its unfortunately stated purpose is clear.",
+                     "Its curiously polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24v_bn_en_hi_ur_ar():
+    """Round 24v: bn জগ জগ/মগ মগ + রা-plural; en its
+    oddly/strangely/peculiarly + adj/article -> it's; hi/ur
+    pronoun + तिरेपनों/चौवनों, تریپنوں/چوونوں + singular; ar
+    أنتما + تِ-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("জগ জগ ছাত্ররা এসেছে।", "ছাত্র"),
+                ("মগ মগ কর্মীরা এসেছে।", "কর্মী")),
+               ("জগ জগ মানুষ এসেছে।", "মগ মগ মানুষ এসেছে।")),
+        "hi": ((("वे तिरेपनों कल बैठा।", "बैठे"),
+                ("हम चौवनों कल बोला।", "बोले")),
+               ("वे तिरेपनों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ تریپنوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چوونوں کل بولا۔", "بولے")),
+               ("وہ تریپنوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبتِ.", "ذهبتما"),
+                ("أنتما كتبتِ.", "كتبتما")),
+               ("أنتما ذهبتما.", "أنتِ ذهبتِ.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its oddly a quiet place.",
+                     "Its strangely a quiet place.",
+                     "Its peculiarly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its oddly shaped handle is clear.",
+                     "Its strangely polished surface shines.",
+                     "Its peculiarly curved edge is clear."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24w_bn_en_hi_ur_ar():
+    """Round 24w: bn কেটলি কেটলি/ট্রে ট্রে + রা-plural; en its
+    amazingly/astonishingly/incredibly + adj/article -> it's;
+    hi/ur pronoun + पचपनों/छप्पनों, پچپنوں/چھپنوں + singular;
+    ar أنتما + تْ-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("কেটলি কেটলি ছাত্ররা এসেছে।", "ছাত্র"),
+                ("ট্রে ট্রে কর্মীরা এসেছে।", "কর্মী")),
+               ("কেটলি কেটলি মানুষ এসেছে।", "ট্রে ট্রে মানুষ এসেছে।")),
+        "hi": ((("वे पचपनों कल बैठा।", "बैठे"),
+                ("हम छप्पनों कल बोला।", "बोले")),
+               ("वे पचपनों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ پچپنوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چھپنوں کل بولا۔", "بولے")),
+               ("وہ پچپنوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبتْ.", "ذهبتما"),
+                ("أنتما كتبتْ.", "كتبتما")),
+               ("أنتما ذهبتما.", "هي ذهبتْ.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its amazingly a quiet place.",
+                     "Its astonishingly a quiet place.",
+                     "Its incredibly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its amazingly shaped handle is clear.",
+                     "Its astonishingly polished surface shines.",
+                     "Its incredibly curved edge is clear."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_24x_bn_en_hi_ur_ar():
+    """Round 24x: bn সসপ্যান সসপ্যান/ফ্রাইপ্যান ফ্রাইপ্যান + রা-plural;
+    en its unbelievably/extraordinarily/exceptionally + adj/article
+    -> it's; hi/ur pronoun + सत्तावनों/अट्ठावनों, ستاونوں/اٹھاونوں
+    + singular; ar أنتما + نَ-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("সসপ্যান সসপ্যান ছাত্ররা এসেছে।", "ছাত্র"),
+                ("ফ্রাইপ্যান ফ্রাইপ্যান কর্মীরা এসেছে।", "কর্মী")),
+               ("সসপ্যান সসপ্যান মানুষ এসেছে।",
+                "ফ্রাইপ্যান ফ্রাইপ্যান মানুষ এসেছে।")),
+        "hi": ((("वे सत्तावनों कल बैठा।", "बैठे"),
+                ("हम अट्ठावनों कल बोला।", "बोले")),
+               ("वे सत्तावनों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ ستاونوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم اٹھاونوں کل بولا۔", "بولے")),
+               ("وہ ستاونوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبنَ.", "ذهبتما"),
+                ("أنتما كتبنَ.", "كتبتما")),
+               ("أنتما ذهبتما.", "هنّ ذهبنَ.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its unbelievably a quiet place.",
+                     "Its extraordinarily a quiet place.",
+                     "Its exceptionally a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its unbelievably shaped handle is clear.",
+                     "Its extraordinarily polished surface shines.",
+                     "Its exceptionally curved edge is clear."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24y_bn_en_hi_ur_ar():
+    """Round 24y: bn বোতল বোতল/শিশি শিশি + রা-plural;
+    en its noticeably/markedly/considerably + adj/article
+    -> it's; hi/ur pronoun + उनसठों/साठों, انسٹھوں/ساٹھوں
+    + singular; ar أنتما + تنّ-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("বোতল বোতল ছাত্ররা এসেছে।", "ছাত্র"),
+                ("শিশি শিশি কর্মীরা এসেছে।", "কর্মী")),
+               ("বোতল বোতল মানুষ এসেছে।",
+                "শিশি শিশি মানুষ এসেছে।")),
+        "hi": ((("वे उनसठों कल बैठा।", "बैठे"),
+                ("हम साठों कल बोला।", "बोले")),
+               ("वे उनसठों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ انسٹھوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم ساٹھوں کل بولا۔", "بولے")),
+               ("وہ انسٹھوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبتنّ.", "ذهبتما"),
+                ("أنتما كتبتنّ.", "كتبتما")),
+               ("أنتما ذهبتما.", "أنتنّ ذهبتنّ.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its noticeably a quiet place.",
+                     "Its markedly a quiet place.",
+                     "Its considerably a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its noticeably curved edge is clear.",
+                     "Its markedly polished surface shines.",
+                     "Its considerably wider base is clear."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_24z_bn_en_hi_ur_ar():
+    """Round 24z: bn বয়াম বয়াম/কৌটা কৌটা + রা-plural;
+    en its greatly/vastly/highly + adj/article -> it's;
+    hi/ur pronoun + इकसठों/बासठों, اکسٹھوں/باسٹھوں
+    + singular; ar أنتما + plural imperative وا -> dual ا."""
+    c = get_checker()
+    cases = {
+        "bn": ((("বয়াম বয়াম ছাত্ররা এসেছে।", "ছাত্র"),
+                ("কৌটা কৌটা কর্মীরা এসেছে।", "কর্মী")),
+               ("বয়াম বয়াম মানুষ এসেছে।",
+                "কৌটা কৌটা মানুষ এসেছে।")),
+        "hi": ((("वे इकसठों कल बैठा।", "बैठे"),
+                ("हम बासठों कल बोला।", "बोले")),
+               ("वे इकसठों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ اکسٹھوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم باسٹھوں کل بولا۔", "بولے")),
+               ("وہ اکسٹھوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما اذهبوا.", "اذهبا"),
+                ("أنتما اكتبوا.", "اكتبا")),
+               ("أنتما اذهبا.", "أنتم اذهبوا.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its greatly a quiet place.",
+                     "Its vastly a quiet place.",
+                     "Its highly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its greatly improved design is clear.",
+                     "Its vastly wider base is clear.",
+                     "Its highly polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_25a_bn_en_hi_ur_ar():
+    """Round 25a: bn ডিব্বা ডিব্বা/টিন টিন + রা-plural;
+    en its deeply/truly/entirely + adj/article -> it's;
+    hi/ur pronoun + तिरेसठों/चौंसठों, تریسٹھوں/چونسٹھوں
+    + singular; ar أنتما + present plural ون -> dual ان."""
+    c = get_checker()
+    cases = {
+        "bn": ((("ডিব্বা ডিব্বা ছাত্ররা এসেছে।", "ছাত্র"),
+                ("টিন টিন কর্মীরা এসেছে।", "কর্মী")),
+               ("ডিব্বা ডিব্বা মানুষ এসেছে।",
+                "টিন টিন মানুষ এসেছে।")),
+        "hi": ((("वे तिरेसठों कल बैठा।", "बैठे"),
+                ("हम चौंसठों कल बोला।", "बोले")),
+               ("वे तिरेसठों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ تریسٹھوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چونسٹھوں کل بولا۔", "بولے")),
+               ("وہ تریسٹھوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما تذهبون.", "تذهبان"),
+                ("أنتما تكتبون.", "تكتبان")),
+               ("أنتما تذهبان.", "أنتم تذهبون.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its deeply a quiet place.",
+                     "Its truly a quiet place.",
+                     "Its entirely a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its deeply carved surface shines.",
+                     "Its truly polished surface shines.",
+                     "Its entirely polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_25b_bn_en_hi_ur_ar():
+    """Round 25b: bn packet/box reduplication + ra-plural;
+    en its fully/completely/totally + adj/article -> it's;
+    hi/ur pronoun + 65/66-oblique + singular;
+    ar hama + present plural -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("প্যাকেট প্যাকেট ছাত্ররা এসেছে।", "ছাত্র"),
+                ("বাক্স বাক্স কর্মীরা এসেছে।", "কর্মী")),
+               ("প্যাকেট প্যাকেট মানুষ এসেছে।",
+                "বাক্স বাক্স মানুষ এসেছে।")),
+        "hi": ((("वे पैँसठों कल बैठा।", "बैठे"),
+                ("हम छियासठों कल बोला।", "बोले")),
+               ("वे पैँसठों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ پینسٹھوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم چھیاسٹھوں کل بولا۔", "بولے")),
+               ("وہ پینسٹھوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("هما يذهبون.", "يذهبان"),
+                ("هما يكتبون.", "يكتبان")),
+               ("هما يذهبان.", "هم يذهبون.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its fully a quiet place.",
+                     "Its completely a quiet place.",
+                     "Its totally a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its fully polished surface shines.",
+                     "Its completely polished surface shines.",
+                     "Its totally polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_25c_bn_en_hi_ur_ar():
+    """Round 25c: bn bag/sack reduplication + ra-plural;
+    en its perfectly/absolutely/utterly + adj/article -> it's;
+    hi/ur pronoun + 67/68-oblique + singular;
+    ar masc dual noun + present plural -> dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("ব্যাগ ব্যাগ ছাত্ররা এসেছে।", "ছাত্র"),
+                ("ঝোলা ঝোলা কর্মীরা এসেছে।", "কর্মী")),
+               ("ব্যাগ ব্যাগ মানুষ এসেছে।",
+                "ঝোলা ঝোলা মানুষ এসেছে।")),
+        "hi": ((("वे सड़सठों कल बैठा।", "बैठे"),
+                ("हम अड़सठों कल बोला।", "बोले")),
+               ("वे सड़सठों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ سڑسٹھوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم اڑسٹھوں کل بولا۔", "بولے")),
+               ("وہ سڑسٹھوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("الطالبان يذهبون.", "يذهبان"),
+                ("الولدان يكتبون.", "يكتبان")),
+               ("الطالبان يذهبان.", "الطلاب يذهبون.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its perfectly a quiet place.",
+                     "Its absolutely a quiet place.",
+                     "Its utterly a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its perfectly polished surface shines.",
+                     "Its absolutely polished surface shines.",
+                     "Its utterly polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_25d_bn_en_hi_ur_ar():
+    """Round 25d: bn thole/putli reduplication + ra-plural;
+    en its unquestionably/indisputably/incontestably + article -> it's;
+    hi/ur pronoun + 69/70-oblique + singular;
+    ar fem dual noun + masc present plural -> fem dual."""
+    c = get_checker()
+    cases = {
+        "bn": ((("থলে থলে ছাত্ররা এসেছে।", "ছাত্র"),
+                ("পুঁটলি পুঁটলি কর্মীরা এসেছে।", "কর্মী")),
+               ("থলে থলে মানুষ এসেছে।",
+                "পুঁটলি পুঁটলি মানুষ এসেছে।")),
+        "hi": ((("वे उनहत्तरों कल बैठा।", "बैठे"),
+                ("हम सत्तरों कल बोला।", "बोले")),
+               ("वे उनहत्तरों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ انہتروں کل بیٹھا۔", "بیٹھے"),
+                ("ہم ستروں کل بولا۔", "بولے")),
+               ("وہ انہتروں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("الطالبتان يذهبون.", "تذهبان"),
+                ("البنتان يكتبون.", "تكتبان")),
+               ("الطالبتان تذهبان.", "الطالبان يذهبان.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv in ("unquestionably", "indisputably", "incontestably"):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            good = f"Its {adv} polished surface shines."
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

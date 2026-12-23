@@ -115,8 +115,10 @@ else:
 # not exist, and the V5 fallback could not start either.
 #   transformers/models             -- transformers 5 resolves its
 #     model registry from this directory at import time.
-#   legacy_font_converter/resources -- SutonnyMJ conversion tables
-#     (legacy-font-converter wheel data, not .py code).
+#   features/data/fonts -- bundled Hind Siliguri (OFL) so Bengali
+#     renders correctly even with no Bengali font installed.
+#     Bijoy conversion is built in (features/bijoy.py); SutonnyMJ
+#     itself is proprietary and is NOT bundled.
 #   capture/models/silero_vad.onnx  -- Silero VAD model. The spec's
 #     docstring used to say it is "NOT bundled by this spec" -- it
 #     was only copied into dist by a post-build step in the CI
@@ -160,16 +162,20 @@ if _transformers_dir is not None:
     _bundle_data_dir(
         os.path.join(_transformers_dir, "models"), "transformers/models")
 
-_legacy_font_dir = _pkg_dir("legacy_font_converter")
-if _legacy_font_dir is not None:
-    _bundle_data_dir(
-        os.path.join(_legacy_font_dir, "resources"),
-        "legacy_font_converter/resources")
+_fonts_dir = os.path.join(APP_ROOT, "features", "data", "fonts")
+_bundle_data_dir(_fonts_dir, "features/data/fonts")
 
 # বানান পরীক্ষা dictionaries (bn_BD + en_US Hunspell, GPL) -- data
 # files opened by path at runtime, bundle like the VAD model.
 for _dic in ("bn_BD.dic", "bn_BD.aff", "en_US.dic", "en_US.aff",
+             "hi_IN.dic", "hi_IN.aff", "hi_freq.txt", "hi_extra.txt",
              "bn_freq.txt", "en_freq.txt", "bn_extra.txt", "en_extra.txt",
+             # Tier-1 ur/ar authored vocab + bn/en bigram context
+             # (2026-12-23: these were missing, so the frozen app
+             # silently lost ur/ar extra words and bigram ranking;
+             # loaders fall back to empty, never crash, which hid it).
+             "ur_extra.txt", "ar_extra.txt",
+             "bn_bigrams.txt", "en_bigrams.txt",
              "LICENSE-GPL-2.0.txt", "LICENSE-CC-BY-SA-4.0.txt",
              "README.md"):
     _dic_path = os.path.join(APP_ROOT, "features", "data", _dic)
@@ -190,7 +196,7 @@ else:
         "(the frozen app will look for it next to the exe or in "
         "~/.cache/voice-keyboard/)" % _silero_onnx)
 
-# Bolun app icon (owner named the app "Bolun" 2026-12-12). The ICO is
+# Talkvia app icon (artwork from the former Bolun branding). The ICO is
 # embedded as base64 text in bolun_icon_data.py (repo sync is UTF-8
 # only); decode it to app.ico here so the exe carries the icon.
 ICON = os.path.join(SPEC_DIR, "app.ico")
@@ -199,11 +205,11 @@ try:
     from bolun_icon_data import write_icon as _write_bolun_icon
     _write_bolun_icon(ICON)
 except Exception as _icon_exc:  # never fail the build over the icon
-    print("WARNING: Bolun icon decode failed: %s" % _icon_exc)
+    print("WARNING: Talkvia icon decode failed: %s" % _icon_exc)
 if not os.path.isfile(ICON):
     ICON = None
 
-# Windows version metadata: the exe identifies as Bolun in Explorer /
+# Windows version metadata: the exe identifies as Talkvia in Explorer /
 # Task Manager even though the file name stays VoiceKeyboard.exe
 # (internal name kept stable for the installer/updater paths).
 try:
@@ -216,11 +222,11 @@ try:
             StringFileInfo([StringTable("040904B0", [
                 StringStruct("CompanyName", "ShopMartify"),
                 StringStruct("FileDescription",
-                             "Bolun - Bengali and English voice typing"),
+                             "Talkvia - Voice typing & grammar checker"),
                 StringStruct("FileVersion", "1.0.0"),
                 StringStruct("InternalName", "VoiceKeyboard"),
                 StringStruct("OriginalFilename", "VoiceKeyboard.exe"),
-                StringStruct("ProductName", "Bolun"),
+                StringStruct("ProductName", "Talkvia"),
                 StringStruct("ProductVersion", "1.0.0"),
             ])]),
             VarFileInfo([VarStruct("Translation", [1033, 1200])]),
@@ -332,7 +338,6 @@ hiddenimports += [
     "pynput.keyboard",
     "sounddevice",
     "numpy",
-    "legacy_font_converter",
     # Global hotkey (main.py imports it lazily; tray works without it,
     # but the shipped build must include it for the hotkey to exist).
     "keyboard",

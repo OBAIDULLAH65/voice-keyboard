@@ -1,5 +1,11 @@
 # Typing-at-cursor + font handling (Track 3)
 
+> Update 2026-12-22: Bijoy conversion is now built in
+> (features/bijoy.py, pure Python, round-trip-verified with
+> Unicode fallback); the legacy-font-converter dependency
+> described below was removed. Per-language fonts + Bijoy
+> output choice live in settings (features/fonts.py).
+
 Voice-typing keyboard, Windows PC app, v1 Bengali + English.
 The recogniser always produces **Unicode**. This module converts it for
 the foreground app and types it at the cursor.

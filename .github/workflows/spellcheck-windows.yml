@@ -1,4 +1,4 @@
-# Bolun বানান পরীক্ষা - Windows test (free GitHub-hosted runner).
+# Talkvia বানান পরীক্ষা - Windows test (free GitHub-hosted runner).
 # Real Windows (windows-latest), not the owner's laptop: proves the
 # spell-check code, panel UI and dictionary bundling work on Windows.
 # Live dictation / bubble-at-cursor still needs the owner's laptop.
@@ -9,6 +9,7 @@ on:
     branches:
       - 'feature/bn-spell-check'
       - 'feature/bn-check-v2'
+      - 'feature/learning-system'
   workflow_dispatch:
 
 permissions:
@@ -60,6 +61,34 @@ jobs:
       - name: feature test_vocab_import
         continue-on-error: true
         run: python features/test_vocab_import.py
+
+      - name: Talkvia branding / legacy-path tests
+        if: always()
+        run: python features/test_branding.py
+
+      - name: Store packaging / MSIX template tests
+        if: always()
+        run: python features/test_store_packaging.py
+
+      - name: Learning system tests
+        if: always()
+        run: python features/test_learning.py
+
+      - name: Language tests (Hindi/locale packs/idle watcher)
+        if: always()
+        run: python features/test_languages.py
+
+      - name: Idle sleep/wake hook tests
+        if: always()
+        run: python features/test_idle_wake.py
+
+      - name: Fonts + Bijoy conversion tests
+        if: always()
+        run: python features/test_fonts_bijoy.py
+
+      - name: Writing tools tests (tone/style/snippets/analytics/citation/essay)
+        if: always()
+        run: python features/test_writing_tools.py
 
       - name: In-place geometry/state tests
         if: always()
@@ -116,6 +145,10 @@ jobs:
             --add-data "features/data/bn_BD.aff;features/data" `
             --add-data "features/data/en_US.dic;features/data" `
             --add-data "features/data/en_US.aff;features/data" `
+            --add-data "features/data/hi_IN.dic;features/data" `
+            --add-data "features/data/hi_IN.aff;features/data" `
+            --add-data "features/data/hi_freq.txt;features/data" `
+            --add-data "features/data/hi_extra.txt;features/data" `
             --add-data "features/data/bn_freq.txt;features/data" `
             --add-data "features/data/en_freq.txt;features/data" `
             --add-data "features/data/bn_extra.txt;features/data" `
@@ -125,13 +158,16 @@ jobs:
             --add-data "features/data/LICENSE-GPL-2.0.txt;features/data" `
             --add-data "features/data/LICENSE-CC-BY-SA-4.0.txt;features/data" `
             --add-data "features/data/README.md;features/data" `
+            --add-data "features/data/fonts/HindSiliguri-Regular.ttf;features/data/fonts" `
+            --add-data "features/data/fonts/HindSiliguri-Bold.ttf;features/data/fonts" `
+            --add-data "features/data/fonts/OFL-HindSiliguri.txt;features/data/fonts" `
             bundle_smoke.py
 
       - name: Bundle files present
         if: always()
         shell: pwsh
         run: |
-          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','bn_freq.txt','en_freq.txt','bn_extra.txt','en_extra.txt','bn_bigrams.txt','en_bigrams.txt','LICENSE-GPL-2.0.txt','LICENSE-CC-BY-SA-4.0.txt','README.md') {
+          foreach ($f in 'bn_BD.dic','bn_BD.aff','en_US.dic','en_US.aff','hi_IN.dic','hi_IN.aff','hi_freq.txt','hi_extra.txt','bn_freq.txt','en_freq.txt','bn_extra.txt','en_extra.txt','bn_bigrams.txt','en_bigrams.txt','LICENSE-GPL-2.0.txt','LICENSE-CC-BY-SA-4.0.txt','README.md','fonts/HindSiliguri-Regular.ttf','fonts/HindSiliguri-Bold.ttf','fonts/OFL-HindSiliguri.txt') {
             $p = "dist/bn-smoke/_internal/features/data/$f"
             if (-not (Test-Path $p)) { throw "MISSING in bundle: $p" }
             Write-Host "OK in bundle: $p"
@@ -196,13 +232,13 @@ jobs:
           Get-ChildItem payload-test\*.zip | ForEach-Object {
             Write-Host "$($_.Name) $($_.Length) bytes" }
 
-      - name: Build one-file installer (Bolun-Setup)
+      - name: Build one-file installer (Talkvia-Setup)
         if: always()
         shell: pwsh
         run: |
           python -m PyInstaller --onefile --windowed --noconfirm `
-            --name Bolun-Setup-Test packaging/installer.py
-          if (-not (Test-Path dist/Bolun-Setup-Test.exe)) {
+            --name Talkvia-Setup-Test packaging/installer.py
+          if (-not (Test-Path dist/Talkvia-Setup-Test.exe)) {
             throw "installer exe missing" }
           Write-Host "installer built"
 
@@ -210,9 +246,9 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $install = "$env:RUNNER_TEMP\BolunInstall"
-          $desktop = "$env:RUNNER_TEMP\BolunDesktop"
-          $p = Start-Process -FilePath '.\dist\Bolun-Setup-Test.exe' `
+          $install = "$env:RUNNER_TEMP\TalkviaInstall"
+          $desktop = "$env:RUNNER_TEMP\TalkviaDesktop"
+          $p = Start-Process -FilePath '.\dist\Talkvia-Setup-Test.exe' `
             -ArgumentList '--headless','--tag','build-spelltest',`
               '--source-dir','payload-test',`
               '--install-dir',$install,'--desktop-dir',$desktop `
@@ -223,6 +259,7 @@ jobs:
               '_internal/features/data/bn_BD.dic',
               '_internal/features/data/bn_BD.aff',
               '_internal/features/data/en_US.dic',
+              '_internal/features/data/hi_IN.dic',
               '_internal/features/data/bn_freq.txt',
               '_internal/features/data/en_freq.txt',
               '_internal/features/data/bn_extra.txt',
@@ -245,7 +282,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $exe = "$env:RUNNER_TEMP\BolunInstall\VoiceKeyboard.exe"
+          $exe = "$env:RUNNER_TEMP\TalkviaInstall\VoiceKeyboard.exe"
           $out = & $exe 2>&1 | Out-String
           Write-Host $out
           if ($LASTEXITCODE -ne 0) { throw "installed exe failed" }
@@ -257,15 +294,15 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $install = "$env:RUNNER_TEMP\BolunInstall"
-          $desktop = "$env:RUNNER_TEMP\BolunDesktop"
+          $install = "$env:RUNNER_TEMP\TalkviaInstall"
+          $desktop = "$env:RUNNER_TEMP\TalkviaDesktop"
           $cfgDir = Join-Path $env:APPDATA 'VoiceKeyboard'
           New-Item -ItemType Directory -Force $cfgDir | Out-Null
           '{"sentinel":"keep-me"}' |
             Set-Content (Join-Path $cfgDir 'config.json')
           'keep-me' | Set-Content `
             (Join-Path $install 'models\qwen3-asr-bn\user-sentinel.txt')
-          $p = Start-Process -FilePath '.\dist\Bolun-Setup-Test.exe' `
+          $p = Start-Process -FilePath '.\dist\Talkvia-Setup-Test.exe' `
             -ArgumentList '--headless','--tag','build-spelltest2',`
               '--source-dir','payload-test',`
               '--install-dir',$install,'--desktop-dir',$desktop `
