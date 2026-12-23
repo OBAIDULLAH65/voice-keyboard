@@ -3586,6 +3586,67 @@ def test_teaching_2026_12_23l_bn_en_hi_ur_ar_round6():
         c.set_languages([])
 
 
+def test_teaching_2026_12_23m_bn_en_hi_ur_ar_round7():
+    """Round 23m (warning only): bn possessive + bare noun +
+    আছে is correct (তাদের/যাদের/কার বই আছে, আপনাদের বাড়ি
+    আছে — was FP বই->বইে), locative omission still flags
+    (বইটা টেবিল আছে -> টেবিলে); en doesn't + -s verb
+    (doesn't knows -> know, doesn't goes -> go); hi/ur
+    compound past/habitual (राम और श्याम गया था -> गए थे,
+    सीता और गीता जाती है -> जाती हैं; رام اور شیام جاتا
+    ہے -> جاتے ہیں, ماں اور بہن گئی تھی -> گئی تھیں);
+    ar fem-plural predicate (إن المعلمات حاضرة -> حاضرات).
+    Correct doesn't know / गए थे / إن الطبيبات نشيطات clean."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("বইটা টেবিল আছে।", "টেবিলে"),),
+            ("তাদের বই আছে।", "যাদের বই আছে তারা আসুক।",
+             "কার বই আছে?", "আপনাদের বাড়ি আছে।",
+             "তাঁদের বই আছে।", "তাদের কাছে বই আছে।")),
+        "en": (
+            (("She doesn't knows.", "know"),
+             ("He doesn't goes to school.", "go"),
+             ("He don't likes it.", "like")),
+            ("She doesn't know.", "He doesn't go to school.")),
+        "hi": (
+            (("राम और श्याम कल गया था।", "गए थे"),
+             ("सीता और गीता कल गई थी।", "गई थीं"),
+             ("राम और श्याम रोज़ जाता है।", "जाते हैं"),
+             ("सीता और गीता रोज़ जाती है।", "जाती हैं")),
+            ("राम और श्याम कल गए थे।",
+             "सीता और गीता रोज़ जाती हैं।",
+             "राम रोज़ जाता है।")),
+        "ur": (
+            (("رام اور شیام کل گیا تھا۔", "گئے تھے"),
+             ("ماں اور بہن کل گئی تھی۔", "گئی تھیں"),
+             ("رام اور شیام روز جاتا ہے۔", "جاتے ہیں"),
+             ("ماں اور بہن روز جاتی ہے۔", "جاتی ہیں")),
+            ("رام اور شیام کل گئے تھے۔",
+             "ماں اور بہن روز جاتی ہیں۔")),
+        "ar": (
+            (("إن المعلمات حاضرة.", "حاضرات"),
+             ("إن الطالبات ناجحة.", "ناجحات"),
+             ("كانت المعلمات جاهزة.", "جاهزات")),
+            ("إن المعلمات حاضرات.", "إن الطالبة مجتهدة.",
+             "إن الطبيبات نشيطات.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

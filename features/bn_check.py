@@ -6027,6 +6027,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "কলম", "পেনসিল", "হাত", "চামচ", "কাঁটা",
                 "ছুরি", "কাঁচি")}
             def _loc21_form(noun):
+                if noun in {_norm_bn(x) for x in
+                            ("বই", "খই", "সই")}:
+                    return noun + "য়ে"
                 if noun.endswith("া"):
                     return noun + "য়"
                 if noun.endswith(("ি", "ী", "ু", "ূ", "ো")):
@@ -6076,6 +6079,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "সাত", "আট", "নয়", "দশ",
                             "এই", "ওই", "সেই", "আমার",
                             "তোমার", "তার", "আমাদের",
+                            # Round 23m: plural/honorific
+                            # possessives are the subject too
+                            # (তাদের/যাদের/কার বই আছে is
+                            # correct; was flagged বই->বইে).
+                            "তাদের", "তোমাদের", "আপনাদের",
+                            "যাদের", "যাঁদের", "তাঁদের", "কার",
+                            "যার", "যাঁর", "এদের", "ওদের",
+                            "কাদের", "আপনার", "তাঁর",
                             # Round 22: দক্ষিণ দিকে নদী আছে —
                             # postposition phrase before the
                             # noun makes it the subject.
@@ -14620,6 +14631,24 @@ def _rule_issues(text: str, tokens, strict: bool,
             if _low24 == "doesn't" and _pl24 in (
                     "i", "we", "they", "you"):
                 _r23(_t24, "don't", "grammar")
+            # Round 23m: doesn't/don't/didn't + -s verb ->
+            # base form (she doesn't knows -> know).
+            _AUXS23 = {"knows": "know", "goes": "go",
+                       "has": "have", "does": "do",
+                       "says": "say", "comes": "come",
+                       "likes": "like", "wants": "want",
+                       "needs": "need", "works": "work",
+                       "plays": "play", "lives": "live",
+                       "speaks": "speak", "reads": "read",
+                       "writes": "write", "eats": "eat",
+                       "drinks": "drink", "sees": "see",
+                       "gives": "give", "takes": "take",
+                       "makes": "make", "gets": "get",
+                       "runs": "run", "sings": "sing",
+                       "helps": "help", "looks": "look"}
+            if _low24 in ("doesn't", "don't", "didn't") \
+                    and _nl24 in _AUXS23 and _n24:
+                _r23(_n24, _AUXS23[_nl24], "grammar")
 
             # double negative.
             if _low24 in ("nothing", "nobody", "nowhere",
@@ -16280,6 +16309,53 @@ def _hi_grammar_issues(text, tokens):
                 fix, why = _pl23 + "गे", \
                     "दो कर्ताओं के साथ बहुवचन भविष्यत् " \
                     "आता है (राम और श्याम जाएँगे)।"
+        # --- round 23m: compound subject X और Y + singular
+        # past/habitual span (राम और श्याम गया था -> गए थे;
+        # सीता और गीता गई थी -> गई थीं; राम और श्याम जाता
+        # है -> जाते हैं; सीता और गीता जाती है -> जाती हैं).
+        _perf_pl23 = {"गया": "गए", "गई": "गए", "आया": "आए",
+                      "आई": "आए", "बैठा": "बैठे", "बैठी": "बैठे",
+                      "उठा": "उठे", "उठी": "उठे", "सोया": "सोए",
+                      "सोई": "सोए", "हँसा": "हँसे", "हँसी": "हँसे",
+                      "रोया": "रोए", "रोई": "रोए", "भागा": "भागे",
+                      "भागी": "भागे", "पहुँचा": "पहुँचे",
+                      "पहुँची": "पहुँचे", "चला": "चले",
+                      "चली": "चले", "रुका": "रुके", "रुकी": "रुके",
+                      "हुआ": "हुए", "हुई": "हुए", "रहा": "रहे",
+                      "रही": "रहे", "खड़ा": "खड़े", "खड़ी": "खड़े",
+                      "लौटा": "लौटे", "लौटी": "लौटे",
+                      "गिरा": "गिरे", "गिरी": "गिरे"}
+        _hab_pl23 = {x + "ता": x + "ते" for x in _HI_VERB_STEMS}
+        _hab_pl23.update({x + "ती": x + "ते"
+                          for x in _HI_VERB_STEMS})
+        if fix is None and w in ("था", "थी", "है") and \
+                "और" in _before[:5] and "ने" not in _before and \
+                (prev in _perf_pl23 or prev in _hab_pl23):
+            _conj = [x for x in _before[:5]
+                     if x not in ("और", "कल", "आज", "अब", "रोज़",
+                                  "रोज", prev)]
+            _fem_c = _HI_FEM_NOUNS | _HI_FEM_NAMES | {
+                "सीता", "गीता", "बहन", "माँ", "लड़की"}
+            _masc_c = _HI_MASC_NOUNS | _HI_MASC_NAMES | {
+                "मैं", "तुम", "हम", "आप", "वह", "यह",
+                "राम", "श्याम"}
+            if _conj and all(x in _fem_c for x in _conj):
+                _verb23 = prev if prev.endswith(("ी", "ती")) \
+                    else _HI_PERF_PAIRS.get(prev, prev)
+                _aux23 = "थीं" if w in ("था", "थी") else "हैं"
+                span = (hi[i - 1][1], en, prev + " " + w)
+                fix, why = _verb23 + " " + _aux23, \
+                    "दो स्त्रीलिंग कर्ताओं के साथ बहुवचन " \
+                    "क्रिया आती है (सीता और गीता गई थीं)।"
+            elif any(x in _masc_c or x in _fem_c
+                     for x in _conj):
+                _verb23 = _perf_pl23.get(prev) or \
+                    _hab_pl23.get(prev, prev)
+                _aux23 = "थे" if w in ("था", "थी") else "हैं"
+                span = (hi[i - 1][1], en, prev + " " + w)
+                fix, why = _verb23 + " " + _aux23, \
+                    "दो कर्ताओं के साथ बहुवचन क्रिया आती " \
+                    "है (राम और श्याम गए थे)।"
         # Feminine-plural subject + था/थी -> थीं (किताबें
         # मेज़ पर था -> थीं); overrides the singular था->थी
         # gender fix for the same token.
@@ -17325,9 +17401,9 @@ def _ur_grammar_issues(text, tokens):
                 "اور" in _before[:4] and "نے" not in _before:
             _conj = [x for x in _before[:4]
                      if x not in ("اور", "کل", "آج", "اب")]
-            _fem_c = _UR_FEM_NOUNS | {"ماں", "بہن", "لڑکی",
-                                      "سیتا", "گیتا", "بیٹی"}
-            _masc_c = _UR_MASC_NOUNS | {
+            _fem_c = _UR_FEM_NOUNS | _UR_FEM_NAMES | {
+                "ماں", "بہن", "لڑکی", "سیتا", "گیتا", "بیٹی"}
+            _masc_c = _UR_MASC_NOUNS | _UR_MASC_NAMES | {
                 "میں", "تم", "ہم", "آپ", "وہ", "یہ",
                 "رام", "شیام", "موہن", "سوہن", "لڑکا"}
             _stem_pl = (prev[:-1] + "یں" if prev.endswith("ے")
@@ -17341,6 +17417,60 @@ def _ur_grammar_issues(text, tokens):
                 span = (ur[i - 1][1], en, prev + " " + w)
                 fix, why = _stem_pl + " گے", \
                     "دو فاعلوں کے ساتھ جمع مستقبل آتا ہے۔"
+        # --- round 23m: compound subject X اور Y + singular
+        # past/habitual span (رام اور شیام گیا تھا -> گئے
+        # تھے; ماں اور بہن گئی تھی -> گئی تھیں; رام اور
+        # شیام جاتا ہے -> جاتے ہیں; ماں اور بہن جاتی ہے ->
+        # جاتی ہیں).
+        _perf_pl23 = {"گیا": "گئے", "گئی": "گئے",
+                      "آیا": "آئے", "آئی": "آئے",
+                      "بیٹھا": "بیٹھے", "بیٹھی": "بیٹھے",
+                      "اٹھا": "اٹھے", "اٹھی": "اٹھے",
+                      "سویا": "سوئے", "سوئی": "سوئے",
+                      "ہنسا": "ہنسے", "ہنسی": "ہنسے",
+                      "رویا": "روئے", "روئی": "روئے",
+                      "بھاگا": "بھاگے", "بھاگی": "بھاگے",
+                      "پہنچا": "پہنچے", "پہنچی": "پہنچے",
+                      "چلا": "چلے", "چلی": "چلے",
+                      "رکا": "رکے", "رکی": "رکے",
+                      "ہوا": "ہوئے", "ہوئی": "ہوئے",
+                      "رہا": "رہے", "رہی": "رہے",
+                      "کھڑا": "کھڑے", "کھڑی": "کھڑے",
+                      "لوٹا": "لوٹے", "لوٹی": "لوٹے",
+                      "گرا": "گرے", "گری": "گرے"}
+        _hab_pl23 = {x + "تا": x + "تے" for x in _UR_VERB_STEMS}
+        _hab_pl23.update({x + "تی": x + "تے"
+                          for x in _UR_VERB_STEMS})
+        _hab_pl23.update({"دیتا": "دیتے", "دیتی": "دیتے",
+                          "لیتا": "لیتے", "لیتی": "لیتے"})
+        if fix is None and w in ("تھا", "تھی", "ہے") and \
+                "اور" in _before[:5] and "نے" not in _before and \
+                (prev in _perf_pl23 or prev in _hab_pl23):
+            _conj = [x for x in _before[:5]
+                     if x not in ("اور", "کل", "آج", "اب", "روز",
+                                  prev)]
+            _fem_c = _UR_FEM_NOUNS | _UR_FEM_NAMES | {
+                "ماں", "بہن", "لڑکی", "سیتا", "گیتا", "بیٹی"}
+            _masc_c = _UR_MASC_NOUNS | _UR_MASC_NAMES | {
+                "میں", "تم", "ہم", "آپ", "وہ", "یہ",
+                "رام", "شیام", "موہن", "سوہن", "لڑکا"}
+            if _conj and all(x in _fem_c for x in _conj):
+                _verb23 = prev if prev.endswith(("ی", "تی")) \
+                    else _UR_PERF_PAIRS.get(prev, prev)
+                _aux23 = "تھیں" if w in ("تھا", "تھی") else "ہیں"
+                span = (ur[i - 1][1], en, prev + " " + w)
+                fix, why = _verb23 + " " + _aux23, \
+                    "دو مؤنث فاعلوں کے ساتھ جمع فعل آتا " \
+                    "ہے (ماں اور بہن گئی تھیں)۔"
+            elif any(x in _masc_c or x in _fem_c
+                     for x in _conj):
+                _verb23 = _perf_pl23.get(prev) or \
+                    _hab_pl23.get(prev, prev)
+                _aux23 = "تھے" if w in ("تھا", "تھی") else "ہیں"
+                span = (ur[i - 1][1], en, prev + " " + w)
+                fix, why = _verb23 + " " + _aux23, \
+                    "دو فاعلوں کے ساتھ جمع فعل آتا ہے " \
+                    "(رام اور شیام گئے تھے)۔"
         # Feminine-plural subject + تھا/تھی/تھے -> تھیں
         # (کتابیں میز پر تھا -> تھیں); overrides singular fix.
         if w in ("تھا", "تھی", "تھے") and _before and \
@@ -18226,6 +18356,20 @@ def _ar_grammar_issues(text, tokens):
                 and len(w) > 4:
             fix, why = w[:-2] + "ين", \
                 "خبر كان منصوب: كان الطالبان مجتهدين."
+        # --- round 23m: feminine-plural human subject +
+        # singular feminine predicate -> plural (إن
+        # المعلمات حاضرة -> حاضرات; كانت الطالبات ناجحة ->
+        # ناجحات). Definite attributive (الطالبات
+        # المجتهدات) and singular subject never match.
+        _fem_pred23 = {"حاضرة": "حاضرات", "مجتهدة": "مجتهدات",
+                       "ناجحة": "ناجحات", "نشيطة": "نشيطات",
+                       "سعيدة": "سعيدات", "جاهزة": "جاهزات",
+                       "ماهرة": "ماهرات", "ذكية": "ذكيات",
+                       "قوية": "قويات", "سريعة": "سريعات"}
+        if fix is None and prev in _AR_FEM_PL_HUMAN and \
+                w in _fem_pred23:
+            fix, why = _fem_pred23[w], \
+                "خبر جمع المؤنث: إن المعلمات حاضرات."
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
