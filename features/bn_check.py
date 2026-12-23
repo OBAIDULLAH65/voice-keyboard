@@ -17053,6 +17053,114 @@ def _ur_grammar_issues(text, tokens):
             span = (ur[i - 1][1], en, prev + " " + w)
             fix, why = prev, \
                 "اندر/اوپر/سامنے کے بعد میں/پر نہیں لگتا۔"
+        # --- round 4 (2026-12-23j) ---
+        _prev2_10 = words[i - 2] if same_sent(i, i - 2) else ""
+        # Passive agreement: کتاب پڑھی گیا -> گئی; کتاب پڑھا
+        # گئی -> پڑھی; کتابیں پڑھی گیا ہیں -> گئیں. The
+        # participle + گیا/گئی/گئے/گئیں both agree with the
+        # subject noun before the participle. Active کر گیا /
+        # کھا گیا never matches (کر/کھا not a participle).
+        _part10 = {"پڑھا": ("پڑھی", "پڑھے"),
+                   "لکھا": ("لکھی", "لکھے"),
+                   "کیا": ("کی", "کیے"),
+                   "بنایا": ("بنائی", "بنائے"),
+                   "دیا": ("دی", "دیے"),
+                   "بھیجا": ("بھیجی", "بھیجے"),
+                   "خریدا": ("خریدی", "خریدے"),
+                   "بیچا": ("بیچی", "بیچے"),
+                   "رکھا": ("رکھی", "رکھے"),
+                   "کھایا": ("کھائی", "کھائے"),
+                   "سنایا": ("سنائی", "سنائے"),
+                   "بتایا": ("بتائی", "بتائے"),
+                   "دکھایا": ("دکھائی", "دکھائے"),
+                   "بلایا": ("بلائی", "بلائے"),
+                   "لایا": ("لائی", "لائے"),
+                   "اٹھایا": ("اٹھائی", "اٹھائے"),
+                   "مارا": ("ماری", "مارے"),
+                   "کاٹا": ("کاٹی", "کاٹے"),
+                   "توڑا": ("توڑی", "توڑے"),
+                   "جوڑا": ("جوڑی", "جوڑے"),
+                   "چھوڑا": ("چھوڑی", "چھوڑے"),
+                   "پکڑا": ("پکڑی", "پکڑے"),
+                   "پہنا": ("پہنی", "پہنے"),
+                   "دھویا": ("دھوئی", "دھوئے")}
+        _part_cls10 = {}
+        for _m10, (_f10, _p10) in _part10.items():
+            _part_cls10[_m10] = (_m10, "ms")
+            _part_cls10[_f10] = (_m10, "fs")
+            _part_cls10[_p10] = (_m10, "mp")
+        if fix is None and w in ("گیا", "گئی", "گئے",
+                                 "گئیں") and \
+                prev in _part_cls10 and _prev2_10:
+            _base10, _pcls10 = _part_cls10[prev]
+            if _prev2_10 in _UR_FEM_PL_OBL:
+                _want_p10, _want_g10 = _part10[_base10][0], \
+                    "گئیں"
+            elif _prev2_10 in ("لڑکے", "بچے", "لوگ",
+                               "خطوط"):
+                _want_p10, _want_g10 = _part10[_base10][1], \
+                    "گئے"
+            elif gender_of(_prev2_10) == "f":
+                _want_p10, _want_g10 = _part10[_base10][0], \
+                    "گئی"
+            elif gender_of(_prev2_10) == "m":
+                _want_p10, _want_g10 = _base10, "گیا"
+            else:
+                _want_p10 = _want_g10 = None
+            if _want_p10 and prev != _want_p10:
+                span = (ur[i - 1][1], ur[i - 1][2], prev)
+                fix, why = _want_p10, \
+                    "مجہول فعل فاعل کی جنس کے مطابق بدلتا ہے۔"
+            elif _want_g10 and w != _want_g10:
+                fix, why = _want_g10, \
+                    "گیا/گئی/گئے/گئیں فاعل کے مطابق بدلتا ہے۔"
+        # چاہیے تھا number: مجھے کتابیں چاہئیں تھا -> تھیں;
+        # مجھے کتاب چاہیے تھیں -> تھی; جانا چاہیے تھی -> تھا
+        # (infinitive wanted is masculine). A چاہیے/چاہئیں
+        # mismatch itself is fixed by the round-2 rule, so
+        # the auxiliary is judged by the noun, not by it.
+        if fix is None and w in ("تھا", "تھی", "تھے",
+                                 "تھیں") and \
+                prev in ("چاہیے", "چاہئیں"):
+            if _prev2_10 in _UR_FEM_PL_OBL:
+                _want10 = "تھیں"
+            elif gender_of(_prev2_10) == "f":
+                _want10 = "تھی"
+            elif gender_of(_prev2_10) == "m" or \
+                    _prev2_10 in _UR_INF_PAIRS or \
+                    _prev2_10 in _UR_INF_FEM:
+                _want10 = "تھا"
+            elif prev == "چاہئیں":
+                _want10 = "تھیں"
+            else:
+                _want10 = None
+            if _want10 and w != _want10:
+                fix, why = _want10, \
+                    "چاہیے تھا/تھی/تھیں چیز کے مطابق بدلتا ہے۔"
+        # Obligation past auxiliary: مجھے کتاب پڑھنی تھا ->
+        # تھی; مجھے کام کرنا تھی -> تھا. Only when the
+        # infinitive already agrees with the object noun
+        # (otherwise the round-2 rule fixes the infinitive).
+        if fix is None and w in ("تھا", "تھی") and \
+                _dative_before and gender_of(_prev2_10) and (
+                    (prev in _UR_INF_FEM and
+                     noun_slot_gender(_prev2_10) == "f") or
+                    (prev in _UR_INF_PAIRS and
+                     noun_slot_gender(_prev2_10) == "m")):
+            _want10 = "تھی" if prev in _UR_INF_FEM else "تھا"
+            if w != _want10:
+                fix, why = _want10, \
+                    "تھا/تھی مصدر کی جنس کے مطابق بدلتا ہے۔"
+        # نہیں + present habitual drops the auxiliary:
+        # وہ نہیں جاتا ہے -> نہیں جاتا. Past habitual
+        # (نہیں آتا تھا) and continuous (نہیں جا رہا ہے)
+        # are correct and never match.
+        if fix is None and w in ("ہے", "ہوں", "ہیں", "ہو") \
+                and _prev2_10 == "نہیں" and prev in (
+                    _UR_HAB_M | _UR_HAB_F | _UR_HAB_P):
+            span = (ur[i - 1][1], en, prev + " " + w)
+            fix, why = prev, \
+                "نہیں کے ساتھ حال کا ہے/ہوں نہیں لگتا۔"
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -17138,6 +17246,7 @@ _AR_ADJ_PAIRS = {  # masc -> fem (regular ة feminines only)
     "حر": "حرة", "أسير": "أسيرة", "حي": "حية",
     "ميت": "ميتة", "نائم": "نائمة", "يقظ": "يقظة",
     "جائع": "جائعة", "عطشان": "عطشانة", "شبعان": "شبعانة",
+    "ماهر": "ماهرة",
 }
 _AR_ADJ_FEM = {v: k for k, v in _AR_ADJ_PAIRS.items()}
 # (هو present, هو past); other persons generated, overrides below.
@@ -17821,6 +17930,59 @@ def _ar_grammar_issues(text, tokens):
         if fix is None and (w, _prev_cls9) in _kana9:
             fix, why = _kana9[(w, _prev_cls9)], \
                 "كان توافق اسمها في العدد: كانا/كانوا/كن."
+        # --- round 4 (2026-12-23j) ---
+        _prev2_10 = words[i - 2] if same_sent(i, i - 2) else ""
+        _nxt2_10 = words[i + 2] if same_sent(i, i + 2) else ""
+        # ليت/لعل/كأن + separate pronoun -> attached:
+        # ليت أنا -> ليتني; لعل هو -> لعله; كأن هي -> كأنها.
+        # لكن is excluded: undiacritised لكن هي can be the
+        # conjunction لكنْ + subject, which is correct.
+        if fix is None and w in ("ليت", "لعل", "كأن") and \
+                nxt in _pron9:
+            span = (st, ar[i + 1][2], w + " " + nxt)
+            fix, why = w + _pron9[nxt], \
+                "ليت/لعل/كأن يتصل بها الضمير: ليتني/لعله."
+        # ليت/لعل/كأن + indefinite masculine noun +
+        # adjective predicate -> accusative ا (ليت طالب
+        # مجتهد -> طالبا). Definite nouns (ليت الطالب حاضر)
+        # and إضافة (ليت طالب العلم) never match: the
+        # accusative of a definite noun takes no written ا.
+        if fix is None and prev in ("ليت", "لعل", "كأن") and \
+                w in _AR_MASC_NOUNS and (
+                    nxt in _AR_ADJ_PAIRS or
+                    nxt in _AR_ADJ_FEM):
+            fix, why = w + "ا", \
+                "اسم ليت/لعل منصوب: طالبا/كتابا."
+        # قد after سوف/لم/لن: سوف قد يذهب -> سوف يذهب.
+        # قد ذهب / قد يذهب alone are correct.
+        if fix is None and w == "قد" and prev in (
+                "سوف", "لم", "لن") and nxt in _AR_PRES:
+            span = (st, ar[i + 1][2], w + " " + nxt)
+            fix, why = nxt, \
+                "لا تأتي قد بعد سوف/لم/لن."
+        # ما زال / لا يزال number, subject-first: الطلاب ما
+        # زال -> زالوا; الطالبات ما زالت -> زلن; الطالبان ما
+        # زال -> زالا; الطلاب لا يزال -> يزالون. Verb-first
+        # لا يزال الطلاب is correct and never matches.
+        _cls10 = ("dm" if _prev2_10 in _AR_DUAL_M else
+                  "df" if _prev2_10 in _AR_DUAL_F else
+                  "mp" if _prev2_10 in _AR_MASC_PL_HUMAN else
+                  "fp" if _prev2_10 in _AR_FEM_PL_HUMAN else "")
+        _zal10 = {("زال", "dm"): "زالا", ("زال", "mp"): "زالوا",
+                  ("زالت", "df"): "زالتا",
+                  ("زالت", "fp"): "زلن"}
+        if fix is None and prev == "ما" and \
+                (w, _cls10) in _zal10:
+            fix, why = _zal10[(w, _cls10)], \
+                "ما زال توافق اسمها في العدد: زالوا/زلن."
+        _yazal10 = {("يزال", "dm"): "يزالان",
+                    ("يزال", "mp"): "يزالون",
+                    ("تزال", "df"): "تزالان",
+                    ("تزال", "fp"): "يزلن"}
+        if fix is None and prev == "لا" and \
+                (w, _cls10) in _yazal10:
+            fix, why = _yazal10[(w, _cls10)], \
+                "لا يزال توافق اسمها في العدد: يزالون/يزلن."
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -19137,6 +19299,138 @@ def _bn_en_extra_issues(text, tokens):
                         explanation="কর্তা অনুযায়ী ক্রিয়ার "
                                     "রূপ বদলায় (আমি "
                                     "করালাম, সে করাল)।"))
+        # --- 2026-12-23j teaching: bn -টা stacking
+        # (আমারটারটা -> আমারটা, বইগুলোটা -> বইগুলো),
+        # -এর doubling (আমারের -> আমার, বইয়েরের ->
+        # বইয়ের), genitive+locative stacking (বাড়িরতে ->
+        # বাড়িতে), missing locative before আছে (আমি অফিস
+        # আছি -> অফিসে). তারটাকে/বইয়েরটা/ঢাকাতে are
+        # correct and never match. Warning only. ---
+        if lang == "bn":
+            _nw10 = _norm_bn(w)
+            _fix10 = None
+            _why10 = ""
+            _ta10 = _norm_bn("টা")
+            _rta10 = _norm_bn("রটা")
+            if _nw10.endswith(_norm_bn("টারটা")) and \
+                    len(_nw10) > len(_rta10) + 2:
+                # আমারটারটা/বইয়েরটারটা/একটারটা: the -টা
+                # is already there, drop the second -রটা.
+                # আমারটা itself ends রটা and never matches.
+                _fix10 = _nw10[:-len(_rta10)]
+                _why10 = "টা একবারই বসে (আমারটা)।"
+            if _fix10 is None and _nw10.endswith(
+                    _norm_bn("গুলোটা")):
+                _fix10 = _nw10[:-len(_ta10)]
+                _why10 = "গুলো আর টা একসঙ্গে বসে না।"
+            if _fix10 is None and _nw10.endswith(
+                    _norm_bn("গুলোটাকে")):
+                _fix10 = _nw10[:-len(_norm_bn("টাকে"))] + \
+                    _norm_bn("কে")
+                _why10 = "গুলো আর টা একসঙ্গে বসে না।"
+            if _fix10 is None:
+                _cls10 = {_norm_bn(a): _norm_bn(b) for a, b
+                          in (("দুটোটা", "দুটো"),
+                              ("তিনটেটা", "তিনটে"),
+                              ("চারটেটা", "চারটে"),
+                              ("কয়টাটা", "কয়টা"),
+                              ("বইটাটা", "বইটা"),
+                              ("কলমটাটা", "কলমটা"),
+                              ("কাগজটাটা", "কাগজটা"),
+                              ("টেবিলটাটা", "টেবিলটা"),
+                              ("চেয়ারটাটা", "চেয়ারটা"),
+                              ("দরজাটাটা", "দরজাটা"),
+                              ("খাতাটাটা", "খাতাটা"))}
+                if _nw10 in _cls10:
+                    _fix10 = _cls10[_nw10]
+                    _why10 = "টা একবারই বসে।"
+            if _fix10 is None:
+                _gen10 = {}
+                for _stem10, _g10 in (
+                        ("বই", "বইয়ের"), ("স্কুল", "স্কুলের"),
+                        ("ঘর", "ঘরের"), ("বাড়ি", "বাড়ির"),
+                        ("কলম", "কলমের"), ("টেবিল", "টেবিলের"),
+                        ("ছেলে", "ছেলের"), ("মেয়ে", "মেয়ের"),
+                        ("দেশ", "দেশের"), ("শহর", "শহরের"),
+                        ("গ্রাম", "গ্রামের"), ("অফিস", "অফিসের"),
+                        ("বাজার", "বাজারের"), ("মাঠ", "মাঠের"),
+                        ("নদী", "নদীর"), ("গাছ", "গাছের"),
+                        ("ফুল", "ফুলের"), ("কাগজ", "কাগজের"),
+                        ("চিঠি", "চিঠির"), ("ছবি", "ছবির"),
+                        ("গাড়ি", "গাড়ির")):
+                    for _suf10 in ("েরের", "য়েরের",
+                                   "রের"):
+                        _gen10[_norm_bn(_stem10 + _suf10)] = \
+                            _norm_bn(_g10)
+                for _a10, _b10 in (
+                        ("আমারের", "আমার"),
+                        ("তোমারের", "তোমার"),
+                        ("আমাদেরের", "আমাদের"),
+                        ("তোমাদেরের", "তোমাদের"),
+                        ("তাদেরের", "তাদের"),
+                        ("আপনাদেরের", "আপনাদের"),
+                        ("যাদেরের", "যাদের"),
+                        ("কাদেরের", "কাদের")):
+                    _gen10[_norm_bn(_a10)] = _norm_bn(_b10)
+                if _nw10 in _gen10:
+                    _fix10 = _gen10[_nw10]
+                    _why10 = "সম্বন্ধের এর একবারই বসে।"
+            if _fix10 is None:
+                _loc10 = {_norm_bn(a): _norm_bn(b) for a, b
+                          in (("বাড়িরতে", "বাড়িতে"),
+                              ("স্কুলেরতে", "স্কুলে"),
+                              ("ঘরেরতে", "ঘরে"),
+                              ("অফিসেরতে", "অফিসে"),
+                              ("বাজারেরতে", "বাজারে"),
+                              ("মাঠেরতে", "মাঠে"),
+                              ("গ্রামেরতে", "গ্রামে"),
+                              ("শহরেরতে", "শহরে"),
+                              ("দেশেরতে", "দেশে"),
+                              ("নদীরতে", "নদীতে"),
+                              ("গাড়িরতে", "গাড়িতে"),
+                              ("টেবিলেরতে", "টেবিলে"),
+                              ("কলেজেরতে", "কলেজে"),
+                              ("হাসপাতালেরতে",
+                               "হাসপাতালে"))}
+                if _nw10 in _loc10:
+                    _fix10 = _loc10[_nw10]
+                    _why10 = "সম্বন্ধ আর অধিকরণ একসঙ্গে " \
+                             "বসে না (বাড়িতে)।"
+            if _fix10 is None and prev and nxt_tok and \
+                    nxt_tok[3] == "bn":
+                _place10 = {_norm_bn(a): _norm_bn(b)
+                            for a, b in (
+                                ("বাড়ি", "বাড়িতে"),
+                                ("অফিস", "অফিসে"),
+                                ("স্কুল", "স্কুলে"),
+                                ("মাঠ", "মাঠে"),
+                                ("বাজার", "বাজারে"),
+                                ("গ্রাম", "গ্রামে"),
+                                ("শহর", "শহরে"),
+                                ("ঘর", "ঘরে"),
+                                ("কলেজ", "কলেজে"),
+                                ("হাসপাতাল", "হাসপাতালে"),
+                                ("ঢাকা", "ঢাকায়"),
+                                ("দেশ", "দেশে"),
+                                ("রুম", "রুমে"),
+                                ("ক্লাস", "ক্লাসে"))}
+                if _nw10 in _place10 and _norm_bn(prev) in {
+                        _norm_bn(x) for x in (
+                            "আমি", "আমরা", "তুমি",
+                            "তোমরা", "আপনি", "আপনারা")} \
+                        and _norm_bn(nxt_w) in {
+                            _norm_bn(x) for x in (
+                                "আছি", "আছো", "আছেন",
+                                "ছিলাম", "ছিলে",
+                                "ছিলেন")}:
+                    _fix10 = _place10[_nw10]
+                    _why10 = "থাকার জায়গায় অধিকরণ বসে " \
+                             "(অফিসে আছি)।"
+            if _fix10:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn", [_fix10],
+                    severity="warning",
+                    explanation=_why10))
         if lang == "en":
             _low7 = w.lower()
             _nl7 = lows[i + 1] if i + 1 < len(lows) else ""
