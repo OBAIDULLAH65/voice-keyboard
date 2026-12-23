@@ -174,5 +174,44 @@ check("no keyboard hook / no text reading in wake hooks",
       and "GetWindowText" not in win_src
       and "SetWinEventHook" in win_src)
 
+
+# Regression (23v): wake during unload must not load mid-unload.
+# The app unloader clears the shared checker cache; a load in
+# between would be cleared under the new engine (duplicate
+# reload). Order must be unload fully, then load.
+import threading as _th  # noqa: E402
+import time as _time  # noqa: E402
+_order, _started, _release = [], _th.Event(), _th.Event()
+
+
+def _race_loader():
+    _order.append("load")
+    return object()
+
+
+def _race_unloader(_e):
+    _order.append("unload-start")
+    _started.set()
+    _release.wait(2)
+    _order.append("unload-end")
+
+
+_rw = IdleWatcher(_race_loader, unloader=_race_unloader,
+                  idle_timeout_s=999)
+_rw.notify("typing")
+_order.clear()
+_t1 = _th.Thread(target=_rw.sleep_now)
+_t1.start()
+_started.wait(2)
+_t2 = _th.Thread(target=lambda: _rw.notify("typing"))
+_t2.start()
+_time.sleep(0.3)
+_release.set()
+_t1.join()
+_t2.join()
+check("wake during unload serialised after unload",
+      _order == ["unload-start", "unload-end", "load"]
+      and _rw.awake)
+
 print("ALL PASS" if not FAIL else f"FAILURES: {FAIL}")
 sys.exit(1 if FAIL else 0)

@@ -107,6 +107,23 @@ class IdleWatcher:
         timer.start()
         self._timer = timer
 
+    def _unload_locked(self):
+        # Caller holds _lock. Unload must stay serialised with
+        # notify(): the app unloader clears the shared checker
+        # cache, so a wake loading a fresh engine mid-unload
+        # would have its cache cleared under it (duplicate
+        # reload / doubled RAM). Holding the lock makes a
+        # concurrent wake wait, then load cleanly after.
+        if self._engine is None:
+            return
+        engine, self._engine = self._engine, None
+        self._timer = None
+        self.sleep_count += 1
+        if self._unloader is not None:
+            self._unloader(engine)
+        del engine
+        gc.collect()  # return dictionary RAM to the OS
+
     def _on_idle(self):
         with self._lock:
             if self._engine is None:
@@ -116,22 +133,18 @@ class IdleWatcher:
                     < self.idle_timeout_s:
                 self._arm_timer_locked()  # activity raced us
                 return
-            engine, self._engine = self._engine, None
-            self._timer = None
-            self.sleep_count += 1
-        if self._unloader is not None:
-            self._unloader(engine)
-        del engine
-        gc.collect()  # return dictionary RAM to the OS
+            self._unload_locked()
 
     def sleep_now(self):
-        """Force sleep (app hidden / system suspend)."""
+        """Force sleep (app hidden / system suspend). Atomic:
+        a wake racing us either lands before (and sleeps) or
+        after (and stays awake), never half-way."""
         with self._lock:
             if self._timer is not None:
                 self._timer.cancel()
                 self._timer = None
             self._last_activity = None
-        self._on_idle()
+            self._unload_locked()
 
     def memory_bytes(self) -> int:
         """Rough resident size of this process (for tests/logs).
