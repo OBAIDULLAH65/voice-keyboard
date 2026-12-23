@@ -165,6 +165,23 @@ def test_mixed_and_edge():
     check("decomposed আ/ো/ৌ canonicalise and round-trip",
           rt("অামি") and rt("তোমার") and rt("যৌন"))
     check("explicit hasant word-final round-trips", rt("হির্"))
+    # Typographic punctuation is a Bijoy glyph code (“ = ু, — = ্ত,
+    # … = ৃ): it must become its ASCII equivalent, never pass
+    # through and render as a Bengali glyph in SutonnyMJ.
+    for text, punct in (("“বাংলা”", '"'), ("‘বাংলা’", "'"),
+                        ("বাংলা—ইংরেজি", "--"),
+                        ("বাংলা–ইংরেজি", "-"),
+                        ("বাংলা…", "...")):
+        converted, ok, _ = unicode_to_bijoy_safe(text)
+        check("typographic punct %r -> %r" % (text, punct),
+              ok and punct in converted
+              and not any(c in converted for c in "“”‘’—–…"),
+              repr(converted))
+    # Other Bijoy-code codepoints (© = reph, ™ = দ্) have no safe
+    # punctuation equivalent: refuse, keep original Unicode.
+    text, ok, _ = unicode_to_bijoy_safe("বাংলা © ২০২৬")
+    check("Bijoy-code char falls back to original Unicode",
+          not ok and text == "বাংলা © ২০২৬")
 
 
 def test_corpus_roundtrip():

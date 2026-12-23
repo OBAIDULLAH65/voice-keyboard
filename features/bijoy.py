@@ -180,6 +180,19 @@ def _is_bengali(ch: str) -> bool:
     return "\u0980" <= ch <= "\u09ff"
 
 
+# Typographic punctuation common in dictated/edited text. In Bijoy
+# these codepoints are Bengali glyph codes (“ = ু, – = ু, — = ্ত,
+# … = ৃ, ’ = ্থ), so passing them through would spoil the inserted
+# text; their ASCII equivalents share the Bijoy codes and render
+# as the intended punctuation in SutonnyMJ.
+_PUNCT_SUBS = {
+    "\u2014": "--", "\u2013": "-", "\u2026": "...",
+    "\u201c": '"', "\u201d": '"',
+    "\u2018": "'", "\u2019": "'",
+    "\u2022": "*", "\u2039": "<", "\u203a": ">",
+}
+
+
 def unicode_to_bijoy(text: str) -> str:
     """Unicode Bengali -> Bijoy (SutonnyMJ) codes.
 
@@ -301,6 +314,17 @@ def unicode_to_bijoy(text: str) -> str:
             out.extend(marks)
             continue
         if _is_bengali(ch) or ch in (ZWNJ, ZWJ):
+            raise UnmappableError(
+                "no safe Bijoy encoding for U+%04X %r" % (ord(ch), ch))
+        if ch in _PUNCT_SUBS:
+            out.append(_PUNCT_SUBS[ch])
+            i += 1
+            continue
+        if ord(ch) > 127 and ch in _REVERSE_TOKENS:
+            # This codepoint IS a Bijoy glyph code (e.g. © = reph,
+            # “ = ু): passing it through would render as a Bengali
+            # glyph in SutonnyMJ and spoil the text. Refuse, so the
+            # safe wrapper falls back to the original Unicode.
             raise UnmappableError(
                 "no safe Bijoy encoding for U+%04X %r" % (ord(ch), ch))
         out.append(ch)
