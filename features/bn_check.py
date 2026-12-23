@@ -16216,11 +16216,11 @@ def _hi_grammar_issues(text, tokens):
                         "बैठा": "बैठे", "खड़ा": "खड़े",
                         "बोला": "बोले"}[w], \
                 "हम/वे सब बहुवचन है, क्रिया भी बहुवचन होगी।"
-        # Round 23r: pronoun + दोनों + singular intransitive
+        # Round 23r/s: pronoun + दोनों/तीनों/चारों + singular intransitive
         # -> plural (हम दोनों गया -> गए).
         if fix is None and w in ("आया", "गया", "बैठा",
                                  "खड़ा", "बोला") and \
-                "दोनों" in sw and "ने" not in sw and any(
+                any(x in sw for x in ("दोनों","तीनों","चारों")) and "ने" not in sw and any(
                     x in sw for x in
                     ("हम", "वे", "तुम", "आप")):
             fix, why = {"आया": "आए", "गया": "गए",
@@ -17340,11 +17340,11 @@ def _ur_grammar_issues(text, tokens):
                         "بیٹھا": "بیٹھے", "کھڑا": "کھڑے",
                         "بولا": "بولے"}[w], \
                 "ہم/وہ سب جمع ہے، فعل بھی جمع ہوگا۔"
-        # Round 23r: pronoun + دونوں + singular intransitive
+        # Round 23r/s: pronoun + دونوں/تینوں/چاروں + singular intransitive
         # -> plural (ہم دونوں گیا -> گئے).
         if fix is None and w in ("آیا", "گیا", "بیٹھا",
                                  "کھڑا", "بولا") and \
-                "دونوں" in sw and "نے" not in sw and any(
+                any(x in sw for x in ("دونوں","تینوں","چاروں")) and "نے" not in sw and any(
                     x in sw for x in
                     ("ہم", "وہ", "تم", "آپ")):
             fix, why = {"آیا": "آئے", "گیا": "گئے",
@@ -18200,6 +18200,23 @@ def _ar_grammar_issues(text, tokens):
                    "نام": "نمتم", "قام": "قمتم",
                    "رأى": "رأيتم", "سمع": "سمعتم"}[w]
             why = "أنتم مع الماضي: ذهبتم."
+        # Round 23s: أنتن + 3rd-person masc past -> ذهبتن form.
+        if fix is None and prev == "أنتن" and w in (
+                "ذهب", "كتب", "قرأ", "جاء", "حضر", "لعب",
+                "أكل", "شرب", "عمل", "درس", "سافر", "رجع",
+                "خرج", "دخل", "جلس", "وقف", "نام", "قام",
+                "رأى", "سمع"):
+            fix = {"ذهب": "ذهبتن", "كتب": "كتبتن",
+                   "قرأ": "قرأتن", "جاء": "جئتن",
+                   "حضر": "حضرتن", "لعب": "لعبتن",
+                   "أكل": "أكلتن", "شرب": "شربتن",
+                   "عمل": "عملتن", "درس": "درستن",
+                   "سافر": "سافرتن", "رجع": "رجعتن",
+                   "خرج": "خرجتن", "دخل": "دخلتن",
+                   "جلس": "جلستن", "وقف": "وقفتن",
+                   "نام": "نمتن", "قام": "قمتن",
+                   "رأى": "رأيتن", "سمع": "سمعتن"}[w]
+            why = "أنتن مع الماضي: ذهبتن."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
             g = _ar_gender(prev)
@@ -20693,6 +20710,7 @@ class BnEnChecker:
         issues += _teaching_23p_issues(text, tokens)
         issues += _teaching_23q_issues(text, tokens)
         issues += _teaching_23r_issues(text, tokens)
+        issues += _teaching_23s_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -21370,6 +21388,44 @@ def _teaching_23r_issues(text, tokens):
                 severity="warning",
                 explanation="Theirs/ours/yours-এ "
                             "apostrophe হয় না।"))
+    return issues
+
+def _teaching_23s_issues(text, tokens):
+    """Round 23s fresh frames (warning only): bn সকল +
+    রা-plural (সকল ছাত্ররা -> ছাত্র; সকল ছাত্র clean);
+    en its + possessive pronoun (its mine -> it's mine;
+    its color clean). Listed slots only."""
+    issues = []
+    words = [t[0] for t in tokens]
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        prev = words[idx - 1] if idx else ""
+        nxt = words[idx + 1] if idx + 1 < len(tokens) else ""
+        if lang == "bn" and prev == "সকল" and w in (
+                "ছাত্ররা", "মেয়েরা", "ছেলেরা", "শিক্ষকরা",
+                "লোকেরা", "বন্ধুরা", "মানুষেরা", "শিশুরা"):
+            issues.append(_issue(
+                st, en, w, "grammar", "bn",
+                [_norm_bn({"ছাত্ররা": "ছাত্র",
+                           "মেয়েরা": "মেয়ে",
+                           "ছেলেরা": "ছেলে",
+                           "শিক্ষকরা": "শিক্ষক",
+                           "লোকেরা": "লোক",
+                           "বন্ধুরা": "বন্ধু",
+                           "মানুষেরা": "মানুষ",
+                           "শিশুরা": "শিশু"}[w])],
+                severity="warning",
+                explanation="সকল-এর পরে একবচন বসে "
+                            "(সকল ছাত্র)।"))
+        if lang == "en" and w.lower() == "its" and \
+                nxt.lower() in ("mine", "yours", "hers",
+                                "theirs", "ours"):
+            cap = w[:1].isupper()
+            issues.append(_issue(
+                st, en, w, "grammar", "en",
+                ["It's" if cap else "it's"],
+                severity="warning",
+                explanation="It is বোঝালে it's হয়; "
+                            "its মানে তার।"))
     return issues
 
 def _load_extra(name: str) -> set[str]:
