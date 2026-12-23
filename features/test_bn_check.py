@@ -3924,6 +3924,52 @@ def test_teaching_2026_12_23q_bn_en_hi_ur_ar_round11():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_23r_bn_en_hi_ur_ar_round12():
+    """Round 23r (warning only): bn দুজন ছাত্ররা -> ছাত্র;
+    en their's/our's/your's -> theirs/ours/yours;
+    hi/ur pronoun + दोनों/دونوں + singular -> plural;
+    ar أنتم ذهب -> ذهبتم (أنتم ذهبتم clean)."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("দুজন ছাত্ররা এসেছে।", "ছাত্র"),
+             ("তিনজন মেয়েরা বই পেয়েছে।", "মেয়ে")),
+            ("দুজন ছাত্র এসেছে।", "ছাত্ররা এসেছে।")),
+        "en": (
+            (("The book is their's.", "theirs"),
+             ("It is our's.", "ours"),
+             ("The pen is your's.", "yours")),
+            ("The book is theirs.", "It is ours.")),
+        "hi": (
+            (("हम दोनों कल गया।", "गए"),
+             ("तुम दोनों कल आया।", "आए")),
+            ("हम दोनों कल गए।", "मैं कल गया।")),
+        "ur": (
+            (("ہم دونوں کل گیا۔", "گئے"),
+             ("تم دونوں کل آیا۔", "آئے")),
+            ("ہم دونوں کل گئے۔", "میں کل گیا۔")),
+        "ar": (
+            (("أنتم ذهب إلى المدرسة.", "ذهبتم"),
+             ("أنتم كتب الدرس.", "كتبتم")),
+            ("أنتم ذهبتم إلى المدرسة.",
+             "هو ذهب إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
