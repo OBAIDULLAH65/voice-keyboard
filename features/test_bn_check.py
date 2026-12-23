@@ -4192,6 +4192,44 @@ def test_teaching_2026_12_23y_bn_en_hi_ur_ar_round17():
         c.set_languages([])
 
 
+def test_teaching_2026_12_23z_bn_en_hi_ur_ar_round18():
+    """Round 23z (warning only): bn বিভিন্ন ছাত্ররা -> ছাত্র;
+    en its late -> it's; hi/ur pronoun + ग्यारहों/बारहों,
+    گیارہوں/بارہوں + singular; ar أنتِ يذهب -> تذهبين."""
+    c = get_checker()
+    cases = {
+        "bn": ((("বিভিন্ন শিক্ষকরা এসেছেন।", "শিক্ষক"),
+                ("বিভিন্ন বন্ধুরা বই পেয়েছে।", "বন্ধু")),
+               ("বিভিন্ন শিক্ষক এসেছেন।", "শিক্ষকরা এসেছেন।")),
+        "en": ((("Its late now.", "It's"),
+                ("Its raining today.", "It's")),
+               ("Its color is red.", "It's late.")),
+        "hi": ((("वे बारहों कल बैठा।", "बैठे"),
+                ("हम ग्यारहों कल बोला।", "बोले")),
+               ("वे बारहों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ بارہوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم گیارہوں کل بولا۔", "بولے")),
+               ("وہ بارہوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتِ يذهب إلى المدرسة.", "تذهبين"),
+                ("أنتِ يكتب الدرس.", "تكتبين")),
+               ("أنتِ تذهبين إلى المدرسة.",
+                "هو يذهب إلى المدرسة.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

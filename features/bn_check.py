@@ -16221,7 +16221,7 @@ def _hi_grammar_issues(text, tokens):
         # -> plural (हम दोनों गया -> गए).
         if fix is None and w in ("आया", "गया", "बैठा",
                                  "खड़ा", "बोला") and \
-                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों")) and "ने" not in sw and any(
+                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों","ग्यारहों","बारहों")) and "ने" not in sw and any(
                     x in sw for x in
                     ("हम", "वे", "तुम", "आप")):
             fix, why = {"आया": "आए", "गया": "गए",
@@ -16233,7 +16233,8 @@ def _hi_grammar_issues(text, tokens):
         # round 23o सभी लड़का/किताब too).
         if fix is None and prev in ("दोनों", "तीनों",
                                    "चारों", "पाँचों", "छहों", "सातों",
-                                   "आठों", "नौओं", "दसों", "सभी"):
+                                   "आठों", "नौओं", "दसों", "ग्यारहों",
+                                   "बारहों", "सभी"):
             if w in _HI_OBLIQUE:
                 fix, why = _HI_OBLIQUE[w], \
                     "दोनों के बाद बहुवचन आता है।"
@@ -17284,7 +17285,8 @@ def _ur_grammar_issues(text, tokens):
         # Postposition next (دونوں لڑکوں کو) is left alone.
         if fix is None and prev in ("دونوں", "تینوں",
                                    "چاروں", "پانچوں", "چھوں", "ساتوں",
-                                   "آٹھوں", "نوؤں", "دسوں") and \
+                                   "آٹھوں", "نوؤں", "دسوں",
+                                   "گیارہوں", "بارہوں") and \
                 nxt not in _UR_POSTPOSITIONS:
             if w in _UR_OBLIQUE:
                 fix, why = _UR_OBLIQUE[w], \
@@ -17347,7 +17349,7 @@ def _ur_grammar_issues(text, tokens):
         # -> plural (ہم دونوں گیا -> گئے).
         if fix is None and w in ("آیا", "گیا", "بیٹھا",
                                  "کھڑا", "بولا") and \
-                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں")) and "نے" not in sw and any(
+                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں","گیارہوں","بارہوں")) and "نے" not in sw and any(
                     x in sw for x in
                     ("ہم", "وہ", "تم", "آپ")):
             fix, why = {"آیا": "آئے", "گیا": "گئے",
@@ -18288,6 +18290,23 @@ def _ar_grammar_issues(text, tokens):
                    "يقوم": "تقوم", "يرى": "ترى",
                    "يسمع": "تسمع"}[w]
             why = "أنتَ مع المضارع: تذهب."
+        # Round 23z: أنتِ + 3rd-person masc present -> تذهبين.
+        if fix is None and prev == "أنتِ" and w in (
+                "يذهب", "يكتب", "يقرأ", "يحضر", "يلعب",
+                "يأكل", "يشرب", "يعمل", "يدرس", "يسافر",
+                "يرجع", "يخرج", "يدخل", "يجلس", "يقف",
+                "ينام", "يقوم", "يرى", "يسمع"):
+            fix = {"يذهب": "تذهبين", "يكتب": "تكتبين",
+                   "يقرأ": "تقرأين", "يحضر": "تحضرين",
+                   "يلعب": "تلعبين", "يأكل": "تأكلين",
+                   "يشرب": "تشربين", "يعمل": "تعملين",
+                   "يدرس": "تدرسين", "يسافر": "تسافرين",
+                   "يرجع": "ترجعين", "يخرج": "تخرجين",
+                   "يدخل": "تدخلين", "يجلس": "تجلسين",
+                   "يقف": "تقفين", "ينام": "تنامين",
+                   "يقوم": "تقومين", "يرى": "ترين",
+                   "يسمع": "تسمعين"}[w]
+            why = "أنتِ مع المضارع: تذهبين."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
             g = _ar_gender(prev)
@@ -20786,6 +20805,7 @@ class BnEnChecker:
         issues += _teaching_23u_issues(text, tokens)
         issues += _teaching_23x_issues(text, tokens)
         issues += _teaching_23y_issues(text, tokens)
+        issues += _teaching_23z_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -21643,6 +21663,43 @@ def _teaching_23y_issues(text, tokens):
         if lang == "en" and w.lower() == "its" and \
                 nxt.lower() in ("ready", "happy", "here",
                                 "fine", "okay", "done"):
+            cap = w[:1].isupper()
+            issues.append(_issue(
+                st, en, w, "grammar", "en",
+                ["It's" if cap else "it's"],
+                severity="warning",
+                explanation="It is বোঝালে it's হয়; "
+                            "its মানে তার।"))
+    return issues
+
+def _teaching_23z_issues(text, tokens):
+    """Round 23z (warning only): bn বিভিন্ন + রা-plural
+    (বিভিন্ন ছাত্ররা -> ছাত্র); en its + late/time/raining
+    -> it's. Listed slots only."""
+    issues = []
+    words = [t[0] for t in tokens]
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        prev = words[idx - 1] if idx else ""
+        nxt = words[idx + 1] if idx + 1 < len(tokens) else ""
+        if lang == "bn" and prev == "বিভিন্ন" and w in (
+                "ছাত্ররা", "মেয়েরা", "ছেলেরা", "শিক্ষকরা",
+                "লোকেরা", "বন্ধুরা", "মানুষেরা", "শিশুরা"):
+            issues.append(_issue(
+                st, en, w, "grammar", "bn",
+                [_norm_bn({"ছাত্ররা": "ছাত্র",
+                           "মেয়েরা": "মেয়ে",
+                           "ছেলেরা": "ছেলে",
+                           "শিক্ষকরা": "শিক্ষক",
+                           "লোকেরা": "লোক",
+                           "বন্ধুরা": "বন্ধু",
+                           "মানুষেরা": "মানুষ",
+                           "শিশুরা": "শিশু"}[w])],
+                severity="warning",
+                explanation="বিভিন্ন-এর পরে একবচন বসে "
+                            "(বিভিন্ন ছাত্র)।"))
+        if lang == "en" and w.lower() == "its" and \
+                nxt.lower() in ("late", "time", "raining",
+                                "snowing", "dark", "quiet"):
             cap = w[:1].isupper()
             issues.append(_issue(
                 st, en, w, "grammar", "en",
