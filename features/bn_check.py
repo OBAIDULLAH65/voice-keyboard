@@ -13540,7 +13540,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                         _norm_bn(x) for x in (
                             "ছেন", "ছি", "ছে", "ছো",
                             "লাম", "লেন", "লে", "বেন",
-                            "বে", "তাম", "তেন", "তে"))) \
+                            "বে", "তাম", "তেন", "তে",
+                            # causative/compound সে-form:
+                            # তারা কাজ করাল / খেয়ে ফেলল
+                            "াল", "ফেলল", "দিল", "নিল",
+                            "রাখল", "তুলল", "ছাড়ল"))) \
                     and _nw3_24 not in {_norm_bn(x)
                                         for x in (
                                             "জানি", "জানো",
@@ -16689,6 +16693,8 @@ def _ur_grammar_issues(text, tokens):
                         "ہمارے", "تمہارے"))):
             before = [j for j in idx if j < i]
             if len(before) >= 2 and not (
+                    words[idx[0]] == "جو" and len(idx) > 1 and
+                    words[idx[1]] in _UR_POSTPOSITIONS) and not (
                     w in ("کی", "دی", "لی", "پی") and nxt not in
                     ("ہے", "ہیں", "تھا", "تھی", "تھے", "")):
                 subj = words[before[0]]
@@ -16791,7 +16797,9 @@ def _ur_grammar_issues(text, tokens):
                 w in ("رہا", "رہی", "رہے")):
             pron = subject_pronoun(i)
             plural_verb = (w[:-2] + "تے") if w in (
-                _UR_HAB_M | _UR_HAB_F | _UR_HAB_P) else "رہے"
+                _UR_HAB_M | _UR_HAB_F | _UR_HAB_P) else (
+                "رہی" if first in _UR_FEM_PLURAL_SUBJ
+                else "رہے")
             if pron == "میں" and nxt != "ہوں" and \
                     w not in _UR_HAB_P and w != "رہے":
                 span = (ur[i + 1][1], ur[i + 1][2], nxt)
@@ -16992,6 +17000,59 @@ def _ur_grammar_issues(text, tokens):
                 prev == "کے":
             span = (ur[i - 1][1], ur[i - 1][2], prev)
             fix, why = "کی", "طرف/طرح مؤنث ہے، کی آتا ہے۔"
+        # --- round 3 (2026-12-23i) ---
+        # Relative oblique: جو + postposition -> جس (جو نے
+        # کتاب پڑھی -> جس نے); جس + bare verb -> جو (جس آیا
+        # -> جو آیا); جن + singular noun -> جو/جس.
+        if fix is None and w == "جو" and \
+                nxt in _UR_POSTPOSITIONS:
+            fix, why = "جس", \
+                "حرفِ جار سے پہلے جو کی جگہ جس آتا ہے۔"
+        if fix is None and w == "جس" and (
+                nxt in _UR_PERF_PAIRS or nxt in _UR_PERF_F or
+                nxt in _UR_HAB_M or nxt in _UR_HAB_F or
+                nxt in ("ہے", "ہیں", "تھا", "تھی", "تھے")):
+            fix, why = "جو", \
+                "بغیر حرفِ جار کے جو آتا ہے، جس نہیں۔"
+        if fix is None and w == "جن" and gender_of(nxt) and \
+                nxt not in _UR_FEM_PL_OBL:
+            fix = "جس" if nxt2 in _UR_POSTPOSITIONS else "جو"
+            why = "واحد اسم کے ساتھ جو/جس آتا ہے، جن نہیں۔"
+        # Compound aspect چکا/چکی/چکے agrees with subject:
+        # لڑکی کام کر چکا ہے -> چکی; لڑکے کر چکا ہیں -> چکے;
+        # لڑکیاں کر چکا ہیں -> چکی ہیں.
+        if fix is None and w in ("چکا", "چکی", "چکے") and \
+                prev in ("کر", "کھا", "پڑھ", "لکھ", "دے", "لے",
+                         "جا", "آ", "سو", "بن", "ہو", "دیکھ",
+                         "سن", "بول", "کھیل", "سیکھ", "پی") and \
+                nxt in ("ہے", "ہیں", "تھا", "تھی", "تھے",
+                        "ہوں", "ہو"):
+            _want9 = None
+            if first in _UR_FEM_PLURAL_SUBJ:
+                _want9 = "چکی"
+            elif first in _UR_PLURAL_SUBJ or \
+                    first in ("ہم", "آپ", "تم"):
+                _want9 = "چکے"
+            elif subject_gender(i, True) == "f" or \
+                    gender_of(first) == "f":
+                _want9 = "چکی"
+            elif subject_gender(i, True) == "m" or \
+                    gender_of(first) == "m":
+                _want9 = "چکا"
+            if _want9 and _want9 != w:
+                fix, why = _want9, \
+                    "چکا/چکی/چکے فاعل کے مطابق بدلتا ہے۔"
+        # Postposition stacking: کے اندر میں -> کے اندر;
+        # میرے سامنے میں -> میرے سامنے. ساتھ/بعد/پہلے میں
+        # is correct adverbial use and never matches.
+        if fix is None and w in ("میں", "پر") and prev in (
+                "اندر", "باہر", "اوپر", "نیچے", "سامنے",
+                "پیچھے", "قریب") and prev2 in (
+                "کے", "کی", "میرے", "تمہارے", "ہمارے",
+                "اپنے", "تیرے"):
+            span = (ur[i - 1][1], en, prev + " " + w)
+            fix, why = prev, \
+                "اندر/اوپر/سامنے کے بعد میں/پر نہیں لگتا۔"
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -17717,10 +17778,106 @@ def _ar_grammar_issues(text, tokens):
                 w not in _AR_HUMAN_DEF:
             fix, why = w[2:], \
                 "المضاف لا يعرف بـال: كتاب الطالب."
+        # --- round 3 (2026-12-23i) ---
+        # إضافة with a place/thing second term + predicate
+        # adjective: الباب المدرسة مفتوح -> باب المدرسة.
+        # الكتاب الجديد (adjective second) never matches:
+        # الجديد has no noun gender.
+        _nxt2_9 = words[i + 2] if same_sent(i, i + 2) else ""
+        if fix is None and w.startswith("ال") and \
+                _ar_gender(w) and nxt.startswith("ال") and \
+                _ar_gender(nxt) and w not in _AR_HUMAN_DEF and \
+                (_nxt2_9 in _AR_ADJ_PAIRS or
+                 _nxt2_9 in _AR_ADJ_FEM):
+            fix, why = w[2:], \
+                "المضاف لا يعرف بـال: باب المدرسة."
+        # إن/أن/لأن + separate pronoun -> attached pronoun:
+        # إن هو -> إنه; إن أنا -> إنني; لأن هي -> لأنها.
+        _pron9 = {"هو": "ه", "هي": "ها", "أنا": "ني",
+                  "نحن": "نا", "أنت": "ك", "أنتم": "كم",
+                  "هم": "هم", "هن": "هن", "هما": "هما",
+                  "أنتما": "كما"}
+        if fix is None and w in ("إن", "أن", "لأن") and \
+                nxt in _pron9:
+            span = (st, ar[i + 1][2], w + " " + nxt)
+            fix, why = w + _pron9[nxt], \
+                "إن وأخواتها يتصل بها الضمير: إنه/إنها."
+        # Subject-first كان/أصبح/صار dual/plural agreement:
+        # الطالبان كان -> كانا; الطلاب كان -> كانوا;
+        # الطالبات كانت -> كن. Verb-first كان الطلاب is
+        # correct and never matches (كان follows the noun).
+        _kana9 = {("كان", "dm"): "كانا", ("كان", "mp"): "كانوا",
+                  ("كانت", "df"): "كانتا", ("كانت", "fp"): "كن",
+                  ("أصبح", "dm"): "أصبحا",
+                  ("أصبح", "mp"): "أصبحوا",
+                  ("أصبحت", "df"): "أصبحتا",
+                  ("أصبحت", "fp"): "أصبحن",
+                  ("صار", "dm"): "صارا", ("صار", "mp"): "صاروا",
+                  ("صارت", "df"): "صارتا", ("صارت", "fp"): "صرن"}
+        _prev_cls9 = ("dm" if prev in _AR_DUAL_M else
+                      "df" if prev in _AR_DUAL_F else
+                      "mp" if prev in _AR_MASC_PL_HUMAN else
+                      "fp" if prev in _AR_FEM_PL_HUMAN else "")
+        if fix is None and (w, _prev_cls9) in _kana9:
+            fix, why = _kana9[(w, _prev_cls9)], \
+                "كان توافق اسمها في العدد: كانا/كانوا/كن."
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
 
+
+
+_BN_CAUSATIVE_TABLES = None
+
+
+def _bn_causative_tables():
+    """Authored causative/compound paradigm tables
+    (2026-12-23i), built once: form -> (stem, person
+    class, endings), compound stems, conjunctive
+    participles, pronoun -> person class."""
+    global _BN_CAUSATIVE_TABLES
+    if _BN_CAUSATIVE_TABLES is not None:
+        return _BN_CAUSATIVE_TABLES
+    caus_past = ("করাল", "খাওয়াল", "পড়াল", "দেখাল",
+                 "শোনাল", "বলাল", "লেখাল", "শেখাল",
+                 "বসাল", "হাসাল", "কাঁদাল", "জানাল",
+                 "চালাল", "নাচাল", "ঘুমপাড়াল")
+    comp_past = ("ফেলল", "দিল", "নিল", "রাখল", "তুলল",
+                 "ছাড়ল")
+    caus_pres = ("করা", "খাওয়া", "পড়া", "দেখা", "শোনা",
+                 "লেখা", "শেখা", "বসা", "হাসা", "কাঁদা",
+                 "জানা", "চালা", "নাচা")
+    past_end = {"ami": "াম", "tumi": "ে", "se": "",
+                "apni": "েন", "tui": "ি"}
+    pres_end = {"ami": "ই", "tumi": "ও", "se": "য়",
+                "apni": "ন", "tui": "স"}
+    form = {}
+    for stem in caus_past + comp_past:
+        for cls, end in past_end.items():
+            form[_norm_bn(stem + end)] = (stem, cls,
+                                          past_end)
+    for stem in caus_pres:
+        for cls, end in pres_end.items():
+            form[_norm_bn(stem + end)] = (stem, cls,
+                                         pres_end)
+    conj = {_norm_bn(x) for x in (
+        "করে", "খেয়ে", "দিয়ে", "লিখে", "পড়ে", "বলে",
+        "শুনে", "দেখে", "শিখে", "বসে", "হেসে", "কেঁদে",
+        "জেনে", "নিয়ে", "গিয়ে", "এসে", "ধরে", "ছেড়ে",
+        "রেখে", "তুলে", "খুলে", "কিনে", "বেচে", "রেঁধে",
+        "ধুয়ে", "মুছে")}
+    subj_cls = {}
+    for cls, ps in (("ami", ("আমি", "আমরা")),
+                    ("tumi", ("তুমি", "তোমরা")),
+                    ("se", ("সে", "তারা", "ওরা", "এরা",
+                            "যারা")),
+                    ("apni", ("আপনি", "আপনারা", "তিনি",
+                              "তাঁরা")),
+                    ("tui", ("তুই",))):
+        for pron in ps:
+            subj_cls[_norm_bn(pron)] = cls
+    _BN_CAUSATIVE_TABLES = (form, comp_past, conj, subj_cls)
+    return _BN_CAUSATIVE_TABLES
 
 
 def _bn_en_extra_issues(text, tokens):
@@ -17892,7 +18049,26 @@ def _bn_en_extra_issues(text, tokens):
             # যদি + future verb -> conditional present
             # (যদি তুমি আসবে -> আসো; যদি সে পড়বে -> পড়ে).
             # Indirect যদি ... আসবে বলে is guarded by বলে.
-            if "যদি" in _prev_words and nxt_w not in (
+            _jodi_between = _prev_words[
+                len(_prev_words) - 1
+                - _prev_words[::-1].index("যদি") + 1:] \
+                if "যদি" in _prev_words else []
+            _pron9b = ("আমি", "আমরা", "তুমি", "তোমরা",
+                       "আপনি", "আপনারা", "সে", "তারা",
+                       "তিনি", "তুই")
+            # Main clause after a finished যদি clause:
+            # আমি যদি তাকে শেখালে সে শিখবে (future is
+            # correct there) — a second pronoun after a
+            # finite verb ends the conditional clause.
+            _main_clause9 = any(
+                _jodi_between[k] in _pron9b and any(
+                    x.endswith(("লে", "লাম", "লেন", "ছি",
+                                "ছে", "ছেন", "ি", "ো",
+                                "ে", "য়"))
+                    for x in _jodi_between[:k])
+                for k in range(1, len(_jodi_between)))
+            if "যদি" in _prev_words and not _main_clause9 \
+                    and nxt_w not in (
                     "বলে", "বলেছে", "বলল") and (
                     w.endswith(("বে", "বেন")) and len(w) >= 3):
                 _subj = next((x for x in reversed(_prev_words)
@@ -18925,6 +19101,42 @@ def _bn_en_extra_issues(text, tokens):
                     [_nw7[:-2]], severity="warning",
                     explanation="গুলো আর রা একসঙ্গে বসে না; "
                                 "একটা রাখুন।"))
+        # --- 2026-12-23i teaching: bn causative person
+        # (আমি কাজ করালে -> করালাম; সে করালাম -> করাল;
+        # আপনি পড়ায় -> পড়ান) and compound-verb aspect
+        # person (আমি খেয়ে ফেললে -> ফেললাম). Sentence-
+        # initial pronoun subject only; যদি conditional
+        # (-লে correct) never flagged. Warning only. ---
+        if lang == "bn":
+            _nw9 = _norm_bn(w)
+            _form9, _comp_past9, _conj9, _subj_cls9 = \
+                _bn_causative_tables()
+            if _nw9 in _form9:
+                _stem9, _cls9, _ends9 = _form9[_nw9]
+                _is_comp9 = _stem9 in _comp_past9
+                _prev_ok9 = (not _is_comp9) or (
+                    prev and _norm_bn(prev) in _conj9)
+                _bnd9 = max(text.rfind(c, 0, st)
+                            for c in "।.!?\n") + 1
+                _sent_toks9 = [t for t in tokens
+                               if _bnd9 <= t[1] < en
+                               and t[3] == "bn"]
+                _subj9 = (_norm_bn(_sent_toks9[0][0])
+                          if _sent_toks9 else "")
+                _want_cls9 = _subj_cls9.get(_subj9)
+                _jodi9 = any(
+                    _norm_bn(t[0]) == _norm_bn("যদি")
+                    for t in _sent_toks9)
+                if _prev_ok9 and _want_cls9 and \
+                        _want_cls9 != _cls9 and not _jodi9:
+                    issues.append(_issue(
+                        st, en, w, "grammar", "bn",
+                        [_norm_bn(_stem9
+                                  + _ends9[_want_cls9])],
+                        severity="warning",
+                        explanation="কর্তা অনুযায়ী ক্রিয়ার "
+                                    "রূপ বদলায় (আমি "
+                                    "করালাম, সে করাল)।"))
         if lang == "en":
             _low7 = w.lower()
             _nl7 = lows[i + 1] if i + 1 < len(lows) else ""

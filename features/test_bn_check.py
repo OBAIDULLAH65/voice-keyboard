@@ -3180,6 +3180,112 @@ def test_teaching_2026_12_23h_ur_ar_round2():
         c.set_languages([])
 
 
+def test_teaching_2026_12_23i_ur_ar_bn_round3():
+    """Urdu/Arabic grammar round 3 + Bengali causative /
+    compound-verb person (warning only): ur relative
+    جو/جس/جن oblique, چکا/چکی/چکے agreement, postposition
+    stacking کے اندر میں; ar إن/أن + attached pronoun,
+    إضافة with place second term, subject-first كان
+    dual/plural; bn causative আমি করালে -> করালাম and
+    compound আমি খেয়ে ফেললে -> ফেললাম (যদি conditional
+    and main-clause future stay clean)."""
+    c = get_checker()
+    ur_bad = (
+        ("جو نے کتاب پڑھی وہ میرا دوست ہے۔", "جس"),
+        ("جو کو کتاب دی وہ آیا۔", "جس"),
+        ("جو میں لکھا ہے وہ پڑھو۔", "جس"),
+        ("جس آیا وہ میرا بھائی ہے۔", "جو"),
+        ("جن لڑکا آیا وہ اچھا ہے۔", "جو"),
+        ("جن کتاب میں لکھا ہے وہ پڑھو۔", "جس"),
+        ("لڑکی کام کر چکا ہے۔", "چکی"),
+        ("لڑکا کام کر چکی ہے۔", "چکا"),
+        ("لڑکے کام کر چکا ہیں۔", "چکے"),
+        ("لڑکیاں کھیل رہا ہیں۔", "رہی ہیں"),
+        ("کتاب کے اندر میں ہے۔", "اندر"),
+        ("میز کے اوپر پر کتاب ہے۔", "اوپر"),
+        ("وہ میرے سامنے میں بیٹھا ہے۔", "سامنے"),
+    )
+    ur_good = (
+        "جس نے کتاب پڑھی وہ میرا دوست ہے۔",
+        "جو آیا وہ میرا بھائی ہے۔",
+        "جن لڑکوں کو بلایا وہ آئے۔",
+        "لڑکی کام کر چکی ہے۔", "لڑکے کام کر چکے ہیں۔",
+        "لڑکیاں کھیل رہی ہیں۔", "کتاب کے اندر ہے۔",
+        "وہ میرے سامنے بیٹھا ہے۔", "وہ میرے ساتھ میں آیا۔",
+        "وہ بعد میں آیا۔", "کتاب میز پر ہے۔",
+    )
+    ar_bad = (
+        ("إن هو طالب مجتهد.", "إنه"),
+        ("إن هي معلمة.", "إنها"),
+        ("إن أنا طالب.", "إنني"),
+        ("أن هو يدرس جيدا.", "أنه"),
+        ("لأن هي مريضة.", "لأنها"),
+        ("الباب المدرسة مفتوح.", "باب"),
+        ("السيارة المعلم جديدة.", "سيارة"),
+        ("الطالبان كان مجتهدين.", "كانا"),
+        ("الطلاب كان مجتهدين.", "كانوا"),
+        ("الطالبات كانت مجتهدات.", "كن"),
+        ("الطالبتان كانت مجتهدتين.", "كانتا"),
+        ("الأخوان أصبح طبيبين.", "أصبحا"),
+    )
+    ar_good = (
+        "إنه طالب مجتهد.", "إنها معلمة.", "إنني طالب.",
+        "باب المدرسة مفتوح.", "الكتاب جديد.",
+        "الكتاب الجديد على المكتب.",
+        "الطالبان كانا مجتهدين.", "الطلاب كانوا مجتهدين.",
+        "الطالبات كن مجتهدات.",
+        "الطالبتان كانتا مجتهدتين.",
+        "كان الطلاب مجتهدين.", "أن يذهب إلى المدرسة.",
+    )
+    bn_bad = (
+        ("আমি তাকে দিয়ে কাজ করালে।", "করালাম"),
+        ("সে তাকে দিয়ে কাজ করালাম।", "করাল"),
+        ("আপনি তাকে দিয়ে কাজ করাল।", "করালেন"),
+        ("তুমি তাকে খাওয়ালাম।", "খাওয়ালে"),
+        ("সে আমাকে পড়াই।", "পড়ায়"),
+        ("আমি খেয়ে ফেললে।", "ফেললাম"),
+        ("সে কাজ করে ফেললাম।", "ফেলল"),
+        ("তুমি বইটা দিয়ে দিলাম।", "দিলে"),
+    )
+    bn_good = (
+        "আমি তাকে দিয়ে কাজ করালাম।",
+        "সে তাকে দিয়ে কাজ করাল।",
+        "আপনি তাকে দিয়ে কাজ করালেন।",
+        "আমি তাকে পড়াই।", "সে আমাকে পড়ায়।",
+        "আমি খেয়ে ফেললাম।", "তারা কাজ করাল।",
+        "আমি যদি তাকে শেখালে সে শিখবে।",
+    )
+    try:
+        c.set_languages(["ur"])
+        for text, want in ur_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ur_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["ar"])
+        for text, want in ar_bad:
+            iss = c.check(text)
+            assert any(i.suggestions[:1] == [want]
+                       and i.severity == "warning"
+                       for i in iss), (text, iss)
+        for text in ar_good:
+            assert not c.check(text), (text, c.check(text))
+        c.set_languages(["bn"])
+        for text, want in bn_bad:
+            iss = c.check(text)
+            assert any(
+                [_norm_bn(x) for x in i.suggestions[:1]]
+                == [_norm_bn(want)]
+                and i.severity == "warning"
+                for i in iss), (text, iss)
+        for text in bn_good:
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
