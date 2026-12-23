@@ -5063,6 +5063,52 @@ def test_teaching_2026_12_24t_bn_en_hi_ur_ar():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_24u_bn_en_hi_ur_ar():
+    """Round 24u: bn কাপ কাপ/গ্লাস গ্লাস + রা-plural; en its
+    fortunately/unfortunately/curiously + adj/article -> it's; hi/ur
+    pronoun + इक्यावनों/बावनों, اکیاونوں/باونوں + singular; ar
+    أنتما + تُ/تَ-past -> dual تما."""
+    c = get_checker()
+    cases = {
+        "bn": ((("কাপ কাপ ছাত্ররা এসেছে।", "ছাত্র"),
+                ("গ্লাস গ্লাস কর্মীরা এসেছে।", "কর্মী")),
+               ("কাপ কাপ মানুষ এসেছে।", "গ্লাস গ্লাস মানুষ এসেছে।")),
+        "hi": ((("वे इक्यावनों कल बैठा।", "बैठे"),
+                ("हम बावनों कल बोला।", "बोले")),
+               ("वे इक्यावनों कल बैठे।", "मैं कल बैठा।")),
+        "ur": ((("وہ اکیاونوں کل بیٹھا۔", "بیٹھے"),
+                ("ہم باونوں کل بولا۔", "بولے")),
+               ("وہ اکیاونوں کل بیٹھے۔", "میں کل بیٹھا۔")),
+        "ar": ((("أنتما ذهبتُ.", "ذهبتما"),
+                ("أنتما كتبتَ.", "كتبتما")),
+               ("أنتما ذهبتما.", "أنا ذهبتُ.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for text in ("Its fortunately a quiet place.",
+                     "Its unfortunately a quiet place.",
+                     "Its curiously a quiet place."):
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+        for text in ("Its fortunately placed handle is clear.",
+                     "Its unfortunately stated purpose is clear.",
+                     "Its curiously polished surface shines."):
+            assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
