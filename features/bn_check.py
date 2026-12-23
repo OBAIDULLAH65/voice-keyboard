@@ -127,7 +127,7 @@ BN_REDUPLICATION = {
     "পৃথক", "সাথে", "দিকে", "পথে", "যার", "তার",
     # Round 13: animal-sound reduplication (ঘেউ ঘেউ).
     "ঘেউ", "মিউ", "কুহু", "হাম্বা", "কিচির", "টিপ", "ঝম",
-    "ঝাঁক", "জোড়া",
+    "ঝাঁক", "জোড়া", "গুচ্ছ", "থোকা",
 }
 # Rough frequency order: also used to rank suggestions, so a typo
 # of a very common word ("teh") suggests that word first ("the"),
@@ -10756,7 +10756,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # participle not in the adjective list).
                 or (nlow in ("often", "usually", "sometimes",
                              "rarely", "frequently",
-                             "generally", "normally") and idx + 2 < len(tokens)
+                             "generally", "normally",
+                             "regularly", "typically",
+                             "commonly") and idx + 2 < len(tokens)
                     and tokens[idx + 2][0].lower() in
                     EN_YOURE_ADJ | {"a", "an", "the", "good",
                                     "bad", "hot", "cold", "big",
@@ -16258,7 +16260,7 @@ def _hi_grammar_issues(text, tokens):
         # -> plural (हम दोनों गया -> गए).
         if fix is None and w in ("आया", "गया", "बैठा",
                                  "खड़ा", "बोला") and \
-                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों","ग्यारहों","बारहों","तेरहों","चौदहों","पंद्रहों","सोलहों","सत्रहों","अठारहों","उन्नीसों","बीसों","इक्कीसों","बाईसों","तेईसों","चौबीसों")) and "ने" not in sw and any(
+                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों","ग्यारहों","बारहों","तेरहों","चौदहों","पंद्रहों","सोलहों","सत्रहों","अठारहों","उन्नीसों","बीसों","इक्कीसों","बाईसों","तेईसों","चौबीसों","पच्चीसों","छब्बीसों")) and "ने" not in sw and any(
                     x in sw for x in
                     ("हम", "वे", "तुम", "आप")):
             fix, why = {"आया": "आए", "गया": "गए",
@@ -16274,7 +16276,7 @@ def _hi_grammar_issues(text, tokens):
                                    "बारहों", "तेरहों", "चौदहों", "पंद्रहों",
                                    "सोलहों", "सत्रहों", "अठारहों", "उन्नीसों",
                                    "बीसों", "इक्कीसों", "बाईसों", "तेईसों",
-                                   "चौबीसों",
+                                   "चौबीसों", "पच्चीसों", "छब्बीसों",
                                    "सभी"):
             if w in _HI_OBLIQUE:
                 fix, why = _HI_OBLIQUE[w], \
@@ -17333,7 +17335,8 @@ def _ur_grammar_issues(text, tokens):
                                    "سترہوں", "اٹھارہوں",
                                    "انیسوں", "بیسوں",
                                    "اکیسوں", "بائیسوں",
-                                   "تئیسوں", "چوبیسوں") and \
+                                   "تئیسوں", "چوبیسوں",
+                                   "پچیسوں", "چھبیسوں") and \
                 nxt not in _UR_POSTPOSITIONS:
             if w in _UR_OBLIQUE:
                 fix, why = _UR_OBLIQUE[w], \
@@ -17396,7 +17399,7 @@ def _ur_grammar_issues(text, tokens):
         # -> plural (ہم دونوں گیا -> گئے).
         if fix is None and w in ("آیا", "گیا", "بیٹھا",
                                  "کھڑا", "بولا") and \
-                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں","گیارہوں","بارہوں","تیرہوں","چودہوں","پندرہوں","سولہوں","سترہوں","اٹھارہوں","انیسوں","بیسوں","اکیسوں","بائیسوں","تئیسوں","چوبیسوں")) and "نے" not in sw and any(
+                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں","گیارہوں","بارہوں","تیرہوں","چودہوں","پندرہوں","سولہوں","سترہوں","اٹھارہوں","انیسوں","بیسوں","اکیسوں","بائیسوں","تئیسوں","چوبیسوں","پچیسوں","چھبیسوں")) and "نے" not in sw and any(
                     x in sw for x in
                     ("ہم", "وہ", "تم", "آپ")):
             fix, why = {"آیا": "آئے", "گیا": "گئے",
@@ -18467,6 +18470,15 @@ def _ar_grammar_issues(text, tokens):
             _stem = w[1:-2]
             fix = ("ي" if prev == "هما" else "ت") + _stem + "ان"
             why = "هما/أنتما مع المضارع: يذهبان/تذهبان."
+        # Round 24h: هما (fem) + fem plural present -> تذهبان.
+        if fix is None and prev == "هما" and w in (
+                "يذهبن", "يكتبن", "يقرأن", "يحضرن",
+                "يلعبن", "يأكلن", "يشربن", "يعملن",
+                "يدرسن", "يسافرن", "يرجعن", "يخرجن",
+                "يدخلن", "يجلسن", "يقفن", "ينمن",
+                "يقمن", "يرين", "يسمعن"):
+            fix = "ت" + w[1:-1] + "ان"
+            why = "هما مع المضارع: تذهبان."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
             g = _ar_gender(prev)
@@ -22004,7 +22016,8 @@ def _teaching_24e_issues(text, tokens):
         prev2 = words[idx - 2] if idx > 1 else ""
         if lang == "bn" and prev2 == prev and prev in (
                 "শত", "হাজার", "লক্ষ", "লাখ", "কোটি",
-                "ডজন", "কুড়ি", "ঝাঁক", "জোড়া") and w in (
+                "ডজন", "কুড়ি", "ঝাঁক", "জোড়া",
+                "গুচ্ছ", "থোকা") and w in (
                 "কর্মীরা", "নারীরা", "পুরুষেরা", "অতিথিরা",
                 "সদস্যরা", "রোগীরা", "ক্রেতারা",
                 "বিক্রেতারা", "ছাত্ররা", "শিক্ষকরা",
