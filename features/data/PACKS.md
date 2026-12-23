@@ -56,7 +56,15 @@ warn on most correct Limbu text), brx (64) and awa (94),
 all below the 100-word starter floor. Still no clean source
 found for gn/nah/vec/rw/ff/fil and the other remaining
 planned languages (no kaikki file, no en.wiktionary lemma
-category — checked 2026-12-23).
+category — checked 2026-12-23). Batch 8 (2026-12-23,
+6 packs) added vec/kbd/rw/gn/nah/zgh from their native
+Wiktionary editions (vec/kbd/rw/gn/nah/zgh.wiktionary.org
+title lists, CC BY-SA 4.0 verified via API rightsinfo on
+each edition; single-token, script-filtered, hyphenated
+compounds excluded; rw 311 and zgh 999 are thin starters).
+Native-edition title lists include some foreign-language
+entries, which only protect words, never flag correct text.
+47 planned languages remain with no clean source found yet.
 Pruning/thin lists
 mean rare words become amber warnings, never red errors.
 
@@ -119,6 +127,7 @@ mean rare words become amber warnings, never red errors.
 | ga | Irish | 119,505→70,000 | 0.27 | wooorm dictionary-ga 3.0.0 (hunspell-gaeilge), GPL-2.0 |
 | gd | Scottish Gaelic | 331,555→70,000 | 0.19 | LibreOffice dictionaries gd_GB, licence in pack dir |
 | gez | Ge'ez | 517→517 | 0.002 | Wiktionary (Ge'ez) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
+| gn | Guarani | 1,827→1,827 | 0.006 | Wiktionary (Guarani) title list via gn.wiktionary.org, CC BY-SA 4.0; wordlist-only |
 | gl | Galician | 58,758→58,758 | 0.39 | LibreOffice dictionaries gl, licence in pack dir |
 | grc | Ancient Greek | 1,382,940→70,000 | 0.197 | GNU Aspell grc 0.02-0 (Perseus data), GPL-3; wordlist-only |
 | grt | Garo | 1,017→1,017 | 0.003 | Wiktionary (Garo) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin starter |
@@ -149,6 +158,7 @@ mean rare words become amber warnings, never red errors.
 | jv | Javanese | 3,216→3,216 | 0.009 | Wiktionary (Javanese) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | ka | Georgian | 143,041→70,000 | 0.28 | wooorm dictionary-ka 2.0.0, MIT |
 | kab | Kabyle | 299→299 | 0.001 | Wiktionary (Kabyle) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
+| kbd | Kabardian | 27,534→27,534 | 0.102 | Wiktionary (Kabardian) title list via kbd.wiktionary.org, CC BY-SA 4.0; wordlist-only |
 | kg | Kongo | 343→343 | 0.001 | Wiktionary (Kongo) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
 | kha | Khasi | 208→208 | 0.001 | Wiktionary (Khasi) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
 | khw | Khowar | 254→254 | 0.001 | Wiktionary (Khowar) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
@@ -189,6 +199,7 @@ mean rare words become amber warnings, never red errors.
 | my | Burmese | 8,493→8,493 | 0.037 | Wiktionary (Burmese) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | myv | Erzya | 3,138→3,138 | 0.01 | Wiktionary (Erzya) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | na | Nauruan | 119→119 | 0.001 | Wiktionary (Nauruan) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
+| nah | Nahuatl | 9,872→9,872 | 0.034 | Wiktionary (Nahuatl) title list via nah.wiktionary.org, CC BY-SA 4.0; wordlist-only |
 | nap | Neapolitan | 3,034→3,034 | 0.008 | Wiktionary (Neapolitan) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | nds | Low German | 9,543→9,296 | 0.042 | wooorm dictionary-nds 2.0.0, GPL-3.0 |
 | ne | Nepali | 34,543→34,543 | 0.15 | LibreOffice dictionaries ne_NP (Madan Puraskar Pustakalaya), LGPL-2.1 |
@@ -212,6 +223,7 @@ mean rare words become amber warnings, never red errors.
 | pt | Portuguese | 312,249→70,000 | 0.34 | LibreOffice dictionaries pt_BR, LGPL-3.0 |
 | qu | Quechua | 281,069→70,000 | 0.167 | Wiktionary (Quechua) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | rap | Rapa Nui | 315→315 | 0.001 | Wiktionary (Rapa Nui) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
+| rw | Kinyarwanda | 311→311 | 0.001 | Wiktionary (Kinyarwanda) title list via rw.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
 | rm | Romansh | 4,777→4,777 | 0.012 | Wiktionary (Romansh) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | ro | Romanian | 173,668→70,000 | 0.23 | LibreOffice dictionaries ro, GPL-2.0/LGPL-2.1/MPL-1.1 |
 | ru | Russian | 146,269→70,000 | 0.29 | LibreOffice dictionaries ru_RU, LGPL-3.0 |
@@ -260,6 +272,7 @@ mean rare words become amber warnings, never red errors.
 | ur | Urdu | 14,302→14,647 | 0.042 | Wiktionary (Urdu) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only; +345 Talkvia-authored common words/names/verb forms (2026-12-22 grammar round) |
 | uz | Uzbek (Cyrillic) | 97,000→70,000 | 0.28 | Debian uzbek-wordlist 0.6, GPL-2+; Cyrillic wordlist (Latin Uzbek planned), wordlist-only |
 | ve | Venda | 382→382 | 0.001 | Wiktionary (Venda) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
+| vec | Venetian | 4,828→4,828 | 0.016 | Wiktionary (Venetian) title list via vec.wiktionary.org, CC BY-SA 4.0; wordlist-only |
 | vi | Vietnamese | 6,631→6,631 | 0.02 | LibreOffice dictionaries vi, GPL-2.0 |
 | wa | Walloon | 108,063→70,000 | 0.174 | GNU Aspell wa 0.50-0, GPL; wordlist-only |
 | wal | Wolaytta | 523→523 | 0.002 | Wiktionary (Wolaytta) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only, thin starter |
@@ -269,6 +282,7 @@ mean rare words become amber warnings, never red errors.
 | yo | Yoruba | 7,574→7,574 | 0.026 | Wiktionary (Yoruba) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 | yua | Yucatec Maya | 501→501 | 0.002 | Wiktionary (Yucatec Maya) lemma list via en.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
 | za | Zhuang | 2,407→2,407 | 0.009 | Wiktionary (Zhuang) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
+| zgh | Moroccan Tamazight | 999→999 | 0.004 | Wiktionary (Moroccan Tamazight) Tifinagh title list via zgh.wiktionary.org, CC BY-SA 4.0; wordlist-only, thin starter |
 | zu | Zulu | 31,211→31,211 | 0.088 | Wiktionary (Zulu) via kaikki.org wiktextract, CC BY-SA 4.0; wordlist-only |
 
 Registry total: {'total': 269, 'status': {'core': 3, 'pack': 141, 'planned': 120, 'segmenter': 3, 'blocked': 2}, 'region': {'asia': 110, 'global': 5, 'europe': 68, 'africa': 36, 'americas': 26, 'oceania': 24}, 'tier': {1: 5, 2: 29, 3: 235}, 'pack_mb_total': 27.8}

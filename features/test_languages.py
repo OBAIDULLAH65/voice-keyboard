@@ -704,5 +704,42 @@ check("batch7 yua ixiʼim no error",
       not [i for i in c.check("ixiʼim") if i.severity == "error"])
 c.set_languages([])
 
+# ---- Language pack batch 8 (2026-12-23): 6 new packs ----
+# vec/kbd/rw/gn/nah/zgh from native Wiktionary editions
+# (title lists, CC BY-SA 4.0 rightsinfo verified per edition;
+# script-filtered, hyphenated compounds excluded).
+_BATCH8 = ["vec", "kbd", "rw", "gn", "nah", "zgh"]
+check("batch8 all pack status",
+      all(_L[code].status == "pack" for code in _BATCH8)
+      and _sum["status"].get("pack", 0) >= 214
+      and _sum["status"].get("planned", 99) <= 47)
+for _code in _BATCH8:
+    c.set_languages([_code, "en"])
+    _chk = c.pack_checker(_code)
+    check(f"batch8 {_code} pack loads",
+          _chk is not None and len(_chk.words) >= 300)
+    _words = sorted(
+        w for w in _chk.words if len(w) >= 5 and all(
+            ch.isalpha() or _ud.category(ch).startswith("M")
+            for ch in w))
+    _step = max(1, len(_words) // 30)
+    _sample = _words[::_step][:30]
+    _fp = [w for w in _sample
+           if [i for i in c.check(w) if i.severity == "error"]]
+    check(f"batch8 {_code} correct FP error 0/{len(_sample)}",
+          not _fp)
+    _caught = _n = 0
+    for _w in [w for w in _sample if len(w) >= 6][:15]:
+        _typo = _w[:len(_w) // 2] + _w[len(_w) // 2 + 1:]
+        if _chk.known(_typo):
+            continue
+        _n += 1
+        _hits = [i for i in c.check(_typo) if i.word == _typo
+                 and i.severity == "warning" and i.suggestions]
+        _caught += bool(_hits)
+    check(f"batch8 {_code} typo warning {_caught}/{_n}",
+          _n == 0 or _caught >= max(1, int(_n * 0.8)))
+c.set_languages([])
+
 print("ALL PASS" if not FAIL else f"FAILURES: {FAIL}")
 sys.exit(1 if FAIL else 0)
