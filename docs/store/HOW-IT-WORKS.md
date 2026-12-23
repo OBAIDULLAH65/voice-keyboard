@@ -39,7 +39,9 @@ Checking is rule- and dictionary-based on your device:
 - English: Hunspell en base plus frequency/context ranking, confusables,
   capitalisation, contractions, a/an, subject–verb, preposition patterns.
 - Hindi: spelling plus gender/number/postposition basics.
-- 208 language packs (211 languages total with the core): dictionary-based spelling with
+- Urdu and Arabic: Tier-1 offline grammar (agreement, pronoun/verb and
+  postposition patterns) plus spelling packs; risky rules are warnings.
+- 214 language packs (217 languages total with the core): dictionary-based spelling with
   suggestions; unknown words in unique-script languages are amber warnings,
   never hard red errors, so correct names are not falsely accused.
 - Design rule: correct spelling must never be flagged or spoiled; risky
@@ -92,9 +94,8 @@ for the offline core.
 
 ## Not included (honest list)
 No plagiarism checker. No AI-text detector. No Mac/mobile/browser-extension
-version yet. Chinese/Japanese checking not yet. Urdu pack pending clean
-licence-verified data (Arabic-script text is recognised and never falsely
-flagged meanwhile).
+version yet. Chinese/Japanese checking not yet (segmenter languages;
+unknown scripts are never falsely flagged as errors).
 
 ## Notes for Microsoft certification reviewers
 - **No account or credentials needed** to test the core app. Install, open
