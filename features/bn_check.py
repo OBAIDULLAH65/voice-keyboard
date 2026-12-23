@@ -1015,10 +1015,28 @@ def _norm_bn(w: str) -> str:
     (U+09AF U+09BC etc.); the Hunspell .dic stores them precomposed
     (U+09DF/U+09DC/U+09DD). NFC does NOT compose these, so map
     explicitly or common words falsely flag."""
-    return (w.replace("\u200c", "").replace("\u200d", "")
+    # RAM5: pure function called ~10k times per token on big
+    # texts (literal slot words rebuilt per token); memoise.
+    # Bounded so a long session cannot grow it without limit.
+    r = _NORM_BN_CACHE.get(w)
+    if r is not None:
+        return r
+    # Fast path: every replacement below needs a nukta
+    # (U+09BC) or a zero-width char; without them w is unchanged.
+    if "\u09bc" not in w and "\u200c" not in w \
+            and "\u200d" not in w:
+        r = w
+    else:
+        r = (w.replace("\u200c", "").replace("\u200d", "")
              .replace("\u09af\u09bc", "\u09df")
              .replace("\u09a1\u09bc", "\u09dc")
              .replace("\u09a2\u09bc", "\u09dd"))
+    if len(_NORM_BN_CACHE) < 8192:
+        _NORM_BN_CACHE[w] = r
+    return r
+
+
+_NORM_BN_CACHE: dict[str, str] = {}
 
 
 BN_COMMON = {_norm_bn(w) for w in BN_COMMON}
@@ -4415,25 +4433,43 @@ EN_JOINED_WORDS = {
 # the repair is common. Correct look-alikes (ক্রিমি cream,
 # ব্যাকরণ, গ্যালন) survive because their repair is not a known
 # common word or the typed form is attested/taught.
+def _prefix_inflected(nw, wordset, suffixes, min_stem=2,
+                      r_vowel=False):
+    """True if some stem in wordset is a proper prefix of nw and
+    the remainder is an inflection suffix. RAM5: enumerating
+    nw's own prefixes (a few set lookups) replaces scanning the
+    whole wordset (checker.extra has ~6.6k words) per unknown
+    word; the result is identical."""
+    for k in range(min_stem, len(nw)):
+        stem = nw[:k]
+        if stem in wordset:
+            rest = nw[k:]
+            if rest in suffixes:
+                return True
+            if r_vowel and rest == "র" and stem.endswith(
+                    ("া", "ি", "ী", "ো", "ু", "ূ", "ে", "য়")):
+                return True
+    return False
+
+
 def _bn_pattern_repairs(nw, checker):
     if checker is None or len(nw) < 2:
         return []
     if nw in checker.extra or nw in BN_COMMON or nw in BN_VARIANTS:
         return []
-    if any(nw.startswith(_e) and nw[len(_e):] in (
-            "এর", "ের", "কে", "য়", "ে", "রা",
-            "দের", "গুলো", "গুলি", "টা", "টি")
-            or (nw.startswith(_e) and nw[len(_e):] == "র"
-                and _e.endswith(("া", "ি", "ী", "ো", "ু",
-                                 "ূ", "ে", "য়")))
-            for _e in checker.extra if len(_e) >= 2):
+    if _prefix_inflected(
+            nw, checker.extra,
+            ("এর", "ের", "কে", "য়", "ে", "রা",
+             "দের", "গুলো", "গুলি", "টা", "টি"),
+            r_vowel=True):
         # Possessive র needs a vowel-final stem (বাবার);
         # হওর/মন্দর are typos, not হও/মন্দ + র.
         return []  # inflected taught word: কূলে, শুকরের
-    if any(nw.startswith(_v) and nw[len(_v):] in (
-            "র", "এর", "ের", "তে", "কে", "য়", "ে", "রা",
-            "দের", "গুলো", "গুলি", "টা", "টি")
-            for _v in BN_VARIANTS):
+    if _prefix_inflected(
+            nw, BN_VARIANTS,
+            ("র", "এর", "ের", "তে", "কে", "য়", "ে", "রা",
+             "দের", "গুলো", "গুলি", "টা", "টি"),
+            min_stem=1):
         return []  # inflected প্রচলিত variant: যাদুঘরে
     # Round 20: dictionary stem + real বিভক্তি is a correct
     # inflected form (ছাত্র+কে), never a pattern repair.
@@ -4960,6 +4996,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                  bn_checker=None, en_checker=None) -> list[Issue]:
     issues: list[Issue] = []
     words = [t[0] for t in tokens]
+    # RAM5: lowered token words, computed once. Several per-token
+    # loops below used to rebuild this list for every token
+    # (O(n^2) on big texts); the list is never mutated.
+    _lows_all_tokens = [t[0].lower() for t in tokens]
     bn_words = [_norm_bn(w) for w, _s, _e, lang in tokens
                 if lang == "bn"]
 
@@ -7641,7 +7681,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             continue
         # Homograph context: lam (flee) in animal/field slot,
         # nee (born) in body slot -> lamb/knee. Warning only.
-        _en_lows = [t[0].lower() for t in tokens]
+        _en_lows = _lows_all_tokens
         if low == "lam" and any(x in _en_lows for x in (
                 "field", "farm", "sheep", "grass", "goat")):
             issues.append(_issue(start, end, w, "homophone",
@@ -10618,7 +10658,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             "did", "do", "does", "will", "can", "could", "may",
             "might", "must", "shall", "should", "would", "is",
             "are", "was", "were", "has", "have", "had")
-        _lows_all = [t[0].lower() for t in tokens]
+        _lows_all = _lows_all_tokens
         _past_time = "yesterday" in _lows_all or "ago" in _lows_all \
             or any(a == "last" and b in (
                 "night", "week", "month", "year", "evening",
@@ -13387,6 +13427,118 @@ def _rule_issues(text: str, tokens, strict: bool,
     _bn_toks24 = [t for t in tokens if t[3] == "bn"]
     _bn_words24 = [_norm_bn(t[0]) for t in _bn_toks24]
 
+    # RAM5: whole-text facts for the _i24 loop, computed once.
+    # They used to be rebuilt/rescanned for every English token
+    # (O(n^2) lower()/set/dict work on big texts); values are
+    # identical and none of them is mutated in the loop.
+    _VERBS24 = _R23_VERBS | set(EN_VERBS) | {
+        "reach", "rain", "snow", "arrive", "live",
+        "stay", "wait", "work", "study", "teach",
+        "learn", "speak", "read", "write", "play",
+        "go", "come", "see", "make", "take", "give",
+        "bring", "buy", "sell", "send", "meet",
+        "visit", "travel", "leave", "return",
+        "start", "stop", "try", "want", "need",
+        "like", "love", "hate", "prefer", "remember",
+        "forget", "begin", "continue", "seem",
+        "appear", "happen", "belong", "depend",
+        "exist", "matter", "contain", "consist",
+        "own", "possess", "understand", "believe",
+        "know", "think", "mean", "show", "call",
+        "ask", "answer", "explain", "describe",
+        "discuss", "mention", "report", "announce",
+        "declare", "admit", "deny", "suggest",
+        "recommend", "advise", "warn", "remind",
+        "invite", "allow", "permit", "forbid",
+        "prevent", "force", "encourage", "persuade",
+        "order", "command", "request", "beg",
+        "urge", "instruct", "direct", "lead",
+        "guide", "agree", "disagree", "hope",
+        "wish", "decide", "plan", "promise",
+        "refuse", "manage", "afford", "choose",
+        "expect", "offer", "prepare", "pretend",
+        "finish", "enjoy", "avoid", "mind",
+        "practice", "practise", "consider",
+        "imagine", "risk", "miss", "keep", "cross",
+        "laugh", "cry", "smile", "listen", "look",
+        "watch", "hear", "feel", "notice", "help",
+        "thank", "open", "close", "wash", "eat",
+        "tell", "say", "fly", "swim", "sing",
+        "drink", "drive", "ride", "break", "grow",
+        "throw", "wear", "tear", "steal", "wake",
+        "freeze", "hide", "bite", "shake", "draw",
+        "become", "build", "spend", "lend", "bend",
+        "fight", "seek", "shine", "shoot", "stick",
+        "strike", "sweep", "weep", "deal", "hang",
+        "slide", "hold", "sit", "stand", "lose",
+        "win", "sleep", "catch", "run", "get",
+        "find", "pay", "have", "do", "be", "repair",
+        "paint", "clean", "fix", "check", "print",
+        "copy", "cut", "put", "set", "hit", "shut",
+        "let", "cost", "hurt", "split", "spread",
+        "cook", "dance", "walk", "talk", "speak",
+        "jump", "climb", "fall", "rise", "die",
+        "live", "born", "marry", "pass", "fail",
+        "join", "enter", "reach", "arrive", "leave",
+        "return", "follow", "answer", "question",
+        "believe", "belong", "matter", "seem",
+        "appear", "sound", "smell", "taste",
+        "look", "feel", "become", "remain", "stay",
+        "grow", "turn", "prove", "happen", "occur",
+        "exist", "depend", "consist", "contain",
+        "include", "involve", "require", "deserve",
+        "lack", "fit", "suit", "match", "equal",
+        "weigh", "measure", "cost", "last"}
+    _PART24 = {
+        "seen": "saw", "gone": "went",
+        "written": "wrote", "done": "did",
+        "eaten": "ate", "taken": "took",
+        "given": "gave", "spoken": "spoke",
+        "broken": "broke", "chosen": "chose",
+        "driven": "drove", "forgotten": "forgot",
+        "known": "knew", "grown": "grew",
+        "thrown": "threw", "flown": "flew",
+        "drawn": "drew", "fallen": "fell",
+        "hidden": "hid", "bitten": "bit",
+        "ridden": "rode", "shaken": "shook",
+        "stolen": "stole", "woken": "woke",
+        "frozen": "froze", "beaten": "beat",
+        "sung": "sang", "begun": "began",
+        "drunk": "drank", "swum": "swam",
+        "worn": "wore", "torn": "tore", "run": "ran",
+        "come": "came", "become": "became",
+        "been": "was", "born": "was born"}
+    _PASTTIME24 = ("yesterday" in _lows_all_tokens
+                   or "ago" in _lows_all_tokens
+                   or any(a == "last" and b in (
+                       "night", "week", "month",
+                       "year", "evening", "morning",
+                       "monday", "tuesday",
+                       "wednesday", "thursday",
+                       "friday", "saturday",
+                       "sunday")
+                       for a, b in zip(
+                           _lows_all_tokens,
+                           _lows_all_tokens[1:])))
+    _marker24 = [k for k, w in enumerate(_lows_all_tokens)
+                 if w in ("yesterday", "ago")
+                 or (w == "last" and k + 1 < len(
+                     _lows_all_tokens)
+                     and _lows_all_tokens[k + 1]
+                     in ("night", "week", "month",
+                         "year", "evening",
+                         "morning"))]
+    _future24 = ("tomorrow" in _lows_all_tokens or any(
+        a == "next" and b in (
+            "week", "month", "year", "monday",
+            "tuesday", "wednesday", "thursday",
+            "friday", "saturday", "sunday")
+        for a, b in zip(_lows_all_tokens,
+                        _lows_all_tokens[1:])))
+    _last_since24 = max(
+        (k for k, w in enumerate(_lows_all_tokens)
+         if w == "since"), default=-1)
+
     for _i24, _t24 in enumerate(tokens):
         _w24, _s24, _e24, _l24 = _t24
         _p24 = tokens[_i24 - 1] if _i24 else None
@@ -13972,65 +14124,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             _nl24 = _n24[0].lower() if _n24 else ""
             _n2l24 = _n2_24[0].lower() if _n2_24 else ""
             _n3l24 = _n3_24[0].lower() if _n3_24 else ""
-            _lows24 = [t[0].lower() for t in tokens]
-            _VERBS24 = _R23_VERBS | set(EN_VERBS) | {
-                "reach", "rain", "snow", "arrive", "live",
-                "stay", "wait", "work", "study", "teach",
-                "learn", "speak", "read", "write", "play",
-                "go", "come", "see", "make", "take", "give",
-                "bring", "buy", "sell", "send", "meet",
-                "visit", "travel", "leave", "return",
-                "start", "stop", "try", "want", "need",
-                "like", "love", "hate", "prefer", "remember",
-                "forget", "begin", "continue", "seem",
-                "appear", "happen", "belong", "depend",
-                "exist", "matter", "contain", "consist",
-                "own", "possess", "understand", "believe",
-                "know", "think", "mean", "show", "call",
-                "ask", "answer", "explain", "describe",
-                "discuss", "mention", "report", "announce",
-                "declare", "admit", "deny", "suggest",
-                "recommend", "advise", "warn", "remind",
-                "invite", "allow", "permit", "forbid",
-                "prevent", "force", "encourage", "persuade",
-                "order", "command", "request", "beg",
-                "urge", "instruct", "direct", "lead",
-                "guide", "agree", "disagree", "hope",
-                "wish", "decide", "plan", "promise",
-                "refuse", "manage", "afford", "choose",
-                "expect", "offer", "prepare", "pretend",
-                "finish", "enjoy", "avoid", "mind",
-                "practice", "practise", "consider",
-                "imagine", "risk", "miss", "keep", "cross",
-                "laugh", "cry", "smile", "listen", "look",
-                "watch", "hear", "feel", "notice", "help",
-                "thank", "open", "close", "wash", "eat",
-                "tell", "say", "fly", "swim", "sing",
-                "drink", "drive", "ride", "break", "grow",
-                "throw", "wear", "tear", "steal", "wake",
-                "freeze", "hide", "bite", "shake", "draw",
-                "become", "build", "spend", "lend", "bend",
-                "fight", "seek", "shine", "shoot", "stick",
-                "strike", "sweep", "weep", "deal", "hang",
-                "slide", "hold", "sit", "stand", "lose",
-                "win", "sleep", "catch", "run", "get",
-                "find", "pay", "have", "do", "be", "repair",
-                "paint", "clean", "fix", "check", "print",
-                "copy", "cut", "put", "set", "hit", "shut",
-                "let", "cost", "hurt", "split", "spread",
-                "cook", "dance", "walk", "talk", "speak",
-                "jump", "climb", "fall", "rise", "die",
-                "live", "born", "marry", "pass", "fail",
-                "join", "enter", "reach", "arrive", "leave",
-                "return", "follow", "answer", "question",
-                "believe", "belong", "matter", "seem",
-                "appear", "sound", "smell", "taste",
-                "look", "feel", "become", "remain", "stay",
-                "grow", "turn", "prove", "happen", "occur",
-                "exist", "depend", "consist", "contain",
-                "include", "involve", "require", "deserve",
-                "lack", "fit", "suit", "match", "equal",
-                "weigh", "measure", "cost", "last"}
+            _lows24 = _lows_all_tokens
 
             def _past24(base):
                 if base in EN_PAST:
@@ -14065,25 +14159,6 @@ def _rule_issues(text: str, tokens, strict: bool,
                     return base[:-1] + "ies"
                 return base + "s"
 
-            _PART24 = {
-                "seen": "saw", "gone": "went",
-                "written": "wrote", "done": "did",
-                "eaten": "ate", "taken": "took",
-                "given": "gave", "spoken": "spoke",
-                "broken": "broke", "chosen": "chose",
-                "driven": "drove", "forgotten": "forgot",
-                "known": "knew", "grown": "grew",
-                "thrown": "threw", "flown": "flew",
-                "drawn": "drew", "fallen": "fell",
-                "hidden": "hid", "bitten": "bit",
-                "ridden": "rode", "shaken": "shook",
-                "stolen": "stole", "woken": "woke",
-                "frozen": "froze", "beaten": "beat",
-                "sung": "sang", "begun": "began",
-                "drunk": "drank", "swum": "swam",
-                "worn": "wore", "torn": "tore", "run": "ran",
-                "come": "came", "become": "became",
-                "been": "was", "born": "was born"}
             _BASEPART24 = {
                 "repair": "repaired", "paint": "painted",
                 "clean": "cleaned", "wash": "washed",
@@ -14123,28 +14198,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "be": "been", "put": "put", "set": "set",
                 "hit": "hit", "shut": "shut", "let": "let",
                 "cost": "cost", "hurt": "hurt"}
-            _PASTTIME24 = ("yesterday" in _lows24
-                           or "ago" in _lows24
-                           or any(a == "last" and b in (
-                               "night", "week", "month",
-                               "year", "evening", "morning",
-                               "monday", "tuesday",
-                               "wednesday", "thursday",
-                               "friday", "saturday",
-                               "sunday")
-                               for a, b in zip(
-                                   _lows24, _lows24[1:])))
-            _SINCE24 = "since" in _lows24[_i24 + 1:]
+            _SINCE24 = _last_since24 > _i24
 
             # present perfect + past-time marker:
             # I have seen him yesterday -> saw.
-            _marker24 = [k for k, w in enumerate(_lows24)
-                         if w in ("yesterday", "ago")
-                         or (w == "last" and k + 1 < len(
-                             _lows24) and _lows24[k + 1]
-                             in ("night", "week", "month",
-                                 "year", "evening",
-                                 "morning"))]
             _same_clause24 = any(
                 not any(w in ("and", "but", "or")
                         for w in _lows24[min(k, _i24):
@@ -14396,12 +14453,6 @@ def _rule_issues(text: str, tokens, strict: bool,
 
             # tomorrow/next + past -> will + base.
             # the next day he came (narrative) clean.
-            _future24 = ("tomorrow" in _lows24 or any(
-                a == "next" and b in (
-                    "week", "month", "year", "monday",
-                    "tuesday", "wednesday", "thursday",
-                    "friday", "saturday", "sunday")
-                for a, b in zip(_lows24, _lows24[1:])))
             if _future24 and _low24 in _EN_PAST_TO_BASE \
                     and _pl24 in ("i", "you", "he", "she",
                                   "we", "they", "it") and \
@@ -20466,6 +20517,7 @@ def unload_checker():
     global _checker_cache
     with _checker_lock:
         _checker_cache = None
+        _NORM_BN_CACHE.clear()  # RAM5: idle RAM
     import gc
     gc.collect()
 
@@ -20511,6 +20563,10 @@ def _get_checker_impl(personal: set[str] | None = None,
         _checker_cache.en.extra |= {
             w.lower() for w in _load_extra("bn_extra.txt")
             if w.isascii() and w.isalpha()}
+        # RAM5: bulk loading filled the _norm_bn memo with
+        # dictionary words; drop them so the bounded cache holds
+        # the rule slot literals that repeat per token instead.
+        _NORM_BN_CACHE.clear()
     else:
         _checker_cache.long_sentence_words = long_sentence_words
         if personal:

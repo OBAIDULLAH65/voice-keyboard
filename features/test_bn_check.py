@@ -3472,6 +3472,54 @@ def test_teaching_2026_12_23k_bn_en_hi_ur_ar_round5():
         c.set_languages([])
 
 
+def test_ram5_big_text_latency():
+    """RAM round 5: big-text check must stay near-linear.
+
+    _rule_issues used to rebuild the lowered token list and
+    rescan whole-text facts for every token (O(n^2): 2000-word
+    English ~2.2s, Bengali ~8.4s locally), _norm_bn ran ~10k
+    times per token unmemoised, and _bn_pattern_repairs scanned
+    all ~6.6k extra words per unknown word. Bounds are generous
+    for slow CI; locally these docs take ~0.5-3.8s."""
+    import time
+
+    from features.bn_check import _NORM_BN_CACHE, _prefix_inflected
+
+    # _norm_bn memo: identical results incl. nukta/ZW cases,
+    # and the cache stays bounded.
+    for raw, want in (("বাংলা", "বাংলা"),
+                      ("য\u09bc", "\u09df"),
+                      ("ড\u09bc", "\u09dc"), ("a\u200cb", "ab"),
+                      ("x\u200dy", "xy"), ("", "")):
+        assert _norm_bn(raw) == want, raw
+        assert _norm_bn(raw) == want, raw  # cached path
+    assert len(_NORM_BN_CACHE) <= 8192
+
+    # Prefix lookup == old whole-set scan semantics.
+    extra = {"বাবা", "কূল", "হও", "শুকর"}
+    assert _prefix_inflected("বাবার", extra, ("এর",), r_vowel=True)
+    assert not _prefix_inflected("হওর", extra, ("এর",),
+                                 r_vowel=True)
+    assert _prefix_inflected("কূলে", extra, ("ে",), r_vowel=True)
+    assert not _prefix_inflected("বাবা", extra, ("এর",),
+                                 r_vowel=True)
+
+    c = get_checker()
+    bn = ("আমি প্রতিদিন সকালে উঠে স্কুলে যাই এবং মন দিয়ে "
+          "পড়াশুনা করি। বাংলাদেশ একটি সুন্দর দেশ যেখানে অনেক "
+          "নদী ও সবুজ মাঠ আছে। ")
+    en = ("I go to school every morning and study with great "
+          "attention. The teacher told us that regular practice "
+          "brings sucess. ")
+    c.check(bn + en)  # warm lazy loads
+    for doc, bound in ((bn * 90, 20.0), (en * 90, 5.0)):
+        t0 = time.perf_counter()
+        issues = c.check(doc)
+        dt = time.perf_counter() - t0
+        assert issues, "seeded typos must still be caught"
+        assert dt < bound, (len(doc.split()), dt, bound)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
