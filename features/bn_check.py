@@ -123,7 +123,7 @@ BN_REDUPLICATION = {
     # Round 3 (2026-12-21): measured correct reduplications in
     # fresh Wikipedia sentences — লক্ষ লক্ষ, হাজার হাজার,
     # স্থানে স্থানে, নিজ নিজ, পৃথক পৃথক, সাথে সাথে.
-    "লক্ষ", "হাজার", "কোটি", "শত", "স্থানে", "জায়গায়", "নিজ",
+    "লক্ষ", "লাখ", "ডজন", "কুড়ি", "হাজার", "কোটি", "শত", "স্থানে", "জায়গায়", "নিজ",
     "পৃথক", "সাথে", "দিকে", "পথে", "যার", "তার",
     # Round 13: animal-sound reduplication (ঘেউ ঘেউ).
     "ঘেউ", "মিউ", "কুহু", "হাম্বা", "কিচির", "টিপ", "ঝম",
@@ -10742,8 +10742,33 @@ def _rule_issues(text: str, tokens, strict: bool,
 ):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("you're")]))
-        elif low == "its" and nlow in ("a", "an", "the", "not",
-                                       "very", "so", "too", "really"):
+        elif low == "its" and (
+                (nlow in ("a", "an", "the", "not", "so", "too",
+                          "really")
+                 and not (nlow == "so" and idx + 2 < len(tokens)
+                          and tokens[idx + 2][0].lower()
+                          == "called"))
+                # its very + noun is correct possessive (its
+                # very existence); flag only very + adjective.
+                or (nlow == "very" and (
+                    idx + 2 >= len(tokens)
+                    or tokens[idx + 2][0].lower() in
+                    EN_YOURE_ADJ | {
+                        "good", "bad", "hot", "cold", "big",
+                        "small", "long", "short", "hard",
+                        "easy", "important", "clear", "true",
+                        "possible", "necessary", "difficult",
+                        "beautiful", "strong", "weak", "fast",
+                        "slow", "high", "low", "full", "empty",
+                        "old", "new", "young", "happy", "sad",
+                        "busy", "quiet", "loud", "bright",
+                        "dark", "heavy", "light", "rich",
+                        "poor", "kind", "nice", "funny",
+                        "serious", "simple", "useful",
+                        "popular", "famous", "common", "rare",
+                        "special", "normal", "natural",
+                        "certain", "likely", "similar",
+                        "different", "much", "well"}))):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("it's")]))
         elif low == "it's" and nlow in EN_POSSESSIVE_NOUNS:
@@ -16221,7 +16246,7 @@ def _hi_grammar_issues(text, tokens):
         # -> plural (हम दोनों गया -> गए).
         if fix is None and w in ("आया", "गया", "बैठा",
                                  "खड़ा", "बोला") and \
-                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों","ग्यारहों","बारहों","तेरहों","चौदहों","पंद्रहों","सोलहों","सत्रहों","अठारहों")) and "ने" not in sw and any(
+                any(x in sw for x in ("दोनों","तीनों","चारों","पाँचों","छहों","सातों","आठों","नौओं","दसों","ग्यारहों","बारहों","तेरहों","चौदहों","पंद्रहों","सोलहों","सत्रहों","अठारहों","उन्नीसों","बीसों")) and "ने" not in sw and any(
                     x in sw for x in
                     ("हम", "वे", "तुम", "आप")):
             fix, why = {"आया": "आए", "गया": "गए",
@@ -16235,7 +16260,8 @@ def _hi_grammar_issues(text, tokens):
                                    "चारों", "पाँचों", "छहों", "सातों",
                                    "आठों", "नौओं", "दसों", "ग्यारहों",
                                    "बारहों", "तेरहों", "चौदहों", "पंद्रहों",
-                                   "सोलहों", "सत्रहों", "अठारहों",
+                                   "सोलहों", "सत्रहों", "अठारहों", "उन्नीसों",
+                                   "बीसों",
                                    "सभी"):
             if w in _HI_OBLIQUE:
                 fix, why = _HI_OBLIQUE[w], \
@@ -17291,7 +17317,8 @@ def _ur_grammar_issues(text, tokens):
                                    "گیارہوں", "بارہوں",
                                    "تیرہوں", "چودہوں",
                                    "پندرہوں", "سولہوں",
-                                   "سترہوں", "اٹھارہوں") and \
+                                   "سترہوں", "اٹھارہوں",
+                                   "انیسوں", "بیسوں") and \
                 nxt not in _UR_POSTPOSITIONS:
             if w in _UR_OBLIQUE:
                 fix, why = _UR_OBLIQUE[w], \
@@ -17354,7 +17381,7 @@ def _ur_grammar_issues(text, tokens):
         # -> plural (ہم دونوں گیا -> گئے).
         if fix is None and w in ("آیا", "گیا", "بیٹھا",
                                  "کھڑا", "بولا") and \
-                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں","گیارہوں","بارہوں","تیرہوں","چودہوں","پندرہوں","سولہوں","سترہوں","اٹھارہوں")) and "نے" not in sw and any(
+                any(x in sw for x in ("دونوں","تینوں","چاروں","پانچوں","چھوں","ساتوں","آٹھوں","نوؤں","دسوں","گیارہوں","بارہوں","تیرہوں","چودہوں","پندرہوں","سولہوں","سترہوں","اٹھارہوں","انیسوں","بیسوں")) and "نے" not in sw and any(
                     x in sw for x in
                     ("ہم", "وہ", "تم", "آپ")):
             fix, why = {"آیا": "آئے", "گیا": "گئے",
@@ -18364,6 +18391,24 @@ def _ar_grammar_issues(text, tokens):
                    "تقفن": "تقفان", "تنمن": "تنامان",
                    "تقمن": "تقومان", "ترين": "تريان",
                    "تسمعن": "تسمعان"}[w]
+            why = "أنتما مع المضارع: تذهبان."
+        # Round 24e: أنتما + أنتِ-form present -> تذهبان.
+        if fix is None and prev == "أنتما" and w in (
+                "تذهبين", "تكتبين", "تقرئين", "تحضرين",
+                "تلعبين", "تأكلين", "تشربين", "تعملين",
+                "تدرسين", "تسافرين", "ترجعين", "تخرجين",
+                "تدخلين", "تجلسين", "تقفين", "تنامين",
+                "تقومين", "ترين", "تسمعين"):
+            fix = {"تذهبين": "تذهبان", "تكتبين": "تكتبان",
+                   "تقرئين": "تقرآن", "تحضرين": "تحضران",
+                   "تلعبين": "تلعبان", "تأكلين": "تأكلان",
+                   "تشربين": "تشربان", "تعملين": "تعملان",
+                   "تدرسين": "تدرسان", "تسافرين": "تسافران",
+                   "ترجعين": "ترجعان", "تخرجين": "تخرجان",
+                   "تدخلين": "تدخلان", "تجلسين": "تجلسان",
+                   "تقفين": "تقفان", "تنامين": "تنامان",
+                   "تقومين": "تقومان", "ترين": "تريان",
+                   "تسمعين": "تسمعان"}[w]
             why = "أنتما مع المضارع: تذهبان."
         # Relative pronoun gender / number.
         if fix is None and w in ("الذي", "التي") and prev:
@@ -20867,6 +20912,7 @@ class BnEnChecker:
         issues += _teaching_24b_issues(text, tokens)
         issues += _teaching_24c_issues(text, tokens)
         issues += _teaching_24d_issues(text, tokens)
+        issues += _teaching_24e_issues(text, tokens)
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -21887,6 +21933,41 @@ def _teaching_24d_issues(text, tokens):
                 severity="warning",
                 explanation="It is বোঝালে it's হয়; "
                             "its মানে তার।"))
+    return issues
+
+def _teaching_24e_issues(text, tokens):
+    """Round 24e (warning only): bn শত শত/হাজার হাজার/
+    লক্ষ লক্ষ + রা-plural -> singular. Listed slots only.
+    (en its+very FP guard + hi/ur 19/20 + ar أنتما ين-form
+    live in their grammar sections.)"""
+    issues = []
+    words = [t[0] for t in tokens]
+    for idx, (w, st, en, lang) in enumerate(tokens):
+        prev = words[idx - 1] if idx else ""
+        prev2 = words[idx - 2] if idx > 1 else ""
+        if lang == "bn" and prev2 == prev and prev in (
+                "শত", "হাজার", "লক্ষ", "লাখ", "কোটি") and w in (
+                "কর্মীরা", "নারীরা", "পুরুষেরা", "অতিথিরা",
+                "সদস্যরা", "রোগীরা", "ক্রেতারা",
+                "বিক্রেতারা", "ছাত্ররা", "শিক্ষকরা",
+                "মানুষেরা", "লোকেরা"):
+            issues.append(_issue(
+                st, en, w, "grammar", "bn",
+                [_norm_bn({"কর্মীরা": "কর্মী",
+                           "নারীরা": "নারী",
+                           "পুরুষেরা": "পুরুষ",
+                           "অতিথিরা": "অতিথি",
+                           "সদস্যরা": "সদস্য",
+                           "রোগীরা": "রোগী",
+                           "ক্রেতারা": "ক্রেতা",
+                           "বিক্রেতারা": "বিক্রেতা",
+                           "ছাত্ররা": "ছাত্র",
+                           "শিক্ষকরা": "শিক্ষক",
+                           "মানুষেরা": "মানুষ",
+                           "লোকেরা": "লোক"}[w])],
+                severity="warning",
+                explanation="শত শত-এর পরে একবচন বসে "
+                            "(শত শত কর্মী)।"))
     return issues
 
 def _load_extra(name: str) -> set[str]:
