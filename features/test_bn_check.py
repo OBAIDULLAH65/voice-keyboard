@@ -3392,6 +3392,86 @@ def test_teaching_2026_12_23j_ur_ar_bn_round4():
         c.set_languages([])
 
 
+def test_teaching_2026_12_23k_bn_en_hi_ur_ar_round5():
+    """Round 23k (warning only): bn কে/কার/যার + দিয়ে,
+    কে + সাথে/কাছে, খানা/খানি stacking, present-perfect
+    person (আমি পড়েছে -> পড়েছি); en requested for,
+    succeeded to -> in -ing, join together, Much/Many
+    capital top-1; hi future gender (लड़की जाएगा ->
+    जाएगी), किताबें था -> थीं; ur compound لیا/لی object
+    gender, کتابیں تھا -> تھیں, کمرا تھی -> تھا; ar كان
+    predicate accusative (كان الطالب مجتهد -> مجتهدا).
+    Correct আমি জানি সে এসেছে / a request for / वह जाएगी /
+    كان الطالب في المدرسة stay clean."""
+    c = get_checker()
+    cases = {
+        "bn": (
+            (("আমি বইটা পড়েছে।", "পড়েছি"),
+             ("তারা বইটা পড়েছি।", "পড়েছে"),
+             ("তুমি চিঠিটা লিখেছে।", "লিখেছো"),
+             ("আপনি ভাত খেয়েছি।", "খেয়েছেন"),
+             ("কে দিয়ে কাজটা করালে?", "কাকে"),
+             ("যার দিয়ে কাজটা করালে?", "যাকে"),
+             ("কে সাথে যাবে?", "কার"),
+             ("কে কাছে বইটা আছে?", "কার"),
+             ("একখানাটা বই দাও।", "একখানা"),
+             ("একখানিগুলো বই দাও।", "একখানি")),
+            ("আমি বইটা পড়েছি।", "সে ভাত খেয়েছে।",
+             "আমি জানি সে এসেছে।", "আমার বইটা পড়েছে।",
+             "কাকে দিয়ে কাজটা করালে?", "কার সাথে যাবে?",
+             "একখানা বই দাও।", "তিনখানা বই কিনলাম।")),
+        "en": (
+            (("Much students came today.", "Many"),
+             ("Many water is in the tank.", "Much"),
+             ("He requested for help.", "requested"),
+             ("He succeeded to pass.", "in passing"),
+             ("Join together with us.", "Join")),
+            ("Many students came today.",
+             "Much water is in the tank.",
+             "A request for help came.",
+             "He succeeded in passing.", "Join us.")),
+        "hi": (
+            (("लड़की कल जाएगा।", "जाएगी"),
+             ("लड़का कल जाएगी।", "जाएगा"),
+             ("बहन कल जाएगा।", "जाएगी"),
+             ("किताबें मेज़ पर था।", "थीं")),
+            ("लड़की कल जाएगी।", "लड़का कल जाएगा।",
+             "वह कल जाएगी।", "किताबें मेज़ पर थीं।")),
+        "ur": (
+            (("اس نے کتاب پڑھ لیا ہے۔", "لی"),
+             ("اس نے کام کر لی ہے۔", "لیا"),
+             ("کتابیں میز پر تھا۔", "تھیں"),
+             ("کمرا بڑا تھی۔", "تھا"),
+             ("چٹھی میز پر تھا۔", "تھی")),
+            ("اس نے کتاب پڑھ لی ہے۔",
+             "اس نے کام کر لیا ہے۔",
+             "کتابیں میز پر تھیں۔", "کمرا بڑا تھا۔",
+             "چٹھی میز پر تھی۔")),
+        "ar": (
+            (("كان الطالب مجتهد.", "مجتهدا"),
+             ("كان الجو بارد.", "باردا"),
+             ("أصبح الجو بارد.", "باردا"),
+             ("الدرس كان سهل.", "سهلا")),
+            ("كان الطالب مجتهدا.", "كان الجو باردا.",
+             "كان الطالب في المدرسة.", "إنكم حاضرون.",
+             "إنكما حاضران.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any(
+                    [_norm_bn(x) for x in i.suggestions[:1]]
+                    == [_norm_bn(want)]
+                    and i.severity == "warning"
+                    for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

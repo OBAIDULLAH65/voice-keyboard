@@ -10974,13 +10974,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "milk", "work", "weather", "music", "oil",
                 "electricity", "bread", "butter"}:
             issues.append(_issue(start, end, w, "uncountable",
-                                 "en", [_cap("much")]))
+                                 "en", [_cap("much")],
+                                 severity="warning"))
         if low == "much" and nlow in (
                 "books", "people", "students", "children", "days",
                 "years", "friends", "cars", "houses", "problems",
                 "questions", "words", "things", "members"):
             issues.append(_issue(start, end, w, "uncountable",
-                                 "en", [_cap("many")]))
+                                 "en", [_cap("many")],
+                                 severity="warning"))
         # since + duration -> for (since two years -> for...)
         if low == "since" and nlow in (
                 "two", "three", "four", "five", "six", "seven",
@@ -12506,6 +12508,9 @@ def _rule_issues(text: str, tokens, strict: bool,
         s0, e0 = tok[1], tok[2]
         for i in issues:
             if i.start == s0:
+                if fix and tok[0][:1].isupper() and \
+                        fix[:1].islower():
+                    fix = fix[:1].upper() + fix[1:]
                 if fix and (not i.suggestions
                             or i.suggestions[0] != fix):
                     if fix in i.suggestions:
@@ -16163,6 +16168,48 @@ def _hi_grammar_issues(text, tokens):
             elif _obj in _masc_obj and w in ("दी", "ली"):
                 fix, why = {"दी": "दिया", "ली": "लिया"}[w], \
                     "पुल्लिंग कर्म के साथ दिया/लिया आता है।"
+        # --- round 23k: future gender with known-gender
+        # subject noun (लड़की कल जाएगा -> जाएगी; लड़का कल
+        # जाएगी -> जाएगा). Pronoun subjects (वह जाएगा/जाएगी)
+        # have unknown gender and never match; plural
+        # subjects (लड़कियाँ) are skipped.
+        _fut_stems = ("जाए", "आए", "करे", "खाए", "पढ़े",
+                      "लिखे", "देखे", "खेले", "सोए", "उठे",
+                      "बैठे", "दौड़े", "हँसे", "रोए", "बोले",
+                      "सुने", "रहे", "बने", "खरीदे", "बेचे",
+                      "पीए", "गाए", "नाचे", "चले", "भागे",
+                      "लाए", "भेजे", "खोले", "बुलाए", "सीखे")
+        if fix is None and len(w) > 2 and \
+                w[:-2] in _fut_stems and \
+                w.endswith(("गा", "गी")) and \
+                "ने" not in _before and \
+                not any(x.endswith(("ियाँ", "ें"))
+                        for x in _before[:3]):
+            _sg = subject_gender(i)
+            if _sg == "f" and w.endswith("गा"):
+                fix, why = w[:-2] + "गी", \
+                    "स्त्रीलिंग कर्ता के साथ भविष्यत् -गी " \
+                    "आता है (लड़की जाएगी)।"
+            elif _sg == "m" and w.endswith("गी"):
+                fix, why = w[:-2] + "गा", \
+                    "पुल्लिंग कर्ता के साथ भविष्यत् -गा " \
+                    "आता है (लड़का जाएगा)।"
+        # Feminine-plural subject + था/थी -> थीं (किताबें
+        # मेज़ पर था -> थीं); overrides the singular था->थी
+        # gender fix for the same token.
+        _fem_pl_subj = ("किताबें", "लड़कियाँ", "गाड़ियाँ",
+                        "बसें", "ट्रेनें", "कुर्सियाँ", "मेज़ें",
+                        "खिड़कियाँ", "दीवारें", "बातें",
+                        "कहानियाँ", "चिट्ठियाँ", "तस्वीरें",
+                        "दुकानें", "सड़कें", "नदियाँ", "भाषाएँ",
+                        "कक्षाएँ", "परीक्षाएँ", "नौकरियाँ",
+                        "समस्याएँ", "योजनाएँ", "रातें", "औरतें",
+                        "बहनें", "बेटियाँ", "गायें", "बकरियाँ")
+        if w in ("था", "थी", "थे") and _before and \
+                _before[0] in _fem_pl_subj and \
+                "ने" not in _before:
+            fix, why = "थीं", \
+                "स्त्रीलिंग बहुवचन के साथ थीं आता है।"
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -17161,6 +17208,47 @@ def _ur_grammar_issues(text, tokens):
             span = (ur[i - 1][1], en, prev + " " + w)
             fix, why = prev, \
                 "نہیں کے ساتھ حال کا ہے/ہوں نہیں لگتا۔"
+        # --- round 23k: compound-verb gender: نے + object +
+        # stem + لیا/لی must match object gender (کتاب پڑھ
+        # لیا ہے -> لی; کام کر لی ہے -> لیا).
+        if fix is None and w in ("لیا", "لی") and prev in (
+                "لکھ", "کھا", "کھول", "پی", "پڑھ", "کر", "بنا",
+                "رکھ", "بھیج", "خرید", "دیکھ", "سن", "بول",
+                "گا", "بجا", "چل", "اٹھا", "گرا", "پکا", "کاٹ",
+                "دھو", "پہن", "سیکھ", "بیچ") and \
+                "نے" in _before:
+            _fem_o = _UR_FEM_NOUNS | {"چٹھی", "کہانی", "گاڑی"}
+            _masc_o = _UR_MASC_NOUNS | {"کام", "خط", "کھانا",
+                                        "گھر", "کمرا"}
+            _obj = next((x for x in reversed(_before)
+                         if x in _fem_o or x in _masc_o), None)
+            if _obj in _fem_o and w == "لیا":
+                fix, why = "لی", \
+                    "مؤنث مفعول کے ساتھ لی آتا ہے۔"
+            elif _obj in _masc_o and w == "لی":
+                fix, why = "لیا", \
+                    "مذکر مفعول کے ساتھ لیا آتا ہے۔"
+        # Feminine-plural subject + تھا/تھی/تھے -> تھیں
+        # (کتابیں میز پر تھا -> تھیں); overrides singular fix.
+        if w in ("تھا", "تھی", "تھے") and _before and \
+                _before[0] in _UR_FEM_PLURAL_SUBJ and \
+                "نے" not in _before:
+            fix, why = "تھیں", \
+                "مؤنث جمع کے ساتھ تھیں آتا ہے۔"
+        # First-noun gender + تھا/تھی (کمرا بڑا تھی -> تھا;
+        # چٹھی میز پر تھا -> تھی). Possessive کا/کی/کے head
+        # changes the subject, so those never match.
+        if fix is None and w in ("تھا", "تھی") and _before \
+                and "نے" not in _before and not any(
+                    x in ("کا", "کی", "کے") for x in _before):
+            if _before[0] in _UR_MASC_NOUNS | {"کمرا"} \
+                    and w == "تھی":
+                fix, why = "تھا", \
+                    "مذکر فاعل کے ساتھ تھا آتا ہے۔"
+            elif _before[0] in _UR_FEM_NOUNS | {"چٹھی"} \
+                    and w == "تھا":
+                fix, why = "تھی", \
+                    "مؤنث فاعل کے ساتھ تھی آتا ہے۔"
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -17983,6 +18071,25 @@ def _ar_grammar_issues(text, tokens):
                 (w, _cls10) in _yazal10:
             fix, why = _yazal10[(w, _cls10)], \
                 "لا يزال توافق اسمها في العدد: يزالون/يزلن."
+        # --- round 23k: كان/أصبح/صار/ليس + subject +
+        # indefinite masculine adjective predicate takes
+        # accusative ا (كان الطالب مجتهد -> مجتهدا; أصبح
+        # الجو بارد -> باردا). Definite predicate, في-phrase
+        # and feminine ة predicate never match the listed
+        # masculine adjectives.
+        _kana_sis = ("كان", "أصبح", "صار", "ليس", "ظل",
+                     "بات", "أمسى", "أضحى")
+        if fix is None and w in _AR_ADJ_PAIRS and (
+                (_prev2_10 in _kana_sis and prev and (
+                    prev in _AR_MASC_NOUNS
+                    or prev in _AR_FEM_NOUNS
+                    or prev.startswith("ال")))
+                or (prev in _kana_sis and _prev2_10 and (
+                    _prev2_10 in _AR_MASC_NOUNS
+                    or _prev2_10 in _AR_FEM_NOUNS
+                    or _prev2_10.startswith("ال")))):
+            fix, why = w + "ا", \
+                "خبر كان منصوب: كان الطالب مجتهدا."
         if fix:
             add(span[0], span[1], span[2], fix, why)
     return issues
@@ -19594,6 +19701,106 @@ def _bn_en_extra_issues(text, tokens):
                     explanation="संख्या के बाद स्त्रीलिंग "
                                 "बहुवचन आता है (तीन "
                                 "किताबें हैं)।"))
+    # --- round 23k: bn কে/কার/যার + দিয়ে, কে + সাথে/কাছে,
+    # খানা/খানি classifier stacking, present-perfect person;
+    # en requested for, succeeded to, join together.
+    # Warning only, accept-only.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        nxt_tok = tokens[i + 1] if i + 1 < len(tokens) else None
+        nxt_w = nxt_tok[0] if nxt_tok else ""
+        if lang == "bn":
+            _case23k = {("কে", "দিয়ে"): "কাকে",
+                        ("কার", "দিয়ে"): "কাকে",
+                        ("যার", "দিয়ে"): "যাকে",
+                        ("কে", "সাথে"): "কার",
+                        ("কে", "কাছে"): "কার",
+                        ("কে", "জন্য"): "কার"}
+            if (w, nxt_w) in _case23k:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn(_case23k[(w, nxt_w)])],
+                    severity="warning",
+                    explanation="দিয়ে-এর আগে কাকে/যাকে, "
+                                "সাথে/কাছে-এর আগে কার বসে।"))
+            _m23k = re.fullmatch(
+                r"(এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ)"
+                r"(খানা|খানি)(টা|গুলো|গুলোতে)", w)
+            if _m23k:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn(_m23k.group(1)
+                              + _m23k.group(2))],
+                    severity="warning",
+                    explanation="খানা/খানি-র পরে আবার "
+                                "টা/গুলো বসে না।"))
+            # Present-perfect person: nearest pronoun subject
+            # decides -এছি/-এছো/-এছে/-এছেন (আমি পড়েছে ->
+            # পড়েছি; তুমি লিখেছে -> লিখেছো). No pronoun in
+            # the clause (আমার বইটা পড়েছে) never matches.
+            _perf = {"আমি": "েছি", "আমরা": "েছি",
+                     "তুমি": "েছো", "তোমরা": "েছো",
+                     "আপনি": "েছেন", "আপনারা": "েছেন",
+                     "তিনি": "েছেন", "সে": "েছে",
+                     "তারা": "েছে"}
+            for _end in ("েছেন", "েছি", "েছো", "েছে"):
+                if w.endswith(_end) and \
+                        len(w) > len(_end) + 1:
+                    _subj = None
+                    for _t in reversed(tokens[max(0, i - 5):i]):
+                        if _t[3] != "bn":
+                            break
+                        if _t[0] in _perf:
+                            _subj = _t[0]
+                            break
+                    if _subj and _perf[_subj] != _end:
+                        issues.append(_issue(
+                            st, en, w, "grammar", "bn",
+                            [_norm_bn(w[:-len(_end)]
+                                      + _perf[_subj])],
+                            severity="warning",
+                            explanation="কর্তা অনুযায়ী "
+                                        "এছি/এছো/এছে/এছেন "
+                                        "বসে।"))
+                    break
+        if lang == "en":
+            low = w.lower()
+            nlow = nxt_w.lower()
+            prev_w = words[i - 1].lower() if i else ""
+            if low in ("requested", "requesting") and \
+                    nlow == "for" and nxt_tok:
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w,
+                    "grammar", "en", [low],
+                    severity="warning",
+                    explanation="Request verb-এর পরে for "
+                                "বসে না (requested help)।"))
+            if low in ("succeed", "succeeds", "succeeded",
+                       "succeeding") and nlow == "to" and \
+                    i + 2 < len(tokens) and \
+                    tokens[i + 2][0].lower() in (
+                        _EN_BASE_VERBS | {"pass", "win", "get",
+                                          "reach", "finish",
+                                          "complete", "escape",
+                                          "survive",
+                                          "qualify"}):
+                _v = tokens[i + 2][0].lower()
+                issues.append(_issue(
+                    tokens[i + 1][1], tokens[i + 2][2],
+                    nxt_w + " " + tokens[i + 2][0],
+                    "grammar", "en", ["in " + _en_ing(_v)],
+                    severity="warning",
+                    explanation="Succeed-এর পরে in + "
+                                "-ing বসে (succeeded in "
+                                "passing)।"))
+            if low == "join" and nlow == "together" and \
+                    nxt_tok:
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w,
+                    "wordiness", "en",
+                    ["Join" if w[:1].isupper() else "join"],
+                    severity="warning",
+                    explanation="Join মানেই একসঙ্গে; "
+                                "together বাড়তি।"))
     return issues
 
 
