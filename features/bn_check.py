@@ -6073,7 +6073,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                         and not (_nw2 in {_norm_bn(x) for x in (
                             "সঙ্গে", "সাথে")} and idx + 2
                             < len(tokens) and _norm_bn(
-                                tokens[idx + 2][0]) == _nw2):
+                                tokens[idx + 2][0]) == _nw2) \
+                        and not (idx + 2 < len(tokens)
+                                 and _norm_bn(
+                                     tokens[idx + 2][0])
+                                 == _norm_bn("থেকে")):
                     # সঙ্গে সঙ্গে / সাথে সাথে = immediately,
                     # not possessive postposition.
                     _r18bn(_PRON21[w], "grammar")
@@ -6778,6 +6782,13 @@ def _rule_issues(text: str, tokens, strict: bool,
             # -> ঢাকা থেকে (ঢাকায় থেকে কাজ করছি = staying, safe
             # because no motion verb follows).
             if _nxt_bn == _norm_bn("থেকে") and \
+                    nw not in {_norm_bn(x) for x in (
+                        # adverbial locatives are correct
+                        # with থেকে (বাইরে/দূরে থেকে এল)
+                        "বাইরে", "দূরে", "কাছে", "উপরে",
+                        "নিচে", "ভিতরে", "ভেতরে", "সামনে",
+                        "পেছনে", "মাঝে", "মধ্যে", "ওপরে",
+                        "আশেপাশে", "চারদিকে")} and \
                     nw.endswith(tuple(_norm_bn(x) for x in (
                         "তে", "য়", "ে"))) and len(nw) >= 4 and \
                     any(_norm_bn(t[0]) in {_norm_bn(x) for x in (
@@ -6785,7 +6796,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "এল", "এলেন", "এসে", "গেল", "গেলাম",
                         "গিয়েছিল", "গিয়েছিলাম", "ফিরল",
                         "ফিরলাম", "বের", "আসব", "আসবে",
-                        "যাব", "যাবে")}
+                        "যাব", "যাবে", "ফিরেছে", "ফিরেছি",
+                        "ফিরেছেন", "ফিরেছো", "এসেছো",
+                        "গেছে", "গেছি", "গেছেন", "এলো",
+                        "আসছে", "আসছি", "যাচ্ছে", "যাচ্ছি",
+                        "ফিরছে", "ফিরছি")}
                         for t in tokens[idx + 2:idx + 7]):
                 _stem = nw
                 for _suf in ("তে", "য়", "ে"):
@@ -13511,7 +13526,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                                             "জানি", "জানো",
                                             "জানে", "জানেন",
                                             "করি", "করো",
-                                            "করে", "করেন")}:
+                                            "করে", "করেন")} \
+                    and _nw3_24 not in {_norm_bn(x)
+                                        for x in (
+                                            "থেকে", "দিয়ে",
+                                            "কাছে", "জন্য",
+                                            "সাথে", "সঙ্গে",
+                                            "মতো", "দিকে",
+                                            "উপরে", "নিচে",
+                                            "ভিতরে", "বাইরে",
+                                            "সামনে", "পেছনে",
+                                            "মধ্যে", "আগে",
+                                            "পরে", "পর্যন্ত",
+                                            "প্রতি", "উপর")}:
                 _r23(_t24, _POSS24[_nw24], "grammar")
 
             # honorific possessive + নিজের (coreference):
@@ -15565,6 +15592,7 @@ def _hi_grammar_issues(text, tokens):
         # initial subject, object between, transitive perfective,
         # no ने anywhere in the sentence.
         if fix is None and w in _HI_TRANS_PERF and "ने" not in sw \
+                and "कि" not in sw \
                 and not any(x in _HI_ERGATIVE for x in sw) \
                 and not (w in ("की", "दी", "ली", "पी") and nxt
                          not in ("है", "हैं", "था", "थी", "")) \
@@ -15689,7 +15717,11 @@ def _hi_grammar_issues(text, tokens):
         # मैं जाता है -> मैं जाता हूँ; लड़के खेल रहा है -> रहे हैं.
         if fix is None and nxt in ("है", "हैं", "हूँ", "हो") and (
                 w in _HI_HAB_M | _HI_HAB_F | _HI_HAB_P or
-                w in ("रहा", "रही", "रहे")):
+                w in ("रहा", "रही", "रहे")) and not (
+                # चाहता है कि तुम जाते हो: subjunctive
+                # rule (2026-12-23f) owns this slot.
+                "कि" in sw and any(x in sw for x in (
+                    "चाहता", "चाहती", "चाहते"))):
             pron = subject_pronoun(i)
             stem = w[:-1] if w in _HI_HAB_M | _HI_HAB_F | \
                 _HI_HAB_P else None
@@ -18222,6 +18254,209 @@ def _bn_en_extra_issues(text, tokens):
                                         "साथ वर्तमान काल "
                                         "होता है (रोज़ "
                                         "जाता है)।"))
+        # --- 2026-12-23f teaching: bn infinitive+জন্য /
+        # ordinal / passive person / গুলোটি stacking, en
+        # instrument by->with, at+weekday, on the morning,
+        # hi oblique-plural subject, कि subjunctive,
+        # missing ं before postposition (warning only) ---
+        if lang == "bn":
+            _nw6 = _norm_bn(w)
+            _nn6 = _norm_bn(nxt_w) if nxt_tok and \
+                nxt_tok[3] == "bn" else ""
+            _inf6 = {"খেতে": "খাওয়ার", "পড়তে": "পড়ার",
+                     "খেলতে": "খেলার", "দেখতে": "দেখার",
+                     "যেতে": "যাওয়ার", "আসতে": "আসার",
+                     "করতে": "করার", "লিখতে": "লেখার",
+                     "শিখতে": "শেখার", "কিনতে": "কেনার",
+                     "বসতে": "বসার", "ঘুমাতে": "ঘুমানোর",
+                     "হাঁটতে": "হাঁটার", "গাইতে": "গাওয়ার",
+                     "নাচতে": "নাচার", "রাঁধতে": "রাঁধার",
+                     "খাওয়াতে": "খাওয়ানোর",
+                     "পড়াতে": "পড়ানোর", "শুনতে": "শোনার",
+                     "বলতে": "বলার", "চলতে": "চলার",
+                     "থাকতে": "থাকার", "দিতে": "দেওয়ার",
+                     "নিতে": "নেওয়ার", "পেতে": "পাওয়ার"}
+            _inf6 = {_norm_bn(k): _norm_bn(v)
+                     for k, v in _inf6.items()}
+            if _nw6 in _inf6 and _nn6 == _norm_bn("জন্য") \
+                    and nxt_tok:
+                issues.append(_issue(
+                    st, nxt_tok[2], w + " " + nxt_w,
+                    "grammar", "bn",
+                    [_inf6[_nw6] + " " + _norm_bn("জন্য")],
+                    severity="warning",
+                    explanation="জন্য-এর আগে ক্রিয়ার "
+                                "ষষ্ঠী রূপ বসে "
+                                "(খাওয়ার জন্য)।"))
+            _ord6 = {"একতম": "প্রথম", "দুইতম": "দ্বিতীয়",
+                     "তিনতম": "তৃতীয়", "চারতম": "চতুর্থ",
+                     "পাঁচতম": "পঞ্চম", "ছয়তম": "ষষ্ঠ",
+                     "সাততম": "সপ্তম", "আটতম": "অষ্টম",
+                     "নয়তম": "নবম", "দশতম": "দশম"}
+            _ord6 = {_norm_bn(k): _norm_bn(v)
+                     for k, v in _ord6.items()}
+            if _nw6 in _ord6:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_ord6[_nw6]], severity="warning",
+                    explanation="ক্রমবাচক শব্দের প্রমিত "
+                                "রূপ এটি।"))
+            if _nw6 in {_norm_bn(x) for x in (
+                    "হয়েছি", "হয়েছো", "হয়েছিস",
+                    "হয়েছেন")} and _norm_bn(prev) in {
+                    _norm_bn(x) for x in (
+                        "করা", "লেখা", "দেওয়া", "পাঠানো",
+                        "বলা", "কেনা", "বানানো", "ছাপা",
+                        "রান্না", "শেষ", "ঠিক", "বন্ধ",
+                        "খোলা")}:
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn("হয়েছে")],
+                    severity="warning",
+                    explanation="কর্মবাচ্যে হয়েছে বসে "
+                                "(কাজটা করা হয়েছে)।"))
+            for _suf6 in ("গুলোটি", "গুলোটা"):
+                _ns6 = _norm_bn(_suf6)
+                if _nw6.endswith(_ns6) and \
+                        len(_nw6) > len(_ns6):
+                    issues.append(_issue(
+                        st, en, w, "grammar", "bn",
+                        [_nw6[:-2]], severity="warning",
+                        explanation="গুলো-এর পরে টি/টা "
+                                    "বসে না।"))
+                    break
+        if lang == "en":
+            _low6 = w.lower()
+            _nl6 = lows[i + 1] if i + 1 < len(lows) else ""
+            _n26 = lows[i + 2] if i + 2 < len(lows) else ""
+            _inst6 = ("pen", "pencil", "knife", "brush",
+                      "key", "spoon", "fork", "scissors",
+                      "hammer", "needle", "stick")
+            if _low6 == "by" and any(x in (
+                    "written", "cut", "painted", "drawn",
+                    "opened", "locked", "eaten", "signed",
+                    "drew", "ate", "wrote", "paints",
+                    "writes", "cuts")
+                    for x in lows[max(0, i - 5):i]) \
+                    and (_nl6 in _inst6 or (
+                        _nl6 in ("a", "an", "the")
+                        and _n26 in _inst6)):
+                issues.append(_issue(
+                    st, en, w, "grammar", "en", ["with"],
+                    severity="warning",
+                    explanation="যন্ত্র বোঝালে by নয়, "
+                                "with বসে (written "
+                                "with a pen)।"))
+            if _low6 == "at" and _nl6 in (
+                    "monday", "tuesday", "wednesday",
+                    "thursday", "friday", "saturday",
+                    "sunday"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "en", ["on"],
+                    severity="warning",
+                    explanation="বারের আগে on বসে "
+                                "(on Friday)।"))
+            if _low6 == "on" and _nl6 == "the" and \
+                    _n26 in ("morning", "afternoon",
+                             "evening"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "en", ["in"],
+                    severity="warning",
+                    explanation="in the morning/"
+                                "afternoon/evening "
+                                "বসে।"))
+        if lang == "hi":
+            _n16 = words[i + 1] if i + 1 < len(words) else ""
+            _obl6 = {"लड़कों": "लड़के", "छात्रों": "छात्र",
+                     "बच्चों": "बच्चे", "लोगों": "लोग",
+                     "दोस्तों": "दोस्त",
+                     "लड़कियों": "लड़कियाँ",
+                     "किताबों": "किताबें",
+                     "मज़दूरों": "मज़दूर",
+                     "किसानों": "किसान",
+                     "महिलाओं": "महिलाएँ",
+                     "गाँवों": "गाँव", "शहरों": "शहर"}
+            if w in _obl6 and _n16 in (
+                    "आए", "गए", "आईं", "गईं", "हैं", "थे",
+                    "खेल", "पढ़", "खड़े", "बैठे", "रहे",
+                    "रही", "कर", "खा", "पी", "सो", "उठे",
+                    "चले", "अच्छे", "बड़े", "छोटे", "खुश",
+                    "आया", "गया"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "hi",
+                    [_obl6[w]], severity="warning",
+                    explanation="परसर्ग के बिना कर्ता "
+                                "का सीधा बहुवचन आता "
+                                "है (लड़के आए)।"))
+            _noan6 = {"लड़को": "लड़कों", "बच्चो": "बच्चों",
+                      "छात्रो": "छात्रों",
+                      "दोस्तो": "दोस्तों",
+                      "किताबो": "किताबों",
+                      "लड़कियो": "लड़कियों",
+                      "लोगो": "लोगों"}
+            if w in _noan6 and _n16 in (
+                    "को", "ने", "में", "से", "पर", "के",
+                    "की", "का", "द्वारा", "लिए"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "hi",
+                    [_noan6[w]], severity="warning",
+                    explanation="परसर्ग से पहले "
+                                "बहुवचन में ं लगता "
+                                "है (लड़कों को)।"))
+            # चाहता है कि तुम जाते हो -> जाओ (subjunctive)
+            _pron6 = prev if prev in (
+                "मैं", "तुम", "वह", "यह", "हम", "आप",
+                "वे", "ये") else ""
+            _ki6 = words[i - 2] if i >= 2 else ""
+            if _pron6 and _ki6 == "कि" and any(
+                    x in words[:i - 2] for x in (
+                        "चाहता", "चाहती", "चाहते")) \
+                    and _n16 in ("है", "हैं", "हूँ", "हो"):
+                _stem6 = None
+                for _s6 in ("जा", "आ", "कर", "पढ़", "खा",
+                            "दे", "ले", "रह", "बोल", "खेल",
+                            "सीख", "लिख", "देख", "सुन",
+                            "पी", "सो", "उठ", "बैठ", "चल",
+                            "मिल"):
+                    if w in (_s6 + "ता", _s6 + "ते",
+                             _s6 + "ती"):
+                        _stem6 = _s6
+                        break
+                if _stem6:
+                    _sp6 = {"दे": ("दूँ", "दो", "दे", "दें"),
+                            "ले": ("लूँ", "लो", "ले", "लें"),
+                            "पी": ("पिऊँ", "पियो", "पिए",
+                                   "पिएँ"),
+                            "सो": ("सोऊँ", "सोओ", "सोए",
+                                   "सोएँ")}
+                    if _stem6 in _sp6:
+                        _forms6 = _sp6[_stem6]
+                    elif _stem6.endswith(("ा", "आ")):
+                        _forms6 = (_stem6 + "ऊँ",
+                                   _stem6 + "ओ",
+                                   _stem6 + "ए",
+                                   _stem6 + "एँ")
+                    else:
+                        # consonant stem: पढ़ूँ/पढ़ो/पढ़े/पढ़ें
+                        _forms6 = (_stem6 + "ूँ",
+                                   _stem6 + "ो",
+                                   _stem6 + "े",
+                                   _stem6 + "ें")
+                    _want6 = _forms6[
+                        0 if _pron6 == "मैं" else
+                        1 if _pron6 == "तुम" else
+                        2 if _pron6 in ("वह", "यह")
+                        else 3]
+                    if nxt_tok:
+                        issues.append(_issue(
+                            st, nxt_tok[2],
+                            w + " " + nxt_w, "grammar",
+                            "hi", [_want6],
+                            severity="warning",
+                            explanation="चाहता है कि "
+                                        "के बाद विधिलिङ् "
+                                        "आता है (कि तुम "
+                                        "जाओ)।"))
     return issues
 
 

@@ -2967,6 +2967,54 @@ def test_teaching_2026_12_23e_plural_habitual_ergative():
         iss = c.check(text)
         assert not iss, (text, iss)
 
+
+def test_teaching_2026_12_23f_infinitive_ordinal_subjunctive():
+    c = get_checker()
+    bad = (
+        ("আমি খেতে জন্য বাজারে গেলাম।", "খেতে জন্য",
+         "খাওয়ার জন্য"),
+        ("সে পড়তে জন্য লাইব্রেরিতে গেছে।", "পড়তে জন্য",
+         "পড়ার জন্য"),
+        ("সে একতম হয়েছে।", "একতম", "প্রথম"),
+        ("সে তিনতম হয়েছে।", "তিনতম", "তৃতীয়"),
+        ("কাজটা করা হয়েছি।", "হয়েছি", "হয়েছে"),
+        ("বইগুলোটি টেবিলে আছে।", "বইগুলোটি", "বইগুলো"),
+        ("সে স্কুলে থেকে ফিরেছে।", "স্কুলে", "স্কুল"),
+        ("The letter was written by a pen.", "by", "with"),
+        ("He cut the rope by a knife.", "by", "with"),
+        ("We met at Friday.", "at", "on"),
+        ("He arrived on the morning.", "on", "in"),
+        ("लड़कों आए।", "लड़कों", "लड़के"),
+        ("लड़कियों आईं।", "लड़कियों", "लड़कियाँ"),
+        ("मैं चाहता हूँ कि तुम जाते हो।", "जाते हो", "जाओ"),
+        ("वह चाहती है कि मैं जाता हूँ।", "जाता हूँ", "जाऊँ"),
+        ("माँ चाहती है कि हम पढ़ते हैं।", "पढ़ते हैं", "पढ़ें"),
+        ("लड़को को बुलाओ।", "लड़को", "लड़कों"),
+    )
+    for text, word, want in bad:
+        iss = [i for i in c.check(text)
+               if _norm_bn(i.word) == _norm_bn(word)]
+        assert iss and [_norm_bn(x) for x in
+                        iss[0].suggestions[:1]] == \
+            [_norm_bn(want)], (text, iss)
+    good = (
+        "আমি খাওয়ার জন্য বাজারে গেলাম।",
+        "আমি তাকে খেতে বললাম।", "সে প্রথম হয়েছে।",
+        "কাজটা করা হয়েছে।", "আমি তৈরি হয়েছি।",
+        "বইগুলো টেবিলে আছে।", "সে স্কুল থেকে ফিরেছে।",
+        "সে বাইরে থেকে এল।", "সে দূরে থেকে দেখল।",
+        "The letter was written with a pen.",
+        "The letter was written by Ram.",
+        "We met on Friday.", "He arrived in the morning.",
+        "लड़के आए।", "लड़कों को बुलाओ।",
+        "मैं चाहता हूँ कि तुम जाओ।",
+        "मैं चाहता हूँ कि वह खाए।",
+        "लड़को, सुनो।", "वह खाता है।",
+    )
+    for text in good:
+        iss = c.check(text)
+        assert not iss, (text, iss)
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
