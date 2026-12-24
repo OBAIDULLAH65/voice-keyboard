@@ -13654,6 +13654,36 @@ def test_teaching_2026_12_32l_bn_colloquial_tese():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32m_bn_colloquial_tesi():
+    """Round 32m: colloquial present continuous -তেছি/-তেছো/
+    -তেছেন -> standard -ছি/-ছো/-ছেন first; fresh holdouts
+    ঝাঁপতেছেন/গর্জতেছেন via general rule; correct -ছি/-ছো/
+    -ছেন forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছি", "করছি"), ("পড়তেছি", "পড়ছি"),
+                        ("দেখতেছি", "দেখছি"), ("হাসতেছি", "হাসছি"),
+                        ("ভাবতেছি", "ভাবছি"), ("লিখতেছি", "লিখছি"),
+                        ("খাইতেছি", "খাচ্ছি"), ("ভিজতেছি", "ভিজছি"),
+                        ("হাঁচতেছি", "হাঁচছি"), ("করতেছো", "করছো"),
+                        ("পড়তেছো", "পড়ছো"), ("খাইতেছো", "খাচ্ছো"),
+                        ("যাইতেছো", "যাচ্ছো"), ("করতেছেন", "করছেন"),
+                        ("পড়তেছেন", "পড়ছেন"), ("দেখতেছেন", "দেখছেন"),
+                        ("খাইতেছেন", "খাচ্ছেন"), ("ঝাঁপতেছেন", "ঝাঁপছেন"),
+                        ("গর্জতেছেন", "গর্জছেন")):
+            _pron = ("তিনি" if w.endswith("তেছেন") else
+                     "তুমি" if w.endswith("তেছো") else "আমি")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি করছি।", "তুমি পড়ছো।", "তিনি দেখছেন।",
+                  "আমি খাচ্ছি।", "সে করছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

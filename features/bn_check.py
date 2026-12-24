@@ -2626,6 +2626,22 @@ BN_KNOWN_MISSPELLINGS = {
     "যাইতেছে": "যাচ্ছে", "দিতেছে": "দিচ্ছে",
     "নিতেছে": "নিচ্ছে", "হইতেছে": "হচ্ছে",
     "ভিজতেছে": "ভিজছে", "হাঁচতেছে": "হাঁচছে",
+    # Round 32m: colloquial present continuous -তেছি/-তেছো/
+    # -তেছেন -> standard -ছি/-ছো/-ছেন (-তেছি mostly
+    # unflagged, -তেছো/-তেছেন wrong top-1 pre-teach).
+    "করতেছি": "করছি", "পড়তেছি": "পড়ছি",
+    "দেখতেছি": "দেখছি", "শুনতেছি": "শুনছি",
+    "নাচতেছি": "নাচছি", "হাসতেছি": "হাসছি",
+    "ভাবতেছি": "ভাবছি", "কাঁদতেছি": "কাঁদছি",
+    "লিখতেছি": "লিখছি", "রাঁধতেছি": "রাঁধছি",
+    "খাইতেছি": "খাচ্ছি", "যাইতেছি": "যাচ্ছি",
+    "ভিজতেছি": "ভিজছি", "হাঁচতেছি": "হাঁচছি",
+    "করতেছো": "করছো", "পড়তেছো": "পড়ছো",
+    "দেখতেছো": "দেখছো", "খাইতেছো": "খাচ্ছো",
+    "যাইতেছো": "যাচ্ছো", "হইতেছো": "হচ্ছো",
+    "করতেছেন": "করছেন", "পড়তেছেন": "পড়ছেন",
+    "দেখতেছেন": "দেখছেন", "খাইতেছেন": "খাচ্ছেন",
+    "যাইতেছেন": "যাচ্ছেন", "হইতেছেন": "হচ্ছেন",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5783,6 +5799,24 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 start, end, w, "spelling",
                                 "bn", [_cand],
                                 severity="warning"))
+                # Round 32m general rule: colloquial present
+                # continuous -তেছি/-তেছো/-তেছেন -> -ছি/-ছো/
+                # -ছেন, only unknown word + known standard.
+                if not any(i.start == start for i in issues):
+                    for _suf, _rep in (("তেছেন", "ছেন"),
+                                       ("তেছি", "ছি"),
+                                       ("তেছো", "ছো")):
+                        _nsuf = _norm_bn(_suf)
+                        if nw.endswith(_nsuf) and len(nw) > 5:
+                            _cand = nw[:-len(_nsuf)] + \
+                                _norm_bn(_rep)
+                            if bn_checker._root_known(_cand) or \
+                                    _cand in bn_checker.freq_rank:
+                                issues.append(_issue(
+                                    start, end, w, "spelling",
+                                    "bn", [_cand],
+                                    severity="warning"))
+                            break
             # Grammar-book rules (ণত্ব/ষত্ব/সন্ধি/রেফ/প্রমিত...)
             gfix = _grammar_word_fix(nw, bn_checker)
             if gfix and not any(i.start == start for i in issues):
