@@ -16787,6 +16787,26 @@ def test_teaching_2026_12_36l_bn_sadhu_shilpayon_besorkarikaron():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_36m_bn_sadhu_adhunikikoron_digitalayon():
+    """Round 36m: আধুনিকীকরণি /ডিজিটালায়নি /প্রমিতকরণি /মানীকরণি /বৈশ্বিকীকরণি /স্থানীয়করণি /গণতন্ত্রীকরণি /উদারীকরণি
+    rows missing (সাধু -িল wrong-top1, correct -ল flagged pre)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("সে আধুনিকীকরণিল।", "আধুনিকীকরণল"), ("সে ডিজিটালায়নিল।", "ডিজিটালায়নল"), ("সে প্রমিতকরণিল।", "প্রমিতকরণল"), ("সে মানীকরণিল।", "মানীকরণল"), ("সে বৈশ্বিকীকরণিল।", "বৈশ্বিকীকরণল"), ("সে স্থানীয়করণিল।", "স্থানীয়করণল"), ("সে গণতন্ত্রীকরণিল।", "গণতন্ত্রীকরণল"), ("সে উদারীকরণিল।", "উদারীকরণল"),
+                        ("সে উদারীকরণলো।", "উদারীকরণল"),
+                        ("তিনি আধুনিকীকরণতেছেন।", "আধুনিকীকরণছেন")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("তিনি এথা আসিয়া আধুনিকীকরণিলেন।",
+                  "সে আধুনিকীকরণল।", "সে ডিজিটালায়নল।", "সে প্রমিতকরণল।", "সে মানীকরণল।", "সে বৈশ্বিকীকরণল।", "সে স্থানীয়করণল।", "সে গণতন্ত্রীকরণল।", "সে উদারীকরণল।",
+                  "সে আধুনিকীকরণে।", "সে ডিজিটালায়নে।", "সে উদারীকরণে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
