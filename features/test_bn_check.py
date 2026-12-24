@@ -14213,6 +14213,36 @@ def test_teaching_2026_12_33c_bn_sadhu_ibi_future():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33d_bn_sadhu_le_li_past():
+    """Round 33d: sadhu past -লে/-লি persons added to the
+    paradigm generation (probe: করিলে/করিলি/খাইলি/যাইলে
+    unflagged even with চলিত marker করবে); flagged only
+    in mixed register, consistently সাধু text stays clean,
+    correct করলে/করলি/খেলে/গেলে never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি করিলে সে করবে।", "করলে"),
+                        ("তুই করিলি সে করবে।", "করলি"),
+                        ("তুমি পড়িলে সে পড়বে।", "পড়লে"),
+                        ("তুই খাইলি সে খাবে।", "খেলি"),
+                        ("তুমি যাইলে সে যাবে।", "গেলে"),
+                        ("তুই হইলি সে হবে।", "হলি"),
+                        ("তুমি আসিলে সে আসবে।", "আসলে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "তুমি করলে সে করবে।",
+                  "তুই করলি সে করবে।",
+                  "তুমি খেলে সে খাবে।",
+                  "তুমি গেলে সে যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

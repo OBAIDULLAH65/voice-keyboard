@@ -3127,6 +3127,11 @@ for _base, _conj, _past, _fut, _cont, _perf in _BN_SADHU_VERBS:
     for _sadhu, _cholito in (
             (_base + "য়া", _conj), (_base + "ল", _past),
             (_base + "লেন", _phon), (_base + "লাম", _p1),
+            # Round 33d: -লে/-লি persons were missing from
+            # the paradigm (করিলে/করিলি unflagged even with
+            # চলিত markers); stem+লে/লি (হলে/হলি, আসলে).
+            (_base + "লে", _stem12 + "লে"),
+            (_base + "লি", _stem12 + "লি"),
             (_base + "বে", _fut), (_base + "ব", _fut[:-1]),
             (_base + "তেছে", _cont),
             (_base + "তেছি", _cont[:-1] + "ি"),
@@ -3153,6 +3158,8 @@ BN_SADHU_TO_CHOLITO.update({
     "নিতেছি": "নিচ্ছি", "নিতেছেন": "নিচ্ছেন",
     "নিবে": "নেবে", "নিবেন": "নেবেন", "নিব": "নেব",
     "লইল": "নিল", "লইলেন": "নিলেন", "লইয়াছে": "নিয়েছে",
+    # Round 33d: যাওয়া irregular -লে/-লি (not in verb rows).
+    "যাইলে": "গেলে", "যাইলি": "গেলি",
     # Round 12 সাধু pronouns / imperative -হ forms.
     "ইহারা": "এরা", "উহারা": "ওরা", "কাহারা": "কারা",
     "যাহারা": "যারা", "ইহাদের": "এদের", "উহাদের": "ওদের",
