@@ -699,3 +699,5 @@ dovecotewards
 pigeonloftwards
 coopwards
 henhousewards
+barnwards
+stablewards
