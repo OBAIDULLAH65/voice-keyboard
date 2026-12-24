@@ -2800,6 +2800,12 @@ BN_KNOWN_MISSPELLINGS = {
     "খাউম": "খাব", "যাউম": "যাব",
     "দেখুম": "দেখব", "শুনুম": "শুনব",
     "লিখুম": "লিখব", "হাসুম": "হাসব",
+    # Round 32z: colloquial তুমি-past -লা -> -লে
+    # (করলা noun excluded; যাইলা irregular গেলে).
+    "পড়লা": "পড়লে", "খাইলা": "খেলে",
+    "যাইলা": "গেলে", "দেখলা": "দেখলে",
+    "শুনলা": "শুনলে", "লিখলা": "লিখলে",
+    "হাসলা": "হাসলে", "ভাবলা": "ভাবলে",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5888,17 +5894,27 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 start, end, w, "spelling",
                                 "bn", [_cand],
                                 severity="warning"))
-                # Round 32h general rule: colloquial tumi
-                # past -লা -> -লে (ভাবলা -> ভাবলে),
-                # only unknown word + known standard form;
-                # করলা (noun) never flagged.
-                if not any(i.start == start for i in issues) \
-                        and nw != _norm_bn("করলা"):
+                # Round 32h/32z general rule: colloquial
+                # tumi past -লা -> -লে (ঝাঁপলা -> ঝাঁপলে).
+                # Paradigm evidence (stem+লাম/লেন known)
+                # counts; replaces wrong top-1 ঝাঁপরা-type.
+                # Correct -লা words (করলা/পাতলা/মসলা)
+                # are known/unflagged and never touched:
+                # only replace an existing issue, or flag
+                # unknown word with known standard form.
+                if nw != _norm_bn("করলা"):
                     _nla = _norm_bn("লা")
                     if nw.endswith(_nla) and len(nw) > 3:
-                        _cand = nw[:-len(_nla)] + _norm_bn("লে")
+                        _stem = nw[:-len(_nla)]
+                        _cand = _stem + _norm_bn("লে")
                         if bn_checker._root_known(_cand) or \
-                                _cand in bn_checker.freq_rank:
+                                _cand in bn_checker.freq_rank or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("লাম")) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("লেন")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
                             issues.append(_issue(
                                 start, end, w, "spelling",
                                 "bn", [_cand],

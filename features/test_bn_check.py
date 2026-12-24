@@ -14096,6 +14096,34 @@ def test_teaching_2026_12_32y_bn_colloquial_mu_future():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_32z_bn_colloquial_la_past():
+    """Round 32z: colloquial তুমি-past -লা -> -লে
+    first (probe: ঝাঁপলা wrong top-1 ঝাঁপরা, যাইলা
+    wrong); fresh holdouts ঝাঁপলা/গর্জলা/কাঁপলা via
+    paradigm general rule; correct করলা/পাতলা/মসলা/
+    শাপলা/একলা + করলে never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি পড়লা।", "পড়লে"),
+                        ("তুমি খাইলা।", "খেলে"),
+                        ("তুমি যাইলা।", "গেলে"),
+                        ("তুমি দেখলা।", "দেখলে"),
+                        ("তুমি হাসলা।", "হাসলে"),
+                        ("তুমি ঝাঁপলা।", "ঝাঁপলে"),
+                        ("তুমি গর্জলা।", "গর্জলে"),
+                        ("তুমি কাঁপলা।", "কাঁপলে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("এটা করলা।", "এটা পাতলা।",
+                  "এটা মসলা।", "এটা শাপলা।",
+                  "সে একলা।", "তুমি করলে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
