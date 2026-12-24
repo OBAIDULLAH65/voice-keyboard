@@ -2751,6 +2751,22 @@ BN_KNOWN_MISSPELLINGS = {
     "দেখতেসো": "দেখছো", "খাইতেসো": "খাচ্ছো",
     "করতেসেন": "করছেন", "পড়তেসেন": "পড়ছেন",
     "দেখতেসেন": "দেখছেন", "খাইতেসেন": "খাচ্ছেন",
+    # Round 32v: colloquial past continuous তে+স-variant
+    # -তেসিলাম/-তেসিলে/-তেসিলি/-তেসিলেন/-তেসিলো/-তেসিল
+    # -> -ছিলাম/-ছিলে/-ছিলি/-ছিলেন/-ছিল (probe: wrong
+    # top-1 করতেছিলাম-type, করতেসিলি unflagged, holdout
+    # ঝাঁপতেসিলাম/গর্জতেসিলেন empty suggestions).
+    "করতেসিলাম": "করছিলাম", "পড়তেসিলাম": "পড়ছিলাম",
+    "দেখতেসিলাম": "দেখছিলাম", "খাইতেসিলাম": "খাচ্ছিলাম",
+    "করতেসিলে": "করছিলে", "পড়তেসিলে": "পড়ছিলে",
+    "খাইতেসিলে": "খাচ্ছিলে", "যাইতেসিলে": "যাচ্ছিলে",
+    "করতেসিলি": "করছিলি", "পড়তেসিলি": "পড়ছিলি",
+    "খাইতেসিলি": "খাচ্ছিলি", "যাইতেসিলি": "যাচ্ছিলি",
+    "করতেসিলেন": "করছিলেন", "পড়তেসিলেন": "পড়ছিলেন",
+    "খাইতেসিলেন": "খাচ্ছিলেন", "যাইতেসিলেন": "যাচ্ছিলেন",
+    "করতেসিলো": "করছিল", "পড়তেসিলো": "পড়ছিল",
+    "খাইতেসিলো": "খাচ্ছিল", "করতেসিল": "করছিল",
+    "পড়তেসিল": "পড়ছিল", "খাইতেসিল": "খাচ্ছিল",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5967,6 +5983,35 @@ def _rule_issues(text: str, tokens, strict: bool,
                                    ("তাসিল", "ছিল")):
                     _nsuf = _norm_bn(_suf)
                     if nw.endswith(_nsuf) and len(nw) > 5:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = (_stem + _norm_bn(_rep)).replace(
+                            _norm_bn("াইছ"), _norm_bn("াচ্ছ"))
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছে")) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছিল")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
+                # Round 32v general rule: colloquial past
+                # continuous তে+স-variant -তেসিলাম/-তেসিলে/
+                # -তেসিলি/-তেসিলেন/-তেসিলো/-তেসিল ->
+                # -ছিলাম/-ছিলে/-ছিলি/-ছিলেন/-ছিল.
+                # Paradigm evidence (stem+ছে/ছিল known)
+                # counts; replaces generic wrong top-1.
+                for _suf, _rep in (("তেসিলাম", "ছিলাম"),
+                                   ("তেসিলেন", "ছিলেন"),
+                                   ("তেসিলে", "ছিলে"),
+                                   ("তেসিলি", "ছিলি"),
+                                   ("তেসিলো", "ছিল"),
+                                   ("তেসিল", "ছিল")):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 6:
                         _stem = nw[:-len(_nsuf)]
                         _cand = (_stem + _norm_bn(_rep)).replace(
                             _norm_bn("াইছ"), _norm_bn("াচ্ছ"))
