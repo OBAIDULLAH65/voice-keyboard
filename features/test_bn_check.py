@@ -14716,6 +14716,41 @@ def test_teaching_2026_12_33q_bn_sadhu_keho_yemoti():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_33r_bn_sadhu_emoti_digoke_thami():
+    """Round 33r: এমতি/কেমতি wrong top-1, pronoun
+    -দিগকে/-দিগের unflagged/wrong, থামি row missing."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("এমতি হলো।", "এমন"),
+                        ("কেমতি হলো।", "কেমন"),
+                        ("তাহাদিগকে দিলাম।", "তাদেরকে"),
+                        ("তাহাদিগের বই।", "তাদের"),
+                        ("আমাদিগের বই।", "আমাদের"),
+                        ("তোমাদিগের বই।", "তোমাদের"),
+                        ("যাহাদিগকে দিলাম।", "যাদেরকে"),
+                        ("কাহাদিগকে দিলাম।", "কাদেরকে"),
+                        ("ইহাদিগকে দিলাম।", "এদেরকে"),
+                        ("উহাদিগকে দিলাম।", "ওদেরকে"),
+                        ("সে থামিল।", "থামল"),
+                        ("তিনি থামিলেন।", "থামলেন"),
+                        ("সে থামিতেছে।", "থামছে"),
+                        ("সে থামিবে।", "থামবে"),
+                        ("সে থামিয়া বলল।", "থেমে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া এমতি কহিলেন।",
+                  "তিনি এথা আসিয়া তাহাদিগকে কহিলেন।",
+                  "তিনি এথা আসিয়া থামিলেন।",
+                  "এমন হলো।", "কেমন হলো।",
+                  "তাদেরকে দিলাম।", "তাদের বই।",
+                  "আমাদের বই।", "সে থামল।", "সে থামছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
