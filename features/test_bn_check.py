@@ -14796,6 +14796,42 @@ def test_teaching_2026_12_33s_bn_sadhu_chini_dubi_diger():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_33t_bn_sadhu_nori_sori_chori_uri():
+    """Round 33t: নড়ি/সরি/ঝরি/চড়ি/উড়ি/খুঁজি/ঠেলি/চাপি
+    rows missing; correct চড়ল/উড়ল were flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে নড়িল।", "নড়ল"),
+                        ("সে সরিল।", "সরল"),
+                        ("তিনি সরিলেন।", "সরলেন"),
+                        ("পাতা ঝরিল।", "ঝরল"),
+                        ("সে ঝরিয়া পড়ল।", "ঝরে"),
+                        ("সে চড়িল।", "চড়ল"),
+                        ("সে চড়িবে।", "চড়বে"),
+                        ("পাখি উড়িল।", "উড়ল"),
+                        ("পাখি উড়িতেছে।", "উড়ছে"),
+                        ("সে খুঁজিল।", "খুঁজল"),
+                        ("সে খুঁজিয়া পেল।", "খুঁজে"),
+                        ("সে ঠেলিল।", "ঠেলল"),
+                        ("সে চাপিল।", "চাপল"),
+                        ("সে চাপিয়া ধরল।", "চেপে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া সরিলেন।",
+                  "তিনি এথা আসিয়া চড়িলেন।",
+                  "সে নড়ল।", "সে সরল।", "পাতা ঝরল।",
+                  "সে চড়ল।", "পাখি উড়ল।", "সে খুঁজল।",
+                  "সে ঠেলল।", "সে চাপল।", "সরল রেখা।",
+                  "চাপি দিলাম।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
