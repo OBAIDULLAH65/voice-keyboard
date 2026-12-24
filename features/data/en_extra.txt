@@ -627,3 +627,5 @@ landwards
 windwards
 riverwards
 shorewards
+coastwards
+lakewards
