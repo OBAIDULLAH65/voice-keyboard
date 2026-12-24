@@ -653,3 +653,5 @@ lagoonwards
 reefwards
 channelwards
 straitwards
+baywards
+gulfwards
