@@ -566,14 +566,17 @@ class _PackedFlags:
             self._buckets = array("I", [0, 0])
             self._bucket_shift = 32
             return
-        sets: list[frozenset] = []
+        # RAM 37k: distinct flag sets stored as sorted tuples,
+        # not frozensets (3.8k frozensets ~0.9 MB; only
+        # membership/truthiness is used on the stored sets).
+        sets: list[tuple] = []
         set_id: dict[frozenset, int] = {}
         words = sorted(flags)
         for w in words:
             fl = flags[w]
             if fl not in set_id:
                 set_id[fl] = len(sets)
-                sets.append(fl)
+                sets.append(tuple(sorted(fl)))
         # RAM round 3: distinct flag sets number in the hundreds/
         # low thousands, so ids fit array('H') (half the bytes);
         # fall back to 'I' if a pack ever exceeds 65535 sets.
@@ -607,6 +610,10 @@ class _PackedFlags:
             "I",
             [bisect_left(self._hashes, b << self._bucket_shift)
              for b in range(1 << bits)] + [len(words)])
+        # RAM 37k: interned flag frozensets are only needed
+        # while loading/packing; the tuples above keep the
+        # flag strings. Clearing frees ~0.9 MB (bn+en).
+        _FLAG_CACHE.clear()
 
     def _find(self, word) -> int:
         if not isinstance(word, str):
@@ -689,6 +696,166 @@ class _PackedFlags:
 
     def __ror__(self, other):
         return set(other) | set(self)
+
+
+class _PackedKeys:
+    """Sorted words as one UTF-8 blob + offsets + crc32 hash
+    index (same lookup as _PackedFlags), no per-word str objects
+    or dict/set table. RAM round 37k: the সাধু paradigm table
+    grew to 31.6k entries and bn extra to 51.5k words; as a
+    dict + set they cost ~8 MB traced and broke the <22 MB
+    active bn+en CI gate (27.7 MB). Packed they cost the blob
+    bytes plus ~12 bytes/word of arrays."""
+
+    __slots__ = ("_blob", "_offsets", "_hashes", "_hash_idx",
+                 "_buckets", "_bucket_shift")
+
+    def _init_keys(self, words):
+        words = sorted(words)
+        self._offsets = array("I", [0]) * (len(words) + 1)
+        blob = bytearray()
+        hashed = []
+        for i, w in enumerate(words):
+            kb = w.encode("utf-8")
+            blob += kb
+            self._offsets[i + 1] = len(blob)
+            hashed.append((crc32(kb) << 32) | i)
+        self._blob = bytes(blob)
+        hashed.sort()
+        self._hashes = array("I", (h >> 32 for h in hashed))
+        tc = "H" if len(words) <= 65536 else "I"
+        self._hash_idx = array(tc, (h & 0xFFFFFFFF for h in hashed))
+        bits = min(13, max(0, (len(words) - 1).bit_length() - 3))
+        self._bucket_shift = 32 - bits
+        self._buckets = array(
+            "I",
+            [bisect_left(self._hashes, b << self._bucket_shift)
+             for b in range(1 << bits)] + [len(words)])
+        return words
+
+    def _find(self, word) -> int:
+        if not isinstance(word, str):
+            return -1
+        kb = word.encode("utf-8")
+        hashes = self._hashes
+        h = crc32(kb)
+        b = h >> self._bucket_shift
+        p = bisect_left(hashes, h, self._buckets[b],
+                        self._buckets[b + 1])
+        if p >= len(hashes) or hashes[p] != h:
+            return -1
+        off, blob = self._offsets, self._blob
+        while p < len(hashes) and hashes[p] == h:
+            wi = self._hash_idx[p]
+            if blob[off[wi]:off[wi + 1]] == kb:
+                return wi
+            p += 1
+        return -1
+
+    def __contains__(self, word) -> bool:
+        return self._find(word) >= 0
+
+    def __len__(self) -> int:
+        return len(self._offsets) - 1
+
+    def __bool__(self) -> bool:
+        return len(self) > 0
+
+    def __iter__(self):
+        off, blob = self._offsets, self._blob
+        return (blob[off[i]:off[i + 1]].decode("utf-8")
+                for i in range(len(self)))
+
+
+class _PackedSet(_PackedKeys):
+    """Set surface used for checker.extra: in/len/iter/|."""
+
+    __slots__ = ()
+
+    def __init__(self, words=()):
+        self._init_keys(set(words))
+
+    def __or__(self, other):
+        return set(self) | set(other)
+
+    def __ror__(self, other):
+        return set(other) | set(self)
+
+
+class _ExtraSet:
+    """bn extra = packed bn_extra words + the packed সাধু map's
+    keys, without duplicating the সাধু key blob. Same surface:
+    in/len/iter/| (iteration may repeat the few overlap words;
+    callers union it into a set)."""
+
+    __slots__ = ("_base", "_sadhu", "_len")
+
+    def __init__(self, base_words, sadhu):
+        self._base = _PackedSet(base_words)
+        self._sadhu = sadhu
+        overlap = sum(1 for w in self._base if w in sadhu)
+        self._len = len(self._base) + len(sadhu) - overlap
+
+    def __contains__(self, word) -> bool:
+        return word in self._base or word in self._sadhu
+
+    def __len__(self) -> int:
+        return self._len
+
+    def __bool__(self) -> bool:
+        return self._len > 0
+
+    def __iter__(self):
+        yield from self._base
+        yield from self._sadhu
+
+    def __or__(self, other):
+        return set(self) | set(other)
+
+    def __ror__(self, other):
+        return set(other) | set(self)
+
+
+class _PackedMap(_PackedKeys):
+    """{word: word} packed: key blob (above) + value blob.
+    Surface used for BN_SADHU_TO_CHOLITO: get/in/len/iter/
+    keys/values/items. Built once at import from the plain
+    dict the paradigm code assembles."""
+
+    __slots__ = ("_vblob", "_voffsets")
+
+    def __init__(self, mapping):
+        words = self._init_keys(mapping)
+        self._voffsets = array("I", [0]) * (len(words) + 1)
+        blob = bytearray()
+        for i, w in enumerate(words):
+            blob += mapping[w].encode("utf-8")
+            self._voffsets[i + 1] = len(blob)
+        self._vblob = bytes(blob)
+
+    def get(self, word, default=None):
+        i = self._find(word)
+        if i < 0:
+            return default
+        off = self._voffsets
+        return self._vblob[off[i]:off[i + 1]].decode("utf-8")
+
+    def __getitem__(self, word):
+        v = self.get(word)
+        if v is None:
+            raise KeyError(word)
+        return v
+
+    def keys(self):
+        return self
+
+    def values(self):
+        off, blob = self._voffsets, self._vblob
+        return (blob[off[i]:off[i + 1]].decode("utf-8")
+                for i in range(len(self)))
+
+    def items(self):
+        return zip(self, self.values())
 
 
 class _PackedIndex:
@@ -3988,6 +4155,7 @@ BN_KNOWN_MISSPELLINGS = {
     _norm_bn(k): _norm_bn(v)
     for k, v in BN_KNOWN_MISSPELLINGS.items()
     if _norm_bn(k) != _norm_bn(v)}
+BN_KNOWN_MISSPELLINGS = _PackedMap(BN_KNOWN_MISSPELLINGS)  # RAM 37k
 # Split verb: গিয়ে ছিল -> গিয়েছিল (space inside one verb form)
 BN_SPLIT_VERB_HEADS = {"গিয়ে", "করে", "খেয়ে", "দেখে", "বলে",
                        "এসে", "হয়ে", "নিয়ে", "শুনে", "পড়ে"}
@@ -5489,6 +5657,8 @@ BN_FUTURE_VERBS = {
 
 BN_SADHU_TO_CHOLITO = {_norm_bn(k): _norm_bn(v)
                        for k, v in BN_SADHU_TO_CHOLITO.items()}
+# RAM 37k: pack the 31.6k-entry paradigm table (see _PackedKeys).
+BN_SADHU_TO_CHOLITO = _PackedMap(BN_SADHU_TO_CHOLITO)
 
 
 def _bn_sadhu_perfect_fix(word):
@@ -26700,11 +26870,12 @@ def _get_checker_impl(personal: set[str] | None = None,
         _checker_cache.en.bigrams = _load_bigrams("en_bigrams.txt", "en")
         _checker_cache.bn.freq_rank = _load_freq("bn_freq.txt", "bn")
         _checker_cache.en.freq_rank = _load_freq("en_freq.txt", "en")
-        _checker_cache.bn.extra = {
-            _norm_bn(w) for w in _load_extra("bn_extra.txt")}
         # সাধু forms are correct words in সাধু register; the
         # mixing rule alone flags them in চলিত text.
-        _checker_cache.bn.extra |= set(BN_SADHU_TO_CHOLITO)
+        # RAM 37k: packed set, not a 51.5k-entry str set.
+        _checker_cache.bn.extra = _ExtraSet(
+            {_norm_bn(w) for w in _load_extra("bn_extra.txt")},
+            BN_SADHU_TO_CHOLITO)
         _checker_cache.en.extra = {
             w.lower() for w in _load_extra("en_extra.txt")}
         # Latin-script names taught in bn_extra (Chattogram,
