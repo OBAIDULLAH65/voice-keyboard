@@ -8348,6 +8348,53 @@ def test_teaching_2026_12_27p_bn_en_hi_ur_ar():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_27q_bn_en_hi_ur_ar():
+    """Round 27q: bn post/tag/mention/chat reduplication; en
+    its above/below + article; hi/ur pronoun + nanadon/
+    nandoiyon oblique + singular; ar dual noun + tijariyyan/
+    sinaiyyan + present -> dual -an."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("পোস্ট পোস্ট মানুষ এসেছে।",
+                "ট্যাগ ট্যাগ মানুষ এসেছে।",
+                "মেনশন মেনশন মানুষ এসেছে।",
+                "চ্যাট চ্যাট মানুষ এসেছে।")),
+        "hi": ((("तुम ननदों कल गया।", "गए"),
+                ("आप ननदोइयों कल आया।", "आए")),
+               ("तुम ननदों कल गए।", "मैं कल गया।")),
+        "ur": ((("تم نندوں کل گیا۔", "گئے"),
+                ("آپ نندوئیوں کل آیا۔", "آئے")),
+               ("تم نندوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("المعلمان تجاريا يعمل.", "يعملان"),
+                ("المعلمتان صناعيا تدرس.", "تدرسان")),
+               ("المعلمان تجاريا يعملان.", "المعلم صناعيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("above",
+                           "Its above marked surface shines."),
+                          ("below",
+                           "Its below marked surface shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
