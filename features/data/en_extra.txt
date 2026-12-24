@@ -611,3 +611,5 @@ diagonalways
 cornerways
 edgeways
 endways
+widthways
+depthways
