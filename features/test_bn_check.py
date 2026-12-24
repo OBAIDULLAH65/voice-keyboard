@@ -14469,6 +14469,44 @@ def test_teaching_2026_12_33j_bn_sadhu_causative_future_past():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33k_bn_sadhu_locative_adverbs():
+    """Round 33k: সাধু locative adverbs হেথা/সেথা/যেথা
+    (+ -য়/-কার forms), যদ্যপি/কদাপি/যাহাতে unflagged or
+    wrong top-1 in mixed register. হইতে/গিয়া/দিয়া/হইলে
+    corpus-common exempt by design; যথা/কোথাকার/তথাকথিত
+    standard চলিত and pure সাধু stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("হেথা সে করবে।", "এখানে"),
+                        ("সেথা সে করবে।", "সেখানে"),
+                        ("যেথা সে করবে।", "যেখানে"),
+                        ("হেথায় সে করবে।", "এখানে"),
+                        ("সেথায় সে করবে।", "সেখানে"),
+                        ("যেথায় সে করবে।", "যেখানে"),
+                        ("এথাকার সে করবে।", "এখানকার"),
+                        ("সেথাকার সে করবে।", "সেখানকার"),
+                        ("যেথাকার সে করবে।", "যেখানকার"),
+                        ("যদ্যপি সে করবে।", "যদিও"),
+                        ("কদাপি সে করবে।", "কখনো"),
+                        ("যাহাতে সে করবে।", "যাতে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি ঢাকা হইতে গিয়া তথায় পৌঁছিলেন।",
+                  "সে ঢাকা থেকে গিয়ে সেখানে করবে।",
+                  "যথা সে করবে।",
+                  "কোথাকার সে করবে।",
+                  "তথাকথিত সে করবে।",
+                  "হলেও সে করবে।",
+                  "এখানকার সে করবে।",
+                  "যদিও সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
