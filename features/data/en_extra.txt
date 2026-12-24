@@ -633,3 +633,5 @@ islandwards
 mountainwards
 valleywards
 hillwards
+cliffwards
+cavewards
