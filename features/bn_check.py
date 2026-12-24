@@ -2789,6 +2789,17 @@ BN_KNOWN_MISSPELLINGS = {
     "খাইছস": "খেয়েছিস", "যাইছস": "গিয়েছিস",
     "দেখছস": "দেখেছিস", "শুনছস": "শুনেছিস",
     "লিখছস": "লিখেছিস", "হাসছস": "হেসেছিস",
+    # Round 32y: colloquial আমি-future -মু/-উম -> -ব
+    # (probe: -উম wrong top-1 করুন-type, -মু holdouts
+    # wrong; common forms already top-1, locked in).
+    "করমু": "করব", "পড়মু": "পড়ব",
+    "খামু": "খাব", "যামু": "যাব",
+    "দেখমু": "দেখব", "শুনমু": "শুনব",
+    "লিখমু": "লিখব", "হাসমু": "হাসব",
+    "করুম": "করব", "পড়ুম": "পড়ব",
+    "খাউম": "খাব", "যাউম": "যাব",
+    "দেখুম": "দেখব", "শুনুম": "শুনব",
+    "লিখুম": "লিখব", "হাসুম": "হাসব",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -6036,6 +6047,26 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     _stem + _norm_bn("ছে")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("ছিস")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
+                # Round 32y general rule: colloquial
+                # আমি-future -মু/-উম -> -ব. Paradigm
+                # evidence (stem+ব/বে known) counts;
+                # replaces wrong top-1 করুন-type.
+                for _suf in ("ুম", "উম", "মু"):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 3:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = _stem + _norm_bn("ব")
+                        _par = _stem + _norm_bn("বে")
+                        if len(_stem) >= 2 and (
+                                bn_checker._root_known(_cand)
+                                or bn_checker._root_known(_par)):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(

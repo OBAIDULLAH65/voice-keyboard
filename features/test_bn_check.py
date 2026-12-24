@@ -14068,6 +14068,34 @@ def test_teaching_2026_12_32x_bn_colloquial_chhos_tui():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_32y_bn_colloquial_mu_future():
+    """Round 32y: colloquial আমি-future -মু/-উম -> -ব
+    first (probe: করুম wrong top-1 করুন, holdouts
+    wrong); fresh holdouts ঝাঁপমু/গর্জমু/ঝাঁপুম via
+    paradigm general rule; correct করব/খাব + হুকুম/
+    মৌসুম never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি করমু।", "করব"),
+                        ("আমি খামু।", "খাব"),
+                        ("আমি করুম।", "করব"),
+                        ("আমি পড়ুম।", "পড়ব"),
+                        ("আমি খাউম।", "খাব"),
+                        ("আমি যাউম।", "যাব"),
+                        ("আমি ঝাঁপমু।", "ঝাঁপব"),
+                        ("আমি গর্জমু।", "গর্জব"),
+                        ("আমি ঝাঁপুম।", "ঝাঁপব")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করব।", "আমি খাব।",
+                  "এটা হুকুম।", "এটা মৌসুম।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
