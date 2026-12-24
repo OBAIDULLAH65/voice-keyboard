@@ -711,3 +711,5 @@ duckhousewards
 henrunwards
 pigpenwards
 goathousewards
+sheeppenwards
+cowhousewards
