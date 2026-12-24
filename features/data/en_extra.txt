@@ -635,3 +635,5 @@ valleywards
 hillwards
 cliffwards
 cavewards
+forestwards
+desertwards
