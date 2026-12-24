@@ -13684,6 +13684,45 @@ def test_teaching_2026_12_32m_bn_colloquial_tesi():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32n_bn_colloquial_tesis():
+    """Round 32n: colloquial তুই -তেছিস -> -ছিস and past
+    continuous -তেছিলাম/-তেছিল/-তেছিলেন -> -ছিলাম/-ছিল/
+    -ছিলেন first; fresh holdouts ঝাঁপতেছিস/গর্জতেছিস via
+    paradigm general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছিস", "করছিস"),
+                        ("পড়তেছিস", "পড়ছিস"),
+                        ("দেখতেছিস", "দেখছিস"),
+                        ("হাসতেছিস", "হাসছিস"),
+                        ("খাইতেছিস", "খাচ্ছিস"),
+                        ("যাইতেছিস", "যাচ্ছিস"),
+                        ("করতেছিলাম", "করছিলাম"),
+                        ("পড়তেছিলাম", "পড়ছিলাম"),
+                        ("খাইতেছিলাম", "খাচ্ছিলাম"),
+                        ("করতেছিল", "করছিল"),
+                        ("পড়তেছিল", "পড়ছিল"),
+                        ("খাইতেছিল", "খাচ্ছিল"),
+                        ("হইতেছিল", "হচ্ছিল"),
+                        ("করতেছিলেন", "করছিলেন"),
+                        ("খাইতেছিলেন", "খাচ্ছিলেন"),
+                        ("ঝাঁপতেছিস", "ঝাঁপছিস"),
+                        ("গর্জতেছিস", "গর্জছিস")):
+            _pron = ("তুই" if w.endswith("তেছিস") else
+                     "তিনি" if w.endswith("তেছিলেন") else
+                     "আমি" if w.endswith("তেছিলাম") else "সে")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুই করছিস।", "আমি করছিলাম।",
+                  "সে পড়ছিল।", "তিনি দেখছিলেন।",
+                  "আমি খাচ্ছিলাম।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -2642,6 +2642,23 @@ BN_KNOWN_MISSPELLINGS = {
     "করতেছেন": "করছেন", "পড়তেছেন": "পড়ছেন",
     "দেখতেছেন": "দেখছেন", "খাইতেছেন": "খাচ্ছেন",
     "যাইতেছেন": "যাচ্ছেন", "হইতেছেন": "হচ্ছেন",
+    # Round 32n: colloquial তুই present continuous -তেছিস
+    # -> -ছিস (wrong top-1 / unflagged pre-teach) and past
+    # continuous -তেছিলাম/-তেছিল/-তেছিলেন -> -ছিলাম/
+    # -ছিল/-ছিলেন (dictionary-known, unflagged pre-teach).
+    "করতেছিস": "করছিস", "পড়তেছিস": "পড়ছিস",
+    "দেখতেছিস": "দেখছিস", "শুনতেছিস": "শুনছিস",
+    "নাচতেছিস": "নাচছিস", "হাসতেছিস": "হাসছিস",
+    "ভাবতেছিস": "ভাবছিস", "কাঁদতেছিস": "কাঁদছিস",
+    "লিখতেছিস": "লিখছিস", "খাইতেছিস": "খাচ্ছিস",
+    "যাইতেছিস": "যাচ্ছিস", "হইতেছিস": "হচ্ছিস",
+    "করতেছিলাম": "করছিলাম", "পড়তেছিলাম": "পড়ছিলাম",
+    "দেখতেছিলাম": "দেখছিলাম", "খাইতেছিলাম": "খাচ্ছিলাম",
+    "যাইতেছিলাম": "যাচ্ছিলাম", "করতেছিল": "করছিল",
+    "পড়তেছিল": "পড়ছিল", "খাইতেছিল": "খাচ্ছিল",
+    "হইতেছিল": "হচ্ছিল", "করতেছিলেন": "করছিলেন",
+    "পড়তেছিলেন": "পড়ছিলেন", "খাইতেছিলেন": "খাচ্ছিলেন",
+    "দেখতেছিলেন": "দেখছিলেন",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5799,6 +5816,24 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 start, end, w, "spelling",
                                 "bn", [_cand],
                                 severity="warning"))
+                # Round 32n general rule: colloquial তুই
+                # present continuous -তেছিস -> -ছিস. The
+                # -ছিস form itself is rarely dictionary-
+                # known, so paradigm evidence (stem+ছে
+                # known) counts; this replaces the generic
+                # wrong top-1 (কাঁপিতেছিস) for this class.
+                _ntesis = _norm_bn("তেছিস")
+                if nw.endswith(_ntesis) and len(nw) > 5:
+                    _stem = nw[:-len(_ntesis)]
+                    _cand = _stem + _norm_bn("ছিস")
+                    if bn_checker._root_known(_cand) or \
+                            bn_checker._root_known(
+                                _stem + _norm_bn("ছে")):
+                        issues[:] = [i for i in issues
+                                     if i.start != start]
+                        issues.append(_issue(
+                            start, end, w, "spelling", "bn",
+                            [_cand], severity="warning"))
                 # Round 32m general rule: colloquial present
                 # continuous -তেছি/-তেছো/-তেছেন -> -ছি/-ছো/
                 # -ছেন, only unknown word + known standard.
