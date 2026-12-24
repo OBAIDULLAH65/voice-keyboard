@@ -617,3 +617,5 @@ backways
 frontways
 northways
 southways
+eastways
+westways
