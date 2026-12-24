@@ -14393,6 +14393,43 @@ def test_teaching_2026_12_33h_bn_sadhu_emphatic_particle():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_33i_bn_sadhu_causative_habitual():
+    """Round 33i: causative habitual/infinitive/tui-future
+    generalisation (বাঁধাইতে wrong top-1, বাঁধাইতাম/-তেন/
+    -ত/-তিস/-বি unflagged) + সাধু negative copula
+    নহে/নহি/নহেন. Correct চলিত, চাইতে/গাইতে, বাড়িতে
+    and pure সাধু text stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে বাঁধাইতে চায়।", "বাঁধাতে"),
+                        ("সে কাটাইতে চায়।", "কাটাতে"),
+                        ("আমি বাঁধাইতাম সে করবে।", "বাঁধাতাম"),
+                        ("তিনি বাঁধাইতেন সে করবে।", "বাঁধাতেন"),
+                        ("সে বাঁধাইত সে করবে।", "বাঁধাত"),
+                        ("তুই বাঁধাইতিস সে করবে।", "বাঁধাতিস"),
+                        ("তুই বাঁধাইবি সে করবে।", "বাঁধাবি"),
+                        ("সে চেনাইতে চায়।", "চেনাতে"),
+                        ("সে নহে সে করবে।", "নয়"),
+                        ("আমি নহি সে করবে।", "নই"),
+                        ("তিনি নহেন সে করবে।", "নন")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিতে গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "সে বাঁধাতে চায়।",
+                  "আমি বাঁধাতাম সে করবে।",
+                  "সে চাইতে পারে।",
+                  "সে গাইতে পারে।",
+                  "সে বাড়িতে যাবে।",
+                  "সে নয় সে করবে।",
+                  "আমি নই সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
