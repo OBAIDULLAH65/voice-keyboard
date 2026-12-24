@@ -14007,6 +14007,37 @@ def test_teaching_2026_12_32v_bn_colloquial_tesil_persons():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_32w_bn_colloquial_tachhos_tui():
+    """Round 32w: colloquial present continuous তুই-person
+    -তাছোস/-তেসোস/-তাসোস -> -ছিস first (probe: all
+    flagged with empty suggestions); fresh holdouts
+    ঝাঁপতাছোস/গর্জতেসোস/ঝাঁপতাসোস via paradigm general
+    rule; correct করছিস/করছো/খাচ্ছিস never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুই করতাছোস।", "করছিস"),
+                        ("তুই পড়তাছোস।", "পড়ছিস"),
+                        ("তুই খাইতাছোস।", "খাচ্ছিস"),
+                        ("তুই করতেসোস।", "করছিস"),
+                        ("তুই খাইতেসোস।", "খাচ্ছিস"),
+                        ("তুই করতাসোস।", "করছিস"),
+                        ("তুই পড়তাসোস।", "পড়ছিস"),
+                        ("তুই যাইতাসোস।", "যাচ্ছিস"),
+                        ("তুই ঝাঁপতাছোস।", "ঝাঁপছিস"),
+                        ("তুই গর্জতেসোস।", "গর্জছিস"),
+                        ("তুই ঝাঁপতাসোস।", "ঝাঁপছিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুই করছিস।", "তুমি করছো।",
+                  "তুই খাচ্ছিস।", "তুই পড়ছিস।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

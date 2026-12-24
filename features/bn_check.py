@@ -2767,6 +2767,18 @@ BN_KNOWN_MISSPELLINGS = {
     "করতেসিলো": "করছিল", "পড়তেসিলো": "পড়ছিল",
     "খাইতেসিলো": "খাচ্ছিল", "করতেসিল": "করছিল",
     "পড়তেসিল": "পড়ছিল", "খাইতেসিল": "খাচ্ছিল",
+    # Round 32w: colloquial present continuous তুই-person
+    # -তাছোস/-তেসোস/-তাসোস -> -ছিস (probe: all flagged
+    # with empty suggestions).
+    "করতাছোস": "করছিস", "পড়তাছোস": "পড়ছিস",
+    "দেখতাছোস": "দেখছিস", "খাইতাছোস": "খাচ্ছিস",
+    "যাইতাছোস": "যাচ্ছিস", "শুনতাছোস": "শুনছিস",
+    "লিখতাছোস": "লিখছিস", "হাসতাছোস": "হাসছিস",
+    "করতেসোস": "করছিস", "পড়তেসোস": "পড়ছিস",
+    "খাইতেসোস": "খাচ্ছিস", "যাইতেসোস": "যাচ্ছিস",
+    "করতাসোস": "করছিস", "পড়তাসোস": "পড়ছিস",
+    "খাইতাসোস": "খাচ্ছিস", "যাইতাসোস": "যাচ্ছিস",
+    "দেখতাসোস": "দেখছিস", "শুনতাসোস": "শুনছিস",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5991,6 +6003,29 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     _stem + _norm_bn("ছে")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("ছিল")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
+                # Round 32w general rule: colloquial present
+                # continuous তুই-person -তাছোস/-তেসোস/
+                # -তাসোস -> -ছিস. Paradigm evidence
+                # (stem+ছে/ছিস known) counts; fills empty
+                # suggestions / replaces wrong top-1.
+                for _suf in ("তাছোস", "তেসোস", "তাসোস"):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 6:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = (_stem + _norm_bn("ছিস")).replace(
+                            _norm_bn("াইছ"), _norm_bn("াচ্ছ"))
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছে")) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছিস")):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(
