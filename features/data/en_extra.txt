@@ -600,3 +600,4 @@ inarguably
 widthwise
 depthwise
 breadthwise
+cornerwise
