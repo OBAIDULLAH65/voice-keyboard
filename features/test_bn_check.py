@@ -14507,6 +14507,41 @@ def test_teaching_2026_12_33k_bn_sadhu_locative_adverbs():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33l_bn_sadhu_etha_tothapi():
+    """Round 33l: সাধু এথা/এথায়/হেথাকার/তথাকার locatives
+    + তথাপি/তথাচ/অদ্যাপি/অদ্যকার/কদাচ/কভু adverbs
+    unflagged or wrong top-1 in mixed register. সদা/সর্বদা/
+    ইদানীং/সম্প্রতি/অথচ standard চলিত and pure সাধু clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("এথা সে করবে।", "এখানে"),
+                        ("এথায় সে করবে।", "এখানে"),
+                        ("হেথাকার সে করবে।", "এখানকার"),
+                        ("তথাকার সে করবে।", "সেখানকার"),
+                        ("তথাপি সে করবে।", "তবুও"),
+                        ("তথাচ সে করবে।", "তবুও"),
+                        ("অদ্যাপি সে করবে।", "আজও"),
+                        ("অদ্যকার সে করবে।", "আজকের"),
+                        ("কদাচ সে করবে।", "কখনো"),
+                        ("কভু সে করবে।", "কখনো")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া তথাপি পৌঁছিলেন।",
+                  "সে এখানে এসে তবুও আজও করবে।",
+                  "সদা সে করবে।",
+                  "সর্বদা সে করবে।",
+                  "ইদানীং সে করবে।",
+                  "সম্প্রতি সে করবে।",
+                  "অথচ সে করবে।",
+                  "আজকের সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
