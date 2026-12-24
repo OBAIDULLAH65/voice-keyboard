@@ -715,3 +715,5 @@ sheeppenwards
 cowhousewards
 donkeyshedwards
 mulepenwards
+horsestablewards
+goatbarnwards
