@@ -2779,6 +2779,16 @@ BN_KNOWN_MISSPELLINGS = {
     "করতাসোস": "করছিস", "পড়তাসোস": "পড়ছিস",
     "খাইতাসোস": "খাচ্ছিস", "যাইতাসোস": "যাচ্ছিস",
     "দেখতাসোস": "দেখছিস", "শুনতাসোস": "শুনছিস",
+    # Round 32x: colloquial perfect তুই-person
+    # -ছোস/-ছস -> -েছিস (probe: wrong top-1 করছিস).
+    "করছোস": "করেছিস", "পড়ছোস": "পড়েছিস",
+    "খাইছোস": "খেয়েছিস", "যাইছোস": "গিয়েছিস",
+    "দেখছোস": "দেখেছিস", "শুনছোস": "শুনেছিস",
+    "লিখছোস": "লিখেছিস", "হাসছোস": "হেসেছিস",
+    "করছস": "করেছিস", "পড়ছস": "পড়েছিস",
+    "খাইছস": "খেয়েছিস", "যাইছস": "গিয়েছিস",
+    "দেখছস": "দেখেছিস", "শুনছস": "শুনেছিস",
+    "লিখছস": "লিখেছিস", "হাসছস": "হেসেছিস",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -6026,6 +6036,27 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     _stem + _norm_bn("ছে")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("ছিস")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
+                # Round 32x general rule: colloquial perfect
+                # তুই-person -ছোস/-ছস -> -েছিস. Paradigm
+                # evidence (stem+েছে/েছি known) counts;
+                # replaces wrong top-1 করছিস-type.
+                for _suf in ("ছোস", "ছস"):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 5:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = (_stem + _norm_bn("েছিস")).replace(
+                            _norm_bn("াইে"), _norm_bn("েয়ে"))
+                        _par = (_stem + _norm_bn("েছে")).replace(
+                            _norm_bn("াইে"), _norm_bn("েয়ে"))
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(_par):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(
