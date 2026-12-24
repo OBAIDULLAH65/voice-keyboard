@@ -605,3 +605,5 @@ sidewise
 endwise
 lengthways
 breadthways
+crossways
+slantways
