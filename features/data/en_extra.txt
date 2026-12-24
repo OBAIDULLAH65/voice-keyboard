@@ -767,3 +767,5 @@ ferruginoushawkmewswards
 swainsonshawkmewswards
 zonetailedhawkmewswards
 grayhawkmewswards
+whitehawkmewswards
+blackhawkmewswards
