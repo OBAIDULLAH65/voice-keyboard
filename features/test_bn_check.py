@@ -15484,6 +15484,44 @@ def test_teaching_2026_12_34o_bn_sadhu_yujhi_bahi_ghiri_sechi():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_34p_bn_sadhu_bindhi_kari_mari_chipi():
+    """Round 34p: বিঁধি/কাড়ি/মাড়ি/চিপি/তাপি/খেপি/ঠেঁসি rows
+    missing (কাড়ে/খেপল/ঠেঁসল flagged pre); পাতি paradigm only
+    (পাতিল noun must never flag)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে বিঁধিল।", "বিঁধল"),
+                        ("সে কাড়িল।", "কাড়ল"),
+                        ("সে মাড়িল।", "মাড়ল"),
+                        ("সে চিপিল।", "চিপল"),
+                        ("সে তাপিল।", "তাপল"),
+                        ("সে খেপিল।", "খেপল"),
+                        ("সে ঠেঁসিল।", "ঠেঁসল"),
+                        ("সে পাতলো।", "পাতল"),
+                        ("সে চিপলো।", "চিপল"),
+                        ("সে খেপতেছে।", "খেপছে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া বিঁধিলেন।",
+                  "সে পাতিল কিনল।",
+                  "সে বিঁধল।",
+                  "সে পাতল।",
+                  "সে কাড়ল।",
+                  "সে মাড়ল।",
+                  "সে চিপল।",
+                  "সে তাপল।",
+                  "সে খেপল।",
+                  "সে ঠেঁসল।",
+                  "সে কাড়ে।",
+                  "সে পাতে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
