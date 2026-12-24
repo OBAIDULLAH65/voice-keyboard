@@ -14542,6 +14542,48 @@ def test_teaching_2026_12_33l_bn_sadhu_etha_tothapi():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33m_bn_sadhu_roho_koho():
+    """Round 33m: সাধু রহা/কহা paradigms unflagged or
+    wrong top-1 in mixed register, and রহিলেন/কহিলেন
+    not counted as সাধু markers (pure সাধু এথা আসিয়া
+    রহিলেন wrongly flagged). চলিত রওয়া/বলা and names
+    রহিম/রহমান clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে রহিল।", "রইল"),
+                        ("তিনি রহিলেন।", "রইলেন"),
+                        ("আমি রহিলাম।", "রইলাম"),
+                        ("সে রহিবে।", "রইবে"),
+                        ("সে রহিয়াছে।", "রয়েছে"),
+                        ("তিনি রহিয়াছেন।", "রয়েছেন"),
+                        ("সে রহিতেছে।", "থাকছে"),
+                        ("সে কহিল।", "বলল"),
+                        ("তিনি কহিলেন।", "বললেন"),
+                        ("সে কহিবে।", "বলবে"),
+                        ("সে কহিয়াছে।", "বলেছে"),
+                        ("সে কহিতেছে।", "বলছে"),
+                        ("সে কহে।", "বলে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া রহিলেন।",
+                  "তিনি এথা আসিয়া কহিলেন।",
+                  "সে রইল।",
+                  "তিনি রইলেন।",
+                  "সে রয়েছে।",
+                  "সে থাকছে।",
+                  "সে বলল।",
+                  "তিনি বললেন।",
+                  "সে বলবে।",
+                  "রহিম সে করবে।",
+                  "রহমান সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
