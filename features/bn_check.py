@@ -2027,10 +2027,17 @@ class SpellChecker:
                 _it18 = iter(_rep)
                 _ins18 = len(_rep) == len(low) + 1 and all(
                     ch in _it18 for ch in low)
+                # Round 35w: extra-only corpus-unattested
+                # repair (স্খলে/গুনিত, taught paradigm forms)
+                # must not beat a common word (স্কুলে/গণিত).
+                _weak_rep = _rep not in self.words \
+                    and _rep not in BN_COMMON \
+                    and self.freq_rank.get(_rep, 99999) >= 30000
                 priority_bonus[_rep] = min(
                     priority_bonus.get(_rep, 0.0),
-                    (-0.7 if _ins18 else -3.5)
-                    - (0.4 if _ri18 == 0 else 0.0))
+                    (-0.7 if _ins18 or _weak_rep else -3.5)
+                    - (0.4 if _ri18 == 0 and not _weak_rep
+                       else 0.0))
         if self.lang == "en":
             for _rep in _en_pattern_repairs(low, self,
                                             flagging=False):
@@ -2314,6 +2321,16 @@ class SpellChecker:
                 if self.lang == "bn" and c == low + "র" \
                         and r < 3000:
                     s -= 0.40  # শহ->শহর, বাজর->বাজার class
+                if self.lang == "bn" and c.startswith(low) \
+                        and c[-1] in "ািীুূেোয়র" and (
+                            c in self.words or c in common
+                            or self.freq_rank.get(c, 99999)
+                            < 25000):
+                    # Round 35w: typed form is a strict prefix
+                    # of a real word (তরকার->তরকারি,
+                    # শহ->শহর) beats pattern-repair guesses
+                    # (তারকার/শাহ).
+                    s -= 1.10
                 if self.lang == "bn" and "্" in c \
                         and len(c) == len(low) + 1:
                     # Missing যুক্তাক্ষর between identical
@@ -6629,6 +6646,17 @@ def _bn_pattern_repairs(nw, checker):
         add(nw.replace("র্ন", "র্ণ", 1))
     if "র্" in nw and "ন" in nw:
         add(nw.replace("ন", "ণ", 1))
+    # Round 35w: lexical ণ written ন (গনিত->গণিত) when the
+    # typed form is not a direct/attested word and the ণ
+    # form is a frequent dictionary word. Correct ন words
+    # (বান, in dictionary) never match.
+    if "ন" in nw and nw not in checker.words \
+            and nw not in checker.extra \
+            and nw not in BN_COMMON and typed_freq >= 25000:
+        _cand35 = _norm_bn(nw.replace("ন", "ণ", 1))
+        if _cand35 in checker.words and \
+                checker.freq_rank.get(_cand35, 99999) < 20000:
+            add(_cand35)
     # --- Round 8 grapheme classes (repair-known guarded) ---
     # রেফ written র + consonant: করম->কর্ম, ধরম->ধর্ম,
     # বরষা->বর্ষা, কারয->কার্য, পরবতের->পর্বতের. The repair
@@ -6861,6 +6889,22 @@ def _bn_pattern_repairs(nw, checker):
                         checker.freq_rank.get(_cand18, 99999)
                         < 20000 or _cand18 in checker.extra
                         or _cand18 in BN_COMMON):
+                    continue
+                # Round 35w: vowel-sign insertion whose only
+                # evidence is a taught paradigm form in extra
+                # (গনিত->গুনিত) is not a repair; attested or
+                # dictionary repairs (মন্দির/পেন্সিল) stay.
+                if _ins18 in "ািীুূেোৃ" and \
+                        _cand18 not in checker.words \
+                        and _cand18 not in BN_COMMON \
+                        and checker.freq_rank.get(
+                            _cand18, 99999) >= 20000 and not (
+                            _stem18 != _cand18 and (
+                                _stem18 in checker.words
+                                or _stem18 in checker.extra
+                                or _stem18 in BN_COMMON
+                                or checker.freq_rank.get(
+                                    _stem18, 99999) < 25000)):
                     continue
                 if checker.freq_rank.get(_cand18, 99999) \
                         < 20000 or (
@@ -7232,8 +7276,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _ns = _norm_bn(_suf)
                     if nw.endswith(_ns):
                         _cand = nw[:-len(_ns)] + _norm_bn(_std)
-                        if bn_checker._root_known(_cand) or \
-                                _cand in bn_checker.freq_rank:
+                        # Round 35w: a direct-known noun repair
+                        # (ফার্মসি->ফার্মেসি) beats the verb guess
+                        # (ফার্মেছি); pattern path flags it instead.
+                        _noun_rep = _suf in ("সি", "সে") and any(
+                            _r in bn_checker.words
+                            or _r in BN_COMMON
+                            for _r in _bn_pattern_repairs(
+                                nw, bn_checker))
+                        if not _noun_rep and (
+                                bn_checker._root_known(_cand) or
+                                _cand in bn_checker.freq_rank):
                             issues.append(_issue(
                                 start, end, w, "spelling", "bn",
                                 [_cand], severity="warning"))
@@ -7369,10 +7422,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                     if nw.endswith(_nti) and len(nw) > 3:
                         _stem = nw[:-len(_nti)]
                         _cand = _stem + _norm_bn("তিস")
-                        if bn_checker._root_known(
-                                _stem + _norm_bn("তাম")) or \
+                        # Round 35w: paradigm evidence must be
+                        # taught/attested (গর্জতাম in extra,
+                        # ঝাঁপতিস known), not suffix-heuristic
+                        # only (রাজনতাম/আবৃততাম from nouns
+                        # রাজনতি/আবৃততি).
+                        if (bn_checker.known(_cand)
+                                or _stem + _norm_bn("তাম")
+                                in bn_checker.extra
+                                or _stem + _norm_bn("তেন")
+                                in bn_checker.extra) and (
                                 bn_checker._root_known(
-                                    _stem + _norm_bn("তেন")):
+                                    _stem + _norm_bn("তাম")) or
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("তেন"))):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(
@@ -8820,6 +8883,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                     explanation="‘পরে’ মানে পরবর্তীতে; ‘পড়ে’ মানে "
                                 "পড়াশোনা করে।"))
                 _pore_fix = True
+            if nw == _norm_bn("ছুটতে") and prev is not None \
+                    and _norm_bn(prev[0]) in {_norm_bn(x) for x in (
+                        "ঈদের", "পূজার", "গ্রীষ্মের", "শীতের",
+                        "বর্ষার", "সাপ্তাহিক", "বার্ষিক")}:
+                # ঈদের ছুটতে বাড়ি = ছুটিতে (holiday), not the
+                # verb ছুটতে 'to run' (সে ছুটতে লাগল clean).
+                issues.append(_issue(
+                    start, end, w, "homophone", "bn",
+                    [_norm_bn("ছুটিতে")], severity="warning",
+                    explanation="ছুটির কথা হলে ‘ছুটিতে’ হয়; "
+                                "‘ছুটতে’ মানে দৌড়াতে।"))
             if pron is not None:
                 fix = BN_PERSON_VERB.get(_norm_bn(pron[0]), {}).get(nw)
                 # Compound subject আমি ও সে যাই / তুমি ও সে
@@ -8857,6 +8931,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                             is not None and _norm_bn(prev[0])
                             in {_norm_bn(x) for x in (
                                 "দয়া", "অনুগ্রহ", "কৃপা",
+                                "ভালো", "ঠিক", "সুন্দর", "যত্ন",
                                 "মেহেরবানি", "দিন", "বছর",
                                 "মাস", "সময়", "ক্ষণ",
                                 "সপ্তাহ")}))
@@ -17928,8 +18003,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "তিনি", "যিনি", "ইনি", "উনি")}:
             return True  # negative -নি (আসেনি), সাধু: আসে নাই
         return tw.endswith(("লাম", "লেন", "ছি", "ছে", "ছেন", "ছো"))
+    def _sadhu_collision(w):
+        # Round 35w: dictionary -িত noun/adjective (গণিত/
+        # চলিত/লিখিত) collides with the habitual -ত
+        # paradigm (গণি+ত); correct চলিত, never সাধু.
+        return (bn_checker is not None
+                and w.endswith(_norm_bn("িত"))
+                and w in bn_checker.words)
     _sadhu_count = sum(
-        1 for w in bn_words if _bn_sadhu_fix(w))
+        1 for w in bn_words
+        if _bn_sadhu_fix(w) and not _sadhu_collision(w))
     _marker = any(_cholito_marker(w) for w in bn_words)
     _weak_sadhu = {_norm_bn(x) for x in (
         "ইহা", "উহা", "কেহ", "কেহই", "তাহা", "যাহা")}
@@ -17960,7 +18043,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                             # but corpus-common exempt
                             # swallowed it.
                             "কাটিয়া")}) and (
-                    _bn_sadhu_fix(_norm_bn(w))):
+                    not _sadhu_collision(_norm_bn(w))
+                    and _bn_sadhu_fix(_norm_bn(w))):
                 fix = _bn_sadhu_fix(_norm_bn(w))
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:
                 # আমি যাইবে -> যাব, আপনি যাইবে -> যাবেন.
