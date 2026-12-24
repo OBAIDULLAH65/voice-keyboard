@@ -2588,6 +2588,18 @@ BN_KNOWN_MISSPELLINGS = {
     "খাবা": "খাবে", "পড়বা": "পড়বে",
     "দেখবা": "দেখবে", "শুনবা": "শুনবে",
     "নাচবা": "নাচবে", "হাসবা": "হাসবে",
+    # Round 32j: colloquial 3rd-person past -লো ->
+    # standard -ল (all were unflagged: dictionary-known;
+    # হলো/ভালো/আলো/কালো are correct, never mapped).
+    "করলো": "করল", "গেলো": "গেল",
+    "খাইলো": "খেল", "পড়লো": "পড়ল",
+    "দেখলো": "দেখল", "শুনলো": "শুনল",
+    "নাচলো": "নাচল", "হাসলো": "হাসল",
+    "ভাবলো": "ভাবল", "কাঁদলো": "কাঁদল",
+    "রাঁধলো": "রাঁধল", "লিখলো": "লিখল",
+    "থামলো": "থামল", "জমলো": "জমল",
+    "ভিজলো": "ভিজল", "হাঁচলো": "হাঁচল",
+    "ঝাঁপলো": "ঝাঁপল", "ফুঁসলো": "ফুঁসল",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5698,6 +5710,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _nba = _norm_bn("বা")
                     if nw.endswith(_nba) and len(nw) > 3:
                         _cand = nw[:-len(_nba)] + _norm_bn("বে")
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 32j general rule: colloquial past
+                # -লো -> -ল (গর্জলো -> গর্জল), only unknown
+                # word + known standard form, so correct
+                # ভালো/আলো/কালো/হলো never flag.
+                if not any(i.start == start for i in issues):
+                    _nlo = _norm_bn("লো")
+                    if nw.endswith(_nlo) and len(nw) > 3:
+                        _cand = nw[:-len(_nlo)] + _norm_bn("ল")
                         if bn_checker._root_known(_cand) or \
                                 _cand in bn_checker.freq_rank:
                             issues.append(_issue(

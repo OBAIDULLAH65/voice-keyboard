@@ -13570,6 +13570,36 @@ def test_teaching_2026_12_32i_bn_colloquial_tumi_ba():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32j_bn_colloquial_lo():
+    """Round 32j: colloquial 3rd-person past -লো ->
+    standard -ল first; unseen ঢুকলো/পৌঁছলো via general
+    rule; correct করল/গেল/খেল and ভালো/কালো/হলো/এলো/
+    চলো/বলো never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করলো", "করল"), ("গেলো", "গেল"),
+                        ("খাইলো", "খেল"), ("পড়লো", "পড়ল"),
+                        ("দেখলো", "দেখল"), ("শুনলো", "শুনল"),
+                        ("নাচলো", "নাচল"), ("হাসলো", "হাসল"),
+                        ("ভাবলো", "ভাবল"), ("কাঁদলো", "কাঁদল"),
+                        ("রাঁধলো", "রাঁধল"), ("লিখলো", "লিখল"),
+                        ("থামলো", "থামল"), ("জমলো", "জমল"),
+                        ("ভিজলো", "ভিজল"), ("হাঁচলো", "হাঁচল"),
+                        ("ঝাঁপলো", "ঝাঁপল"), ("ফুঁসলো", "ফুঁসল"),
+                        ("ঢুকলো", "ঢুকল"), ("পৌঁছলো", "পৌঁছল")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে করল।", "সে গেল।", "সে খেল।",
+                  "ভালো ছেলে।", "কালো বিড়াল।",
+                  "কাজ হলো।", "আলো এলো।",
+                  "চলো যাই।", "বলো তো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
