@@ -623,3 +623,5 @@ homewards
 skywards
 earthwards
 seawards
+landwards
+windwards
