@@ -739,3 +739,5 @@ ramfoldwards
 buckpenwards
 henfoldwards
 duckfoldwards
+goosefoldwards
+turkeypenwards
