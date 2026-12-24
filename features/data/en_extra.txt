@@ -693,3 +693,5 @@ greenhousewards
 orangerywards
 fernerywards
 vinerywards
+apiarywards
+aviarywards
