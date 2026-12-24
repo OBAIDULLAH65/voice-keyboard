@@ -649,3 +649,5 @@ canyonwards
 glacierwards
 fjordwards
 atollwards
+lagoonwards
+reefwards
