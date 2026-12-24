@@ -13940,6 +13940,39 @@ def test_teaching_2026_12_32t_bn_colloquial_tasis_persons():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32u_bn_colloquial_tesi_persons():
+    """Round 32u: colloquial present continuous তে+স-variant
+    -তেসি/-তেসে/-তেসিস/-তেসো/-তেসেন -> -ছি/-ছে/-ছিস/
+    -ছো/-ছেন first (probe wrong top-1 করতেেছি-type);
+    fresh holdouts ঝাঁপতেসি/গর্জতেসেন/ঝাঁপতেসিস via
+    paradigm general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি করতেসি।", "করছি"),
+                        ("সে পড়তেসে।", "পড়ছে"),
+                        ("তুই করতেসিস।", "করছিস"),
+                        ("তুমি দেখতেসো।", "দেখছো"),
+                        ("তিনি পড়তেসেন।", "পড়ছেন"),
+                        ("আমি খাইতেসি।", "খাচ্ছি"),
+                        ("সে যাইতেসে।", "যাচ্ছে"),
+                        ("তুমি খাইতেসো।", "খাচ্ছো"),
+                        ("তিনি খাইতেসেন।", "খাচ্ছেন"),
+                        ("আমি ঝাঁপতেসি।", "ঝাঁপছি"),
+                        ("তিনি গর্জতেসেন।", "গর্জছেন"),
+                        ("তুই ঝাঁপতেসিস।", "ঝাঁপছিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করছি।", "সে করছে।", "তুই করছিস।",
+                  "তুমি করছো।", "তিনি করছেন।",
+                  "তুমি খাচ্ছো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

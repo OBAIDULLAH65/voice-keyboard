@@ -2735,6 +2735,22 @@ BN_KNOWN_MISSPELLINGS = {
     "করতাসেন": "করছেন", "পড়তাসেন": "পড়ছেন",
     "দেখতাসেন": "দেখছেন", "খাইতাসেন": "খাচ্ছেন",
     "যাইতাসেন": "যাচ্ছেন", "হইতাসেন": "হচ্ছেন",
+    # Round 32u: colloquial present continuous তে+স-variant
+    # -তেসি/-তেসে/-তেসিস/-তেসো/-তেসেন -> -ছি/-ছে/-ছিস/
+    # -ছো/-ছেন (probe: wrong top-1 করতেেছি-type, holdout
+    # ঝাঁপতেসি/গর্জতেসেন empty suggestions).
+    "করতেসি": "করছি", "পড়তেসি": "পড়ছি",
+    "দেখতেসি": "দেখছি", "খাইতেসি": "খাচ্ছি",
+    "যাইতেসি": "যাচ্ছি", "হইতেসি": "হচ্ছি",
+    "করতেসে": "করছে", "পড়তেসে": "পড়ছে",
+    "দেখতেসে": "দেখছে", "খাইতেসে": "খাচ্ছে",
+    "যাইতেসে": "যাচ্ছে", "হইতেসে": "হচ্ছে",
+    "করতেসিস": "করছিস", "পড়তেসিস": "পড়ছিস",
+    "খাইতেসিস": "খাচ্ছিস", "যাইতেসিস": "যাচ্ছিস",
+    "করতেসো": "করছো", "পড়তেসো": "পড়ছো",
+    "দেখতেসো": "দেখছো", "খাইতেসো": "খাচ্ছো",
+    "করতেসেন": "করছেন", "পড়তেসেন": "পড়ছেন",
+    "দেখতেসেন": "দেখছেন", "খাইতেসেন": "খাচ্ছেন",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5966,6 +5982,33 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 "bn", [_cand],
                                 severity="warning"))
                         break
+                # Round 32u general rule: colloquial present
+                # continuous তে+স-variant -তেসি/-তেসে/
+                # -তেসিস/-তেসো/-তেসেন -> -ছি/-ছে/-ছিস/
+                # -ছো/-ছেন. Runs before 32s so its -সি/-সে/
+                # -সিস/-সো/-সেন rule cannot produce wrong
+                # -তেেছি-type top-1; paradigm evidence
+                # (stem+ছে known) counts.
+                for _suf, _rep in (("তেসিস", "ছিস"),
+                                   ("তেসেন", "ছেন"),
+                                   ("তেসি", "ছি"),
+                                   ("তেসে", "ছে"),
+                                   ("তেসো", "ছো")):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 5:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = (_stem + _norm_bn(_rep)).replace(
+                            _norm_bn("াইছ"), _norm_bn("াচ্ছ"))
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছে")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
                 # Round 32t general rule: colloquial present
                 # continuous স-variant -তাসিস/-তাসো/-তাসেন
                 # -> -ছিস/-ছো/-ছেন. Runs before 32s so its
@@ -5994,15 +6037,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # -সো/-সেন/-সিস -> -েছো/-েছেন/-েছিস.
                 # Paradigm evidence (stem+েছে/েছি/ছে known)
                 # counts; stem>=2 guards বসো/বসেন/এসো;
-                # replaces generic wrong top-1. Skips 32t
-                # -তাসিস/-তাসো/-তাসেন (already handled).
+                # replaces generic wrong top-1. Skips 32t/32u
+                # -তাসিস/-তাসো/-তাসেন/-তেসিস/-তেসো/-তেসেন
+                # (already handled).
                 for _suf, _rep in (("সিস", "েছিস"),
                                    ("সেন", "েছেন"),
                                    ("সো", "েছো")):
                     _nsuf = _norm_bn(_suf)
                     if nw.endswith(_nsuf) and not nw.endswith(
                             tuple(_norm_bn(s) for s in
-                                  ("তাসিস", "তাসো", "তাসেন"))):
+                                  ("তাসিস", "তাসো", "তাসেন",
+                                   "তেসিস", "তেসো", "তেসেন"))):
                         _stem = nw[:-len(_nsuf)]
                         _cand = _stem + _norm_bn(_rep)
                         if len(_stem) >= 2 and (
