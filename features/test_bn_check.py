@@ -13501,6 +13501,29 @@ def test_teaching_2026_12_32f_bn_colloquial_silam_past():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_32g_bn_colloquial_tui_s():
+    """Round 32g: colloquial tui -স -> standard -ইস
+    first; unseen verbs via general rule; correct
+    করিস/যাস/খাস/পড়িস never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করস", "করিস"), ("পড়স", "পড়িস"),
+                        ("দেখস", "দেখিস"), ("শুনস", "শুনিস"),
+                        ("লিখস", "লিখিস"), ("খেলস", "খেলিস"),
+                        ("নাচস", "নাচিস"), ("হাসস", "হাসিস"),
+                        ("ভাবস", "ভাবিস"), ("কাঁদস", "কাঁদিস"),
+                        ("রাঁধস", "রাঁধিস")):
+            iss = c.check(f"তুই {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুই করিস।", "তুই যাস।",
+                  "তুই খাস।", "তুই পড়িস।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

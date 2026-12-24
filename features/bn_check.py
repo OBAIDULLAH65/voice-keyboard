@@ -2570,6 +2570,12 @@ BN_KNOWN_MISSPELLINGS = {
     "খাইসিলাম": "খাচ্ছিলাম", "যাইসিল": "যাচ্ছিল",
     "দেখসিলাম": "দেখছিলাম", "শুনসিল": "শুনছিল",
     "লিখসিলাম": "লিখছিলাম", "খেলসিল": "খেলছিল",
+    # Round 32g: colloquial tui present -স (probe top-1
+    # 5/12) -> standard -ইস.
+    "করস": "করিস", "পড়স": "পড়িস",
+    "দেখস": "দেখিস", "শুনস": "শুনিস",
+    "লিখস": "লিখিস", "খেলস": "খেলিস",
+    "নাচস": "নাচিস", "হাসস": "হাসিস",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5644,6 +5650,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                                         severity="warning"))
                                     break
                             break
+                # Round 32g general rule: colloquial tui
+                # present -স -> -ইস (ভাবস -> ভাবিস,
+                # কাঁদস -> কাঁদিস), only unknown word +
+                # known standard form.
+                if not any(i.start == start for i in issues):
+                    _ns = _norm_bn("স")
+                    if nw.endswith(_ns) and len(nw) > 2:
+                        _cand = nw[:-len(_ns)] + _norm_bn("িস")
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
             # Grammar-book rules (ণত্ব/ষত্ব/সন্ধি/রেফ/প্রমিত...)
             gfix = _grammar_word_fix(nw, bn_checker)
             if gfix and not any(i.start == start for i in issues):
