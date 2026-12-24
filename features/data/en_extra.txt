@@ -697,3 +697,5 @@ apiarywards
 aviarywards
 dovecotewards
 pigeonloftwards
+coopwards
+henhousewards
