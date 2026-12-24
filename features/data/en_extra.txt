@@ -663,3 +663,5 @@ jettywards
 quaywards
 breakwaterwards
 seawallwards
+embankmentwards
+dykewards
