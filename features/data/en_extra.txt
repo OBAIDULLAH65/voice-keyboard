@@ -733,3 +733,5 @@ calfbyrewards
 kidfoldwards
 pigfoldwards
 sheepbyrewards
+lambfoldwards
+ewebyrewards
