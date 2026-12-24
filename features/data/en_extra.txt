@@ -703,3 +703,5 @@ barnwards
 stablewards
 pigstywards
 cowshedwards
+sheepfoldwards
+goatpenwards
