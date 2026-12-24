@@ -757,3 +757,5 @@ gyrfalconmewswards
 lannermewswards
 sakerfalconmewswards
 hobbymewswards
+sparrowhawkmewswards
+goshawkmewswards
