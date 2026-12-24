@@ -613,3 +613,5 @@ edgeways
 endways
 widthways
 depthways
+backways
+frontways
