@@ -2564,6 +2564,12 @@ BN_KNOWN_MISSPELLINGS = {
     "খাইতাসি": "খাচ্ছি", "যাইতাসে": "যাচ্ছে",
     "দেখতাসি": "দেখছি", "শুনতাসে": "শুনছে",
     "লিখতাসি": "লিখছি", "খেলতাসে": "খেলছে",
+    # Round 32f: colloquial past progressive -সিলাম/-সিল
+    # (probe top-1 5/12) -> standard -ছিলাম/-ছিল.
+    "করসিলাম": "করছিলাম", "পড়সিল": "পড়ছিল",
+    "খাইসিলাম": "খাচ্ছিলাম", "যাইসিল": "যাচ্ছিল",
+    "দেখসিলাম": "দেখছিলাম", "শুনসিল": "শুনছিল",
+    "লিখসিলাম": "লিখছিলাম", "খেলসিল": "খেলছিল",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5603,6 +5609,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                                        ("তাসি", "ছি"),
                                        ("তাসে", "ছে"),
                                        ("তাসো", "ছো")):
+                        _ns = _norm_bn(_suf)
+                        if nw.endswith(_ns):
+                            _base = nw[:-len(_ns)] + _norm_bn(_std)
+                            for _cand in (_base.replace(
+                                    "াইছ", "াচ্ছ"), _base):
+                                if bn_checker._root_known(_cand) or \
+                                        _cand in bn_checker.freq_rank:
+                                    issues.append(_issue(
+                                        start, end, w, "spelling",
+                                        "bn", [_cand],
+                                        severity="warning"))
+                                    break
+                            break
+                # Round 32f general rule: colloquial past
+                # progressive -সিলাম/-সিল -> -ছিলাম/-ছিল
+                # (নাচসিল -> নাচছিল, হাসসিল -> হাসছিল),
+                # only unknown word + known standard form.
+                if not any(i.start == start for i in issues):
+                    for _suf, _std in (("সিলাম", "ছিলাম"),
+                                       ("সিলেন", "ছিলেন"),
+                                       ("সিলো", "ছিল"),
+                                       ("সিল", "ছিল")):
                         _ns = _norm_bn(_suf)
                         if nw.endswith(_ns):
                             _base = nw[:-len(_ns)] + _norm_bn(_std)

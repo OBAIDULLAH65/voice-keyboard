@@ -13472,6 +13472,35 @@ def test_teaching_2026_12_32d_bn_colloquial_tasi_progressive():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_32f_bn_colloquial_silam_past():
+    """Round 32f: colloquial -সিলাম/-সিল -> standard
+    -ছিলাম/-ছিল first; unseen verbs via general rule;
+    correct করছিলাম/পড়ছিল/যাচ্ছিল never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করসিলাম", "করছিলাম"),
+                        ("পড়সিল", "পড়ছিল"),
+                        ("খাইসিলাম", "খাচ্ছিলাম"),
+                        ("যাইসিল", "যাচ্ছিল"),
+                        ("দেখসিলাম", "দেখছিলাম"),
+                        ("শুনসিল", "শুনছিল"),
+                        ("লিখসিলাম", "লিখছিলাম"),
+                        ("খেলসিল", "খেলছিল"),
+                        ("নাচসিল", "নাচছিল"),
+                        ("ভাবসিলাম", "ভাবছিলাম"),
+                        ("রাঁধসিলাম", "রাঁধছিলাম"),
+                        ("হাসসিল", "হাসছিল")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি করছিলাম।", "সে পড়ছিল।",
+                  "তারা যাচ্ছিল।", "সে খাচ্ছিল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
