@@ -16499,6 +16499,27 @@ def test_teaching_2026_12_35x_bn_sadhu_unnoyon_poribordhon():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_35y_bn_sadhu_adhunikayon_nobayon():
+    """Round 35y: আধুনিকায়নি/নবায়নি/বিয়োজনি/রূপান্তরণি/স্থানান্তরণি/প্রচলনি/বিভাজনি/একীকরণি rows
+    missing (সাধু -ইল wrong-top1, correct -ল flagged pre)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("সে আধুনিকায়নিল।", "আধুনিকায়নল"), ("সে নবায়নিল।", "নবায়নল"), ("সে বিয়োজনিল।", "বিয়োজনল"), ("সে রূপান্তরণিল।", "রূপান্তরণল"), ("সে স্থানান্তরণিল।", "স্থানান্তরণল"), ("সে প্রচলনিল।", "প্রচলনল"), ("সে বিভাজনিল।", "বিভাজনল"), ("সে একীকরণিল।", "একীকরণল"),
+                        ("সে একীকরণলো।", "একীকরণল"),
+                        ("তিনি আধুনিকায়নতেছেন।", "আধুনিকায়নছেন")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("তিনি এথা আসিয়া আধুনিকায়নিলেন।",
+                  "সে আধুনিকায়নল।", "সে নবায়নল।", "সে বিয়োজনল।", "সে রূপান্তরণল।", "সে স্থানান্তরণল।", "সে প্রচলনল।", "সে বিভাজনল।", "সে একীকরণল।",
+                  "সে আধুনিকায়নে।", "সে রূপান্তরণে।", "সে একীকরণে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
