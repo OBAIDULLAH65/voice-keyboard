@@ -639,3 +639,5 @@ forestwards
 desertwards
 junglewards
 gardenwards
+marshwards
+meadowwards
