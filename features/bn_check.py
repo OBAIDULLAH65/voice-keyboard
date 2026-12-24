@@ -2723,6 +2723,18 @@ BN_KNOWN_MISSPELLINGS = {
     "করতাছেন": "করছেন", "পড়তাছেন": "পড়ছেন",
     "দেখতাছেন": "দেখছেন", "খাইতাছেন": "খাচ্ছেন",
     "যাইতাছেন": "যাচ্ছেন", "হইতাছেন": "হচ্ছেন",
+    # Round 32t: colloquial present continuous স-variant
+    # -তাসিস/-তাসো/-তাসেন -> -ছিস/-ছো/-ছেন (probe:
+    # -তাসিস empty suggestions, পড়/দেখ forms wrong top-1).
+    "করতাসিস": "করছিস", "পড়তাসিস": "পড়ছিস",
+    "দেখতাসিস": "দেখছিস", "শুনতাসিস": "শুনছিস",
+    "খাইতাসিস": "খাচ্ছিস", "যাইতাসিস": "যাচ্ছিস",
+    "করতাসো": "করছো", "পড়তাসো": "পড়ছো",
+    "দেখতাসো": "দেখছো", "খাইতাসো": "খাচ্ছো",
+    "যাইতাসো": "যাচ্ছো", "হইতাসো": "হচ্ছো",
+    "করতাসেন": "করছেন", "পড়তাসেন": "পড়ছেন",
+    "দেখতাসেন": "দেখছেন", "খাইতাসেন": "খাচ্ছেন",
+    "যাইতাসেন": "যাচ্ছেন", "হইতাসেন": "হচ্ছেন",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5954,16 +5966,43 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 "bn", [_cand],
                                 severity="warning"))
                         break
+                # Round 32t general rule: colloquial present
+                # continuous স-variant -তাসিস/-তাসো/-তাসেন
+                # -> -ছিস/-ছো/-ছেন. Runs before 32s so its
+                # -সিস/-সো/-সেন rule cannot produce wrong
+                # -তােছিস-type top-1; paradigm evidence
+                # (stem+ছে known) counts.
+                for _suf, _rep in (("তাসিস", "ছিস"),
+                                   ("তাসো", "ছো"),
+                                   ("তাসেন", "ছেন")):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 5:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = (_stem + _norm_bn(_rep)).replace(
+                            _norm_bn("াইছ"), _norm_bn("াচ্ছ"))
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছে")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
                 # Round 32s general rule: colloquial perfect
                 # -সো/-সেন/-সিস -> -েছো/-েছেন/-েছিস.
                 # Paradigm evidence (stem+েছে/েছি/ছে known)
                 # counts; stem>=2 guards বসো/বসেন/এসো;
-                # replaces generic wrong top-1.
+                # replaces generic wrong top-1. Skips 32t
+                # -তাসিস/-তাসো/-তাসেন (already handled).
                 for _suf, _rep in (("সিস", "েছিস"),
                                    ("সেন", "েছেন"),
                                    ("সো", "েছো")):
                     _nsuf = _norm_bn(_suf)
-                    if nw.endswith(_nsuf):
+                    if nw.endswith(_nsuf) and not nw.endswith(
+                            tuple(_norm_bn(s) for s in
+                                  ("তাসিস", "তাসো", "তাসেন"))):
                         _stem = nw[:-len(_nsuf)]
                         _cand = _stem + _norm_bn(_rep)
                         if len(_stem) >= 2 and (
