@@ -2552,6 +2552,12 @@ BN_KNOWN_MISSPELLINGS = {
     # খাইয়া/গিয়া/হইয়া are correct সাধু, never flag.
     "কইরা": "করে", "পইড়া": "পড়ে", "দেইখা": "দেখে",
     "শুইনা": "শুনে", "আইসা": "এসে", "বইসা": "বসে",
+    # Round 32c: colloquial past progressive -তাছিল(াম)
+    # (probe top-1 0/12, 2 unflagged) -> standard -ছিল(াম).
+    "করতাছিলাম": "করছিলাম", "পড়তাছিল": "পড়ছিল",
+    "খাইতাছিলাম": "খাচ্ছিলাম", "যাইতাছিল": "যাচ্ছিল",
+    "দেখতাছিলাম": "দেখছিলাম", "শুনতাছিল": "শুনছিল",
+    "লিখতাছিলাম": "লিখছিলাম", "খেলতাছিল": "খেলছিল",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5560,6 +5566,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                         _cands.append(
                             nw.replace("ই", "", 1)[:-1] + "ে")
                     for _cand in _cands:
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling", "bn",
+                                [_cand], severity="warning"))
+                            break
+                # Round 32c general rule: colloquial past
+                # progressive -তাছিল/-তেছিল -> -ছিল (কাঁদতাছিলাম
+                # -> কাঁদছিলাম, গাইতাছিল -> গাচ্ছিল), only
+                # unknown word + known standard form.
+                if ("তাছিল" in nw or "তেছিল" in nw) and not any(
+                        i.start == start for i in issues):
+                    _base = nw.replace("তাছিল", "ছিল").replace(
+                        "তেছিল", "ছিল")
+                    for _cand in (_base.replace(
+                            "াইছিল", "াচ্ছিল"), _base):
                         if bn_checker._root_known(_cand) or \
                                 _cand in bn_checker.freq_rank:
                             issues.append(_issue(
