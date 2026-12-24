@@ -14693,6 +14693,30 @@ def test_teaching_2026_12_33p_bn_sadhu_mari_pari_darai():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_33q_bn_sadhu_keho_yemoti():
+    """Round 33q: সাধু কেহ/কেহকে (mixed) + যেমতি/তেমতি
+    unflagged/wrong top-1; উহা/ইহা weak-সাধু by design."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("কেহ করল।", "কেউ"),
+                        ("কেহ এসেছে।", "কেউ"),
+                        ("কেহকে দিলাম।", "কাউকে"),
+                        ("যেমতি বলল।", "যেমন"),
+                        ("তেমতি হলো।", "তেমন")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া কেহ দেখিলেন।",
+                  "কেউ এলো।", "কাউকে দিলাম।",
+                  "যেমন বলল।", "তেমন হলো।",
+                  "উহা ভালো।", "ইহা ভালো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
