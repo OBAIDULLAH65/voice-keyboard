@@ -629,3 +629,5 @@ riverwards
 shorewards
 coastwards
 lakewards
+islandwards
+mountainwards
