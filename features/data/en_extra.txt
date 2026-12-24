@@ -659,3 +659,5 @@ harborwards
 dockwards
 pierwards
 wharfwards
+jettywards
+quaywards
