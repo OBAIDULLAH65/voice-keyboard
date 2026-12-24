@@ -607,3 +607,5 @@ lengthways
 breadthways
 crossways
 slantways
+diagonalways
+cornerways
