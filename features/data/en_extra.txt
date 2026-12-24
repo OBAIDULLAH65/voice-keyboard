@@ -661,3 +661,5 @@ pierwards
 wharfwards
 jettywards
 quaywards
+breakwaterwards
+seawallwards
