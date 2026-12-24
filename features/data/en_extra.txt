@@ -621,3 +621,5 @@ eastways
 westways
 homewards
 skywards
+earthwards
+seawards
