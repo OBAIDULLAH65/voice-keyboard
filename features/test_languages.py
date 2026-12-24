@@ -220,6 +220,13 @@ check(f"active bn+en traced RAM {_ram_mb:.1f} MB < 22 MB",
       _ram.returncode == 0 and 0 < _ram_mb < 22)
 check(f"idle unload frees RAM {_ram_mb:.1f} -> {_idle_mb:.1f} MB",
       _ram.returncode == 0 and _ram_mb - _idle_mb >= 6)
+# RAM 37k: সাধু paradigm table + bn extra packed, lookup intact.
+from features.bn_check import BN_SADHU_TO_CHOLITO as _sadhu, _norm_bn
+check("sadhu table packed, lookup intact",
+      type(_sadhu).__name__ == "_PackedMap" and len(_sadhu) > 30000
+      and _sadhu.get(_norm_bn("করিয়া")) == _norm_bn("করে")
+      and _norm_bn("করিয়া") in c.bn.extra
+      and len(c.bn.extra) > 50000)
 
 # ---- Worldwide registry (owner: all languages) ----
 from features.languages import (LANGUAGES as _L, registry_summary,
