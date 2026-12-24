@@ -615,3 +615,5 @@ widthways
 depthways
 backways
 frontways
+northways
+southways
