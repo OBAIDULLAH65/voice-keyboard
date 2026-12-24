@@ -601,3 +601,5 @@ widthwise
 depthwise
 breadthwise
 cornerwise
+sidewise
+endwise
