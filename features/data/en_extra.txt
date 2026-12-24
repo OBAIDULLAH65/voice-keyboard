@@ -707,3 +707,5 @@ sheepfoldwards
 goatpenwards
 chickenrunwards
 duckpondwards
+duckhousewards
+henrunwards
