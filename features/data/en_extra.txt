@@ -681,3 +681,5 @@ lobbywards
 foyerwards
 hallwaywards
 corridorwards
+stairwellwards
+landingwards
