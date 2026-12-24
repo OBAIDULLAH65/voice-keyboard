@@ -745,3 +745,5 @@ swanpondwards
 peacockpenwards
 falconmewswards
 hawkmewswards
+eaglemewswards
+ospreymewswards
