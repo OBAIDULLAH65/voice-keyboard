@@ -637,3 +637,5 @@ cliffwards
 cavewards
 forestwards
 desertwards
+junglewards
+gardenwards
