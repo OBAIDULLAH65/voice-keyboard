@@ -2671,6 +2671,20 @@ BN_KNOWN_MISSPELLINGS = {
     "করতেছিলো": "করছিল", "পড়তেছিলো": "পড়ছিল",
     "দেখতেছিলো": "দেখছিল", "খাইতেছিলো": "খাচ্ছিল",
     "যাইতেছিলো": "যাচ্ছিল", "হইতেছিলো": "হচ্ছিল",
+    # Round 32q: colloquial past continuous remaining persons
+    # -তাছিলে/-তাছিলি/-তাছিলেন/-তাছিলো -> -ছিলে/-ছিলি/
+    # -ছিলেন/-ছিল (probe: পড়তাছিলি/পড়তাছিলেন/দেখতাছিলেন/
+    # পড়তাছিলো unflagged, খাই- forms + করতাছিলো wrong top-1).
+    "করতাছিলে": "করছিলে", "পড়তাছিলে": "পড়ছিলে",
+    "দেখতাছিলে": "দেখছিলে", "খাইতাছিলে": "খাচ্ছিলে",
+    "যাইতাছিলে": "যাচ্ছিলে", "হইতাছিলে": "হচ্ছিলে",
+    "করতাছিলি": "করছিলি", "পড়তাছিলি": "পড়ছিলি",
+    "খাইতাছিলি": "খাচ্ছিলি", "যাইতাছিলি": "যাচ্ছিলি",
+    "করতাছিলেন": "করছিলেন", "পড়তাছিলেন": "পড়ছিলেন",
+    "দেখতাছিলেন": "দেখছিলেন", "খাইতাছিলেন": "খাচ্ছিলেন",
+    "যাইতাছিলেন": "যাচ্ছিলেন", "হইতাছিলেন": "হচ্ছিলেন",
+    "করতাছিলো": "করছিল", "পড়তাছিলো": "পড়ছিল",
+    "খাইতাছিলো": "খাচ্ছিল", "হইতাছিলো": "হচ্ছিল",
     # Round 32p: colloquial present continuous remaining
     # persons -তাছিস/-তাছো/-তাছেন -> -ছিস/-ছো/-ছেন
     # (probe: -তাছিস wrong/empty top-1, খাইতাছো/খাইতাছেন
@@ -5881,6 +5895,32 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     _stem + _norm_bn("ছিল")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("ছে")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
+                # Round 32q general rule: colloquial past
+                # continuous -তাছিলে/-তাছিলি/-তাছিলেন/
+                # -তাছিলো -> -ছিলে/-ছিলি/-ছিলেন/-ছিল.
+                # Paradigm evidence (stem+ছে/ছিল known)
+                # counts; replaces generic wrong top-1.
+                for _suf, _rep in (("তাছিলে", "ছিলে"),
+                                   ("তাছিলি", "ছিলি"),
+                                   ("তাছিলেন", "ছিলেন"),
+                                   ("তাছিলো", "ছিল")):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 5:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = (_stem + _norm_bn(_rep)).replace(
+                            _norm_bn("াইছ"), _norm_bn("াচ্ছ"))
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছে")) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছিল")):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(
