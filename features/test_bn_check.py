@@ -14353,6 +14353,46 @@ def test_teaching_2026_12_33g_bn_sadhu_ibar_io():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_33h_bn_sadhu_emphatic_particle():
+    """Round 33h: emphatic -ই/-ও on sadhu forms
+    (করিবেই/করিয়াই/তাহারই/কাহারও) unflagged pre-teach;
+    _bn_sadhu_fix strips particle, reattaches to চলিত
+    fix, incl. causative generalisation holdouts.
+    + ইহাকে/উহাকে pronoun datives; correct কাকেও
+    false-flag fixed. Correct চলিত emphatics and
+    pure সাধু text stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে করিবেই সে করবে।", "করবেই"),
+                        ("সে করিলেই সে করবে।", "করলেই"),
+                        ("সে করিয়াই গেল।", "করেই"),
+                        ("সে করিতেই সে করবে।", "করতেই"),
+                        ("সে তাহারই বাড়ি গেল।", "তারই"),
+                        ("সে কাহারও কথা শুনবে না।", "কারও"),
+                        ("সে ইহাকেই দেবে।", "একেই"),
+                        ("সে উহাকে দেবে।", "ওকে"),
+                        ("সে কাহাকেও বলবে না।", "কাকেও"),
+                        ("সে হইলেই সে করবে।", "হলেই"),
+                        ("সে চেনাইবেই সে করবে।", "চেনাবেই"),
+                        ("সে বাঁধাইলেই সে করবে।", "বাঁধালেই"),
+                        ("সে কাটাইবেই সে করবে।", "কাটাবেই")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "সে গেলেই সে করবে।",
+                  "সে করেই গেল।",
+                  "সে কারো কথা শুনবে না।",
+                  "সে তাকেই দেবে।",
+                  "সে কাকেও বলবে না।",
+                  "সে করবেই সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

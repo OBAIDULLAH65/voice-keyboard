@@ -108,6 +108,8 @@ BN_COMMON = {
     "জান্নাত", "জাহান্নাম", "ফেরেশতা", "সাহাবি", "তিলাওয়াত",
     "মাদ্রাসা", "মুয়াজ্জিন", "খুতবা", "সেহরি", "ইফতার",
     "কুরবানি", "মুসলমান", "ঈদ", "হজ",
+    # Round 33h: correct emphatic কাকেও was false-flagged.
+    "কাকেও",
 }
 # Bengali reduplication is correct usage, not a repeated-word error
 # (সঙ্গে সঙ্গে = immediately, ধীরে ধীরে = slowly). Physical-test
@@ -3214,6 +3216,8 @@ BN_SADHU_TO_CHOLITO.update({
     # Round 12 সাধু pronouns / imperative -হ forms.
     "ইহারা": "এরা", "উহারা": "ওরা", "কাহারা": "কারা",
     "যাহারা": "যারা", "ইহাদের": "এদের", "উহাদের": "ওদের",
+    # Round 33h: missing pronoun datives ইহাকে/উহাকে.
+    "ইহাকে": "একে", "উহাকে": "ওকে",
     "কাহাদের": "কাদের", "যাহাদের": "যাদের", "কেহ": "কেউ", "কেহই": "কেউই",
     # Round 14: causative variant spellings.
     "শুনাইয়া": "শুনিয়ে", "শুনাইল": "শোনাল",
@@ -3235,7 +3239,10 @@ BN_SADHU_TO_CHOLITO = {k.rstrip("2"): v
 
 
 _SADHU_LOAN_STEMS = {_norm_bn(x) for x in (
-    "মোবা", "মবা", "প্রোফা", "স্টা", "ইমা", "ডিটা")}
+    "মোবা", "মবা", "প্রোফা", "স্টা", "ইমা", "ডিটা",
+    # Round 33h: সাবস্ক্রাইবার is a loan noun, not
+    # সাধু causative -ইবার (33g regression).
+    "সাবস্ক্রা")}
 
 
 def _bn_sadhu_causative_fix(word):
@@ -3310,6 +3317,28 @@ BN_FUTURE_VERBS = {
 
 BN_SADHU_TO_CHOLITO = {_norm_bn(k): _norm_bn(v)
                        for k, v in BN_SADHU_TO_CHOLITO.items()}
+
+
+def _bn_sadhu_fix(word):
+    """Round 33h: emphatic particle -ই/-ও on a সাধু form
+    (করিবেই->করবেই, করিয়াই->করেই, তাহারই->তারই,
+    কাহারও->কারো) was unflagged. Strip the particle,
+    look the stem up, reattach it to the চলিত fix.
+    Correct চলিত emphatics never match: their stem
+    (করলে/গেলে/তার/কার) is not a সাধু key."""
+    fix = BN_SADHU_TO_CHOLITO.get(word) or \
+        _bn_sadhu_causative_fix(word)
+    if fix:
+        return fix
+    for _particle in ("ই", "ও"):
+        _p = _norm_bn(_particle)
+        if word.endswith(_p) and len(word) > len(_p) + 1:
+            _stem = word[:-len(_p)]
+            _base = BN_SADHU_TO_CHOLITO.get(_stem) or \
+                _bn_sadhu_causative_fix(_stem)
+            if _base:
+                return _base + _p
+    return None
 BN_CHOLITO_MARKERS = {_norm_bn(w) for w in BN_CHOLITO_MARKERS}
 BN_PRONOUN_SETS = tuple(tuple(_norm_bn(w) for w in forms)
                         for forms in BN_PRONOUN_SETS)
@@ -16594,7 +16623,7 @@ def _rule_issues(text: str, tokens, strict: bool,
     def _cholito_marker(tw):
         if tw in BN_CHOLITO_MARKERS:
             return True
-        if tw in BN_SADHU_TO_CHOLITO:
+        if _bn_sadhu_fix(tw):
             return False
         if tw.endswith(("য়াছে", "য়াছি", "য়াছেন", "য়াছিল",
                         "য়াছিলাম")):
@@ -16621,9 +16650,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             return True  # negative -নি (আসেনি), সাধু: আসে নাই
         return tw.endswith(("লাম", "লেন", "ছি", "ছে", "ছেন", "ছো"))
     _sadhu_count = sum(
-        1 for w in bn_words
-        if w in BN_SADHU_TO_CHOLITO
-        or _bn_sadhu_causative_fix(w))
+        1 for w in bn_words if _bn_sadhu_fix(w))
     _marker = any(_cholito_marker(w) for w in bn_words)
     _weak_sadhu = {_norm_bn(x) for x in (
         "ইহা", "উহা", "কেহ", "কেহই", "তাহা", "যাহা")}
@@ -16637,11 +16664,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and _norm_bn(w) in bn_checker.extra
                     and bn_checker.freq_rank.get(
                         _norm_bn(w), 99999) < 10000) and (
-                    _norm_bn(w) in BN_SADHU_TO_CHOLITO
-                    or _bn_sadhu_causative_fix(_norm_bn(w))):
-                fix = BN_SADHU_TO_CHOLITO.get(
-                    _norm_bn(w)) or _bn_sadhu_causative_fix(
-                    _norm_bn(w))
+                    _bn_sadhu_fix(_norm_bn(w))):
+                fix = _bn_sadhu_fix(_norm_bn(w))
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:
                 # আমি যাইবে -> যাব, আপনি যাইবে -> যাবেন.
                 if _norm_bn(w).endswith(_norm_bn("ইবে")):
