@@ -227,6 +227,15 @@ check("sadhu table packed, lookup intact",
       and _sadhu.get(_norm_bn("করিয়া")) == _norm_bn("করে")
       and _norm_bn("করিয়া") in c.bn.extra
       and len(c.bn.extra) > 50000)
+# RAM 37l: blob offsets delta-encoded, span/lookup intact.
+_off = c.bn.flags._offsets
+check("delta offsets packed, span intact",
+      type(_off).__name__ == "_DeltaOffsets"
+      and len(_off) == len(c.bn.flags) + 1
+      and all(c.bn.flags._blob[slice(*_off.span(i))].decode()
+              == w for i, w in enumerate(
+                  list(c.bn.flags)[:300]))
+      and _off[len(c.bn.flags)] == len(c.bn.flags._blob))
 
 # ---- Worldwide registry (owner: all languages) ----
 from features.languages import (LANGUAGES as _L, registry_summary,

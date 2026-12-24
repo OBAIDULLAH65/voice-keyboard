@@ -521,6 +521,71 @@ def _intern_flags(fl: frozenset) -> frozenset:
     return hit
 
 
+class _DeltaOffsets:
+    """Blob offsets delta-encoded (RAM round 37l): entry byte
+    lengths as one bytes object (1 byte/entry) + an array('I')
+    checkpoint every 32 entries, instead of array('I') at
+    4 bytes/entry. Across bn+en flags/sadhu/extra/freq/bigram/
+    deletion structures offsets were ~2.1 MB of the ~21 MB
+    active traced RAM; delta form is ~1.13 bytes/entry.
+    Same surface the owners use: off[i], len(off) == n+1, and
+    span(i) -> (start, end). Entries over 255 bytes (no current
+    pack) fall back to a plain array('I') behind the same API.
+    """
+
+    __slots__ = ("_lengths", "_checkpoints", "_full", "_n")
+
+    def __init__(self, lengths):
+        self._n = len(lengths)
+        if lengths and max(lengths) > 255:
+            full = array("I", [0]) * (self._n + 1)
+            for i, ln in enumerate(lengths):
+                full[i + 1] = full[i] + ln
+            self._full = full
+            self._lengths = b""
+            self._checkpoints = array("I")
+            return
+        self._full = None
+        self._lengths = bytes(lengths)
+        cps = [0]
+        total = 0
+        for i, ln in enumerate(lengths):
+            total += ln
+            if (i + 1) % 32 == 0:
+                cps.append(total)
+        self._checkpoints = array("I", cps)
+
+    def __len__(self) -> int:
+        return self._n + 1
+
+    def __getitem__(self, i: int) -> int:
+        if self._full is not None:
+            return self._full[i]
+        base = i & ~31
+        return self._checkpoints[i >> 5] + sum(
+            self._lengths[base:i])
+
+    def span(self, i: int) -> tuple[int, int]:
+        if self._full is not None:
+            return self._full[i], self._full[i + 1]
+        base = i & ~31
+        start = self._checkpoints[i >> 5] + sum(
+            self._lengths[base:i])
+        return start, start + self._lengths[i]
+
+    def iter_words(self, blob):
+        # Sequential decode without per-entry offset sums.
+        if self._full is not None:
+            full = self._full
+            for i in range(self._n):
+                yield blob[full[i]:full[i + 1]].decode("utf-8")
+            return
+        pos = 0
+        for ln in self._lengths:
+            yield blob[pos:pos + ln].decode("utf-8")
+            pos += ln
+
+
 class _PackedFlags:
     """{root: affix flags} as a sorted word list + array of
     flag-set ids, instead of an 80k-entry dict.
@@ -558,7 +623,7 @@ class _PackedFlags:
     def __init__(self, flags: dict | None = None):
         if not flags:
             self._blob = b""
-            self._offsets = array("I", [0])
+            self._offsets = _DeltaOffsets([])
             self._ids = array("H")
             self._sets = ()
             self._hashes = array("I")
@@ -583,8 +648,8 @@ class _PackedFlags:
         tc = "H" if len(sets) <= 65535 else "I"
         self._ids = array(tc, (set_id[flags[w]] for w in words))
         self._sets = tuple(sets)
-        self._offsets = array("I", [0]) * (len(words) + 1)
         blob = bytearray()
+        lengths = []
         # Packed (crc32 << 32) | word_index ints: sorting one
         # int list is measurably cheaper than 80k tuples on
         # the wake/load path.
@@ -592,8 +657,9 @@ class _PackedFlags:
         for i, w in enumerate(words):
             kb = w.encode("utf-8")
             blob += kb
-            self._offsets[i + 1] = len(blob)
+            lengths.append(len(kb))
             hashed.append((crc32(kb) << 32) | i)
+        self._offsets = _DeltaOffsets(lengths)
         self._blob = bytes(blob)
         hashed.sort()
         self._hashes = array("I", (h >> 32 for h in hashed))
@@ -604,7 +670,7 @@ class _PackedFlags:
         # bucket of the crc32, so lookup bisects ~10 hashes
         # instead of the whole array. Scaled down for small
         # packs; 8192 buckets (32 KB) at bn/en/hi size.
-        bits = min(13, max(0, (len(words) - 1).bit_length() - 3))
+        bits = min(11, max(0, (len(words) - 1).bit_length() - 3))  # RAM 37l: 2048 buckets, C bisect over ~40 hashes
         self._bucket_shift = 32 - bits
         self._buckets = array(
             "I",
@@ -629,14 +695,15 @@ class _PackedFlags:
         off, blob = self._offsets, self._blob
         while p < len(hashes) and hashes[p] == h:
             wi = self._hash_idx[p]
-            if blob[off[wi]:off[wi + 1]] == kb:
+            a, b = off.span(wi)
+            if blob[a:b] == kb:
                 return wi
             p += 1
         return -1
 
     def _word_at(self, i: int) -> str:
-        off = self._offsets
-        return self._blob[off[i]:off[i + 1]].decode("utf-8")
+        a, b = self._offsets.span(i)
+        return self._blob[a:b].decode("utf-8")
 
     def get(self, word: str, default=None):
         i = self._find(word)
@@ -665,7 +732,8 @@ class _PackedFlags:
         off, blob = self._offsets, self._blob
         while p < len(hashes) and hashes[p] == h:
             wi = self._hash_idx[p]
-            if blob[off[wi]:off[wi + 1]] == kb:
+            a, b = off.span(wi)
+            if blob[a:b] == kb:
                 return True
             p += 1
         return False
@@ -677,9 +745,7 @@ class _PackedFlags:
         return bool(self._ids)
 
     def __iter__(self):
-        off, blob = self._offsets, self._blob
-        return (blob[off[i]:off[i + 1]].decode("utf-8")
-                for i in range(len(self._ids)))
+        return self._offsets.iter_words(self._blob)
 
     def keys(self):
         return self
@@ -712,20 +778,21 @@ class _PackedKeys:
 
     def _init_keys(self, words):
         words = sorted(words)
-        self._offsets = array("I", [0]) * (len(words) + 1)
         blob = bytearray()
+        lengths = []
         hashed = []
         for i, w in enumerate(words):
             kb = w.encode("utf-8")
             blob += kb
-            self._offsets[i + 1] = len(blob)
+            lengths.append(len(kb))
             hashed.append((crc32(kb) << 32) | i)
+        self._offsets = _DeltaOffsets(lengths)
         self._blob = bytes(blob)
         hashed.sort()
         self._hashes = array("I", (h >> 32 for h in hashed))
         tc = "H" if len(words) <= 65536 else "I"
         self._hash_idx = array(tc, (h & 0xFFFFFFFF for h in hashed))
-        bits = min(13, max(0, (len(words) - 1).bit_length() - 3))
+        bits = min(11, max(0, (len(words) - 1).bit_length() - 3))  # RAM 37l: 2048 buckets, C bisect over ~40 hashes
         self._bucket_shift = 32 - bits
         self._buckets = array(
             "I",
@@ -747,7 +814,8 @@ class _PackedKeys:
         off, blob = self._offsets, self._blob
         while p < len(hashes) and hashes[p] == h:
             wi = self._hash_idx[p]
-            if blob[off[wi]:off[wi + 1]] == kb:
+            a, b = off.span(wi)
+            if blob[a:b] == kb:
                 return wi
             p += 1
         return -1
@@ -762,9 +830,7 @@ class _PackedKeys:
         return len(self) > 0
 
     def __iter__(self):
-        off, blob = self._offsets, self._blob
-        return (blob[off[i]:off[i + 1]].decode("utf-8")
-                for i in range(len(self)))
+        return self._offsets.iter_words(self._blob)
 
 
 class _PackedSet(_PackedKeys):
@@ -826,19 +892,21 @@ class _PackedMap(_PackedKeys):
 
     def __init__(self, mapping):
         words = self._init_keys(mapping)
-        self._voffsets = array("I", [0]) * (len(words) + 1)
         blob = bytearray()
-        for i, w in enumerate(words):
-            blob += mapping[w].encode("utf-8")
-            self._voffsets[i + 1] = len(blob)
+        lengths = []
+        for w in words:
+            vb = mapping[w].encode("utf-8")
+            blob += vb
+            lengths.append(len(vb))
+        self._voffsets = _DeltaOffsets(lengths)
         self._vblob = bytes(blob)
 
     def get(self, word, default=None):
         i = self._find(word)
         if i < 0:
             return default
-        off = self._voffsets
-        return self._vblob[off[i]:off[i + 1]].decode("utf-8")
+        a, b = self._voffsets.span(i)
+        return self._vblob[a:b].decode("utf-8")
 
     def __getitem__(self, word):
         v = self.get(word)
@@ -850,9 +918,7 @@ class _PackedMap(_PackedKeys):
         return self
 
     def values(self):
-        off, blob = self._voffsets, self._vblob
-        return (blob[off[i]:off[i + 1]].decode("utf-8")
-                for i in range(len(self)))
+        return self._voffsets.iter_words(self._vblob)
 
     def items(self):
         return zip(self, self.values())
@@ -889,18 +955,19 @@ class _PackedIndex:
         pairs = sorted(set(pairs))
         if pack_words:
             self.words = None
-            self._words_offsets = array("I", [0]) \
-                * (len(words) + 1)
             wblob = bytearray()
-            for i, w in enumerate(words):
-                wblob += w.encode("utf-8")
-                self._words_offsets[i + 1] = len(wblob)
+            wlengths = []
+            for w in words:
+                wb = w.encode("utf-8")
+                wblob += wb
+                wlengths.append(len(wb))
+            self._words_offsets = _DeltaOffsets(wlengths)
             self._words_blob = bytes(wblob)
         else:
             self.words = words
             self._words_blob = None
             self._words_offsets = None
-        self.offsets = array("I", [0]) * (len(pairs) + 1)
+        lengths = []
         # RAM round 3: word ids fit array('H') when the vocab
         # is <= 65536 words (en/hi deletion indexes); the bn
         # phonetic vocab (~85k) keeps 'I'.
@@ -909,8 +976,9 @@ class _PackedIndex:
         blob = bytearray()
         for i, (key, wi) in enumerate(pairs):
             blob += key
-            self.offsets[i + 1] = len(blob)
+            lengths.append(len(key))
             self.word_idx[i] = wi
+        self.offsets = _DeltaOffsets(lengths)
         self.blob = bytes(blob)
 
     def get(self, key: str) -> list[str]:
@@ -919,7 +987,8 @@ class _PackedIndex:
         lo, hi = 0, len(self.word_idx)
         while lo < hi:
             mid = (lo + hi) // 2
-            if blob[off[mid]:off[mid + 1]] < kb:
+            a, b = off.span(mid)
+            if blob[a:b] < kb:
                 lo = mid + 1
             else:
                 hi = mid
@@ -927,15 +996,15 @@ class _PackedIndex:
         i = lo
         if self.words is not None:
             while i < len(self.word_idx) \
-                    and blob[off[i]:off[i + 1]] == kb:
+                    and blob[slice(*off.span(i))] == kb:
                 out.append(self.words[self.word_idx[i]])
                 i += 1
         else:
             woff, wblob = self._words_offsets, self._words_blob
             while i < len(self.word_idx) \
-                    and blob[off[i]:off[i + 1]] == kb:
+                    and blob[slice(*off.span(i))] == kb:
                 wi = self.word_idx[i]
-                out.append(wblob[woff[wi]:woff[wi + 1]]
+                out.append(wblob[slice(*woff.span(wi))]
                            .decode("utf-8"))
                 i += 1
         return out
@@ -966,11 +1035,13 @@ class _FreqRank:
         ranks = [seen[w] for w in words]
         tc = "H" if all(0 <= r <= 65535 for r in ranks) else "I"
         self._ranks = array(tc, ranks)
-        self._offsets = array("I", [0]) * (len(words) + 1)
         blob = bytearray()
-        for i, w in enumerate(words):
-            blob += w.encode("utf-8")
-            self._offsets[i + 1] = len(blob)
+        lengths = []
+        for w in words:
+            kb = w.encode("utf-8")
+            blob += kb
+            lengths.append(len(kb))
+        self._offsets = _DeltaOffsets(lengths)
         self._blob = bytes(blob)
 
     @classmethod
@@ -985,12 +1056,13 @@ class _FreqRank:
         lo, hi = 0, len(self._ranks)
         while lo < hi:
             mid = (lo + hi) // 2
-            if blob[off[mid]:off[mid + 1]] < kb:
+            a, b = off.span(mid)
+            if blob[a:b] < kb:
                 lo = mid + 1
             else:
                 hi = mid
         if lo < len(self._ranks) \
-                and blob[off[lo]:off[lo + 1]] == kb:
+                and blob[slice(*off.span(lo))] == kb:
             return lo
         return -1
 
@@ -1011,9 +1083,7 @@ class _FreqRank:
         return len(self._ranks)
 
     def __iter__(self):
-        off, blob = self._offsets, self._blob
-        return (blob[off[i]:off[i + 1]].decode("utf-8")
-                for i in range(len(self._ranks)))
+        return self._offsets.iter_words(self._blob)
 
     def __bool__(self):
         return bool(self._ranks)
@@ -1030,7 +1100,7 @@ class _BigramCounts:
         pairs = sorted(
             ((a + "\x1f" + b).encode("utf-8"), n)
             for (a, b), n in items)
-        self.offsets = array("I", [0]) * (len(pairs) + 1)
+        lengths = []
         # RAM round 3: counts are small (max 740 measured);
         # array('H') when they fit, else 'I'.
         tc = "H" if all(0 <= n <= 65535 for _, n in pairs) \
@@ -1039,8 +1109,9 @@ class _BigramCounts:
         blob = bytearray()
         for i, (key, n) in enumerate(pairs):
             blob += key
-            self.offsets[i + 1] = len(blob)
+            lengths.append(len(key))
             self.counts[i] = n
+        self.offsets = _DeltaOffsets(lengths)
         self.blob = bytes(blob)
 
     def get(self, pair, default=0):
@@ -1049,12 +1120,13 @@ class _BigramCounts:
         lo, hi = 0, len(self.counts)
         while lo < hi:
             mid = (lo + hi) // 2
-            if blob[off[mid]:off[mid + 1]] < kb:
+            a, b = off.span(mid)
+            if blob[a:b] < kb:
                 lo = mid + 1
             else:
                 hi = mid
         if lo < len(self.counts) \
-                and blob[off[lo]:off[lo + 1]] == kb:
+                and blob[slice(*off.span(lo))] == kb:
             return self.counts[lo]
         return default
 
