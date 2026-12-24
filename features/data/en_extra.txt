@@ -645,3 +645,5 @@ swampwards
 prairiewards
 tundrawards
 steppewards
+canyonwards
+glacierwards
