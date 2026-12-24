@@ -705,3 +705,5 @@ pigstywards
 cowshedwards
 sheepfoldwards
 goatpenwards
+chickenrunwards
+duckpondwards
