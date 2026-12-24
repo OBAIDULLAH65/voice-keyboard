@@ -727,3 +727,5 @@ chickcoopwards
 ducklingpondwards
 goslingpondwards
 cygnetpondwards
+kittenbasketwards
+puppykennelwards
