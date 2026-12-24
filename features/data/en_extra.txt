@@ -647,3 +647,5 @@ tundrawards
 steppewards
 canyonwards
 glacierwards
+fjordwards
+atollwards
