@@ -713,3 +713,5 @@ pigpenwards
 goathousewards
 sheeppenwards
 cowhousewards
+donkeyshedwards
+mulepenwards
