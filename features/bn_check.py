@@ -2535,6 +2535,17 @@ BN_KNOWN_MISSPELLINGS = {
     "খাইসি": "খেয়েছি", "দেখসি": "দেখেছি", "শুনসি": "শুনেছি",
     "লিখসি": "লিখেছি", "বলসি": "বলেছি", "করসে": "করেছে",
     "গেসে": "গেছে", "খাইসে": "খেয়েছে", "পড়সে": "পড়েছে",
+    # Round 32s: colloquial perfect remaining persons
+    # -সো/-সেন/-সিস -> -েছো/-েছেন/-েছিস (probe: all wrong
+    # top-1). Accept-only, never auto-fix.
+    "করসো": "করেছো", "পড়সো": "পড়েছো", "খাইসো": "খেয়েছো",
+    "যাইসো": "গিয়েছো", "দেখসো": "দেখেছো", "শুনসো": "শুনেছো",
+    "করসেন": "করেছেন", "পড়সেন": "পড়েছেন",
+    "খাইসেন": "খেয়েছেন", "দেখসেন": "দেখেছেন",
+    "শুনসেন": "শুনেছেন", "লিখসেন": "লিখেছেন",
+    "করসিস": "করেছিস", "পড়সিস": "পড়েছিস",
+    "খাইসিস": "খেয়েছিস", "দেখসিস": "দেখেছিস",
+    "শুনসিস": "শুনেছিস", "বলসিস": "বলেছিস",
     # Round 31z: colloquial progressive -তাছি/-তাছে (probe
     # top-1 0/12, 2 unflagged) -> standard -ছি/-ছে.
     "পড়তাছি": "পড়ছি", "করতাছে": "করছে", "খাইতাছি": "খাচ্ছি",
@@ -5936,6 +5947,33 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     _stem + _norm_bn("ছে")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("ছিল")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
+                # Round 32s general rule: colloquial perfect
+                # -সো/-সেন/-সিস -> -েছো/-েছেন/-েছিস.
+                # Paradigm evidence (stem+েছে/েছি/ছে known)
+                # counts; stem>=2 guards বসো/বসেন/এসো;
+                # replaces generic wrong top-1.
+                for _suf, _rep in (("সিস", "েছিস"),
+                                   ("সেন", "েছেন"),
+                                   ("সো", "েছো")):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf):
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = _stem + _norm_bn(_rep)
+                        if len(_stem) >= 2 and (
+                                bn_checker._root_known(_cand) or
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("েছে")) or
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("েছি")) or
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছে"))):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(

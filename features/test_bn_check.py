@@ -13871,6 +13871,40 @@ def test_teaching_2026_12_32r_bn_colloquial_tasil():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32s_bn_colloquial_perfect_persons():
+    """Round 32s: colloquial perfect -সো/-সেন/-সিস ->
+    -েছো/-েছেন/-েছিস first; fresh holdouts
+    ঝাঁপসো/গর্জসেন/ঝাঁপসিস via paradigm general rule;
+    correct forms and বসো/এসো/হাসো never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করসো", "করেছো"),
+                        ("পড়সো", "পড়েছো"),
+                        ("খাইসো", "খেয়েছো"),
+                        ("যাইসো", "গিয়েছো"),
+                        ("দেখসো", "দেখেছো"),
+                        ("করসেন", "করেছেন"),
+                        ("পড়সেন", "পড়েছেন"),
+                        ("খাইসেন", "খেয়েছেন"),
+                        ("দেখসেন", "দেখেছেন"),
+                        ("করসিস", "করেছিস"),
+                        ("পড়সিস", "পড়েছিস"),
+                        ("খাইসিস", "খেয়েছিস"),
+                        ("ঝাঁপসো", "ঝাঁপেছো"),
+                        ("গর্জসেন", "গর্জেছেন"),
+                        ("ঝাঁপসিস", "ঝাঁপেছিস")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করেছো।", "তিনি করেছেন।",
+                  "তুই করেছিস।", "তুমি বসো।",
+                  "তুমি এসো।", "তুমি হাসো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
