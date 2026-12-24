@@ -609,3 +609,5 @@ crossways
 slantways
 diagonalways
 cornerways
+edgeways
+endways
