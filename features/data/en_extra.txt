@@ -721,3 +721,5 @@ ponyshedwards
 calfpenwards
 lambpenwards
 foalstablewards
+kidpenwards
+coltstablewards
