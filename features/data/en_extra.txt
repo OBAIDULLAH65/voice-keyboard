@@ -755,3 +755,5 @@ kestrelmewswards
 peregrinemewswards
 gyrfalconmewswards
 lannermewswards
+sakerfalconmewswards
+hobbymewswards
