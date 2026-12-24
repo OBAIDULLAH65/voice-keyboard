@@ -239,6 +239,7 @@ if /I not "%WAV_SHA%"=="9f4ab2e6d180aca85fbce330e85924e0f83f40be825defeed10032fb
 )
 REM Two attempts: model inference on a shared runner can flake once
 REM (memory pressure); a real bundle break fails both times.
+if exist "%APP_ROOT%\engine\engine-smoke-test-result.txt" del "%APP_ROOT%\engine\engine-smoke-test-result.txt"
 set "SMOKE_OK="
 for /L %%A in (1,1,2) do (
     if not defined SMOKE_OK (
