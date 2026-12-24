@@ -13524,6 +13524,29 @@ def test_teaching_2026_12_32g_bn_colloquial_tui_s():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_32h_bn_colloquial_tumi_la():
+    """Round 32h: colloquial tumi -লা -> standard -লে
+    first; unseen verbs via general rule; correct
+    করলে/পড়লে/খেলে and noun করলা never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("পড়লা", "পড়লে"), ("দেখলা", "দেখলে"),
+                        ("শুনলা", "শুনলে"), ("লিখলা", "লিখলে"),
+                        ("নাচলা", "নাচলে"), ("হাসলা", "হাসলে"),
+                        ("খেললা", "খেললে"), ("খাইলা", "খেলে"),
+                        ("ভাবলা", "ভাবলে"), ("কাঁদলা", "কাঁদলে"),
+                        ("রাঁধলা", "রাঁধলে")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করলে।", "তুমি পড়লে।",
+                  "তুমি খেলে।", "করলা তিতা।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

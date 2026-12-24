@@ -2576,6 +2576,12 @@ BN_KNOWN_MISSPELLINGS = {
     "দেখস": "দেখিস", "শুনস": "শুনিস",
     "লিখস": "লিখিস", "খেলস": "খেলিস",
     "নাচস": "নাচিস", "হাসস": "হাসিস",
+    # Round 32h: colloquial tumi past -লা -> standard
+    # -লে (করলা excluded: it is a correct noun).
+    "পড়লা": "পড়লে", "দেখলা": "দেখলে",
+    "শুনলা": "শুনলে", "লিখলা": "লিখলে",
+    "নাচলা": "নাচলে", "হাসলা": "হাসলে",
+    "খেললা": "খেললে", "খাইলা": "খেলে",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5658,6 +5664,21 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _ns = _norm_bn("স")
                     if nw.endswith(_ns) and len(nw) > 2:
                         _cand = nw[:-len(_ns)] + _norm_bn("িস")
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 32h general rule: colloquial tumi
+                # past -লা -> -লে (ভাবলা -> ভাবলে),
+                # only unknown word + known standard form;
+                # করলা (noun) never flagged.
+                if not any(i.start == start for i in issues) \
+                        and nw != _norm_bn("করলা"):
+                    _nla = _norm_bn("লা")
+                    if nw.endswith(_nla) and len(nw) > 3:
+                        _cand = nw[:-len(_nla)] + _norm_bn("লে")
                         if bn_checker._root_known(_cand) or \
                                 _cand in bn_checker.freq_rank:
                             issues.append(_issue(
