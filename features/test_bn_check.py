@@ -13627,6 +13627,33 @@ def test_teaching_2026_12_32k_bn_colloquial_to():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_32l_bn_colloquial_tese():
+    """Round 32l: colloquial present continuous -তেছে ->
+    standard -ছে first; fresh holdouts ঝাঁপতেছে/গর্জতেছে
+    via general rule; correct -ছে forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছে", "করছে"), ("পড়তেছে", "পড়ছে"),
+                        ("দেখতেছে", "দেখছে"), ("শুনতেছে", "শুনছে"),
+                        ("নাচতেছে", "নাচছে"), ("হাসতেছে", "হাসছে"),
+                        ("ভাবতেছে", "ভাবছে"), ("কাঁদতেছে", "কাঁদছে"),
+                        ("লিখতেছে", "লিখছে"), ("খাইতেছে", "খাচ্ছে"),
+                        ("যাইতেছে", "যাচ্ছে"), ("দিতেছে", "দিচ্ছে"),
+                        ("নিতেছে", "নিচ্ছে"), ("হইতেছে", "হচ্ছে"),
+                        ("ভিজতেছে", "ভিজছে"), ("হাঁচতেছে", "হাঁচছে"),
+                        ("ঝাঁপতেছে", "ঝাঁপছে"), ("গর্জতেছে", "গর্জছে")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে করছে।", "সে পড়ছে।", "সে খাচ্ছে।",
+                  "সে যাচ্ছে।", "কাজ হচ্ছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -2613,6 +2613,19 @@ BN_KNOWN_MISSPELLINGS = {
     "যতো": "যত", "ততো": "তত",
     "ফিরতো": "ফিরত", "বসতো": "বসত",
     "উঠতো": "উঠত", "নামতো": "নামত",
+    # Round 32l: colloquial present continuous -তেছে ->
+    # standard -ছে (mostly unflagged pre-teach).
+    "করতেছে": "করছে", "পড়তেছে": "পড়ছে",
+    "দেখতেছে": "দেখছে", "শুনতেছে": "শুনছে",
+    "নাচতেছে": "নাচছে", "হাসতেছে": "হাসছে",
+    "ভাবতেছে": "ভাবছে", "কাঁদতেছে": "কাঁদছে",
+    "রাঁধতেছে": "রাঁধছে", "লিখতেছে": "লিখছে",
+    "থামতেছে": "থামছে", "ফিরতেছে": "ফিরছে",
+    "বসতেছে": "বসছে", "উঠতেছে": "উঠছে",
+    "নামতেছে": "নামছে", "খাইতেছে": "খাচ্ছে",
+    "যাইতেছে": "যাচ্ছে", "দিতেছে": "দিচ্ছে",
+    "নিতেছে": "নিচ্ছে", "হইতেছে": "হচ্ছে",
+    "ভিজতেছে": "ভিজছে", "হাঁচতেছে": "হাঁচছে",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -4029,7 +4042,7 @@ _BN_VERB_FORM_SET = {
     | BN_FUTURE_VERBS
 
 # ---------------------------------------------------------------------
-# Grammar-book rules (2026-12-21). Rules/facts learned from Bengali
+            # Grammar-book rules (2026-12-21). Rules/facts learned from Bengali
 # grammar sources (see features/data/GRAMMAR-SOURCES.md for the
 # source + license list); implemented in own code/wording, no book
 # text copied. Uncertain cases are warning-level.
@@ -5751,6 +5764,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                     if nw.endswith(_nto) and len(nw) > 3 and \
                             nw != _norm_bn("মতো"):
                         _cand = nw[:-len(_nto)] + _norm_bn("ত")
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 32l general rule: colloquial present
+                # continuous -তেছে -> -ছে, only unknown word
+                # + known standard form.
+                if not any(i.start == start for i in issues):
+                    _ntese = _norm_bn("তেছে")
+                    if nw.endswith(_ntese) and len(nw) > 5:
+                        _cand = nw[:-len(_ntese)] + _norm_bn("ছে")
                         if bn_checker._root_known(_cand) or \
                                 _cand in bn_checker.freq_rank:
                             issues.append(_issue(
