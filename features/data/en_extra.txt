@@ -731,3 +731,5 @@ kittenbasketwards
 puppykennelwards
 calfbyrewards
 kidfoldwards
+pigfoldwards
+sheepbyrewards
