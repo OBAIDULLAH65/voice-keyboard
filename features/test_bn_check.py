@@ -14430,6 +14430,45 @@ def test_teaching_2026_12_33i_bn_sadhu_causative_habitual():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33j_bn_sadhu_causative_future_past():
+    """Round 33j: causative -ইব/-ইলি generalisation
+    (বাঁধাইব/বাঁধাইলি unflagged) + যাওয়া habitual/
+    infinitive যাইত/যাইতাম/যাইতেন/যাইতে + যাহার/তথায়/
+    অদ্য. Correct চলিত, চাইব/গাইব and pure সাধু stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি বাঁধাইব সে করবে।", "বাঁধাব"),
+                        ("তুই বাঁধাইলি সে করবে।", "বাঁধালি"),
+                        ("আমি কাটাইব সে করবে।", "কাটাব"),
+                        ("তুই কাটাইলি সে করবে।", "কাটালি"),
+                        ("সে যাইত সে করবে।", "যেত"),
+                        ("আমি যাইতাম সে করবে।", "যেতাম"),
+                        ("তিনি যাইতেন সে করবে।", "যেতেন"),
+                        ("তুই যাইতিস সে করবে।", "যেতিস"),
+                        # যাইতে corpus-common exempt by design
+                        ("যাহার বই সে করবে।", "যার"),
+                        ("সে তথায় যাবে।", "সেখানে"),
+                        ("সে অদ্য যাবে।", "আজ")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিতে গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "আমি বাঁধাব সে করবে।",
+                  "তুই বাঁধালি সে করবে।",
+                  "আমি চাইব সে করবে।",
+                  "আমি গাইব সে করবে।",
+                  "সে যেত সে করবে।",
+                  "সে যেতে চায়।",
+                  "যার বই সে করবে।",
+                  "সে সেখানে যাবে।",
+                  "সে আজ যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

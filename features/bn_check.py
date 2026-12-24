@@ -3221,6 +3221,11 @@ BN_SADHU_TO_CHOLITO.update({
     # Round 33i: সাধু negative copula (নহে/নহি/নহেন
     # unflagged or wrong top-1 in mixed register).
     "নহে": "নয়", "নহি": "নই", "নহেন": "নন",
+    # Round 33j: যাওয়া habitual/infinitive (যাইত/
+    # যাইতাম/যাইতেন/যাইতে unflagged) + যাহার/তথায়/অদ্য.
+    "যাইত": "যেত", "যাইতাম": "যেতাম", "যাইতেন": "যেতেন",
+    "যাইতিস": "যেতিস", "যাইতে": "যেতে",
+    "যাহার": "যার", "তথায়": "সেখানে", "অদ্য": "আজ",
     "কাহাদের": "কাদের", "যাহাদের": "যাদের", "কেহ": "কেউ", "কেহই": "কেউই",
     # Round 14: causative variant spellings.
     "শুনাইয়া": "শুনিয়ে", "শুনাইল": "শোনাল",
@@ -3276,6 +3281,10 @@ def _bn_sadhu_causative_fix(word):
             ("ইতাম", "তাম"), ("ইতেন", "তেন"),
             ("ইতিস", "তিস"), ("ইতে", "তে"),
             ("ইত", "ত"), ("ইবি", "বি"),
+            # Round 33j: 1st-person future -ইব and past
+            # -ইলি were missing (বাঁধাইব/বাঁধাইলি
+            # unflagged; চাইব/গাইব stay clean, stem < 3).
+            ("ইব", "ব"), ("ইলি", "লি"),
             ("ইও", "ও"), ("ইলেন", "লেন"),
             ("ইলাম", "লাম"), ("ইবেন", "বেন"),
             ("ইলে", "লে"), ("ইবে", "বে")):
@@ -3286,8 +3295,11 @@ def _bn_sadhu_causative_fix(word):
         if word.endswith(suf):
             stem = word[:-len(suf)]
             if stem.endswith("া") and _SADHU_LOAN_STEMS and \
-                    stem in _SADHU_LOAN_STEMS:
-                return None  # মোবাইলে/প্রোফাইলে: loan noun + এ
+                    any(stem.endswith(_ls)
+                        for _ls in _SADHU_LOAN_STEMS):
+                # মোবাইলে/প্রোফাইলে loan noun + এ; round
+                # 33j: আনসাবস্ক্রাইব = আন+সাবস্ক্রাইব loan.
+                return None
             if len(stem) >= 3 and stem.endswith("া"):
                 return stem + _norm_bn(cholito_suf)
             return None
