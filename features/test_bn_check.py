@@ -16478,6 +16478,27 @@ def test_teaching_2026_12_35w_bn_benchmark_regression():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_35x_bn_sadhu_unnoyon_poribordhon():
+    """Round 35x: উন্নয়নি/পরিবর্ধনি/অনুশীলনি/পুনর্বাসনি/অবলম্বনি/প্রতিপালনি/পরিমার্জনি/অভিযোজনি rows
+    missing (সাধু -ইল wrong-top1, correct -ল flagged pre)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("সে উন্নয়নিল।", "উন্নয়নল"), ("সে পরিবর্ধনিল।", "পরিবর্ধনল"), ("সে অনুশীলনিল।", "অনুশীলনল"), ("সে পুনর্বাসনিল।", "পুনর্বাসনল"), ("সে অবলম্বনিল।", "অবলম্বনল"), ("সে প্রতিপালনিল।", "প্রতিপালনল"), ("সে পরিমার্জনিল।", "পরিমার্জনল"), ("সে অভিযোজনিল।", "অভিযোজনল"),
+                        ("সে অভিযোজনলো।", "অভিযোজনল"),
+                        ("তিনি উন্নয়নতেছেন।", "উন্নয়নছেন")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("তিনি এথা আসিয়া উন্নয়নিলেন।",
+                  "সে উন্নয়নল।", "সে পরিবর্ধনল।", "সে অনুশীলনল।", "সে পুনর্বাসনল।", "সে অবলম্বনল।", "সে প্রতিপালনল।", "সে পরিমার্জনল।", "সে অভিযোজনল।",
+                  "সে উন্নয়নে।", "সে অভিযোজনে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
