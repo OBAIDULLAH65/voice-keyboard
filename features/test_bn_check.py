@@ -15161,6 +15161,41 @@ def test_teaching_2026_12_34e_bn_sadhu_luti_juti_sadhi_jhanpi():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_34f_bn_sadhu_khunti_guti_dabi_shasi():
+    """Round 34f: খুঁটি/গুটি/দাবি/শাসি/সারি/তাড়ি/ঝাঁটি/ফাঁসি
+    rows missing (কুটি বাদ: কুটিল adjective); সাধু -ইল
+    unflagged/wrong, correct সারল/ঝাঁটল + খুঁটে/গুটে/ঝেঁটে
+    flagged pre."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে খুঁটিল।", "খুঁটল"),
+                        ("সে গুটিল।", "গুটল"),
+                        ("সে দাবিল।", "দাবল"),
+                        ("সে শাসিল।", "শাসল"),
+                        ("সে সারিল।", "সারল"),
+                        ("সে তাড়িল।", "তাড়ল"),
+                        ("সে ঝাঁটিল।", "ঝাঁটল"),
+                        ("সে ফাঁসিল।", "ফাঁসল"),
+                        ("সে খুঁটলো।", "খুঁটল"),
+                        ("সে ঝাঁটলো।", "ঝাঁটল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া খুঁটিলেন।",
+                  "সে খুঁটল।", "সে গুটল।", "সে দাবল।",
+                  "সে শাসল।", "সে সারল।", "সে তাড়ল।",
+                  "সে ঝাঁটল।", "সে ফাঁসল।",
+                  "সে খুঁটে গেল।", "সে গুটে নিল।",
+                  "সে ঝেঁটে দিল।", "সে কুটিল লোক।",
+                  "তার ফাঁসি হলো।", "দাবি জানানো হলো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
