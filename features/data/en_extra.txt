@@ -651,3 +651,5 @@ fjordwards
 atollwards
 lagoonwards
 reefwards
+channelwards
+straitwards
