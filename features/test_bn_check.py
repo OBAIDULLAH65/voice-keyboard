@@ -13723,6 +13723,42 @@ def test_teaching_2026_12_32n_bn_colloquial_tesis():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32o_bn_colloquial_tesile():
+    """Round 32o: colloquial past continuous remaining persons
+    -তেছিলে/-তেছিলি/-তেছিলো -> -ছিলে/-ছিলি/-ছিল first;
+    fresh holdouts ঝাঁপতেছিলে/গর্জতেছিলি/ঝাঁপতেছিলো via
+    paradigm general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছিলে", "করছিলে"),
+                        ("পড়তেছিলে", "পড়ছিলে"),
+                        ("খাইতেছিলে", "খাচ্ছিলে"),
+                        ("হইতেছিলে", "হচ্ছিলে"),
+                        ("করতেছিলি", "করছিলি"),
+                        ("পড়তেছিলি", "পড়ছিলি"),
+                        ("খাইতেছিলি", "খাচ্ছিলি"),
+                        ("দেখতেছিলি", "দেখছিলি"),
+                        ("করতেছিলো", "করছিল"),
+                        ("পড়তেছিলো", "পড়ছিল"),
+                        ("খাইতেছিলো", "খাচ্ছিল"),
+                        ("হইতেছিলো", "হচ্ছিল"),
+                        ("ঝাঁপতেছিলে", "ঝাঁপছিলে"),
+                        ("গর্জতেছিলি", "গর্জছিলি"),
+                        ("ঝাঁপতেছিলো", "ঝাঁপছিল")):
+            _pron = ("তুমি" if w.endswith("তেছিলে") else
+                     "তুই" if w.endswith("তেছিলি") else "সে")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করছিলে।", "তুই করছিলি।",
+                  "সে করছিল।", "তুমি খাচ্ছিলে।",
+                  "সে হচ্ছিল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

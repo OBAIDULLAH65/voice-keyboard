@@ -2659,6 +2659,18 @@ BN_KNOWN_MISSPELLINGS = {
     "হইতেছিল": "হচ্ছিল", "করতেছিলেন": "করছিলেন",
     "পড়তেছিলেন": "পড়ছিলেন", "খাইতেছিলেন": "খাচ্ছিলেন",
     "দেখতেছিলেন": "দেখছিলেন",
+    # Round 32o: colloquial past continuous remaining persons
+    # -তেছিলে/-তেছিলি/-তেছিলো -> -ছিলে/-ছিলি/-ছিল (mostly
+    # dictionary-known, unflagged pre-teach).
+    "করতেছিলে": "করছিলে", "পড়তেছিলে": "পড়ছিলে",
+    "দেখতেছিলে": "দেখছিলে", "খাইতেছিলে": "খাচ্ছিলে",
+    "যাইতেছিলে": "যাচ্ছিলে", "হইতেছিলে": "হচ্ছিলে",
+    "করতেছিলি": "করছিলি", "পড়তেছিলি": "পড়ছিলি",
+    "দেখতেছিলি": "দেখছিলি", "খাইতেছিলি": "খাচ্ছিলি",
+    "যাইতেছিলি": "যাচ্ছিলি", "হইতেছিলি": "হচ্ছিলি",
+    "করতেছিলো": "করছিল", "পড়তেছিলো": "পড়ছিল",
+    "দেখতেছিলো": "দেখছিল", "খাইতেছিলো": "খাচ্ছিল",
+    "যাইতেছিলো": "যাচ্ছিল", "হইতেছিলো": "হচ্ছিল",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5834,6 +5846,35 @@ def _rule_issues(text: str, tokens, strict: bool,
                         issues.append(_issue(
                             start, end, w, "spelling", "bn",
                             [_cand], severity="warning"))
+                # Round 32o general rule: colloquial past
+                # continuous -তেছিলে/-তেছিলি/-তেছিলো ->
+                # -ছিলে/-ছিলি/-ছিল. Those standard forms are
+                # rarely dictionary-known, so paradigm
+                # evidence (stem+ছিল/ছে known) counts; this
+                # replaces the generic wrong top-1
+                # (ঝাঁপেছিলে/ঝাঁপছিলো) for this class.
+                for _suf, _rep in (("তেছিলে", "ছিলে"),
+                                   ("তেছিলি", "ছিলি"),
+                                   ("তেছিলো", "ছিল")):
+                    _nsuf = _norm_bn(_suf)
+                    if nw.endswith(_nsuf) and len(nw) > 6:
+                        _stem = nw[:-len(_nsuf)]
+                        _cand = _stem + _norm_bn(_rep)
+                        _cand = _cand.replace(
+                            _norm_bn("াইছিল"),
+                            _norm_bn("াচ্ছিল"))
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছিল")) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ছে")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                        break
                 # Round 32m general rule: colloquial present
                 # continuous -তেছি/-তেছো/-তেছেন -> -ছি/-ছো/
                 # -ছেন, only unknown word + known standard.
