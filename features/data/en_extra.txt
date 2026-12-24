@@ -677,3 +677,5 @@ porticowards
 loggiawards
 atriumwards
 courtyardwards
+lobbywards
+foyerwards
