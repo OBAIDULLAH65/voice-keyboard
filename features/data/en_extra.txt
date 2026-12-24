@@ -753,3 +753,5 @@ harriermewswards
 merlinmewswards
 kestrelmewswards
 peregrinemewswards
+gyrfalconmewswards
+lannermewswards
