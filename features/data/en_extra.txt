@@ -683,3 +683,5 @@ hallwaywards
 corridorwards
 stairwellwards
 landingwards
+deckwards
+patiowards
