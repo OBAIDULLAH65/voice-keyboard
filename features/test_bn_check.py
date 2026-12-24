@@ -13547,6 +13547,29 @@ def test_teaching_2026_12_32h_bn_colloquial_tumi_la():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_32i_bn_colloquial_tumi_ba():
+    """Round 32i: colloquial tumi future -বা -> standard
+    -বে first; unseen verbs via general rule; correct
+    করবে/যাবে/খাবে and noun বাবা never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করবা", "করবে"), ("যাবা", "যাবে"),
+                        ("খাবা", "খাবে"), ("পড়বা", "পড়বে"),
+                        ("দেখবা", "দেখবে"), ("শুনবা", "শুনবে"),
+                        ("নাচবা", "নাচবে"), ("হাসবা", "হাসবে"),
+                        ("ভাববা", "ভাববে"), ("কাঁদবা", "কাঁদবে"),
+                        ("রাঁধবা", "রাঁধবে")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করবে।", "তুমি যাবে।",
+                  "তুমি খাবে।", "বাবা এলেন।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

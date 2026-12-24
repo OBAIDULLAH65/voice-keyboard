@@ -2582,6 +2582,12 @@ BN_KNOWN_MISSPELLINGS = {
     "শুনলা": "শুনলে", "লিখলা": "লিখলে",
     "নাচলা": "নাচলে", "হাসলা": "হাসলে",
     "খেললা": "খেললে", "খাইলা": "খেলে",
+    # Round 32i: colloquial tumi future -বা -> standard
+    # -বে (যাবা/খাবা were unflagged: dictionary-known).
+    "করবা": "করবে", "যাবা": "যাবে",
+    "খাবা": "খাবে", "পড়বা": "পড়বে",
+    "দেখবা": "দেখবে", "শুনবা": "শুনবে",
+    "নাচবা": "নাচবে", "হাসবা": "হাসবে",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5679,6 +5685,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _nla = _norm_bn("লা")
                     if nw.endswith(_nla) and len(nw) > 3:
                         _cand = nw[:-len(_nla)] + _norm_bn("লে")
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 32i general rule: colloquial tumi
+                # future -বা -> -বে (ভাববা -> ভাববে),
+                # only unknown word + known standard form.
+                if not any(i.start == start for i in issues):
+                    _nba = _norm_bn("বা")
+                    if nw.endswith(_nba) and len(nw) > 3:
+                        _cand = nw[:-len(_nba)] + _norm_bn("বে")
                         if bn_checker._root_known(_cand) or \
                                 _cand in bn_checker.freq_rank:
                             issues.append(_issue(
