@@ -2599,6 +2599,15 @@ BN_KNOWN_MISSPELLINGS = {
     "খাবা": "খাবে", "পড়বা": "পড়বে",
     "দেখবা": "দেখবে", "শুনবা": "শুনবে",
     "নাচবা": "নাচবে", "হাসবা": "হাসবে",
+    # Round 33b: sadhu/colloquial future -ইবা/-বা ->
+    # standard -বে (নিবা/হবা/করিবা unflagged, যাইবা
+    # wrong top-1; দিবা is a correct noun, never map).
+    "নিবা": "নেবে", "হবা": "হবে",
+    "করিবা": "করবে", "খাইবা": "খাবে",
+    "যাইবা": "যাবে", "লিখিবা": "লিখবে",
+    "পড়িবা": "পড়বে", "শুনিবা": "শুনবে",
+    "দেখিবা": "দেখবে", "বলিবা": "বলবে",
+    "চলিবা": "চলবে", "বসিবা": "বসবে",
     # Round 32j: colloquial 3rd-person past -লো ->
     # standard -ল (all were unflagged: dictionary-known;
     # হলো/ভালো/আলো/কালো are correct, never mapped).
@@ -5940,6 +5949,24 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 _stem + _norm_bn("তাম")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("তেন")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 33b general rule: sadhu future
+                # -ইবা -> -বে (ঝাঁপিবা -> ঝাঁপবে). Paradigm
+                # evidence (stem+ব/বে known) counts and
+                # replaces wrong generic top-1 ঝাঁপিবে.
+                if True:
+                    _niba = _norm_bn("িবা")
+                    if nw.endswith(_niba) and len(nw) > 4:
+                        _stem = nw[:-len(_niba)]
+                        _cand = _stem + _norm_bn("বে")
+                        if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ব")):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(

@@ -14155,6 +14155,35 @@ def test_teaching_2026_12_33a_bn_colloquial_ti_habitual():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33b_bn_sadhu_iba_future():
+    """Round 33b: sadhu/colloquial future -ইবা/-বা ->
+    -বে first (probe: নিবা/হবা/করিবা unflagged, যাইবা
+    wrong top-1 যেবে); fresh holdouts ঝাঁপিবা/গর্জিবা/
+    কাঁপিবা via paradigm rule; correct নেবে/হবে/করবে +
+    দিবা (noun)/দিবালোক/সেবা never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি নিবা।", "নেবে"),
+                        ("তুমি হবা।", "হবে"),
+                        ("তুমি করিবা।", "করবে"),
+                        ("তুমি যাইবা।", "যাবে"),
+                        ("তুমি লিখিবা।", "লিখবে"),
+                        ("তুমি ঝাঁপিবা।", "ঝাঁপবে"),
+                        ("তুমি গর্জিবা।", "গর্জবে"),
+                        ("তুমি কাঁপিবা।", "কাঁপবে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুমি নেবে।", "সে হবে।",
+                  "তুমি করবে।", "দিবা রাত্রি।",
+                  "এটা দিবালোক।", "এটা সেবা।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
