@@ -2600,6 +2600,19 @@ BN_KNOWN_MISSPELLINGS = {
     "থামলো": "থামল", "জমলো": "জমল",
     "ভিজলো": "ভিজল", "হাঁচলো": "হাঁচল",
     "ঝাঁপলো": "ঝাঁপল", "ফুঁসলো": "ফুঁসল",
+    # Round 32k: colloquial habitual past -তো -> standard
+    # -ত (unflagged pre-teach; মতো correct, never mapped).
+    "করতো": "করত", "যেতো": "যেত",
+    "খেতো": "খেত", "পড়তো": "পড়ত",
+    "দেখতো": "দেখত", "শুনতো": "শুনত",
+    "নাচতো": "নাচত", "হাসতো": "হাসত",
+    "ভাবতো": "ভাবত", "কাঁদতো": "কাঁদত",
+    "রাঁধতো": "রাঁধত", "লিখতো": "লিখত",
+    "থামতো": "থামত", "ভিজতো": "ভিজত",
+    "কতো": "কত", "এতো": "এত",
+    "যতো": "যত", "ততো": "তত",
+    "ফিরতো": "ফিরত", "বসতো": "বসত",
+    "উঠতো": "উঠত", "নামতো": "নামত",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5724,6 +5737,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _nlo = _norm_bn("লো")
                     if nw.endswith(_nlo) and len(nw) > 3:
                         _cand = nw[:-len(_nlo)] + _norm_bn("ল")
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 32k general rule: colloquial habitual
+                # -তো -> -ত (গর্জতো -> গর্জত), only unknown
+                # word + known standard, মতো never flags.
+                if not any(i.start == start for i in issues):
+                    _nto = _norm_bn("তো")
+                    if nw.endswith(_nto) and len(nw) > 3 and \
+                            nw != _norm_bn("মতো"):
+                        _cand = nw[:-len(_nto)] + _norm_bn("ত")
                         if bn_checker._root_known(_cand) or \
                                 _cand in bn_checker.freq_rank:
                             issues.append(_issue(

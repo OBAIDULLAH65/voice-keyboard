@@ -13600,6 +13600,33 @@ def test_teaching_2026_12_32j_bn_colloquial_lo():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32k_bn_colloquial_to():
+    """Round 32k: colloquial habitual past -তো -> standard
+    -ত first (dictionary-known, so map-taught);
+    correct করত/যেত/খেত and মতো never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতো", "করত"), ("যেতো", "যেত"),
+                        ("খেতো", "খেত"), ("পড়তো", "পড়ত"),
+                        ("দেখতো", "দেখত"), ("শুনতো", "শুনত"),
+                        ("নাচতো", "নাচত"), ("হাসতো", "হাসত"),
+                        ("ভাবতো", "ভাবত"), ("কাঁদতো", "কাঁদত"),
+                        ("রাঁধতো", "রাঁধত"), ("লিখতো", "লিখত"),
+                        ("থামতো", "থামত"), ("ভিজতো", "ভিজত"),
+                        ("কতো", "কত"), ("এতো", "এত"),
+                        ("ফিরতো", "ফিরত"), ("বসতো", "বসত"),
+                        ("উঠতো", "উঠত"), ("নামতো", "নামত")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে করত।", "সে যেত।", "সে খেত।",
+                  "আমার মতো।", "কত টাকা?", "এত বড়।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
