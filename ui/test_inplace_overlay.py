@@ -35,6 +35,11 @@ def main():
                   explanation="ণত্ব বিধান: র-এর পর ণ হয়।")
     mark = Mark(issue=issue, rects=[Rect(200, 300, 60, 22)])
     overlay = InplaceOverlay()
+    # No real foreground window here (hwnd 42 is synthetic): the
+    # 400ms stale poll would hide marks mid-test depending on CI
+    # timing (27z Spellcheck failure, card already None). Stale
+    # logic itself is covered via OverlayState tests.
+    overlay.POLL_MS = 3_600_000
     accepted, learned = [], []
     overlay.accept_requested.connect(
         lambda i, s: accepted.append((i.word, s)))
@@ -128,7 +133,8 @@ def main():
     overlay.show_marks(42, "কারন", [long_mark])
     overlay._marks[0].clicked.emit(long_mark)
     app.processEvents()
-    check("card width capped", overlay._card.width() <= 400)
+    check("card width capped", overlay._card is not None
+          and overlay._card.width() <= 400)
     overlay.hide_marks()
     print(f"\nALL PASS ({len(PASS)} checks)")
 
