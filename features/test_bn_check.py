@@ -13346,6 +13346,26 @@ def test_teaching_2026_12_31y_bn_colloquial_perfect():
         c.set_languages([])
 
 
+def test_teaching_2026_12_31z_bn_colloquial_progressive():
+    """Round 31z: colloquial -তাছি/-তাছে progressive ->
+    standard -ছি/-ছে first; unseen verbs via general rule;
+    correct পড়ছি/করছে/খাচ্ছি never flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("পড়তাছি", "পড়ছি"), ("করতাছে", "করছে"),
+                        ("খাইতাছি", "খাচ্ছি"), ("যাইতাছি", "যাচ্ছি"),
+                        ("নাচতাছে", "নাচছে"), ("ভাবতাছি", "ভাবছি"),
+                        ("রাঁধতাছি", "রাঁধছি"), ("গাইতাছে", "গাইছে")):
+            iss = c.check(f"আমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি পড়ছি।", "সে করছে।", "আমি খাচ্ছি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
