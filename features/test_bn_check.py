@@ -14655,6 +14655,44 @@ def test_teaching_2026_12_33o_bn_sadhu_loi_pronoun_re():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_33p_bn_sadhu_mari_pari_darai():
+    """Round 33p: মারি/পারি/দাঁড়াই সাধু rows missing
+    (মারিল/পারিল/দাঁড়াইল unflagged, পারিতেছে/দাঁড়াইয়া
+    wrong top-1) + চাহ-/গাহ- present + কাটিয়া exempt."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে মারিল।", "মারল"),
+                        ("আমি মারিলাম।", "মারলাম"),
+                        ("সে মারিতেছে।", "মারছে"),
+                        ("সে পারিল।", "পারল"),
+                        ("আমি পারিলাম।", "পারলাম"),
+                        ("সে পারিতেছে।", "পারছে"),
+                        ("সে দাঁড়াইল।", "দাঁড়াল"),
+                        ("তিনি দাঁড়াইলেন।", "দাঁড়ালেন"),
+                        ("সে আজ দাঁড়াইয়া।", "দাঁড়িয়ে"),
+                        ("সে কাটিয়া ফেলল।", "কেটে"),
+                        ("আমি চাহি।", "চাই"),
+                        ("তিনি চাহেন।", "চান"),
+                        ("সে চাহে।", "চায়"),
+                        ("আমি গাহি।", "গাই"),
+                        ("তিনি গাহেন।", "গান")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া মারিলেন।",
+                  "তিনি এথা আসিয়া চাহিলেন।",
+                  "সে মারল।", "আমি পারি।", "সে পারে।",
+                  "আমি চাই।", "তিনি চান।", "সে গায়।",
+                  "আমি গাই।", "সে দাঁড়াল।",
+                  "সে কেটে ফেলল।", "মারিয়া এসেছে।",
+                  "পারি না।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
