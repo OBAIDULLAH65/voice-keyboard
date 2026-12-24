@@ -13443,6 +13443,35 @@ def test_teaching_2026_12_32c_bn_colloquial_past_progressive():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_32d_bn_colloquial_tasi_progressive():
+    """Round 32d: colloquial -তাসি/-তাসে -> standard
+    -ছি/-ছে first; unseen verbs via general rule;
+    correct পড়ছি/খাচ্ছে/যাচ্ছে never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতাসি", "করছি"),
+                        ("পড়তাসে", "পড়ছে"),
+                        ("খাইতাসি", "খাচ্ছি"),
+                        ("যাইতাসে", "যাচ্ছে"),
+                        ("দেখতাসি", "দেখছি"),
+                        ("শুনতাসে", "শুনছে"),
+                        ("লিখতাসি", "লিখছি"),
+                        ("খেলতাসে", "খেলছে"),
+                        ("নাচতাসে", "নাচছে"),
+                        ("ভাবতাসি", "ভাবছি"),
+                        ("রাঁধতাসি", "রাঁধছি"),
+                        ("গাইতাসে", "গাচ্ছে")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি পড়ছি।", "সে খাচ্ছে।",
+                  "তারা যাচ্ছে।", "সে করছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

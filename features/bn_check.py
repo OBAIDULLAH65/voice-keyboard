@@ -2558,6 +2558,12 @@ BN_KNOWN_MISSPELLINGS = {
     "খাইতাছিলাম": "খাচ্ছিলাম", "যাইতাছিল": "যাচ্ছিল",
     "দেখতাছিলাম": "দেখছিলাম", "শুনতাছিল": "শুনছিল",
     "লিখতাছিলাম": "লিখছিলাম", "খেলতাছিল": "খেলছিল",
+    # Round 32d: colloquial progressive -তাসি/-তাসে
+    # (probe top-1 0/12) -> standard -ছি/-ছে.
+    "করতাসি": "করছি", "পড়তাসে": "পড়ছে",
+    "খাইতাসি": "খাচ্ছি", "যাইতাসে": "যাচ্ছে",
+    "দেখতাসি": "দেখছি", "শুনতাসে": "শুনছে",
+    "লিখতাসি": "লিখছি", "খেলতাসে": "খেলছে",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5587,6 +5593,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                             issues.append(_issue(
                                 start, end, w, "spelling", "bn",
                                 [_cand], severity="warning"))
+                            break
+                # Round 32d general rule: colloquial
+                # progressive -তাসি/-তাসে -> -ছি/-ছে
+                # (নাচতাসে -> নাচছে, গাইতাসে -> গাচ্ছে),
+                # only unknown word + known standard form.
+                if not any(i.start == start for i in issues):
+                    for _suf, _std in (("তাসেন", "ছেন"),
+                                       ("তাসি", "ছি"),
+                                       ("তাসে", "ছে"),
+                                       ("তাসো", "ছো")):
+                        _ns = _norm_bn(_suf)
+                        if nw.endswith(_ns):
+                            _base = nw[:-len(_ns)] + _norm_bn(_std)
+                            for _cand in (_base.replace(
+                                    "াইছ", "াচ্ছ"), _base):
+                                if bn_checker._root_known(_cand) or \
+                                        _cand in bn_checker.freq_rank:
+                                    issues.append(_issue(
+                                        start, end, w, "spelling",
+                                        "bn", [_cand],
+                                        severity="warning"))
+                                    break
                             break
             # Grammar-book rules (ণত্ব/ষত্ব/সন্ধি/রেফ/প্রমিত...)
             gfix = _grammar_word_fix(nw, bn_checker)
