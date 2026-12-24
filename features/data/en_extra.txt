@@ -619,3 +619,5 @@ northways
 southways
 eastways
 westways
+homewards
+skywards
