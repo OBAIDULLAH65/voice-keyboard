@@ -15007,6 +15007,36 @@ def test_teaching_2026_12_33z_bn_sadhu_laphi_ganthi_chhari_pori():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_34a_bn_sadhu_ganji_anti_santi_puti():
+    """Round 34a: গাঁজি/আঁটি/সাঁটি/পুঁতি/চিরি/ধুনি/খুলি/ভুলি
+    rows missing; সাধু -ইল/-ইয়া/-ইবে unflagged pre."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে গাঁজিল।", "গাঁজল"),
+                        ("সে আঁটিল।", "আঁটল"),
+                        ("সে সাঁটিল।", "সাঁটল"),
+                        ("সে পুঁতিল।", "পুঁতল"),
+                        ("সে চিরিয়া দিল।", "চিরে"),
+                        ("সে ধুনিবে।", "ধুনবে"),
+                        ("সে খুলিল।", "খুলল"),
+                        ("সে ভুলিল।", "ভুলল"),
+                        ("সে গাঁজলো।", "গাঁজল"),
+                        ("সে খুললো।", "খুলল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া গাঁজিলেন।",
+                  "সে গাঁজল।", "সে আঁটল।", "সে সাঁটল।",
+                  "সে পুঁতল।", "সে চিরল।", "সে ধুনল।",
+                  "সে খুলল।", "সে ভুলল।",
+                  "সে খড়ের আঁটি বাঁধল।", "সে পুঁতি গাঁথল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
