@@ -15877,6 +15877,34 @@ def test_teaching_2026_12_35a_bn_sadhu_khomi_bhromi_somorpi():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_35b_bn_sadhu_alapi_prolapi_bilapi():
+    """Round 35b: আলাপি/প্রলাপি/বিলাপি/সন্তাপি/পরিতাপি/আক্ষেপি/নিক্ষেপি/আরোপি rows
+    missing (সাধু -ইল wrong-top1, correct -ল flagged, pure সাধু flagged pre)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("সে আলাপিল।", "আলাপল"),
+                        ("সে প্রলাপিল।", "প্রলাপল"),
+                        ("সে বিলাপিল।", "বিলাপল"),
+                        ("সে সন্তাপিল।", "সন্তাপল"),
+                        ("সে পরিতাপিল।", "পরিতাপল"),
+                        ("সে আক্ষেপিল।", "আক্ষেপল"),
+                        ("সে নিক্ষেপিল।", "নিক্ষেপল"),
+                        ("সে আরোপিল।", "আরোপল"),
+                        ("সে আরোপলো।", "আরোপল"),
+                        ("সে আলাপতেছে।", "আলাপছে")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("তিনি এথা আসিয়া আলাপিলেন।",
+                  "সে আলাপল।", "সে প্রলাপল।", "সে বিলাপল।", "সে সন্তাপল।", "সে পরিতাপল।", "সে আক্ষেপল।", "সে নিক্ষেপল।", "সে আরোপল।",
+                  "সে আলাপে।", "সে আরোপে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
