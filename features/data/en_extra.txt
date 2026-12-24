@@ -759,3 +759,5 @@ sakerfalconmewswards
 hobbymewswards
 sparrowhawkmewswards
 goshawkmewswards
+coopershawkmewswards
+sharpshinnedhawkmewswards
