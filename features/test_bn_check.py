@@ -16706,6 +16706,27 @@ def test_teaching_2026_12_36h_bn_sadhu_nibaron_sonchoron():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_36i_bn_sadhu_songskoron_nishkashon():
+    """Round 36i: সংস্করণি /নিষ্কাশনি /পুনরুৎপাদনি /আস্বাদনি /স্পন্দনি /কম্পনি /দহনি /পোষণি
+    rows missing (সাধু -ইল wrong-top1, correct -ল flagged pre)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("সে সংস্করণিল।", "সংস্করণল"), ("সে নিষ্কাশনিল।", "নিষ্কাশনল"), ("সে পুনরুৎপাদনিল।", "পুনরুৎপাদনল"), ("সে আস্বাদনিল।", "আস্বাদনল"), ("সে স্পন্দনিল।", "স্পন্দনল"), ("সে কম্পনিল।", "কম্পনল"), ("সে দহনিল।", "দহনল"), ("সে পোষণিল।", "পোষণল"),
+                        ("সে পোষণলো।", "পোষণল"),
+                        ("তিনি সংস্করণতেছেন।", "সংস্করণছেন")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("তিনি এথা আসিয়া সংস্করণিলেন।",
+                  "সে সংস্করণল।", "সে নিষ্কাশনল।", "সে পুনরুৎপাদনল।", "সে আস্বাদনল।", "সে স্পন্দনল।", "সে কম্পনল।", "সে দহনল।", "সে পোষণল।",
+                  "সে সংস্করণে।", "সে কম্পনে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
