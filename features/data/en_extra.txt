@@ -769,3 +769,5 @@ zonetailedhawkmewswards
 grayhawkmewswards
 whitehawkmewswards
 blackhawkmewswards
+brownhawkmewswards
+goldenhawkmewswards
