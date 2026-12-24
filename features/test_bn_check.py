@@ -14832,6 +14832,36 @@ def test_teaching_2026_12_33t_bn_sadhu_nori_sori_chori_uri():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33u_bn_sadhu_dhuki_fati_chhiri():
+    """Round 33u: ঢুকি/ফাটি/ছিঁড়ি rows missing; correct
+    আঁকল/মরল/জ্বলল/গলল/ভিজল/নাচল were flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে ঢুকিল।", "ঢুকল"),
+                        ("সে ঢুকিবে।", "ঢুকবে"),
+                        ("সে ঢুকিয়া বসল।", "ঢুকে"),
+                        ("তিনি ঢুকিলেন।", "ঢুকলেন"),
+                        ("বেলুন ফাটিল।", "ফাটল"),
+                        ("বেলুন ফাটিয়া গেল।", "ফেটে"),
+                        ("কাগজ ছিঁড়িল।", "ছিঁড়ল"),
+                        ("সে ছিঁড়িয়া ফেলল।", "ছিঁড়ে"),
+                        ("সে ঢুকলো।", "ঢুকল"),
+                        ("সে আঁকলো।", "আঁকল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া ঢুকিলেন।",
+                  "সে ঢুকল।", "বেলুন ফাটল।", "কাগজ ছিঁড়ল।",
+                  "সে আঁকল।", "সে মরল।", "আগুন জ্বলল।",
+                  "বরফ গলল।", "সে ভিজল।", "সে নাচল।",
+                  "ফাটল ধরেছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
