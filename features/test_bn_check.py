@@ -14595,8 +14595,10 @@ def test_teaching_2026_12_33n_bn_sadhu_perfect_gate():
     c = get_checker()
     try:
         c.set_languages(["bn"])
-        for t, want in (("সে ঝাঁপিয়াছে।", "ঝাঁপেছে"),
-                        ("সে আজ ঝাঁপিয়াছে।", "ঝাঁপেছে"),
+        # Round 34e: ঝাঁপি row taught, harmonised ঝেঁপেছে
+        # now top-1 (ঝাঁপেছে still clean below).
+        for t, want in (("সে ঝাঁপিয়াছে।", "ঝেঁপেছে"),
+                        ("সে আজ ঝাঁপিয়াছে।", "ঝেঁপেছে"),
                         ("তিনি করিয়াছেন।", "করেছেন"),
                         ("সে রহিয়াছে।", "রয়েছে"),
                         ("তুমি আজ করিয়াছো।", "করেছো"),
@@ -15121,6 +15123,39 @@ def test_teaching_2026_12_34d_bn_sadhu_mati_phandi_sandhi_hanpi():
                   "সে হাঁপল।", "সে ছাপল।", "সে লাগল।",
                   "সে ভাগল।", "সে ভরল।",
                   "সে লেগে গেল।", "বই ছাপা হলো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_34e_bn_sadhu_luti_juti_sadhi_jhanpi():
+    """Round 34e: লুটি/জুটি/সাধি/ঝাঁপি/পুরি/ছুঁড়ি/ফলি/খাপি
+    rows missing (দলি বাদ: দলিল noun); সাধু -ইল unflagged/wrong,
+    correct লুটল/সাধল/ছুঁড়ল/ফলল + জুটে/ছুঁড়ে/খেপে flagged pre."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে লুটিল।", "লুটল"),
+                        ("সে জুটিল।", "জুটল"),
+                        ("সে সাধিল।", "সাধল"),
+                        ("সে ঝাঁপিল।", "ঝাঁপল"),
+                        ("সে পুরিয়া দিল।", "পুরে"),
+                        ("সে ছুঁড়িবে।", "ছুঁড়বে"),
+                        ("সে ফলিল।", "ফলল"),
+                        ("সে খাপিল।", "খাপল"),
+                        ("সে লুটলো।", "লুটল"),
+                        ("সে ফললো।", "ফলল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া লুটিলেন।",
+                  "সে লুটল।", "সে জুটল।", "সে সাধল।",
+                  "সে ঝাঁপল।", "সে পুরল।", "সে ছুঁড়ল।",
+                  "সে ফলল।", "সে খাপল।",
+                  "সে জুটে গেল।", "সে ছুঁড়ে দিল।",
+                  "দলিল পাওয়া গেল।", "ফলে কী হলো।"):
             assert not c.check(t), (t, c.check(t))
     finally:
         c.set_languages([])
