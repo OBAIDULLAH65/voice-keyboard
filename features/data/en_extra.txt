@@ -709,3 +709,5 @@ chickenrunwards
 duckpondwards
 duckhousewards
 henrunwards
+pigpenwards
+goathousewards
