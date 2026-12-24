@@ -14273,6 +14273,44 @@ def test_teaching_2026_12_33e_bn_sadhu_past_perfect():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33f_bn_sadhu_continuous():
+    """Round 33f: sadhu continuous -তেছো/-তেছিস, habitual
+    -ত/-তিস and past-continuous -তেছিল* persons added to
+    paradigm + causative generalisation + দি/নি map (probe:
+    করিতেছো/করিতেছিস wrong top-1, করিতিস/করিতেছিলাম
+    unflagged, দিতেছো -> দিছো); mixed register only,
+    সাধু text and correct করছো/করতিস/করছিলাম stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি করিতেছো সে করবে।", "করছো"),
+                        ("তুই করিতেছিস সে করবে।", "করছিস"),
+                        ("তুই করিতিস সে করবে।", "করতিস"),
+                        ("সে করিত সে করবে।", "করত"),
+                        ("আমি করিতেছিলাম সে করবে।", "করছিলাম"),
+                        ("তিনি করিতেছিলেন সে করবে।", "করছিলেন"),
+                        ("তুমি করিতেছিলে সে করবে।", "করছিলে"),
+                        ("তুমি দিতেছো সে দেবে।", "দিচ্ছো"),
+                        ("তুমি চেনাইতেছো সে করবে।", "চেনাচ্ছো"),
+                        ("আমি বাঁধাইতেছিলাম সে করবে।",
+                         "বাঁধাচ্ছিলাম"),
+                        ("তুই কাটাইতেছিস সে করবে।", "কাটাচ্ছিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "তুমি করছো সে করবে।",
+                  "তুই করছিস সে করবে।",
+                  "তুই করতিস সে করবে।",
+                  "সে করত সে করবে।",
+                  "আমি করছিলাম সে করবে।",
+                  "সে বাড়িতে থাকে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
