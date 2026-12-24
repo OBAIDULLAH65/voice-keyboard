@@ -3270,6 +3270,22 @@ BN_SADHU_TO_CHOLITO.update({
     "কহিতেছি": "বলছি", "কহে": "বলে",
     "কহেন": "বলেন",
     "কাহাদের": "কাদের", "যাহাদের": "যাদের", "কেহ": "কেউ", "কেহই": "কেউই",
+    # Round 33o: সাধু লই- paradigm (লইবে/লইলাম/লইতেছে
+    # unflagged, লইলা wrong top-1) + pronoun -রে forms
+    # (মোরে/তোমারে/আমারে/তাহারে/তোরে unflagged) +
+    # কাহাতে wrong top-1. হইল/হইবে already mapped but
+    # corpus-common exempt swallowed them (see below).
+    "লইল": "নিল", "লইলেন": "নিলেন", "লইলাম": "নিলাম",
+    "লইলে": "নিলে", "লইলি": "নিলি", "লইলা": "নিলে",
+    "লইবে": "নেবে", "লইবেন": "নেবেন", "লইব": "নেব",
+    "লইবি": "নিবি", "লইতেছে": "নিচ্ছে",
+    "লইতেছেন": "নিচ্ছেন", "লইতেছি": "নিচ্ছি",
+    "লইত": "নিত", "লইতাম": "নিতাম", "লইতেন": "নিতেন",
+    "লইয়া": "নিয়ে", "লইয়াছে": "নিয়েছে",
+    "লইয়াছেন": "নিয়েছেন", "লইয়াছিল": "নিয়েছিল",
+    "মোরে": "আমাকে", "মোর": "আমার", "আমারে": "আমাকে",
+    "তোমারে": "তোমাকে", "তাহারে": "তাকে", "তোরে": "তোকে",
+    "কাহাতে": "কীসে",
     # Round 14: causative variant spellings.
     "শুনাইয়া": "শুনিয়ে", "শুনাইল": "শোনাল",
     "শুনাইতেছে": "শোনাচ্ছে", "শুনাইতেছেন": "শোনাচ্ছেন",
@@ -16737,7 +16753,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                     # not swallow সাধু perfect forms
                     # (গিয়াছেন আজ mixed went unflagged).
                     and not _bn_sadhu_perfect_fix(
-                        _norm_bn(w))) and (
+                        _norm_bn(w))
+                    # Round 33o: core সাধু হইল/হইবে must
+                    # not be swallowed either (হইব/হইবেন
+                    # already flag; হইতে/গিয়া/দিয়া/হইলে
+                    # stay exempt by design).
+                    and _norm_bn(w) not in {
+                        _norm_bn(x) for x in (
+                            "হইল", "হইবে", "তোমারে",
+                            "আমারে", "মোর", "তোরে")}) and (
                     _bn_sadhu_fix(_norm_bn(w))):
                 fix = _bn_sadhu_fix(_norm_bn(w))
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:

@@ -14619,6 +14619,42 @@ def test_teaching_2026_12_33n_bn_sadhu_perfect_gate():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33o_bn_sadhu_loi_pronoun_re():
+    """Round 33o: সাধু লই- paradigm + pronoun -রে forms
+    unflagged/wrong top-1; হইল/হইবে mapped but swallowed
+    by corpus-common exempt. Pure সাধু and চলিত clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে লইবে।", "নেবে"),
+                        ("আমি লইব।", "নেব"),
+                        ("তিনি লইবেন।", "নেবেন"),
+                        ("আমি লইলাম।", "নিলাম"),
+                        ("সে লইতেছে।", "নিচ্ছে"),
+                        ("সে লইত।", "নিত"),
+                        ("তুমি লইলা।", "নিলে"),
+                        ("সে হইল।", "হলো"),
+                        ("সে হইবে।", "হবে"),
+                        ("মোরে বলো।", "আমাকে"),
+                        ("তোমারে বললাম।", "তোমাকে"),
+                        ("আমারে বলো।", "আমাকে"),
+                        ("তাহারে বললাম।", "তাকে"),
+                        ("কাহাতে হবে।", "কীসে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া লইলেন।",
+                  "তিনি এথা আসিয়া হইলেন।",
+                  "সে নেবে।", "আমি নেব।", "সে হলো।",
+                  "সে হবে।", "আমাকে বলো।",
+                  "তোমাকে বললাম।", "কীসে হবে।",
+                  "সে আজ গিয়া বলল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
