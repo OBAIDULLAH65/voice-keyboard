@@ -11145,6 +11145,50 @@ def test_teaching_2026_12_29z_bn_en_hi_ur_ar():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_30a_bn_en_hi_ur_ar():
+    """Round 30a: bn pumpkinseed/mustard/blackcumin/fenugreek
+    therapist reduplication; en its balconywards/verandawards +
+    article; hi/ur pronoun + flyover/underpass, subway/interchange
+    oblique + singular; ar dual noun + neurophysiology/
+    psychophysiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("কুমড়োবীজথেরাপিস্ট কুমড়োবীজথেরাপিস্ট মানুষ এসেছে।",
+                "সরষেথেরাপিস্ট সরষেথেরাপিস্ট মানুষ এসেছে।",
+                "কালোজিরাথেরাপিস্ট কালোজিরাথেরাপিস্ট মানুষ এসেছে।",
+                "মেথিথেরাপিস্ট মেথিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे फ्लाईओवरों कल गया।", "गए"),
+                ("हम अंडरपासों कल बैठा।", "बैठे")),
+               ("वे फ्लाईओवरों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ سبوےوں کل گیا۔", "گئے"),
+                ("ہم انٹرچینجوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ سبوےوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان نيوروفسيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان سايكوفسيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان نيوروفسيولوجيا يعملان.", "المعلم نيوروفسيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("balconywards", "Its esplanadewards path shines."),
+                          ("verandawards", "Its terracewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
