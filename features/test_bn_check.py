@@ -14311,6 +14311,48 @@ def test_teaching_2026_12_33f_bn_sadhu_continuous():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_33g_bn_sadhu_ibar_io():
+    """Round 33g: sadhu -ইবার (করিবার->করার) and imperative
+    -ইও (কিনিও->কিনো) added to paradigm + causative
+    generalisation + irregular map (হইবার/যাইও/দিবার,
+    দিতেছিল/নিতেছিল); probe: all unflagged or wrong
+    top-1 pre-teach. করিও/বলিও stay exempt (common
+    চলিত corpus forms). Mixed register only; correct
+    করার/করো/পরিবার and সাধু text stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে করিবার জন্য গেল।", "করার"),
+                        ("সে খাইবার জন্য গেল।", "খাবার"),
+                        ("সে হইবার কথা সে করবে।", "হবার"),
+                        ("সে যাইবার জন্য গেল।", "যাবার"),
+                        ("সে দিবার কথা সে করবে।", "দেবার"),
+                        ("সে ঘুমাইবার জন্য গেল।", "ঘুমাবার"),
+                        ("তুমি কিনিও সে করবে।", "কিনো"),
+                        ("তুমি খাইও সে করবে।", "খাও"),
+                        ("তুমি হইও সে করবে।", "হও"),
+                        ("তুমি যাইও সে করবে।", "যেয়ো"),
+                        ("তুমি আসিও সে করবে।", "এসো"),
+                        ("সে দিতেছিল সে দেবে।", "দিচ্ছিল"),
+                        ("সে নিতেছিল সে নেবে।", "নিচ্ছিল"),
+                        ("সে চেনাইবার জন্য গেল।", "চেনাবার"),
+                        ("তুমি বাঁধাইও সে করবে।", "বাঁধাও"),
+                        ("সে কাটাইবার জন্য গেল।", "কাটাবার")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "সে করার জন্য গেল।",
+                  "তুমি করো সে করবে।",
+                  "তুমি যেয়ো সে করবে।",
+                  "সে দিচ্ছিল সে দেবে।",
+                  "সে দরবারে গেল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
