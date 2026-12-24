@@ -2806,6 +2806,13 @@ BN_KNOWN_MISSPELLINGS = {
     "যাইলা": "গেলে", "দেখলা": "দেখলে",
     "শুনলা": "শুনলে", "লিখলা": "লিখলে",
     "হাসলা": "হাসলে", "ভাবলা": "ভাবলে",
+    # Round 33a: colloquial তুই habitual -তি -> -তিস
+    # (খাইতি/যাইতি irregular খেতিস/যেতিস).
+    "করতি": "করতিস", "খাইতি": "খেতিস",
+    "যাইতি": "যেতিস", "দেখতি": "দেখতিস",
+    "শুনতি": "শুনতিস", "লিখতি": "লিখতিস",
+    "পড়তি": "পড়তিস", "হাসতি": "হাসতিস",
+    "ভাবতি": "ভাবতিস", "খেলতি": "খেলতিস",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5913,6 +5920,26 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     _stem + _norm_bn("লাম")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("লেন")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 33a general rule: colloquial tui
+                # habitual -তি -> -তিস (ঝাঁপতি -> ঝাঁপতিস).
+                # Paradigm evidence (stem+তাম/তেন known)
+                # counts; correct -তি nouns (শক্তি/ভক্তি/
+                # গতি) have no verb paradigm, never flag.
+                if True:
+                    _nti = _norm_bn("তি")
+                    if nw.endswith(_nti) and len(nw) > 3:
+                        _stem = nw[:-len(_nti)]
+                        _cand = _stem + _norm_bn("তিস")
+                        if bn_checker._root_known(
+                                _stem + _norm_bn("তাম")) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("তেন")):
                             issues[:] = [i for i in issues
                                          if i.start != start]
                             issues.append(_issue(

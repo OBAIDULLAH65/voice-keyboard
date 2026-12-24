@@ -14124,9 +14124,42 @@ def test_teaching_2026_12_32z_bn_colloquial_la_past():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_33a_bn_colloquial_ti_habitual():
+    """Round 33a: colloquial তুই habitual -তি -> -তিস
+    first (probe: করতি/দেখতি unflagged, খাইতি wrong
+    top-1, correct করতিস wrongly flagged); fresh
+    holdouts ঝাঁপতি/গর্জতি/কাঁপতি via paradigm rule;
+    correct করতিস/খেতিস + শক্তি/ভক্তি/মুক্তি/শান্তি/
+    গতি/স্মৃতি never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুই করতি।", "করতিস"),
+                        ("তুই খাইতি।", "খেতিস"),
+                        ("তুই যাইতি।", "যেতিস"),
+                        ("তুই দেখতি।", "দেখতিস"),
+                        ("তুই হাসতি।", "হাসতিস"),
+                        ("তুই ঝাঁপতি।", "ঝাঁপতিস"),
+                        ("তুই গর্জতি।", "গর্জতিস"),
+                        ("তুই কাঁপতি।", "কাঁপতিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুই করতিস।", "তুই খেতিস।",
+                  "এটা শক্তি।", "এটা ভক্তি।",
+                  "এটা মুক্তি।", "এটা শান্তি।",
+                  "এটা গতি।", "এটা স্মৃতি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
             fn()
             print("PASS", name)
     print("ALL PASS")
+
+
