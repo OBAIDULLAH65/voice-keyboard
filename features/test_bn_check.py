@@ -15663,6 +15663,42 @@ def test_teaching_2026_12_34t_bn_sadhu_shapi_jomi_nomi():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_34u_bn_sadhu_shoshi_poshi_toshi():
+    """Round 34u: শোষি/পোষি/তোষি/রোষি/ঘোষি/ভোগি/
+    বর্ষি/স্পর্শি rows missing (সাধু -ইল unflagged pre)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("সে শোষিল।", "শোষল"),
+                        ("সে পোষিল।", "পোষল"),
+                        ("সে তোষিল।", "তোষল"),
+                        ("সে রোষিল।", "রোষল"),
+                        ("সে ঘোষিল।", "ঘোষল"),
+                        ("সে ভোগিল।", "ভোগল"),
+                        ("সে বর্ষিল।", "বর্ষল"),
+                        ("সে স্পর্শিল।", "স্পর্শল"),
+                        ("সে ঘোষলো।", "ঘোষল"),
+                        ("সে বর্ষতেছে।", "বর্ষছে")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("তিনি এথা আসিয়া শোষিলেন।",
+                  "সে শোষল।",
+                  "সে পোষল।",
+                  "সে তোষল।",
+                  "সে রোষল।",
+                  "সে ঘোষল।",
+                  "সে ভোগল।",
+                  "সে বর্ষল।",
+                  "সে স্পর্শল।",
+                  "সে শোষে।",
+                  "সে স্পর্শে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
