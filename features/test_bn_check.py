@@ -16445,6 +16445,39 @@ def test_teaching_2026_12_35v_bn_sadhu_tottabodhan_uposthapon():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_35w_bn_benchmark_regression():
+    """Round 35w: benchmark bn regressed 99.7/95.8 ->
+    99.3/94.1 (সাধু -িত collision গণিত FP, verb-guess
+    overrides রাজনতিস/ফার্মেছি, extra-only repairs
+    স্খলে/গুনিত, truncation তরকার/শহ, missed ছুটতে)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (
+                ("আমি স্কলে যাই।", "স্কুলে"),
+                ("গনিত কঠিন বিষয়।", "গণিত"),
+                ("তিনি রাজনতি করেন।", "রাজনীতি"),
+                ("কবিতা আবৃততি করল।", "আবৃত্তি"),
+                ("সে ফার্মসি নিয়ে বলল।", "ফার্মেসি"),
+                ("আলু দিয়ে তরকার রাঁধলাম।", "তরকারি"),
+                ("আমি শহ দেখতে গেলাম।", "শহর"),
+                ("ঈদের ছুটতে বাড়ি যাব।", "ছুটিতে"),
+                ("তুই গর্জতি।", "গর্জতিস"),
+                ("আমি খেলসি কাল।", "খেলেছি")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("গণিত কঠিন বিষয়।",
+                   "চলিত ভাষায় লিখিত বই পড়ি।",
+                   "আমরা তাকে চিনি ভালো করে।",
+                   "সে ছুটতে লাগল।",
+                   "তিনি করিয়া বলিলেন।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
