@@ -14184,6 +14184,35 @@ def test_teaching_2026_12_33b_bn_sadhu_iba_future():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33c_bn_sadhu_ibi_future():
+    """Round 33c: sadhu tui future -ইবি -> -বি first
+    (probe: যাইবি + holdouts ঝাঁপিবি/গর্জিবি unflagged;
+    করবি/খাবি standard already clean with তুই); fresh
+    holdout কাঁপিবি via paradigm rule; correct করবি/
+    খাবি/যাবি/দিবি/নিবি + বিবি/ছবি/কবি never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুই যাইবি।", "যাবি"),
+                        ("তুই করিবি।", "করবি"),
+                        ("তুই খাইবি।", "খাবি"),
+                        ("তুই লিখিবি।", "লিখবি"),
+                        ("তুই ঝাঁপিবি।", "ঝাঁপবি"),
+                        ("তুই গর্জিবি।", "গর্জবি"),
+                        ("তুই কাঁপিবি।", "কাঁপবি")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুই করবি।", "তুই খাবি।",
+                  "তুই যাবি।", "তুই দিবি।",
+                  "তুই নিবি।", "বিবি এসেছেন।",
+                  "এটা ছবি।", "তিনি কবি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

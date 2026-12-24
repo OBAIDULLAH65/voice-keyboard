@@ -2608,6 +2608,15 @@ BN_KNOWN_MISSPELLINGS = {
     "পড়িবা": "পড়বে", "শুনিবা": "শুনবে",
     "দেখিবা": "দেখবে", "বলিবা": "বলবে",
     "চলিবা": "চলবে", "বসিবা": "বসবে",
+    # Round 33c: sadhu tui future -ইবি -> standard
+    # -বি (যাইবি unflagged, holdouts unflagged;
+    # বিবি is a correct noun, দিবি/নিবি standard).
+    "করিবি": "করবি", "খাইবি": "খাবি",
+    "যাইবি": "যাবি", "লিখিবি": "লিখবি",
+    "পড়িবি": "পড়বি", "শুনিবি": "শুনবি",
+    "দেখিবি": "দেখবি", "বলিবি": "বলবি",
+    "চলিবি": "চলবি", "বসিবি": "বসবি",
+    "নাচিবি": "নাচবি", "হাসিবি": "হাসবি",
     # Round 32j: colloquial 3rd-person past -লো ->
     # standard -ল (all were unflagged: dictionary-known;
     # হলো/ভালো/আলো/কালো are correct, never mapped).
@@ -5965,6 +5974,25 @@ def _rule_issues(text: str, tokens, strict: bool,
                         _stem = nw[:-len(_niba)]
                         _cand = _stem + _norm_bn("বে")
                         if bn_checker._root_known(_cand) or \
+                                bn_checker._root_known(
+                                    _stem + _norm_bn("ব")):
+                            issues[:] = [i for i in issues
+                                         if i.start != start]
+                            issues.append(_issue(
+                                start, end, w, "spelling",
+                                "bn", [_cand],
+                                severity="warning"))
+                # Round 33c general rule: sadhu tui future
+                # -ইবি -> -বি (ঝাঁপিবি -> ঝাঁপবি). Paradigm
+                # evidence (stem+ব/বে known) counts; বিবি
+                # has no verb paradigm, never flags.
+                if True:
+                    _nibi = _norm_bn("িবি")
+                    if nw.endswith(_nibi) and len(nw) > 4:
+                        _stem = nw[:-len(_nibi)]
+                        _cand = _stem + _norm_bn("বি")
+                        if bn_checker._root_known(
+                                _stem + _norm_bn("বে")) or \
                                 bn_checker._root_known(
                                     _stem + _norm_bn("ব")):
                             issues[:] = [i for i in issues
