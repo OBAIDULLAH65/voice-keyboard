@@ -13388,6 +13388,31 @@ def test_teaching_2026_12_32a_bn_colloquial_future():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32b_bn_colloquial_participle():
+    """Round 32b: colloquial participle -ইরা/-ইসা -> standard
+    -ে first; unseen verbs via general rule; correct
+    খেয়ে/করে/পড়ে/দেখে, সাধু গিয়া/খাইয়া never
+    flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("কইরা", "করে"), ("পইড়া", "পড়ে"),
+                        ("দেইখা", "দেখে"), ("শুইনা", "শুনে"),
+                        ("আইসা", "এসে"), ("বইসা", "বসে"),
+                        ("হাইসা", "হেসে"), ("নাইচা", "নেচে"),
+                        ("ভাইবা", "ভেবে"), ("ধইরা", "ধরে")):
+            iss = c.check(f"সে {w} গেল।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে খেয়ে গেল।", "সে করে গেল।",
+                  "সে পড়ে গেল।", "সে দেখে গেল।",
+                  "সে হেসে গেল।",
+                  "আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

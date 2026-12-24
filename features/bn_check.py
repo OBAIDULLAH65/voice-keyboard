@@ -2547,6 +2547,11 @@ BN_KNOWN_MISSPELLINGS = {
     "পড়মু": "পড়ব", "দেখমু": "দেখব", "শুনমু": "শুনব",
     "হইবো": "হবে", "যাইবো": "যাবে", "খাইবো": "খাবে",
     "লইমু": "নেব", "দিমু": "দেব", "আসমু": "আসব",
+    # Round 32b: colloquial participle -ইরা/-ইসা/-ইনা
+    # (probe top-1 2/16) -> standard -ে. -ইয়া forms excluded:
+    # খাইয়া/গিয়া/হইয়া are correct সাধু, never flag.
+    "কইরা": "করে", "পইড়া": "পড়ে", "দেইখা": "দেখে",
+    "শুইনা": "শুনে", "আইসা": "এসে", "বইসা": "বসে",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5539,6 +5544,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 start, end, w, "spelling", "bn",
                                 [_cand], severity="warning"))
                         break
+                # Round 32b general rule: colloquial participle
+                # -ইয়া/-ইরা/-ইসা (হাইসা/ধইরা/পাইয়া) -> standard
+                # -ে/-য়ে, only unknown word + known standard form.
+                if nw.endswith("া") and nw != _norm_bn("মাইয়া") \
+                        and not any(
+                        i.start == start for i in issues):
+                    _cands = []
+                    if len(nw) >= 4 and nw[-3] == "ই" and \
+                            nw[-4] == "া":
+                        _cands.append(nw[:-4] + "ে" + nw[-2] + "ে")
+                    if nw.startswith("আই") and len(nw) == 4:
+                        _cands.append("এ" + nw[2] + "ে")
+                    if "ই" in nw and not nw.endswith("ইয়া"):
+                        _cands.append(
+                            nw.replace("ই", "", 1)[:-1] + "ে")
+                    for _cand in _cands:
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling", "bn",
+                                [_cand], severity="warning"))
+                            break
             # Grammar-book rules (ণত্ব/ষত্ব/সন্ধি/রেফ/প্রমিত...)
             gfix = _grammar_word_fix(nw, bn_checker)
             if gfix and not any(i.start == start for i in issues):
