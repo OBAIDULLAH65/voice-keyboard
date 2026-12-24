@@ -15292,6 +15292,37 @@ def test_teaching_2026_12_34i_bn_sadhu_ghuchi_beki_seki_lufi():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_34j_bn_sadhu_buji_kuchi_fusi_dhuki():
+    """Round 34j: বুঁজি/কুঁচি/ফুঁসি/ঢুঁকি/ঠাঁসি/তাঁকি/চাঁটি/চুমি
+    rows missing; correct -ল flagged 6/8, সাধু -ইল
+    wrong-top1 pre."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে বুঁজিল।", "বুঁজল"),
+                        ("সে কুঁচিল।", "কুঁচল"),
+                        ("সে ফুঁসিল।", "ফুঁসল"),
+                        ("সে ঢুঁকিল।", "ঢুঁকল"),
+                        ("সে ঠাঁসিল।", "ঠাঁসল"),
+                        ("সে তাঁকিল।", "তাঁকল"),
+                        ("সে চাঁটিল।", "চাঁটল"),
+                        ("সে চুমিল।", "চুমল"),
+                        ("সে বুঁজলো।", "বুঁজল"),
+                        ("সে চুমলো।", "চুমল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া বুঁজিলেন।",
+                  "সে বুঁজল।", "সে কুঁচল।", "সে ফুঁসল।",
+                  "সে ঢুঁকল।", "সে ঠাঁসল।", "সে তাঁকল।",
+                  "সে চাঁটল।", "সে চুমল।",
+                  "সে চুমে দিল।", "সে ঠেঁসেছে।",
+                  "চোখ বুঁজে ছিল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
