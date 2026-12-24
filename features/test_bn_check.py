@@ -14243,6 +14243,36 @@ def test_teaching_2026_12_33d_bn_sadhu_le_li_past():
         c.set_languages([])
 
 
+def test_teaching_2026_12_33e_bn_sadhu_past_perfect():
+    """Round 33e: sadhu past-perfect persons -য়াছিলাম/
+    -লেন/-লে/-লি + -য়াছিস added to paradigm generation
+    (probe: unflagged even with চলিত marker; যাইয়াছো
+    wrong top-1); mixed register only, সাধু text and
+    correct করেছিলাম/গিয়েছিলে/করেছিস stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি করিয়াছিলাম সে করবে।", "করেছিলাম"),
+                        ("তিনি করিয়াছিলেন সে করবে।", "করেছিলেন"),
+                        ("তুমি পড়িয়াছিলে সে পড়বে।", "পড়েছিলে"),
+                        ("তুই খাইয়াছিলি সে খাবে।", "খেয়েছিলি"),
+                        ("তুই করিয়াছিস সে করবে।", "করেছিস"),
+                        ("আমি যাইয়াছিলাম সে যাবে।", "গিয়েছিলাম"),
+                        ("তুমি যাইয়াছো সে যাবে।", "গিয়েছো")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "আমি করেছিলাম সে করবে।",
+                  "তুমি গিয়েছিলে সে যাবে।",
+                  "তুই করেছিস সে করবে।",
+                  "তুমি গিয়েছো সে যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
