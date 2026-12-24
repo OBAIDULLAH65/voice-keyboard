@@ -3384,6 +3384,46 @@ BN_SADHU_TO_CHOLITO = {_norm_bn(k): _norm_bn(v)
                        for k, v in BN_SADHU_TO_CHOLITO.items()}
 
 
+def _bn_sadhu_perfect_fix(word):
+    """Round 33n: সাধু perfect generalisation
+    (-য়াছে/-য়াছি/-য়াছেন/-য়াছো/-য়াছিল -> চলিত -েছে
+    class) moved into _bn_sadhu_fix so it is gated by
+    the mixed-register check like every other সাধু
+    form. It used to flag unconditionally, so pure
+    সাধু text (এথা আসিয়া রহিয়াছেন) was wrongly
+    flagged, and an unseen perfect (ঝাঁপিয়াছেন) was
+    not counted as a সাধু marker at all."""
+    _irreg = {"খাইয়া": "খেয়ে", "পাইয়া": "পেয়ে",
+              "চাইয়া": "চেয়ে", "গাইয়া": "গেয়ে",
+              "যাইয়া": "গিয়ে", "হইয়া": "হয়ে"}
+    for _ss, _cs in (
+            ("িয়াছিলাম", "েছিলাম"), ("িয়াছিলেন", "েছিলেন"),
+            ("িয়াছিলে", "েছিলে"), ("িয়াছিলি", "েছিলি"),
+            ("িয়াছেন", "েছেন"), ("িয়াছিল", "েছিল"),
+            ("িয়াছে", "েছে"), ("িয়াছি", "েছি"),
+            ("িয়াছো", "েছো"), ("িয়াছিস", "েছিস"),
+            ("য়াছিলাম", "য়েছিলাম"), ("য়াছিলেন", "য়েছিলেন"),
+            ("য়াছিলে", "য়েছিলে"), ("য়াছিলি", "য়েছিলি"),
+            ("য়াছেন", "য়েছেন"), ("য়াছিল", "য়েছিল"),
+            ("য়াছে", "য়েছে"), ("য়াছি", "য়েছি"),
+            ("য়াছো", "য়েছো"), ("য়াছিস", "য়েছিস")):
+        if word.endswith(_norm_bn(_ss)):
+            _stem = word[:-len(_norm_bn(_ss))]
+            # Table forms win (রহিয়াছে->রয়েছে, not রহেছে).
+            _fix = BN_SADHU_TO_CHOLITO.get(word)
+            for _a, _b in _irreg.items():
+                if (_stem + _norm_bn("য়া")) == _norm_bn(_a):
+                    _fix = _norm_bn(_b) + _norm_bn(_cs)[2:]
+                    break
+            if _fix is None and len(_stem) >= 2:
+                _fix = _stem + _norm_bn(_cs)
+            if _fix:
+                return _fix
+            # Short stem (গিয়াছেন: িয়াছেন leaves গ):
+            # fall through to the য়াছেন suffix, which
+            # leaves গি and gives গিয়েছেন.
+    return None
+
 def _bn_sadhu_fix(word):
     """Round 33h: emphatic particle -ই/-ও on a সাধু form
     (করিবেই->করবেই, করিয়াই->করেই, তাহারই->তারই,
@@ -3392,7 +3432,8 @@ def _bn_sadhu_fix(word):
     Correct চলিত emphatics never match: their stem
     (করলে/গেলে/তার/কার) is not a সাধু key."""
     fix = BN_SADHU_TO_CHOLITO.get(word) or \
-        _bn_sadhu_causative_fix(word)
+        _bn_sadhu_causative_fix(word) or \
+        _bn_sadhu_perfect_fix(word)
     if fix:
         return fix
     for _particle in ("ই", "ও"):
@@ -3400,7 +3441,8 @@ def _bn_sadhu_fix(word):
         if word.endswith(_p) and len(word) > len(_p) + 1:
             _stem = word[:-len(_p)]
             _base = BN_SADHU_TO_CHOLITO.get(_stem) or \
-                _bn_sadhu_causative_fix(_stem)
+                _bn_sadhu_causative_fix(_stem) or \
+                _bn_sadhu_perfect_fix(_stem)
             if _base:
                 return _base + _p
     return None
@@ -6857,47 +6899,6 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 explanation="শব্দ দুটি আলাদা "
                                             "লিখতে হয়।"))
                         break
-            # সাধু perfect generalisation: -য়াছে/-য়াছি/-য়াছেন/
-            # -য়াছো/-য়াছিল -> চলিত -েছে class (warning)
-            _SADHU18 = {"খাইয়া": "খেয়ে", "পাইয়া": "পেয়ে",
-                        "চাইয়া": "চেয়ে", "গাইয়া": "গেয়ে",
-                        # Round 33e: irregular stems (যাইয়াছো
-                        # gave wrong যাইয়েছো, হইয়াছেন ->
-                        # হইয়েছেন).
-                        "যাইয়া": "গিয়ে", "হইয়া": "হয়ে"}
-            for _ss18, _cs18 in (
-                    ("িয়াছিলাম", "েছিলাম"),
-                    ("িয়াছিলেন", "েছিলেন"),
-                    ("িয়াছিলে", "েছিলে"),
-                    ("িয়াছিলি", "েছিলি"),
-                    ("িয়াছেন", "েছেন"), ("িয়াছিল", "েছিল"),
-                    ("িয়াছে", "েছে"), ("িয়াছি", "েছি"),
-                    ("িয়াছো", "েছো"), ("িয়াছিস", "েছিস"),
-                    ("য়াছিলাম", "য়েছিলাম"),
-                    ("য়াছিলেন", "য়েছিলেন"),
-                    ("য়াছিলে", "য়েছিলে"),
-                    ("য়াছিলি", "য়েছিলি"),
-                    ("য়াছেন", "য়েছেন"), ("য়াছিল", "য়েছিল"),
-                    ("য়াছে", "য়েছে"), ("য়াছি", "য়েছি"),
-                    ("য়াছো", "য়েছো"), ("য়াছিস", "য়েছিস")):
-                if nw.endswith(_norm_bn(_ss18)):
-                    _stem18 = nw[:-len(_norm_bn(_ss18))]
-                    # Round 33m: table forms win over the
-                    # general rule (রহিয়াছে->রয়েছে not
-                    # রহেছে, কহিয়াছে->বলেছে not কহেছে).
-                    _fix18 = BN_SADHU_TO_CHOLITO.get(nw)
-                    for _a18, _b18 in _SADHU18.items():
-                        if (_stem18 + _norm_bn("য়া")) == \
-                                _norm_bn(_a18):
-                            _fix18 = _norm_bn(_b18) + \
-                                _norm_bn(_cs18)[2:]
-                            break
-                    if _fix18 is None and len(_stem18) >= 2:
-                        _fix18 = _stem18 + _norm_bn(_cs18)
-                    if _fix18:
-                        _r18bn(_fix18, "sadhu-cholito")
-                        break
-                    continue
             # পরতে (wear) vs পড়তে (read) by subject/object
             if nw == _norm_bn("পরতে") and _pw in {
                     _norm_bn(x) for x in (
@@ -16731,7 +16732,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and bn_checker is not None
                     and _norm_bn(w) in bn_checker.extra
                     and bn_checker.freq_rank.get(
-                        _norm_bn(w), 99999) < 10000) and (
+                        _norm_bn(w), 99999) < 10000
+                    # Round 33n: corpus-common exempt must
+                    # not swallow সাধু perfect forms
+                    # (গিয়াছেন আজ mixed went unflagged).
+                    and not _bn_sadhu_perfect_fix(
+                        _norm_bn(w))) and (
                     _bn_sadhu_fix(_norm_bn(w))):
                 fix = _bn_sadhu_fix(_norm_bn(w))
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:
@@ -16747,9 +16753,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                     elif subj in (_norm_bn("আপনি"),
                                   _norm_bn("আপনারা")):
                         fix = fix + _norm_bn("ন")
-                issues.append(_issue(
-                    start, end, w, "sadhu-cholito", "bn",
-                    [fix], severity="warning"))
+                issues[:] = [i for i in issues
+                             if not (i.start == start
+                                     and i.kind == "spelling")]
+                if not any(i.start == start for i in issues):
+                    issues.append(_issue(
+                        start, end, w, "sadhu-cholito", "bn",
+                        [fix], severity="warning"))
 
     # --- তুমি/আপনি/তুই consistency ----------------------------------
     present = []

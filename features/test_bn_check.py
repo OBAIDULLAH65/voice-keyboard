@@ -14584,6 +14584,41 @@ def test_teaching_2026_12_33m_bn_sadhu_roho_koho():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_33n_bn_sadhu_perfect_gate():
+    """Round 33n: সাধু perfect generalisation (-য়াছে
+    class) flagged unconditionally, so pure সাধু text
+    was wrongly flagged and an unseen perfect
+    (ঝাঁপিয়াছেন) was not a সাধু marker. Now gated by
+    mixed register like other সাধু forms; single/mixed
+    still flags, চলিত clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে ঝাঁপিয়াছে।", "ঝাঁপেছে"),
+                        ("সে আজ ঝাঁপিয়াছে।", "ঝাঁপেছে"),
+                        ("তিনি করিয়াছেন।", "করেছেন"),
+                        ("সে রহিয়াছে।", "রয়েছে"),
+                        ("তুমি আজ করিয়াছো।", "করেছো"),
+                        ("সে আজ বলিয়াছিল।", "বলেছিল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া রহিয়াছেন।",
+                  "তিনি এথা আসিয়া করিয়াছেন।",
+                  "তিনি এথা আসিয়া ঝাঁপিয়াছেন।",
+                  "তিনি এথা আসিয়া বলিয়াছিলেন।",
+                  "আমি এথা আসিয়া করিয়াছি।",
+                  "তুমি এথা আসিয়া করিয়াছো।",
+                  "সে করেছে।",
+                  "তিনি করেছেন।",
+                  "সে ঝাঁপেছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
