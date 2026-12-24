@@ -2528,6 +2528,13 @@ BN_KNOWN_MISSPELLINGS = {
     "ধরণের": "ধরনের", "ভেঙ্গে": "ভেঙে", "হঠাত": "হঠাৎ",
     "সাক্ষাত": "সাক্ষাৎ", "উচু": "উঁচু", "রুপ": "রূপ", "দক্ষিন": "দক্ষিণ", "পরিমান": "পরিমাণ",
     "ভুত": "ভূত",
+    # Round 31y: colloquial -সি/-সে perfect forms typed in real
+    # chat; standard -েছি/-েছে must rank first (probe top-1 2/12
+    # before). Accept-only, never auto-fix.
+    "পড়সি": "পড়েছি", "করসি": "করেছি", "গেসি": "গেছি",
+    "খাইসি": "খেয়েছি", "দেখসি": "দেখেছি", "শুনসি": "শুনেছি",
+    "লিখসি": "লিখেছি", "বলসি": "বলেছি", "করসে": "করেছে",
+    "গেসে": "গেছে", "খাইসে": "খেয়েছে", "পড়সে": "পড়েছে",
     "অনুভুতি": "অনুভূতি", "ইশ্বর": "ঈশ্বর",
     "প্রচন্ড": "প্রচণ্ড", "নিয়ন্ত্রন": "নিয়ন্ত্রণ",
     "অনুসরন": "অনুসরণ", "আচরন": "আচরণ",
@@ -5500,6 +5507,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(
                     start, end, w, "spelling", "bn",
                     [BN_KNOWN_MISSPELLINGS[nw]]))
+            # Round 31y general rule: colloquial -সি/-সে perfect
+            # (খেলসি/আসসে) -> standard -েছি/-েছে, only when the
+            # typed form is unknown and the standard form is a
+            # known word, so correct হাসি/কাশি/আসি never flag.
+            elif bn_checker is not None and len(nw) > 3 and \
+                    not bn_checker._root_known(nw):
+                for _suf, _std in (("সি", "েছি"), ("সে", "েছে")):
+                    _ns = _norm_bn(_suf)
+                    if nw.endswith(_ns):
+                        _cand = nw[:-len(_ns)] + _norm_bn(_std)
+                        if bn_checker._root_known(_cand) or \
+                                _cand in bn_checker.freq_rank:
+                            issues.append(_issue(
+                                start, end, w, "spelling", "bn",
+                                [_cand], severity="warning"))
+                        break
             # Grammar-book rules (ণত্ব/ষত্ব/সন্ধি/রেফ/প্রমিত...)
             gfix = _grammar_word_fix(nw, bn_checker)
             if gfix and not any(i.start == start for i in issues):

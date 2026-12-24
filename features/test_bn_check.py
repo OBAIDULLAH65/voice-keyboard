@@ -13327,6 +13327,25 @@ def test_teaching_2026_12_31x_bn_en_hi_ur_ar():
         c.set_languages([])
 
 
+def test_teaching_2026_12_31y_bn_colloquial_perfect():
+    """Round 31y: colloquial -সি/-সে perfect -> standard
+    -েছি/-েছে ranked first; unseen verbs via general rule;
+    correct হাসি/কাশি/আসি never flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("পড়সি", "পড়েছি"), ("করসি", "করেছি"),
+                        ("খাইসি", "খেয়েছি"), ("করসে", "করেছে"),
+                        ("খেলসি", "খেলেছি"), ("আসসে", "আসেছে")):
+            iss = c.check(f"আমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি পড়েছি।", "তার কাশি হয়েছে।", "আমি আসি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
