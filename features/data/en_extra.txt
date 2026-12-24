@@ -641,3 +641,5 @@ junglewards
 gardenwards
 marshwards
 meadowwards
+swampwards
+prairiewards
