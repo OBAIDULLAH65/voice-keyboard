@@ -685,3 +685,5 @@ stairwellwards
 landingwards
 deckwards
 patiowards
+pergolawards
+gazebowards
