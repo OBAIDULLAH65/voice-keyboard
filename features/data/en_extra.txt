@@ -643,3 +643,5 @@ marshwards
 meadowwards
 swampwards
 prairiewards
+tundrawards
+steppewards
