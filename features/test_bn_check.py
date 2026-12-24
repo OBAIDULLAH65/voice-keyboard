@@ -13366,6 +13366,28 @@ def test_teaching_2026_12_31z_bn_colloquial_progressive():
         c.set_languages([])
 
 
+def test_teaching_2026_12_32a_bn_colloquial_future():
+    """Round 32a: colloquial future -মু/-ইবো -> standard
+    -ব/-বে first; unseen -মু verbs via general rule;
+    correct যাব/হবে/খাব/যাবে never flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("যামু", "যাব"), ("খামু", "খাব"),
+                        ("করমু", "করব"), ("হইবো", "হবে"),
+                        ("যাইবো", "যাবে"), ("খাইবো", "খাবে"),
+                        ("নাচমু", "নাচব"), ("ভাবমু", "ভাবব"),
+                        ("হাসমু", "হাসব"), ("কাঁদমু", "কাঁদব")):
+            iss = c.check(f"আমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি যাব।", "সে হবে।", "আমি খাব।",
+                  "সে যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
