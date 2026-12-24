@@ -1306,16 +1306,28 @@ def _run_engine_smoke_test(args: list[str]) -> int:
     result_path = wav.with_name("engine-smoke-test-result.txt")
     lines: list[str] = []
 
+    # Write each line to the result file IMMEDIATELY (round 32e):
+    # a hard native crash / OOM kill during torch import or
+    # inference never reaches finish(), and build 51550177997
+    # failed both attempts with NO result file at all, so the log
+    # could not even say how far the exe got. The first emit
+    # truncates any stale file from a previous attempt.
+    started = False
+
     def emit(msg: str) -> None:
+        nonlocal started
         print(msg, flush=True)
         lines.append(msg)
-
-    def finish(code: int) -> int:
         try:
-            result_path.write_text("\n".join(lines) + "\n",
-                                   encoding="utf-8")
+            with result_path.open("a" if started else "w",
+                                  encoding="utf-8") as fh:
+                fh.write(msg + "\n")
+                fh.flush()
+            started = True
         except Exception:
             pass
+
+    def finish(code: int) -> int:
         return code
 
     emit(f"ENGINE-SMOKE-TEST wav={wav} qwen={qwen_dir} "
@@ -1325,6 +1337,7 @@ def _run_engine_smoke_test(args: list[str]) -> int:
 
         from engine import Engine
 
+        emit("ENGINE-SMOKE-TEST loading qwen")
         qwen = QwenEngine(model_path=str(qwen_dir), language="English")
         text_qwen = (qwen.transcribe_file(str(wav)) or "").strip()
         emit(f"ENGINE-SMOKE-TEST qwen ({qwen._dtype_used}): "
@@ -1332,6 +1345,7 @@ def _run_engine_smoke_test(args: list[str]) -> int:
         if not text_qwen:
             emit("ENGINE-SMOKE-TEST-FAILED: Qwen returned empty text")
             return finish(1)
+        emit("ENGINE-SMOKE-TEST loading distil")
         distil = Engine(model_path=str(distil_dir), language="en")
         text_distil = (distil.transcribe_file(str(wav)) or "").strip()
         emit(f"ENGINE-SMOKE-TEST distil: {len(text_distil)} chars: "
@@ -1340,7 +1354,7 @@ def _run_engine_smoke_test(args: list[str]) -> int:
             emit("ENGINE-SMOKE-TEST-FAILED: Distil returned empty text")
             return finish(1)
     except Exception:
-        lines.append(traceback.format_exc())
+        emit(traceback.format_exc())
         log.exception("ENGINE-SMOKE-TEST-FAILED")
         emit("ENGINE-SMOKE-TEST-FAILED (see traceback above)")
         return finish(1)

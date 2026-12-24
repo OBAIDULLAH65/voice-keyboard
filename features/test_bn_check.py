@@ -11796,9 +11796,3106 @@ def test_teaching_2026_12_30o_bn_en_hi_ur_ar():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_30p_bn_en_hi_ur_ar():
+    """Round 30p: bn serviceberry/chokeberry/juniperberry/snowberry
+    therapist reduplication; en its pigstywards/cowshedwards + article;
+    hi/ur pronoun + firebrigadepath/policepath oblique + singular; ar dual
+    noun + molecularbiology/cellularbiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("সার্ভিসবেরিথেরাপিস্ট সার্ভিসবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "চোকবেরিথেরাপিস্ট চোকবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "জুনিপারবেরিথেরাপিস্ট জুনিপারবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "স্নোবেরিথেরাপিস্ট স্নোবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे फायरब्रिगेडपथों कल गया।", "गए"),
+                ("हम पुलिसपथों कल बैठा।", "बैठे")),
+               ("वे फायरब्रिगेडपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ فائربریگیڈراستوں کل گیا۔", "گئے"),
+                ("ہم پولیس‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ فائربریگیڈراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان مولكيولربيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان سيلولربيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان مولكيولربيولوجيا يعملان.", "المعلم مولكيولربيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("pigstywards", "Its barnwards path shines."),
+                          ("cowshedwards", "Its stablewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30q_bn_en_hi_ur_ar():
+    """Round 30q: bn winterberry/barberry/bayberry/castleberry
+    therapist reduplication; en its sheepfoldwards/goatpenwards + article;
+    hi/ur pronoun + mailpath/courierpath oblique + singular; ar dual
+    noun + histobiology/cytobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("উইন্টারবেরিথেরাপিস্ট উইন্টারবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "বারবেরিথেরাপিস্ট বারবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "বেবেরিথেরাপিস্ট বেবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ক্যাসলবেরিথেরাপিস্ট ক্যাসলবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे डाकपथों कल गया।", "गए"),
+                ("हम कूरियरपथों कल बैठा।", "बैठे")),
+               ("वे डाकपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ ڈاکراستوں کل گیا۔", "گئے"),
+                ("ہم کورئیرراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ ڈاکراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان هيستوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان سيتوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان هيستوبيولوجيا يعملان.", "المعلم هيستوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("sheepfoldwards", "Its pigstywards path shines."),
+                          ("goatpenwards", "Its cowshedwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30r_bn_en_hi_ur_ar():
+    """Round 30r: bn honeyberry/buffaloberry/crowberry/dewberry
+    therapist reduplication; en its chickenrunwards/duckpondwards + article;
+    hi/ur pronoun + parcelpath/goodspath oblique + singular; ar dual
+    noun + embryobiology/pathobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("হানিবেরিথেরাপিস্ট হানিবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "বাফেলোবেরিথেরাপিস্ট বাফেলোবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ক্রোবেরিথেরাপিস্ট ক্রোবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ডিউবেরিথেরাপিস্ট ডিউবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे पार्सलपथों कल गया।", "गए"),
+                ("हम सामानपथों कल बैठा।", "बैठे")),
+               ("वे पार्सलपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ پارسلراستوں کل گیا۔", "گئے"),
+                ("ہم سامانراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ پارسلراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إمبريوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان باثوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إمبريوبيولوجيا يعملان.", "المعلم إمبريوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("chickenrunwards", "Its sheepfoldwards path shines."),
+                          ("duckpondwards", "Its goatpenwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30s_bn_en_hi_ur_ar():
+    """Round 30s: bn salmonberry/thimbleberry/wineberry/marionberry
+    therapist reduplication; en its duckhousewards/henrunwards + article;
+    hi/ur pronoun + letterpath/postpath oblique + singular; ar dual
+    noun + morphobiology/physiobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("স্যালমনবেরিথেরাপিস্ট স্যালমনবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "থিম্বলবেরিথেরাপিস্ট থিম্বলবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ওয়াইনবেরিথেরাপিস্ট ওয়াইনবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ম্যারিয়নবেরিথেরাপিস্ট ম্যারিয়নবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे चिट्ठीपथों कल गया।", "गए"),
+                ("हम पत्रपथों कल बैठा।", "बैठे")),
+               ("वे चिट्ठीपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ چٹھیراستوں کل گیا۔", "گئے"),
+                ("ہم خط‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ چٹھیراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان مورفوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان فيزيوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان مورفوبيولوجيا يعملان.", "المعلم مورفوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("duckhousewards", "Its chickenrunwards path shines."),
+                          ("henrunwards", "Its duckpondwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30t_bn_en_hi_ur_ar():
+    """Round 30t: bn tayberry/olallieberry/youngberry/kotataberry
+    therapist reduplication; en its pigpenwards/goathousewards + article;
+    hi/ur pronoun + bookpath/newspaperpath oblique + singular; ar dual
+    noun + ethnobiology/sociobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("টেবেরিথেরাপিস্ট টেবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ওলালিবেরিথেরাপিস্ট ওলালিবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ইয়াংবেরিথেরাপিস্ট ইয়াংবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "কোটাটাবেরিথেরাপিস্ট কোটাটাবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे किताबपथों कल गया।", "गए"),
+                ("हम अख़बारपथों कल बैठा।", "बैठे")),
+               ("वे किताबपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ کتاب‌راستوں کل گیا۔", "گئے"),
+                ("ہم اخبارراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ کتاب‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إثنوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان سوسيوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إثنوبيولوجيا يعملان.", "المعلم إثنوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("pigpenwards", "Its duckhousewards path shines."),
+                          ("goathousewards", "Its henrunwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30u_bn_en_hi_ur_ar():
+    """Round 30u: bn boysenberry/blackcap/nannyberry/checkerberry
+    therapist reduplication; en its sheeppenwards/cowhousewards + article;
+    hi/ur pronoun + hospitalpath/schoolpath oblique + singular; ar dual
+    noun + aerobiology/limnobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("বয়সেনবেরিথেরাপিস্ট বয়সেনবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ব্ল্যাকক্যাপবেরিথেরাপিস্ট ব্ল্যাকক্যাপবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ন্যানিবেরিথেরাপিস্ট ন্যানিবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "চেকারবেরিথেরাপিস্ট চেকারবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे अस्पतालपथों कल गया।", "गए"),
+                ("हम विद्यालयपथों कल बैठा।", "बैठे")),
+               ("वे अस्पतालपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ اسپتال\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم اسکول\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ اسپتال\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إيروبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان ليمنوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إيروبيولوجيا يعملان.", "المعلم إيروبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("sheeppenwards", "Its pigpenwards path shines."),
+                          ("cowhousewards", "Its goathousewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30v_bn_en_hi_ur_ar():
+    """Round 30v: bn shadberry/juneberry/saskatoonberry/coralberry
+    therapist reduplication; en its donkeyshedwards/mulepenwards + article;
+    hi/ur pronoun + marketpath/templepath oblique + singular; ar dual
+    noun + entomobiology/ornithobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("শ্যাডবেরিথেরাপিস্ট শ্যাডবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "জুনবেরিথেরাপিস্ট জুনবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "সাসকাটুনবেরিথেরাপিস্ট সাসকাটুনবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "করালবেরিথেরাপিস্ট করালবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे बाज़ारपथों कल गया।", "गए"),
+                ("हम मंदिरपथों कल बैठा।", "बैठे")),
+               ("वे बाज़ारपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ بازار\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم مسجد\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ بازار\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إنتوموبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان أورنيثوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إنتوموبيولوجيا يعملان.", "المعلم إنتوموبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("donkeyshedwards", "Its sheeppenwards path shines."),
+                          ("mulepenwards", "Its cowhousewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_30w_bn_en_hi_ur_ar():
+    """Round 30w: bn lingonberry/bearberry/honeysuckleberry/pokeberry
+    therapist reduplication; en its horsestablewards/goatbarnwards + article;
+    hi/ur pronoun + stationpath/airportpath oblique + singular; ar dual
+    noun + ichthyobiology/herpetobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("লিঙ্গনবেরিথেরাপিস্ট লিঙ্গনবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "বিয়ারবেরিথেরাপিস্ট বিয়ারবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "হানিসাকলবেরিথেরাপিস্ট হানিসাকলবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "পোকবেরিথেরাপিস্ট পোকবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे स्टेशनपथों कल गया।", "गए"),
+                ("हम हवाईअड्डापथों कल बैठा।", "बैठे")),
+               ("वे स्टेशनपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ اسٹیشن\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم ہوائی\u200cاڈاراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ اسٹیشن\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إكثيوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان هيربيتوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إكثيوبيولوجيا يعملان.", "المعلم إكثيوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("horsestablewards", "Its donkeyshedwards path shines."),
+                          ("goatbarnwards", "Its mulepenwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_30x_bn_en_hi_ur_ar():
+    """Round 30x: bn seabuckthorn/gojiberry/acaiberry/camucamu
+    therapist reduplication; en its ponyshedwards/calfpenwards + article;
+    hi/ur pronoun + portpath/warehousepath oblique + singular; ar dual
+    noun + mammalobiology/primatobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("সীবাকথর্নথেরাপিস্ট সীবাকথর্নথেরাপিস্ট মানুষ এসেছে।",
+                "গোজিবেরিথেরাপিস্ট গোজিবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "আকাইবেরিথেরাপিস্ট আকাইবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ক্যামুকামুথেরাপিস্ট ক্যামুকামুথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे बंदरगाहपथों कल गया।", "गए"),
+                ("हम गोदामपथों कल बैठा।", "बैठे")),
+               ("वे बंदरगाहपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ بندرگاہ‌راستوں کل گیا۔", "گئے"),
+                ("ہم گودام‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ بندرگاہ‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان مامالوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان بريماتوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان مامالوبيولوجيا يعملان.", "المعلم مامالوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("ponyshedwards", "Its horsestablewards path shines."),
+                          ("calfpenwards", "Its goatbarnwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30y_bn_en_hi_ur_ar():
+    """Round 30y: bn maquiberry/aroniaberry/blackthornberry/rowanberry
+    therapist reduplication; en its lambpenwards/foalstablewards + article;
+    hi/ur pronoun + factorypath/officepath oblique + singular; ar dual
+    noun + rodentobiology/chiropterobiology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("মাকিবেরিথেরাপিস্ট মাকিবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "আরোনিয়াবেরিথেরাপিস্ট আরোনিয়াবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ব্ল্যাকথর্নবেরিথেরাপিস্ট ব্ল্যাকথর্নবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "রোয়ানবেরিথেরাপিস্ট রোয়ানবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे कारखानापथों कल गया।", "गए"),
+                ("हम दफ़्तरपथों कल बैठा।", "बैठे")),
+               ("वे कारखानापथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ کارخانہ‌راستوں کل گیا۔", "گئے"),
+                ("ہم دفتر‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ کارخانہ‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان رودنتوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان كيروبتيربيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان رودنتوبيولوجيا يعملان.", "المعلم رودنتوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("lambpenwards", "Its ponyshedwards path shines."),
+                          ("foalstablewards", "Its calfpenwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_30z_bn_en_hi_ur_ar():
+    """Round 30z: bn silvanberry/himberry/nankingberry/jostaberry
+    therapist reduplication; en its kidpenwards/coltstablewards + article;
+    hi/ur pronoun + librarypath/museumpath oblique + singular; ar dual
+    noun + sirenobiology/metatheriology."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("সিলভানবেরিথেরাপিস্ট সিলভানবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "হিমবেরিথেরাপিস্ট হিমবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ন্যানকিংবেরিথেরাপিস্ট ন্যানকিংবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "জোস্টাবেরিথেরাপিস্ট জোস্টাবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे पुस्तकालयपथों कल गया।", "गए"),
+                ("हम अजायबघरपथों कल बैठा।", "बैठे")),
+               ("वे पुस्तकालयपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ کتب‌خانہ‌راستوں کل گیا۔", "گئے"),
+                ("ہم عجائب‌خانہ‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ کتب‌خانہ‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان سيرينوبيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان ميتاثيريوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان سيرينوبيولوجيا يعملان.", "المعلم سيرينوبيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("kidpenwards", "Its lambpenwards path shines."),
+                          ("coltstablewards", "Its foalstablewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31a_bn_en_hi_ur_ar():
+    """Round 31a: bn goldenberry/chokeberry/beautyberry/purpleberry
+    therapist reduplication; en its chickcoopwards/ducklingpondwards +
+    article; hi/ur pronoun + collegepath/universitypath oblique +
+    singular; ar dual noun + odontologia/ophthalmologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("গোল্ডেনবেরিথেরাপিস্ট গোল্ডেনবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "চকবেরিথেরাপিস্ট চকবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "বিউটিবেরিথেরাপিস্ট বিউটিবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "পার্পলবেরিথেরাপিস্ট পার্পলবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे महाविद्यालयपथों कल गया।", "गए"),
+                ("हम विश्वविद्यालयपथों कल बैठा।", "बैठे")),
+               ("वे महाविद्यालयपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ یونیورسٹی‌راستوں کل گیا۔", "گئے"),
+                ("ہم کالج‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ یونیورسٹی‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان أودونتولوجيا يعمل.", "يعملان"),
+                ("الطالبتان أوفثالمولوجيا تكتب.", "تكتبان")),
+               ("المعلمان أودونتولوجيا يعملان.", "المعلم أودونتولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("chickcoopwards", "Its kidpenwards path shines."),
+                          ("ducklingpondwards", "Its coltstablewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31b_bn_en_hi_ur_ar():
+    """Round 31b: bn marionberry/tummelberry/californiaberry/
+    blackraspberry therapist reduplication; en its
+    goslingpondwards/cygnetpondwards + article; hi/ur pronoun +
+    pathshala/gurukul, madrasa/maktab path oblique + singular;
+    ar dual noun + haematologia/gastrologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("মেরিয়নবেরিথেরাপিস্ট মেরিয়নবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "টামেলবেরিথেরাপিস্ট টামেলবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ক্যালিফোর্নিয়াবেরিথেরাপিস্ট ক্যালিফোর্নিয়াবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "ব্ল্যাকরাস্পবেরিথেরাপিস্ট ব্ল্যাকরাস্পবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे पाठशालापथों कल गया।", "गए"),
+                ("हम गुरुकुलपथों कल बैठा।", "बैठे")),
+               ("वे पाठशालापथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ مدرسہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم مکتب\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ مدرسہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان هيماتولوجيا يعمل.", "يعملان"),
+                ("الطالبتان غاسترولوجيا تكتب.", "تكتبان")),
+               ("المعلمان هيماتولوجيا يعملان.", "المعلم هيماتولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("goslingpondwards", "Its chickcoopwards path shines."),
+                          ("cygnetpondwards", "Its ducklingpondwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31c_bn_en_hi_ur_ar():
+    """Round 31c: bn red/golden/purple/white raspberry therapist
+    reduplication; en its kittenbasketwards/puppykennelwards +
+    article; hi/ur pronoun + ashram/math, khanqah/takiya path
+    oblique + singular; ar dual noun + rhinologia/teratologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("রেডরাস্পবেরিথেরাপিস্ট রেডরাস্পবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "গোল্ডেনরাস্পবেরিথেরাপিস্ট গোল্ডেনরাস্পবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "পার্পলরাস্পবেরিথেরাপিস্ট পার্পলরাস্পবেরিথেরাপিস্ট মানুষ এসেছে।",
+                "হোয়াইটরাস্পবেরিথেরাপিস্ট হোয়াইটরাস্পবেরিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे आश्रमपथों कल गया।", "गए"),
+                ("हम मठपथों कल बैठा।", "बैठे")),
+               ("वे आश्रमपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ خانقاہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم تکیہ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ خانقاہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان رينولوجيا يعمل.", "يعملان"),
+                ("الطالبتان تيراتولوجيا تكتب.", "تكتبان")),
+               ("المعلمان رينولوجيا يعملان.", "المعلم رينولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("kittenbasketwards", "Its goslingpondwards path shines."),
+                          ("puppykennelwards", "Its cygnetpondwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31d_bn_en_hi_ur_ar():
+    """Round 31d: bn plum/apricot/nectarine/cherryplum therapist
+    reduplication; en its calfbyrewards/kidfoldwards + article;
+    hi/ur pronoun + gurudwara/girja, mazar/imambargah path oblique
+    + singular; ar dual noun + endocrinologia/allergologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("প্লামথেরাপিস্ট প্লামথেরাপিস্ট মানুষ এসেছে।",
+                "অ্যাপ্রিকটথেরাপিস্ট অ্যাপ্রিকটথেরাপিস্ট মানুষ এসেছে।",
+                "নেকটারিনথেরাপিস্ট নেকটারিনথেরাপিস্ট মানুষ এসেছে।",
+                "চেরিপ্লামথেরাপিস্ট চেরিপ্লামথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे गुरुद्वारापथों कल गया।", "गए"),
+                ("हम गिरजापथों कल बैठा।", "बैठे")),
+               ("वे गुरुद्वारापथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ مزار\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم امام\u200cبارگاہ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ مزار\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إندوكرينولوجيا يعمل.", "يعملان"),
+                ("الطالبتان أليرغولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إندوكرينولوجيا يعملان.", "المعلم إندوكرينولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("calfbyrewards", "Its kittenbasketwards path shines."),
+                          ("kidfoldwards", "Its puppykennelwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31e_bn_en_hi_ur_ar():
+    """Round 31e: bn sloe/damson/mirabelle/greengage therapist
+    reduplication; en its pigfoldwards/sheepbyrewards + article;
+    hi/ur pronoun + sarai/dharmshala, astana/sarai path oblique
+    + singular; ar dual noun + bacteriologia/mycobiologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("স্লোথেরাপিস্ট স্লোথেরাপিস্ট মানুষ এসেছে।",
+                "ড্যামসনথেরাপিস্ট ড্যামসনথেরাপিস্ট মানুষ এসেছে।",
+                "মিরাবেলথেরাপিস্ট মিরাবেলথেরাপিস্ট মানুষ এসেছে।",
+                "গ্রিনগেজথেরাপিস্ট গ্রিনগেজথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे सरायपथों कल गया।", "गए"),
+                ("हम धर्मशालापथों कल बैठा।", "बैठे")),
+               ("वे सरायपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ آستانہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم سرائے\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ آستانہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان باكتيريولوجيا يعمل.", "يعملان"),
+                ("الطالبتان ميكوبيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان باكتيريولوجيا يعملان.", "المعلم باكتيريولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("pigfoldwards", "Its calfbyrewards path shines."),
+                          ("sheepbyrewards", "Its kidfoldwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31f_bn_en_hi_ur_ar():
+    """Round 31f: bn quince/loquat/medlar/azerole therapist
+    reduplication; en its lambfoldwards/ewebyrewards + article;
+    hi/ur pronoun + chaupal/panchayat, haveli/chaupal path oblique
+    + singular; ar dual noun + parasitologia/fungologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("কুইন্সথেরাপিস্ট কুইন্সথেরাপিস্ট মানুষ এসেছে।",
+                "লোকোয়াটথেরাপিস্ট লোকোয়াটথেরাপিস্ট মানুষ এসেছে।",
+                "মেডলারথেরাপিস্ট মেডলারথেরাপিস্ট মানুষ এসেছে।",
+                "অ্যাজেরোলথেরাপিস্ট অ্যাজেরোলথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे चौपालपथों कल गया।", "गए"),
+                ("हम पंचायतपथों कल बैठा।", "बैठे")),
+               ("वे चौपालपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ حویلی‌راستوں کل گیا۔", "گئے"),
+                ("ہم چوپال‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ حویلی‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان باراسيتولوجيا يعمل.", "يعملان"),
+                ("الطالبتان فونغولوجيا تكتب.", "تكتبان")),
+               ("المعلمان باراسيتولوجيا يعملان.", "المعلم باراسيتولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("lambfoldwards", "Its pigfoldwards path shines."),
+                          ("ewebyrewards", "Its sheepbyrewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31g_bn_en_hi_ur_ar():
+    """Round 31g: bn feijoa/jaboticaba/rambutan/mangosteen therapist
+    reduplication; en its ramfoldwards/buckpenwards + article;
+    hi/ur pronoun + haveli/kila, mahal/qila path oblique
+    + singular; ar dual noun + serologia/immunologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("ফেইজোয়াথেরাপিস্ট ফেইজোয়াথেরাপিস্ট মানুষ এসেছে।",
+                "জাবোটিকাবাথেরাপিস্ট জাবোটিকাবাথেরাপিস্ট মানুষ এসেছে।",
+                "রাম্বুটানথেরাপিস্ট রাম্বুটানথেরাপিস্ট মানুষ এসেছে।",
+                "ম্যাঙ্গোস্টিনথেরাপিস্ট ম্যাঙ্গোস্টিনথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे हवेलीपथों कल गया।", "गए"),
+                ("हम किलापथों कल बैठा।", "बैठे")),
+               ("वे हवेलीपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ محل‌راستوں کل گیا۔", "گئے"),
+                ("ہم قلعہ‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ محل‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان سيرولوجيا يعمل.", "يعملان"),
+                ("الطالبتان إيميونولوجيا تكتب.", "تكتبان")),
+               ("المعلمان سيرولوجيا يعملان.", "المعلم سيرولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("ramfoldwards", "Its lambfoldwards path shines."),
+                          ("buckpenwards", "Its ewebyrewards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31h_bn_en_hi_ur_ar():
+    """Round 31h: bn durian/longan/salak/kiwano therapist
+    reduplication; en its henfoldwards/duckfoldwards + article;
+    hi/ur pronoun + mahal/darbar, diwan/darbar path oblique
+    + singular; ar dual noun + toxicologia/epidemiologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("ডুরিয়ানথেরাপিস্ট ডুরিয়ানথেরাপিস্ট মানুষ এসেছে।",
+                "লংগানথেরাপিস্ট লংগানথেরাপিস্ট মানুষ এসেছে।",
+                "সালাকথেরাপিস্ট সালাকথেরাপিস্ট মানুষ এসেছে।",
+                "কিউয়ানথেরাপিস্ট কিউয়ানথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे महलपथों कल गया।", "गए"),
+                ("हम दरबारपथों कल बैठा।", "बैठे")),
+               ("वे महलपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ دیوان‌راستوں کل گیا۔", "گئے"),
+                ("ہم دربار‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ دیوان‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان توكسيكولوجيا يعمل.", "يعملان"),
+                ("الطالبتان إبيديميولوجيا تكتب.", "تكتبان")),
+               ("المعلمان توكسيكولوجيا يعملان.", "المعلم توكسيكولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("henfoldwards", "Its ramfoldwards path shines."),
+                          ("duckfoldwards", "Its buckpenwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31i_bn_en_hi_ur_ar():
+    """Round 31i: bn passionfruit/dragonfruit/cherimoya/soursop
+    therapist reduplication; en its goosefoldwards/turkeypenwards
+    + article; hi/ur pronoun + burj/gumbad, gumbad/minar path
+    oblique + singular; ar dual noun + proctologia/gerontologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("প্যাশনফ্রুটথেরাপিস্ট প্যাশনফ্রুটথেরাপিস্ট মানুষ এসেছে।",
+                "ড্রাগনফ্রুটথেরাপিস্ট ড্রাগনফ্রুটথেরাপিস্ট মানুষ এসেছে।",
+                "চেরিমোয়াথেরাপিস্ট চেরিমোয়াথেরাপিস্ট মানুষ এসেছে।",
+                "সাওয়ারসপথেরাপিস্ট সাওয়ারসপথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे बुर्जपथों कल गया।", "गए"),
+                ("हम गुम्बदपथों कल बैठा।", "बैठे")),
+               ("वे बुर्जपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ گنبد‌راستوں کل گیا۔", "گئے"),
+                ("ہم مینار‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ گنبد‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان بروكتولوجيا يعمل.", "يعملان"),
+                ("الطالبتان غيرونتولوجيا تكتب.", "تكتبان")),
+               ("المعلمان بروكتولوجيا يعملان.", "المعلم بروكتولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("goosefoldwards", "Its henfoldwards path shines."),
+                          ("turkeypenwards", "Its duckfoldwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31j_bn_en_hi_ur_ar():
+    """Round 31j: bn atafal/sharifa/jamrul/lotkon therapist
+    reduplication; en its swanpondwards/peacockpenwards + article;
+    hi/ur pronoun + minar/kangura, burj/kangra path oblique +
+    singular; ar dual noun + andrologia/genologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("আতাফলথেরাপিস্ট আতাফলথেরাপিস্ট মানুষ এসেছে।",
+                "শরিফাথেরাপিস্ট শরিফাথেরাপিস্ট মানুষ এসেছে।",
+                "জামরুলথেরাপিস্ট জামরুলথেরাপিস্ট মানুষ এসেছে।",
+                "লটকনথেরাপিস্ট লটকনথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे मीनारपथों कल गया।", "गए"),
+                ("हम कंगूरापथों कल बैठा।", "बैठे")),
+               ("वे मीनारपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ برج‌راستوں کل گیا۔", "گئے"),
+                ("ہم کنگرہ‌راستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ برج‌راستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان أندرولوجيا يعمل.", "يعملان"),
+                ("الطالبتان جينولوجيا تكتب.", "تكتبان")),
+               ("المعلمان أندرولوجيا يعملان.", "المعلم أندرولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("swanpondwards", "Its goosefoldwards path shines."),
+                          ("peacockpenwards", "Its turkeypenwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31k_bn_en_hi_ur_ar():
+    """Round 31k: bn tal/khejur/narikel/supari therapist
+    reduplication; en its falconmewswards/hawkmewswards + article;
+    hi/ur pronoun + jharokha/atari, jharokha/atari path oblique +
+    singular; ar dual noun + gastrologia/splanchnologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("তালথেরাপিস্ট তালথেরাপিস্ট মানুষ এসেছে।",
+                "খেজুরথেরাপিস্ট খেজুরথেরাপিস্ট মানুষ এসেছে।",
+                "নারিকেলথেরাপিস্ট নারিকেলথেরাপিস্ট মানুষ এসেছে।",
+                "সুপারিথেরাপিস্ট সুপারিথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे झरोखापथों कल गया।", "गए"),
+                ("हम अटारीपथों कल बैठा।", "बैठे")),
+               ("वे झरोखापथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ جھروکہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم اٹاری\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ جھروکہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان غاستروولوجيا يعمل.", "يعملان"),
+                ("الطالبتان سبلانكنولوجيا تكتب.", "تكتبان")),
+               ("المعلمان غاستروولوجيا يعملان.", "المعلم غاستروولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("falconmewswards", "Its swanpondwards path shines."),
+                          ("hawkmewswards", "Its peacockpenwards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31l_bn_en_hi_ur_ar():
+    """Round 31l: bn bilimbi/kodbel/betfol/deuya therapist
+    reduplication; en its eaglemewswards/ospreymewswards + article;
+    hi/ur pronoun + chhajja/baramda, chhajja/baramda path oblique +
+    singular; ar dual noun + pancreatologia/diabetologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("বিলিম্বিথেরাপিস্ট বিলিম্বিথেরাপিস্ট মানুষ এসেছে।",
+                "কদবেলথেরাপিস্ট কদবেলথেরাপিস্ট মানুষ এসেছে।",
+                "বেতফলথেরাপিস্ট বেতফলথেরাপিস্ট মানুষ এসেছে।",
+                "ডেউয়াথেরাপিস্ট ডেউয়াথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे छज्जापथों कल गया।", "गए"),
+                ("हम बरामदापथों कल बैठा।", "बैठे")),
+               ("वे छज्जापथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ چھجہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم برآمدہ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ چھجہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان بانكرياتولوجيا يعمل.", "يعملان"),
+                ("الطالبتان ديابيتولوجيا تكتب.", "تكتبان")),
+               ("المعلمان بانكرياتولوجيا يعملان.", "المعلم بانكرياتولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("eaglemewswards", "Its falconmewswards path shines."),
+                          ("ospreymewswards", "Its hawkmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31m_bn_en_hi_ur_ar():
+    """Round 31m: bn falsa/anshfol/gab/kaufol therapist
+    reduplication; en its kitemewswards/buzzardmewswards + article;
+    hi/ur pronoun + aangan/dalan path oblique + singular;
+    ar dual noun + etymologia/philologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("ফলসাথেরাপিস্ট ফলসাথেরাপিস্ট মানুষ এসেছে।",
+                "আঁশফলথেরাপিস্ট আঁশফলথেরাপিস্ট মানুষ এসেছে।",
+                "গাবথেরাপিস্ট গাবথেরাপিস্ট মানুষ এসেছে।",
+                "কাউফলথেরাপিস্ট কাউফলথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे आँगनपथों कल गया।", "गए"),
+                ("हम दालानपथों कल बैठा।", "बैठे")),
+               ("वे आँगनपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ آنگن\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم دالان\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ آنگن\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إتيمولوجيا يعمل.", "يعملان"),
+                ("الطالبتان فيلولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إتيمولوجيا يعملان.", "المعلم فيلولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("kitemewswards", "Its eaglemewswards path shines."),
+                          ("buzzardmewswards", "Its ospreymewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31n_bn_en_hi_ur_ar():
+    """Round 31n: bn batabilebu/kamlalebu/patilebu/kagjilebu therapist
+    reduplication; en its harriermewswards/merlinmewswards + article;
+    hi/ur pronoun + rasoi/snanghar path oblique + singular;
+    ar dual noun + phonologia/epistemologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("বাতাবিলেবুথেরাপিস্ট বাতাবিলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "কমলালেবুথেরাপিস্ট কমলালেবুথেরাপিস্ট মানুষ এসেছে।",
+                "পাতিলেবুথেরাপিস্ট পাতিলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "কাগজিলেবুথেরাপিস্ট কাগজিলেবুথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे रसोईपथों कल गया।", "गए"),
+                ("हम स्नानघरपथों कल बैठा।", "बैठे")),
+               ("वे रसोईपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ باورچی\u200cخانہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم غسل\u200cخانہ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ باورچی\u200cخانہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان فونولوجيا يعمل.", "يعملان"),
+                ("الطالبتان إبستمولوجيا تكتب.", "تكتبان")),
+               ("المعلمان فونولوجيا يعملان.", "المعلم إبستمولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("harriermewswards", "Its kitemewswards path shines."),
+                          ("merlinmewswards", "Its buzzardmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_31o_bn_en_hi_ur_ar():
+    """Round 31o: bn jambura/satkara/gandharajlebu/elachilebu therapist
+    reduplication; en its kestrelmewswards/peregrinemewswards + article;
+    hi/ur pronoun + shauchalaya/baithak path oblique + singular;
+    ar dual noun + ontologia/praxeologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("জাম্বুরাথেরাপিস্ট জাম্বুরাথেরাপিস্ট মানুষ এসেছে।",
+                "সাতকরাথেরাপিস্ট সাতকরাথেরাপিস্ট মানুষ এসেছে।",
+                "গন্ধরাজলেবুথেরাপিস্ট গন্ধরাজলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "এলাচিলেবুথেরাপিস্ট এলাচিলেবুথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे शौचालयपथों कल गया।", "गए"),
+                ("हम बैठकपथों कल बैठा।", "बैठे")),
+               ("वे शौचालयपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ مہمان\u200cخانہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم مطالعہ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ مہمان\u200cخانہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان أونطولوجيا يعمل.", "يعملان"),
+                ("الطالبتان براكسيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان أونطولوجيا يعملان.", "المعلم براكسيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("kestrelmewswards", "Its harriermewswards path shines."),
+                          ("peregrinemewswards", "Its merlinmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31p_bn_en_hi_ur_ar():
+    """Round 31p: bn tangerine/mandarin/clementine/satsuma therapist
+    reduplication; en its gyrfalconmewswards/lannermewswards + article;
+    hi/ur pronoun + bhandarghar/tahkhana path oblique + singular;
+    ar dual noun + teleologia/gnoseologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("ট্যাঞ্জারিনথেরাপিস্ট ট্যাঞ্জারিনথেরাপিস্ট মানুষ এসেছে।",
+                "ম্যান্ডারিনথেরাপিস্ট ম্যান্ডারিনথেরাপিস্ট মানুষ এসেছে।",
+                "ক্লিমেন্টাইনথেরাপিস্ট ক্লিমেন্টাইনথেরাপিস্ট মানুষ এসেছে।",
+                "স্যাটসুমাথেরাপিস্ট স্যাটসুমাথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे भंडारघरपथों कल गया।", "गए"),
+                ("हम तहखानापथों कल बैठा।", "बैठे")),
+               ("वे भंडारघरपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ ذخیرہ\u200cخانہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم تہ\u200cخانہ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ ذخیرہ\u200cخانہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان تيليولوجيا يعمل.", "يعملان"),
+                ("الطالبتان غنوصيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان تيليولوجيا يعملان.", "المعلم غنوصيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("gyrfalconmewswards", "Its kestrelmewswards path shines."),
+                          ("lannermewswards", "Its peregrinemewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31q_bn_en_hi_ur_ar():
+    """Round 31q: bn pomelo/kumquat/yuzu/bergamot therapist
+    reduplication; en its sakerfalconmewswards/hobbymewswards + article;
+    hi/ur pronoun + kothri/gufa path oblique + singular;
+    ar dual noun + methodologia/dialecticologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("পোমেলোথেরাপিস্ট পোমেলোথেরাপিস্ট মানুষ এসেছে।",
+                "কুমকোয়াটথেরাপিস্ট কুমকোয়াটথেরাপিস্ট মানুষ এসেছে।",
+                "ইউজুথেরাপিস্ট ইউজুথেরাপিস্ট মানুষ এসেছে।",
+                "বার্গামটথেরাপিস্ট বার্গামটথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे कोठरीपथों कल गया।", "गए"),
+                ("हम गुफापथों कल बैठा।", "बैठे")),
+               ("वे कोठरीपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ کھڑکی\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم دروازہ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ کھڑکی\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان ميتودولوجيا يعمل.", "يعملان"),
+                ("الطالبتان دياليكتيكولوجيا تكتب.", "تكتبان")),
+               ("المعلمان ميتودولوجيا يعملان.", "المعلم دياليكتيكولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("sakerfalconmewswards", "Its gyrfalconmewswards path shines."),
+                          ("hobbymewswards", "Its lannermewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31r_bn_en_hi_ur_ar():
+    """Round 31r: bn lime/citron/fingerlime/kaffirlime therapist
+    reduplication; en its sparrowhawkmewswards/goshawkmewswards + article;
+    hi/ur pronoun + surang/khadan path oblique + singular;
+    ar dual noun + deontologia/onomastologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("লাইমথেরাপিস্ট লাইমথেরাপিস্ট মানুষ এসেছে।",
+                "সিড্রনথেরাপিস্ট সিড্রনথেরাপিস্ট মানুষ এসেছে।",
+                "ফিঙ্গারলাইমথেরাপিস্ট ফিঙ্গারলাইমথেরাপিস্ট মানুষ এসেছে।",
+                "কাফিরলাইমথেরাপিস্ট কাফিরলাইমথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे सुरंगपथों कल गया।", "गए"),
+                ("हम खदानपथों कल बैठा।", "बैठे")),
+               ("वे सुरंगपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ سرنگ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم کان\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ سرنگ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان ديونطولوجيا يعمل.", "يعملان"),
+                ("الطالبتان أونوماستيكولوجيا تكتب.", "تكتبان")),
+               ("المعلمان ديونطولوجيا يعملان.", "المعلم أونوماستيكولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("sparrowhawkmewswards", "Its sakerfalconmewswards path shines."),
+                          ("goshawkmewswards", "Its hobbymewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31s_bn_en_hi_ur_ar():
+    """Round 31s: bn bloodorange/sweetlemon/sourlemon/wildlemon therapist
+    reduplication; en its coopershawkmewswards/sharpshinnedhawkmewswards + article;
+    hi/ur pronoun + gufamarg/kandara path oblique + singular;
+    ar dual noun + metaphysiologia/etiologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("রক্তকমলালেবুথেরাপিস্ট রক্তকমলালেবুথেরাপিস্ট মানুষ এসেছে।",
+                "মিষ্টিলেবুথেরাপিস্ট মিষ্টিলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "টকলেবুথেরাপিস্ট টকলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "বুনোলেবুথেরাপিস্ট বুনোলেবুথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे गुफामार्गपथों कल गया।", "गए"),
+                ("हम कंदरापथों कल बैठा।", "बैठे")),
+               ("वे गुफामार्गपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ غار\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم کھائی\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ غار\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان ميتافيزيولوجيا يعمل.", "يعملان"),
+                ("الطالبتان إتيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان ميتافيزيولوجيا يعملان.", "المعلم إتيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("coopershawkmewswards", "Its sparrowhawkmewswards path shines."),
+                          ("sharpshinnedhawkmewswards", "Its goshawkmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31t_bn_en_hi_ur_ar():
+    """Round 31t: bn limetherapist variants reduplication;
+    en its redshouldered/broadwingedhawkmewswards + article;
+    hi/ur pronoun + ghati/choti path oblique + singular;
+    ar dual noun + eschatologia/sophologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("চুনলেবুথেরাপিস্ট চুনলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "কাঁটালেবুথেরাপিস্ট কাঁটালেবুথেরাপিস্ট মানুষ এসেছে।",
+                "পাহাড়িলেবুথেরাপিস্ট পাহাড়িলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "বনলেবুথেরাপিস্ট বনলেবুথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे घाटीपथों कल गया।", "गए"),
+                ("हम चोटीपथों कल बैठा।", "बैठे")),
+               ("वे घाटीपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ وادی\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم چوٹی\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ وادی\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان إسكاتولوجيا يعمل.", "يعملان"),
+                ("الطالبتان سوفولوجيا تكتب.", "تكتبان")),
+               ("المعلمان إسكاتولوجيا يعملان.", "المعلم سوفولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("redshoulderedhawkmewswards", "Its coopershawkmewswards path shines."),
+                          ("broadwingedhawkmewswards", "Its sharpshinnedhawkmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31u_bn_en_hi_ur_ar():
+    """Round 31u: bn gandha/mousi/jamir therapist reduplication;
+    en its ferruginous/swainsonshawkmewswards + article;
+    hi/ur pronoun + darra/dhalan path oblique + singular;
+    ar dual noun + christologia/mariologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("গন্ধলেবুথেরাপিস্ট গন্ধলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "মৌসলেবুথেরাপিস্ট মৌসলেবুথেরাপিস্ট মানুষ এসেছে।",
+                "জামিরথেরাপিস্ট জামিরথেরাপিস্ট মানুষ এসেছে।",
+                "টকজামিরথেরাপিস্ট টকজামিরথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे दर्रापथों कल गया।", "गए"),
+                ("हम ढलानपथों कल बैठा।", "बैठे")),
+               ("वे दर्रापथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ درہ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم ڈھلوان\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ درہ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان كريستولوجيا يعمل.", "يعملان"),
+                ("الطالبتان مريولوجيا تكتب.", "تكتبان")),
+               ("المعلمان كريستولوجيا يعملان.", "المعلم مريولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("ferruginoushawkmewswards", "Its redshoulderedhawkmewswards path shines."),
+                          ("swainsonshawkmewswards", "Its broadwingedhawkmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31v_bn_en_hi_ur_ar():
+    """Round 31v: bn ada/narangi/chholom/clementine therapist reduplication;
+    en its zonetailed/grayhawkmewswards + article;
+    hi/ur pronoun + chadhai/utrai path oblique + singular;
+    ar dual noun + angelologia/ecclesiologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("আদালেবুথেরাপিস্ট আদালেবুথেরাপিস্ট মানুষ এসেছে।",
+                "নারাঙ্গিথেরাপিস্ট নারাঙ্গিথেরাপিস্ট মানুষ এসেছে।",
+                "ছোলমথেরাপিস্ট ছোলমথেরাপিস্ট মানুষ এসেছে।",
+                "ক্লেমেন্টাইনথেরাপিস্ট ক্লেমেন্টাইনথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे चढ़ाईपथों कल गया।", "गए"),
+                ("हम उतराईपथों कल बैठा।", "बैठे")),
+               ("वे चढ़ाईपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ چڑھائی\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم اترائی\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ چڑھائی\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان أنجيلولوجيا يعمل.", "يعملان"),
+                ("الطالبتان إكليسيولوجيا تكتب.", "تكتبان")),
+               ("المعلمان أنجيلولوجيا يعملان.", "المعلم إكليسيولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("zonetailedhawkmewswards", "Its ferruginoushawkmewswards path shines."),
+                          ("grayhawkmewswards", "Its swainsonshawkmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31w_bn_en_hi_ur_ar():
+    """Round 31w: bn satsuma/apple/bangi/meyerlemon therapist reduplication;
+    en its white/blackhawkmewswards + article;
+    hi/ur pronoun + mod/sidha path oblique + singular;
+    ar dual noun + homologia/paleontologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("সাতসুমাথেরাপিস্ট সাতসুমাথেরাপিস্ট মানুষ এসেছে।",
+                "আপেলথেরাপিস্ট আপেলথেরাপিস্ট মানুষ এসেছে।",
+                "বাঙ্গিথেরাপিস্ট বাঙ্গিথেরাপিস্ট মানুষ এসেছে।",
+                "মেয়ারলেবুথেরাপিস্ট মেয়ারলেবুথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे मोड़पथों कल गया।", "गए"),
+                ("हम सीधापथों कल बैठा।", "बैठे")),
+               ("वे मोड़पथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ موڑ\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم سیدھا\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ موڑ\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان هومولوجيا يعمل.", "يعملان"),
+                ("الطالبتان باليونتولوجيا تكتب.", "تكتبان")),
+               ("المعلمان هومولوجيا يعملان.", "المعلم باليونتولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("whitehawkmewswards", "Its zonetailedhawkmewswards path shines."),
+                          ("blackhawkmewswards", "Its grayhawkmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_31x_bn_en_hi_ur_ar():
+    """Round 31x: bn mango/dalim/shasha/begun therapist reduplication;
+    en its brown/goldenhawkmewswards + article;
+    hi/ur pronoun + ghumavdar/sankra path oblique + singular;
+    ar dual noun + nabatologia/hasharologia."""
+    c = get_checker()
+    cases = {
+        "bn": ((),
+               ("আমথেরাপিস্ট আমথেরাপিস্ট মানুষ এসেছে।",
+                "ডালিমথেরাপিস্ট ডালিমথেরাপিস্ট মানুষ এসেছে।",
+                "শসাথেরাপিস্ট শসাথেরাপিস্ট মানুষ এসেছে।",
+                "বেগুনথেরাপিস্ট বেগুনথেরাপিস্ট মানুষ এসেছে।")),
+        "hi": ((("वे घुमावदारपथों कल गया।", "गए"),
+                ("हम सँकरापथों कल बैठा।", "बैठे")),
+               ("वे घुमावदारपथों कल गए।", "मैं कल गया।")),
+        "ur": ((("وہ گھماؤدار\u200cراستوں کل گیا۔", "گئے"),
+                ("ہم تنگ\u200cراستوں کل بیٹھا۔", "بیٹھے")),
+               ("وہ گھماؤدار\u200cراستوں کل گئے۔", "میں کل گیا۔")),
+        "ar": ((("الطالبان نباتولوجيا يعمل.", "يعملان"),
+                ("الطالبتان حشرولوجيا تكتب.", "تكتبان")),
+               ("المعلمان نباتولوجيا يعملان.", "المعلم حشرولوجيا يعمل.")),
+    }
+    try:
+        for lang, (bad, good) in cases.items():
+            c.set_languages([lang])
+            for text, want in bad:
+                iss = c.check(text)
+                assert any([_norm_bn(x) for x in i.suggestions[:1]]
+                           == [_norm_bn(want)]
+                           and i.severity == "warning"
+                           for i in iss), (text, iss)
+            for text in good:
+                assert not c.check(text), (text, c.check(text))
+        c.set_languages(["en"])
+        for adv, good in (("brownhawkmewswards", "Its whitehawkmewswards path shines."),
+                          ("goldenhawkmewswards", "Its blackhawkmewswards path shines.")):
+            text = f"Its {adv} a quiet place."
+            assert any(i.suggestions[:1] == ["It's"]
+                       for i in c.check(text)), text
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31y_bn_colloquial_perfect():
+    """Round 31y: colloquial -সি/-সে perfect -> standard
+    -েছি/-েছে ranked first; unseen verbs via general rule;
+    correct হাসি/কাশি/আসি never flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("পড়সি", "পড়েছি"), ("করসি", "করেছি"),
+                        ("খাইসি", "খেয়েছি"), ("করসে", "করেছে"),
+                        ("খেলসি", "খেলেছি"), ("আসসে", "আসেছে")):
+            iss = c.check(f"আমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি পড়েছি।", "তার কাশি হয়েছে।", "আমি আসি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_31z_bn_colloquial_progressive():
+    """Round 31z: colloquial -তাছি/-তাছে progressive ->
+    standard -ছি/-ছে first; unseen verbs via general rule;
+    correct পড়ছি/করছে/খাচ্ছি never flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("পড়তাছি", "পড়ছি"), ("করতাছে", "করছে"),
+                        ("খাইতাছি", "খাচ্ছি"), ("যাইতাছি", "যাচ্ছি"),
+                        ("নাচতাছে", "নাচছে"), ("ভাবতাছি", "ভাবছি"),
+                        ("রাঁধতাছি", "রাঁধছি"), ("গাইতাছে", "গাইছে")):
+            iss = c.check(f"আমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি পড়ছি।", "সে করছে।", "আমি খাচ্ছি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32a_bn_colloquial_future():
+    """Round 32a: colloquial future -মু/-ইবো -> standard
+    -ব/-বে first; unseen -মু verbs via general rule;
+    correct যাব/হবে/খাব/যাবে never flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("যামু", "যাব"), ("খামু", "খাব"),
+                        ("করমু", "করব"), ("হইবো", "হবে"),
+                        ("যাইবো", "যাবে"), ("খাইবো", "খাবে"),
+                        ("নাচমু", "নাচব"), ("ভাবমু", "ভাবব"),
+                        ("হাসমু", "হাসব"), ("কাঁদমু", "কাঁদব")):
+            iss = c.check(f"আমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি যাব।", "সে হবে।", "আমি খাব।",
+                  "সে যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32b_bn_colloquial_participle():
+    """Round 32b: colloquial participle -ইরা/-ইসা -> standard
+    -ে first; unseen verbs via general rule; correct
+    খেয়ে/করে/পড়ে/দেখে, সাধু গিয়া/খাইয়া never
+    flagged (FP 0)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("কইরা", "করে"), ("পইড়া", "পড়ে"),
+                        ("দেইখা", "দেখে"), ("শুইনা", "শুনে"),
+                        ("আইসা", "এসে"), ("বইসা", "বসে"),
+                        ("হাইসা", "হেসে"), ("নাইচা", "নেচে"),
+                        ("ভাইবা", "ভেবে"), ("ধইরা", "ধরে")):
+            iss = c.check(f"সে {w} গেল।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে খেয়ে গেল।", "সে করে গেল।",
+                  "সে পড়ে গেল।", "সে দেখে গেল।",
+                  "সে হেসে গেল।",
+                  "আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_32c_bn_colloquial_past_progressive():
+    """Round 32c: colloquial -তাছিল(াম) -> standard
+    -ছিল(াম) first; unseen verbs via general rule;
+    correct করছিল/পড়ছিলাম/খাচ্ছিল never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতাছিলাম", "করছিলাম"),
+                        ("পড়তাছিল", "পড়ছিল"),
+                        ("খাইতাছিলাম", "খাচ্ছিলাম"),
+                        ("যাইতাছিল", "যাচ্ছিল"),
+                        ("দেখতাছিলাম", "দেখছিলাম"),
+                        ("শুনতাছিল", "শুনছিল"),
+                        ("লিখতাছিলাম", "লিখছিলাম"),
+                        ("খেলতাছিল", "খেলছিল"),
+                        ("কাঁদতাছিলাম", "কাঁদছিলাম"),
+                        ("নাচতাছিল", "নাচছিল"),
+                        ("হাঁটতাছিল", "হাঁটছিল"),
+                        ("রাঁধতাছিল", "রাঁধছিল")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে করছিল।", "আমি পড়ছিলাম।",
+                  "সে খাচ্ছিল।", "তারা যাচ্ছিল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_32d_bn_colloquial_tasi_progressive():
+    """Round 32d: colloquial -তাসি/-তাসে -> standard
+    -ছি/-ছে first; unseen verbs via general rule;
+    correct পড়ছি/খাচ্ছে/যাচ্ছে never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতাসি", "করছি"),
+                        ("পড়তাসে", "পড়ছে"),
+                        ("খাইতাসি", "খাচ্ছি"),
+                        ("যাইতাসে", "যাচ্ছে"),
+                        ("দেখতাসি", "দেখছি"),
+                        ("শুনতাসে", "শুনছে"),
+                        ("লিখতাসি", "লিখছি"),
+                        ("খেলতাসে", "খেলছে"),
+                        ("নাচতাসে", "নাচছে"),
+                        ("ভাবতাসি", "ভাবছি"),
+                        ("রাঁধতাসি", "রাঁধছি"),
+                        ("গাইতাসে", "গাচ্ছে")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি পড়ছি।", "সে খাচ্ছে।",
+                  "তারা যাচ্ছে।", "সে করছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32f_bn_colloquial_silam_past():
+    """Round 32f: colloquial -সিলাম/-সিল -> standard
+    -ছিলাম/-ছিল first; unseen verbs via general rule;
+    correct করছিলাম/পড়ছিল/যাচ্ছিল never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করসিলাম", "করছিলাম"),
+                        ("পড়সিল", "পড়ছিল"),
+                        ("খাইসিলাম", "খাচ্ছিলাম"),
+                        ("যাইসিল", "যাচ্ছিল"),
+                        ("দেখসিলাম", "দেখছিলাম"),
+                        ("শুনসিল", "শুনছিল"),
+                        ("লিখসিলাম", "লিখছিলাম"),
+                        ("খেলসিল", "খেলছিল"),
+                        ("নাচসিল", "নাচছিল"),
+                        ("ভাবসিলাম", "ভাবছিলাম"),
+                        ("রাঁধসিলাম", "রাঁধছিলাম"),
+                        ("হাসসিল", "হাসছিল")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি করছিলাম।", "সে পড়ছিল।",
+                  "তারা যাচ্ছিল।", "সে খাচ্ছিল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32g_bn_colloquial_tui_s():
+    """Round 32g: colloquial tui -স -> standard -ইস
+    first; unseen verbs via general rule; correct
+    করিস/যাস/খাস/পড়িস never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করস", "করিস"), ("পড়স", "পড়িস"),
+                        ("দেখস", "দেখিস"), ("শুনস", "শুনিস"),
+                        ("লিখস", "লিখিস"), ("খেলস", "খেলিস"),
+                        ("নাচস", "নাচিস"), ("হাসস", "হাসিস"),
+                        ("ভাবস", "ভাবিস"), ("কাঁদস", "কাঁদিস"),
+                        ("রাঁধস", "রাঁধিস")):
+            iss = c.check(f"তুই {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুই করিস।", "তুই যাস।",
+                  "তুই খাস।", "তুই পড়িস।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32h_bn_colloquial_tumi_la():
+    """Round 32h: colloquial tumi -লা -> standard -লে
+    first; unseen verbs via general rule; correct
+    করলে/পড়লে/খেলে and noun করলা never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("পড়লা", "পড়লে"), ("দেখলা", "দেখলে"),
+                        ("শুনলা", "শুনলে"), ("লিখলা", "লিখলে"),
+                        ("নাচলা", "নাচলে"), ("হাসলা", "হাসলে"),
+                        ("খেললা", "খেললে"), ("খাইলা", "খেলে"),
+                        ("ভাবলা", "ভাবলে"), ("কাঁদলা", "কাঁদলে"),
+                        ("রাঁধলা", "রাঁধলে")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করলে।", "তুমি পড়লে।",
+                  "তুমি খেলে।", "করলা তিতা।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_32i_bn_colloquial_tumi_ba():
+    """Round 32i: colloquial tumi future -বা -> standard
+    -বে first; unseen verbs via general rule; correct
+    করবে/যাবে/খাবে and noun বাবা never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করবা", "করবে"), ("যাবা", "যাবে"),
+                        ("খাবা", "খাবে"), ("পড়বা", "পড়বে"),
+                        ("দেখবা", "দেখবে"), ("শুনবা", "শুনবে"),
+                        ("নাচবা", "নাচবে"), ("হাসবা", "হাসবে"),
+                        ("ভাববা", "ভাববে"), ("কাঁদবা", "কাঁদবে"),
+                        ("রাঁধবা", "রাঁধবে")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করবে।", "তুমি যাবে।",
+                  "তুমি খাবে।", "বাবা এলেন।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32j_bn_colloquial_lo():
+    """Round 32j: colloquial 3rd-person past -লো ->
+    standard -ল first; unseen ঢুকলো/পৌঁছলো via general
+    rule; correct করল/গেল/খেল and ভালো/কালো/হলো/এলো/
+    চলো/বলো never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করলো", "করল"), ("গেলো", "গেল"),
+                        ("খাইলো", "খেল"), ("পড়লো", "পড়ল"),
+                        ("দেখলো", "দেখল"), ("শুনলো", "শুনল"),
+                        ("নাচলো", "নাচল"), ("হাসলো", "হাসল"),
+                        ("ভাবলো", "ভাবল"), ("কাঁদলো", "কাঁদল"),
+                        ("রাঁধলো", "রাঁধল"), ("লিখলো", "লিখল"),
+                        ("থামলো", "থামল"), ("জমলো", "জমল"),
+                        ("ভিজলো", "ভিজল"), ("হাঁচলো", "হাঁচল"),
+                        ("ঝাঁপলো", "ঝাঁপল"), ("ফুঁসলো", "ফুঁসল"),
+                        ("ঢুকলো", "ঢুকল"), ("পৌঁছলো", "পৌঁছল")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে করল।", "সে গেল।", "সে খেল।",
+                  "ভালো ছেলে।", "কালো বিড়াল।",
+                  "কাজ হলো।", "আলো এলো।",
+                  "চলো যাই।", "বলো তো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32k_bn_colloquial_to():
+    """Round 32k: colloquial habitual past -তো -> standard
+    -ত first (dictionary-known, so map-taught);
+    correct করত/যেত/খেত and মতো never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতো", "করত"), ("যেতো", "যেত"),
+                        ("খেতো", "খেত"), ("পড়তো", "পড়ত"),
+                        ("দেখতো", "দেখত"), ("শুনতো", "শুনত"),
+                        ("নাচতো", "নাচত"), ("হাসতো", "হাসত"),
+                        ("ভাবতো", "ভাবত"), ("কাঁদতো", "কাঁদত"),
+                        ("রাঁধতো", "রাঁধত"), ("লিখতো", "লিখত"),
+                        ("থামতো", "থামত"), ("ভিজতো", "ভিজত"),
+                        ("কতো", "কত"), ("এতো", "এত"),
+                        ("ফিরতো", "ফিরত"), ("বসতো", "বসত"),
+                        ("উঠতো", "উঠত"), ("নামতো", "নামত")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে করত।", "সে যেত।", "সে খেত।",
+                  "আমার মতো।", "কত টাকা?", "এত বড়।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_32l_bn_colloquial_tese():
+    """Round 32l: colloquial present continuous -তেছে ->
+    standard -ছে first; fresh holdouts ঝাঁপতেছে/গর্জতেছে
+    via general rule; correct -ছে forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছে", "করছে"), ("পড়তেছে", "পড়ছে"),
+                        ("দেখতেছে", "দেখছে"), ("শুনতেছে", "শুনছে"),
+                        ("নাচতেছে", "নাচছে"), ("হাসতেছে", "হাসছে"),
+                        ("ভাবতেছে", "ভাবছে"), ("কাঁদতেছে", "কাঁদছে"),
+                        ("লিখতেছে", "লিখছে"), ("খাইতেছে", "খাচ্ছে"),
+                        ("যাইতেছে", "যাচ্ছে"), ("দিতেছে", "দিচ্ছে"),
+                        ("নিতেছে", "নিচ্ছে"), ("হইতেছে", "হচ্ছে"),
+                        ("ভিজতেছে", "ভিজছে"), ("হাঁচতেছে", "হাঁচছে"),
+                        ("ঝাঁপতেছে", "ঝাঁপছে"), ("গর্জতেছে", "গর্জছে")):
+            iss = c.check(f"সে {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("সে করছে।", "সে পড়ছে।", "সে খাচ্ছে।",
+                  "সে যাচ্ছে।", "কাজ হচ্ছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32m_bn_colloquial_tesi():
+    """Round 32m: colloquial present continuous -তেছি/-তেছো/
+    -তেছেন -> standard -ছি/-ছো/-ছেন first; fresh holdouts
+    ঝাঁপতেছেন/গর্জতেছেন via general rule; correct -ছি/-ছো/
+    -ছেন forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছি", "করছি"), ("পড়তেছি", "পড়ছি"),
+                        ("দেখতেছি", "দেখছি"), ("হাসতেছি", "হাসছি"),
+                        ("ভাবতেছি", "ভাবছি"), ("লিখতেছি", "লিখছি"),
+                        ("খাইতেছি", "খাচ্ছি"), ("ভিজতেছি", "ভিজছি"),
+                        ("হাঁচতেছি", "হাঁচছি"), ("করতেছো", "করছো"),
+                        ("পড়তেছো", "পড়ছো"), ("খাইতেছো", "খাচ্ছো"),
+                        ("যাইতেছো", "যাচ্ছো"), ("করতেছেন", "করছেন"),
+                        ("পড়তেছেন", "পড়ছেন"), ("দেখতেছেন", "দেখছেন"),
+                        ("খাইতেছেন", "খাচ্ছেন"), ("ঝাঁপতেছেন", "ঝাঁপছেন"),
+                        ("গর্জতেছেন", "গর্জছেন")):
+            _pron = ("তিনি" if w.endswith("তেছেন") else
+                     "তুমি" if w.endswith("তেছো") else "আমি")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি করছি।", "তুমি পড়ছো।", "তিনি দেখছেন।",
+                  "আমি খাচ্ছি।", "সে করছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32n_bn_colloquial_tesis():
+    """Round 32n: colloquial তুই -তেছিস -> -ছিস and past
+    continuous -তেছিলাম/-তেছিল/-তেছিলেন -> -ছিলাম/-ছিল/
+    -ছিলেন first; fresh holdouts ঝাঁপতেছিস/গর্জতেছিস via
+    paradigm general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছিস", "করছিস"),
+                        ("পড়তেছিস", "পড়ছিস"),
+                        ("দেখতেছিস", "দেখছিস"),
+                        ("হাসতেছিস", "হাসছিস"),
+                        ("খাইতেছিস", "খাচ্ছিস"),
+                        ("যাইতেছিস", "যাচ্ছিস"),
+                        ("করতেছিলাম", "করছিলাম"),
+                        ("পড়তেছিলাম", "পড়ছিলাম"),
+                        ("খাইতেছিলাম", "খাচ্ছিলাম"),
+                        ("করতেছিল", "করছিল"),
+                        ("পড়তেছিল", "পড়ছিল"),
+                        ("খাইতেছিল", "খাচ্ছিল"),
+                        ("হইতেছিল", "হচ্ছিল"),
+                        ("করতেছিলেন", "করছিলেন"),
+                        ("খাইতেছিলেন", "খাচ্ছিলেন"),
+                        ("ঝাঁপতেছিস", "ঝাঁপছিস"),
+                        ("গর্জতেছিস", "গর্জছিস")):
+            _pron = ("তুই" if w.endswith("তেছিস") else
+                     "তিনি" if w.endswith("তেছিলেন") else
+                     "আমি" if w.endswith("তেছিলাম") else "সে")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুই করছিস।", "আমি করছিলাম।",
+                  "সে পড়ছিল।", "তিনি দেখছিলেন।",
+                  "আমি খাচ্ছিলাম।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32o_bn_colloquial_tesile():
+    """Round 32o: colloquial past continuous remaining persons
+    -তেছিলে/-তেছিলি/-তেছিলো -> -ছিলে/-ছিলি/-ছিল first;
+    fresh holdouts ঝাঁপতেছিলে/গর্জতেছিলি/ঝাঁপতেছিলো via
+    paradigm general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতেছিলে", "করছিলে"),
+                        ("পড়তেছিলে", "পড়ছিলে"),
+                        ("খাইতেছিলে", "খাচ্ছিলে"),
+                        ("হইতেছিলে", "হচ্ছিলে"),
+                        ("করতেছিলি", "করছিলি"),
+                        ("পড়তেছিলি", "পড়ছিলি"),
+                        ("খাইতেছিলি", "খাচ্ছিলি"),
+                        ("দেখতেছিলি", "দেখছিলি"),
+                        ("করতেছিলো", "করছিল"),
+                        ("পড়তেছিলো", "পড়ছিল"),
+                        ("খাইতেছিলো", "খাচ্ছিল"),
+                        ("হইতেছিলো", "হচ্ছিল"),
+                        ("ঝাঁপতেছিলে", "ঝাঁপছিলে"),
+                        ("গর্জতেছিলি", "গর্জছিলি"),
+                        ("ঝাঁপতেছিলো", "ঝাঁপছিল")):
+            _pron = ("তুমি" if w.endswith("তেছিলে") else
+                     "তুই" if w.endswith("তেছিলি") else "সে")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করছিলে।", "তুই করছিলি।",
+                  "সে করছিল।", "তুমি খাচ্ছিলে।",
+                  "সে হচ্ছিল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32p_bn_colloquial_tachis():
+    """Round 32p: colloquial present continuous remaining
+    persons -তাছিস/-তাছো/-তাছেন -> -ছিস/-ছো/-ছেন first;
+    fresh holdouts ঝাঁপতাছিস/গর্জতাছো/ঝাঁপতাছেন via
+    paradigm general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতাছিস", "করছিস"),
+                        ("পড়তাছিস", "পড়ছিস"),
+                        ("খাইতাছিস", "খাচ্ছিস"),
+                        ("যাইতাছিস", "যাচ্ছিস"),
+                        ("করতাছো", "করছো"),
+                        ("পড়তাছো", "পড়ছো"),
+                        ("খাইতাছো", "খাচ্ছো"),
+                        ("যাইতাছো", "যাচ্ছো"),
+                        ("করতাছেন", "করছেন"),
+                        ("পড়তাছেন", "পড়ছেন"),
+                        ("দেখতাছেন", "দেখছেন"),
+                        ("খাইতাছেন", "খাচ্ছেন"),
+                        ("ঝাঁপতাছিস", "ঝাঁপছিস"),
+                        ("গর্জতাছো", "গর্জছো"),
+                        ("ঝাঁপতাছেন", "ঝাঁপছেন")):
+            _pron = ("তুই" if w.endswith("তাছিস") else
+                     "তুমি" if w.endswith("তাছো") else "তিনি")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুই করছিস।", "তুমি করছো।",
+                  "তিনি করছেন।", "তুমি খাচ্ছো।",
+                  "তিনি পড়ছেন।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32q_bn_colloquial_tachile():
+    """Round 32q: colloquial past continuous remaining
+    persons -তাছিলে/-তাছিলি/-তাছিলেন/-তাছিলো ->
+    -ছিলে/-ছিলি/-ছিলেন/-ছিল first; fresh holdouts
+    ঝাঁপতাছিলে/গর্জতাছিলি/ঝাঁপতাছিলেন via paradigm
+    general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতাছিলে", "করছিলে"),
+                        ("পড়তাছিলে", "পড়ছিলে"),
+                        ("খাইতাছিলে", "খাচ্ছিলে"),
+                        ("যাইতাছিলে", "যাচ্ছিলে"),
+                        ("করতাছিলি", "করছিলি"),
+                        ("পড়তাছিলি", "পড়ছিলি"),
+                        ("খাইতাছিলি", "খাচ্ছিলি"),
+                        ("করতাছিলেন", "করছিলেন"),
+                        ("পড়তাছিলেন", "পড়ছিলেন"),
+                        ("দেখতাছিলেন", "দেখছিলেন"),
+                        ("খাইতাছিলেন", "খাচ্ছিলেন"),
+                        ("করতাছিলো", "করছিল"),
+                        ("পড়তাছিলো", "পড়ছিল"),
+                        ("খাইতাছিলো", "খাচ্ছিল"),
+                        ("ঝাঁপতাছিলে", "ঝাঁপছিলে"),
+                        ("গর্জতাছিলি", "গর্জছিলি"),
+                        ("ঝাঁপতাছিলেন", "ঝাঁপছিলেন")):
+            _pron = ("তুমি" if w.endswith("তাছিলে") else
+                     "তুই" if w.endswith("তাছিলি") else "তিনি")
+            iss = c.check(f"{_pron} {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করছিলে।", "তুই করছিলি।",
+                  "তিনি করছিলেন।", "তুমি খাচ্ছিলে।",
+                  "তিনি পড়ছিলেন।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32r_bn_colloquial_tasil():
+    """Round 32r: colloquial past continuous -তাসিল* all
+    persons -> -ছিল* first; fresh holdouts
+    ঝাঁপতাসিলে/গর্জতাসিলি/ঝাঁপতাসিলেন via paradigm
+    general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতাসিলাম", "করছিলাম"),
+                        ("পড়তাসিলাম", "পড়ছিলাম"),
+                        ("খাইতাসিলাম", "খাচ্ছিলাম"),
+                        ("করতাসিল", "করছিল"),
+                        ("পড়তাসিল", "পড়ছিল"),
+                        ("করতাসিলে", "করছিলে"),
+                        ("পড়তাসিলে", "পড়ছিলে"),
+                        ("খাইতাসিলে", "খাচ্ছিলে"),
+                        ("করতাসিলি", "করছিলি"),
+                        ("পড়তাসিলি", "পড়ছিলি"),
+                        ("করতাসিলেন", "করছিলেন"),
+                        ("পড়তাসিলেন", "পড়ছিলেন"),
+                        ("দেখতাসিলেন", "দেখছিলেন"),
+                        ("করতাসিলো", "করছিল"),
+                        ("পড়তাসিলো", "পড়ছিল"),
+                        ("ঝাঁপতাসিলে", "ঝাঁপছিলে"),
+                        ("গর্জতাসিলি", "গর্জছিলি"),
+                        ("ঝাঁপতাসিলেন", "ঝাঁপছিলেন")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("আমি করছিলাম।", "সে করছিল।",
+                  "তুমি করছিলে।", "তুই করছিলি।",
+                  "তিনি করছিলেন।", "তুমি খাচ্ছিলে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32s_bn_colloquial_perfect_persons():
+    """Round 32s: colloquial perfect -সো/-সেন/-সিস ->
+    -েছো/-েছেন/-েছিস first; fresh holdouts
+    ঝাঁপসো/গর্জসেন/ঝাঁপসিস via paradigm general rule;
+    correct forms and বসো/এসো/হাসো never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করসো", "করেছো"),
+                        ("পড়সো", "পড়েছো"),
+                        ("খাইসো", "খেয়েছো"),
+                        ("যাইসো", "গিয়েছো"),
+                        ("দেখসো", "দেখেছো"),
+                        ("করসেন", "করেছেন"),
+                        ("পড়সেন", "পড়েছেন"),
+                        ("খাইসেন", "খেয়েছেন"),
+                        ("দেখসেন", "দেখেছেন"),
+                        ("করসিস", "করেছিস"),
+                        ("পড়সিস", "পড়েছিস"),
+                        ("খাইসিস", "খেয়েছিস"),
+                        ("ঝাঁপসো", "ঝাঁপেছো"),
+                        ("গর্জসেন", "গর্জেছেন"),
+                        ("ঝাঁপসিস", "ঝাঁপেছিস")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুমি করেছো।", "তিনি করেছেন।",
+                  "তুই করেছিস।", "তুমি বসো।",
+                  "তুমি এসো।", "তুমি হাসো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32t_bn_colloquial_tasis_persons():
+    """Round 32t: colloquial present continuous স-variant
+    -তাসিস/-তাসো/-তাসেন -> -ছিস/-ছো/-ছেন first; fresh
+    holdouts ঝাঁপতাসিস/গর্জতাসো/ঝাঁপতাসেন via paradigm
+    general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for w, want in (("করতাসিস", "করছিস"),
+                        ("পড়তাসিস", "পড়ছিস"),
+                        ("খাইতাসিস", "খাচ্ছিস"),
+                        ("যাইতাসিস", "যাচ্ছিস"),
+                        ("করতাসো", "করছো"),
+                        ("পড়তাসো", "পড়ছো"),
+                        ("খাইতাসো", "খাচ্ছো"),
+                        ("দেখতাসো", "দেখছো"),
+                        ("করতাসেন", "করছেন"),
+                        ("পড়তাসেন", "পড়ছেন"),
+                        ("খাইতাসেন", "খাচ্ছেন"),
+                        ("দেখতাসেন", "দেখছেন"),
+                        ("ঝাঁপতাসিস", "ঝাঁপছিস"),
+                        ("গর্জতাসো", "গর্জছো"),
+                        ("ঝাঁপতাসেন", "ঝাঁপছেন")):
+            iss = c.check(f"তুমি {w}।")
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (w, iss)
+        for t in ("তুই করছিস।", "তুমি করছো।",
+                  "তিনি করছেন।", "তুমি খাচ্ছো।",
+                  "তিনি পড়ছেন।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32u_bn_colloquial_tesi_persons():
+    """Round 32u: colloquial present continuous তে+স-variant
+    -তেসি/-তেসে/-তেসিস/-তেসো/-তেসেন -> -ছি/-ছে/-ছিস/
+    -ছো/-ছেন first (probe wrong top-1 করতেেছি-type);
+    fresh holdouts ঝাঁপতেসি/গর্জতেসেন/ঝাঁপতেসিস via
+    paradigm general rule; correct forms never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি করতেসি।", "করছি"),
+                        ("সে পড়তেসে।", "পড়ছে"),
+                        ("তুই করতেসিস।", "করছিস"),
+                        ("তুমি দেখতেসো।", "দেখছো"),
+                        ("তিনি পড়তেসেন।", "পড়ছেন"),
+                        ("আমি খাইতেসি।", "খাচ্ছি"),
+                        ("সে যাইতেসে।", "যাচ্ছে"),
+                        ("তুমি খাইতেসো।", "খাচ্ছো"),
+                        ("তিনি খাইতেসেন।", "খাচ্ছেন"),
+                        ("আমি ঝাঁপতেসি।", "ঝাঁপছি"),
+                        ("তিনি গর্জতেসেন।", "গর্জছেন"),
+                        ("তুই ঝাঁপতেসিস।", "ঝাঁপছিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করছি।", "সে করছে।", "তুই করছিস।",
+                  "তুমি করছো।", "তিনি করছেন।",
+                  "তুমি খাচ্ছো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_32v_bn_colloquial_tesil_persons():
+    """Round 32v: colloquial past continuous তে+স-variant
+    -তেসিলাম/-তেসিলে/-তেসিলি/-তেসিলেন/-তেসিলো/-তেসিল
+    -> -ছিলাম/-ছিলে/-ছিলি/-ছিলেন/-ছিল first (probe
+    wrong top-1 করতেছিলাম-type, করতেসিলি unflagged);
+    fresh holdouts ঝাঁপতেসিলাম/গর্জতেসিলেন/ঝাঁপতেসিলি
+    via paradigm general rule; correct never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি করতেসিলাম।", "করছিলাম"),
+                        ("তুমি পড়তেসিলে।", "পড়ছিলে"),
+                        ("তুই করতেসিলি।", "করছিলি"),
+                        ("তিনি খাইতেসিলেন।", "খাচ্ছিলেন"),
+                        ("সে করতেসিলো।", "করছিল"),
+                        ("সে করতেসিল।", "করছিল"),
+                        ("আমি খাইতেসিলাম।", "খাচ্ছিলাম"),
+                        ("তুমি খাইতেসিলে।", "খাচ্ছিলে"),
+                        ("তিনি পড়তেসিলেন।", "পড়ছিলেন"),
+                        ("আমি ঝাঁপতেসিলাম।", "ঝাঁপছিলাম"),
+                        ("তিনি গর্জতেসিলেন।", "গর্জছিলেন"),
+                        ("তুই ঝাঁপতেসিলি।", "ঝাঁপছিলি")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করছিলাম।", "তুমি করছিলে।",
+                  "তুই করছিলি।", "তিনি করছিলেন।",
+                  "সে করছিল।", "তুমি খাচ্ছিলে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32w_bn_colloquial_tachhos_tui():
+    """Round 32w: colloquial present continuous তুই-person
+    -তাছোস/-তেসোস/-তাসোস -> -ছিস first (probe: all
+    flagged with empty suggestions); fresh holdouts
+    ঝাঁপতাছোস/গর্জতেসোস/ঝাঁপতাসোস via paradigm general
+    rule; correct করছিস/করছো/খাচ্ছিস never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুই করতাছোস।", "করছিস"),
+                        ("তুই পড়তাছোস।", "পড়ছিস"),
+                        ("তুই খাইতাছোস।", "খাচ্ছিস"),
+                        ("তুই করতেসোস।", "করছিস"),
+                        ("তুই খাইতেসোস।", "খাচ্ছিস"),
+                        ("তুই করতাসোস।", "করছিস"),
+                        ("তুই পড়তাসোস।", "পড়ছিস"),
+                        ("তুই যাইতাসোস।", "যাচ্ছিস"),
+                        ("তুই ঝাঁপতাছোস।", "ঝাঁপছিস"),
+                        ("তুই গর্জতেসোস।", "গর্জছিস"),
+                        ("তুই ঝাঁপতাসোস।", "ঝাঁপছিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুই করছিস।", "তুমি করছো।",
+                  "তুই খাচ্ছিস।", "তুই পড়ছিস।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_32x_bn_colloquial_chhos_tui():
+    """Round 32x: colloquial perfect তুই-person -ছোস/-ছস
+    -> -েছিস first (probe: wrong top-1 করছিস-type);
+    fresh holdouts ঝাঁপছোস/গর্জছস/ঝাঁপছস via paradigm
+    general rule; correct করেছিস/খেয়েছিস/করছিস/করছো
+    never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুই করছোস।", "করেছিস"),
+                        ("তুই পড়ছোস।", "পড়েছিস"),
+                        ("তুই খাইছোস।", "খেয়েছিস"),
+                        ("তুই যাইছোস।", "গিয়েছিস"),
+                        ("তুই হাসছোস।", "হেসেছিস"),
+                        ("তুই করছস।", "করেছিস"),
+                        ("তুই খাইছস।", "খেয়েছিস"),
+                        ("তুই ঝাঁপছোস।", "ঝাঁপেছিস"),
+                        ("তুই গর্জছস।", "গর্জেছিস"),
+                        ("তুই ঝাঁপছস।", "ঝাঁপেছিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুই করেছিস।", "তুই খেয়েছিস।",
+                  "তুই করছিস।", "তুমি করছো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_32y_bn_colloquial_mu_future():
+    """Round 32y: colloquial আমি-future -মু/-উম -> -ব
+    first (probe: করুম wrong top-1 করুন, holdouts
+    wrong); fresh holdouts ঝাঁপমু/গর্জমু/ঝাঁপুম via
+    paradigm general rule; correct করব/খাব + হুকুম/
+    মৌসুম never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি করমু।", "করব"),
+                        ("আমি খামু।", "খাব"),
+                        ("আমি করুম।", "করব"),
+                        ("আমি পড়ুম।", "পড়ব"),
+                        ("আমি খাউম।", "খাব"),
+                        ("আমি যাউম।", "যাব"),
+                        ("আমি ঝাঁপমু।", "ঝাঁপব"),
+                        ("আমি গর্জমু।", "গর্জব"),
+                        ("আমি ঝাঁপুম।", "ঝাঁপব")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করব।", "আমি খাব।",
+                  "এটা হুকুম।", "এটা মৌসুম।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_32z_bn_colloquial_la_past():
+    """Round 32z: colloquial তুমি-past -লা -> -লে
+    first (probe: ঝাঁপলা wrong top-1 ঝাঁপরা, যাইলা
+    wrong); fresh holdouts ঝাঁপলা/গর্জলা/কাঁপলা via
+    paradigm general rule; correct করলা/পাতলা/মসলা/
+    শাপলা/একলা + করলে never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি পড়লা।", "পড়লে"),
+                        ("তুমি খাইলা।", "খেলে"),
+                        ("তুমি যাইলা।", "গেলে"),
+                        ("তুমি দেখলা।", "দেখলে"),
+                        ("তুমি হাসলা।", "হাসলে"),
+                        ("তুমি ঝাঁপলা।", "ঝাঁপলে"),
+                        ("তুমি গর্জলা।", "গর্জলে"),
+                        ("তুমি কাঁপলা।", "কাঁপলে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("এটা করলা।", "এটা পাতলা।",
+                  "এটা মসলা।", "এটা শাপলা।",
+                  "সে একলা।", "তুমি করলে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_33a_bn_colloquial_ti_habitual():
+    """Round 33a: colloquial তুই habitual -তি -> -তিস
+    first (probe: করতি/দেখতি unflagged, খাইতি wrong
+    top-1, correct করতিস wrongly flagged); fresh
+    holdouts ঝাঁপতি/গর্জতি/কাঁপতি via paradigm rule;
+    correct করতিস/খেতিস + শক্তি/ভক্তি/মুক্তি/শান্তি/
+    গতি/স্মৃতি never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুই করতি।", "করতিস"),
+                        ("তুই খাইতি।", "খেতিস"),
+                        ("তুই যাইতি।", "যেতিস"),
+                        ("তুই দেখতি।", "দেখতিস"),
+                        ("তুই হাসতি।", "হাসতিস"),
+                        ("তুই ঝাঁপতি।", "ঝাঁপতিস"),
+                        ("তুই গর্জতি।", "গর্জতিস"),
+                        ("তুই কাঁপতি।", "কাঁপতিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুই করতিস।", "তুই খেতিস।",
+                  "এটা শক্তি।", "এটা ভক্তি।",
+                  "এটা মুক্তি।", "এটা শান্তি।",
+                  "এটা গতি।", "এটা স্মৃতি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33b_bn_sadhu_iba_future():
+    """Round 33b: sadhu/colloquial future -ইবা/-বা ->
+    -বে first (probe: নিবা/হবা/করিবা unflagged, যাইবা
+    wrong top-1 যেবে); fresh holdouts ঝাঁপিবা/গর্জিবা/
+    কাঁপিবা via paradigm rule; correct নেবে/হবে/করবে +
+    দিবা (noun)/দিবালোক/সেবা never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি নিবা।", "নেবে"),
+                        ("তুমি হবা।", "হবে"),
+                        ("তুমি করিবা।", "করবে"),
+                        ("তুমি যাইবা।", "যাবে"),
+                        ("তুমি লিখিবা।", "লিখবে"),
+                        ("তুমি ঝাঁপিবা।", "ঝাঁপবে"),
+                        ("তুমি গর্জিবা।", "গর্জবে"),
+                        ("তুমি কাঁপিবা।", "কাঁপবে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুমি নেবে।", "সে হবে।",
+                  "তুমি করবে।", "দিবা রাত্রি।",
+                  "এটা দিবালোক।", "এটা সেবা।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33c_bn_sadhu_ibi_future():
+    """Round 33c: sadhu tui future -ইবি -> -বি first
+    (probe: যাইবি + holdouts ঝাঁপিবি/গর্জিবি unflagged;
+    করবি/খাবি standard already clean with তুই); fresh
+    holdout কাঁপিবি via paradigm rule; correct করবি/
+    খাবি/যাবি/দিবি/নিবি + বিবি/ছবি/কবি never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুই যাইবি।", "যাবি"),
+                        ("তুই করিবি।", "করবি"),
+                        ("তুই খাইবি।", "খাবি"),
+                        ("তুই লিখিবি।", "লিখবি"),
+                        ("তুই ঝাঁপিবি।", "ঝাঁপবি"),
+                        ("তুই গর্জিবি।", "গর্জবি"),
+                        ("তুই কাঁপিবি।", "কাঁপবি")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তুই করবি।", "তুই খাবি।",
+                  "তুই যাবি।", "তুই দিবি।",
+                  "তুই নিবি।", "বিবি এসেছেন।",
+                  "এটা ছবি।", "তিনি কবি।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33d_bn_sadhu_le_li_past():
+    """Round 33d: sadhu past -লে/-লি persons added to the
+    paradigm generation (probe: করিলে/করিলি/খাইলি/যাইলে
+    unflagged even with চলিত marker করবে); flagged only
+    in mixed register, consistently সাধু text stays clean,
+    correct করলে/করলি/খেলে/গেলে never flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি করিলে সে করবে।", "করলে"),
+                        ("তুই করিলি সে করবে।", "করলি"),
+                        ("তুমি পড়িলে সে পড়বে।", "পড়লে"),
+                        ("তুই খাইলি সে খাবে।", "খেলি"),
+                        ("তুমি যাইলে সে যাবে।", "গেলে"),
+                        ("তুই হইলি সে হবে।", "হলি"),
+                        ("তুমি আসিলে সে আসবে।", "আসলে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "তুমি করলে সে করবে।",
+                  "তুই করলি সে করবে।",
+                  "তুমি খেলে সে খাবে।",
+                  "তুমি গেলে সে যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33e_bn_sadhu_past_perfect():
+    """Round 33e: sadhu past-perfect persons -য়াছিলাম/
+    -লেন/-লে/-লি + -য়াছিস added to paradigm generation
+    (probe: unflagged even with চলিত marker; যাইয়াছো
+    wrong top-1); mixed register only, সাধু text and
+    correct করেছিলাম/গিয়েছিলে/করেছিস stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি করিয়াছিলাম সে করবে।", "করেছিলাম"),
+                        ("তিনি করিয়াছিলেন সে করবে।", "করেছিলেন"),
+                        ("তুমি পড়িয়াছিলে সে পড়বে।", "পড়েছিলে"),
+                        ("তুই খাইয়াছিলি সে খাবে।", "খেয়েছিলি"),
+                        ("তুই করিয়াছিস সে করবে।", "করেছিস"),
+                        ("আমি যাইয়াছিলাম সে যাবে।", "গিয়েছিলাম"),
+                        ("তুমি যাইয়াছো সে যাবে।", "গিয়েছো")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "আমি করেছিলাম সে করবে।",
+                  "তুমি গিয়েছিলে সে যাবে।",
+                  "তুই করেছিস সে করবে।",
+                  "তুমি গিয়েছো সে যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33f_bn_sadhu_continuous():
+    """Round 33f: sadhu continuous -তেছো/-তেছিস, habitual
+    -ত/-তিস and past-continuous -তেছিল* persons added to
+    paradigm + causative generalisation + দি/নি map (probe:
+    করিতেছো/করিতেছিস wrong top-1, করিতিস/করিতেছিলাম
+    unflagged, দিতেছো -> দিছো); mixed register only,
+    সাধু text and correct করছো/করতিস/করছিলাম stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("তুমি করিতেছো সে করবে।", "করছো"),
+                        ("তুই করিতেছিস সে করবে।", "করছিস"),
+                        ("তুই করিতিস সে করবে।", "করতিস"),
+                        ("সে করিত সে করবে।", "করত"),
+                        ("আমি করিতেছিলাম সে করবে।", "করছিলাম"),
+                        ("তিনি করিতেছিলেন সে করবে।", "করছিলেন"),
+                        ("তুমি করিতেছিলে সে করবে।", "করছিলে"),
+                        ("তুমি দিতেছো সে দেবে।", "দিচ্ছো"),
+                        ("তুমি চেনাইতেছো সে করবে।", "চেনাচ্ছো"),
+                        ("আমি বাঁধাইতেছিলাম সে করবে।",
+                         "বাঁধাচ্ছিলাম"),
+                        ("তুই কাটাইতেছিস সে করবে।", "কাটাচ্ছিস")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "তুমি করছো সে করবে।",
+                  "তুই করছিস সে করবে।",
+                  "তুই করতিস সে করবে।",
+                  "সে করত সে করবে।",
+                  "আমি করছিলাম সে করবে।",
+                  "সে বাড়িতে থাকে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_33g_bn_sadhu_ibar_io():
+    """Round 33g: sadhu -ইবার (করিবার->করার) and imperative
+    -ইও (কিনিও->কিনো) added to paradigm + causative
+    generalisation + irregular map (হইবার/যাইও/দিবার,
+    দিতেছিল/নিতেছিল); probe: all unflagged or wrong
+    top-1 pre-teach. করিও/বলিও stay exempt (common
+    চলিত corpus forms). Mixed register only; correct
+    করার/করো/পরিবার and সাধু text stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে করিবার জন্য গেল।", "করার"),
+                        ("সে খাইবার জন্য গেল।", "খাবার"),
+                        ("সে হইবার কথা সে করবে।", "হবার"),
+                        ("সে যাইবার জন্য গেল।", "যাবার"),
+                        ("সে দিবার কথা সে করবে।", "দেবার"),
+                        ("সে ঘুমাইবার জন্য গেল।", "ঘুমাবার"),
+                        ("তুমি কিনিও সে করবে।", "কিনো"),
+                        ("তুমি খাইও সে করবে।", "খাও"),
+                        ("তুমি হইও সে করবে।", "হও"),
+                        ("তুমি যাইও সে করবে।", "যেয়ো"),
+                        ("তুমি আসিও সে করবে।", "এসো"),
+                        ("সে দিতেছিল সে দেবে।", "দিচ্ছিল"),
+                        ("সে নিতেছিল সে নেবে।", "নিচ্ছিল"),
+                        ("সে চেনাইবার জন্য গেল।", "চেনাবার"),
+                        ("তুমি বাঁধাইও সে করবে।", "বাঁধাও"),
+                        ("সে কাটাইবার জন্য গেল।", "কাটাবার")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "সে করার জন্য গেল।",
+                  "তুমি করো সে করবে।",
+                  "তুমি যেয়ো সে করবে।",
+                  "সে দিচ্ছিল সে দেবে।",
+                  "সে দরবারে গেল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33h_bn_sadhu_emphatic_particle():
+    """Round 33h: emphatic -ই/-ও on sadhu forms
+    (করিবেই/করিয়াই/তাহারই/কাহারও) unflagged pre-teach;
+    _bn_sadhu_fix strips particle, reattaches to চলিত
+    fix, incl. causative generalisation holdouts.
+    + ইহাকে/উহাকে pronoun datives; correct কাকেও
+    false-flag fixed. Correct চলিত emphatics and
+    pure সাধু text stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে করিবেই সে করবে।", "করবেই"),
+                        ("সে করিলেই সে করবে।", "করলেই"),
+                        ("সে করিয়াই গেল।", "করেই"),
+                        ("সে করিতেই সে করবে।", "করতেই"),
+                        ("সে তাহারই বাড়ি গেল।", "তারই"),
+                        ("সে কাহারও কথা শুনবে না।", "কারও"),
+                        ("সে ইহাকেই দেবে।", "একেই"),
+                        ("সে উহাকে দেবে।", "ওকে"),
+                        ("সে কাহাকেও বলবে না।", "কাকেও"),
+                        ("সে হইলেই সে করবে।", "হলেই"),
+                        ("সে চেনাইবেই সে করবে।", "চেনাবেই"),
+                        ("সে বাঁধাইলেই সে করবে।", "বাঁধালেই"),
+                        ("সে কাটাইবেই সে করবে।", "কাটাবেই")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিয়া গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "সে গেলেই সে করবে।",
+                  "সে করেই গেল।",
+                  "সে কারো কথা শুনবে না।",
+                  "সে তাকেই দেবে।",
+                  "সে কাকেও বলবে না।",
+                  "সে করবেই সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_33i_bn_sadhu_causative_habitual():
+    """Round 33i: causative habitual/infinitive/tui-future
+    generalisation (বাঁধাইতে wrong top-1, বাঁধাইতাম/-তেন/
+    -ত/-তিস/-বি unflagged) + সাধু negative copula
+    নহে/নহি/নহেন. Correct চলিত, চাইতে/গাইতে, বাড়িতে
+    and pure সাধু text stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে বাঁধাইতে চায়।", "বাঁধাতে"),
+                        ("সে কাটাইতে চায়।", "কাটাতে"),
+                        ("আমি বাঁধাইতাম সে করবে।", "বাঁধাতাম"),
+                        ("তিনি বাঁধাইতেন সে করবে।", "বাঁধাতেন"),
+                        ("সে বাঁধাইত সে করবে।", "বাঁধাত"),
+                        ("তুই বাঁধাইতিস সে করবে।", "বাঁধাতিস"),
+                        ("তুই বাঁধাইবি সে করবে।", "বাঁধাবি"),
+                        ("সে চেনাইতে চায়।", "চেনাতে"),
+                        ("সে নহে সে করবে।", "নয়"),
+                        ("আমি নহি সে করবে।", "নই"),
+                        ("তিনি নহেন সে করবে।", "নন")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিতে গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "সে বাঁধাতে চায়।",
+                  "আমি বাঁধাতাম সে করবে।",
+                  "সে চাইতে পারে।",
+                  "সে গাইতে পারে।",
+                  "সে বাড়িতে যাবে।",
+                  "সে নয় সে করবে।",
+                  "আমি নই সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33j_bn_sadhu_causative_future_past():
+    """Round 33j: causative -ইব/-ইলি generalisation
+    (বাঁধাইব/বাঁধাইলি unflagged) + যাওয়া habitual/
+    infinitive যাইত/যাইতাম/যাইতেন/যাইতে + যাহার/তথায়/
+    অদ্য. Correct চলিত, চাইব/গাইব and pure সাধু stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("আমি বাঁধাইব সে করবে।", "বাঁধাব"),
+                        ("তুই বাঁধাইলি সে করবে।", "বাঁধালি"),
+                        ("আমি কাটাইব সে করবে।", "কাটাব"),
+                        ("তুই কাটাইলি সে করবে।", "কাটালি"),
+                        ("সে যাইত সে করবে।", "যেত"),
+                        ("আমি যাইতাম সে করবে।", "যেতাম"),
+                        ("তিনি যাইতেন সে করবে।", "যেতেন"),
+                        ("তুই যাইতিস সে করবে।", "যেতিস"),
+                        # যাইতে corpus-common exempt by design
+                        ("যাহার বই সে করবে।", "যার"),
+                        ("সে তথায় যাবে।", "সেখানে"),
+                        ("সে অদ্য যাবে।", "আজ")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("আমি করিতে গিয়া তাহার বাড়ি পৌঁছিলাম।",
+                  "আমি বাঁধাব সে করবে।",
+                  "তুই বাঁধালি সে করবে।",
+                  "আমি চাইব সে করবে।",
+                  "আমি গাইব সে করবে।",
+                  "সে যেত সে করবে।",
+                  "সে যেতে চায়।",
+                  "যার বই সে করবে।",
+                  "সে সেখানে যাবে।",
+                  "সে আজ যাবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33k_bn_sadhu_locative_adverbs():
+    """Round 33k: সাধু locative adverbs হেথা/সেথা/যেথা
+    (+ -য়/-কার forms), যদ্যপি/কদাপি/যাহাতে unflagged or
+    wrong top-1 in mixed register. হইতে/গিয়া/দিয়া/হইলে
+    corpus-common exempt by design; যথা/কোথাকার/তথাকথিত
+    standard চলিত and pure সাধু stay clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("হেথা সে করবে।", "এখানে"),
+                        ("সেথা সে করবে।", "সেখানে"),
+                        ("যেথা সে করবে।", "যেখানে"),
+                        ("হেথায় সে করবে।", "এখানে"),
+                        ("সেথায় সে করবে।", "সেখানে"),
+                        ("যেথায় সে করবে।", "যেখানে"),
+                        ("এথাকার সে করবে।", "এখানকার"),
+                        ("সেথাকার সে করবে।", "সেখানকার"),
+                        ("যেথাকার সে করবে।", "যেখানকার"),
+                        ("যদ্যপি সে করবে।", "যদিও"),
+                        ("কদাপি সে করবে।", "কখনো"),
+                        ("যাহাতে সে করবে।", "যাতে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি ঢাকা হইতে গিয়া তথায় পৌঁছিলেন।",
+                  "সে ঢাকা থেকে গিয়ে সেখানে করবে।",
+                  "যথা সে করবে।",
+                  "কোথাকার সে করবে।",
+                  "তথাকথিত সে করবে।",
+                  "হলেও সে করবে।",
+                  "এখানকার সে করবে।",
+                  "যদিও সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33l_bn_sadhu_etha_tothapi():
+    """Round 33l: সাধু এথা/এথায়/হেথাকার/তথাকার locatives
+    + তথাপি/তথাচ/অদ্যাপি/অদ্যকার/কদাচ/কভু adverbs
+    unflagged or wrong top-1 in mixed register. সদা/সর্বদা/
+    ইদানীং/সম্প্রতি/অথচ standard চলিত and pure সাধু clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("এথা সে করবে।", "এখানে"),
+                        ("এথায় সে করবে।", "এখানে"),
+                        ("হেথাকার সে করবে।", "এখানকার"),
+                        ("তথাকার সে করবে।", "সেখানকার"),
+                        ("তথাপি সে করবে।", "তবুও"),
+                        ("তথাচ সে করবে।", "তবুও"),
+                        ("অদ্যাপি সে করবে।", "আজও"),
+                        ("অদ্যকার সে করবে।", "আজকের"),
+                        ("কদাচ সে করবে।", "কখনো"),
+                        ("কভু সে করবে।", "কখনো")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া তথাপি পৌঁছিলেন।",
+                  "সে এখানে এসে তবুও আজও করবে।",
+                  "সদা সে করবে।",
+                  "সর্বদা সে করবে।",
+                  "ইদানীং সে করবে।",
+                  "সম্প্রতি সে করবে।",
+                  "অথচ সে করবে।",
+                  "আজকের সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33m_bn_sadhu_roho_koho():
+    """Round 33m: সাধু রহা/কহা paradigms unflagged or
+    wrong top-1 in mixed register, and রহিলেন/কহিলেন
+    not counted as সাধু markers (pure সাধু এথা আসিয়া
+    রহিলেন wrongly flagged). চলিত রওয়া/বলা and names
+    রহিম/রহমান clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে রহিল।", "রইল"),
+                        ("তিনি রহিলেন।", "রইলেন"),
+                        ("আমি রহিলাম।", "রইলাম"),
+                        ("সে রহিবে।", "রইবে"),
+                        ("সে রহিয়াছে।", "রয়েছে"),
+                        ("তিনি রহিয়াছেন।", "রয়েছেন"),
+                        ("সে রহিতেছে।", "থাকছে"),
+                        ("সে কহিল।", "বলল"),
+                        ("তিনি কহিলেন।", "বললেন"),
+                        ("সে কহিবে।", "বলবে"),
+                        ("সে কহিয়াছে।", "বলেছে"),
+                        ("সে কহিতেছে।", "বলছে"),
+                        ("সে কহে।", "বলে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া রহিলেন।",
+                  "তিনি এথা আসিয়া কহিলেন।",
+                  "সে রইল।",
+                  "তিনি রইলেন।",
+                  "সে রয়েছে।",
+                  "সে থাকছে।",
+                  "সে বলল।",
+                  "তিনি বললেন।",
+                  "সে বলবে।",
+                  "রহিম সে করবে।",
+                  "রহমান সে করবে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_33n_bn_sadhu_perfect_gate():
+    """Round 33n: সাধু perfect generalisation (-য়াছে
+    class) flagged unconditionally, so pure সাধু text
+    was wrongly flagged and an unseen perfect
+    (ঝাঁপিয়াছেন) was not a সাধু marker. Now gated by
+    mixed register like other সাধু forms; single/mixed
+    still flags, চলিত clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে ঝাঁপিয়াছে।", "ঝাঁপেছে"),
+                        ("সে আজ ঝাঁপিয়াছে।", "ঝাঁপেছে"),
+                        ("তিনি করিয়াছেন।", "করেছেন"),
+                        ("সে রহিয়াছে।", "রয়েছে"),
+                        ("তুমি আজ করিয়াছো।", "করেছো"),
+                        ("সে আজ বলিয়াছিল।", "বলেছিল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া রহিয়াছেন।",
+                  "তিনি এথা আসিয়া করিয়াছেন।",
+                  "তিনি এথা আসিয়া ঝাঁপিয়াছেন।",
+                  "তিনি এথা আসিয়া বলিয়াছিলেন।",
+                  "আমি এথা আসিয়া করিয়াছি।",
+                  "তুমি এথা আসিয়া করিয়াছো।",
+                  "সে করেছে।",
+                  "তিনি করেছেন।",
+                  "সে ঝাঁপেছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33o_bn_sadhu_loi_pronoun_re():
+    """Round 33o: সাধু লই- paradigm + pronoun -রে forms
+    unflagged/wrong top-1; হইল/হইবে mapped but swallowed
+    by corpus-common exempt. Pure সাধু and চলিত clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে লইবে।", "নেবে"),
+                        ("আমি লইব।", "নেব"),
+                        ("তিনি লইবেন।", "নেবেন"),
+                        ("আমি লইলাম।", "নিলাম"),
+                        ("সে লইতেছে।", "নিচ্ছে"),
+                        ("সে লইত।", "নিত"),
+                        ("তুমি লইলা।", "নিলে"),
+                        ("সে হইল।", "হলো"),
+                        ("সে হইবে।", "হবে"),
+                        ("মোরে বলো।", "আমাকে"),
+                        ("তোমারে বললাম।", "তোমাকে"),
+                        ("আমারে বলো।", "আমাকে"),
+                        ("তাহারে বললাম।", "তাকে"),
+                        ("কাহাতে হবে।", "কীসে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া লইলেন।",
+                  "তিনি এথা আসিয়া হইলেন।",
+                  "সে নেবে।", "আমি নেব।", "সে হলো।",
+                  "সে হবে।", "আমাকে বলো।",
+                  "তোমাকে বললাম।", "কীসে হবে।",
+                  "সে আজ গিয়া বলল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_33p_bn_sadhu_mari_pari_darai():
+    """Round 33p: মারি/পারি/দাঁড়াই সাধু rows missing
+    (মারিল/পারিল/দাঁড়াইল unflagged, পারিতেছে/দাঁড়াইয়া
+    wrong top-1) + চাহ-/গাহ- present + কাটিয়া exempt."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে মারিল।", "মারল"),
+                        ("আমি মারিলাম।", "মারলাম"),
+                        ("সে মারিতেছে।", "মারছে"),
+                        ("সে পারিল।", "পারল"),
+                        ("আমি পারিলাম।", "পারলাম"),
+                        ("সে পারিতেছে।", "পারছে"),
+                        ("সে দাঁড়াইল।", "দাঁড়াল"),
+                        ("তিনি দাঁড়াইলেন।", "দাঁড়ালেন"),
+                        ("সে আজ দাঁড়াইয়া।", "দাঁড়িয়ে"),
+                        ("সে কাটিয়া ফেলল।", "কেটে"),
+                        ("আমি চাহি।", "চাই"),
+                        ("তিনি চাহেন।", "চান"),
+                        ("সে চাহে।", "চায়"),
+                        ("আমি গাহি।", "গাই"),
+                        ("তিনি গাহেন।", "গান")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া মারিলেন।",
+                  "তিনি এথা আসিয়া চাহিলেন।",
+                  "সে মারল।", "আমি পারি।", "সে পারে।",
+                  "আমি চাই।", "তিনি চান।", "সে গায়।",
+                  "আমি গাই।", "সে দাঁড়াল।",
+                  "সে কেটে ফেলল।", "মারিয়া এসেছে।",
+                  "পারি না।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_33q_bn_sadhu_keho_yemoti():
+    """Round 33q: সাধু কেহ/কেহকে (mixed) + যেমতি/তেমতি
+    unflagged/wrong top-1; উহা/ইহা weak-সাধু by design."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("কেহ করল।", "কেউ"),
+                        ("কেহ এসেছে।", "কেউ"),
+                        ("কেহকে দিলাম।", "কাউকে"),
+                        ("যেমতি বলল।", "যেমন"),
+                        ("তেমতি হলো।", "তেমন")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া কেহ দেখিলেন।",
+                  "কেউ এলো।", "কাউকে দিলাম।",
+                  "যেমন বলল।", "তেমন হলো।",
+                  "উহা ভালো।", "ইহা ভালো।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+def test_teaching_2026_12_33r_bn_sadhu_emoti_digoke_thami():
+    """Round 33r: এমতি/কেমতি wrong top-1, pronoun
+    -দিগকে/-দিগের unflagged/wrong, থামি row missing."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("এমতি হলো।", "এমন"),
+                        ("কেমতি হলো।", "কেমন"),
+                        ("তাহাদিগকে দিলাম।", "তাদেরকে"),
+                        ("তাহাদিগের বই।", "তাদের"),
+                        ("আমাদিগের বই।", "আমাদের"),
+                        ("তোমাদিগের বই।", "তোমাদের"),
+                        ("যাহাদিগকে দিলাম।", "যাদেরকে"),
+                        ("কাহাদিগকে দিলাম।", "কাদেরকে"),
+                        ("ইহাদিগকে দিলাম।", "এদেরকে"),
+                        ("উহাদিগকে দিলাম।", "ওদেরকে"),
+                        ("সে থামিল।", "থামল"),
+                        ("তিনি থামিলেন।", "থামলেন"),
+                        ("সে থামিতেছে।", "থামছে"),
+                        ("সে থামিবে।", "থামবে"),
+                        ("সে থামিয়া বলল।", "থেমে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া এমতি কহিলেন।",
+                  "তিনি এথা আসিয়া তাহাদিগকে কহিলেন।",
+                  "তিনি এথা আসিয়া থামিলেন।",
+                  "এমন হলো।", "কেমন হলো।",
+                  "তাদেরকে দিলাম।", "তাদের বই।",
+                  "আমাদের বই।", "সে থামল।", "সে থামছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_33s_bn_sadhu_chini_dubi_diger():
+    """Round 33s: চিনি/ডুবি/ভাসি/ঘুরি/গুনি/মাপি rows missing,
+    remaining -দিগের/-দিগেরে pronoun forms."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে চিনিল।", "চিনল"),
+                        ("তিনি চিনিলেন।", "চিনলেন"),
+                        ("সে চিনিবে।", "চিনবে"),
+                        ("সে চিনিয়া বলল।", "চিনে"),
+                        ("সে চিনিতেছে।", "চিনছে"),
+                        ("সে ডুবিল।", "ডুবল"),
+                        ("সে ডুবিয়া গেল।", "ডুবে"),
+                        ("সে ভাসিল।", "ভাসল"),
+                        ("সে ভাসিয়া গেল।", "ভেসে"),
+                        ("সে ঘুরিল।", "ঘুরল"),
+                        ("সে ঘুরিয়া এল।", "ঘুরে"),
+                        ("সে গুনিল।", "গুনল"),
+                        ("সে মাপিল।", "মাপল"),
+                        ("ইহাদিগের বই।", "এদের"),
+                        ("উহাদিগের বই।", "ওদের"),
+                        ("যাহাদিগের বই।", "যাদের"),
+                        ("কাহাদিগের বই।", "কাদের"),
+                        ("তাহাদিগেরে দিলাম।", "তাদেরকে"),
+                        ("আমাদিগেরে দিলাম।", "আমাদেরকে"),
+                        ("তোমাদিগেরে দিলাম।", "তোমাদেরকে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া চিনিলেন।",
+                  "তিনি এথা আসিয়া ডুবিলেন।",
+                  "তিনি এথা আসিয়া ইহাদিগের বই কহিলেন।",
+                  "সে চিনল।", "সে ডুবল।", "সে ভাসল।",
+                  "সে ঘুরল।", "সে গুনল।", "সে মাপল।",
+                  "এদের বই।", "যাদের বই।",
+                  "তাদেরকে দিলাম।", "চিনি খাই।",
+                  "মাপি দিলাম।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_33t_bn_sadhu_nori_sori_chori_uri():
+    """Round 33t: নড়ি/সরি/ঝরি/চড়ি/উড়ি/খুঁজি/ঠেলি/চাপি
+    rows missing; correct চড়ল/উড়ল were flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে নড়িল।", "নড়ল"),
+                        ("সে সরিল।", "সরল"),
+                        ("তিনি সরিলেন।", "সরলেন"),
+                        ("পাতা ঝরিল।", "ঝরল"),
+                        ("সে ঝরিয়া পড়ল।", "ঝরে"),
+                        ("সে চড়িল।", "চড়ল"),
+                        ("সে চড়িবে।", "চড়বে"),
+                        ("পাখি উড়িল।", "উড়ল"),
+                        ("পাখি উড়িতেছে।", "উড়ছে"),
+                        ("সে খুঁজিল।", "খুঁজল"),
+                        ("সে খুঁজিয়া পেল।", "খুঁজে"),
+                        ("সে ঠেলিল।", "ঠেলল"),
+                        ("সে চাপিল।", "চাপল"),
+                        ("সে চাপিয়া ধরল।", "চেপে")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া সরিলেন।",
+                  "তিনি এথা আসিয়া চড়িলেন।",
+                  "সে নড়ল।", "সে সরল।", "পাতা ঝরল।",
+                  "সে চড়ল।", "পাখি উড়ল।", "সে খুঁজল।",
+                  "সে ঠেলল।", "সে চাপল।", "সরল রেখা।",
+                  "চাপি দিলাম।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33u_bn_sadhu_dhuki_fati_chhiri():
+    """Round 33u: ঢুকি/ফাটি/ছিঁড়ি rows missing; correct
+    আঁকল/মরল/জ্বলল/গলল/ভিজল/নাচল were flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে ঢুকিল।", "ঢুকল"),
+                        ("সে ঢুকিবে।", "ঢুকবে"),
+                        ("সে ঢুকিয়া বসল।", "ঢুকে"),
+                        ("তিনি ঢুকিলেন।", "ঢুকলেন"),
+                        ("বেলুন ফাটিল।", "ফাটল"),
+                        ("বেলুন ফাটিয়া গেল।", "ফেটে"),
+                        ("কাগজ ছিঁড়িল।", "ছিঁড়ল"),
+                        ("সে ছিঁড়িয়া ফেলল।", "ছিঁড়ে"),
+                        ("সে ঢুকলো।", "ঢুকল"),
+                        ("সে আঁকলো।", "আঁকল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া ঢুকিলেন।",
+                  "সে ঢুকল।", "বেলুন ফাটল।", "কাগজ ছিঁড়ল।",
+                  "সে আঁকল।", "সে মরল।", "আগুন জ্বলল।",
+                  "বরফ গলল।", "সে ভিজল।", "সে নাচল।",
+                  "ফাটল ধরেছে।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+
+def test_teaching_2026_12_33v_bn_sadhu_badhi_bhaji_gili_theki():
+    """Round 33v: বাঁধি/ভাজি/গিলি/খুঁড়ি/টিপি/চাটি/পুড়ি/ঠেকি
+    rows missing; correct চাটল/ঠেকল were flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে বাঁধিল।", "বাঁধল"),
+                        ("সে ভাজিবে।", "ভাজবে"),
+                        ("সে গিলিয়া বসল।", "গিলে"),
+                        ("সে খুঁড়িল।", "খুঁড়ল"),
+                        ("সে টিপিল।", "টিপল"),
+                        ("সে চাটিয়া বসল।", "চেটে"),
+                        ("সে পুড়িল।", "পুড়ল"),
+                        ("সে ঠেকিল।", "ঠেকল"),
+                        ("সে বাঁধলো।", "বাঁধল"),
+                        ("সে ঠেকলো।", "ঠেকল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া বাঁধিলেন।",
+                  "সে বাঁধল।", "সে ভাজল।", "সে গিলল।",
+                  "সে খুঁড়ল।", "সে টিপল।", "সে চাটল।",
+                  "সে পুড়ল।", "সে ঠেকল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
             fn()
             print("PASS", name)
     print("ALL PASS")
+
+
