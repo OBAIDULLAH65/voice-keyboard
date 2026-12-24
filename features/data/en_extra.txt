@@ -719,3 +719,5 @@ horsestablewards
 goatbarnwards
 ponyshedwards
 calfpenwards
+lambpenwards
+foalstablewards
