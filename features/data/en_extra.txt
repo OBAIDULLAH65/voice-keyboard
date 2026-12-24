@@ -747,3 +747,5 @@ falconmewswards
 hawkmewswards
 eaglemewswards
 ospreymewswards
+kitemewswards
+buzzardmewswards
