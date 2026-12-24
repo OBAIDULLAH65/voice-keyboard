@@ -14891,6 +14891,64 @@ def test_teaching_2026_12_33v_bn_sadhu_badhi_bhaji_gili_theki():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_33w_bn_sadhu_kashi_hanchi_gunji_muchhi():
+    """Round 33w: কাশি/হাঁচি/গুঁজি/মুছি/খোঁচি/টানি/ঠাসি/চিবাই
+    rows missing; correct কাশল/খোঁচল were flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে কাশিল।", "কাশল"),
+                        ("সে হাঁচিবে।", "হাঁচবে"),
+                        ("সে গুঁজিয়া বসল।", "গুঁজে"),
+                        ("সে মুছিল।", "মুছল"),
+                        ("সে খোঁচিল।", "খোঁচল"),
+                        ("সে টানিল।", "টানল"),
+                        ("সে ঠাসিল।", "ঠাসল"),
+                        ("সে চিবাইল।", "চিবাল"),
+                        ("সে কাশলো।", "কাশল"),
+                        ("সে মুছলো।", "মুছল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া কাশিলেন।",
+                  "সে কাশল।", "সে হাঁচল।", "সে গুঁজল।",
+                  "সে মুছল।", "সে খোঁচল।", "সে টানল।",
+                  "সে ঠাসল।", "সে চিবাল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
+
+def test_teaching_2026_12_33x_bn_sadhu_jhuki_thuki_phuki_rukhi():
+    """Round 33x: ঝুঁকি/ঠুকি/ফুঁকি/রুখি/শুঁকি/ঢুলি/দুলি/ফুলি
+    rows missing; correct দুলল/ফুলল were flagged."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t, want in (("সে ঝুঁকিল।", "ঝুঁকল"),
+                        ("সে ঠুকিবে।", "ঠুকবে"),
+                        ("সে ফুঁকিয়া বসল।", "ফুঁকে"),
+                        ("সে রুখিল।", "রুখল"),
+                        ("সে শুঁকিল।", "শুঁকল"),
+                        ("সে ঢুলিল।", "ঢুলল"),
+                        ("সে দুলিল।", "দুলল"),
+                        ("সে ফুলিল।", "ফুলল"),
+                        ("সে ঝুঁকলো।", "ঝুঁকল"),
+                        ("সে দুললো।", "দুলল")):
+            iss = c.check(t)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t, iss)
+        for t in ("তিনি এথা আসিয়া ঝুঁকিলেন।",
+                  "সে ঝুঁকল।", "সে ঠুকল।", "সে ফুঁকল।",
+                  "সে রুখল।", "সে শুঁকল।", "সে ঢুলল।",
+                  "সে দুলল।", "সে ফুলল।"):
+            assert not c.check(t), (t, c.check(t))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
