@@ -679,3 +679,5 @@ atriumwards
 courtyardwards
 lobbywards
 foyerwards
+hallwaywards
+corridorwards
