@@ -32861,6 +32861,129 @@ def _bn_en_extra_issues(text, tokens):
                    else "has") + " received",
                   "have received your letter হয়।")
 
+    # --- round 43n SMALL: probe misses taught give exams
+    # / give exam -> take, have (a) doubt about ->
+    # question, in 5 pm -> at, wait (for) sometime -> a
+    # while, is having three sisters -> has, more happy/
+    # hot -> happier/hotter, thousand taka are -> is, by
+    # walk -> on foot anywhere; bn যায়নি ছিল drop ছিল,
+    # ছিলেন আছে drop আছে, double/wh + final কি drop;
+    # lakh/crore en_extra. Guards: doubts about, in 5
+    # minutes, come sometime, having lunch, more tired/
+    # beautifully, চেয়ে বেশি বড়/টাকা, তুমি যাবে কি.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w.endswith("নি") and _n(1) in (
+                    "ছিল", "ছিলেন", "ছিলাম") \
+                    and _n(2) == "":
+                _one(1, "", "যায়নি হয়, ছিল নয়।")
+            if w in ("ছিল", "ছিলেন", "ছিলাম") \
+                    and _n(1) == "আছে" and _n(2) == "":
+                _one(1, "", "ছিলেন হয়, আছে নয়।")
+            if w == "কি" and _n(1) == "" and any(
+                    _n(-k) in ("কি", "কোথায়", "কখন",
+                                "কেন", "কীভাবে", "কে",
+                                "কী", "কোন", "কত")
+                    for k in range(1, 8)):
+                _one(0, "", "শেষে আবার কি নয়।")
+            continue
+        if lang != "en":
+            continue
+        if low in ("give", "gives", "gave", "giving",
+                   "given") and _n(1) in (
+                "exams", "tests", "exam", "test"):
+            _span(0, 1, {
+                "give": "take", "gives": "takes",
+                "gave": "took", "giving": "taking",
+                "given": "taken"}[low] + (
+                " an " if _n(1) == "exam"
+                else " a " if _n(1) == "test"
+                else " ") + _n(1),
+                "take exams হয়।")
+        if low in ("have", "has", "had") \
+                and _n(1) == "doubt" and _n(2) in (
+                "about", "regarding", "on"):
+            _one(1, "a question",
+                 "have a question হয়।")
+        if low == "doubt" and _n(-1) in ("a", "one") \
+                and _n(1) in ("about", "regarding",
+                               "on") and _n(-2) in (
+                "have", "has", "had"):
+            _one(0, "question",
+                 "have a question হয়।")
+        if low == "in" and _n(1) in ("am", "pm") \
+                and any(ch.isdigit() for ch in
+                        text[en:tokens[i+1][1]]):
+            _one(0, "at", "at 5 pm হয়।")
+        if low == "sometime" and (
+                _n(-1) in ("wait", "waiting")
+                or (_n(-1) == "for" and _n(-2) in (
+                    "wait", "waiting"))):
+            _one(0, "a while", "wait a while হয়।")
+        if low in ("is", "are", "am") \
+                and _n(1) == "having" and _n(2) in (
+                "two", "three", "four", "five", "six",
+                "seven", "many", "several") \
+                and _n(3) in (
+                "brothers", "sisters", "children",
+                "sons", "daughters", "houses",
+                "cars", "shops"):
+            _one(0, "has" if low == "is" else "have",
+                 "has three sisters হয়।")
+            _one(1, "", "has three sisters হয়।")
+        if low == "more" and _n(1) in (
+                "happy", "hot", "big", "small", "easy",
+                "busy", "pretty", "tall", "short",
+                "long", "young", "old", "rich",
+                "poor", "slow", "hard", "soft",
+                "strong", "weak", "high", "low",
+                "deep", "clean", "dirty", "funny",
+                "angry", "hungry", "healthy"):
+            _span(0, 1, {
+                "happy": "happier", "hot": "hotter",
+                "big": "bigger", "small": "smaller",
+                "easy": "easier", "busy": "busier",
+                "pretty": "prettier", "tall": "taller",
+                "short": "shorter", "long": "longer",
+                "young": "younger", "old": "older",
+                "rich": "richer", "poor": "poorer",
+                "slow": "slower", "hard": "harder",
+                "soft": "softer", "strong": "stronger",
+                "weak": "weaker", "high": "higher",
+                "low": "lower", "deep": "deeper",
+                "clean": "cleaner", "dirty": "dirtier",
+                "funny": "funnier", "angry": "angrier",
+                "hungry": "hungrier",
+                "healthy": "healthier"}[_n(1)],
+                "happier হয়, more happy নয়।")
+        if low == "taka" and _n(1) in ("are", "were") \
+                and _n(-1) in (
+                "thousand", "hundred", "lakh", "crore",
+                "one", "two", "three", "four", "five",
+                "ten", "twenty", "fifty"):
+            _one(1, "is" if _n(1) == "are" else "was",
+                 "five thousand taka is হয়।")
+        if low == "by" and _n(1) == "walk":
+            _span(0, 1, "on foot", "on foot হয়।")
+
     return issues
 
 
