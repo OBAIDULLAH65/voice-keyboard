@@ -23997,6 +23997,99 @@ def test_round43v_small():
     finally:
         c.set_languages([])
 
+def test_round43w_book_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He was born in a poor family.", "into"),
+                ("This book is consisted of ten chapters.",
+                 "consists"),
+                ("She is more beautiful than any girl here.",
+                 "any other"),
+                ("He is taller than any boy in class.",
+                 "any other"),
+                ("The story teaches us a moral lesson to us.",
+                 ""),
+                ("There lived a king who was very cruel king.",
+                 "a very"),
+                ("The hero fought against with the enemy.", ""),
+                ("She wept in tears at the news.",
+                 "burst into tears"),
+                ("The old man told to his son a story.", ""),
+                ("This is the best book which I have ever "
+                 "read it.", ""),
+                ("He expresses feelings through of this poem.",
+                 ""),
+                ("He is a great poet in Bangladesh country.",
+                 ""),
+                ("His writings are popular among the readers "
+                 "people.", ""),
+                ("It is written in a simple language style.",
+                 ""),
+                ("The novel ends with a happy ending note.",
+                 ""),
+                ("In this poem, poet says life is short.",
+                 "the poet"),
+                ("তিনি ষাট বছর বয়সে বয়সে মারা যান।", ""),
+                ("কবি প্রকৃতির বর্ণনা করেছেন সম্পর্কে।", ""),
+                ("তার লেখা খুব জনপ্রিয়তা পেয়েছে।",
+                 "জনপ্রিয় হয়েছে"),
+                ("কবিতাটি সহজ ভাষায় লেখা হয়েছে কবির দ্বারা।",
+                 "কবির লেখা"),
+                ("নায়ক শত্রুর বিরুদ্ধে যুদ্ধ করলেন সাথে।", ""),
+                ("তিনি কাঁদতে কাঁদতে কান্না করলেন।", "কাঁদলেন"),
+                ("বৃদ্ধ ছেলেকে একটি গল্প বললেন তাকে।", ""),
+                ("তিনি গ্রামে গেলেন এবং বসবাস করতে লাগলেন তিনি।",
+                 ""),
+                ("বইটি দশটি অধ্যায় নিয়ে গঠিত হয়েছে।", ""),
+                ("এক রাজা ছিল যে খুব নিষ্ঠুর রাজা ছিল।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He was born in Dhaka.",
+                "He was born into a poor family.",
+                "This book consists of ten chapters.",
+                "The committee consisted of five members.",
+                "She is more beautiful than any other girl.",
+                "It is better than any of the others.",
+                "The story teaches us a moral lesson.",
+                "He gave a lesson to us.",
+                "There lived a king who was very cruel.",
+                "He was a very cruel king.",
+                "The hero fought against the enemy.",
+                "She burst into tears at the news.",
+                "The old man told his son a story.",
+                "He was told to go home.",
+                "This is the best book I have ever read.",
+                "He expresses feelings through this poem.",
+                "He is a great poet in Bangladesh.",
+                "This is our country.",
+                "His writings are popular among the readers.",
+                "It is written in a simple language.",
+                "His writing style is simple.",
+                "The novel has a happy ending.",
+                "In this poem, the poet says life is short.",
+                "In this poem, nature is a mother.",
+                "He said that he would come the next day.",
+                "I will come tomorrow.",
+                "তিনি ষাট বছর বয়সে মারা যান।",
+                "কবি প্রকৃতির বর্ণনা করেছেন।",
+                "তার লেখা খুব জনপ্রিয় হয়েছে।",
+                "কবিতাটি সহজ ভাষায় কবির লেখা।",
+                "নায়ক শত্রুর বিরুদ্ধে যুদ্ধ করলেন।",
+                "তিনি কাঁদতে কাঁদতে বললেন।",
+                "বৃদ্ধ ছেলেকে একটি গল্প বললেন।",
+                "বইটি দশটি অধ্যায় নিয়ে গঠিত।",
+                "কমিটি গঠিত হয়েছে।",
+                "এক রাজা ছিল যে খুব নিষ্ঠুর ছিল।",
+                "তিনি গ্রামে গেলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):

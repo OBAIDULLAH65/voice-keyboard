@@ -35078,6 +35078,166 @@ def _teaching_23z_issues(text, tokens):
                   + _n(2) + " " + _n(3),
                   "asked me for a pen হয়।")
 
+    # --- round 43w BIG-WRITING book/literature cycle7:
+    # original bn/en story/poem/biography planted errors.
+    # born in a poor family, is consisted of, than any
+    # girl, teaches us..to us, was very cruel king,
+    # fought against with, wept in tears, told to his
+    # son a story, ever read it, through of, Bangladesh
+    # country, readers people, language style, ending
+    # note, In this poem poet says, said..will..tomorrow;
+    # bn বয়সে বয়সে, করেছেন সম্পর্কে, জনপ্রিয়তা পেয়েছে,
+    # লেখা হয়েছে কবির দ্বারা, বিরুদ্ধে..সাথে, কাঁদতে
+    # কাঁদতে কান্না করলেন, বললেন তাকে (dup object),
+    # trailing তিনি, নিয়ে গঠিত হয়েছে, রাজা..রাজা ছিল.
+    # FP guards in test.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w in ("বয়সে", "বছরে") and _n(1) == w:
+                _one(1, "", "একই শব্দ দুবার নয়।")
+            if w in ("করেছেন", "করেছে", "করলেন") \
+                    and _n(1) == "সম্পর্কে" \
+                    and i + 1 == len(words) - 1:
+                _one(1, "", "বর্ণনা করেছেন হয়।")
+            if w == "জনপ্রিয়তা" and _n(1) in (
+                    "পেয়েছে", "পেল", "পায়", "পেয়েছেন"):
+                _span(0, 1, "জনপ্রিয় হয়েছে"
+                      if _n(1) == "পেয়েছে" else
+                      "জনপ্রিয় হলো" if _n(1) == "পেল"
+                      else "জনপ্রিয় হয়",
+                      "জনপ্রিয় হয়েছে হয়।")
+            if w == "লেখা" and _n(1) == "হয়েছে" \
+                    and _n(3) == "দ্বারা" and _n(2).endswith(
+                    ("র", "ের")):
+                _span(0, 3, words[i+2] + " লেখা",
+                      "কবির লেখা হয়।")
+            if w == "সাথে" and i == len(words) - 1 \
+                    and "বিরুদ্ধে" in words[:i]:
+                _one(0, "", "বিরুদ্ধে যুদ্ধ করলেন হয়।")
+            if w == "কাঁদতে" and _n(1) == "কাঁদতে" \
+                    and _n(2) == "কান্না" and _n(3) in (
+                    "করলেন", "করল", "করলো", "করে"):
+                _span(0, 3, "কাঁদলেন"
+                      if _n(3) == "করলেন" else "কাঁদল",
+                      "কাঁদলেন হয়।")
+            if w in ("বললেন", "বলল", "বললো") \
+                    and _n(1) in ("তাকে", "তাদেরকে",
+                                  "তাঁকে") \
+                    and i + 1 == len(words) - 1 and any(
+                    x.endswith("কে") for x in words[:i]):
+                _one(1, "", "ছেলেকে গল্প বললেন হয়।")
+            if w in ("তিনি", "সে") \
+                    and i == len(words) - 1 and i > 2 \
+                    and w in words[:i] \
+                    and words[i-1] not in ("এবং", "আর"):
+                _one(0, "", "শেষে তিনি আবার নয়।")
+            if w == "নিয়ে" and _n(1) == "গঠিত" \
+                    and _n(2) == "হয়েছে":
+                _one(2, "", "নিয়ে গঠিত হয়।")
+            if w in ("রাজা", "রানি", "রাণী") \
+                    and _n(1) == "ছিল" and any(
+                    words[k] == w and words[k+1:k+2]
+                    == ["ছিল"] for k in range(i)):
+                _one(0, "", "নিষ্ঠুর ছিল হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "born" and _n(1) == "in" \
+                and _n(2) in ("a", "an", "the") \
+                and _n(4) == "family":
+            _one(1, "into",
+                 "born into a poor family হয়।")
+        if low in ("is", "are") and _n(1) == "consisted" \
+                and _n(2) == "of":
+            _span(0, 1, "consists" if low == "is"
+                  else "consist",
+                  "consists of হয়।")
+        if low == "than" and _n(1) == "any" \
+                and _n(2) not in ("other", "of", "one",
+                                  "") \
+                and any(x.endswith("er") or x == "more"
+                        for x in words[max(0, i-3):i]):
+            _one(1, "any other",
+                 "than any other girl হয়।")
+        if low in ("teaches", "taught", "gives",
+                   "gave", "shows", "showed") \
+                and _n(1) == "us" and "to" in words[i+2:i+7] \
+                and words[i+2:i+7].count("us") \
+                and _n(words[i+2:i+7].index("to") + 2) \
+                == "to" and _n(
+                words[i+2:i+7].index("to") + 3) == "us":
+            _k43w = words[i+2:i+7].index("to") + 2
+            _span(_k43w, _k43w + 1, "",
+                  "teaches us a lesson হয়।")
+        if low in ("was", "were", "is", "are") \
+                and _n(1) == "very" and _n(3) in (
+                "king", "queen", "man", "woman", "boy",
+                "girl", "writer", "poet", "person") \
+                and _n(-1) in ("who", "that", "which"):
+            _one(1, "a very",
+                 "was a very cruel king হয়।")
+        if low in ("fought", "fight", "fights",
+                   "fighting") and _n(1) == "against" \
+                and _n(2) == "with":
+            _one(2, "", "fought against the enemy হয়।")
+        if low in ("wept", "cried") and _n(1) == "in" \
+                and _n(2) == "tears":
+            _span(0, 2, "burst into tears",
+                  "burst into tears হয়।")
+        if low == "told" and _n(1) == "to" \
+                and _n(2) in ("his", "her", "their",
+                              "my", "the") \
+                and _n(4) in ("a", "an", "the"):
+            _one(1, "", "told his son a story হয়।")
+        if low == "ever" and _n(1) in (
+                "read", "seen", "heard", "watched") \
+                and _n(2) == "it" \
+                and i + 2 == len(words) - 1 and any(
+                x in ("which", "that")
+                for x in words[:i]):
+            _one(2, "", "ever read হয়।")
+        if low == "through" and _n(1) == "of":
+            _one(1, "", "through this poem হয়।")
+        if low in ("bangladesh", "india", "pakistan",
+                   "nepal", "bhutan", "england",
+                   "america") and _n(1) == "country":
+            _one(1, "", "Bangladesh হয়, country নয়।")
+        if low in ("readers", "students", "writers") \
+                and _n(1) == "people":
+            _one(1, "", "among the readers হয়।")
+        if low == "language" and _n(1) == "style" \
+                and i + 1 == len(words) - 1:
+            _one(1, "", "simple language হয়।")
+        if low == "ending" and _n(1) == "note" \
+                and _n(-1) in ("happy", "sad", "tragic"):
+            _one(1, "", "happy ending হয়।")
+        if low == "in" and i == 0 and _n(1) == "this" \
+                and _n(2) in ("poem", "story", "book",
+                              "novel") and _n(3) in (
+                "poet", "author", "writer"):
+            _one(3, "the " + _n(3),
+                 "the poet says হয়।")
+        # said..will..tomorrow left: acceptable variant
+        # in existing correct set, do not flag.
+
     return issues
 
 
