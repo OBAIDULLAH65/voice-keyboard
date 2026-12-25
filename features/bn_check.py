@@ -35238,6 +35238,105 @@ def _teaching_23z_issues(text, tokens):
         # said..will..tomorrow left: acceptable variant
         # in existing correct set, do not flag.
 
+    # --- round 43x SMALL: sorry for late (final), Welcome
+    # in <place>, look me (not look me in the eye),
+    # searched the job; bn অনেকগুলো বইগুলো double plural,
+    # nounগুলো সবগুলো, সব বইগুলো সব, নিজে স্বয়ং,
+    # হয়তো সম্ভবত, অবশ্যই নিশ্চয়ই, খুবই অত্যন্ত,
+    # একসঙ্গে মিলে, শুধুমাত্র একমাত্র, trailing dup
+    # object তাকে / dup infinitive হাঁটতে, সাহায্য করতে
+    # সাহায্য করলাম. FP guards in test.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w in ("অনেকগুলো", "সবগুলো", "কয়েকগুলো",
+                     "কতগুলো") and _n(1).endswith("গুলো") \
+                    and len(words[i+1]) > 4:
+                _one(1, words[i+1][:-4],
+                     "অনেকগুলো বই হয়।")
+            if w.endswith("গুলো") and len(w) > 4 \
+                    and _n(1) == "সবগুলো":
+                _one(1, "", "ছেলেগুলো এসেছে হয়।")
+            if w == "সব" and _n(1).endswith("গুলো") \
+                    and _n(2) == "সব":
+                _one(2, "", "সব বইগুলো টেবিলে হয়।")
+            if (w, _n(1)) in (("নিজে", "স্বয়ং"),
+                              ("স্বয়ং", "নিজে"),
+                              ("হয়তো", "সম্ভবত"),
+                              ("সম্ভবত", "হয়তো"),
+                              ("অবশ্যই", "নিশ্চয়ই"),
+                              ("নিশ্চয়ই", "অবশ্যই")):
+                _one(1, "", "একই অর্থের শব্দ দুবার নয়।")
+            if w in ("খুবই", "খুব") and _n(1) == "অত্যন্ত":
+                _one(0, "", "অত্যন্ত কঠিন হয়।")
+            if w in ("একসঙ্গে", "একসাথে") \
+                    and _n(1) == "মিলে":
+                _one(1, "", "একসঙ্গে কাজ হয়।")
+            if w == "মিলে" and _n(1) in ("একসঙ্গে",
+                                          "একসাথে"):
+                _one(1, "", "সবাই মিলে কাজ হয়।")
+            if w in ("শুধুমাত্র", "শুধু", "কেবলমাত্র") \
+                    and _n(1) == "একমাত্র":
+                _one(0, "", "একমাত্র ছেলে হয়।")
+            if w in ("তাকে", "তাদেরকে", "আমাকে",
+                     "তোমাকে", "আপনাকে", "তাঁকে") \
+                    and i == len(words) - 1 and i > 2 \
+                    and w in words[:i]:
+                _one(0, "", "শেষে তাকে আবার নয়।")
+            if w.endswith("তে") and len(w) > 3 \
+                    and i == len(words) - 1 and i > 2 \
+                    and w in words[:i-1]:
+                _one(0, "", "শেষে একই ক্রিয়া আবার নয়।")
+            if _n(1) == "করতে" and _n(2) == w \
+                    and _n(3).startswith("কর"):
+                _span(0, 1, "",
+                      "সাহায্য করলাম হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "sorry" and _n(1) == "for" \
+                and _n(2) in ("late", "early") \
+                and i + 2 == len(words) - 1:
+            _span(1, 2, "I'm " + _n(2) if _n(2) == "late"
+                  else "for being " + _n(2),
+                  "Sorry I'm late হয়।")
+        if low == "welcome" and i == 0 and _n(1) == "in" \
+                and (_n(2) in ("our", "my")
+                     or (i + 2 < len(words)
+                         and words[i+2][:1].isupper())):
+            _one(1, "to", "Welcome to Dhaka হয়।")
+        if low in ("look", "looks", "looked", "looking") \
+                and _n(1) in ("me", "him", "her", "us",
+                              "them") and not (
+                    _n(2) == "in" and _n(3) == "the"
+                    and _n(4) in ("eye", "eyes")):
+            _one(1, "at " + _n(1),
+                 "look at me হয়।")
+        if low in ("search", "searches", "searched",
+                   "searching") and _n(1) in ("the", "a",
+                                              "an") \
+                and _n(2) in ("job", "work",
+                              "employment"):
+            _one(1, "for " + _n(1),
+                 "searched for a job হয়।")
+
     return issues
 
 

@@ -24091,6 +24091,78 @@ def test_round43w_book_cycle7():
         c.set_languages([])
 
 
+def test_round43x_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Sorry for late.", "I'm late"),
+                ("Welcome in Bangladesh.", "to"),
+                ("Welcome in Dhaka.", "to"),
+                ("Welcome in our school.", "to"),
+                ("Look me when I speak.", "at me"),
+                ("She looked him in anger.", "at him"),
+                ("He searched the job.", "for the"),
+                ("She is searching a job.", "for a"),
+                ("অনেকগুলো বইগুলো টেবিলে আছে।", "বই"),
+                ("সবগুলো ছাত্রগুলো এসেছে।", "ছাত্র"),
+                ("ছেলেগুলো সবগুলো এসেছে।", ""),
+                ("সব বইগুলো সব টেবিলে।", ""),
+                ("তিনি নিজে স্বয়ং এলেন।", ""),
+                ("তিনি স্বয়ং নিজে এলেন।", ""),
+                ("হয়তো সম্ভবত সে আসবে।", ""),
+                ("সম্ভবত হয়তো সে আসবে।", ""),
+                ("অবশ্যই নিশ্চয়ই সে আসবে।", ""),
+                ("নিশ্চয়ই অবশ্যই সে আসবে।", ""),
+                ("কাজটি খুবই অত্যন্ত কঠিন।", ""),
+                ("তারা একসঙ্গে মিলে কাজ করে।", ""),
+                ("সবাই মিলে একসঙ্গে কাজ করে।", ""),
+                ("তিনি শুধুমাত্র একমাত্র ছেলে।", ""),
+                ("আমি তাকে দেখেছি তাকে।", ""),
+                ("তিনি হাঁটতে যান হাঁটতে।", ""),
+                ("আমি তাকে সাহায্য করতে সাহায্য করলাম।",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Sorry for the late reply.",
+                "Sorry I'm late.",
+                "Welcome to Bangladesh.",
+                "You are welcome in my house.",
+                "Look at me when I speak.",
+                "Look me in the eye.",
+                "He searched the house.",
+                "She searched for a job.",
+                "অনেকগুলো বই টেবিলে আছে।",
+                "বইগুলো টেবিলে আছে।",
+                "সবগুলো বই টেবিলে।",
+                "ছেলেগুলো এসেছে।",
+                "সব বইগুলো টেবিলে।",
+                "বইগুলো সব টেবিলে।",
+                "তিনি নিজে এলেন।",
+                "তিনি স্বয়ং এলেন।",
+                "হয়তো সে আসবে।",
+                "সম্ভবত সে আসবে।",
+                "অবশ্যই সে আসবে।",
+                "কাজটি খুবই কঠিন।",
+                "কাজটি অত্যন্ত কঠিন।",
+                "তারা একসঙ্গে কাজ করে।",
+                "সবাই মিলে কাজ করে।",
+                "তিনি একমাত্র ছেলে।",
+                "শুধুমাত্র তিনজন এলো।",
+                "আমি তাকে দেখেছি।",
+                "আমি দেখেছি তাকে।",
+                "তিনি হাঁটতে যান।",
+                "হাঁটতে হাঁটতে তিনি গেলেন।",
+                "আমি তাকে সাহায্য করলাম।",
+                "আমি তাকে সাহায্য করতে এলাম।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
