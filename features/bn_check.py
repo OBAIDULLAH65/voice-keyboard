@@ -13149,11 +13149,27 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(start, end, w, "homophone",
                                  "en", ["quiet"],
                                  severity="warning"))
-        if low == "from" and any(
+        # Round 42d: present state too (I live here from
+        # 2020 / waiting from 5 o'clock -> since); range
+        # from 2020 to 2024 stays.
+        if low == "from" and (any(
                 t[0].lower() in ("have", "has", "had", "been")
-                for t in tokens[max(0, idx - 4):idx]) and \
+                for t in tokens[max(0, idx - 4):idx])
+                or any(t[0].lower() in (
+                    "am", "is", "are", "live", "lives",
+                    "work", "works", "wait", "waiting",
+                    "stay", "stays", "suffer", "suffering")
+                    or t[0].lower() in EN_VERB_3SG
+                    for t in tokens)) and (
                 re.match(r"\s+(19|20)\d\d\b",
-                         text[end:end + 8]):
+                         text[end:end + 8])
+                or re.match(r"\s+\d+\s+o'clock\b",
+                            text[end:end + 14])) and not \
+                re.match(r"\s+(19|20)\d\d\s+to\b",
+                         text[end:end + 12]) and \
+                (prev is None or prev[0].lower() not in (
+                    "starts", "start", "opens", "open",
+                    "begins", "begin", "valid", "effective")):
             issues.append(_issue(
                 start, end, w, "preposition", "en",
                 ["Since" if w[:1].isupper() else "since"],
@@ -16900,7 +16916,8 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low in ("we", "they", "you", "i") and nlow == "has":
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en", ["have"]))
-        if low in ("he", "she", "it") and nlow == "have":
+        if low in ("he", "she", "it") and nlow == "have" \
+                and _plow not in ("do", "does", "did"):
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en", ["has"]))
         # --- Subject-verb harder cases ----------------------------
@@ -16970,6 +16987,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             _sb41 < _t41[1] < _se41 and (
                 _t41[0].lower() in ("yesterday", "ago")
                 or (_t41[0].lower() == "last"
+                    and not (_k41 > 0 and tokens[_k41 - 1][0]
+                             .lower() in ("since", "from"))
                     and _k41 + 1 < len(tokens)
                     and tokens[_k41 + 1][0].lower() in (
                         "night", "week", "month", "year",
@@ -18109,12 +18128,15 @@ def _rule_issues(text: str, tokens, strict: bool,
             if any(i.start == (start if s0 is None else s0)
                    for i in issues):
                 return
+            _s0 = start if s0 is None else s0
             issues.append(_issue(
-                start if s0 is None else s0,
+                _s0,
                 end if e0 is None else e0,
-                text[start if s0 is None else s0:
-                     end if e0 is None else e0],
-                kind, "en", [_cap(fix) if fix else fix],
+                text[_s0:end if e0 is None else e0],
+                kind, "en",
+                [(fix.capitalize()
+                  if text[_s0:_s0 + 1].isupper() else fix)
+                 if fix else fix],
                 severity=sev))
         _months22 = ("january", "february", "march", "april",
                      "may", "june", "july", "august",
@@ -18432,6 +18454,73 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "homework"))) + 1:]):
                 _r22({"were": "was", "are": "is",
                       "have": "has"}[low], kind="grammar")
+        # Round 42d small: does + 3sg verb -> base (She
+        # does goes; does studies/plays = noun object
+        # stays), from + duration -> for / from + time
+        # point with present state -> since (starts from
+        # Monday, from morning to evening stay), in/on +
+        # last/next + time noun -> drop (in the last year,
+        # in last year's report stay).
+        if low in ("does", "do", "did") and nlow in \
+                EN_VERB_3SG and nlow not in (
+                    "studies", "plays", "works", "watches",
+                    "exercises", "questions", "records",
+                    "reports", "forms", "changes", "leaves",
+                    "lives", "does") and _plow not in (
+                    "what", "why", "how", "when", "where"):
+            _r22(EN_VERB_3SG[nlow], kind="grammar",
+                 s0=nxt[1], e0=nxt[2])
+        if low == "from" and nlow in (
+                "two", "three", "four", "five", "six",
+                "seven", "eight", "nine", "ten", "many",
+                "several") and _alow in (
+                "years", "months", "weeks", "days",
+                "hours") and not (
+                idx + 3 < len(tokens) and tokens[idx + 3][0]
+                .lower() == "to"):
+            _r22("for", kind="preposition")
+        if low == "from" and _plow not in (
+                "starts", "start", "started", "opens",
+                "open", "opened", "begins", "begin",
+                "began", "valid", "effective", "available",
+                "runs", "run", "validity") and (
+                nlow in ("morning", "evening", "january",
+                         "february", "march", "april", "may",
+                         "june", "july", "august", "september",
+                         "october", "november", "december",
+                         "monday",
+                         "tuesday", "wednesday", "thursday",
+                         "friday", "saturday", "sunday",
+                         "yesterday", "childhood")
+                or (nlow == "last" and _alow in (
+                    "year", "month", "week", "night"))
+                or re.match(r"\s+(19|20)\d\d\b",
+                            text[end:end + 8])) and not (
+                # range: from morning/2020 to ...
+                (tokens[idx + 2][0].lower() == "to"
+                 if idx + 2 < len(tokens) else False)
+                or re.match(r"\s+(19|20)\d\d\s+to\b",
+                            text[end:end + 12])) and any(
+                t[0].lower() in ("am", "is", "are", "has",
+                                 "have", "been")
+                or t[0].lower() in EN_VERB_3SG
+                or t[0].lower() in ("live", "lives",
+                                    "work", "works",
+                                    "wait", "waiting",
+                                    "stay", "stays",
+                                    "suffer", "suffering")
+                for t in tokens):
+            _r22("since", kind="preposition")
+        if low in ("in", "on") and nlow in ("last",
+                                            "next") \
+                and _alow in ("year", "month", "week",
+                              "night", "monday", "tuesday",
+                              "wednesday", "thursday",
+                              "friday", "saturday",
+                              "sunday") and not text[
+                    tokens[idx + 2][2]:tokens[idx + 2][2]
+                    + 2].startswith("'s"):
+            _r22("", kind="grammar", s0=start, e0=nxt[1])
         # Round 42b frame doubles, same clause only (comma
         # or sentence end stops the scan, so "Unless you
         # study, you will not fail" and "In case it rains,
@@ -19660,7 +19749,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                           "without", "between", "among",
                           "beside", "behind", "near") \
                     and _nl23 in ("she", "he", "they", "i",
-                                  "we") and _n2l23 != "who":
+                                  "we") and _n2l23 != "who" \
+                    and not any(ch.isdigit() for ch in
+                                text[_t23[2]:_n23[1]]):
                 _r23(_n23, {"she": "her", "he": "him",
                             "they": "them", "i": "me",
                             "we": "us"}[_nl23], "grammar")
