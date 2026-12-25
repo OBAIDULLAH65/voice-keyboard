@@ -23637,6 +23637,66 @@ def test_round43o_office_cycle7():
         c.set_languages([])
 
 
+
+def test_round43p_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She is less taller than me.", "less tall"),
+                ("He is less happier today.", "less happy"),
+                ("She sings most beautifully than her.", "more"),
+                ("I am much happy today.", "very"),
+                ("It is very much hot.", "very"),
+                ("She is more beautiful then her sister.", "than"),
+                ("This book is more interesting then that.", "than"),
+                ("This is different then that.", "than"),
+                ("Capable for doing this.", "of"),
+                ("She is able for doing it.", "able to do"),
+                ("The bottle is empty from water.", "of"),
+                ("Devoid from sense.", "of"),
+                ("Lacking from courage.", ""),
+                ("Different from than others.", "from"),
+                ("He came two days before.", "ago"),
+                ("I met him five years before.", "ago"),
+                ("Each man and woman were invited.", "was"),
+                ("Every boy and girl were absent.", "was"),
+                ("He as well as his friends were present.", "was"),
+                ("সে বললো সে আসবে।", "বলল"),
+                ("সে চললো বাড়ির দিকে।", "চলল"),
+                ("আমি হয়তো কাল হয়তো যাব।", ""),
+                ("অবশ্যই হয়তো সে আসবে।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "She is less tall than me.",
+                "She sings more beautifully than her.",
+                "I am very happy today.",
+                "It is very hot.",
+                "She is more beautiful than her sister.",
+                "Then she left.",
+                "Capable of doing this.",
+                "The bottle is empty of water.",
+                "Lacking courage, he left.",
+                "Different from others.",
+                "He came two days ago.",
+                "He had left two days before.",
+                "Finish it before Friday.",
+                "Each boy and girl was present.",
+                "Every boy and girl was present.",
+                "He as well as his friends was present.",
+                "They as well as he were present.",
+                "সে বলল সে আসবে।",
+                "সে হয়তো আসবে।",
+                "সে হলো শিক্ষক।",
+                "She is ready for work.",
+                "He is ready for school."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
