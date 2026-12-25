@@ -19240,6 +19240,31 @@ def test_round39z_twa_ible_small():
         c.set_languages([])
 
 
+def test_round40a_book_big_writing():
+    # Big book/literature cycle2: base-form wrong top1 +
+    # correct literary words FP; correct docs FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("শির্ষক", "শীর্ষক"), ("প্রকাশনি", "প্রকাশনী"),
+                ("জীবনি", "জীবনী"), ("নদিতীর", "নদীতীর"),
+                ("playwrite", "playwright")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "নদীতীরের গ্রামে জ্যোৎস্না রাতে নায়িকা পুরনো "
+                "পাণ্ডুলিপি খুলে বসল। কবিতার অন্ত্যমিল, অলঙ্কার "
+                "আর চিত্রকল্পে তার মনন জেগে উঠল। উপন্যাসের "
+                "পটভূমি ও চরিত্রায়ন পাঠককে মুগ্ধ করেছে।",
+                "The playwright shaped the protagonist through "
+                "foreshadowing and rhythm. A fairytale narrator "
+                "uses metaphor and imagery."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

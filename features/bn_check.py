@@ -4543,6 +4543,10 @@ BN_KNOWN_MISSPELLINGS = {
     # Round 39y education: সাক্ষরসহ wrong top1 pre
     # (সমাক্ষরসহ); সাক্ষর alone = literate, never mapped.
     "সাক্ষরসহ": "স্বাক্ষরসহ",
+    # Round 40a book/literature cycle2: base forms wrong
+    # top1 pre (শির্ষক->শিক্ষক, জীবনি->জীব নি).
+    "শির্ষক": "শীর্ষক", "প্রকাশনি": "প্রকাশনী",
+    "জীবনি": "জীবনী", "নদিতীর": "নদীতীর",
     # Round 39z (small): -ত্ব/-ত্য য়-drop + ঋ-written-ই in
     # নেতৃত্ব/পিতৃত্ব, wrong/unflagged pre; valid দাসত্ব/সত্ত্ব/
     # স্বত্ব/সত্তা never mapped.
@@ -6790,6 +6794,8 @@ EN_KNOWN_MISSPELLINGS = {
     "recieve": "receive", "seperate": "separate",
     "goverment": "government", "enviroment": "environment",
     "studing": "studying",
+    # Round 40a book/literature: playwrite flagged, no sugg. pre.
+    "playwrite": "playwright",
     # Round 39z: -ible for -able after -fer (unflagged pre).
     "preferible": "preferable", "referible": "referable",
     "inferible": "inferable", "conferible": "conferable",
