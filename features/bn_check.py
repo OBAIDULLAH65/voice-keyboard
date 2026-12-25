@@ -16988,7 +16988,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                                       "careful", "good", "bad",
                                       "beautiful", "important") \
                 and _plow not in ("accustomed", "used",
-                                  "adapted", "immune") \
+                                  "adapted", "immune",
+                                  "sensitive", "resistant",
+                                  "allergic", "prone") \
                 and not (prev is not None
                          and prev[0][:1].isupper()):
             issues.append(_issue(start, end, w, "homophone", "en",
@@ -30068,7 +30070,10 @@ def _bn_en_extra_issues(text, tokens):
         if lang == "en":
             if low in ("accompanied", "accompany",
                        "accompanies", "accompanying") \
-                    and _n(1) == "with":
+                    and _n(1) == "with" \
+                    and _n(2) not in ("me", "him", "her",
+                                      "us", "them",
+                                      "you"):
                 _swap(1, "by",
                       "Accompanied by বসে, "
                       "with নয়।")
@@ -31682,6 +31687,124 @@ def _bn_en_extra_issues(text, tokens):
                 and _n(3) == "languages":
             _one(1, "into",
                  "translated into হয়।")
+
+    # --- round 43d small: probe ~90 bn/en sentences, most
+    # caught pre; taught known with -> for, unable for
+    # gerund -> to verb, annoyed with + thing -> by,
+    # sick from fever/illness -> with, sensitive/equal
+    # with -> to, ask a favour to -> of, transitive
+    # advised/congratulated/welcomed/greeted/invited/
+    # notified/warned/threatened/reminded + to + pronoun
+    # drop to, heard/watched to drop to, looked the
+    # picture -> at, searched the key -> for, pronoun +
+    # married to drop to (was/got married to stays),
+    # divorced with + pronoun drop with, accompanied
+    # with + pronoun drop with (by-suggestion was wrong).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        _prev43d = words[i-1].lower() if i else ""
+        _pron43d = ("me", "him", "her", "us", "them",
+                    "you")
+        if lang != "en":
+            continue
+        if low == "known" and _n(1) == "with" \
+                and _n(2) in ("his", "her", "their",
+                              "its", "the"):
+            _one(1, "for", "known for হয়।")
+        if low == "unable" and _n(1) == "for" \
+                and _n(2).endswith("ing") \
+                and len(_n(2)) > 4:
+            _span(1, 2, "to " +
+                  {"coming": "come", "going": "go",
+                   "doing": "do", "attending": "attend",
+                   "joining": "join",
+                   "helping": "help"}.get(
+                       _n(2), _n(2)[:-3]),
+                  "unable to + verb হয়।")
+        if low == "annoyed" and _n(1) == "with" \
+                and _n(2) in ("the", "this", "that") \
+                and _n(3) in ("noise", "delay",
+                              "behaviour", "behavior",
+                              "traffic", "weather",
+                              "result", "mistake"):
+            _one(1, "by",
+                 "annoyed by + জিনিস হয়।")
+        if low == "sick" and _n(1) == "from" \
+                and _n(2) in ("fever", "cold",
+                              "illness", "disease",
+                              "flu"):
+            _one(1, "with", "sick with হয়।")
+        if low in ("sensitive", "equal") \
+                and _n(1) == "with":
+            _one(1, "to", low + " to হয়।")
+        if low in ("ask", "asked", "asks") \
+                and _n(1) in ("a", "one") \
+                and _n(2) in ("favour", "favor") \
+                and _n(3) == "to":
+            _one(3, "of",
+                 "ask a favour of হয়।")
+        if low in ("advised", "congratulated",
+                   "welcomed", "greeted", "invited",
+                   "notified", "warned", "threatened",
+                   "reminded") \
+                and _n(1) == "to" \
+                and _n(2) in _pron43d:
+            _drop(1, low + " someone হয়, to লাগে না।")
+        if low in ("heard", "watched") \
+                and _n(1) == "to" \
+                and _n(2) in ("the", "a", "an",
+                              "this", "that"):
+            _drop(1, low + " something হয়, to লাগে না।")
+        if low == "looked" and _n(1) == "the" \
+                and _n(2) in ("picture", "photo",
+                              "photograph", "painting",
+                              "board", "sky", "moon"):
+            _span(1, 1, "at the",
+                  "looked at the হয়।")
+        if low in ("searched", "searching") \
+                and _n(1) == "the" \
+                and _n(2) in ("key", "keys", "book",
+                              "phone", "wallet",
+                              "money", "bag", "pen",
+                              "document", "file"):
+            _span(1, 1, "for the",
+                  "searched for the হয়।")
+        if low == "married" and _n(1) == "to" \
+                and _prev43d in ("he", "she", "they",
+                                 "i", "we", "you"):
+            _drop(1, "married someone হয়, to লাগে না।")
+        if low == "divorced" and _n(1) == "with" \
+                and _n(2) in _pron43d:
+            _drop(1, "divorced someone হয়।")
+        if low == "accompanied" and _n(1) == "with" \
+                and _n(2) in _pron43d:
+            _drop(1, "accompanied someone হয়।")
 
     return issues
 
