@@ -23516,6 +23516,59 @@ def test_round43m_factory_cycle7():
         c.set_languages([])
 
 
+def test_round43n_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Students will give exams in June.", "take exams"),
+                ("She will give exam tomorrow.", "take an exam"),
+                ("I have a doubt about this matter.", "question"),
+                ("I have doubt about it.", "a question"),
+                ("The train will arrive in 5 pm.", "at"),
+                ("Class starts in 9 am.", "at"),
+                ("Please wait for sometime.", "a while"),
+                ("Please wait sometime.", "a while"),
+                ("She is having three sisters.", "has"),
+                ("I am more happy today.", "happier"),
+                ("The weather is more hot today.", "hotter"),
+                ("Five thousand taka are needed.", "is"),
+                ("He came to office by walk.", "on foot"),
+                ("সে গতকাল স্কুলে যায়নি ছিল।", ""),
+                ("তিনি সভায় উপস্থিত ছিলেন আছে।", ""),
+                ("তুমি কি খেয়েছো কি?", ""),
+                ("তুমি কোথায় যাবে কি?", ""),
+                ("Ten lakh taka were spent.", "was")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Students will take exams in June.",
+                "I have doubts about this matter.",
+                "I have a question about this matter.",
+                "The train will arrive at 5 pm.",
+                "I will come in 5 minutes.",
+                "Please come sometime tomorrow.",
+                "Please wait a while.",
+                "She has three sisters.",
+                "We are having lunch now.",
+                "I am happier today.",
+                "I am more tired today.",
+                "She sings more beautifully than her.",
+                "Five thousand taka is needed.",
+                "He came to office on foot.",
+                "সে গতকাল স্কুলে যায়নি।",
+                "তিনি সভায় উপস্থিত ছিলেন।",
+                "তুমি কি খেয়েছো?",
+                "তুমি যাবে কি?",
+                "সে আমার চেয়ে বেশি বড়।",
+                "Ten lakh taka was spent.",
+                "সে আমার চেয়ে বেশি টাকা পেয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

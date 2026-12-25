@@ -866,3 +866,6 @@ maghrib
 janaza
 juma
 dua
+# 43n BD money units (lakh/crore FP)
+lakh
+crore
