@@ -4607,6 +4607,11 @@ BN_KNOWN_MISSPELLINGS = {
     "সবাইরা": "সবাই", "সকলেরা": "সকলে", "কেউরা": "কেউ",
     "যায়গাটা": "জায়গাটা", "যায়গার": "জায়গার",
     "যায়গাতে": "জায়গাতে",
+    # 2026-12-25 38y big-writing (leave application):
+    # শ্রেনী for শ্রেণী, জর for জ্বর (fever) top-1 fixes.
+    "শ্রেনী": "শ্রেণী", "শ্রেনীর": "শ্রেণীর",
+    "শ্রেনীতে": "শ্রেণীতে", "শ্রেনীকে": "শ্রেণীকে",
+    "জর": "জ্বর", "জরে": "জ্বরে", "জরের": "জ্বরের",
 }
 BN_KNOWN_MISSPELLINGS = {
     _norm_bn(k): _norm_bn(v)
@@ -10255,7 +10260,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                         _norm_bn(x) for x in (
                             "জন", "টি", "টা", "খানা"))) \
                     and (_prev20 in _SUBJ20 or _bpos20 == 1)
-                if _pat_a20 or _pat_b20:
+                # 38y: a comma/দাঁড়ি before this noun starts
+                # a new clause; its subject is not a recipient
+                # (মা জ্বরে আক্রান্ত, ডাক্তার বলেছেন ...).
+                _break20 = _pos20 is not None and _pos20 > 0 \
+                    and any(ch in text[tokens[_pos20 - 1][2]:
+                                       start]
+                            for ch in ",।.!?;")
+                if (_pat_a20 or _pat_b20) and not _break20:
                     _r18bn(w + "কে", "grammar")
             # Honorific subject + non-honorific past verb:
             # প্রধান শিক্ষক বক্তব্য দিল -> দিলেন (warning).
@@ -10264,15 +10276,41 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "স্যার", "মন্ত্রী", "প্রধানমন্ত্রী",
                 "রাষ্ট্রপতি", "বিচারক", "ইমাম", "দাদা",
                 "নানা", "চাচা", "মামা", "চেয়ারম্যান",
-                "পরিচালক", "অধ্যক্ষ", "প্রধান")}
+                "পরিচালক", "অধ্যক্ষ", "প্রধান",
+                "মহোদয়", "জনাব", "ম্যাডাম")}
             _HONV20 = {_norm_bn(x) for x in (
                 "দিল", "গেল", "এল", "বলল", "করল", "দেখল",
                 "শুনল", "পড়ল", "লিখল", "বসল", "উঠল",
                 "নামল", "চলল", "কিনল", "আনল", "নিল",
                 "পেল", "ধরল", "রাখল", "পাঠাল", "জানাল",
-                "খেলল", "দৌড়াল", "হাঁটল", "ছাড়ল")}
-            if nw in _HONV20 and _bn_sent & _HON20 and not (
-                    _bn_sent & {_norm_bn(x) for x in (
+                "খেলল", "দৌড়াল", "হাঁটল", "ছাড়ল",
+                # 38y: perfect -েছে too (ডাক্তার বলেছে ->
+                # বলেছেন in a leave application).
+                "বলেছে", "করেছে", "দিয়েছে", "গেছে",
+                "এসেছে", "দেখেছে", "শুনেছে", "পড়েছে",
+                "লিখেছে", "বসেছে", "উঠেছে", "নিয়েছে",
+                "পেয়েছে", "ধরেছে", "রেখেছে", "পাঠিয়েছে",
+                "জানিয়েছে", "খেলেছে", "ছেড়েছে", "কিনেছে",
+                "এনেছে", "জানালো")}
+            # 38y: sentence-local (a যে/সে in an earlier
+            # sentence of a long application must not block).
+            _lo20 = idx
+            while _lo20 > 0 and not any(
+                    ch in text[tokens[_lo20 - 1][2]:
+                               tokens[_lo20][1]]
+                    for ch in "।.!?"):
+                _lo20 -= 1
+            _hi20 = idx
+            while _hi20 + 1 < len(tokens) and not any(
+                    ch in text[tokens[_hi20][2]:
+                               tokens[_hi20 + 1][1]]
+                    for ch in "।.!?"):
+                _hi20 += 1
+            _sent20 = {_norm_bn(t[0])
+                       for t in tokens[_lo20:_hi20 + 1]
+                       if t[3] == "bn"}
+            if nw in _HONV20 and _sent20 & _HON20 and not (
+                    _sent20 & {_norm_bn(x) for x in (
                         "সে", "তারা", "ছাত্র", "ছেলে",
                         "মেয়ে", "বন্ধু", "ভাই", "বোন",
                         # 2026-12-23e: honorific noun in a
@@ -10281,8 +10319,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "যে")}) and not any(
                         t.endswith(_norm_bn("রা"))
                         and t[:-2] not in _HON20
-                        for t in _bn_sent):
-                _r18bn(w + "েন", "subject-verb")
+                        for t in _sent20):
+                _r18bn(w + ("ন" if nw.endswith(
+                    _norm_bn("েছে")) else "েন")
+                    if nw != _norm_bn("জানালো")
+                    else "জানালেন", "subject-verb")
 
             # --- Round 21 bn: case omission in fresh frames ---
             # Locative/instrumental -এ/-য়/-তে dropped before
@@ -10757,6 +10798,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                                         "হয়", "দিই",
                                         "নিই", "পাই")}
                                 for t in tokens[idx + 1:]))):
+                    fix = None
+                # 38y: ছুটি the noun 'leave' (আপনি ছুটি নিন,
+                # তিনি ছুটি নিয়েছেন, তিন দিনের ছুটি মঞ্জুর
+                # করলে) is not আমি ছুটি 'I run'; verb ছুটি is
+                # sentence-final (আমি মাঠে ছুটি।).
+                if nw == _norm_bn("ছুটি") and nxt is not None \
+                        and _norm_bn(nxt[0]) not in {
+                            _norm_bn(x) for x in ("না", "কি", "কী")}:
+                    fix = None
+                # 38y: conditional -লে with a main verb after
+                # it is person-invariant (আপনি ছুটি মঞ্জুর
+                # করলে কৃতজ্ঞ থাকব); sentence-final আপনি
+                # করলে। still flags as past.
+                if nw in {_norm_bn(x) for x in (
+                        "করলে", "দিলে", "হলে", "গেলে", "বললে",
+                        "আসলে", "দেখলে", "শুনলে", "পড়লে",
+                        "লিখলে", "থাকলে", "পারলে", "চাইলে",
+                        "পেলে", "নিলে", "কিনলে", "বসলে",
+                        "উঠলে", "চললে", "ফিরলে", "জানলে",
+                        "বুঝলে", "শিখলে", "মানলে", "ভাবলে",
+                        "ধরলে", "রাখলে", "ডাকলে", "ছাড়লে",
+                        "খেললে")} and nxt is not None:
                     fix = None
                 if fix:
                     issues.append(_issue(
@@ -17243,7 +17306,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "চললে", "ফিরলে", "হাসলে", "কাঁদলে", "নাচলে",
                     "ঘুমালে", "জানলে", "বুঝলে", "শিখলে", "মানলে",
                     "ভাবলে", "ধরলে", "রাখলে", "ডাকলে", "কাটলে",
-                    "ছাড়লে", "খেলে", "রাঁধলে", "আঁকলে")}
+                    "ছাড়লে", "খেলে", "রাঁধলে", "আঁকলে",
+                    # 38y: sadhu conditionals too (আমাকে ছুটি
+                    # মঞ্জুর করিলে ... is object+conditional,
+                    # আমাকে must not flag as আমি).
+                    "করিলে", "হইলে", "বলিলে", "আসিলে",
+                    "দেখিলে", "শুনিলে", "পড়িলে", "লিখিলে",
+                    "খেলিলে", "থাকিলে", "পারিলে", "চাহিলে",
+                    "পাইলে", "কিনিলে", "বসিলে", "উঠিলে",
+                    "নামিলে", "চলিলে", "ফিরিলে", "হাসিলে",
+                    "কাঁদিলে", "নাচিলে", "ঘুমাইলে", "জানিলে",
+                    "বুঝিলে", "শিখিলে", "মানিলে", "ভাবিলে",
+                    "ধরিলে", "রাখিলে", "ডাকিলে", "কাটিলে",
+                    "ছাড়িলে", "রাঁধিলে", "আঁকিলে")}
                     for x in _rest13)
                 if _cond13 or _w13[1] in {_norm_bn(x) for x in (
                         "ছাড়া", "বিনা", "নিয়ে", "দিয়ে", "কাছে",
