@@ -26104,6 +26104,57 @@ def test_round45a_factory_cycle9():
     finally:
         c.set_languages([])
 
+def test_round45b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Do she like tea?",
+                "Does they play daily?",
+                "Did you went?",
+                "Where did you went?",
+                "Have you went there?",
+                "Has she wrote it?",
+                "Himself did the work.",
+                "Myself went there.",
+                "She did it quick.",
+                "Come quick please.",
+                "She left in evening.",
+                "We met at yesterday evening.",
+                "She wished to me good luck.",
+                "The both boys came.",
+                "Both the two girls left.",
+                "All the three men came.",
+                "No one of them came.",
+                "সব শিক্ষকগণ উপস্থিত ছিলেন।",
+                "অনেক মানুষগণ এসেছিল।",
+                "সে হয়তো আসতে পারে সম্ভবত।",
+                "আমি প্রায় প্রায়ই যাই।"):
+            assert c.check(bad), bad
+        for good in (
+                "Does she like tea?",
+                "Do they play daily?",
+                "Did you go?",
+                "Have you gone there?",
+                "Has she written it?",
+                "He himself did the work.",
+                "I did it myself.",
+                "She did it quickly.",
+                "Come quickly please.",
+                "She left in the evening.",
+                "We met yesterday evening.",
+                "She wished me good luck.",
+                "I request you to grant me leave.",
+                "Both the boys came.",
+                "All the men came.",
+                "None of them came.",
+                "শিক্ষকগণ উপস্থিত ছিলেন।",
+                "সে হয়তো আসতে পারে।",
+                "আমি প্রায়ই যাই।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
