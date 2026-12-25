@@ -26412,3 +26412,69 @@ def test_round45g_newspaper_cycle9():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is resembling her mother.",
+                "He is still yet to arrive home.",
+                "As soon as she called, then we left.",
+                "He is the oldest of the two brothers.",
+                "She showed a great patience in trouble.",
+                "They were discussing about the plan.",
+                "This is the man whom I think is honest.",
+                "Whom do you think will win today?",
+                "This is the car what he bought.",
+                "I know the reason why did she leave.",
+                "He asked me that where she lived.",
+                "Today weather is very cold.",
+                "Last day she came to our house.",
+                "Next day he will visit us.",
+                "He came before three days ago.",
+                "I will finish it after three days.",
+                "She would prefer coffee rather tea.",
+                "Both he as well as she came.",
+                "সে কাল এসেছে গতকাল।",
+                "আমি এখন গতকাল বাড়ি যাচ্ছি।",
+                "শিক্ষকরা ক্লাসে এসেছে।",
+                "অনেকগুলো বইটি টেবিলে আছে।",
+                "সবসময় সবসময় তিনি দেরি করেন।",
+                "সে খুব খুব খুব ভালো ছেলে।",
+                "তার তার কলমটা ভেঙে গেছে।",
+                "সে গান গাইতে পারে পারে।",
+                "বৃষ্টি সারাদিন ধরে ধরে পড়ছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "She resembles her mother.",
+                "He is yet to arrive home.",
+                "As soon as she called, we left.",
+                "He is the older of the two brothers.",
+                "She showed great patience in trouble.",
+                "They were discussing the plan.",
+                "Who do you think will win today?",
+                "This is the car that he bought.",
+                "I know the reason why she left.",
+                "He asked me where she lived.",
+                "Today's weather is very cold.",
+                "Yesterday she came to our house.",
+                "Tomorrow he will visit us.",
+                "He came three days ago.",
+                "I will finish it in three days.",
+                "She would prefer coffee to tea.",
+                "Both he and she came.",
+                "সে গতকাল এসেছে।",
+                "শিক্ষকরা ক্লাসে এসেছেন।",
+                "ছাত্ররা ক্লাসে এসেছে।",
+                "অনেকগুলো বই টেবিলে আছে।",
+                "সবসময় তিনি দেরি করেন।",
+                "সে খুব খুব ভালো ছেলে।",
+                "তার কলমটা ভেঙে গেছে।",
+                "কার কার বই এগুলো?",
+                "কী কী কিনলে?",
+                "কোন কোন বই পড়েছ?",
+                "কোথায় কোথায় গিয়েছিলে?"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
