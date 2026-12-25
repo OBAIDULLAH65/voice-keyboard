@@ -23792,6 +23792,53 @@ def test_round43r_small():
         c.set_languages([])
 
 
+
+def test_round43s_business_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The goods will dispatched tomorrow.",
+                 "will be"),
+                ("Payment is due from date of invoice.",
+                 "from the"),
+                ("We received it and same has been noted.",
+                 "it"),
+                ("Our price is competitive than others.",
+                 "more competitive"),
+                ("This offer is valid till stock lasts.",
+                 "while stocks last"),
+                ("Goods arrived but quantity was short.",
+                 "the quantity"),
+                ("We regret to inform that it is delayed.",
+                 "inform you"),
+                ("We assure you our best service.",
+                 "assure you of"),
+                ("Please place order with us.", "place an"),
+                ("Kindly settle the dues at earliest.",
+                 "at the")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The goods will be dispatched tomorrow.",
+                "Payment is due from the date of invoice.",
+                "Our price is more competitive than others.",
+                "This offer is valid while stocks last.",
+                "Goods arrived but the quantity was short.",
+                "We regret to inform you that it is delayed.",
+                "We assure you of our best service.",
+                "Please place an order with us.",
+                "Kindly settle the dues at the earliest.",
+                "The same has been noted.",
+                "Please inform the manager that we called.",
+                "আমরা গার্মেন্টস এক্সেসরিজ সরবরাহ করি।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

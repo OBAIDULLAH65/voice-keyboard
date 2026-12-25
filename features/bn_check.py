@@ -34684,6 +34684,80 @@ def _teaching_23z_issues(text, tokens):
                 severity="warning",
                 explanation="It is বোঝালে it's হয়; "
                             "its মানে তার।"))
+    # --- round 43s BUSINESS cycle7 big-writing: will
+    # dispatched, from date of, and same has, competitive
+    # than, till stock lasts, but quantity was, inform
+    # that, assure you our, place order, at earliest.
+    # FP: will be dispatched, from the date, more
+    # competitive, while stocks last, the quantity was,
+    # inform you that, assure you of, place an order,
+    # at the earliest, same has (sentence start noun use
+    # guarded by 'and').
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if low in ("will", "shall") and _n(1) in (
+                "dispatched", "shipped", "delivered",
+                "sent", "paid", "credited", "refunded",
+                "processed", "confirmed", "supplied"):
+            _one(0, low + " be",
+                 "will be dispatched হয়।")
+        if low == "from" and _n(1) == "date" \
+                and _n(2) == "of":
+            _one(0, "from the", "from the date of হয়।")
+        if low == "same" and _n(-1) == "and" and _n(1) in (
+                "has", "have", "is", "was", "will"):
+            _one(0, "it", "and it has been হয়।")
+        if low in ("competitive", "attractive",
+                   "affordable", "reasonable",
+                   "economical") and _n(1) == "than" \
+                and _n(-1) in ("is", "are", "was", "were",
+                               "seems", "be"):
+            _one(0, "more " + low,
+                 "more competitive than হয়।")
+        if low in ("till", "until") and _n(1) == "stock" \
+                and _n(2) == "lasts":
+            _span(0, 2, "while stocks last",
+                  "while stocks last হয়।")
+        if low in ("quantity", "quality", "amount") \
+                and _n(-1) in ("but", "and") and _n(1) in (
+                "was", "is", "were", "are"):
+            _one(0, "the " + low,
+                 "the quantity was হয়।")
+        if low == "inform" and _n(-1) == "to" \
+                and _n(1) == "that":
+            _one(0, "inform you",
+                 "inform you that হয়।")
+        if low == "assure" and _n(1) in (
+                "you", "us", "them") and _n(2) in (
+                "our", "my", "their", "his", "her",
+                "full", "best"):
+            _span(0, 1, "assure " + _n(1) + " of",
+                  "assure you of our হয়।")
+        if low in ("place", "places", "placed") \
+                and _n(1) == "order":
+            _one(0, low + " an", "place an order হয়।")
+        if low == "at" and _n(1) == "earliest":
+            _one(0, "at the", "at the earliest হয়।")
+
     return issues
 
 
