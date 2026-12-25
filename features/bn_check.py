@@ -15874,7 +15874,13 @@ def _rule_issues(text: str, tokens, strict: bool,
         # ordered for + a/the -> ordered a/the
         if low == "for" and _plow in (
                 "ordered", "order", "orders", "requested",
-                "request") and nlow in ("a", "an", "the"):
+                "request") and nlow in ("a", "an", "the") \
+                and not (idx >= 2 and tokens[idx - 2][0]
+                         .lower() in (
+                             "is", "are", "was", "were",
+                             "be", "been", "donations",
+                             "donation", "help", "support",
+                             "assistance")):
             _r18("", "preposition")
         # gerund verbs + to + verb -> -ing (past forms too)
         if low == "to" and _plow in (
@@ -28945,7 +28951,11 @@ def _bn_en_extra_issues(text, tokens):
             nlow = nxt_w.lower()
             prev_w = words[i - 1].lower() if i else ""
             if low in ("requested", "requesting") and \
-                    nlow == "for" and nxt_tok:
+                    nlow == "for" and nxt_tok and \
+                    prev_w not in ("is", "are", "was", "were",
+                                   "be", "been", "donations",
+                                   "donation", "help", "support",
+                                   "assistance"):
                 issues.append(_issue(
                     st, nxt_tok[2], w + " " + nxt_w,
                     "grammar", "en", [low],
@@ -32530,6 +32540,126 @@ def _bn_en_extra_issues(text, tokens):
             _one(1, "the truth",
                  "told the truth হয়।")
 
+
+    # --- round 43k BIG-WRITING religious cycle6: original
+    # bn মসজিদ নোটিশ/ওয়াজ + en sermon/notice planted errors
+    # mostly missed pre; taught pray for forgive -> to
+    # forgive, thank to Allah -> thank, he/she ... and pray
+    # -> prays, join in the dua -> join the, sins done ->
+    # drop done, is month of -> is a month of, very much
+    # informative -> very, gathered here for listen -> to
+    # listen, reads/recited Quran -> the Quran, Magrib ->
+    # Maghrib, bn নামাজ পরেন -> পড়েন. FP fixes: Fajr/
+    # Maghrib/janaza/juma/dua + শরীক in extra lists,
+    # passive donations/help are requested for, নামাজ পরে
+    # (after prayer) not flagged. Guards: thanks to Allah,
+    # pray for forgiveness/him, they ... and help, নামাজ
+    # পরে/নামাজের পরে, requested for leave (active).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            _namaj43k = {"পরেন": "পড়েন", "পরি": "পড়ি",
+                         "পরো": "পড়ো", "পরলেন": "পড়লেন",
+                         "পরলাম": "পড়লাম",
+                         "পরতেন": "পড়তেন",
+                         "পরবেন": "পড়বেন"}
+            if w == "নামাজ" and words[i+1:i+2] and \
+                    words[i+1] in _namaj43k:
+                _one(1, _namaj43k[words[i+1]],
+                     "নামাজ পড়েন হয়, পরেন (পোশাক) "
+                     "নয়।")
+            continue
+        if lang != "en":
+            continue
+        if low == "for" and _n(1) in (
+                "forgive", "help", "guide", "protect",
+                "bless", "heal", "save", "grant") and any(
+                _n(-k) in ("pray", "prays", "prayed",
+                           "praying") for k in (1, 2, 3, 4)):
+            _one(0, "to",
+                 "pray to Allah to forgive us হয়।")
+        if low in ("thank", "thanked", "thanking") \
+                and _n(1) == "to" and _n(2) in (
+                "allah", "god", "him", "her", "them",
+                "you", "the"):
+            _drop(1, "thank Allah হয়, thank to নয়।")
+        _v43k = {"pray": "prays", "go": "goes",
+                 "come": "comes", "read": "reads",
+                 "write": "writes", "work": "works",
+                 "live": "lives", "study": "studies",
+                 "teach": "teaches", "play": "plays",
+                 "sing": "sings", "help": "helps",
+                 "fast": "fasts", "recite": "recites"}
+        if low == "and" and _n(1) in _v43k:
+            _prev43k = [_n(-k) for k in range(1, 9)]
+            if any(x in ("he", "she", "it")
+                   for x in _prev43k) and not any(
+                    x in ("they", "we", "you", "i")
+                    for x in _prev43k[:4]) and any(
+                    x in ("is", "was", "has") or
+                    x.endswith("s") for x in _prev43k):
+                _one(1, _v43k[_n(1)],
+                     "He is kind and prays হয়।")
+        if low == "join" and _n(1) == "in" \
+                and _n(2) == "the" and _n(3) in (
+                "dua", "prayer", "janaza"):
+            _drop(1, "join the dua হয়।")
+        if low in ("sins", "mistakes") \
+                and _n(1) == "done" and (
+                i + 2 >= len(words) or
+                words[i+2][:1].isupper()):
+            _drop(1, "our sins হয়, sins done নয়।")
+        if low == "is" and _n(1) in (
+                "month", "day", "time", "symbol",
+                "source") and _n(2) == "of":
+            _one(1, "a " + _n(1),
+                 "is a month of patience হয়।")
+        if low == "much" and _n(-1) == "very" \
+                and _n(1) in ("informative", "beneficial",
+                              "interesting", "valuable",
+                              "effective", "inspiring",
+                              "meaningful"):
+            _drop(0, "very informative হয়, very much "
+                     "informative নয়।")
+        if low == "for" and _n(-1) in ("here", "there") \
+                and _n(-2) in ("gathered", "came", "went",
+                               "come", "go", "gather") \
+                and _n(1) in ("listen", "see", "learn",
+                              "attend", "join", "pray",
+                              "meet", "visit", "study",
+                              "work"):
+            _one(0, "to",
+                 "gathered here to listen হয়।")
+        if low in ("read", "reads", "recite", "recited",
+                   "recites", "memorise", "memorised",
+                   "memorize", "memorized") \
+                and _n(1) == "quran":
+            _one(1, "the Quran",
+                 "reads the Quran হয়।")
+        if low == "magrib":
+            _one(0, "Maghrib" if w[:1].isupper()
+                 else "maghrib",
+                 "Maghrib বানান হয়।")
+
     return issues
 
 
@@ -33065,6 +33195,23 @@ class BnEnChecker:
                       if not (i.start in _dream_last
                               and i.suggestions
                               == ["lasted"])]
+        # Round 43k FP fix: নামাজ পরে = after the prayer
+        # (নামাজ পড়ে, having prayed, is also correct), so
+        # পরে after নামাজ must never be flagged.
+        # Sentence-final নামাজ পরে is the verb (পড়ে,
+        # সে নামাজ পরে) and stays flagged; only
+        # mid-sentence পরে (after the prayer) is clean.
+        _namaj_pore = {tokens[k + 1][1]
+                       for k in range(len(tokens) - 2)
+                       if tokens[k][0] == "নামাজ"
+                       and tokens[k + 1][0] == "পরে"
+                       and not any(ch in "।.!?"
+                                   for ch in text[
+                                       tokens[k + 1][2]:
+                                       tokens[k + 2][1]])}
+        if _namaj_pore:
+            issues = [i for i in issues
+                      if i.start not in _namaj_pore]
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).

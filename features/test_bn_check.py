@@ -23344,6 +23344,81 @@ def test_round43j_small():
         c.set_languages([])
 
 
+def test_round43k_religious_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("We pray to Allah for forgive us.", "to"),
+                ("I pray for guide me always.", "to"),
+                ("We should thank to Allah for "
+                 "everything.", ""),
+                ("She thanked to the teacher.", ""),
+                ("He is a religious person and pray "
+                 "five times a day.", "prays"),
+                ("She reads the Quran and recite "
+                 "daily.", "recites"),
+                ("Everyone is invited to join in "
+                 "the dua.", ""),
+                ("Please join in the prayer.", ""),
+                ("We seek forgiveness for our sins "
+                 "done.", ""),
+                ("He regrets the mistakes done.", ""),
+                ("Ramadan is month of patience.",
+                 "a month"),
+                ("The lecture was very much "
+                 "informative.", ""),
+                ("The talk was very much inspiring.",
+                 ""),
+                ("We gathered here for listen to "
+                 "the lecture.", "to"),
+                ("They came here for learn Arabic.",
+                 "to"),
+                ("She reads Quran every day.",
+                 "the Quran"),
+                ("He recited Quran beautifully.",
+                 "the Quran"),
+                ("The Magrib prayer is at sunset.",
+                 "Maghrib"),
+                ("তিনি প্রতিদিন নামাজ পরেন।",
+                 "পড়েন"),
+                ("আমি ফজরের নামাজ পরি।", "পড়ি")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Thanks to Allah, we are safe.",
+                "We pray for forgiveness.",
+                "We pray for him every day.",
+                "Thank Allah for everything.",
+                "He is kind and helps everyone.",
+                "They are kind and help everyone.",
+                "I am a student and study hard.",
+                "Join the dua after prayer.",
+                "We seek forgiveness for our sins.",
+                "Ramadan is a month of patience.",
+                "The lecture was very informative.",
+                "We gathered here to listen.",
+                "She reads the Quran every day "
+                "after Fajr.",
+                "The Maghrib prayer is at sunset.",
+                "The janaza prayer will be held "
+                "after Juma.",
+                "Donations are requested for the "
+                "orphan children.",
+                "Help is requested for the flood "
+                "victims.",
+                "নামাজ পরে তিনি বাড়ি গেলেন।",
+                "তিনি নামাজের পরে দোয়া করেন।",
+                "সবাই মিলে দোয়ায় শরীক হোন।",
+                "তিনি প্রতিদিন পাঁচ ওয়াক্ত নামাজ "
+                "পড়েন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

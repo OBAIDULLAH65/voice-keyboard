@@ -860,3 +860,9 @@ mashallah
 vide
 rote
 salam
+# 43k religious terms (Fajr/Maghrib FP)
+fajr
+maghrib
+janaza
+juma
+dua
