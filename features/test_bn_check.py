@@ -23890,6 +23890,63 @@ def test_round43t_small():
         c.set_languages([])
 
 
+
+def test_round43u_education_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Students must submit assignment by Friday.",
+                 "submit the"),
+                ("Submit application within Monday.", "by"),
+                ("Students are requested to bring admit card.",
+                 "bring your"),
+                ("Examinees must reach centre before 30 minutes.",
+                 "30 minutes early"),
+                ("Phones are prohibited in exam hall.",
+                 "in the"),
+                ("He copied in the exam.", "cheated"),
+                ("He is first boy of the class.", "the first"),
+                ("I will give SSC exam this year.", "take"),
+                ("He appeared in the HSC examination.", "for"),
+                ("He is studying in Dhaka University.", "at"),
+                ("I want to take admission in this college.",
+                 "be admitted to"),
+                ("She secured highest marks in class.",
+                 "the highest"),
+                ("Admission test will be held on Monday.",
+                 "The admission")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Students must submit the assignment by Friday.",
+                "Submit the application within two days.",
+                "Students are requested to bring your admit card.",
+                "Examinees must reach the centre 30 minutes early.",
+                "Phones are prohibited in the exam hall.",
+                "He copied the notes in class.",
+                "He is the first boy of the class.",
+                "I will take the SSC exam this year.",
+                "He appeared for the HSC examination.",
+                "He appeared in court yesterday.",
+                "He is studying at Dhaka University.",
+                "He is studying in Dhaka now.",
+                "He is studying in the library.",
+                "I want to be admitted to this college.",
+                "She secured the highest marks in class.",
+                "The admission test will be held on Monday.",
+                "Admission test notice for students.",
+                "I have a question about this sum.",
+                "There is doubt in his mind.",
+                "পরীক্ষা আগামীকাল অনুষ্ঠিত হবে।",
+                "তিনি আমাদের স্কুলের প্রধান শিক্ষক।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
