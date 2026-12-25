@@ -10850,11 +10850,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "পরতে": "পড়তে", "পরুন": "পড়ুন",
                        "পরা": "পড়া", "পরবেন": "পড়বেন",
                        "পরবে": "পড়বে"}
+            # object noun must sit within the previous two
+            # tokens: a garment elsewhere in the sentence
+            # (পোশাক পরে বই পড়তে বসেছে) is not this verb's
+            # object and must stay clean (41y FP fix).
+            _por_prev = {_pw}
+            if idx >= 2:
+                _por_prev.add(_norm_bn(tokens[idx - 2][0]))
             if w in _POR19 and _nw2 not in {
                     _norm_bn(x) for x in (
                         "গেছে", "গেল", "গেলেন", "যায়",
                         "যাবে", "গিয়ে", "যেতে")} \
-                    and _bn_sent & {
+                    and _por_prev & {
                     _norm_bn(x) for x in (
                         "জামা", "শাড়ি", "পাঞ্জাবি", "টুপি",
                         "চশমা", "জুতা", "জুতো", "পোশাক",
@@ -10866,7 +10873,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "লুঙ্গি", "ধুতি", "বোরকা", "হিজাব",
                         "ওড়না", "স্কার্ফ", "বেল্ট", "টাই")}:
                 _r18bn(_POR19[w], "confusable")
-            if w in _POR19B and _bn_sent & {
+            if w in _POR19B and _por_prev & {
                     _norm_bn(x) for x in (
                         "বই", "পত্রিকা", "গল্প", "উপন্যাস",
                         "কবিতা", "চিঠি", "কাগজ", "প্রবন্ধ",
