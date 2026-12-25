@@ -18363,6 +18363,75 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low == "too" and _alow == "that" and nlow not in (
                 "much", "many", "far"):
             _r22("so", kind="grammar")
+        # Round 42c newspaper/media big-writing cycle5:
+        # be + intransitive past (was died/arrived/
+        # happened/occurred -> died...); it's + noun ->
+        # its (it's raining/a good day stay); in/on +
+        # tomorrow/yesterday/today drop prep (tomorrow's
+        # paper stays); uncountable + were/are/have ->
+        # was/is/has (furniture/equipment/luggage).
+        if low in ("am", "is", "are", "was", "were") and \
+                nlow in ("died", "arrived", "happened",
+                         "occurred", "appeared",
+                         "disappeared"):
+            _r22(nlow, kind="grammar", s0=start,
+                 e0=nxt[2])
+        if low == "it's" and nlow in (
+                "report", "decision", "name", "title",
+                "price", "value", "size", "colour",
+                "color", "quality", "condition",
+                "position", "role", "duty", "effect",
+                "impact", "result", "future", "history",
+                "population", "area", "capital",
+                "language", "culture", "economy",
+                "government", "people", "leader",
+                "office", "policy", "plan", "programme",
+                "program", "meeting", "member",
+                "members", "headquarters", "branch",
+                "responsibility", "importance",
+                "meaning", "purpose", "contents",
+                "cover", "front", "back", "side"):
+            _r22("its", kind="grammar")
+        if low in ("in", "on") and nlow in (
+                "tomorrow", "yesterday", "today") and \
+                _plow not in ("operated", "depended",
+                              "relied", "focused",
+                              "commented", "reported",
+                              "worked", "insisted",
+                              "decided", "agreed"):
+            _r22("", kind="grammar",
+                 s0=start, e0=nxt[1])
+        if low in ("furniture", "equipment", "luggage",
+                   "baggage", "machinery", "scenery",
+                   "poetry", "jewellery", "jewelry",
+                   "stationery", "homework", "advice",
+                   "information", "news") and nlow in (
+                "were", "are", "have") and _plow != "of":
+            _r22({"were": "was", "are": "is",
+                  "have": "has"}[nlow], kind="grammar",
+                 s0=nxt[1], e0=nxt[2])
+        if low in ("were", "are", "have") and idx >= 2:
+            _prev42c = [t[0].lower()
+                        for t in tokens[max(0, idx - 4):idx]]
+            if any(x in ("furniture", "equipment",
+                         "luggage", "baggage",
+                         "machinery", "scenery",
+                         "stationery", "homework")
+                   for x in _prev42c) and not any(
+                    x in ("pieces", "items", "piece",
+                          "item", "types", "kinds")
+                    for x in _prev42c) and not any(
+                    x.endswith("s") and x not in (
+                        "this", "its", "his", "news")
+                    for x in _prev42c[_prev42c.index(
+                        next(x for x in _prev42c if x in (
+                            "furniture", "equipment",
+                            "luggage", "baggage",
+                            "machinery", "scenery",
+                            "stationery",
+                            "homework"))) + 1:]):
+                _r22({"were": "was", "are": "is",
+                      "have": "has"}[low], kind="grammar")
         # Round 42b frame doubles, same clause only (comma
         # or sentence end stops the scan, so "Unless you
         # study, you will not fail" and "In case it rains,
@@ -19285,6 +19354,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "assign": "assigned", "employ": "employed",
                 "dismiss": "dismissed", "suspend": "suspended",
                 "inspect": "inspected", "examine": "examined",
+                "organise": "organised",
+                "organize": "organized",
+                "recognise": "recognised",
+                "recognize": "recognized",
+                "publish": "published",
+                "broadcast": "broadcast",
                 "check": "checked", "pack": "packed",
                 "load": "loaded", "unload": "unloaded",
                 "print": "printed", "sign": "signed",
@@ -27117,7 +27192,13 @@ def _bn_en_extra_issues(text, tokens):
                 # প্রত্যক্ষদর্শীরা বলেছেন / সাংবাদিকরা
                 # জানিয়েছেন / যুবকরা পাচ্ছেন standard.
                 "প্রত্যক্ষদর্শী", "সাংবাদিক", "যুবক",
-                "তরুণ")}
+                "তরুণ",
+                # Round 42c (newspaper cycle5): পাঠকরা
+                # মন্তব্য করেছেন / লোকেরা বলেছেন /
+                # দর্শকরা দেখেছেন standard reporting.
+                "পাঠক", "লোক", "দর্শক", "শ্রোতা",
+                "নেতা", "মানুষ", "বক্তা",
+                "অংশগ্রহণকারী")}
             # Round 38w (factory/government notice
             # register): official group plurals keep the
             # respectful FUTURE (শ্রমিকরা উপস্থিত থাকবেন,
