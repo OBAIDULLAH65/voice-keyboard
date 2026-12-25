@@ -23174,6 +23174,42 @@ def test_round43g_medical_cycle6():
         c.set_languages([])
 
 
+
+def test_round43h_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She relies with her friend.", "on"),
+                ("They relied with the report.", "on"),
+                ("He accused her for theft.", "of"),
+                ("She accused him for stealing.", "of"),
+                ("He was charged for murder.", "with"),
+                ("Police charged him for robbery.",
+                 "with"),
+                ("She persisted to try.", "in trying"),
+                ("He persisted to ask questions.",
+                 "in asking")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "She relies on her friend.",
+                "He accused her of theft.",
+                "The accused, for example, was absent.",
+                "He charged her for the service.",
+                "She was charged with murder.",
+                "She persisted in trying.",
+                "তিনি গণিতে ভালো।",
+                "আমি গণিতে পরীক্ষা দিয়েছি।",
+                "তিনি গণিতে দুর্বল, কিন্তু বাংলায় ভালো।",
+                "গণিতের বইটি নতুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
