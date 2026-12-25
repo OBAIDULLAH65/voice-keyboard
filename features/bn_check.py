@@ -40257,6 +40257,103 @@ def _teaching_23z_issues(text, tokens):
             _one45n("", "re-verb-এর পরে again "
                     "লাগে না।")
 
+    # --- round 45o MEDICAL cycle9 big-writing: original
+    # bn/en report/prescription/hospital-notice planted
+    # errors 41/50 caught pre. Missed: suffering from
+    # diabetics, a high blood pressure problem, complains
+    # of pain since morning, broke his leg bone, tomorrow
+    # morning time / 9 am morning, vaccinated against
+    # from, admission of patient, enter in the ward;
+    # bn trailing dup after নিষেধ. FP: আইসিইউতে
+    # (bn_extra আইসিইউ/সিসিইউ). নিতে পরামর্শ rule from
+    # earlier round is intended (নেওয়ার), kept.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        low = [x.lower() for x in words]
+        lp = low[i - 1] if i else ""
+        lp2 = low[i - 2] if i > 1 else ""
+        nxt = low[i + 1] if i + 1 < len(tokens) else ""
+        nxt2 = low[i + 2] if i + 2 < len(tokens) else ""
+        nxt3 = low[i + 3] if i + 3 < len(tokens) else ""
+        nxt4 = low[i + 4] if i + 4 < len(tokens) else ""
+
+        def _one45o(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if i == len(tokens) - 1 and i >= 2 \
+                    and w in words[:i] and words[i - 1] in (
+                        "নিষেধ", "নিষিদ্ধ", "জরুরি",
+                        "আবশ্যক", "বাধ্যতামূলক"):
+                _one45o("", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "diabetics" and lp in (
+                "from", "has", "have", "had", "with"):
+            _one45o("diabetes",
+                    "রোগের নাম diabetes হয়; "
+                    "diabetics মানে রোগীরা।")
+        elif lw in ("a", "an") and nxt in ("high", "low") \
+                and nxt2 == "blood" and nxt3 == "pressure" \
+                and nxt4 not in ("reading", "level",
+                                 "value", "readings"):
+            _one45o("", "high blood pressure হয়, "
+                    "a high blood pressure নয়।")
+        elif lw in ("complains", "complain") \
+                and nxt == "of" and any(
+                    low[j] == "since" and j + 1 < len(low)
+                    and low[j + 1] in (
+                        "three", "two", "four", "five",
+                        "six", "seven", "ten", "last",
+                        "few")
+                    for j in range(i, len(low))):
+            _one45o("has been complaining"
+                    if lw == "complains"
+                    else "have been complaining",
+                    "since থাকলে has been "
+                    "complaining হয়।")
+        elif lw == "bone" and lp in (
+                "leg", "arm", "hand", "foot", "finger",
+                "rib", "collar") and any(
+                    x in ("broke", "broken", "fractured",
+                          "fracture", "breaks")
+                    for x in low[max(0, i - 5):i]):
+            _one45o("", "broke his leg হয়, "
+                    "leg bone নয়।")
+        elif lw == "time" and lp in (
+                "morning", "evening", "night") \
+                and lp2 in ("tomorrow", "yesterday",
+                            "today"):
+            _one45o("", "tomorrow morning হয়, "
+                    "morning time নয়।")
+        elif lw in ("morning", "evening", "night") \
+                and lp in ("am", "pm", "a.m", "p.m"):
+            _one45o("", "9 am হয়, 9 am morning নয়।")
+        elif lw == "from" and lp == "against":
+            _one45o("", "vaccinated against হয়, "
+                    "against from নয়।")
+        elif lw == "patient" and lp == "of" and lp2 in (
+                "admission", "treatment", "discharge",
+                "registration"):
+            _one45o("patients",
+                    "admission of patients হয়।")
+        elif lw == "in" and lp in (
+                "enter", "enters", "entered",
+                "entering") and nxt in (
+                    "the", "a", "this", "that") \
+                and nxt2 in (
+                    "ward", "room", "hospital",
+                    "building", "office", "house",
+                    "class", "hall", "gate", "premises"):
+            _one45o("", "enter the ward হয়, "
+                    "enter in নয়।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []

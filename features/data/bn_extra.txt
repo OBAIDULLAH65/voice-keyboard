@@ -24840,3 +24840,8 @@ Bazar
 খুতবায়
 # 45e business cycle9 (accepted variant FP)
 শর্তাবলী
+আইসিইউ
+সিসিইউ
+আইসিইউতে
+আইসিইউর
+সিসিইউতে
