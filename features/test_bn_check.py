@@ -20274,6 +20274,43 @@ def test_round41b_small_silent_letters():
         c.set_languages([])
 
 
+def test_round41c_religious_big_writing_cycle3():
+    # Round 41c religious big-writing cycle3: মুসল্লিগণ
+    # family + ঈদগা/মুনাযাত taught; -ত nouns + হবে and
+    # দ্বীনি/তাবারক/আজানের/দরস/নবি/মিম্বর/adhan/suhoor
+    # FP fixed; sadhu খেলত গেলাম still flags.
+    c = get_checker()
+    try:
+        for bad, good in (("মুসল্লিগন", "মুসল্লিগণ"),
+                          ("মুসল্লিগনকে", "মুসল্লিগণকে"),
+                          ("মুসল্লিগনের", "মুসল্লিগণের"),
+                          ("ঈদগা", "ঈদগাহ"),
+                          ("মুনাযাত", "মোনাজাত")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("আগামী শুক্রবার জুমার নামাজের পর "
+                     "মসজিদে ওয়াজ মাহফিল হবে। "
+                     "মুসল্লিগণকে যথাসময়ে আসতে অনুরোধ "
+                     "করা হলো। মাহফিল শেষে তাবারক "
+                     "বিতরণ করা হবে। ফজরের আজানের পর "
+                     "কুরআনের দরস হবে। দ্বীনি আলোচনায় "
+                     "মোনাজাত হবে। আল্লাহর রহমত ও বরকত "
+                     "সকলের উপর বর্ষিত হোক। জান্নাত "
+                     "লাভই আমাদের লক্ষ্য। ঈদগাহে ঈদের "
+                     "নামাজ হবে, নবির সুন্নাহ অনুসরণ "
+                     "করুন। মিম্বর থেকে খুতবা দেওয়া হয়।",
+                     "The muezzin will call the adhan at "
+                     "dawn. Suhoor and iftar times are "
+                     "posted on the notice board."):
+            assert not c.check(good), (good, c.check(good))
+        iss = c.check("খেলত গেলাম।")
+        assert iss and iss[0].suggestions[0] == "খেলতে", iss
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
