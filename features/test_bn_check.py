@@ -22403,6 +22403,67 @@ def test_round42v_small():
         c.set_languages([])
 
 
+def test_round42w_newspaper_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Prices of essential commodities has "
+                 "risen again.", "have"),
+                ("The prices of rice has increased.",
+                 "have"),
+                ("A total of 50 people was present.",
+                 "were"),
+                ("Many people was present.", "were"),
+                ("He was awarded with a prize.", ""),
+                ("She was awarded with the medal.", ""),
+                ("He succumbed from his injuries.", "to"),
+                ("He is out from danger now.", "of"),
+                ("He died in the spot.", "on the spot"),
+                ("He was killed at spot.", "on the spot"),
+                ("A case was filed on him.", "against"),
+                ("In regards to the matter, he spoke.",
+                 "In regard to"),
+                ("In regard of this, he spoke.", "to"),
+                ("বাজারে পণ্যের দাম আবারো বেড়েছে।",
+                 "আবারও"),
+                ("দলের সবাই ভাল খেলেছে।", "ভালো"),
+                ("শিক্ষার্থীরা ভাল ফলাফল করেছে।",
+                 "ভালো")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Prices of essential commodities have "
+                "risen again.",
+                "The number of students is fifty.",
+                "A total of ten people were injured.",
+                "She was awarded a medal.",
+                "The prize was awarded to him.",
+                "He was honoured with a medal.",
+                "He succumbed to his injuries.",
+                "He is out of danger now.",
+                "He died on the spot.",
+                "A case was filed against him.",
+                "The case was filed on Monday.",
+                "With regard to the matter, he spoke.",
+                "In this regard, he spoke.",
+                "The news of his death is true.",
+                "Five years is a long time.",
+                # FP fix: reporting verb + tomorrow
+                "She said that she will come tomorrow.",
+                "The minister said the programme will "
+                "be held tomorrow.",
+                "আবারও বৃষ্টি হলো।",
+                "দলের সবাই ভালো খেলেছে।",
+                "রাজধানীতে গতকাল সন্ধ্যায় আগুন লেগেছে।",
+                "আহতদের হাসপাতালে ভর্তি করা হয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

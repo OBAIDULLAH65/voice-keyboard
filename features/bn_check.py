@@ -12714,7 +12714,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "খাবার", "বই", "দিন", "কথা", "গান",
                         # 41u personal: ভাল আছ/আছে -> ভালো
                         "আছি", "আছো", "আছ", "আছে", "আছেন",
-                        "আছিস", "থাকো", "থাকুন", "থেকো")}):
+                        "আছিস", "থাকো", "থাকুন", "থেকো",
+                        # 42w newspaper: ভাল ফলাফল/খেলেছে/
+                        # হয়েছে -> ভালো (adverbial).
+                        "ফলাফল", "রেজাল্ট", "খেলেছে", "খেলল",
+                        "খেলে", "হয়েছে", "হলো", "করেছে",
+                        "লিখেছে", "গেয়েছে", "পড়েছে",
+                        "বাজিয়েছে", "নেচেছে", "এঁকেছে")}):
                 _homo = "ভালো"
             elif _homo is None and nw in (
                     _norm_bn("মত"), _norm_bn("মতই")) and (
@@ -21778,7 +21784,21 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "planned", "hoped", "wanted",
                         "offered", "refused", "managed",
                         "pretended", "expected", "asked",
-                        "told", "said")):
+                        "told", "said")) and not (
+                        # 42w newspaper FP: reporting verb
+                        # + clause (She said that she will
+                        # come tomorrow) — the future marker
+                        # belongs to the reported clause,
+                        # never flag said -> will say.
+                        _low24 in (
+                            "said", "told", "announced",
+                            "stated", "reported", "claimed",
+                            "added", "noted", "informed",
+                            "declared", "remarked")
+                        and _nl24 in (
+                            "that", "he", "she", "they",
+                            "we", "i", "it", "the", "a",
+                            "an", "this")):
                 _r23(_t24,
                      "will " + _EN_PAST_TO_BASE[_low24],
                      "grammar")
@@ -30561,6 +30581,150 @@ def _bn_en_extra_issues(text, tokens):
                         break
                     if _n(_k) in ("।", ""):
                         break
+
+    # --- round 42w newspaper cycle6: awarded a prize
+    # (not awarded with a prize), succumbed to, out of
+    # danger, died on the spot, case filed against him,
+    # in regard to / in this regard, plural head + of
+    # phrase + have/are/were (Prices of rice has), number
+    # + plural noun + were; bn আবারও (not আবারো), ভালো
+    # ফলাফল/খেলেছে (homophone list). FP fix elsewhere:
+    # reporting verb + clause + tomorrow (She said that
+    # she will come tomorrow) never flags said.
+    # Guards: honoured with, awarded to him, out from
+    # home, filed on Monday, the number of students is,
+    # news of ... is, five years is a long time.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if 0 <= i+k < len(tokens) else None)
+        def _span(k1, k2, sug, expl):
+            t1, t2 = _t(k1), _t(k2)
+            if t1 and t2:
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning",
+                    explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        if lang == "en":
+            if low == "awarded" and _n(1) == "with" \
+                    and _n(2) in ("a", "an", "the",
+                                  "this", "that"):
+                _drop(1, "Awarded a prize বসে, with "
+                         "বাড়তি।")
+            if low in ("succumbed", "succumbs",
+                       "succumbing") and _n(1) == "from":
+                _span(1, 1, "to",
+                      "Succumbed to his injuries বসে।")
+            if low == "out" and _n(1) == "from" \
+                    and _n(2) == "danger":
+                _span(1, 1, "of",
+                      "Out of danger বসে।")
+            if low in ("died", "killed", "dead") \
+                    and _n(1) in ("in", "at", "on"):
+                if _n(2) == "spot" and _n(1) != "on":
+                    _span(1, 2, "on the spot",
+                          "Died on the spot বসে।")
+                elif _n(2) == "spot":
+                    _span(1, 2, "on the spot",
+                          "Died on the spot বসে।")
+                elif _n(2) == "the" and _n(3) == "spot" \
+                        and _n(1) != "on":
+                    _span(1, 3, "on the spot",
+                          "Died on the spot বসে।")
+            if low == "filed":
+                for _k in (1, 2, 3):
+                    if _n(_k) == "on" and _n(_k+1) in (
+                            "him", "her", "them", "me",
+                            "us", "you"):
+                        _span(_k, _k, "against",
+                              "Case filed against him "
+                              "বসে।")
+                        break
+            if low == "in" and _n(1) == "regards" \
+                    and _n(2) == "to":
+                _span(0, 2,
+                      "In regard to"
+                      if w[:1].isupper()
+                      else "in regard to",
+                      "In regard to বসে।")
+            elif low == "in" and _n(1) == "this" \
+                    and _n(2) == "regards":
+                _span(2, 2, "regard",
+                      "In this regard বসে।")
+            elif low == "regard" and _n(1) == "of" \
+                    and _n(-1) in ("in", "with"):
+                _span(1, 1, "to",
+                      "In regard to বসে।")
+            # plural head + of-phrase + singular verb,
+            # and number + plural noun + singular verb.
+            _sg42w = {"has": "have", "is": "are",
+                      "was": "were"}
+            if low == "total" and _n(1) == "of" \
+                    and (_n(2).endswith("s") or _n(2) in (
+                        "people", "men", "women",
+                        "children")) \
+                    and _n(3) in ("has", "is", "was"):
+                _span(3, 3,
+                      {"has": "have", "is": "are",
+                       "was": "were"}[_n(3)],
+                      "A total of people were বসে।")
+            _notpl42w = (
+                "news", "series", "species", "means",
+                "politics", "economics", "mathematics",
+                "physics", "measles", "headquarters",
+                "years", "months", "days", "hours",
+                "minutes", "weeks", "seconds")
+            if (low.endswith("s")
+                    and not low.endswith(("ss", "us", "is"))
+                    and low not in _notpl42w
+                    and len(low) > 3) or low in (
+                    "people", "men", "women", "children",
+                    "feet", "teeth", "geese", "mice"):
+                if _n(1) == "of":
+                    for _k in (2, 3, 4, 5):
+                        _wk = _n(_k)
+                        if _wk in _sg42w and "," not in \
+                                text[st:_t(_k)[2]] and \
+                                "and" not in words[
+                                    i+1:i+_k]:
+                            _span(_k, _k, _sg42w[_wk],
+                                  "Plural subject-এর "
+                                  "সঙ্গে have/are/were "
+                                  "বসে।")
+                            break
+                        if _wk in ("in", "on", "at",
+                                   "for", "with", "by",
+                                   "and", ""):
+                            break
+                elif _n(1) in _sg42w and (
+                        _n(-1).isdigit() or _n(-1) in (
+                            "two", "three", "four", "five",
+                            "six", "seven", "eight",
+                            "nine", "ten", "eleven",
+                            "twelve", "twenty", "thirty",
+                            "forty", "fifty", "hundred",
+                            "thousand", "many", "several",
+                            "few")):
+                    _span(1, 1, _sg42w[_n(1)],
+                          "Plural subject-এর সঙ্গে "
+                          "have/are/were বসে।")
+        elif lang == "bn":
+            if w == "আবারো":
+                _span(0, 0, "আবারও",
+                      "আবারও বসে, আবারো নয়।")
 
     return issues
 
