@@ -16980,7 +16980,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                      tokens[idx - 2][0].lower().endswith("s"))
                     or (idx >= 3 and tokens[idx - 2][0].lower()
                         == "of" and not tokens[idx - 3][0]
-                        .lower().endswith("s"))) \
+                        .lower().endswith("s"))
+                    # Head + prep + (adj) + plural, 42s FP:
+                    # a demand for higher wages was raised.
+                    or (idx >= 3 and tokens[idx - 2][0].lower()
+                        in ("for", "in", "on", "with",
+                            "about") and not tokens[idx - 3]
+                        [0].lower().endswith("s"))
+                    or (idx >= 4 and tokens[idx - 3][0].lower()
+                        in ("for", "in", "on", "with",
+                            "about") and not tokens[idx - 4]
+                        [0].lower().endswith("s"))) \
                 and nlow == "was" and len(low) > 3 \
                 and not low.endswith(("ss", "us", "is")) \
                 and not (w[:1].isupper() and en_checker is not None
@@ -30040,6 +30050,156 @@ def _bn_en_extra_issues(text, tokens):
                     and "বয়স" in words[max(0, i-6):i]:
                 _drop(0, "বয়স একবারই বসে: "
                          "বয়স ত্রিশ বছর।")
+
+    # --- round 42s BIG-WRITING factory cycle6: report
+    # for duty, demanded (no for), at 3 pm, on the 7th,
+    # inside the factory, before dispatching it, for
+    # inspecting, use a mobile phone, during working
+    # hours, for absence without, misconduct (no
+    # behavior), show-cause notice, on the floor,
+    # permission of the authority; bn তিন দিন split,
+    # অনুপস্থিতি paradigm in bn_extra. Guards: report
+    # to a person, a demand for, inside of an hour,
+    # before sending, for inspection of, mobile
+    # phones, per/one working hour, was absent
+    # without, abuse of authority, crack in the floor.
+    import re as _re42s
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _p(k, i=i):
+            return (words[i-k].lower()
+                    if i-k >= 0 else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if 0 <= i+k < len(tokens) else None)
+        def _swap(k, sug, expl):
+            t = _t(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        if lang == "en":
+            if low in ("report", "reports", "reported",
+                       "reporting") and _n(1) in (
+                    "on", "to") and _n(2) == "duty":
+                _swap(1, "for",
+                      "Report for duty বসে।")
+            if low in ("demand", "demands", "demanded",
+                       "demanding") and _n(1) == "for" \
+                    and _p(1) not in (
+                    "a", "an", "the", "this", "that"):
+                _drop(1, "Demanded a rise বসে, "
+                         "for বাড়তি।")
+            if low == "on" and _n(1) in (
+                    "am", "pm") and _p(1) in (
+                    "scheduled", "held", "start",
+                    "starts", "begin", "begins", "is",
+                    "was", "open", "opens", "close",
+                    "closes"):
+                _swap(0, "at",
+                      "সময়ের আগে at বসে: at 3 pm।")
+            if low == "in" and _n(1) in (
+                    "st", "nd", "rd", "th") and \
+                    _n(2) == "of":
+                _swap(0, "on the",
+                      "তারিখে on the 7th বসে।")
+            if low == "inside" and _n(1) == "of" and \
+                    _n(2) in ("the", "this", "that") \
+                    and _n(3) in (
+                    "factory", "office", "building",
+                    "room", "premises", "house",
+                    "school", "hospital", "warehouse"):
+                _drop(1, "Inside the factory বসে, "
+                         "of বাড়তি।")
+            if low in ("before", "after") and _n(1) in (
+                    "dispatch", "send", "pack", "ship",
+                    "submit", "check", "sign", "pay",
+                    "leave", "start", "finish") and \
+                    _n(2) in ("it", "them", "this",
+                              "that", "the"):
+                _swap(1, {"dispatch": "dispatching",
+                          "send": "sending",
+                          "pack": "packing",
+                          "ship": "shipping",
+                          "submit": "submitting",
+                          "check": "checking",
+                          "sign": "signing",
+                          "pay": "paying",
+                          "leave": "leaving",
+                          "start": "starting",
+                          "finish": "finishing"}[_n(1)],
+                      "Before dispatching it বসে।")
+            if low == "inspection" and _p(1) == "for" \
+                    and _n(1) in ("the", "a", "this",
+                                  "that"):
+                _swap(0, "inspecting",
+                      "For inspecting the factory "
+                      "বসে।")
+            if low in ("use", "using", "used") and \
+                    _n(1) == "mobile" and \
+                    _n(2) == "phone":
+                _swap(1, "a mobile",
+                      "Use a mobile phone বসে।")
+            if low == "working" and _n(1) == "hour" \
+                    and _p(1) in ("in", "during"):
+                if _p(1) == "in":
+                    _swap(-1, "during",
+                          "During working hours বসে।")
+                _swap(1, "hours",
+                      "Working hours বসে।")
+            if low == "absent" and _p(1) == "for" and \
+                    _n(1) == "without":
+                _swap(0, "absence",
+                      "For absence without leave "
+                      "বসে।")
+            if low == "misconduct" and _n(1) in (
+                    "behavior", "behaviour"):
+                _drop(1, "Misconduct একাই যথেষ্ট।")
+            if low == "show" and _n(1) == "cause" and \
+                    _n(2) in ("notice", "letter") and \
+                    "-" not in text[tokens[i][2]:
+                                    tokens[i+1][1]]:
+                _swap(0, "show-cause",
+                      "Show-cause notice বসে।")
+                _drop(1, "Show-cause এক শব্দে।")
+            if low in ("wear", "wearing", "stand",
+                       "standing", "work", "working",
+                       "sit", "sitting"):
+                for _k in (1, 2, 3, 4):
+                    if _n(_k) == "in" and \
+                            _n(_k+1) == "the" and \
+                            _n(_k+2) == "floor":
+                        _swap(_k, "on",
+                              "On the floor বসে।")
+                        break
+            if low in ("permission", "approval",
+                       "consent") and _n(1) == "of" \
+                    and _n(2) in ("authority",
+                                  "management"):
+                _swap(1, "of the",
+                      "Permission of the authority "
+                      "বসে।")
+        elif lang == "bn":
+            _m = _re42s.fullmatch(
+                r"(দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ)"
+                r"(দিন|মাস|বছর|সপ্তাহ)(ের|ে|টা)?", w)
+            if _m:
+                _swap(0, _m.group(1) + " " +
+                      _m.group(2) + (_m.group(3) or ""),
+                      "সংখ্যা আর দিন/মাস আলাদা "
+                      "বসে: তিন দিন।")
     return issues
 
 

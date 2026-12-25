@@ -22173,6 +22173,75 @@ def test_round42r_small():
         c.set_languages([])
 
 
+
+def test_round42s_factory_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("All workers are requested to report on duty at 8 am sharp.", "for"),
+                ("Please report to duty tomorrow.", "for"),
+                ("The workers demanded for a wage increase.", ""),
+                ("The meeting is scheduled on 3 pm tomorrow.", "at"),
+                ("Salary is paid in 5th of every month.", "on the"),
+                ("Do not smoke inside of the factory.", ""),
+                ("Check the goods before dispatch it.", "dispatching"),
+                ("Pack the cartons after check them.", "checking"),
+                ("The inspector came for inspection the factory.", "inspecting"),
+                ("Workers are not allowed to use mobile phone here.", "a mobile"),
+                ("Mobile use is prohibited in working hour.", "during"),
+                ("Silence is required during working hour.", "hours"),
+                ("He was punished for absent without permission.", "absence"),
+                ("His misconduct behavior was reported.", ""),
+                ("A show cause notice was issued to him.", "show-cause"),
+                ("Workers were standing in the floor near the machine.", "on"),
+                ("Entry is prohibited without permission of authority.", "of the"),
+                ("ছুটির আবেদন তিনদিন আগে জমা দিন।", "তিন দিন"),
+                ("পাঁচদিন পর বেতন দেওয়া হবে।", "পাঁচ দিন"),
+                ("তিনমাস পর মূল্যায়ন হবে।", "তিন মাস"),
+                # Fresh unseen variants.
+                ("She reported on duty late today.", "for"),
+                ("They demanded for overtime payment.", ""),
+                ("The shift starts on 6 am daily.", "at"),
+                ("Wages are disbursed in 7th of the month.", "on the"),
+                ("Keep the gate closed inside of the warehouse.", ""),
+                ("Sign the register before leave the premises.", "leaving"),
+                ("He came for inspection the sewing section.", "inspecting"),
+                ("Do not use mobile phone on the floor.", "a mobile"),
+                ("A warning was issued for absent without leave.", "absence"),
+                ("দুইবছর ধরে তিনি এখানে কাজ করছেন।", "দুই বছর"),
+                ("ছয়মাসের প্রশিক্ষণ শেষ হয়েছে।", "ছয় মাসের")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, (bad, iss)
+        for good in (
+                "She reported for duty at six in the morning.",
+                "Please report to the manager tomorrow.",
+                "A demand for higher wages was raised by workers.",
+                "The meeting is scheduled at 3 pm tomorrow.",
+                "Salary is paid on the 5th of every month.",
+                "Do not smoke inside the factory.",
+                "He finished the work inside of an hour.",
+                "Check the goods before dispatching it.",
+                "They came for inspection of the factory.",
+                "Mobile phones are not allowed during working hours.",
+                "The rate is fifty taka per working hour.",
+                "One working hour was lost yesterday.",
+                "He was absent without permission yesterday.",
+                "Absence without permission is punishable.",
+                "His bad behavior was reported.",
+                "A show-cause notice was issued to him.",
+                "A crack in the floor was repaired.",
+                "Workers were standing on the floor near the machine.",
+                "Abuse of authority will not be tolerated.",
+                "Entry needs permission of the authority.",
+                "ছুটির আবেদন তিন দিন আগে জমা দিন।",
+                "অনুপস্থিতির কারণ জানাতে হবে।",
+                "উপস্থিতির হার বেড়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
