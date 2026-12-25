@@ -36660,8 +36660,8 @@ def _teaching_23z_issues(text, tokens):
         if low == "only" and last and _n(-1) == "now":
             _one(0, "", "শেষে only নয়।")
         if low == "much" and _n(-1) == "very" \
-                and _n(1) in ("thankful", "grateful",
-                              "happy", "glad", "sorry"):
+                and _n(1) in ("thankful",
+                              "grateful"):
             _one(0, "", "very thankful হয়।")
         if low == "with" and _n(-1) in (
                 "died", "dies") and _n(1) in (
