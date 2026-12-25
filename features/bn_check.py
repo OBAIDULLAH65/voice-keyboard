@@ -7252,7 +7252,7 @@ EN_VERBS = {
     "sell": "sells", "send": "sends", "learn": "learns",
     "watch": "watches", "teach": "teaches", "study": "studies",
     "love": "loves", "hate": "hates", "wish": "wishes",
-    "hope": "hopes", "look": "looks", "seem": "seems",
+    "hope": "hopes", "look": "looks", "seem": "seems", "lead": "leads",
     # Round 4: more common verbs for noun-subject agreement,
     # modal/to/did form checks and tense rules.
     "bark": "barks", "sing": "sings", "cook": "cooks",
@@ -34151,6 +34151,19 @@ class BnEnChecker:
         if _namaj_pore:
             issues = [i for i in issues
                       if i.start not in _namaj_pore]
+        # Round 45j FP fix: embedded কিনা clause has
+        # its own (dropped) subject — তিনি শিক্ষক হন
+        # কিনা জানি না: জানি is আমি-form, not an
+        # agreement error against তিনি/শিক্ষক.
+        _kina45j = {tokens[k + 1][1]
+                    for k in range(len(tokens) - 1)
+                    if tokens[k][0] == "কিনা"}
+        if _kina45j:
+            issues = [i for i in issues
+                      if not (i.start in _kina45j
+                              and i.lang == "bn"
+                              and i.kind
+                              == "subject-verb")]
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -39714,6 +39727,60 @@ def _teaching_23z_issues(text, tokens):
                 and lp in ("them", "him", "her") and \
                 lp2 == "with":
             _one45i("", "with them-ই যথেষ্ট।")
+
+    # --- round 45j SMALL: en after <time> later ->
+    # drop later, came before two days -> two days
+    # ago, either/neither of the roads lead -> leads;
+    # bn খুব খুবই / খুবই খুব dup drop.
+    _NUM45j = ("a", "an", "one", "two", "three",
+               "four", "five", "six", "seven",
+               "eight", "nine", "ten", "few")
+    _UNIT45j = ("hour", "hours", "day", "days",
+                "week", "weeks", "month", "months",
+                "year", "years", "minute", "minutes")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        lp3 = words[i - 3].lower() if i >= 3 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+
+        def _one45j(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        if lang == "bn":
+            if (w == "খুবই" and lp == "খুব") or \
+                    (w == "খুব" and lp == "খুবই"):
+                _one45j("", "খুব/খুবই একবারই হয়।")
+            continue
+        if lw == "later" and lp in _UNIT45j and \
+                lp2 in _NUM45j and lp3 == "after":
+            _one45j("", "after two days হয়, later নয়।")
+        elif lw in _UNIT45j and lp in _NUM45j and \
+                lp2 == "before" and not nxt:
+            t0, t1 = tokens[i - 2], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", "en",
+                    [lp + " " + lw + " ago"],
+                    severity="warning",
+                    explanation="two days ago হয়, "
+                                "before নয়।"))
+        elif lw in EN_VERBS and lp.endswith("s") and \
+                lp2 in ("the", "these", "those") and \
+                lp3 == "of" and i >= 4 and \
+                words[i - 4].lower() in ("either",
+                                         "neither"):
+            _one45j(EN_VERBS[lw],
+                    "either/neither of-এর পরে "
+                    "singular verb হয় (leads)।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
