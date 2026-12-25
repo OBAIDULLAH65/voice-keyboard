@@ -17765,6 +17765,22 @@ def test_teaching_2026_12_38j_bn_sadhu_electricianmukhikoron_drivermukhikoron():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_38k_bn_sasthya_dropped_ya_phala():
+    """Round 38k: স্বাস্থ্য-family dropped য-ফলা + চিকিতসা/অর্থনিতি."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("স্বাস্থ ভালো।", "স্বাস্থ্য"), ("স্বাস্থকর খাবার।", "স্বাস্থ্যকর"), ("স্বাস্থসেবা দরকার।", "স্বাস্থ্যসেবা"), ("স্বাস্থবিধি মানুন।", "স্বাস্থ্যবিধি"), ("স্বাস্থকেন্দ্র খোলা।", "স্বাস্থ্যকেন্দ্র"), ("স্বাস্থমন্ত্রী বললেন।", "স্বাস্থ্যমন্ত্রী"), ("স্বাস্থখাত বড়।", "স্বাস্থ্যখাত"), ("স্বাস্থপরীক্ষা করুন।", "স্বাস্থ্যপরীক্ষা"), ("চিকিতসা চলছে।", "চিকিৎসা"), ("অর্থনিতি পড়ি।", "অর্থনীতি")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("স্বাস্থ্য ভালো।", "স্বাস্থ্যকর খাবার।", "স্বাস্থ্যসেবা দরকার।", "স্বাস্থ্যবিধি মানুন।", "স্বাস্থ্যকেন্দ্র খোলা।", "স্বাস্থ্যমন্ত্রী বললেন।", "স্বাস্থ্যখাত বড়।", "স্বাস্থ্যপরীক্ষা করুন।", "চিকিৎসা চলছে।", "অর্থনীতি পড়ি।", "স্বার্থ বড় নয়।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
