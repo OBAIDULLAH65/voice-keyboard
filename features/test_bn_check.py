@@ -26478,3 +26478,52 @@ def test_round45h_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45i_education_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "She writes more neater than me.",
+                "He runs more faster than his brother.",
+                "She is capable to solve the problem.",
+                "He is capable to pass the exam.",
+                "He is good at to solve sums.",
+                "She is weak at to write essays.",
+                "He took admission into class nine.",
+                "Admission in this college is closed.",
+                "I want to admit my son in your school.",
+                "Please admit me in class six.",
+                "My sister is studying in the class five.",
+                "He reads in the class ten.",
+                "The exam starts from Monday.",
+                "Classes begin from Sunday.",
+                "Students are forbidden to not use mobile phones.",
+                "He hardly never comes to class.",
+                "She scarcely never misses a class.",
+                "Students must bring their admit cards with them themselves.",
+                "শিক্ষক আমাদের পাঠদান দান করেছেন।",
+                "তিনি ছাত্রদের পাঠদান দান করেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She writes more neatly than me.",
+                "She is neater than me.",
+                "She is capable of solving the problem.",
+                "He is good at solving sums.",
+                "She is weak at writing essays.",
+                "He was admitted to class nine.",
+                "Admission to this college is closed.",
+                "Please admit me to class six.",
+                "My sister is studying in class five.",
+                "The exam starts on Monday.",
+                "Classes begin on Sunday.",
+                "He hardly ever comes to class.",
+                "She scarcely ever misses a class.",
+                "Students must bring their admit cards with them.",
+                "I am sure to win the prize.",
+                "শিক্ষক আমাদের পাঠদান করেছেন।",
+                "তিনি ছাত্রদের পাঠদান করেন।",
+                "মহোদয়ের নিকট বিনীত প্রার্থনা এই যে, আমি অসুস্থ।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -39601,6 +39601,120 @@ def _teaching_23z_issues(text, tokens):
                 and "both" in _low45h[:i]:
             _one45h("and", "both...and হয়।")
 
+    # --- round 45i EDUCATION cycle9 big-writing: en
+    # more + comparative (more neater), capable to ->
+    # capable of -ing, good/bad at to -> at -ing,
+    # admission into/in -> to, admit someone in ->
+    # to (school/class), in the class five -> in
+    # class five, starts from Monday -> on, forbidden/
+    # prohibited to not -> drop not, hardly/scarcely
+    # never -> ever, with them themselves -> drop
+    # themselves; bn পাঠদান দান -> পাঠদান.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        nxt2 = words[i + 2].lower() \
+            if i + 2 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one45i(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span45i(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if w == "দান" and lp == "পাঠদান":
+                _one45i("", "পাঠদান-ই যথেষ্ট, দান নয়।")
+            continue
+        if lw == "more" and nxt.endswith("er") and \
+                nxt not in ("other", "over", "after",
+                            "never", "ever", "rather",
+                            "whether", "together") and \
+                nxt2 == "than":
+            _one45i("", "more ছাড়াই comparative হয় "
+                    "(neater than)।")
+        elif lw == "to" and lp == "capable" and nxt:
+            t0, t1 = tokens[i], tokens[i + 1]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", "en",
+                    ["of " + _en_ing(nxt)],
+                    severity="warning",
+                    explanation="capable of + verb-ing হয়।"))
+        elif lw == "to" and lp == "at" and lp2 in (
+                "good", "bad", "weak", "poor",
+                "clever", "skilled") and nxt:
+            t0, t1 = tokens[i], tokens[i + 1]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", "en", [_en_ing(nxt)],
+                    severity="warning",
+                    explanation="good at + verb-ing হয়।"))
+        elif lw in ("into", "in") and lp == "admission" \
+                and nxt in ("class", "school", "college",
+                            "university", "the", "this",
+                            "that", "a", "an") or (
+                lw == "into" and lp == "admission"):
+            _one45i("to", "admission to হয়।")
+        elif lw == "in" and any(
+                x.lower() in ("admit", "admits",
+                              "admitted")
+                for x in words[max(0, i - 4):i]) and \
+                nxt in ("class", "school", "college",
+                        "university", "this", "that",
+                        "the", "your", "our", "my"):
+            _one45i("to", "admit someone to a school হয়।")
+        elif lw == "the" and lp == "in" and \
+                nxt == "class" and nxt2 in (
+                    "one", "two", "three", "four",
+                    "five", "six", "seven", "eight",
+                    "nine", "ten", "eleven", "twelve"):
+            _one45i("", "in class five হয়, the নয়।")
+        elif lw == "from" and lp in ("starts", "start",
+                                     "started",
+                                     "beginning",
+                                     "begins", "begin") \
+                and nxt in ("monday", "tuesday",
+                            "wednesday", "thursday",
+                            "friday", "saturday",
+                            "sunday") and any(
+                x.lower() in ("exam", "examination",
+                              "class", "classes",
+                              "course", "semester",
+                              "test", "admission",
+                              "session", "term")
+                for x in words[:i]):
+            _one45i("on", "starts on Monday হয়।")
+        elif lw == "not" and lp == "to" and lp2 in (
+                "forbidden", "prohibited"):
+            _one45i("", "forbidden to use হয়, not নয়।")
+        elif lw == "never" and lp in ("hardly",
+                                      "scarcely",
+                                      "rarely"):
+            _one45i("ever", "hardly ever হয়।")
+        elif lw in ("themselves", "himself", "herself") \
+                and lp in ("them", "him", "her") and \
+                lp2 == "with":
+            _one45i("", "with them-ই যথেষ্ট।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
