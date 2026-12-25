@@ -21148,6 +21148,63 @@ def test_round41y_factory_big():
         c.set_languages([])
 
 
+def test_round42a_office_big():
+    # Round 42a BIG-WRITING office/govt cycle5: জারী/
+    # প্রেসনে, সাধু -ইতে/-ইলে/-ইবেন in চলিত-mixed
+    # notices, remain close, attend in time, enclosed
+    # herewith, joined in the office, requested to
+    # please, dated on, in 5 December, stationeries;
+    # FP fixes দর্শাতে, issued on 5 December.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("বদলির আদেশ জারী করা হলো।", "জারি"),
+                ("তাকে প্রেসনে পাঠানো হয়েছে।", "প্রেষণে"),
+                ("সবাইকে জানানো যাচ্ছে, যথাসময়ে আসিতে "
+                 "হইবে।", "আসতে"),
+                ("তিনি অমান্য করিলে ব্যবস্থা নেওয়া হবে।",
+                 "করলে"),
+                ("The office will remain close tomorrow.",
+                 "closed"),
+                ("All officers must attend the meeting "
+                 "in time.", "on"),
+                ("Please find enclosed herewith a copy.",
+                 ""),
+                ("He joined in the office on Monday.", ""),
+                ("You are requested to please submit it.",
+                 ""),
+                ("The letter dated on 5 December came.",
+                 ""),
+                ("The meeting was held in 5 December.",
+                 "on"),
+                ("The stationeries were purchased.",
+                 "stationery")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "বদলির আদেশ জারি করা হলো।",
+                "তাকে প্রেষণে পাঠানো হয়েছে।",
+                "কারণ দর্শাতে হবে।",
+                "The office will remain closed tomorrow.",
+                "Stay close to me.",
+                "All officers must attend the meeting "
+                "on time.",
+                "He arrived just in time.",
+                "Please find enclosed a copy.",
+                "Enclosed herewith is a copy.",
+                "He joined the office on Monday.",
+                "She joined in the celebration.",
+                "You are requested to submit it.",
+                "The order was issued on 5 December.",
+                "The meeting was held on 5 December.",
+                "The meeting was held in December.",
+                "The stationery was purchased."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

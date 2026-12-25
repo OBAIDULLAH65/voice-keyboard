@@ -4730,6 +4730,11 @@ BN_KNOWN_MISSPELLINGS = {
     "আমন্ত্রনে": "আমন্ত্রণে", "আমন্ত্রনের": "আমন্ত্রণের",
     "আমন্ত্রনপত্র": "আমন্ত্রণপত্র",
     "স্বপরিবারে": "সপরিবারে", "যাবত": "যাবৎ",
+    # Round 42a office/govt big-writing cycle5: জারী
+    # unflagged, প্রেসনে wrong top1 প্রেসকে pre.
+    "জারী": "জারি", "জারীকৃত": "জারিকৃত",
+    "প্রেসন": "প্রেষণ", "প্রেসনে": "প্রেষণে",
+    "প্রেসণের": "প্রেষণের",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -5094,6 +5099,18 @@ BN_SADHU_TO_CHOLITO = {
     "আসিয়াছেন": "এসেছেন", "করিয়াছেন": "করেছেন",
     "শুনিয়াছি": "শুনেছি", "দেখিয়াছি": "দেখেছি",
     "করিয়াছি": "করেছি", "বলিয়াছি": "বলেছি",
+    # Round 42a office/govt cycle5: সাধু -ইতে/-ইলে/-ইবেন
+    # infinitive/conditional/respectful-future forms in
+    # চলিত-mixed notices (থাকিতে হইবে, করিলে) unflagged.
+    "থাকিতে": "থাকতে", "করিতে": "করতে", "যাইতে": "যেতে",
+    "আসিতে": "আসতে", "বলিতে": "বলতে", "দেখিতে": "দেখতে",
+    "হইলে": "হলে", "করিলে": "করলে", "থাকিলে": "থাকলে",
+    "আসিলে": "আসলে", "বলিলে": "বললে", "দেখিলে": "দেখলে",
+    "যাইলে": "গেলে", "খাইলে": "খেলে",
+    "করিবেন": "করবেন", "থাকিবেন": "থাকবেন",
+    "আসিবেন": "আসবেন", "যাইবেন": "যাবেন",
+    "হইবেন": "হবেন", "বলিবেন": "বলবেন",
+    "দেখিবেন": "দেখবেন", "থাকিবে": "থাকবে",
 }
 
 # Round 12: সাধু paradigm generation. One authored verb row
@@ -7426,6 +7443,8 @@ EN_UNCOUNTABLE = {  # wrong plural -> singular
     "jewelleries": "jewellery", "jewelries": "jewellery",
     "evidences": "evidence", "poetries": "poetry",
     "stationaries": "stationery", "furnitures2": "furniture",
+    # Round 42a office/govt cycle5: stationeries unflagged.
+    "stationeries": "stationery",
     # Round 9: irregular / -f/-o plurals (wrong plural ->
     # standard plural; both-correct forms like mangos,
     # volcanoes, scarfs, dwarfs deliberately excluded).
@@ -11580,6 +11599,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "আলাম", "কালাম")}:
                     break
                 if tw == _norm_bn("তখন") and t is not prev:
+                    break
+                # Round 42a: a সাধু -ইলে/-ইতে clause verb
+                # likewise breaks the pronoun search
+                # (তিনি অমান্য করিলে ব্যবস্থা নেওয়া হবে was
+                # হবে->হবেন; করলে already broke it).
+                if tw in {_norm_bn(x) for x in (
+                        "করিলে", "থাকিলে", "হইলে", "আসিলে",
+                        "বলিলে", "দেখিলে", "যাইলে", "খাইলে",
+                        "করিতে", "থাকিতে", "যাইতে", "আসিতে")}:
                     break
                 # Round 41v: conjunction + a new subject
                 # starts a new clause (তিনি আসেননি কিন্তু কাজ
@@ -18095,8 +18123,17 @@ def _rule_issues(text: str, tokens, strict: bool,
         # in night -> at night, on/at evening -> in the evening.
         if low in ("at", "on") and nlow in _months22 and not (
                 low == "on" and re.match(
-                    r"\s+\d", text[nxt[2]:nxt[2] + 4])):
+                    r"\s+\d", text[nxt[2]:nxt[2] + 4])) and not (
+                # Round 42a: on 5 December (digit before the
+                # month, tokens skip digits) was FP on->in.
+                low == "on" and re.search(
+                    r"\d", text[end:nxt[1]])):
             _r22("in")
+        # Round 42a: in/at 5 December -> on (digit + month
+        # is a specific day); in December stays clean.
+        if low in ("in", "at") and nlow in _months22 and \
+                re.search(r"\d", text[end:nxt[1]]):
+            _r22("on")
         if low in ("at", "on") and re.match(
                 r"\s+(19|20)\d\d\b", text[end:end + 8]):
             _r22("in")
@@ -18205,6 +18242,62 @@ def _rule_issues(text: str, tokens, strict: bool,
             _r22(("was" if low == "took" else "been")
                  + " admitted to", kind="grammar",
                  s0=start, e0=tokens[idx + 2][2])
+        # Round 42a office/govt big-writing cycle5:
+        # remain close -> closed (remain close to him stays),
+        # attend ... in time -> on time (just in time stays),
+        # enclosed herewith + determiner -> enclosed
+        # (Enclosed herewith is a copy stays), joined in
+        # the office/service -> joined the office (joined
+        # in the celebration/singing stays), requested to
+        # please + verb -> requested to, dated on + date
+        # -> dated (issued on 5 December stays).
+        if low in ("remain", "remains", "remained",
+                   "remaining") and nlow == "close" and \
+                _alow != "to":
+            _r22("closed", kind="grammar",
+                 s0=nxt[1], e0=nxt[2])
+        if low == "in" and nlow == "time" and _plow != "just" \
+                and any(t[0].lower() in (
+                    "attend", "attends", "attended",
+                    "attending") for t in tokens[
+                        max(0, idx - 6):idx]):
+            _r22("on", kind="grammar")
+        if low == "herewith" and _plow == "enclosed" and \
+                nlow in ("a", "an", "the", "this", "that",
+                         "these", "those", "his", "her",
+                         "their", "my", "your", "our"):
+            _r22("", kind="grammar",
+                 s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        if low in ("join", "joins", "joined", "joining") \
+                and nlow == "in" and _alow in (
+                    "the", "a", "an", "this", "that") and \
+                idx + 3 < len(tokens) and tokens[idx + 3][0] \
+                .lower() in (
+                    "office", "service", "duty", "post",
+                    "department", "ministry", "company",
+                    "school", "college", "university",
+                    "bank", "hospital", "force", "army",
+                    "police", "section", "division"):
+            _r22("", kind="grammar",
+                 s0=prev_end(text, nxt), e0=nxt[2])
+        if low == "please" and _plow == "to" and idx >= 2 \
+                and tokens[idx - 2][0].lower() in (
+                    "requested", "asked", "advised",
+                    "instructed", "directed", "urged") and \
+                nlow and nlow not in (
+                    "a", "an", "the", "this", "that", "it",
+                    "me", "him", "her", "us", "them", "you",
+                    "to", "for", "with", "in", "on", "at"):
+            _r22("", kind="grammar",
+                 s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        if low == "on" and _plow == "dated" and (
+                nlow in _months22 or re.search(
+                    r"\d", text[end:(nxt[1] if nxt else end)])):
+            _r22("", kind="grammar",
+                 s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
         # Round 41z sentence-frame doubles: Because ... so
         # (drop so), No sooner had/did ... then -> than,
         # Hardly/Scarcely had/did ... then -> when. Only the
