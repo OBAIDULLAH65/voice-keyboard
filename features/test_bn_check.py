@@ -23839,6 +23839,57 @@ def test_round43s_business_cycle7():
         c.set_languages([])
 
 
+
+def test_round43t_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Slow and steady win the race.", "wins"),
+                ("Time and tide waits for none.", "wait"),
+                ("Truth and honesty are the best policy.",
+                 "is"),
+                ("No sooner she left than it rained.",
+                 "had she left"),
+                ("No sooner he had come than it rained.",
+                 "had he"),
+                ("Hardly they had sat when he came.",
+                 "had they"),
+                ("Scarcely we had started when it rained.",
+                 "had we"),
+                ("She is comparatively taller than me.", ""),
+                ("People was gathering there.", "were"),
+                ("People has gathered.", "have"),
+                ("তিনজন লোকেরা এসেছে।", "লোক"),
+                ("পাঁচজন মহিলারা বসেছেন।", "মহিলা"),
+                ("কেউ আসে নাই না।", ""),
+                ("কখনো হয় নাই না।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Slow and steady wins the race.",
+                "Time and tide wait for none.",
+                "Truth and honesty is the best policy.",
+                "No sooner had she left than it rained.",
+                "Hardly had they sat when he came.",
+                "She is taller than me.",
+                "People were gathering there.",
+                "A people is known by its language.",
+                "Ten miles is a long distance.",
+                "Five kilograms is enough.",
+                "তিনজন লোক এসেছে।",
+                "তিনজন মেয়ে খেলছে।",
+                "কেউ আসেনি।",
+                "কেউ আসে নাই, না?",
+                "He is comparatively well now.",
+                "The committee are divided in opinion."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
