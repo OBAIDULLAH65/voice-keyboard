@@ -18665,6 +18665,48 @@ def test_round39l_ri_for_ri_vowel():
         c.set_languages([])
 
 
+def test_round39m_personal_big_writing():
+    # Personal letter/CV: salutation-adjective FP fix
+    # (প্রিয় বন্ধু/মা clean, রহিম বাবা still flags),
+    # সৃতি/দোআ/প্রিয়ো/স্নেহো/আদোর + sincerly taught,
+    # শুভেচ্ছান্তে closing clean (bn_extra).
+    c = get_checker()
+    try:
+        for bad, good in (("সৃতি", "স্মৃতি"),
+                          ("সৃতিচারণ", "স্মৃতিচারণ"),
+                          ("সৃতিতে", "স্মৃতিতে"),
+                          ("দোআ", "দোয়া"), ("প্রিয়ো", "প্রিয়"),
+                          ("স্নেহো", "স্নেহ"), ("আদোর", "আদর"),
+                          ("sincerly", "sincerely")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        planted = ("প্রিয়ো বন্ধু, সুভেচ্ছা নিও। জন্মদীন "
+                   "অনুষ্টানে নিমন্ত্রন রইল। সৃতি মনে পড়ে। "
+                   "দোআ করো। ইতি, তোমার বন্ধু।")
+        assert [i.word for i in c.check(planted)] == [
+            "প্রিয়ো", "সুভেচ্ছা", "জন্মদীন", "অনুষ্টানে",
+            "নিমন্ত্রন", "সৃতি", "দোআ"], c.check(planted)
+        for good in (
+                "প্রিয় বন্ধু, কেমন আছো?", "প্রিয় মা,",
+                "শ্রদ্ধেয় ভাই,", "প্রিয়তম বন্ধু,",
+                "শুভেচ্ছান্তে, তোমার বন্ধু।",
+                "প্রিয় বন্ধু, আসসালামু আলাইকুম। আশা করি "
+                "তুমি ও তোমার পরিবারের সবাই ভালো আছো। "
+                "আগামী শুক্রবার আমার ছেলের জন্মদিনের "
+                "অনুষ্ঠানে তোমাকে সপরিবারে নিমন্ত্রণ "
+                "জানাচ্ছি। তোমার আন্তরিক শুভেচ্ছা ও "
+                "ভালোবাসা সবসময় আমাদের সঙ্গে আছে। সবার "
+                "জন্য দোয়া রইল। শুভেচ্ছান্তে, তোমার বন্ধু।",
+                "Dear Sir, I have experience in management. "
+                "Yours sincerely, Karim."):
+            assert not c.check(good), (good, c.check(good))
+        iss = c.check("রহিম বাবা এসেছেন।")
+        assert iss and iss[0].suggestions[0] == "রহিমের", iss
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

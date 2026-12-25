@@ -4401,6 +4401,13 @@ BN_KNOWN_MISSPELLINGS = {
     "দ্রিরতা": "দৃঢ়তা", "দ্রিরভাবে": "দৃঢ়ভাবে",
     "শ্রিঙ্খলা": "শৃঙ্খলা", "শ্রিঙ্খলার": "শৃঙ্খলার",
     "প্রিকৃতি": "প্রকৃতি",
+    # Round 39m (personal big-writing): সৃতি/সৃতিচারণ
+    # unflagged, দোআ->দোষ, প্রিয়ো->প্রিয়া, স্নেহো->স্নেহে,
+    # আদোর->আদোরা pre; মাইয়া dialectal, never mapped.
+    "সৃতি": "স্মৃতি", "সৃতিচারণ": "স্মৃতিচারণ",
+    "সৃতিতে": "স্মৃতিতে", "দোআ": "দোয়া",
+    "প্রিয়ো": "প্রিয়", "স্নেহো": "স্নেহ",
+    "আদোর": "আদর",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6690,6 +6697,8 @@ EN_KNOWN_MISSPELLINGS = {
     # Round 39j: wrong top1 / no suggestion pre.
     "febuary": "February", "publich": "public",
     "councel": "counsel", "maintainence": "maintenance",
+    # Round 39m (personal letter/CV): unflagged pre.
+    "sincerly": "sincerely",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
@@ -18233,7 +18242,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "আমাদের", "আপনার", "এই", "ওই",
                         "সেই", "এক", "বড়", "ছোট", "ভালো",
                         "নতুন", "পুরনো", "সুন্দর", "কনিষ্ঠ",
-                        "জ্যেষ্ঠ", "শ্রেষ্ঠ", "লক্ষ্মী")} \
+                        "জ্যেষ্ঠ", "শ্রেষ্ঠ", "লক্ষ্মী",
+                        # 39m: letter-salutation adjectives
+                        # (প্রিয় বন্ধু/মা, শ্রদ্ধেয় ভাই) are
+                        # not possessors needing -এর.
+                        "প্রিয়", "প্রিয়তম", "শ্রদ্ধেয়",
+                        "স্নেহভাজন", "শ্রদ্ধাভাজন",
+                        "মাননীয়", "সম্মানিত", "আদরণীয়",
+                        "মমতাময়ী", "স্নেহময়ী")} \
                     and not _nw23.endswith(tuple(
                         _norm_bn(x) for x in (
                             "ের", "এর", "ার", "ির", "দের",
