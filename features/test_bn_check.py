@@ -26527,3 +26527,34 @@ def test_round45i_education_cycle9():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The train will arrive after one hour later.",
+                "She will come after two days later.",
+                "He came before two days.",
+                "He left before three days.",
+                "Either of the roads lead there.",
+                "Neither of the roads lead there.",
+                "Either of the boys play football.",
+                "সে খুব খুবই ভালো।",
+                "সে খুবই খুব ভালো।",
+                "কাজটা খুব খুবই কঠিন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The train will arrive after an hour.",
+                "He came two days ago.",
+                "Before two days have passed, call me.",
+                "Either of the roads leads there.",
+                "Two days later he came.",
+                "সে খুবই ভালো।",
+                "অনেক অনেক ধন্যবাদ।",
+                "তিনি একজন শিক্ষক হন কিনা জানি না।",
+                "তিনি আসবেন কিনা জানি না।",
+                "শিক্ষকরা এসেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
