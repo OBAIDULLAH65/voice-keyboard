@@ -11818,6 +11818,21 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # it is person-invariant (আপনি ছুটি মঞ্জুর
                 # করলে কৃতজ্ঞ থাকব); sentence-final আপনি
                 # করলে। still flags as past.
+                # 43b: পারি নাও পারি — নাও is the
+                # or-not particle between two পার- forms,
+                # not নেওয়া (আমি বইটা নাও still flags).
+                if nw == _norm_bn("নাও") and prev is not None \
+                        and _norm_bn(prev[0]) in {
+                            _norm_bn(x) for x in (
+                                "পারি", "পারো", "পারে",
+                                "পারেন", "পারিস")} \
+                        and nxt is not None \
+                        and _norm_bn(nxt[0]) in {
+                            _norm_bn(x) for x in (
+                                "পারি", "পারো", "পারে",
+                                "পারেন", "পারিস",
+                                "পারব", "পারবে", "পারবেন")}:
+                    fix = None
                 if nw in {_norm_bn(x) for x in (
                         "করলে", "দিলে", "হলে", "গেলে", "বললে",
                         "আসলে", "দেখলে", "শুনলে", "পড়লে",
@@ -31308,6 +31323,162 @@ def _bn_en_extra_issues(text, tokens):
                 "examination", "exam"):
             _drop(1, "passed the examination হয়, "
                      "in লাগে না।")
+
+    # --- round 43b small: en loyal/obedient/consented/
+    # objected with|of|against -> to, opposite than -> to,
+    # familiar to this/that -> with (familiar to me stays),
+    # is sure for -> of, applied to the job/post -> for
+    # (applied to the university stays), asked from +
+    # pronoun drop from, blamed on + pronoun drop on
+    # (was blamed on me stays), complained against ->
+    # about, dealt/played/... good -> well (looks good
+    # stays), looked at to drop to, paid for the bill/
+    # invoice drop for (paid for the meal stays),
+    # prohibited/forbade + pronoun + to verb -> from
+    # verb-ing, reminded + pronoun + about to drop about,
+    # thanked to + pronoun drop to, warned + pronoun +
+    # from + noun -> about; bn present-continuous +
+    # ছিলাম/ছিলে/ছিল/ছিলেন joined past-continuous
+    # (যাচ্ছি ছিলাম -> যাচ্ছিলাম); FP fix পারি নাও পারি
+    # (নাও = or-not particle, not নেওয়া verb).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            _cont43b = {"ছিলাম": "লাম", "ছিলে": "লে",
+                        "ছিল": "ল", "ছিলেন": "লেন",
+                        "ছিলি": "লি"}
+            if _n(1) in _cont43b and w.endswith(
+                    ("ছি", "ছো", "ছে", "ছেন", "ছিস")):
+                _base43b = w
+                if w.endswith(("ছেন", "ছিস")):
+                    _base43b = w[:-3] + "ছি"
+                elif w.endswith(("ছো", "ছে")):
+                    _base43b = w[:-2] + "ছি"
+                _join43b = _base43b + _cont43b[_n(1)]
+                _span(0, 1, _join43b,
+                      "অতীত চলমান রূপ এক শব্দে হয় ("
+                      + _join43b + ")।")
+            continue
+        if lang != "en":
+            continue
+        _prev43b = words[i-1].lower() if i else ""
+        _pron43b = ("me", "him", "her", "us", "them",
+                    "you")
+        if low in ("loyal", "consented", "consent") \
+                and _n(1) == "with":
+            _one(1, "to", low + " to হয়।")
+        if low == "obedient" and _n(1) == "of":
+            _one(1, "to", "obedient to হয়।")
+        if low in ("objected", "object", "objects") \
+                and _n(1) == "against":
+            _one(1, "to", "object to হয়।")
+        if low == "opposite" and _n(1) == "than" \
+                and _prev43b not in ("more", "less"):
+            _one(1, "to", "opposite to হয়।")
+        if low == "familiar" and _n(1) == "to" \
+                and _n(2) in ("this", "that"):
+            _one(1, "with",
+                 "জায়গা/বিষয়ে পরিচিত বোঝালে "
+                 "familiar with হয়।")
+        if low == "sure" and _n(1) == "for" \
+                and _prev43b in ("is", "am", "are",
+                                 "was", "were", "be",
+                                 "feel", "feels"):
+            _one(1, "of", "sure of হয়।")
+        if low in ("applied", "apply", "applies",
+                   "applying") and _n(1) == "to" \
+                and _n(2) in ("the", "a", "an") \
+                and _n(3) in ("job", "post", "position",
+                              "vacancy", "leave",
+                              "scholarship", "loan"):
+            _one(1, "for",
+                 "চাকরি/পদে আবেদন: applied for হয়।")
+        if low in ("asked", "ask", "asks") \
+                and _n(1) == "from" \
+                and _n(2) in _pron43b:
+            _drop(1, "ask someone হয়, from লাগে না।")
+        if low == "blamed" and _n(1) == "on" \
+                and _n(2) in _pron43b \
+                and _prev43b not in ("was", "is",
+                                     "were", "are",
+                                     "been", "be"):
+            _drop(1, "blame someone হয়, on লাগে না।")
+        if low in ("complained", "complain",
+                   "complains") and _n(1) == "against":
+            _one(1, "about", "complain about হয়।")
+        if low in ("dealt", "played", "sang", "danced",
+                   "worked", "studied", "behaved",
+                   "performed", "spoke", "wrote",
+                   "drove", "ran", "swam") \
+                and _n(1) == "good":
+            _one(1, "well",
+                 "ক্রিয়ার পরে well বসে, good নয়।")
+        if low == "good" and i == len(tokens) - 1:
+            _back43b = [x.lower() for x in
+                        words[max(0, i-5):i]]
+            if any(x in ("dealt", "performed",
+                         "behaved", "played")
+                   for x in _back43b) and not any(
+                    x in ("was", "is", "were", "are",
+                          "looks", "feels", "seems")
+                    for x in _back43b):
+                _one(0, "well",
+                     "ক্রিয়ার পরে well বসে, good নয়।")
+        if low == "at" and _n(1) == "to" \
+                and _prev43b in ("looked", "look",
+                                 "looks", "looking",
+                                 "stared", "glanced"):
+            _drop(1, "look at হয়, to লাগে না।")
+        if low == "paid" and _n(1) == "for" \
+                and _n(2) in ("the", "a", "an", "my",
+                              "his", "her", "our") \
+                and _n(3) in ("bill", "invoice", "fine"):
+            _drop(1, "paid the bill হয়, for লাগে না।")
+        if low in ("prohibited", "forbade", "forbid",
+                   "prohibit") and _n(1) in _pron43b \
+                and _n(2) == "to" and _n(3):
+            _span(2, 3, "from " + _en_ing(_n(3)),
+                  low + " someone from verb-ing হয়।")
+        if low in ("reminded", "remind", "reminds") \
+                and _n(1) in _pron43b \
+                and _n(2) == "about" and _n(3) == "to":
+            _drop(2, "remind someone to ... হয়, "
+                     "about লাগে না।")
+        if low in ("thanked", "thank", "thanks") \
+                and _n(1) == "to" and _n(2) in _pron43b:
+            _drop(1, "thank someone হয়, to লাগে না।")
+        if low in ("warned", "warn", "warns") \
+                and _n(1) in _pron43b \
+                and _n(2) == "from" and _n(3) \
+                and not _n(3).endswith("ing"):
+            _one(2, "about",
+                 "warn someone about something হয়।")
 
     return issues
 

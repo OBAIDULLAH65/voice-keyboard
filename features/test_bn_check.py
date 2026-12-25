@@ -22743,6 +22743,67 @@ def test_round43a_education_cycle6():
         c.set_languages([])
 
 
+def test_round43b_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He is loyal with his country.", "to"),
+                ("She is obedient of her parents.", "to"),
+                ("He consented with the plan.", "to"),
+                ("She objected against the proposal.",
+                 "to"),
+                ("He is opposite than me.", "to"),
+                ("She is familiar to this place.",
+                 "with"),
+                ("He is sure for success.", "of"),
+                ("He applied to the job.", "for"),
+                ("She applied to a post.", "for"),
+                ("He asked from me a pen.", ""),
+                ("She blamed on me.", ""),
+                ("He complained against him.", "about"),
+                ("She dealt with the problem good.",
+                 "well"),
+                ("He played good in the match.", "well"),
+                ("She looked at to the board.", ""),
+                ("He paid for the bill.", ""),
+                ("She prohibited me to enter.",
+                 "from entering"),
+                ("He forbade them to go.", "from going"),
+                ("She reminded me about to call.", ""),
+                ("He thanked to me.", ""),
+                ("She warned me from danger.", "about"),
+                ("আমি এখন খেলতে যাচ্ছি ছিলাম।",
+                 "যাচ্ছিলাম"),
+                ("সে তখন বই পড়ছে ছিল।", "পড়ছিল"),
+                ("তিনি তখন অফিসে যাচ্ছেন ছিলেন।",
+                 "যাচ্ছিলেন"),
+                ("তুমি তখন খেলছো ছিলে।", "খেলছিলে")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "This place is familiar to me.",
+                "He is familiar with this place.",
+                "She is loyal to her country.",
+                "He applied to the university.",
+                "The loss was blamed on me.",
+                "She paid for the meal.",
+                "He looks good today.",
+                "The result was good.",
+                "Make sure for tomorrow.",
+                "He warned me about the danger.",
+                "They prohibited him from entering.",
+                "আমি আসতে পারি নাও পারি।",
+                "সে আসতে পারে নাও পারে।",
+                "আমি তখন খেলছিলাম।",
+                "সে তখন বই পড়ছিল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
