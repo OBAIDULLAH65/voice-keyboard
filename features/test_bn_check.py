@@ -23106,6 +23106,74 @@ def test_round43f_small():
         c.set_languages([])
 
 
+
+def test_round43g_medical_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She complained for stomach pain.",
+                 "of"),
+                ("His blood pressures was checked.",
+                 "pressure"),
+                ("Drink plenty of waters daily.",
+                 "water"),
+                ("He has a pain in her back side.",
+                 "back"),
+                ("The wound is dressed in daily basis.",
+                 "on a daily basis"),
+                ("She was given injection yesterday.",
+                 "an injection"),
+                ("He takes insulin injection daily.",
+                 "an insulin injection"),
+                ("The baby was born with 2.5 kg weight.",
+                 "weighing 2.5 kg"),
+                ("Wash hands after of eating.", ""),
+                ("She gave birth of a girl.", "to"),
+                ("He is allergy to dust.", "allergic"),
+                ("The patient condition is stable.",
+                 "patient's"),
+                ("Take a tablet in every eight hours.",
+                 ""),
+                ("Take it in morning and night.",
+                 "the morning"),
+                ("রোগীকে তিন বার ঔষধ দিতে হবে।",
+                 "তিনবার"),
+                ("তিনি বিশ্রাম নিতে পরামর্শ দিলেন।",
+                 "নেওয়ার"),
+                ("তিনি সকালে হাটতে যান।", "হাঁটতে")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "She complained of stomach pain.",
+                "She complained about the noise.",
+                "His blood pressure was checked.",
+                "Drink plenty of water daily.",
+                "The flood waters rose quickly.",
+                "He has a pain in his back.",
+                "Write on the back side of the page.",
+                "The wound is dressed on a daily basis.",
+                "She was given an injection yesterday.",
+                "He takes insulin daily.",
+                "The baby was born weighing 2.5 kg.",
+                "Wash hands after eating.",
+                "She gave birth to a girl.",
+                "He is allergic to dust.",
+                "He has an allergy to dust.",
+                "The patient's condition is stable.",
+                "Take a tablet every eight hours.",
+                "Take it in the morning and at night.",
+                "He fainted due to low sugar.",
+                "রোগীকে তিনবার ঔষধ দিতে হবে।",
+                "তিনি বিশ্রাম নেওয়ার পরামর্শ দিলেন।",
+                "তিনি সকালে হাঁটতে যান।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
