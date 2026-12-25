@@ -2903,6 +2903,9 @@ BN_KNOWN_MISSPELLINGS = {
     # standard -ল (all were unflagged: dictionary-known;
     # হলো/ভালো/আলো/কালো are correct, never mapped).
     "করলো": "করল", "গেলো": "গেল",
+    "বললো": "বলল", "চললো": "চলল", "উঠলো": "উঠল",
+    "বসলো": "বসল", "দাঁড়ালো": "দাঁড়াল", "ঘুমালো": "ঘুমাল",
+    "আসলো": "আসল",
     "খাইলো": "খেল", "পড়লো": "পড়ল",
     "দেখলো": "দেখল", "শুনলো": "শুনল",
     "নাচলো": "নাচল", "হাসলো": "হাসল",
@@ -17026,7 +17029,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  "subject-verb", "en", ["were"]))
         if low in ("i", "he", "she", "it") and nlow == "were" \
                 and _plow not in ("if", "wish", "though",
-                                  "suppose"):
+                                  "suppose", "as"):
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en", ["was"]))
         if low in ("we", "they", "you") and nlow == "is":
@@ -17063,6 +17066,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "about") and not tokens[idx - 4]
                         [0].lower().endswith("s"))) \
                 and nlow == "was" and len(low) > 3 \
+                and not any(
+                    tokens[j][0].lower() == "as"
+                    and tokens[j+1][0].lower() == "well"
+                    and tokens[j+2][0].lower() == "as"
+                    for j in range(max(0, idx-5), idx-1)) \
                 and not low.endswith(("ss", "us", "is")) \
                 and not (w[:1].isupper() and en_checker is not None
                          and en_checker.words
@@ -17920,7 +17928,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                          ("law", "order"), ("peace", "quiet"),
                          ("trial", "error"), ("pros", "cons")):
                 pass  # singular verb is correct here
-            elif _plow not in ("this", "that", "it",
+            elif not (tokens and tokens[0][0].lower()
+                      in ("each", "every", "no")
+                      and idx <= 4) and \
+                    _plow not in ("this", "that", "it",
                                "here", "there", "now", "then",
                                "today", "yesterday") and \
                     nlow not in ("i", "you", "he", "she", "it",
@@ -29914,7 +29925,7 @@ def _bn_en_extra_issues(text, tokens):
                    "happy","glad","prepared") and \
                 _n(1) == "for" and _n(2) in (
                 "go","leave","learn","help","walk",
-                "come","start","work","play","study",
+                "come","start","play","study",
                 "join","buy","sell","write","read",
                 "speak","run","eat","drink","sleep",
                 "travel","meet","try","do","make",
@@ -33126,6 +33137,139 @@ def _bn_en_extra_issues(text, tokens):
                 and _n(2) == "above":
             _one(2, "the above",
                  "reference to the above হয়।")
+
+    # --- round 43p SMALL: less+comparative, most+adv+than,
+    # much/very much+adj, more/different then, capable/able
+    # for -ing, empty/devoid/lacking from, from than,
+    # duration+before->ago, each/every/no X and Y were,
+    # as well as were; bn হয়তো duplicate/contradiction,
+    # বললো-class -লো. FP: ready for work, Each boy and
+    # girl was, had left two days before, then she left.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w == "হয়তো":
+                _before = words[:i]
+                if "হয়তো" in _before or any(
+                        x in ("অবশ্যই", "নিশ্চয়ই")
+                        for x in _before):
+                    _one(0, "", "হয়তো একবারই বসে।")
+            continue
+        if lang != "en":
+            continue
+        _ADJ43P = ("happy", "hot", "cold", "tired", "busy",
+                   "sad", "angry", "hungry", "thirsty",
+                   "sick", "weak", "strong", "rich",
+                   "poor", "young", "old", "beautiful",
+                   "important", "difficult", "easy",
+                   "big", "small", "good", "bad", "late",
+                   "interesting", "expensive",
+                   "comfortable", "dangerous", "famous",
+                   "popular", "useful", "careful",
+                   "serious", "honest", "polite",
+                   "early", "far", "long", "short")
+        if low == "less" and _n(1) in (
+                "taller", "shorter", "bigger", "smaller",
+                "faster", "slower", "hotter", "colder",
+                "happier", "easier", "harder", "richer",
+                "poorer", "stronger", "weaker", "older",
+                "younger", "longer", "higher", "lower"):
+            _base = {"bigger": "big", "hotter": "hot",
+                     "happier": "happy", "easier": "easy"}
+            _span(0, 1, "less " + _base.get(
+                _n(1), _n(1)[:-2]), "less tall হয়।")
+        if low == "most" and _n(1).endswith("ly") \
+                and _n(2) == "than":
+            _one(0, "more", "more beautifully than হয়।")
+        if low == "much" and _n(1) in _ADJ43P:
+            if _n(-1) == "very" and _n(1) not in (
+                    "interesting", "beautiful",
+                    "important", "good", "bad",
+                    "difficult", "easy", "useful",
+                    "popular", "famous", "dangerous"):
+                _span(-1, 0, "very", "very hot হয়।")
+            elif _n(-1) in ("am", "is", "are", "was",
+                            "were", "feel", "feels", "felt",
+                            "seems", "seem", "looks", "look"):
+                _one(0, "very", "very happy হয়।")
+        if low == "then" and (
+                _n(-1) in ("different", "other")
+                or (_n(-2) in ("more", "less")
+                    and _n(-1) in _ADJ43P)
+                or (_n(-3) in ("more", "less")
+                    and _n(-1) in _ADJ43P)):
+            _one(0, "than", "more beautiful than হয়।")
+        if low in ("capable", "incapable") \
+                and _n(1) == "for" and _n(2):
+            _one(1, "of", "capable of হয়।")
+        if low == "able" and _n(1) == "for" \
+                and _n(2).endswith("ing"):
+            _ger = {"doing": "do", "coming": "come",
+                    "going": "go", "working": "work",
+                    "helping": "help", "learning": "learn",
+                    "writing": "write", "reading": "read",
+                    "speaking": "speak", "running": "run",
+                    "making": "make", "taking": "take"}
+            if _n(2) in _ger:
+                _span(0, 2, "able to " + _ger[_n(2)],
+                      "able to do হয়।")
+        if low in ("empty", "devoid") and _n(1) == "from" \
+                and _n(2) not in ("the", "inside", ""):
+            _one(1, "of", "empty of হয়।")
+        if low == "lacking" and _n(1) == "from":
+            _one(1, "", "lacking courage হয়।")
+        if low == "from" and _n(1) == "than":
+            _span(0, 1, "from", "different from হয়।")
+        if low == "before" and _n(1) == "" \
+                and _n(-1) in ("days", "weeks", "months",
+                               "years", "hours", "minutes") \
+                and _n(-2) in ("two", "three", "four",
+                               "five", "six", "seven",
+                               "eight", "nine", "ten",
+                               "few", "several", "many") \
+                and "had" not in words[max(0, i-5):i] \
+                and any(x in ("came", "left", "met",
+                              "arrived", "went", "died",
+                              "started", "finished",
+                              "returned", "happened",
+                              "married", "graduated")
+                        for x in words[max(0, i-5):i]):
+            _one(0, "ago", "two days ago হয়।")
+        if low in ("each", "every", "no") and i == 0 \
+                and _n(2) == "and" and _n(4) in (
+                "were", "are", "have"):
+            _one(4, {"were": "was", "are": "is",
+                     "have": "has"}[_n(4)],
+                 "Each boy and girl was হয়।")
+        if low in ("were", "are", "have") and any(
+                words[j].lower() == "as"
+                and j + 2 < i
+                and words[j+1].lower() == "well"
+                and words[j+2].lower() == "as"
+                and j >= 1 and words[j-1].lower() in (
+                    "he", "she", "it", "i")
+                for j in range(len(words))):
+            _one(0, {"were": "was", "are": "is",
+                     "have": "has"}[low],
+                 "He as well as his friends was হয়।")
+
 
     return issues
 
