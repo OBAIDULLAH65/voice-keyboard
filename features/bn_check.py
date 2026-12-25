@@ -4703,6 +4703,10 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged or wrong/no sugg. pre; valid জোরা kept.
     "জোরকরে": "জোর করে", "জুক্তিজুক্ত": "যুক্তিযুক্ত",
     "জৌন": "যৌন",
+    # Round 41k business big-writing cycle4: -কারি for -কারী
+    # unflagged pre in business docs.
+    "বিনিয়োগকারি": "বিনিয়োগকারী",
+    "বিনিয়োগকারিরা": "বিনিয়োগকারীরা",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -7002,6 +7006,8 @@ EN_KNOWN_MISSPELLINGS = {
     "formalys": "formally",
     # Round 41j small: wrong top1 pre.
     "restraunt": "restaurant", "shedul": "schedule",
+    # Round 41k business: -ablity unflagged pre.
+    "profitablity": "profitability",
     # Round 40t small: -shun for -tion/-sion, no sugg. pre.
     "educashun": "education", "informashun": "information",
     "discushun": "discussion", "attenshun": "attention",
@@ -17216,6 +17222,9 @@ def _rule_issues(text: str, tokens, strict: bool,
         # X and Y + singular verb -> plural (brother and sister
         # is), except fixed pairs (bread and butter / fish and
         # chips is) where plural verb -> singular.
+        # Round 41k FP guard below: plural first conjunct
+        # (includes delivery charges and profitability has
+        # improved) — Y is a new clause subject.
         if low == "and" and _plow and _alow in (
                 "is", "was", "has") and idx + 2 < len(tokens):
             _pair = (_plow, nlow)
@@ -17236,6 +17245,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _plow not in EN_VERBS and \
                     _plow not in EN_VERB_3SG and \
                     _plow not in _EN_PAST_TO_BASE and \
+                    not (_plow.endswith("s") and not
+                         _plow.endswith(("ss", "us", "is"))) and \
                     nlow not in ("is", "are", "was", "were"):
                 _v = _after
                 issues.append(_issue(
@@ -26231,7 +26242,11 @@ def _bn_en_extra_issues(text, tokens):
                 "মায়", "বোন", "ভাইয়", "সেবিকা",
                 "ধাত্রী", "নার্স", "চিকিৎসক",
                 "বিশেষজ্ঞ", "গর্ভবতী", "অভিভাবক",
-                "প্রবীণ", "বৃদ্ধ")}
+                "প্রবীণ", "বৃদ্ধ",
+                # Round 41k (business register):
+                # বিনিয়োগকারীরা মুনাফা পেয়েছেন /
+                # উদ্যোক্তারা ঋণ পাবেন is standard.
+                "বিনিয়োগকারী", "উদ্যোক্তা")}
             if any(_norm_bn(x).endswith(_norm_bn("রা"))
                    and (_norm_bn(x)[:-3]
                         if _norm_bn(x).endswith(
