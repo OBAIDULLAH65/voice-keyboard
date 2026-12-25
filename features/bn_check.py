@@ -6885,6 +6885,9 @@ EN_KNOWN_MISSPELLINGS = {
     "greatful": "grateful", "greatfully": "gratefully",
     # Round 40o newspaper: editior wrong top1 (edition) pre.
     "editior": "editor",
+    # Round 40q business big-writing cycle3: enquirey wrong
+    # top1 pre; correct enquiry/enquiries were FP (en_extra).
+    "enquirey": "enquiry",
     "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.

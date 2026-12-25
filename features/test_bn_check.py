@@ -19702,6 +19702,43 @@ def test_round40p_small_kha_for_kkha():
     finally:
         c.set_languages([])
 
+
+def test_round40q_business_bigwriting_cycle3():
+    # Round 40q BIG-WRITING business cycle3: original bn
+    # quotation letter + product ad, en quotation letter.
+    # enquirey wrong top1; correct enquiry/enquiries FP pre.
+    c = get_checker()
+    try:
+        for bad, good in (("কোটেসন", "কোটেশন"),
+                          ("আগ্রহি", "আগ্রহী"),
+                          ("গুনগত", "গুণগত"),
+                          ("ব্যাবহার", "ব্যবহার"),
+                          ("enquirey", "enquiry"),
+                          ("quatation", "quotation"),
+                          ("invioce", "invoice"),
+                          ("bussiness", "business")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in (
+                "বিষয়: পণ্য সরবরাহের কোটেশন প্রসঙ্গে। মহোদয়, "
+                "আপনার প্রতিষ্ঠানের চাহিদা অনুযায়ী আমরা পণ্য "
+                "সরবরাহে আগ্রহী। প্রতিটি পণ্যের গুণগত মান "
+                "নিশ্চিত করা হবে এবং নির্ধারিত সময়ের মধ্যে "
+                "ডেলিভারি সম্পন্ন হবে। মূল্য পরিশোধের "
+                "শর্তাবলি চুক্তিপত্রে উল্লেখ থাকবে। অনুগ্রহ "
+                "করে আমাদের প্রস্তাবটি বিবেচনা করে জানাবেন। "
+                "ধন্যবাদান্তে, বিক্রয় বিভাগ। আমাদের নতুন "
+                "পণ্যটি টেকসই এবং ব্যবহার করা সহজ।",
+                "Dear Sir, Thank you for your enquiry "
+                "regarding our products. We are pleased to "
+                "submit our quotation for the requested items. "
+                "Payment should be made within fifteen days of "
+                "the invoice date. All enquiries are welcome. "
+                "Yours faithfully, Sales Department."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
