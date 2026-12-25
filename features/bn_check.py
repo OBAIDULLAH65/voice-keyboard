@@ -10507,6 +10507,42 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _r18bn(_TUI19A[w], "subject-verb")
             if w in _TUI19T and _subj18 == _norm_bn("তুমি"):
                 _r18bn(_TUI19T[w], "subject-verb")
+            # Round 41l: negative -নি person agreement was
+            # missed entirely (আমি যায়নি / সে যাইনি clean).
+            # Closed common-verb paradigms only, so correct
+            # forms (and colloquial করনি) never flag.
+            _NEG41 = (
+                ("যাইনি", "যাওনি", "যায়নি", "যাননি", "যাসনি"),
+                ("খাইনি", "খাওনি", "খায়নি", "খাননি", "খাসনি"),
+                ("করিনি", "করোনি", "করেনি", "করেননি",
+                 "করিসনি"),
+                ("দেখিনি", "দেখোনি", "দেখেনি", "দেখেননি",
+                 "দেখিসনি"),
+                ("পড়িনি", "পড়োনি", "পড়েনি", "পড়েননি",
+                 "পড়িসনি"),
+                ("আসিনি", "আসোনি", "আসেনি", "আসেননি",
+                 "আসিসনি"),
+                ("বলিনি", "বলোনি", "বলেনি", "বলেননি",
+                 "বলিসনি"),
+                ("শুনিনি", "শুনোনি", "শোনেনি", "শোনেননি",
+                 "শুনিসনি"),
+                ("লিখিনি", "লেখোনি", "লেখেনি", "লেখেননি",
+                 "লিখিসনি"),
+                ("জানিনি", "জানোনি", "জানেনি", "জানেননি",
+                 "জানিসনি"))
+            _NEG41_GRP = {
+                _norm_bn("আমি"): 0, _norm_bn("আমরা"): 0,
+                _norm_bn("তুমি"): 1,
+                _norm_bn("সে"): 2, _norm_bn("তারা"): 2,
+                _norm_bn("আপনি"): 3, _norm_bn("তিনি"): 3,
+                _norm_bn("তুই"): 4}
+            if _subj18 in _NEG41_GRP:
+                for _par41 in _NEG41:
+                    if w in _par41:
+                        _want41 = _par41[_NEG41_GRP[_subj18]]
+                        if w != _want41:
+                            _r18bn(_want41, "subject-verb")
+                        break
             # joined words: verb-তে + পারি/চায়, কেমন/ভালো+আছি,
             # ধন্যবাদ+তোমাকে (function-word second half)
             _JOIN2 = ("পারি", "পারে", "পারো", "পারেন", "চাই",
@@ -15853,11 +15889,35 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en",
                                  [EN_VERBS[nlow]]))
-        elif low in ("they", "we", "you") and nlow in EN_VERB_3SG \
+        elif low in ("they", "we", "you", "i") \
+                and nlow in EN_VERB_3SG \
                 and not _aux_before:
+            # Round 41l: "i" added — I goes/does was missed
+            # (I has was already caught via EN_BE_FIX).
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en",
                                  [EN_VERB_3SG[nlow]]))
+        # Round 41l: participle as simple past after a pronoun
+        # subject with no auxiliary (He done it / She seen it
+        # -> did/saw). _aux_before guards Has he done it?;
+        # has/is + participle never reaches here (pronoun must
+        # immediately precede the participle).
+        # Passive-prone participles (taken/given/written...)
+        # excluded: He taken to hospital needs "was", not
+        # "took", so suggesting the past would mislead.
+        _PART41 = {"done": "did", "seen": "saw",
+                   "gone": "went", "broken": "broke",
+                   "forgotten": "forgot", "eaten": "ate",
+                   "fallen": "fell", "grown": "grew",
+                   "begun": "began", "drunk": "drank",
+                   "sung": "sang", "swum": "swam",
+                   "worn": "wore", "torn": "tore"}
+        if low in ("i", "you", "he", "she", "it", "we",
+                   "they") and nlow in _PART41 \
+                and not _aux_before:
+            issues.append(_issue(nxt[1], nxt[2], nxt[0],
+                                 "tense", "en",
+                                 [_PART41[nlow]]))
         # He does not likes -> like (auxiliary already carries -s)
         if low in ("does", "do", "did") and nlow == "not" \
                 and idx + 2 < len(tokens):
