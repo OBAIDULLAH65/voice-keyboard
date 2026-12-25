@@ -34880,6 +34880,110 @@ def _teaching_23z_issues(text, tokens):
                 _one(0, "",
                      "দ্বৈত না বসে না (কেউ আসেনি হয়)।")
 
+    # --- round 43u EDUCATION cycle7 big-writing: submit
+    # assignment, within Friday, bring admit card, reach
+    # centre before 30 minutes, in exam hall, copied in
+    # exam, first boy of, give SSC exam, appeared in HSC
+    # examination, studying in Dhaka University, take
+    # admission in, secured highest marks, Admission test
+    # will. FP guards in test.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if low in ("submit", "submits", "submitted",
+                   "submitting") and _n(1) in (
+                "assignment", "application", "form",
+                "report", "thesis", "homework"):
+            _one(0, low + " the",
+                 "submit the assignment হয়।")
+        if low == "within" and _n(1) in (
+                "monday", "tuesday", "wednesday",
+                "thursday", "friday", "saturday",
+                "sunday", "tomorrow"):
+            _one(0, "by", "by Friday হয়।")
+        if low in ("bring", "carry", "show") and _n(1) in (
+                "admit", "id", "identity") and _n(2) == "card":
+            _one(0, low + " your",
+                 "bring your admit card হয়।")
+        if low == "before" and _n(1) in (
+                "minutes", "minute") and _n(-1) in (
+                "centre", "center", "hall", "school",
+                "college", "venue"):
+            _dm = re.search(
+                r"\d+", text[tokens[i][1]:tokens[i+1][2]])
+            if _dm:
+                _span(0, 1, _dm.group() + " " + _n(1)
+                      + " early", "30 minutes early হয়।")
+        if low == "in" and _n(1) in ("exam", "examination") \
+                and _n(2) in ("hall", "room", "centre",
+                              "center"):
+            _one(0, "in the", "in the exam hall হয়।")
+        if low == "copied" and _n(1) == "in" and _n(2) in (
+                "the", "an", "a") and _n(3) in (
+                "exam", "examination", "test"):
+            _one(0, "cheated", "cheated in the exam হয়।")
+        if low == "first" and _n(-1) in ("is", "was") \
+                and _n(1) in ("boy", "girl", "student") \
+                and _n(2) == "of":
+            _one(0, "the first",
+                 "the first boy of the class হয়।")
+        if low in ("give", "gives", "gave", "giving") \
+                and _n(1) in ("ssc", "hsc", "jsc", "psc",
+                              "bcs") and _n(2) in (
+                "exam", "examination"):
+            _one(0, {"give": "take", "gives": "takes",
+                     "gave": "took",
+                     "giving": "taking"}[low],
+                 "take the SSC exam হয়।")
+        if low == "appeared" and _n(1) == "in" and (
+                _n(2) in ("exam", "examination") or (
+                _n(2) in ("ssc", "hsc", "jsc", "psc",
+                          "bcs") and _n(3) in (
+                "exam", "examination")) or (
+                _n(2) == "the" and _n(4) in (
+                "exam", "examination"))):
+            _one(1, "for",
+                 "appeared for the examination হয়।")
+        if low in ("studying", "studies", "study") \
+                and _n(1) == "in" and (
+                _n(2) in ("university", "college") or
+                _n(3) in ("university", "college")):
+            _one(1, "at",
+                 "studying at Dhaka University হয়।")
+        if low == "take" and _n(1) == "admission" \
+                and _n(2) == "in":
+            _span(0, 2, "be admitted to",
+                  "be admitted to this college হয়।")
+        if low == "highest" and _n(-1) in (
+                "secured", "got", "obtained", "scored",
+                "earned") and _n(1) in ("marks", "mark",
+                                        "score"):
+            _one(0, "the highest",
+                 "secured the highest marks হয়।")
+        if low == "admission" and i == 0 and _n(1) in (
+                "test", "exam", "examination") and _n(2) in (
+                "will", "is", "was"):
+            _one(0, "The admission",
+                 "The admission test will হয়।")
+
     return issues
 
 
