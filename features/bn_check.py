@@ -131,6 +131,9 @@ BN_REDUPLICATION = {
     # 45d: emphatic অনেক অনেক / আবার আবার / খুব খুব is
     # correct spoken/written emphasis, not a typo.
     "অনেক", "আবার", "খুব", "প্রায়",  # প্রায় প্রায় = প্রায়ই
+    # 45h FP: distributive interrogatives কার কার /
+    # কী কী / কোন কোন / কারা কারা / কত কত are correct.
+    "কার", "কী", "কোন", "কারা", "কত", "কোথায়",
     # Round 13: animal-sound reduplication (ঘেউ ঘেউ).
     "ঘেউ", "মিউ", "কুহু", "হাম্বা", "কিচির", "টিপ", "ঝম",
     "ঝাঁক", "জোড়া", "গুচ্ছ", "থোকা", "রাশি", "স্তূপ", "পাল", "দল",
@@ -39411,6 +39414,192 @@ def _teaching_23z_issues(text, tokens):
                 and nxt in ("rapidly", "quickly",
                             "steadily", "sharply", ""):
             _one45g("", "rising যথেষ্ট, up নয়।")
+
+    # --- round 45h SMALL: stative -ing, still yet,
+    # as soon as...then, superlative of two, a great
+    # courage, discussing about, whom/who, book what,
+    # reason why did, asked that where, Today weather,
+    # last/next day, before/after two days, prefer
+    # rather, both...as well as; bn কাল...গতকাল,
+    # এখন গতকাল, শিক্ষকরা এসেছে, অনেকগুলো বইটি,
+    # সবসময় সবসময়, triple কোথায়/কখনো/খুব/অনেক,
+    # তার তার + noun, পারে পারে, ধরে ধরে.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        nxt2 = words[i + 2].lower() \
+            if i + 2 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;") and not (
+                lang == "en" and w.lower() == "then"):
+            continue
+
+        def _one45h(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        if lang == "bn":
+            if w == "গতকাল" and i == len(tokens) - 1 \
+                    and any(x in ("কাল", "এসেছে",
+                                  "গেছে", "হয়েছে")
+                            for x in words[:i]):
+                _one45h("", "কাল/গতকাল একবারই হয়।")
+            elif w == "গতকাল" and lp == "এখন":
+                _one45h("", "এখন আর গতকাল একসাথে নয়।")
+            elif w in ("এসেছে", "গেছে", "করেছে",
+                       "বলেছে", "দিয়েছে", "নিয়েছে") \
+                    and any(x in words[:i] for x in (
+                               "শিক্ষকরা", "ডাক্তাররা",
+                               "অধ্যাপকরা", "কর্মকর্তারা",
+                               "অভিভাবকরা", "নেতারা",
+                               "মন্ত্রীরা", "বিচারকরা")):
+                _one45h(w + "ন",
+                        "সম্মানিত বহুবচনে -ছেন হয়।")
+            elif w.endswith(("টি", "টা")) and lp in (
+                    "অনেকগুলো", "কয়েকগুলো",
+                    "সবগুলো", "এগুলো", "ওগুলো"):
+                _one45h(w[:-2] if w.endswith("টি")
+                        else w[:-2],
+                        "গুলোর পরে টি/টা নয়।")
+            elif w == lp and w in ("সবসময়", "সর্বদা",
+                                   "প্রতিবার"):
+                _one45h("", "একই শব্দ দুবার নয়।")
+            elif i >= 2 and w == words[i - 1] == \
+                    words[i - 2] and w in (
+                        "কোথায়", "কখনো", "খুব",
+                        "অনেক", "আস্তে", "ধীরে",
+                        "জোরে", "কার", "কী"):
+                _one45h("", "একই শব্দ তিনবার নয়, দুবার।")
+            elif w in ("তার", "আমার", "তোমার",
+                       "আপনার", "তাদের", "আমাদের") \
+                    and lp == w and lp2 != "যার" \
+                    and nxt.endswith(("টা", "টি", "খানা")):
+                _one45h("", "একই শব্দ দুবার নয়।")
+            elif w == "পারে" and lp == "পারে" \
+                    and i == len(tokens) - 1:
+                _one45h("", "পারে একবারই হয়।")
+            elif w == "ধরে" and lp == "ধরে" \
+                    and lp2 in ("সারাদিন", "সারারাত",
+                                "ঘণ্টা", "সময়", "দিন"):
+                _one45h("", "ধরে একবারই হয়।")
+            continue
+        if lang != "en":
+            continue
+        _low45h = [x.lower() for x in words]
+        if lw in ("resembling", "belonging",
+                  "consisting") and lp in (
+                "is", "are", "am", "was", "were"):
+            _one45h({"resembling": "resembles",
+                     "belonging": "belongs",
+                     "consisting": "consists"}[lw],
+                    "stative verb-এ -ing হয় না।")
+        elif lw == "yet" and lp == "still" \
+                and nxt == "to":
+            _one45h("", "still to / yet to, দুটো নয়।")
+        elif lw == "then" and "soon" in _low45h[:i] \
+                and "as" in _low45h[:i]:
+            _one45h("", "as soon as-এর পরে then নয়।")
+        elif lw in ("tallest", "biggest", "smallest",
+                    "oldest", "youngest", "best",
+                    "worst", "longest", "shortest") \
+                and lp == "the" and nxt == "of" \
+                and nxt2 == "the" \
+                and i + 3 < len(tokens) \
+                and words[i + 3].lower() == "two":
+            _one45h({"tallest": "taller",
+                     "biggest": "bigger",
+                     "smallest": "smaller",
+                     "oldest": "older",
+                     "youngest": "younger",
+                     "best": "better",
+                     "worst": "worse",
+                     "longest": "longer",
+                     "shortest": "shorter"}[lw],
+                    "দুজনের মধ্যে comparative হয়।")
+        elif lw in ("a", "an") and nxt == "great" \
+                and nxt2 in ("courage", "knowledge",
+                             "patience", "wisdom"):
+            _one45h("", "a great নয়, শুধু great হয়।")
+        elif lw == "about" and lp in (
+                "discussing", "discussed", "discuss",
+                "discusses") and nxt not in (
+                "fifty", "ten", "twenty", "thirty",
+                "forty", "sixty", "seventy",
+                "eighty", "ninety", "hundred",
+                "a", "an", "half") \
+                and not (nxt and nxt[0].isdigit()) \
+                and not (i + 1 < len(tokens) and any(
+                    ch.isdigit() for ch in
+                    text[en:tokens[i + 1][1]])):
+            _one45h("", "discuss-এর পরে about নয়।")
+        elif lw == "whom" and nxt in ("i", "we",
+                                      "you", "they",
+                                      "he", "she") \
+                and nxt2 in ("think", "believe",
+                             "suppose", "feel"):
+            _one45h("who", "এখানে who হয়, whom নয়।")
+        elif lw == "whom" and nxt in ("do", "did") \
+                and nxt2 in ("you", "we", "they") \
+                and i + 3 < len(tokens) \
+                and words[i + 3].lower() in (
+                    "think", "believe", "suppose"):
+            _one45h("who", "এখানে who হয়, whom নয়।")
+        elif lw == "good" and lp == "fine":
+            _one45h("", "fine যথেষ্ট, good আবার নয়।")
+        elif lw == "what" and lp in ("book", "thing",
+                                     "car", "house",
+                                     "pen", "work") \
+                and i >= 2 and words[i - 2].lower() \
+                in ("the", "this", "that"):
+            _one45h("that", "এখানে that/which হয়।")
+        elif lw in ("did", "does", "do") \
+                and lp == "why" and lp2 == "reason":
+            _one45h("", "reason why he left হয়।")
+        elif lw == "that" and lp in ("him", "her",
+                                     "me", "them",
+                                     "us", "you") \
+                and lp2 in ("asked", "ask", "asks") \
+                and nxt in ("where", "when", "why",
+                            "how", "if", "whether",
+                            "what", "who"):
+            _one45h("", "asked where/if হয়, that নয়।")
+        elif lw == "weather" and lp == "today":
+            _one45h("today's weather",
+                    "Today's weather হয়।")
+        elif lw == "day" and lp == "last" \
+                and i == 1 and nxt != "of":
+            _one45h("yesterday",
+                    "গতকাল বোঝাতে yesterday হয়।")
+        elif lw == "day" and lp == "next" \
+                and i == 1 and "will" in _low45h:
+            _one45h("tomorrow",
+                    "আগামীকাল বোঝাতে tomorrow হয়।")
+        elif lw == "ago" and "before" in _low45h[:i] \
+                and any(x in ("days", "weeks",
+                              "months", "years")
+                        for x in _low45h[:i]):
+            _one45h("", "two days ago হয়, before নয়।")
+        elif lw == "after" and nxt in (
+                "two", "three", "few", "a") \
+                and nxt2 in ("days", "weeks",
+                             "months") \
+                and "will" in _low45h[:i]:
+            _one45h("in", "ভবিষ্যতে in two days হয়।")
+        elif lw == "rather" and lp in (
+                "tea", "coffee", "rice", "water") \
+                and nxt not in ("than", ""):
+            _one45h("rather than",
+                    "prefer...rather than হয়।")
+        elif lw == "as" and nxt == "well" \
+                and "both" in _low45h[:i]:
+            _one45h("and", "both...and হয়।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
