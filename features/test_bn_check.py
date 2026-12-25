@@ -24338,6 +24338,105 @@ def test_round43z_small():
         c.set_languages([])
 
 
+
+def test_round44a_medical_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The doctor gave him a medicine for "
+                 "his pain.", ""),
+                ("She gave her a medicine to take.", ""),
+                ("The patient was operated by the "
+                 "doctor yesterday.", "operated on"),
+                ("He is allergic from penicillin.", "to"),
+                ("She is allergic from dust.", "to"),
+                ("Please check my blood pressure by "
+                 "this machine.", "with"),
+                ("Measure his temperature by that "
+                 "device.", "with"),
+                ("She complained pain in her stomach.",
+                 "complained of"),
+                ("He complained headache yesterday.",
+                 "complained of"),
+                ("The doctor prescribed him some "
+                 "antibiotics.", ""),
+                ("She prescribed her the medicine.", ""),
+                ("Take medicine before food twice "
+                 "daily.", "meals"),
+                ("Take the medicine after food.", "meals"),
+                ("He is taking treatment from a "
+                 "famous doctor.", "receiving treatment"),
+                ("She is weak due to lack of blood "
+                 "in body.", "in the body"),
+                ("Take this tablet two times daily.",
+                 "twice"),
+                ("She is having high temperature "
+                 "since morning.", "a high"),
+                ("The wound was dressed by nurse in "
+                 "the morning.", "a nurse"),
+                ("রোগী তিন দিন যাবৎ জ্বরে ভুগছেন "
+                 "থেকে।", ""),
+                ("তিনি সকাল থেকে থেকে অসুস্থ।", ""),
+                ("ডাক্তার তাকে ওষুধ দিয়েছেন খাওয়ার "
+                 "জন্য খেতে।", ""),
+                ("ওষুধ দিনে দুইবার করে খাবেন খেতে "
+                 "হবে।", ""),
+                ("রোগীর অবস্থা এখন ভালো আছে আগের "
+                 "চেয়ে ভালো।", ""),
+                ("ডাক্তার পরামর্শ দিয়েছেন নিয়মিত "
+                 "ওষুধ খাওয়ার খেতে।", ""),
+                ("রোগী সুস্থ হয়ে উঠেছেন অসুস্থতা "
+                 "থেকে।", ""),
+                ("তার শরীরে রক্ত কম আছে শরীরে।", ""),
+                ("তিনি ডাক্তার দেখাতে গেছেন "
+                 "ডাক্তারের কাছে।", ""),
+                ("রোগীকে ছাড়পত্র দেওয়া হয়েছে "
+                 "হাসপাতাল থেকে ছাড়া।", ""),
+                ("তিনি জ্বর এবং সর্দিতে ভুগছেন "
+                 "জ্বরে।", ""),
+                ("প্রেসক্রিপশন অনুযায়ী ওষুধ খাবেন "
+                 "অনুসারে।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The doctor gave him medicine for "
+                "his pain.",
+                "He gave him a medicine bottle.",
+                "The patient was operated on by the "
+                "doctor.",
+                "He is allergic to penicillin.",
+                "Please check my blood pressure with "
+                "this machine.",
+                "She complained of pain in her "
+                "stomach.",
+                "The doctor prescribed some "
+                "antibiotics for him.",
+                "Take medicine before meals twice "
+                "daily.",
+                "He is receiving treatment from a "
+                "specialist.",
+                "She is weak due to lack of blood "
+                "in the body.",
+                "Take this tablet twice daily.",
+                "She is having a high temperature.",
+                "The wound was dressed by a nurse.",
+                "রোগী তিন দিন ধরে জ্বরে ভুগছেন।",
+                "তিনি সকাল থেকে অসুস্থ।",
+                "ডাক্তার তাকে ওষুধ দিয়েছেন।",
+                "ওষুধ দিনে দুইবার খাবেন।",
+                "রোগীর অবস্থা এখন ভালো আছে।",
+                "রোগী সুস্থ হয়ে উঠেছেন।",
+                "তার শরীরে রক্ত কম আছে।",
+                "তিনি ডাক্তার দেখাতে গেছেন।",
+                "প্রেসক্রিপশন অনুযায়ী ওষুধ খাবেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
