@@ -7284,6 +7284,7 @@ EN_VERBS = {
     "join": "joins", "receive": "receives",
     "inform": "informs", "request": "requests",
     "allow": "allows", "pray": "prays",
+    "punch": "punches", "warn": "warns",
     "obey": "obeys", "avoid": "avoids",
 }
 # Drop the disambiguation keys above (buy/learn/... already exist).
@@ -33427,7 +33428,8 @@ def _bn_en_extra_issues(text, tokens):
                   "announced plans to হয়।")
         if low == "informed" and _n(1) == "that" \
                 and _n(-1) not in ("are", "is", "was",
-                                   "were", "be", "been"):
+                                   "were", "be", "been",
+                                   "hereby"):
             _one(0, "said", "said that হয়।")
         if low == "told" and _n(1) == "to" and _n(2) in (
                 "reporters", "journalists", "newsmen",
@@ -38661,6 +38663,90 @@ def _teaching_23z_issues(text, tokens):
                 "", "yesterday", "today", "tomorrow",
                 "now", "here", "there"):
             _one44z("", "একই অর্থের দুই শব্দ একসাথে নয়।")
+
+    # --- round 45a FACTORY cycle9 big-writing:
+    # worker notice/safety/wage/buyer errors.
+    _ing45a = {"smoking": "smoke", "entering": "enter",
+               "using": "use", "wearing": "wear",
+               "eating": "eat", "drinking": "drink",
+               "sleeping": "sleep", "talking": "talk",
+               "leaving": "leave", "bringing": "bring"}
+    _adj45a = {"responsible", "liable", "ready",
+               "available", "present", "absent"}
+    _doc45a = {"application", "report", "form",
+               "letter", "document", "papers"}
+    _part45a = {"submit": "submitted", "send": "sent"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        lp3 = words[i - 3].lower() if i >= 3 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one45a(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span45a(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lw in ("allow", "permit") and lp in (
+                "will", "shall") and nxt == "to":
+            _span45a(i - 1, lp + " be " + lw + "ed",
+                     "will be allowed to হয়।")
+        elif lw == "place" and lp == "working":
+            _span45a(i - 1, "workplace",
+                     "workplace এক শব্দ।")
+        elif lw in _ing45a and lp == "to" and lp2 in (
+                "allowed", "permitted"):
+            _one45a(_ing45a[lw],
+                    "allowed to + verb-এর মূল রূপ হয়।")
+        elif lw in ("absent", "present", "late") and \
+                lp2 in ("any", "each") and lp3 in (
+                "if", "when"):
+            _span45a(i - 1, lp + " is " + lw,
+                     "is absent হয়।")
+        elif lw == "onwards" and lp != "now" and \
+                "from" in [x.lower() for x in
+                           words[max(0, i - 4):i]]:
+            _one45a("", "from next month-এর পরে "
+                        "onwards লাগে না।")
+        elif lw in ("tomorrow", "today") and lp == "from" \
+                and lp2 in ("start", "starts", "begin",
+                            "begins", "started", "began"):
+            _span45a(i - 1, lw,
+                     "start tomorrow হয়, from লাগে না।")
+        elif lw.endswith("ing") and lp == "for" and \
+                lp2 in ("warned", "warn"):
+            _span45a(i - 1, "against " + lw,
+                     "warned against হয়।")
+        elif lw in ("hour", "hours") and lp == "duty" \
+                and lp2 == "in":
+            _span45a(i - 2, "during duty hours",
+                     "during duty hours হয়।")
+        elif lw in _adj45a and lp == "not" and lp2 in (
+                "will", "shall"):
+            _span45a(i - 2, lp2 + " not be " + lw,
+                     "will not be responsible হয়।")
+        elif lw in _part45a and lp in (
+                "should", "must") and lp2 in _doc45a:
+            _span45a(i - 1, lp + " be " + _part45a[lw],
+                     "application should be submitted হয়।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
