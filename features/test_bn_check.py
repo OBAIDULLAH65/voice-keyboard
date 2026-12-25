@@ -21094,6 +21094,60 @@ def test_round41x_small():
         c.set_languages([])
 
 
+
+def test_round41y_factory_big():
+    # Round 41y BIG-WRITING factory/textile cycle5:
+    # be + base verb -> participle (are please, will be
+    # dispatch, is strictly prohibit), হেলমেট পড়তে ->
+    # পরতে, and-clause FP (Reading is good and smoking
+    # is bad was is->are). All unflagged/wrong-top1 pre.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("We are please to inform you.", "pleased"),
+                ("The goods will be dispatch tomorrow.",
+                 "dispatched"),
+                ("Smoking is strictly prohibit.",
+                 "prohibited"),
+                ("All workers are request to attend.",
+                 "requested"),
+                ("The letter was send yesterday.", "sent"),
+                ("The exit must be keep clear.", "kept"),
+                ("The meeting is schedule for Monday.",
+                 "scheduled"),
+                ("You are hereby notify of the change.",
+                 "notified"),
+                ("হেলমেট পড়তে হবে।", "পরতে"),
+                ("মুখোশ পড়ুন।", "পরুন"),
+                ("গ্লাভস পড়তে হবে।", "পরতে"),
+                ("ইউনিফর্ম পড়ে আসুন।", "পরে"),
+                ("Brother and sister is here.", "are")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "We are pleased to inform you.",
+                "The goods will be dispatched tomorrow.",
+                "Smoking is strictly prohibited.",
+                "All workers are requested to attend.",
+                "Please request a copy.",
+                "They request help every day.",
+                "The door is open.",
+                "The work was complete yesterday.",
+                "We will dispatch the goods tomorrow.",
+                "Reading is good and smoking is bad.",
+                "The shipment will be shipped on Monday "
+                "and smoking is prohibited here.",
+                "হেলমেট পরতে হবে।",
+                "বই পড়তে হবে।",
+                "জামা পরে সে মাটিতে পড়ে গেছে।",
+                "তিনি বই পড়ে শুনিয়েছেন।",
+                "শাড়ি পরে এসেছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
