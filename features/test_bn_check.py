@@ -21715,6 +21715,75 @@ def test_round42k_legal_cycle5():
         c.set_languages([])
 
 
+def test_round42l_small():
+    # Round 42l small: having a fever, not agree, feel
+    # happily, amount + are, hairs, a advice/news/marks,
+    # made a crime, out of station, a M.A. / an BSc.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He is having a fever.", "has"),
+                ("I am having a headache.", "have"),
+                ("I am not agree with this.", "do not agree"),
+                ("She is not agree.", "does not agree"),
+                ("I feel very happily today.", "happy"),
+                ("He felt sadly after the news.", "sad"),
+                ("Ten taka are enough for rickshaw.", "is"),
+                ("Five years are a long time.", "is"),
+                ("My hairs are black.", "hair is"),
+                ("She has long hairs.", "hair"),
+                ("He gave a useful advice.", ""),
+                ("It is a good news for us.", ""),
+                ("She got a good marks in English.", ""),
+                ("He made a crime last year.", "committed"),
+                ("He is out of station today.", "town"),
+                ("He is a M.A. student.", "an"),
+                ("She has a MBA degree.", "an"),
+                ("He is an BSc student.", "a"),
+                # Fresh unseen variants.
+                ("They are having a cold.", "have"),
+                ("We are not agree on this point.",
+                 "do not agree"),
+                ("She feels nervously before exams.",
+                 "nervous"),
+                ("Two hours are enough for the exam.", "is"),
+                ("Her hairs was wet.", "hair"),
+                ("I need a good advice from you.", ""),
+                ("Do not do a crime.", "commit"),
+                ("I was out of station for a week.", "town"),
+                ("It is a X-ray report.", "an")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "He has a fever.",
+                "We are having lunch now.",
+                "She is having a baby.",
+                "I do not agree with this.",
+                "I feel very happy today.",
+                "Ten taka is enough.",
+                "Two days are left.",
+                "The five years are over now.",
+                "My hair is black.",
+                "A few grey hairs are visible.",
+                "He gave useful advice.",
+                "A little advice helps.",
+                "She got good marks in English.",
+                "She got a good mark in English.",
+                "He committed a crime.",
+                "He is out of town today.",
+                "He is an M.A. student.",
+                "She has an MBA degree.",
+                "He is a BSc student.",
+                "She is a NASA scientist.",
+                "I saw a one-eyed man.",
+                "It is a useful book."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
