@@ -21291,6 +21291,46 @@ def test_round42c_newspaper_big():
         c.set_languages([])
 
 
+
+def test_round42d_small():
+    # Round 42d small: does + 3sg verb, from + duration/
+    # time point -> for/since, in/on + last/next + time
+    # noun drop; FP Does he have, From 2020 to 2024 he,
+    # Explain me -> to me (not To me), since last year
+    # tense guard.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She does goes daily.", "go"),
+                ("He does comes here.", "come"),
+                ("She does has a car.", "have"),
+                ("From two years he works here.", "For"),
+                ("I live here from 2020.", "since"),
+                ("He is here from morning.", "since"),
+                ("We are waiting from 5 o'clock.", "since"),
+                ("She works here from last year.", "since"),
+                ("He came in last year.", ""),
+                ("She will come in next week.", ""),
+                ("He arrived on last Monday.", ""),
+                ("Explain me the rule.", "to me")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "She does go daily.",
+                "She does her homework daily.",
+                "Does he have a pen?",
+                "From 2020 to 2024 he worked here.",
+                "The train starts from Monday.",
+                "From morning to evening he works.",
+                "In the last year sales grew.",
+                "In last year's report it was clear.",
+                "Explain the rule to me.",
+                "She has worked here since last year."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
