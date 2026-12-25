@@ -11462,7 +11462,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                         and not (idx + 2 < len(tokens)
                                  and _norm_bn(
                                      tokens[idx + 2][0])
-                                 == _norm_bn("থেকে")):
+                                 == _norm_bn("থেকে")) \
+                        and not (
+                            # 45f FP: সে মাঝে মাঝে আসে —
+                            # adverbial, pronoun is subject
+                            _nw2 == _norm_bn("মাঝে")
+                            and idx + 2 < len(tokens)
+                            and _norm_bn(tokens[idx + 2][0])
+                            in {_norm_bn(x) for x in (
+                                "মাঝে", "মধ্যে")}):
                     # সঙ্গে সঙ্গে / সাথে সাথে = immediately,
                     # not possessive postposition.
                     _r18bn(_PRON21[w], "grammar")
@@ -20501,7 +20509,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and _nl23 in _SUBJ23 and not (
                     _low23 in ("when", "while", "before",
                                "after", "until", "since")
-                    and "," in text):
+                    and ("," in text
+                         # 45f FP: When he comes I will go
+                         # (subordinate clause, main clause
+                         # follows, no question mark)
+                         or (not text.rstrip().endswith("?")
+                             and len(tokens) > _i23 + 3))):
                 if _n2l23 in ("am", "is", "are", "was", "were"):
                     _r23span(_n23[1], _n2_23[2],
                              _n2_23[0] + " " + _n23[0], "grammar")
@@ -39215,6 +39228,127 @@ def _teaching_23z_issues(text, tokens):
         elif lw == "date" and lp in ("today", "yesterday",
                                      "tomorrow"):
             _one45e("", "today যথেষ্ট, date নয়।")
+
+
+    # --- round 45f SMALL: goodly final, is gone +
+    # yesterday, reason why...because, learned to
+    # -ing, no/not any; bn গতকাল/আগামীকাল কাল,
+    # মোটেও মোটেই, একদম একেবারে, প্রতিটি প্রত্যেক,
+    # numeral + রা-plural, perfect+past dup,
+    # যাব যাবো variants, triple দিন/জোরে/হঠাৎ,
+    # possessive dup, যত/যদি/যদিও dup, কাছে কাছে.
+    _ing45f = {"driving": "drive", "swimming": "swim",
+               "reading": "read", "writing": "write",
+               "speaking": "speak", "cooking": "cook",
+               "typing": "type", "playing": "play",
+               "singing": "sing", "dancing": "dance",
+               "painting": "paint", "riding": "ride",
+               "drawing": "draw", "sewing": "sew"}
+    _ra45f = {"ছাত্ররা": "ছাত্র", "ছাত্রীরা": "ছাত্রী",
+              "শিক্ষকরা": "শিক্ষক", "কর্মীরা": "কর্মী",
+              "লোকেরা": "লোক", "মেয়েরা": "মেয়ে",
+              "ছেলেরা": "ছেলে", "বন্ধুরা": "বন্ধু",
+              "মানুষেরা": "মানুষ", "শিশুরা": "শিশু",
+              "সদস্যরা": "সদস্য", "অতিথিরা": "অতিথি"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+        _lows45f = [x.lower() for x in words[:i]]
+
+        def _one45f(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span45f(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if (lp, w) in (("গতকাল", "কাল"),
+                           ("আগামীকাল", "কাল"),
+                           ("মোটেও", "মোটেই"),
+                           ("মোটেই", "মোটেও"),
+                           ("একদম", "একেবারে"),
+                           ("একেবারে", "একদম"),
+                           ("প্রতিটি", "প্রত্যেক"),
+                           ("প্রত্যেক", "প্রতিটি"),
+                           ("যত", "যত"), ("যদি", "যদি"),
+                           ("যদিও", "যদিও")):
+                _one45f("", "একই অর্থের শব্দ দুবার নয়।")
+            elif lp in ("দুই", "তিন", "চার", "পাঁচ",
+                        "ছয়", "সাত", "আট", "নয়",
+                        "দশ") and w in _ra45f:
+                _one45f(_ra45f[w],
+                        "সংখ্যার পরে একবচন বসে।")
+            elif (lp, w) in (("পড়েছি", "পড়লাম"),
+                             ("করেছে", "করল"),
+                             ("গিয়েছি", "গেলাম"),
+                             ("খেয়েছে", "খেল"),
+                             ("লিখেছি", "লিখলাম"),
+                             ("দেখেছে", "দেখল"),
+                             ("যাব", "যাবো"),
+                             ("যাবো", "যাব"),
+                             ("করব", "করবো"),
+                             ("করবো", "করব"),
+                             ("খাব", "খাবো"),
+                             ("দেব", "দেবো"),
+                             ("নেব", "নেবো")):
+                _one45f("", "একই ক্রিয়া দুবার নয়।")
+            elif i >= 2 and w == words[i - 1] == \
+                    words[i - 2] and w in (
+                        "দিন", "জোরে", "হঠাৎ", "মাঝে",
+                        "রাত", "বছর"):
+                _one45f("", "একই শব্দ তিনবার নয়, দুবার।")
+            elif w == "কাছে" and lp == "কাছে" and lp2 in (
+                    "আমার", "তার", "তোমার", "আপনার",
+                    "তাদের", "আমাদের"):
+                _one45f("", "কাছে একবারই বসে।")
+            elif w in ("তার", "আমার", "তোমার",
+                       "আপনার", "তাদের", "আমাদের") \
+                    and lp == w and lp2 not in (
+                        "সবাই", "প্রত্যেকে", "নিজের") \
+                    and nxt in ("বাড়ি", "বই", "কলম",
+                                "ঘর", "স্কুল", "বন্ধু",
+                                "মা", "বাবা", "কাজ"):
+                _one45f("", "একই শব্দ দুবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "goodly" and i == len(tokens) - 1:
+            _one45f("well", "কাজের ক্ষেত্রে well হয়।")
+        elif lw == "gone" and lp in ("is", "are", "am") \
+                and any(x in ("yesterday", "last")
+                        for x in [x.lower()
+                                  for x in words]):
+            _span45f(i - 1, "went",
+                     "yesterday-এর সঙ্গে went হয়।")
+        elif lw == "why" and lp == "reason" and \
+                "because" in [x.lower()
+                              for x in words[i:]]:
+            _one45f("", "reason...because যথেষ্ট।")
+        elif lw in _ing45f and lp == "to" and lp2 in (
+                "learned", "learnt", "learn", "learning",
+                "taught", "teach"):
+            _one45f(_ing45f[lw],
+                    "learn to + মূল verb হয়।")
+        elif lw == "any" and lp in ("no", "not") \
+                and nxt not in ("longer", "more"):
+            _span45f(i - 1, "no",
+                     "no হয়, no/not any নয়।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.

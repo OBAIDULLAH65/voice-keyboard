@@ -26322,3 +26322,61 @@ def test_round45e_business_cycle9():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He did the work goodly.",
+                "She is gone to school yesterday.",
+                "They are gone home last night.",
+                "The reason why is because I forgot.",
+                "He learned to driving last year.",
+                "She learnt to swimming quickly.",
+                "I have no any money.",
+                "She has not any book.",
+                "আমি গতকাল কাল স্কুলে গিয়েছিলাম।",
+                "সে আগামীকাল কাল আসবে।",
+                "আমি মোটেও মোটেই যাব না।",
+                "আমি একদম একেবারে ঠিক আছি।",
+                "আমি প্রতিটি প্রত্যেক ছাত্রকে ডাকলাম।",
+                "দুই ছাত্ররা এসেছে।",
+                "পাঁচ শিক্ষকরা সভায় ছিলেন।",
+                "আমি বইটি পড়েছি পড়লাম।",
+                "সে কাজটি করেছে করল।",
+                "আমি যাব যাবো না।",
+                "সে যত যত পড়ে তত শেখে।",
+                "আমার কাছে কাছে টাকা নেই।",
+                "আমি দিন দিন দিন দুর্বল হচ্ছি।",
+                "সে জোরে জোরে জোরে চিৎকার করে।",
+                "আমি তার তার বাড়ি গেলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "He did the work well.",
+                "A goodly amount of money was spent.",
+                "She has gone to school.",
+                "The reason is that I forgot.",
+                "He learned to drive last year.",
+                "I have no money.",
+                "She does not have any book.",
+                "He does not work here any longer.",
+                "When he comes I will go.",
+                "When she arrives we will start.",
+                "সে মাঝে মাঝে আসে।",
+                "তিনি মাঝে মাঝে আসেন।",
+                "আমি গতকাল স্কুলে গিয়েছিলাম।",
+                "সে আগামীকাল আসবে।",
+                "আমি মোটেই যাব না।",
+                "আমি একদম ঠিক আছি।",
+                "দুই ছাত্র এসেছে।",
+                "আমি বইটি পড়েছি।",
+                "সে যত পড়ে তত শেখে।",
+                "আমার কাছে টাকা নেই।",
+                "আমি দিন দিন দুর্বল হচ্ছি।",
+                "সবাই তার তার কাজ করল।",
+                "সে কোথায় কোথায় গেল?",
+                "আমি অনেক অনেক ধন্যবাদ জানাই।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
