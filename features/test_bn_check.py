@@ -23419,6 +23419,54 @@ def test_round43k_religious_cycle6():
         c.set_languages([])
 
 
+def test_round43l_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The book belongs with me.", "to"),
+                ("These keys belong with her.", "to"),
+                ("The room was filled by people.",
+                 "with"),
+                ("The hall was filled by students.",
+                 "with"),
+                ("He is busy in his work.", "with"),
+                ("She is busy in her studies.",
+                 "with"),
+                ("I am confident for success.", "of"),
+                ("They are confident for victory.",
+                 "of"),
+                ("He stopped me to smoke.",
+                 "from smoking"),
+                ("She stopped him to go.", "from going"),
+                ("I recall to meet him.", "meeting"),
+                ("She recalled to see the house.",
+                 "seeing")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "She is weak at mathematics.",
+                "He is weak in English.",
+                "The book belongs to me.",
+                "This box belongs with the others.",
+                "The form was filled by the staff.",
+                "The room was filled with people.",
+                "He is busy with his work.",
+                "She is busy in the kitchen.",
+                "I am confident of success.",
+                "I am confident about the result.",
+                "He stopped to smoke outside.",
+                "She stopped me from smoking.",
+                "I recall meeting him.",
+                "She remembers to lock the door.",
+                "He regrets to tell you this."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
