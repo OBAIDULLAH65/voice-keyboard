@@ -21249,6 +21249,48 @@ def test_round_42b_small():
         c.set_languages([])
 
 
+def test_round42c_newspaper_big():
+    # Round 42c BIG-WRITING newspaper/media cycle5:
+    # be+died/arrived, it's+noun, in/on+tomorrow,
+    # uncountable+were, was organise/publish; FP
+    # পাঠকরা করেছেন / operated on yesterday.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He was died yesterday.", "died"),
+                ("She was arrived at noon.", "arrived"),
+                ("The committee submitted it's report.",
+                 "its"),
+                ("The minister will come in tomorrow.",
+                 ""),
+                ("The furniture were damaged.", "was"),
+                ("The furniture in the office were "
+                 "damaged.", "was"),
+                ("A seminar was organise yesterday.",
+                 "organised"),
+                ("The report was publish today.",
+                 "published")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "He died yesterday.",
+                "The committee submitted its report.",
+                "It's raining heavily.",
+                "It's a serious matter.",
+                "In today's paper the news appeared.",
+                "He was operated on yesterday.",
+                "The furniture was damaged.",
+                "Pieces of furniture were damaged.",
+                "An agreement was reached yesterday.",
+                "পাঠকরা মন্তব্য করেছেন।",
+                "লোকেরা বলেছেন।",
+                "দর্শকরা খেলা দেখেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
