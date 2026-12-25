@@ -20949,6 +20949,46 @@ def test_round41t_small_suggest_insist_want_nes():
         c.set_languages([])
 
 
+def test_round41u_personal_big_writing_cycle4():
+    # Round 41u personal big-writing cycle4: bn invitation
+    # spellings, en invite at/in, thanks you, grateful for
+    # person, confirm me; FP fix সে ভাল আছে (was সে->তার).
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("আগামি শুক্রবার দাওয়াত রইল।", "আগামী"),
+                ("আমন্ত্রনপত্র পাঠিয়েছি।", "আমন্ত্রণপত্র"),
+                ("স্বপরিবারে আসবেন।", "সপরিবারে"),
+                ("পাঁচ বছর যাবত চাকরি করছি।", "যাবৎ"),
+                ("তুমি ভাল আছ তো?", "ভালো"),
+                ("Please invite him at the party.", "to"),
+                ("Thanks you for coming.", "Thank"),
+                ("She is grateful for him.", "to"),
+                ("Please confirm me the date.", "confirm")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "আগামী শুক্রবার দাওয়াত রইল। "
+                "সপরিবারে আসবেন।",
+                "আমন্ত্রণপত্র পাঠিয়েছি। পাঁচ বছর যাবৎ "
+                "চাকরি করছি।",
+                "তুমি ভালো আছো তো? আমি ভালো আছি।",
+                "They invited us to dinner. "
+                "He invited me in.",
+                "Thank you for coming. Thanks for coming.",
+                "I am grateful for your help. "
+                "I am grateful to you.",
+                "Confirm your seat. "
+                "He confirmed the date."):
+            assert not c.check(good), (good, c.check(good))
+        # সে ভাল আছে: only ভাল->ভালো warning, never সে->তার
+        iss = c.check("সে ভাল আছে।")
+        assert all(i.word != "সে" for i in iss), iss
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

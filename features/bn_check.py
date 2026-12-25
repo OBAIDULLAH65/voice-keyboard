@@ -4725,6 +4725,11 @@ BN_KNOWN_MISSPELLINGS = {
     "নোটিস": "নোটিশ", "নোটিসটি": "নোটিশটি",
     "নোটিসে": "নোটিশে", "নোটিসের": "নোটিশের",
     "নোটিসগুলো": "নোটিশগুলো",
+    # Round 41u personal big-writing cycle4: unflagged pre.
+    "আগামি": "আগামী", "আমন্ত্রন": "আমন্ত্রণ",
+    "আমন্ত্রনে": "আমন্ত্রণে", "আমন্ত্রনের": "আমন্ত্রণের",
+    "আমন্ত্রনপত্র": "আমন্ত্রণপত্র",
+    "স্বপরিবারে": "সপরিবারে", "যাবত": "যাবৎ",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -12549,7 +12554,10 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif _homo is None and nw == _norm_bn("ভাল") and \
                     (_nxt_forms & {_norm_bn(x) for x in (
                         "ছেলে", "মেয়ে", "মানুষ", "কাজ", "ফল",
-                        "খাবার", "বই", "দিন", "কথা", "গান")}):
+                        "খাবার", "বই", "দিন", "কথা", "গান",
+                        # 41u personal: ভাল আছ/আছে -> ভালো
+                        "আছি", "আছো", "আছ", "আছে", "আছেন",
+                        "আছিস", "থাকো", "থাকুন", "থেকো")}):
                 _homo = "ভালো"
             elif _homo is None and nw in (
                     _norm_bn("মত"), _norm_bn("মতই")) and (
@@ -15094,6 +15102,33 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "depression", "hypertension", "arthritis",
                 "malaria", "dengue", "tuberculosis"):
             _r18("from", "grammar")
+        # Round 41u personal big-writing cycle4: invite +
+        # pronoun + at/in + determiner -> to (invite me in
+        # phrasal stays clean); thanks you -> thank you;
+        # grateful for + person -> to (for your help clean);
+        # confirm + pronoun + determiner -> confirm.
+        if low in ("invite", "invites", "invited",
+                   "inviting") and nlow in (
+                "me", "him", "her", "us", "them", "you") \
+                and _n2 in ("at", "in") and idx + 3 < len(
+                    tokens) and tokens[idx + 3][0].lower() in (
+                "the", "my", "our", "your", "his", "her",
+                "their", "a", "an", "this", "that"):
+            _r18("to", "grammar",
+                 s0=tokens[idx + 2][1], e0=tokens[idx + 2][2])
+        if low == "thanks" and nlow == "you":
+            _r18("thank", "grammar")
+        if low == "grateful" and nlow == "for" and _n2 in (
+                "me", "him", "her", "us", "them", "you"):
+            _r18("to", "grammar",
+                 s0=tokens[idx + 1][1], e0=tokens[idx + 1][2])
+        if low in ("confirm", "confirms", "confirmed") \
+                and nlow in ("me", "him", "her", "us",
+                             "them") and _n2 in (
+                "the", "my", "our", "your", "his", "her",
+                "their", "a", "an", "this", "that"):
+            _r18(low, "grammar",
+                 s0=tokens[idx][1], e0=tokens[idx + 1][2])
         # Round 41t small: suggest/recommend/insist + object
         # + to + verb -> that + subject + base verb (advise
         # + object + to stays correct, excluded); want +
@@ -19717,7 +19752,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     "কী", "কোথায়", "কখন",
                                     # adjective predicate:
                                     # সে ভালো নেই / সে সুস্থ আছে
-                                    "ভালো", "খারাপ", "সুস্থ",
+                                    "ভালো", "ভাল", "খারাপ",
+                                    "সুস্থ",
                                     "অসুস্থ", "ব্যস্ত", "মুক্ত",
                                     "রাজি", "তৈরি", "হাজির",
                                     "উপস্থিত", "অনুপস্থিত",
