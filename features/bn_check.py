@@ -33273,6 +33273,108 @@ def _bn_en_extra_issues(text, tokens):
                      "have": "has"}[low],
                  "He as well as his friends was হয়।")
 
+    # --- round 43q NEWSPAPER cycle7 big-writing: report
+    # passive (will complete/repair), police plural,
+    # denied/announced/informed/told-to, in the spot,
+    # early hours of morning, rushed in hospital, Case
+    # was filed with, could not reached, effected people.
+    # FP: bridge will open, refused/decided to, informed
+    # us that, spoke to reporters, died on the spot,
+    # early hours of the morning, taken to hospital,
+    # a case filed against, could not be reached,
+    # effected a change, bn যোগাযোগ করা হলে clean.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if low == "will" and _n(1) in (
+                "complete", "repair", "construct",
+                "renovate", "demolish", "inaugurate") \
+                and _n(-1) in (
+                "project", "work", "road", "bridge",
+                "building", "school", "hospital",
+                "it", "this", "that") \
+                and _n(2) in ("by", "soon", "within",
+                              "before", "in", ""):
+            _span(0, 1, "will be " + {
+                "complete": "completed",
+                "repair": "repaired",
+                "construct": "constructed",
+                "renovate": "renovated",
+                "demolish": "demolished",
+                "inaugurate": "inaugurated"}[_n(1)],
+                "The project will be completed হয়।")
+        if low == "police" and _n(1) in (
+                "has", "is", "was"):
+            _one(1, {"has": "have", "is": "are",
+                     "was": "were"}[_n(1)],
+                 "Police have arrested হয়।")
+        if low == "denied" and _n(1) == "to" and _n(2) in (
+                "comment", "speak", "talk", "respond",
+                "confirm", "meet"):
+            _one(0, "declined",
+                 "declined to comment হয়।")
+        if low == "announced" and _n(1) == "to" \
+                and _n(2) not in (
+                "reporters", "journalists", "the", "a",
+                "him", "her", "them", ""):
+            _span(0, 1, "announced plans to",
+                  "announced plans to হয়।")
+        if low == "informed" and _n(1) == "that":
+            _one(0, "said", "said that হয়।")
+        if low == "told" and _n(1) == "to" and _n(2) in (
+                "reporters", "journalists", "newsmen",
+                "people", "residents", "students",
+                "workers", "him", "her", "them", "us"):
+            _one(1, "", "told reporters হয়।")
+        if low == "in" and _n(1) == "the" \
+                and _n(2) == "spot":
+            _one(0, "on", "on the spot হয়।")
+        if low == "of" and _n(1) == "morning" \
+                and _n(-1) == "hours":
+            _span(0, 1, "of the morning",
+                  "early hours of the morning হয়।")
+        if low in ("rushed", "shifted", "taken") \
+                and _n(1) == "in" and _n(2) in (
+                "hospital", "the"):
+            _one(1, "to", "rushed to hospital হয়।")
+        if low == "case" and i == 0 and _n(1) == "was" \
+                and _n(2) == "filed":
+            _span(0, 0, "A case",
+                  "A case was filed হয়।")
+        if low == "filed" and _n(1) == "with" \
+                and _n(2) in ("the", "a") and _n(3) in (
+                "police", "court", "station"):
+            _one(1, "at", "filed at the police station হয়।")
+        if low in ("could", "can", "cannot") \
+                and _n(1) == "not" and _n(2) in (
+                "reached", "contacted", "found",
+                "traced", "identified"):
+            _span(0, 2, low + " not be " + _n(2),
+                  "could not be reached হয়।")
+        if low == "effected" and _n(1) in (
+                "thousands", "hundreds", "many",
+                "people", "residents", "families",
+                "villagers", "students", "workers"):
+            _one(0, "affected",
+                 "affected thousands হয়।")
 
     return issues
 
