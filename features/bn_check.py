@@ -4484,6 +4484,13 @@ BN_KNOWN_MISSPELLINGS = {
     "লক্ষমাত্রা": "লক্ষ্যমাত্রা",
     "লক্ষমাত্রার": "লক্ষ্যমাত্রার",
     "গাফিলতী": "গাফিলতি",
+    # Round 39r (small): ক্ষ written খ in inflections
+    # + ঊ-overuse, wrong top1 pre; খুদা/শেলি valid
+    # (broken rice / name), never mapped.
+    "খতির": "ক্ষতির", "খমার": "ক্ষমার",
+    "কূতূহল": "কৌতূহল", "কূতূহলী": "কৌতূহলী",
+    "দূখ": "দুঃখ", "দূখের": "দুঃখের",
+    "দূখিত": "দুঃখিত",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6754,6 +6761,14 @@ EN_KNOWN_MISSPELLINGS = {
     "familys": "families",
     # Round 39q (factory buyer email en): unflagged pre.
     "employes": "employees",
+    # Round 39r (en small): -ally written -ly / equipt,
+    # unflagged or wrong top1 pre; therefor is a valid
+    # word (for that reason), never mapped.
+    "accidently": "accidentally",
+    "incidently": "incidentally",
+    "probablely": "probably",
+    "publicaly": "publicly",
+    "equipt": "equipped",
     "theirselves": "themselves", "ourself": "ourselves",
     # Round 39b (en small round, 83-word probe): wrong or
     # missing top1 pre; correct forms clean, FP 0.

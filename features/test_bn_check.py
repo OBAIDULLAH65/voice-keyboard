@@ -18918,6 +18918,41 @@ def test_round39q_factory_big_writing():
         c.set_languages([])
 
 
+def test_round39r_kha_uu_ally():
+    # Small round: ক্ষ written খ in inflections and
+    # ঊ-overuse (কূতূহল/দূখ) wrong top1 pre; en
+    # -ally written -ly unflagged pre. Valid খুদা/
+    # শেলি/therefor never mapped, correct FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("খতির", "ক্ষতির"), ("খমার", "ক্ষমার"),
+                ("কূতূহল", "কৌতূহল"),
+                ("কূতূহলী", "কৌতূহলী"),
+                ("দূখ", "দুঃখ"), ("দূখের", "দুঃখের"),
+                ("দূখিত", "দুঃখিত"),
+                ("খমা", "ক্ষমা"), ("খতি", "ক্ষতি"),
+                ("accidently", "accidentally"),
+                ("incidently", "incidentally"),
+                ("probablely", "probably"),
+                ("publicaly", "publicly"),
+                ("equipt", "equipped")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "ক্ষতির পরিমাণ বেশি, ক্ষমার আবেদন করা "
+                "হয়েছে। কৌতূহলী ছাত্রটি দুঃখিত হলো, "
+                "দুঃখের কথা সে জানত না। সূত্র ও মূর্তি "
+                "ঠিক আছে, কূল ভেঙেছে নদীর।",
+                "He accidentally dropped it and was "
+                "probably equipped for the incidentally "
+                "mentioned task, publicly confirmed."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
