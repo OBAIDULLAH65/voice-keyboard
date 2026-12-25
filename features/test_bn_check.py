@@ -18513,6 +18513,39 @@ def test_round39i_legal_big_writing():
         c.set_languages([])
 
 
+def test_round39j_natwa_rupay_visarga():
+    """Round 39j small: বিপনন/বেনী/অন্তকরন + febuary/
+    publich/councel/maintainence top1; FP fixes: known
+    stem+রূপে clean (আংশিকরূপে was spoiled to রুপে),
+    বেণী/বিপণন/অন্তঃকরণ clean, -তঃ final-visarga stems
+    suggest modern form (অংশতঃ->অংশত, not অংশতে);
+    গুন/মনি/শ্রেণী valid, never mapped."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        for wrong, right in [
+                ("বিপনন", "বিপণন"), ("বেনী", "বেণী"),
+                ("অন্তকরন", "অন্তঃকরণ"),
+                ("febuary", "February"),
+                ("publich", "public"),
+                ("councel", "counsel"),
+                ("maintainence", "maintenance"),
+                ("অংশতঃ", "অংশত"),
+                ("সাধারণতঃ", "সাধারণত")]:
+            iss = c.check(wrong)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(right), \
+                (wrong, iss)
+        for good in (
+                "আংশিকরূপে সঠিকরূপে নিশ্চিতরূপে কাজটি "
+                "আকস্মিকরূপে ঘটেছে।",
+                "বিপণন বেণী অন্তঃকরণ গুন মনি শ্রেণী",
+                "February public counsel maintenance"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -64,7 +64,7 @@ UR_WORD_RE = re.compile(
 BN_SUFFIXES = (
     "গুলোকে", "গুলোর", "গুলোতে", "গুলোয়", "গুলো", "গুলিকে",
     "গুলির", "গুলিতে", "গুলি", "দেরকে", "দের", "টাকে", "টার", "টা",
-    "টিকে", "টির", "টি", "টিতে", "টায়", "খানা", "খানি", "খানায়", "এরা", "েরা", "ভাবে", "থেকে", "জন্য",
+    "টিকে", "টির", "টি", "টিতে", "টায়", "খানা", "খানি", "খানায়", "এরা", "েরা", "ভাবে", "রূপে", "থেকে", "জন্য",
     "সাথে", "দিয়ে", "করে", "হয়ে", "দেরও", "গুলোও", "কেও", "কেই", "রা",
     "কে", "এর", "র", "এ", "তে", "য়", "ও", "ই", "তো", "গণ", "সহ",
     "য়েরা", "য়ের", "য়ে", "য়েই", "য়েও", "ছিলো",
@@ -4381,6 +4381,10 @@ BN_KNOWN_MISSPELLINGS = {
     # inflected form had no suggestion at all pre.
     "ক্ষতিপুরন": "ক্ষতিপূরণ",
     "ক্ষতিপুরনের": "ক্ষতিপূরণের",
+    # Round 39j: ন for ণ / dropped ঃ where form is nonsense
+    # (গুন/মনি/শ্রেণী valid, never mapped).
+    "বিপনন": "বিপণন", "বেনী": "বেণী",
+    "অন্তকরন": "অন্তঃকরণ",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6667,6 +6671,9 @@ EN_KNOWN_MISSPELLINGS = {
     "sence": "sense",
     # Round 39g (book/literature): unflagged pre.
     "authour": "author", "rembering": "remembering",
+    # Round 39j: wrong top1 / no suggestion pre.
+    "febuary": "February", "publich": "public",
+    "councel": "counsel", "maintainence": "maintenance",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
@@ -7600,6 +7607,12 @@ BN_FINAL_VISARGA = {
     "কার্যতঃ": "কার্যত", "মূলতঃ": "মূলত", "প্রধানতঃ": "প্রধানত",
     "প্রথমতঃ": "প্রথমত", "বস্তুতঃ": "বস্তুত", "ক্রমশঃ": "ক্রমশ",
     "প্রায়শঃ": "প্রায়শ", "ফলতঃ": "ফলত", "অতঃপর": "অতঃপর",
+    # Round 39j: same class, suggestion was wrong -তে form pre.
+    "অংশতঃ": "অংশত", "ধর্মতঃ": "ধর্মত", "আইনতঃ": "আইনত",
+    "সাধারণতঃ": "সাধারণত", "বিশেষতঃ": "বিশেষত",
+    "সম্ভবতঃ": "সম্ভবত", "ন্যায়তঃ": "ন্যায়ত",
+    "যুক্তিতঃ": "যুক্তিত", "দৃশ্যতঃ": "দৃশ্যত",
+    "আপাততঃ": "আপাতত",
 }
 BN_FINAL_VISARGA = {_norm_bn(k): _norm_bn(v)
                     for k, v in BN_FINAL_VISARGA.items()
@@ -8227,6 +8240,17 @@ def _bn_pattern_repairs(nw, checker):
                     or _stem20 in checker.extra
                     or _stem20 in BN_COMMON) and \
                     checker.freq_rank.get(_stem20, 99999) < 20000:
+                return []
+    # Round 39j: known stem + রূপে/ভাবে is correct adverbial
+    # (আংশিকরূপে/নিশ্চিতরূপে); pattern repair spoiled it to
+    # রুপে. Stem must be direct-known.
+    for _suf39 in ("রূপে", "ভাবে"):
+        _suf39 = _norm_bn(_suf39)
+        if nw.endswith(_suf39) and len(nw) > len(_suf39) + 1:
+            _stem39 = nw[:-len(_suf39)]
+            if (_stem39 in checker.words
+                    or _stem39 in checker.extra
+                    or _stem39 in BN_COMMON):
                 return []
     typed_freq = checker.freq_rank.get(nw, 99999)
     if typed_freq < 3000:
