@@ -19265,6 +19265,35 @@ def test_round40a_book_big_writing():
         c.set_languages([])
 
 
+def test_round40b_ee_agent_small():
+    # Small: ঈ-agent/feminine written ই + mishevious;
+    # valid মানি/সরকারি/দরকারি clean, FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("দেবি", "দেবী"), ("দেবির", "দেবীর"),
+                ("রানি", "রানী"), ("রানির", "রানীর"),
+                ("কর্মচারি", "কর্মচারী"), ("ভোগি", "ভোগী"),
+                ("ত্যাগি", "ত্যাগী"), ("ত্যাগির", "ত্যাগীর"),
+                ("বৈরাগি", "বৈরাগী"), ("বৈরাগির", "বৈরাগীর"),
+                ("স্বার্থি", "স্বার্থী"), ("স্বার্থির", "স্বার্থীর"),
+                ("উদাসি", "উদাসী"), ("পিয়াসি", "পিয়াসী"),
+                ("অভিলাষি", "অভিলাষী"), ("প্রত্যাশি", "প্রত্যাশী"),
+                ("বিশ্বাসি", "বিশ্বাসী"), ("জ্ঞানি", "জ্ঞানী"),
+                ("mishevious", "mischievous")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "রানীর দেবীর কর্মচারী ভোগী ত্যাগীর বৈরাগীর "
+                "স্বার্থীর উদাসী পিয়াসী অভিলাষী প্রত্যাশী "
+                "বিশ্বাসী জ্ঞানী। আমি মানি, সরকারি দরকারি কাজ।",
+                "The mischievous child smiled."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

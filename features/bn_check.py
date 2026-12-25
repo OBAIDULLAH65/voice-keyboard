@@ -4547,6 +4547,18 @@ BN_KNOWN_MISSPELLINGS = {
     # top1 pre (শির্ষক->শিক্ষক, জীবনি->জীব নি).
     "শির্ষক": "শীর্ষক", "প্রকাশনি": "প্রকাশনী",
     "জীবনি": "জীবনী", "নদিতীর": "নদীতীর",
+    # Round 40b (small): ঈ-agent/feminine written ই, wrong/
+    # unflagged pre; valid মানি (verb) / সরকারি / দরকারি
+    # never mapped.
+    "দেবি": "দেবী", "দেবির": "দেবীর",
+    "রানি": "রানী", "রানির": "রানীর",
+    "কর্মচারি": "কর্মচারী", "ভোগি": "ভোগী",
+    "ত্যাগি": "ত্যাগী", "ত্যাগির": "ত্যাগীর",
+    "বৈরাগি": "বৈরাগী", "বৈরাগির": "বৈরাগীর",
+    "স্বার্থি": "স্বার্থী", "স্বার্থির": "স্বার্থীর",
+    "উদাসি": "উদাসী", "পিয়াসি": "পিয়াসী",
+    "অভিলাষি": "অভিলাষী", "প্রত্যাশি": "প্রত্যাশী",
+    "বিশ্বাসি": "বিশ্বাসী", "জ্ঞানি": "জ্ঞানী",
     # Round 39z (small): -ত্ব/-ত্য য়-drop + ঋ-written-ই in
     # নেতৃত্ব/পিতৃত্ব, wrong/unflagged pre; valid দাসত্ব/সত্ত্ব/
     # স্বত্ব/সত্তা never mapped.
@@ -6796,6 +6808,8 @@ EN_KNOWN_MISSPELLINGS = {
     "studing": "studying",
     # Round 40a book/literature: playwrite flagged, no sugg. pre.
     "playwrite": "playwright",
+    # Round 40b: mishevious flagged, no suggestion pre.
+    "mishevious": "mischievous",
     # Round 39z: -ible for -able after -fer (unflagged pre).
     "preferible": "preferable", "referible": "referable",
     "inferible": "inferable", "conferible": "conferable",
