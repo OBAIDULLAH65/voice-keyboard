@@ -22054,6 +22054,74 @@ def test_round42p_small():
         c.set_languages([])
 
 
+def test_round42q_religious_cycle5():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Please keep silence during the sermon.",
+                 "silent"),
+                ("He read the Quran in loud voice.",
+                 "a loud"),
+                ("They offered prayer togetherly.",
+                 "together"),
+                ("The festival ended joyly.", "joyfully"),
+                ("He believes on God.", "in"),
+                ("She has faith on Allah.", "in"),
+                ("The sermon was very much inspiring.", ""),
+                ("May Allah grants you success.", "grant"),
+                ("May God blesses you.", "bless"),
+                ("He is a kind hearted man.",
+                 "kind-hearted"),
+                ("He is a religious minded person.",
+                 "religious-minded"),
+                ("We should thanks to Allah.", "thank"),
+                ("Everyone must to respect others.", ""),
+                ("আগামী শুক্রবারে জুমার নামাজ হবে।",
+                 "শুক্রবার"),
+                ("সবার জন্যে দোয়া করুন।", "জন্য"),
+                ("তিনি হজ্ব পালন করলেন।", "হজ"),
+                # Fresh unseen variants.
+                ("Keep silence in the mosque.", "silent"),
+                ("She spoke in soft voice.", "a soft"),
+                ("Believe on yourself.", "in"),
+                ("The book is very much interesting.", ""),
+                ("May Allah protects you.", "protect"),
+                ("She is a soft spoken girl.",
+                 "soft-spoken"),
+                ("গত সোমবারে তিনি এলেন।", "সোমবার"),
+                ("তিনি হজ্বে গেলেন।", "হজে")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "Please maintain silence.",
+                "Please keep silent during the sermon.",
+                "He read the Quran in a loud voice.",
+                "They offered prayers together.",
+                "He believes in God.",
+                "She has faith in Allah.",
+                "Faith on earth is rare.",
+                "The sermon was very inspiring.",
+                "Your help is very much appreciated.",
+                "May Allah grant you success.",
+                "He is kind hearted.",
+                "He is a kind-hearted man.",
+                "We should thank Allah.",
+                "Everyone must respect others.",
+                "আগামী শুক্রবার জুমার নামাজ হবে।",
+                "শুক্রবারে তিনি মসজিদে আসেন।",
+                "সবার জন্য দোয়া করুন।",
+                "সাহায্য কামনা করা যাচ্ছে।",
+                "রোগীদের অনুরোধ করা যাচ্ছে।",
+                "কাজটি করা যাচ্ছে না।",
+                "এখান থেকে দেখা যাচ্ছে।",
+                "তিনি হজ পালন করলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
