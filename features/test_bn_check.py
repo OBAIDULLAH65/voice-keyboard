@@ -18207,6 +18207,74 @@ def test_teaching_2026_12_39b_en_misspellings():
         c.set_languages([])
 
 
+def test_teaching_2026_12_39c_business_letter():
+    """Round 39c BIG-WRITING business: original bn quotation
+    letter planted 12/12 caught, correct letter FP 0, fresh
+    unseen customer note 4/4, en business email 7/7 + clean.
+    Taught গুনগত/অঙ্গিকার/বিনিত/payement; FP fixes কোনো+ত্রুটি
+    (টি natural ending) and প্রস্তাবনা (noun, not verb+না)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        good = (
+            "তারিখ: ২৫ ডিসেম্বর ২০২৬। প্রাপক: ব্যবস্থাপনা "
+            "পরিচালক, মেসার্স রহমান ট্রেডার্স, ঢাকা। বিষয়: পণ্য "
+            "সরবরাহের মূল্য প্রস্তাবনা। জনাব, আপনার প্রতিষ্ঠানের "
+            "চাহিদা অনুযায়ী আমরা মানসম্মত পণ্য সরবরাহে আগ্রহী। "
+            "প্রতিটি পণ্যের গুণগত মান যাচাই করে নির্ধারিত সময়ে "
+            "ডেলিভারি দেওয়া হবে। মোট মূল্যের অর্ধেক অগ্রিম "
+            "পরিশোধ করতে হবে এবং বাকি অর্থ পণ্য বুঝে পাওয়ার "
+            "সাত দিনের মধ্যে পরিশোধযোগ্য। বিলম্ব হলে চুক্তির "
+            "শর্ত অনুযায়ী জরিমানা প্রযোজ্য হবে। আমাদের "
+            "প্রতিযোগিতামূলক দাম ও গ্রাহক সেবা সম্পর্কে "
+            "বিস্তারিত জানতে সংযুক্ত কোটেশন দেখুন। "
+            "ধন্যবাদান্তে, বিনীত, বিক্রয় ব্যবস্থাপক।")
+        assert not c.check(good), c.check(good)
+        bad = (
+            "প্রাপক: ব্যাবস্থাপনা পরিচালক। বিষয়: পন্য সরবরাহের "
+            "মূল্য প্রস্তাবনা। আপনার প্রতিষ্টানের চাহিদা অনুযায়ী "
+            "আমরা পন্য সরবরাহে আগ্রহি। পন্যের গুনগত মান যাচাই "
+            "করে মুল্যের অর্ধেক অগ্রিম দিতে হবে। "
+            "প্রতিযোগিতামুলক দাম জানতে কোটেশন দেখুন। "
+            "বিনিত, বিক্রয় ব্যাবস্থাপক।")
+        flagged = {i.word for i in c.check(bad)}
+        assert {"ব্যাবস্থাপনা", "পন্য", "প্রতিষ্টানের", "আগ্রহি",
+                "পন্যের", "গুনগত", "মুল্যের",
+                "প্রতিযোগিতামুলক", "বিনিত",
+                "ব্যাবস্থাপক"} <= flagged, flagged
+        assert "প্রস্তাবনা" not in flagged, flagged
+        fresh = (
+            "প্রিয় গ্রাহক, আপনার অর্ডারের পন্য আগামীকাল "
+            "পাঠানো হবে। পরিমান যাচাই করে রশিদে স্বাক্ষর "
+            "করবেন। কোনো ত্রুটি থাকলে সাত দিনের মধ্যে জানালে "
+            "পন্য বদলে দেওয়া হবে। আপনার সন্তুষ্টিই আমাদের "
+            "অঙ্গিকার।")
+        flagged = {i.word for i in c.check(fresh)}
+        assert {"পন্য", "পরিমান", "অঙ্গিকার"} <= flagged, flagged
+        assert "কোনো" not in flagged, flagged
+        en_bad = ("Dear Sir, please recieve the attached "
+                  "qoutation. The delivary will be made within "
+                  "seven days after payement. We guarentee the "
+                  "quality and send the invoise seperately.")
+        flagged = {i.word for i in c.check(en_bad)}
+        assert {"recieve", "qoutation", "delivary", "payement",
+                "guarentee", "invoise",
+                "seperately"} <= flagged, flagged
+        en_good = ("Dear Sir, please receive the attached "
+                   "quotation. The delivery will be made within "
+                   "seven days after payment. We guarantee the "
+                   "quality and send the invoice separately.")
+        assert not c.check(en_good), c.check(en_good)
+        # Guards kept: কোনো বইটা and verb+না still flag.
+        assert c.check("কোনো বইটা")
+        assert c.check("তুমি এই কাজটা আজ করবেনা।")
+        for t_ in ("কোনো বৃষ্টি হয়নি।", "প্রস্তাবনা পাঠালাম।",
+                   "গুণগত মান ভালো।", "বিনীত নিবেদন।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

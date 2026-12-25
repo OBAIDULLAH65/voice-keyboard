@@ -4351,6 +4351,8 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged pre; হাস/আধার/কাপে/গা/বাটা valid, never mapped).
     "চাদ": "চাঁদ",     "পাজর": "পাঁজর",     "লংকা": "লঙ্কা",
     "শংখ": "শঙ্খ",     "বাংগালি": "বাঙালি",     "সংগীত": "সঙ্গীত",
+    # Round 39c (business letter): unflagged/wrong-top1 pre.
+    "গুনগত": "গুণগত", "অঙ্গিকার": "অঙ্গীকার", "বিনিত": "বিনীত",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6627,6 +6629,8 @@ EN_KNOWN_MISSPELLINGS = {
     "liased": "liaised", "rember": "remember",
     "rembered": "remembered", "truely": "truly",
     "withing": "within", "manouver": "manoeuvre",
+    # Round 39c (business email): unflagged pre.
+    "payement": "payment",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
@@ -11162,10 +11166,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                     start, end, w, "grammar", "bn",
                     [_norm_bn("কোনো")], severity="warning",
                     explanation="অনির্দিষ্ট অর্থে ‘কোনো’ হয়।"))
-            if nw == _norm_bn("কোনো") and nxt is not None and \
-                    _norm_bn(nxt[0]).endswith(
-                        (_norm_bn("টা"), _norm_bn("টি"),
-                         _norm_bn("খানা"))):
+            # Round 39c: stem must be a known noun — ত্রুটি/বৃষ্টি
+            # end in টি naturally, not classifier টি (FP fix).
+            _kono_nxt = _norm_bn(nxt[0]) if nxt is not None else ""
+            _kono_stem = ""
+            for _kclf in ("খানা", "টা", "টি"):
+                _kclf = _norm_bn(_kclf)
+                if _kono_nxt.endswith(_kclf):
+                    _kono_stem = _kono_nxt[:-len(_kclf)]
+                    break
+            if nw == _norm_bn("কোনো") and _kono_stem and \
+                    bn_checker is not None and \
+                    _kono_stem in bn_checker.words and \
+                    _kono_nxt not in bn_checker.words and \
+                    _kono_nxt not in bn_checker.extra:
                 issues.append(_issue(
                     start, end, w, "grammar", "bn",
                     [_norm_bn("কোন")], severity="warning",
@@ -11234,6 +11248,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "বেন", "বে", "বো", "ব", "ছেন", "ছে", "ছি",
                         "লেন", "লে", "লাম", "তেন", "তে", "তাম"))) \
                         and bn_checker is not None and \
+                        nw not in bn_checker.words and \
                         bn_checker.known(_stem):
                     # Subject person must match the split form:
                     # সে করবনা -> করবে না (not করব না).
