@@ -22897,6 +22897,72 @@ def test_round43c_book_cycle6():
         c.set_languages([])
 
 
+def test_round43d_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He is known with his honesty.",
+                 "for"),
+                ("She is known with her kindness.",
+                 "for"),
+                ("He is unable for coming today.",
+                 "to come"),
+                ("She was unable for attending class.",
+                 "to attend"),
+                ("He was annoyed with the noise.",
+                 "by"),
+                ("She is sick from fever.", "with"),
+                ("He is sensitive with cold.", "to"),
+                ("She is equal with him.", "to"),
+                ("He asked a favour to me.", "of"),
+                ("She advised to me yesterday.", ""),
+                ("He congratulated to me warmly.", ""),
+                ("She welcomed to them warmly.", ""),
+                ("He greeted to them politely.", ""),
+                ("She invited to us for dinner.", ""),
+                ("He notified to me by letter.", ""),
+                ("She warned to him twice.", ""),
+                ("He threatened to them openly.", ""),
+                ("She reminded to me about it.", ""),
+                ("He heard to the song.", ""),
+                ("She watched to the film.", ""),
+                ("He looked the picture carefully.",
+                 "at the"),
+                ("She searched the key everywhere.",
+                 "for the"),
+                ("She married to him last year.", ""),
+                ("He divorced with her last year.", ""),
+                ("He accompanied with me home.", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He is known for his honesty.",
+                "He is unable to come today.",
+                "He was annoyed with me.",
+                "She is sick with fever.",
+                "He is sensitive to cold.",
+                "She is equal to him.",
+                "He asked a favour of me.",
+                "She advised me yesterday.",
+                "He heard the song.",
+                "She watched the film.",
+                "He looked at the picture.",
+                "She searched for the key.",
+                "She searched the room carefully.",
+                "She was married to him.",
+                "She got married to him.",
+                "He accompanied me home.",
+                "The song was accompanied by music.",
+                "She replied to me yesterday.",
+                "He responded to me at once."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
