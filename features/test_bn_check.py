@@ -22357,6 +22357,52 @@ def test_round42u_office_cycle6():
         c.set_languages([])
 
 
+def test_round42v_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("You need not to worry.", ""),
+                ("He can able to do it.", "can"),
+                ("She could able to swim.", "could"),
+                ("They will can come tomorrow.",
+                 "will be able to"),
+                ("He must should go now.", "must"),
+                ("He will able to come.", "will be able to"),
+                ("যেহেতু সে অসুস্থ তাই সে আসেনি।", ""),
+                ("যেহেতু বৃষ্টি হচ্ছিল তাই খেলা বন্ধ ছিল।",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "You need not worry.",
+                "He need not come today.",
+                "I need to go now.",
+                "I can swim well.",
+                "He will be able to come.",
+                "It may be true.",
+                "যেহেতু বৃষ্টি হচ্ছে, খেলা বন্ধ।",
+                "সে অসুস্থ, তাই আসেনি।",
+                # FP fixes: -ওনি negatives, pronoun +
+                # locative adverb + verb subject
+                "তুমি করোনি কাজটা?",
+                "তুমি আসোনি কেন?",
+                "তুমি দেখোনি সিনেমাটা?",
+                "তুমি খেলোনি আজ।",
+                "তারা উপরে উঠে গেল।",
+                "সে নিচে নেমে এলো।",
+                "তুমি উপরে উঠো।",
+                "তারা বাইরে গেল।",
+                "বইটা টেবিলের উপরে আছে।"):
+            assert not c.check(good), (good, c.check(good))
+        # possessive error still flags
+        assert c.check("তুমি জন্য বইটা এনেছি।")
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
