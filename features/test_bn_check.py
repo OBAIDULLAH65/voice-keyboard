@@ -18546,6 +18546,93 @@ def test_round39j_natwa_rupay_visarga():
         c.set_languages([])
 
 
+def test_round39k_medical_big_writing():
+    """Round 39k BIG-WRITING medical: original bn hospital
+    notice + doctor report planted errors caught, correct
+    versions FP 0; fresh unseen health-awareness holdout;
+    en prescription instructions. Taught কাপর family ->
+    কাপড় and এলার্জি -> অ্যালার্জি (wrong top1 pre);
+    FP fixes: correct ডোজ/শোয়াতে clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        notice_bad = (
+            "বিজ্ঞপ্তি: আগামী শুক্রবার হাসপাতালের বহির্বিভাগ "
+            "বন্ধ থাকবে। রোগীদের অনুরোধ করা যাচ্ছে যে তাঁরা "
+            "যেন জরুরী বিভাগে যোগাযোগ করেন। চিকিৎসকের "
+            "পরামর্শ ছাড়া ওষুধ সেবন করা যাবেনা। পরিক্ষার "
+            "রিপোর্ট সংগ্রহের সময় সকাল নয়টা থেকে দুপুর "
+            "দুইটা পর্যন্ত। সকল রোগিকে মাস্ক পরিধান করতে "
+            "হবে এবং স্বাস্থবিধি মেনে চলতে হবে।")
+        flagged = {i.word for i in c.check(notice_bad)}
+        assert {"জরুরী", "যাবেনা", "পরিক্ষার", "রোগিকে",
+                "স্বাস্থবিধি"} <= flagged, flagged
+        report_bad = (
+            "রোগীর বয়স পঞ্চান্ন বছর। তিনি দির্ঘদিন ধরে "
+            "ডায়াবেটিসে ভুগছেন। রক্তে শর্করার পরিমান "
+            "স্বাভাবিকের চেয়ে বেশি। প্রতিদিন সকালে "
+            "হাটাহাটি করতে হবে এবং মিষ্টি জাতিয় খাবার "
+            "পরিহার করতে হবে। এক মাস পর আবার পরিক্ষা "
+            "করে দেখাতে হবে। এলার্জির ওষুধের ডোজ "
+            "ঠিকমতো মেনে চলুন।")
+        flagged = {i.word for i in c.check(report_bad)}
+        assert {"দির্ঘদিন", "পরিমান", "হাটাহাটি", "জাতিয়",
+                "পরিক্ষা", "এলার্জির"} <= flagged, flagged
+        holdout_bad = (
+            "শীতকালে শিশুদের সর্দি-কাশি বেশি হয়। গরম "
+            "কাপর পরাতে হবে এবং পুষ্টিকর খাবার খাওয়াতে "
+            "হবে। জ্বর বেশি হলে ডাক্তারের কাছে নিয়ে "
+            "যেতে হবে।")
+        iss = c.check(holdout_bad)
+        assert [i.word for i in iss] == ["কাপর"], iss
+        assert _norm_bn(iss[0].suggestions[0]) == \
+            _norm_bn("কাপড়"), iss
+        for wrong, right in [
+                ("কাপরটা", "কাপড়টা"), ("কাপরে", "কাপড়ে"),
+                ("কাপরের", "কাপড়ের"),
+                ("কাপরগুলো", "কাপড়গুলো"),
+                ("এলার্জি", "অ্যালার্জি")]:
+            iss = c.check(wrong)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(right), \
+                (wrong, iss)
+        en_bad = ("Take one tablet twice daily after meals. "
+                  "Do not exceed the recomended dose. If "
+                  "symtoms persist, consult your doctor "
+                  "immediatly. Keep out of reach of childern.")
+        assert {i.word for i in c.check(en_bad)} == {
+            "recomended", "symtoms", "immediatly",
+            "childern"}
+        for good in (
+                "বিজ্ঞপ্তি: আগামী শুক্রবার হাসপাতালের "
+                "বহির্বিভাগ বন্ধ থাকবে। রোগীদের অনুরোধ করা "
+                "যাচ্ছে যে তাঁরা যেন জরুরি বিভাগে যোগাযোগ "
+                "করেন। চিকিৎসকের পরামর্শ ছাড়া ওষুধ সেবন "
+                "করা যাবে না। পরীক্ষার রিপোর্ট সংগ্রহের সময় "
+                "সকাল নয়টা থেকে দুপুর দুইটা পর্যন্ত। সকল "
+                "রোগীকে মাস্ক পরিধান করতে হবে এবং "
+                "স্বাস্থ্যবিধি মেনে চলতে হবে।",
+                "রোগীর বয়স পঞ্চান্ন বছর। তিনি দীর্ঘদিন ধরে "
+                "ডায়াবেটিসে ভুগছেন। রক্তে শর্করার পরিমাণ "
+                "স্বাভাবিকের চেয়ে বেশি। প্রতিদিন সকালে "
+                "হাঁটাহাঁটি করতে হবে এবং মিষ্টিজাতীয় খাবার "
+                "পরিহার করতে হবে। এক মাস পর আবার পরীক্ষা "
+                "করে দেখাতে হবে।",
+                "শীতকালে শিশুদের সর্দি-কাশি বেশি হয়। গরম "
+                "কাপড় পরাতে হবে এবং পুষ্টিকর খাবার "
+                "খাওয়াতে হবে। জ্বর বেশি হলে ডাক্তারের কাছে "
+                "নিয়ে যেতে হবে। শিশুকে বিছানায় শোয়াতে "
+                "হবে। ওষুধের ডোজ ঠিকমতো মেনে চলুন। "
+                "অ্যালার্জির ওষুধ খান।",
+                "Take one tablet twice daily after meals. "
+                "Do not exceed the recommended dose. If "
+                "symptoms persist, consult your doctor "
+                "immediately. Keep out of reach of children."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
