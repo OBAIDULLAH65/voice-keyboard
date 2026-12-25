@@ -4656,6 +4656,9 @@ BN_SADHU_TO_CHOLITO = {
     # -য়াছে forms (flagged only in চলিত-mixed text).
     "আসিল": "এলো", "যাইব": "যাব", "পারিবে": "পারবে",
     "পারিব": "পারব", "হইতে": "থেকে",
+    # Round 38w (factory notice): বাহিরে is সাধু for
+    # চলিত বাইরে (flagged only in চলিত-mixed text).
+    "বাহিরে": "বাইরে",
     "আসিয়াছে": "এসেছে", "করিয়াছে": "করেছে",
     "বলিয়াছে": "বলেছে", "গিয়াছে": "গিয়েছে",
     "আসিয়াছেন": "এসেছেন", "করিয়াছেন": "করেছেন",
@@ -7353,6 +7356,14 @@ for _pron, _forms in _BN_CORRECT_FORMS.items():
     _map = BN_PERSON_VERB.get(_norm_bn(_pron), {})
     for _form in _forms:
         _map.pop(_form, None)
+# Round 38w (notice register): যারা takes BOTH the plain
+# and the respectful verb (যারা কাজ করবে / যারা কাজ
+# করবেন are both standard), so honorific forms are never
+# "wrong" after যারা.
+for _q in _BN_VERB_QUADS:
+    BN_PERSON_VERB[_norm_bn("যারা")].pop(_norm_bn(_q[3]), None)
+for _f1, _f2, _f3 in _BN_FUTURE_TRIPLES:
+    BN_PERSON_VERB[_norm_bn("যারা")].pop(_norm_bn(_f3), None)
 # Round 12 bare-subject agreement: আমি/তুমি verb forms after a
 # bare name/noun subject (রহিম যাই, বাবা যাই, শিক্ষক আসি).
 # সে-form after a bare subject is never flagged (রহিম যায় /
@@ -8827,6 +8838,22 @@ def _rule_issues(text: str, tokens, strict: bool,
             _ctx = _bn_all
             def _has(*ws):
                 return bool(_ctx & {_norm_bn(x) for x in ws})
+            # Round 38w: তারা/তাঁরা agreement is sentence-
+            # local; a plain verb in another sentence of a
+            # long document must not flag তাঁরা here.
+            _sent_ctx = set()
+            for _j, _t in enumerate(tokens) if _nw in (
+                    _norm_bn("তারা"), _norm_bn("তাঁরা")) else ():
+                if _t[3] != "bn":
+                    continue
+                _lo, _hi = min(_j, _i), max(_j, _i)
+                if not re.search(r"[।.!?]",
+                                 text[tokens[_lo][2]:
+                                      tokens[_hi][1]]):
+                    _sent_ctx.add(_norm_bn(_t[0]))
+            def _sent_has(*ws):
+                return bool(_sent_ctx
+                            & {_norm_bn(x) for x in ws})
             if _nw == _norm_bn("বই") and _final and _has(
                     "বোঝা", "ভার", "মাল") and _has(
                     "সে", "তারা", "ওরা", "এরা", "তিনি", "তাঁরা"):
@@ -8836,14 +8863,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "কষ্ট", "ব্যথা", "যন্ত্রণা")} and _has(
                     "সে", "তারা", "ওরা", "এরা", "তিনি", "তাঁরা"):
                 _fix = "সয়"  # সে কষ্ট সই -> সয় (সওয়া)
-            elif _nw == _norm_bn("তারা") and _has(
+            elif _nw == _norm_bn("তারা") and _sent_has(
                     "এলেন", "গেলেন", "বললেন", "করলেন", "আসেন",
                     "যান", "বলেন", "করেন", "দেন", "নেন", "খান",
                     "পড়েন", "লেখেন", "শোনেন", "দেখেন", "থাকেন",
                     "হবেন", "যাবেন", "আসবেন", "করবেন", "খাবেন",
                     "বলবেন", "দেবেন", "নেবেন"):
                 _fix = "তাঁরা"  # তারা এলেন -> তাঁরা এলেন
-            elif _nw == _norm_bn("তাঁরা") and _has(
+            elif _nw == _norm_bn("তাঁরা") and _sent_has(
                     "এলো", "গেল", "বলল", "করল", "আসে", "যায়",
                     "বলে", "করে", "দেয়", "নেয়", "খায়", "পড়ে"):
                 _fix = "তারা"
@@ -10397,6 +10424,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                                             "ধারে", "কিনারে")}):
                 if w in _PRON21 and _nw2 not in {
                         _norm_bn(x) for x in ("আগে", "পরে")} \
+                        and not (
+                            # Round 38w: locative adverb +
+                            # finite verb = pronoun is the
+                            # subject (তিনি বাইরে গেলেন,
+                            # তিনি ভিতরে আছেন), not a
+                            # possessive postposition.
+                            _nw2 in {_norm_bn(x) for x in (
+                                "বাইরে", "ভিতরে", "ভেতরে",
+                                "উপরে", "ওপরে", "নিচে",
+                                "সামনে", "পেছনে", "পিছনে",
+                                "পাশে", "কাছে", "দিকে")}
+                            and idx + 2 < len(tokens)
+                            and _norm_bn(tokens[idx + 2][0])
+                            .endswith(tuple(_norm_bn(x)
+                                            for x in (
+                                                "লেন", "লাম",
+                                                "ছেন", "ছে",
+                                                "ছি", "বেন",
+                                                "বে", "তেন",
+                                                "আছেন", "আছে",
+                                                "আছি", "থাকেন",
+                                                "থাকে")))) \
                         and not (_nw2 in {_norm_bn(x) for x in (
                             "সঙ্গে", "সাথে")} and idx + 2
                             < len(tokens) and _norm_bn(
@@ -19795,7 +19844,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                             # Round 33p: কাটিয়া mapped
                             # but corpus-common exempt
                             # swallowed it.
-                            "কাটিয়া")}) and (
+                            "কাটিয়া",
+                            # Round 38w: বাহিরে likewise
+                            # (factory-notice সাধু slip).
+                            "বাহিরে")}) and (
                     not _sadhu_collision(_norm_bn(w))
                     and _bn_sadhu_fix(_norm_bn(w))):
                 fix = _bn_sadhu_fix(_norm_bn(w))
@@ -25222,15 +25274,45 @@ def _bn_en_extra_issues(text, tokens):
                 "ম্যাডাম", "বাবা", "মা", "দাদা", "নানা",
                 "চাচা", "মামা", "খালা", "ফুফু", "আপা",
                 "ভাইয়া")}
+            # Round 38w (factory/government notice
+            # register): official group plurals keep the
+            # respectful FUTURE (শ্রমিকরা উপস্থিত থাকবেন,
+            # কর্মচারীরা আসবেন, ছাত্ররা পড়বেন is standard
+            # notice style); present/past honorific still
+            # flags (ছাত্ররা পড়ছেন -> পড়ছে, round 23e).
+            _offhead5 = {_norm_bn(y) for y in (
+                "শ্রমিক", "কর্মচারী", "কর্মী", "সদস্য",
+                "ছাত্র", "ছাত্রী", "শিক্ষার্থী", "নাগরিক",
+                "যাত্রী", "রোগী", "কৃষক", "ব্যবসায়ী")}
             if any(_norm_bn(x).endswith(_norm_bn("রা"))
                    and (_norm_bn(x)[:-3]
                         if _norm_bn(x).endswith(
                             _norm_bn("েরা"))
                         else _norm_bn(x)[:-2])
                    not in _honhead5
+                   and not ((_norm_bn(x)[:-3]
+                             if _norm_bn(x).endswith(
+                                 _norm_bn("েরা"))
+                             else _norm_bn(x)[:-2])
+                            in _offhead5
+                            and _nw5.endswith(
+                                _norm_bn("বেন")))
                    and _norm_bn(x) not in {
                        _norm_bn(y) for y in (
                            "তাঁরা", "যাঁরা", "এঁরা", "ওঁরা",
+                           # Round 38w: যারা + respectful
+                           # verb is notice-standard
+                           # (যারা কাজ করবেন); সাধু
+                           # যাহারা/তাহারা flag themselves,
+                           # their verb must not double-flag.
+                           "যারা", "যাহারা", "তাহারা",
+                           # Pronouns: তারা/এরা/ওরা +
+                           # respectful verb is a register
+                           # choice (তারা ভাতা পাবেন); the
+                           # তারা->তাঁরা warning already
+                           # covers it, never double-flag
+                           # the verb.
+                           "তারা", "এরা", "ওরা",
                            "আমরা", "তোমরা", "আপনারা")}
                    for x in _before5) and not any(
                        _norm_bn(x) in {
