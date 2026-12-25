@@ -17945,6 +17945,23 @@ def test_teaching_2026_12_38u_bn_dropped_ja_phala():  # noqa: E302
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_38v_bn_kha_jna_spelling():  # noqa: E302
+    """Round 38v: ক্ষ/জ্ঞ phonetic spellings; correct forms clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (('পরিখ্খা আছে।', 'পরীক্ষা'), ('দখ্খ লোক।', 'দক্ষ'), ('অখ্খর লেখো।', 'অক্ষর'), ('পখ্খ নাও।', 'পক্ষ'), ('বিগ্গান পড়ো।', 'বিজ্ঞান'), ('গ্গান দরকার।', 'জ্ঞান'), ('অগ্গ লোক।', 'অজ্ঞ'), ('ক্রিতি আছে।', 'কৃতি'), ('প্রিতি আছে।', 'প্রীতি')):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ('পরীক্ষা আছে।', 'দক্ষ লোক।', 'অক্ষর লেখো।', 'পক্ষ নাও।', 'বিজ্ঞান পড়ো।', 'জ্ঞান দরকার।', 'অজ্ঞ লোক।', 'কৃতি আছে।', 'প্রীতি আছে।', 'খাতা আছে।', 'গান শোনো।'):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
