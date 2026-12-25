@@ -2845,6 +2845,10 @@ BN_KNOWN_MISSPELLINGS = {
     "যামু": "যাব", "খামু": "খাব", "করমু": "করব",
     "পড়মু": "পড়ব", "দেখমু": "দেখব", "শুনমু": "শুনব",
     "হইবো": "হবে", "যাইবো": "যাবে", "খাইবো": "খাবে",
+    # Round 45q: more -ইবো verbs (থাকিবো was unflagged).
+    "থাকিবো": "থাকবে", "করিবো": "করবে", "বলিবো": "বলবে",
+    "লিখিবো": "লিখবে", "পড়িবো": "পড়বে", "আসিবো": "আসবে",
+    "শুনিবো": "শুনবে", "দিবো": "দেবে", "নিবো": "নেবে",
     "লইমু": "নেব", "দিমু": "দেব", "আসমু": "আসব",
     # Round 32b: colloquial participle -ইরা/-ইসা/-ইনা
     # (probe top-1 2/16) -> standard -ে. -ইয়া forms excluded:
@@ -34180,6 +34184,49 @@ class BnEnChecker:
                       if not (i.start in _named45k
                               and i.kind == "spelling"
                               and i.word[:1].isupper())]
+        # Round 45q: আর-parallel repeated-verb FP and
+        # কামনা/আশা/দোয়া করি FP (তুমি সুস্থ থাকো এই
+        # কামনা করি is correct; করি is আমি-form).
+        _kamona45q = {tokens[k + 1][1]
+                      for k in range(len(tokens) - 1)
+                      if _norm_bn(tokens[k][0]) in {
+                          _norm_bn(x) for x in (
+                              "কামনা", "আশা", "দোয়া",
+                              "প্রার্থনা")}
+                      and _norm_bn(tokens[k + 1][0])
+                      == _norm_bn("করি")}
+        _fix45q = []
+        for _i45q in issues:
+            if _i45q.start in _kamona45q \
+                    and _i45q.suggestions \
+                    and _norm_bn(
+                        _i45q.suggestions[0]) == \
+                    _norm_bn("করো"):
+                continue
+            if _i45q.lang == "bn" \
+                    and _i45q.suggestions == [""] \
+                    and "আবার" in (
+                        _i45q.explanation or ""):
+                _par45q = False
+                for _k45q, _t45q in enumerate(tokens):
+                    if _t45q[1] >= _i45q.start:
+                        break
+                    if _t45q[0] == _i45q.word and any(
+                            _norm_bn(tokens[_j45q][0])
+                            in (_norm_bn("আর"),
+                                _norm_bn("এবং"))
+                            and tokens[_j45q - 1][0]
+                            == _i45q.word
+                            for _j45q in range(
+                                _k45q + 1, len(tokens))
+                            if tokens[_j45q][2]
+                            <= _i45q.start):
+                        _par45q = True
+                        break
+                if _par45q:
+                    continue
+            _fix45q.append(_i45q)
+        issues = _fix45q
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -40648,6 +40695,168 @@ def _teaching_23z_issues(text, tokens):
             _one45p(lw + " for",
                     "search for হয়, শুধু search "
                     "নয়।")
+
+    # --- round 45q PERSONAL cycle9 big-writing:
+    # original bn/en letter/email/invitation/greeting/
+    # CV planted errors. en years working experience,
+    # photos what, take care yourself, worry for me,
+    # and write also, Reference will be, strengths are
+    # hardworking, writing for informing. bn বছর কাজের
+    # অভিজ্ঞতা, শুভ জন্মদিনের শুভেচ্ছা, আমন্ত্রিত আছো.
+    # FP fixes: আর-parallel repeated verb (মাকে সালাম
+    # দিও আর বাবাকে প্রণাম দিও) and কামনা করি after
+    # তুমি-clause. -ইবো verbs extended in 32a dict.
+    _low45q = [x.lower() for x in words]
+    _bnw45q = [_norm_bn(x) for x in words]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45q[i]
+        lp = _low45q[i - 1] if i else ""
+        lp2 = _low45q[i - 2] if i > 1 else ""
+        nxt = _low45q[i + 1] \
+            if i + 1 < len(tokens) else ""
+        nxt2 = _low45q[i + 2] \
+            if i + 2 < len(tokens) else ""
+
+        def _one45q(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45q[i]
+            bp = _bnw45q[i - 1] if i else ""
+            bnxt = _bnw45q[i + 1] \
+                if i + 1 < len(tokens) else ""
+            bnxt2 = _bnw45q[i + 2] \
+                if i + 2 < len(tokens) else ""
+            if bw in {_norm_bn(x) for x in (
+                    "বছর", "মাস")} and bnxt in {
+                    _norm_bn(x) for x in (
+                        "কাজের", "চাকরির",
+                        "শিক্ষকতার")} and bnxt2 == \
+                    _norm_bn("অভিজ্ঞতা"):
+                _one45q(bw + _norm_bn("ের"),
+                        "বছরের কাজের অভিজ্ঞতা হয়।")
+            elif bw == _norm_bn("শুভ") and bnxt == \
+                    _norm_bn("জন্মদিনের") and bnxt2 == \
+                    _norm_bn("শুভেচ্ছা"):
+                _one45q("", "জন্মদিনের শুভেচ্ছা হয়, "
+                        "শুভ দুইবার নয়।")
+            elif bw in {_norm_bn(x) for x in (
+                    "আছো", "আছেন", "আছিস")} and bp in {
+                    _norm_bn(x) for x in (
+                        "আমন্ত্রিত", "নিমন্ত্রিত")}:
+                _one45q("", "আমন্ত্রিত হয়, আমন্ত্রিত "
+                        "আছো নয়।")
+        elif lang == "en":
+            if lw == "working" and lp == "years" \
+                    and nxt == "experience":
+                _one45q("of work",
+                        "years of work experience "
+                        "হয়।")
+            elif lw == "what" and lp in (
+                    "photos", "photo", "pictures",
+                    "picture", "images", "image",
+                    "things", "thing") and nxt in (
+                    "you", "he", "she", "we",
+                    "they", "i"):
+                _one45q("that",
+                        "photos that you took হয়, "
+                        "what নয়।")
+            elif lw in ("yourself", "himself",
+                        "herself", "myself",
+                        "themselves", "ourselves") \
+                    and lp == "care" and lp2 in (
+                        "take", "takes", "took",
+                        "taking"):
+                _one45q("of " + lw,
+                        "take care of yourself হয়।")
+            elif lw == "for" and lp in (
+                    "worry", "worrying") and nxt in (
+                    "me", "us", "him", "her",
+                    "them", "you") and any(
+                        x in ("not", "never", "don't",
+                              "do")
+                        for x in _low45q[max(0, i - 4):i]):
+                _one45q("about",
+                        "worry about হয়, worry for "
+                        "নয়।")
+            elif lw == "also" and lp2 == "and" \
+                    and lp in (
+                        "write", "speak", "read",
+                        "sing", "dance", "cook",
+                        "drive", "swim", "play",
+                        "type", "draw"):
+                _one45q("too",
+                        "শেষে also নয়, too হয়।")
+            elif lw == "reference" and nxt == "will" \
+                    and nxt2 == "be":
+                _one45q("References"
+                        if w[:1].isupper()
+                        else "references",
+                        "References will be হয়।")
+            elif lw == "hardworking" and (
+                    (lp in ("are", "is") and lp2 in (
+                        "strengths", "strength"))
+                    or (lp == "and" and "strengths"
+                        in _low45q[max(0, i - 5):i])):
+                _one45q("hard work",
+                        "strengths are hard work "
+                        "হয়।")
+            elif lw == "informing" and lp == "for" \
+                    and "writing" in \
+                    _low45q[max(0, i - 6):i]:
+                t0, t1 = tokens[i - 1], tokens[i]
+                if not any(x.start < t1[2]
+                           and x.end > t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t0[1], t1[2],
+                        text[t0[1]:t1[2]], "grammar",
+                        t0[3], ["to inform"],
+                        severity="warning",
+                        explanation="writing to inform "
+                        "হয়, for informing নয়।"))
+    # 45q post-filters: sadhu-future suggestion person,
+    # আর-parallel verb dup FP, কামনা/আশা করি FP.
+    _keep45q = []
+    for _iss in issues:
+        _bw45q = _norm_bn(_iss.word.strip())
+        _drop45q = False
+        if _iss.lang == "bn" \
+                and _iss.suggestions == [""] \
+                and "ক্রিয়া" in (_iss.explanation or ""):
+            for _k, _t in enumerate(tokens):
+                if _t[1] >= _iss.start:
+                    break
+                if _t[0] == _iss.word and any(
+                        _norm_bn(tokens[_j][0]) in (
+                            _norm_bn("আর"),
+                            _norm_bn("এবং"))
+                        and tokens[_j - 1][0]
+                        == _iss.word
+                        for _j in range(
+                            _k + 1, len(tokens))
+                        if tokens[_j][2] <= _iss.start):
+                    _drop45q = True
+                    break
+        if _iss.lang == "bn" and _bw45q == \
+                _norm_bn("করি") and _iss.suggestions \
+                and _norm_bn(_iss.suggestions[0]) == \
+                _norm_bn("করো"):
+            _prev45q = [_norm_bn(x[0]) for x in tokens
+                        if x[2] <= _iss.start]
+            if _prev45q and _prev45q[-1] in {
+                    _norm_bn(x) for x in (
+                        "কামনা", "আশা", "দোয়া",
+                        "প্রার্থনা")}:
+                _drop45q = True
+        if not _drop45q:
+            _keep45q.append(_iss)
+    issues = _keep45q
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
