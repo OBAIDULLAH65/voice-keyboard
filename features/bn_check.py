@@ -37005,6 +37005,224 @@ def _teaching_23z_issues(text, tokens):
                 "seems", "looks", "feels"):
             _span(0, 1, "", "শুধু বিশেষণই হয়।")
 
+    # --- round 44m BUSINESS cycle8 big-writing:
+    # original bn/en letter/quotation/invoice/ad
+    # planted errors missed: discount..percent off,
+    # stock availability, dealing in X business,
+    # businessman man, cheap price, guarantee for
+    # the, contact to, free delivery charge,
+    # adjacent singular/plural stem dup, is opened
+    # from, located at X city, sign in into, soon
+    # shortly, before stock out, seller selling,
+    # to abroad / abroad countries, apply
+    # applicable, amount/advance/reference/yours
+    # trailing dup, according to as per, since
+    # YYYY are -ing; bn মূল্য দাম, ছাড় ডিসকাউন্ট,
+    # মানের কোয়ালিটি, X পত্র/ঘর/সামগ্রী X, singular
+    # + গণ/সমূহ plural, সর্বমোট মোট, ওয়ারেন্টি
+    # গ্যারান্টি, সম্মত সম্মতি, সীমিত/শর্ত trailing.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k1 and i+k2 < len(tokens):
+                a, b = tokens[i+k1], tokens[i+k2]
+                if not any(_iss.start == a[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        a[1], b[2], text[a[1]:b[2]],
+                        "grammar", a[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if (w, _n(-1)) in (
+                    ("দাম", "মূল্য"), ("মূল্য", "দাম"),
+                    ("ডিসকাউন্ট", "ছাড়ে"),
+                    ("ডিসকাউন্ট", "ছাড়"),
+                    ("ছাড়", "মূল্যছাড়"),
+                    ("মূল্যছাড়", "ছাড়"),
+                    ("কোয়ালিটি", "মানের"),
+                    ("কোয়ালিটি", "মান"),
+                    ("মোট", "সর্বমোট"),
+                    ("সর্বমোট", "মোট"),
+                    ("গ্যারান্টি", "ওয়ারেন্টি"),
+                    ("ওয়ারেন্টি", "গ্যারান্টি"),
+                    ("সম্মতি", "সম্মত"),
+                    ("সম্মত", "সম্মতি"),
+                    ("মাল", "মালামাল")):
+                _one(0, "", "একই অর্থ দুবার নয়।")
+            if w == _n(-2) and _n(-1) in (
+                    "পত্র", "ঘর", "সামগ্রী", "নিকাশ",
+                    "সাধারণ"):
+                _one(0, "", "শেষে আবার নয়।")
+            if w.endswith("গণ") and len(w) > 2 \
+                    and w[:-2] == _n(-1):
+                _one(-1, "", "বহুবচনই হয়।")
+            if w.endswith("সমূহ") and len(w) > 4 \
+                    and w[:-4] == _n(-1):
+                _one(-1, "", "বহুবচনই হয়।")
+            if w in ("সীমিত", "শর্ত") and w in [
+                    x.lower() for x in
+                    words[max(0, i-5):i]]:
+                _one(0, "", "শেষে আবার নয়।")
+            if w == "যোগাযোগ" and _n(-1) in (
+                    "করুন", "করতে", "করবেন") and \
+                    _n(1) in ("নম্বরে", "নম্বর",
+                              "ঠিকানায়"):
+                _one(0, "", "যোগাযোগ একবারই হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        prev = _n(-1)
+        # adjacent singular/plural stem dup
+        if prev and prev != low and len(prev) > 2 \
+                and prev not in ("glass", "class",
+                                 "dress", "grass") \
+                and low not in ("glass", "class",
+                                "dress", "grass"):
+            if low in (prev + "s", prev + "es"):
+                _one(-1, "", "বহুবচনই হয়।")
+            elif prev in (low + "s", low + "es"):
+                _one(0, "", "একবারই হয়।")
+        if low == "off" and prev in (
+                "percent", "%") and "discount" in [
+                x.lower() for x in
+                words[max(0, i-7):i]]:
+            _one(0, "", "discount হয়।")
+        if low == "availability" and prev == "stock":
+            _one(0, "", "in stock হয়।")
+        if low == "business" and prev != "in" \
+                and "in" in [x.lower() for x in
+                              words[max(0, i-4):i]] \
+                and any(x.lower() in (
+                    "deal", "deals", "dealing",
+                    "dealt") for x in
+                    words[max(0, i-5):i]):
+            _one(0, "", "dealing in হয়।")
+        if low in ("man", "woman") and prev in (
+                "businessman", "businesswoman",
+                "salesman", "saleswoman",
+                "chairman", "chairwoman"):
+            _one(0, "", "একবারই হয়।")
+        if low == "cheap" and _n(1) in (
+                "price", "prices", "rate",
+                "rates"):
+            _one(0, "low", "low price হয়।")
+        if low == "best" and prev in (
+                "provide", "provides", "offer",
+                "offers", "supply", "supplies",
+                "give", "gives") and _n(1) in (
+                "quality", "product", "products",
+                "service", "services"):
+            _span(0, 0, "the best",
+                  "the best হয়।")
+        if low == "for" and prev in (
+                "guarantee", "guarantees") and \
+                _n(1) in ("the", "this", "our",
+                          "your", "its"):
+            _one(0, "", "guarantee হয়।")
+        if low == "to" and prev in (
+                "contact", "contacts",
+                "contacted", "contacting"):
+            _one(0, "", "contact হয়।")
+        if low == "charge" and prev in (
+                "delivery", "shipping") and \
+                _n(-2) == "free":
+            _one(0, "", "free delivery হয়।")
+        if low == "opened" and prev in (
+                "is", "are") and _n(1) == "from":
+            _one(0, "open", "is open হয়।")
+        if low == "at" and prev in (
+                "located", "situated") and \
+                _n(2) == "city" and _n(1):
+            _span(0, 2, "in " + words[i+1],
+                  "in হয়।")
+        if low == "city" and prev and \
+                _n(-2) == "in" and _n(-3) in (
+                "located", "situated"):
+            _one(0, "", "শহরের নামই হয়।")
+        if low == "into" and prev == "in" and \
+                _n(-2) in ("sign", "log"):
+            _one(0, "", "sign in হয়।")
+        if (low, prev) in (("shortly", "soon"),
+                           ("soon", "shortly")):
+            _one(0, "", "একটিই হয়।")
+        if low == "out" and prev == "stock" and \
+                _n(-2) in ("before", "until"):
+            _span(-1, 0, "stock runs out",
+                  "stock runs out হয়।")
+        if low == "selling" and prev in (
+                "seller", "sellers"):
+            _one(0, "", "best seller হয়।")
+        if low == "abroad" and prev == "to":
+            _one(-1, "", "abroad হয়।")
+        if low in ("country", "countries") and \
+                prev == "abroad":
+            _one(0, "", "abroad হয়।")
+        if low == "abroad" and prev in (
+                "country", "countries"):
+            _one(0, "", "foreign country হয়।")
+        if low == "applicable" and prev in (
+                "apply", "applies", "applied"):
+            _one(0, "", "apply হয়।")
+        if low == "amount" and prev == "payable" \
+                and "amount" in [x.lower() for x
+                                 in words[max(
+                                     0, i-4):i]]:
+            _one(0, "", "amount একবারই হয়।")
+        if low == "advance" and prev not in (
+                "in", "advance") and _n(1) in (
+                "is", "are", "was", "were") \
+                and "advance" in [x.lower()
+                                  for x in words[
+                                      max(0, i-6):i]]:
+            _one(0, "", "advance একবারই হয়।")
+        if low == "reference" and prev in (
+                "letter", "email", "message") \
+                and "reference" in [x.lower()
+                                    for x in words[
+                                        max(0, i-5):i]]:
+            _one(0, "", "reference একবারই হয়।")
+        if low == "yours" and prev in (
+                "faithfully", "sincerely",
+                "truly", "respectfully"):
+            _one(0, "", "yours একবারই হয়।")
+        if low == "as" and _n(1) == "per" and \
+                prev == "to" and _n(-2) == \
+                "according":
+            _span(0, 1, "", "according to হয়।")
+        if low in ("are", "is") and \
+                _n(1).endswith("ing") and \
+                len(_n(1)) > 4:
+            _win = [x.lower() for x in
+                    words[max(0, i-6):i]]
+            _since = False
+            for _j in range(max(0, i-6), i):
+                if words[_j].lower() == "since" \
+                        and (_j <= i-3 or any(
+                            ch.isdigit() for ch in
+                            text[tokens[_j][2]:
+                                 tokens[_j+1][1]])):
+                    _since = True
+            if _since and not any(
+                    x in ("yesterday", "last",
+                          "then") for x in _win):
+                _one(0, "have been" if low ==
+                     "are" else "has been",
+                     "since-এর পর have been হয়।")
+
     return issues
 
 
