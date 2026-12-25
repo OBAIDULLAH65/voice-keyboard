@@ -23569,6 +23569,74 @@ def test_round43n_small():
         c.set_languages([])
 
 
+
+def test_round43o_office_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Please send the form latest by Monday.", ""),
+                ("All staff must comply this order.", "comply with"),
+                ("Please acknowledge the receipt of the letter.", ""),
+                ("We acknowledge receipt your application.", "acknowledge receipt of"),
+                ("She has applied leave for two days.", "applied for leave"),
+                ("This notice is for general information of all.", "the general"),
+                ("The office timing has changed.", "office hours have"),
+                ("From now onwards, the office opens at nine.", "on"),
+                ("The committee is formed with following members.", "the following"),
+                ("He was appointed as president of the committee.", ""),
+                ("She is the member secretary of the committee.", "member-secretary"),
+                ("Bidders must submit tender by Monday.", "a tender"),
+                ("Candidates must possess degree in science.", "a degree"),
+                ("Only short listed applicants will be called.", "shortlisted"),
+                ("He was called for interview yesterday.", "an interview"),
+                ("No allowance is admissible for interview.", "the interview"),
+                ("The authority reserves right to cancel it.", "the right"),
+                ("The proposal is under consideration of the board.", "by"),
+                ("You will be informed in due course of time.", ""),
+                ("Compliance of the order is required.", "with"),
+                ("With reference to above, we submit the report.", "the above"),
+                ("আমি গতকাল আসতে পারি নাই।", "পারিনি"),
+                ("সকল শিক্ষকগণকে সভায় আসতে বলা হলো।", "শিক্ষককে")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Please send the form by Monday at the latest.",
+                "All staff must comply with this order.",
+                "Please acknowledge receipt of the letter.",
+                "She has applied for leave for two days.",
+                "This is for general information purposes.",
+                "The office hours have changed.",
+                "From now on, the office opens at nine.",
+                "The committee is formed with the following members.",
+                "He was appointed as a teacher.",
+                "He was appointed president of the committee.",
+                "She is the member-secretary of the committee.",
+                "Bidders must submit a tender by Monday.",
+                "Bidders must submit tender documents by Monday.",
+                "Candidates must possess a degree in science.",
+                "Only shortlisted applicants will be called.",
+                "He was called for an interview yesterday.",
+                "The authority reserves the right to cancel it.",
+                "The proposal is under consideration by the board.",
+                "You will be informed in due course.",
+                "Compliance with the order is required.",
+                "With reference to the above, we submit the report.",
+                "Approval is solicited for the proposal.",
+                "The file is put up for your approval.",
+                "Leave is granted for five days with effect from 10 June.",
+                "He is allowed to avail leave from 10 June.",
+                "In supersession of the previous order, this applies.",
+                "Please do the needful at your earliest convenience.",
+                "আমি গতকাল আসতে পারিনি।",
+                "অতএব, আমার ছুটি মঞ্জুর করতে আজ্ঞা হয়।",
+                "সকল শিক্ষককে সভায় আসতে বলা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

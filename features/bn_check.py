@@ -18696,7 +18696,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "starts", "start", "started", "opens",
                 "open", "opened", "begins", "begin",
                 "began", "valid", "effective", "available",
-                "runs", "run", "validity") and (
+                "runs", "run", "validity", "effect",
+                "leave") and (
                 nlow in ("morning", "evening", "january",
                          "february", "march", "april", "may",
                          "june", "july", "august", "september",
@@ -20235,6 +20236,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             if _low23 in ("am", "is", "are", "was", "were") \
                     and _nl23 in _R23_VERBS \
                     and _nl23 not in ("be", "have", "do", "work",
+                                      "put",
                                       "love", "hope", "help",
                                       "change", "rest", "play",
                                       "open", "close", "free",
@@ -32983,6 +32985,147 @@ def _bn_en_extra_issues(text, tokens):
                  "five thousand taka is হয়।")
         if low == "by" and _n(1) == "walk":
             _span(0, 1, "on foot", "on foot হয়।")
+
+    # --- round 43o BIG-WRITING office/govt cycle7:
+    # original bn দরখাস্ত/নোটিশ + en memo/notice/recruit
+    # planted errors; formal correct phrases (solicited,
+    # accord approval, put up, hereby, as per, do the
+    # needful, মঞ্জুর করতে আজ্ঞা হয়) stay clean. Taught
+    # latest by drop, comply the->with, acknowledge the
+    # receipt / receipt your, applied leave->for,
+    # for general information of->the, office timing
+    # has->hours have, now onwards->on, with following
+    # members->the, appointed as chairman drop as,
+    # member secretary hyphen, submit tender->a,
+    # possess degree->a, short listed->shortlisted,
+    # called for interview->an, admissible for
+    # interview->the, reserves right->the, consideration
+    # of->by, due course of time drop, compliance of
+    # order->with, reference to above->the above;
+    # bn পারি নাই->পারিনি. FP: with effect
+    # from / leave from (from->since), is put up.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w in ("পারি", "পারো", "পারে", "পারেন") \
+                    and _n(1) == "নাই":
+                _span(0, 1, {"পারি": "পারিনি",
+                             "পারো": "পারোনি",
+                             "পারে": "পারেনি",
+                             "পারেন": "পারেননি"}[w],
+                      "পারিনি হয়, পারি নাই নয়।")
+            continue
+        if lang != "en":
+            continue
+        if low == "latest" and _n(1) == "by" and _n(-1) in (
+                "report", "application", "form", "letter",
+                "tender", "quotation", "submit", "send",
+                "complete", "reach", "it", "them"):
+            _one(0, "", "by Friday হয়।")
+        if low in ("comply", "complies", "complied",
+                   "complying") and _n(1) in (
+                "the", "this", "that", "these", "those"):
+            _one(0, low + " with", "comply with হয়।")
+        if low == "acknowledge" and _n(1) == "the" \
+                and _n(2) == "receipt":
+            _one(1, "", "acknowledge receipt হয়।")
+        if low == "acknowledge" and _n(1) == "receipt" \
+                and _n(2) in ("your", "his", "her",
+                               "their", "this", "that"):
+            _span(0, 1, "acknowledge receipt of",
+                  "receipt of your letter হয়।")
+        if low in ("apply", "applies", "applied",
+                   "applying") and _n(1) == "leave":
+            _span(0, 1, low + " for leave",
+                  "applied for leave হয়।")
+        if low == "for" and _n(1) == "general" \
+                and _n(2) == "information" and _n(3) in (
+                "of", "and", ""):
+            _one(1, "the general",
+                 "for the general information হয়।")
+        if low == "timing" and _n(-1) == "office" \
+                and _n(1) in ("has", "is"):
+            _span(-1, 1, "office hours have",
+                  "office hours have হয়।")
+        if low == "onwards" and _n(-1) == "now":
+            _one(0, "on", "from now on হয়।")
+        if low == "with" and _n(1) == "following" \
+                and _n(2) in ("members", "items",
+                               "officers", "persons",
+                               "rules", "conditions",
+                               "documents", "names"):
+            _one(1, "the following",
+                 "with the following members হয়।")
+        if low == "appointed" and _n(1) == "as" \
+                and _n(2) in ("chairman", "president",
+                               "secretary", "member",
+                               "director", "manager",
+                               "head", "principal",
+                               "chairperson"):
+            _one(1, "", "appointed chairman হয়।")
+        if low in ("member", "vice") and _n(1) in (
+                "secretary", "chairman", "president") \
+                and "-" not in text[en:tokens[i+1][1]]:
+            _span(0, 1, low + "-" + _n(1),
+                  "member-secretary হয়।")
+        if low in ("submit", "submits", "submitted",
+                   "submitting") and _n(1) in (
+                "tender", "quotation", "application",
+                "form") and _n(2) in (
+                "", "by", "before", "on", "to",
+                "within", "at"):
+            _one(1, ("an " if _n(1) == "application"
+                     else "a ") + _n(1),
+                 "submit a tender হয়।")
+        if low in ("possess", "possesses") and _n(1) in (
+                "degree", "diploma", "certificate"):
+            _one(1, "a " + _n(1), "possess a degree হয়।")
+        if low == "short" and _n(1) == "listed":
+            _span(0, 1, "shortlisted",
+                  "shortlisted হয়।")
+        if low == "for" and _n(1) == "interview" \
+                and _n(-1) in ("called", "invited",
+                                "selected"):
+            _one(1, "an interview",
+                 "called for an interview হয়।")
+        if low == "for" and _n(1) == "interview" \
+                and _n(-1) in ("admissible", "eligible"):
+            _one(1, "the interview",
+                 "admissible for the interview হয়।")
+        if low in ("reserves", "reserve", "reserved") \
+                and _n(1) == "right":
+            _one(1, "the right", "reserves the right হয়।")
+        if low == "consideration" and _n(-1) == "under" \
+                and _n(1) == "of":
+            _one(1, "by",
+                 "under consideration by হয়।")
+        if low == "course" and _n(-1) == "due" \
+                and _n(1) == "of" and _n(2) == "time":
+            _span(1, 2, "", "in due course হয়।")
+        if low == "compliance" and _n(1) == "of" \
+                and _n(2) in ("this", "that", "the"):
+            _one(1, "with", "compliance with হয়।")
+        if low == "reference" and _n(1) == "to" \
+                and _n(2) == "above":
+            _one(2, "the above",
+                 "reference to the above হয়।")
 
     return issues
 
