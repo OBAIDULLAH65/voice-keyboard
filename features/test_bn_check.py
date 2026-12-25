@@ -18013,6 +18013,30 @@ def test_teaching_2026_12_38w_bn_factory_notice():  # noqa: E302
         c.set_languages([])
 
 
+def test_teaching_2026_12_38x_bn_chandrabindu_nga():  # noqa: E302
+    """Round 38x: dropped ঁ / ং-for-ঙ; correct forms clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (('চাদ উঠেছে।', 'চাঁদ'),
+                         ('পাজর ভেঙেছে।', 'পাঁজর'),
+                         ('লংকা দাও।', 'লঙ্কা'),
+                         ('শংখ বাজাও।', 'শঙ্খ'),
+                         ('বাংগালি জাতি।', 'বাঙালি'),
+                         ('সংগীত শোনো।', 'সঙ্গীত')):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ('চাঁদ উঠেছে।', 'পাঁজর ভেঙেছে।', 'লঙ্কা দাও।',
+                   'শঙ্খ বাজাও।', 'বাঙালি জাতি।', 'বঙ্গ দেশ।',
+                   'আঁচল ধরো।', 'হাসি আছে।', 'আধার আছে।',
+                   'কাদা আছে।', 'বাধা আছে।'):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
