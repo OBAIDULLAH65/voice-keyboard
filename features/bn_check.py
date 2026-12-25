@@ -30841,6 +30841,246 @@ def _bn_en_extra_issues(text, tokens):
                 _drop(0, _n(1) + " নিজেই সবচেয়ে "
                                  "বোঝায়।")
 
+    # --- round 42y BIG-WRITING business cycle6: en per+
+    # plural unit, digit+singular unit, in accordance to,
+    # are+singular trade noun (a manufacturer), we/they+
+    # verb-s, company/amount are->is, terms is->are,
+    # since+duration->for, percents->percent, payment in
+    # bank account->to, assure you to->that we will, do
+    # payment->make, includes...also drop; bn খুবই ভাল->
+    # ভালো, আমাদের লক্ষ->লক্ষ্য (লক্ষ টাকা stays), দিব->
+    # দেব (সাধু doc skipped), দিয়েন/করিয়েন->দেবেন/করবেন,
+    # পাঠান হলো->পাঠানো, পাঁচশত->পাঁচশ.
+    import re as _re42y
+    for _m42y in _re42y.finditer(
+            r"\b(\d+)\s+(piece|item|unit|box|carton|day|"
+            r"week|month|year|hour)\b(?=\s*(?:[.,;)]|$|"
+            r"of\b|from\b|after\b|before\b|and\b|or\b|only\b))",
+            text):
+        if int(_m42y.group(1)) > 1:
+            _u42y = _m42y.group(2)
+            _p42y = (_u42y + "es" if _u42y == "box"
+                     else _u42y + "s")
+            issues.append(_issue(
+                _m42y.start(2), _m42y.end(2), _u42y,
+                "grammar", "en", [_p42y],
+                severity="warning",
+                explanation="এক-এর বেশি হলে বহুবচন: "
+                            + _p42y + "।"))
+    for _m42y in _re42y.finditer(
+            r"\b(\d+)\s+(percents)\b", text):
+        issues.append(_issue(
+            _m42y.start(2), _m42y.end(2), "percents",
+            "grammar", "en", ["percent"],
+            severity="warning",
+            explanation="সংখ্যার পরে percent বসে, "
+                        "percents নয়।"))
+    for _m42y in _re42y.finditer(
+            r"\b(since)\s+\d+\s+(?:years|months|weeks|"
+            r"days)\b", text, _re42y.I):
+        issues.append(_issue(
+            _m42y.start(1), _m42y.end(1), _m42y.group(1),
+            "grammar", "en", ["for"],
+            severity="warning",
+            explanation="সময়ের পরিমাণ বোঝালে since নয়, "
+                        "for বসে।"))
+    _sadhu42y = any(_norm_bn(t[0]) in {
+        _norm_bn(x) for x in (
+            "তাহাকে", "তাহার", "তাহা", "করিয়া", "হইতে",
+            "হইল", "করিল", "বলিল", "যাইয়া")}
+        for t in tokens if t[3] == "bn")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if 0 <= i+k < len(tokens) else None)
+        def _one(k, sug, expl):
+            t = _t(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl):
+            t1, t2 = _t(k1), _t(k2)
+            if t1 and t2:
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning", explanation=expl))
+        if lang == "en":
+            _prev42y = words[i-1].lower() if i else ""
+            if low == "per" and _n(1) in (
+                    "pieces", "items", "units", "boxes",
+                    "cartons", "dozens", "kgs", "grams",
+                    "metres", "meters", "litres",
+                    "liters"):
+                _sg42y = ("box" if _n(1) == "boxes"
+                          else _n(1)[:-1])
+                _one(1, _sg42y,
+                     "per-এর পরে একবচন বসে: per "
+                     + _sg42y + "।")
+            if low == "accordance" and _prev42y == "in" \
+                    and _n(1) == "to":
+                _one(1, "with",
+                     "in accordance with হয়।")
+            if low in ("am", "is", "are") and _n(1) in (
+                    "manufacturer", "supplier",
+                    "exporter", "importer",
+                    "distributor", "wholesaler",
+                    "retailer", "dealer", "producer",
+                    "trader") and _n(2) in (
+                    "of", "in", "and", "for", ""):
+                _one(1, "a " + _n(1),
+                     "একবচন পেশা/পরিচয়ের আগে a বসে: a "
+                     + _n(1) + "।")
+            _verbs42y = {
+                "deals": "deal", "sells": "sell",
+                "buys": "buy", "provides": "provide",
+                "supplies": "supply", "offers": "offer",
+                "manufactures": "manufacture",
+                "exports": "export", "imports": "import",
+                "serves": "serve", "works": "work",
+                "operates": "operate",
+                "specializes": "specialize",
+                "specialises": "specialise"}
+            if low in ("we", "they", "you") \
+                    and _n(1) in _verbs42y:
+                _one(1, _verbs42y[_n(1)],
+                     low + "-এর পরে verb-এর মূল রূপ: "
+                     + _verbs42y[_n(1)] + "।")
+            if low in ("company", "firm", "factory",
+                       "organisation", "organization",
+                       "amount", "price", "total",
+                       "cost", "rate", "quantity") \
+                    and _n(1) == "are":
+                _one(1, "is",
+                     "একবচন subject-এর পরে is বসে।")
+            if low in ("terms", "conditions", "prices",
+                       "rates", "goods") \
+                    and _n(1) == "is":
+                _one(1, "are",
+                     "বহুবচন subject-এর পরে are বসে।")
+            if low == "since" and _n(1) in (
+                    "two", "three", "four", "five",
+                    "six", "seven", "eight", "nine",
+                    "ten", "eleven", "twelve",
+                    "fifteen", "twenty", "thirty",
+                    "forty", "fifty") and _n(2) in (
+                    "years", "months", "weeks",
+                    "days"):
+                _one(0, "for",
+                     "সময়ের পরিমাণ বোঝালে since নয়, "
+                     "for বসে।")
+            if low in ("two", "three", "four", "five",
+                       "six", "seven", "eight", "nine",
+                       "ten", "twenty", "thirty",
+                       "forty", "fifty", "hundred") \
+                    and _n(1) == "percents":
+                _one(1, "percent",
+                     "সংখ্যার পরে percent বসে।")
+            if low == "payment" and _n(1) == "in" \
+                    and _n(2) in ("our", "your", "the",
+                                  "my", "his", "her",
+                                  "their") \
+                    and _n(3) == "bank" \
+                    and _n(4) == "account":
+                _one(1, "to",
+                     "bank account-এ payment বোঝালে "
+                     "to বসে।")
+            if low == "assure" and _n(1) in (
+                    "you", "them", "him", "her") \
+                    and _n(2) == "to":
+                _one(2, "that we will",
+                     "assure you that we will ... হয়।")
+            if low == "do" and _n(1) == "payment":
+                _one(0, "make",
+                     "payment-এর সঙ্গে make বসে, do নয়।")
+            if low == "do" and _n(1) == "the" \
+                    and _n(2) == "payment":
+                _one(0, "make",
+                     "payment-এর সঙ্গে make বসে, do নয়।")
+            if low == "also" and i == len(tokens) - 1 \
+                    and "includes" in lows:
+                _drop(0, "also verb-এর আগে বসে "
+                         "(also includes)।")
+        elif lang == "bn":
+            _prev42y = words[i-1] if i else ""
+            _next42y = words[i+1] if i+1 < len(words) \
+                else ""
+            if _norm_bn(w) == _norm_bn("ভাল") \
+                    and _norm_bn(_prev42y) in {
+                        _norm_bn(x) for x in (
+                            "খুবই", "খুব", "অনেক",
+                            "বেশ", "অত্যন্ত")} \
+                    and (not _next42y or _next42y in (
+                        "এবং", "কিন্তু", "তবে")):
+                _one(0, "ভালো",
+                     "বিশেষণ হিসেবে ভালো বসে।")
+            if _norm_bn(w) == _norm_bn("লক্ষ") \
+                    and _norm_bn(_prev42y) in {
+                        _norm_bn(x) for x in (
+                            "আমাদের", "তাদের", "একমাত্র",
+                            "প্রধান", "মূল", "তার")} \
+                    and _norm_bn(_next42y) not in {
+                        _norm_bn(x) for x in (
+                            "টাকা", "মানুষ", "জন")}:
+                _one(0, "লক্ষ্য",
+                     "উদ্দেশ্য বোঝালে লক্ষ্য; লক্ষ "
+                     "মানে একশ হাজার।")
+            if not _sadhu42y and _norm_bn(w) in {
+                    _norm_bn(x) for x in (
+                        "দিব", "করিব", "যাইব", "বলিব",
+                        "পাঠাইব", "জানাইব", "নিব")}:
+                _fix42y = {
+                    "দিব": "দেব", "করিব": "করব",
+                    "যাইব": "যাব", "বলিব": "বলব",
+                    "পাঠাইব": "পাঠাব",
+                    "জানাইব": "জানাব", "নিব": "নেব"}
+                _one(0, _fix42y[w],
+                     "চলিত রীতিতে " + _fix42y[w]
+                     + " বসে।")
+            _iyen42y = {
+                "দিয়েন": "দেবেন", "করিয়েন": "করবেন",
+                "নিয়েন": "নেবেন",
+                "পাঠাইয়েন": "পাঠাবেন",
+                "জানাইয়েন": "জানাবেন",
+                "বলিয়েন": "বলবেন",
+                "আসিয়েন": "আসবেন",
+                "যাইয়েন": "যাবেন"}
+            if w in _iyen42y:
+                _one(0, _iyen42y[w],
+                     "আপনি-রূপে " + _iyen42y[w]
+                     + " বসে।")
+            _ano42y = {"পাঠান": "পাঠানো",
+                       "জানান": "জানানো",
+                       "বোঝান": "বোঝানো"}
+            if w in _ano42y and _norm_bn(_next42y) in {
+                    _norm_bn(x) for x in (
+                        "হলো", "হয়েছে", "হবে", "হয়")}:
+                _one(0, _ano42y[w],
+                     _next42y + "-এর আগে " + _ano42y[w]
+                     + " বসে।")
+            _shat42y = {
+                "একশত": "একশ", "দুইশত": "দুইশ",
+                "তিনশত": "তিনশ", "চারশত": "চারশ",
+                "পাঁচশত": "পাঁচশ", "ছয়শত": "ছয়শ",
+                "সাতশত": "সাতশ", "আটশত": "আটশ",
+                "নয়শত": "নয়শ"}
+            if w in _shat42y:
+                _one(0, _shat42y[w],
+                     "প্রচলিত রূপ " + _shat42y[w] + "।")
+
     return issues
 
 
