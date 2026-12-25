@@ -21205,6 +21205,50 @@ def test_round42a_office_big():
         c.set_languages([])
 
 
+
+def test_round_42b_small():
+    # Round 42b small: be+past, unless/until/lest doubles,
+    # in case+will, hardly/no-sooner swap, too...that,
+    # told that, suffering+disease, কারণ+সেজন্য, উর্ত্তীর্ণ;
+    # FP fix পাছে.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She is went home.", "went"),
+                ("Unless you do not study, you will fail.", ""),
+                ("Wait until he does not come.", ""),
+                ("Work hard lest you should not fail.", ""),
+                ("Take an umbrella in case it will rain.",
+                 "rains"),
+                ("Hardly had he reached than it rained.",
+                 "when"),
+                ("No sooner had he reached when it rained.",
+                 "than"),
+                ("He is too weak that he cannot walk.", "so"),
+                ("He told that he was busy.", "said"),
+                ("He is suffering fever.", "suffering from"),
+                ("কারণ সে অসুস্থ, সেজন্য সে আসেনি।", ""),
+                ("পরীক্ষায় উর্ত্তীর্ণ হয়েছে।", "উত্তীর্ণ")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "He was told the news.",
+                "Unless you study, you will not pass.",
+                "In case it rains, I will stay home.",
+                "Hardly had he reached when it rained.",
+                "No sooner had he reached than it rained.",
+                "He told that story yesterday.",
+                "He told me that he was busy.",
+                "He is suffering pain.",
+                "পাছে সে রাগ করে, তাই চুপ ছিলাম।",
+                "বৃষ্টি হচ্ছে, সেজন্য খেলা বন্ধ।",
+                "পরীক্ষায় উত্তীর্ণ হয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -4735,6 +4735,8 @@ BN_KNOWN_MISSPELLINGS = {
     "জারী": "জারি", "জারীকৃত": "জারিকৃত",
     "প্রেসন": "প্রেষণ", "প্রেসনে": "প্রেষণে",
     "প্রেসণের": "প্রেষণের",
+    # Round 42b small: উর্ত্তীর্ণ wrong top1 উর্তীর্ণ pre.
+    "উর্ত্তীর্ণ": "উত্তীর্ণ", "উর্ত্তীর্ণদের": "উত্তীর্ণদের",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -18325,6 +18327,90 @@ def _rule_issues(text: str, tokens, strict: bool,
                 elif _open41z[0] in ("hardly", "scarcely") \
                         and _open41z[1] in ("had", "did"):
                     _r22("when", kind="grammar")
+        # Round 42b small: be + past-tense (non-participle)
+        # verb -> past alone (is went -> went; is left/told/
+        # built participle forms stay); told that -> said
+        # that (told that story / told me that stay);
+        # suffering + disease -> suffering from (suffering
+        # pain/hunger stay); too + adj + that -> so (too hot
+        # to drink stays).
+        if low in ("am", "is", "are", "was", "were") and \
+                nlow in ("went", "came", "took", "saw", "did",
+                         "ran", "spoke", "wrote", "ate",
+                         "drank", "sang", "swam", "began",
+                         "forgot", "chose", "drove", "rode",
+                         "fell", "gave", "grew", "knew",
+                         "threw", "wore", "broke", "became"):
+            _r22(nlow, kind="grammar", s0=start, e0=nxt[2])
+        if low in ("tell", "tells", "told", "telling") and \
+                nlow == "that" and _alow in (
+                    "he", "she", "they", "we", "i", "you",
+                    "it", "the", "this", "there"):
+            _r22({"tell": "say", "tells": "says",
+                  "told": "said", "telling": "saying"}[low],
+                 kind="grammar")
+        if low in ("suffering", "suffers", "suffer",
+                   "suffered") and nlow in (
+                    "fever", "diabetes", "asthma", "cancer",
+                    "malaria", "dengue", "jaundice",
+                    "tuberculosis", "hypertension",
+                    "arthritis", "migraine", "insomnia",
+                    "anxiety", "depression", "acidity",
+                    "illness", "disease", "weakness",
+                    "loneliness", "poverty"):
+            _r22(low + " from", kind="grammar",
+                 s0=start, e0=end)
+        if low == "too" and _alow == "that" and nlow not in (
+                "much", "many", "far"):
+            _r22("so", kind="grammar")
+        # Round 42b frame doubles, same clause only (comma
+        # or sentence end stops the scan, so "Unless you
+        # study, you will not fail" and "In case it rains,
+        # I will take..." stay clean): unless/until + not
+        # and lest + should not drop the not; in case +
+        # will + verb -> present; Hardly had/did ... than
+        # -> when, No sooner had/did ... when -> than
+        # (41z taught the then variants).
+        if low in ("not", "will", "than", "when") and idx >= 2:
+            _si42b = idx
+            while _si42b > 0 and not re.search(
+                    r"[.!?।,;]",
+                    text[tokens[_si42b - 1][2]:
+                         tokens[_si42b][1]]):
+                _si42b -= 1
+            _cl42b = [t[0].lower()
+                      for t in tokens[_si42b:idx]]
+            if low == "not" and nlow not in ("only",) and (
+                    "unless" in _cl42b or "until" in _cl42b
+                    or ("lest" in _cl42b
+                        and _plow == "should")):
+                _r22("", kind="grammar",
+                     s0=prev_end(text, (w, start, end, lang)),
+                     e0=end)
+            if low == "will" and "case" in _cl42b \
+                    and _cl42b[_cl42b.index("case") - 1:
+                               _cl42b.index("case")] == ["in"] \
+                    and _plow in ("it", "he", "she"):
+                _v42b = {"rain": "rains", "come": "comes",
+                         "go": "goes", "arrive": "arrives",
+                         "need": "needs", "want": "wants",
+                         "fail": "fails", "happen": "happens",
+                         "call": "calls", "ask": "asks",
+                         "forget": "forgets", "lose": "loses",
+                         "win": "wins", "pass": "passes",
+                         "start": "starts", "snow": "snows"}
+                if nlow in _v42b:
+                    _r22(_v42b[nlow], kind="grammar",
+                         s0=start, e0=nxt[2])
+            if low in ("than", "when") and len(_cl42b) >= 2:
+                if low == "than" and _cl42b[0] in (
+                        "hardly", "scarcely") and \
+                        _cl42b[1] in ("had", "did"):
+                    _r22("when", kind="grammar")
+                elif low == "when" and _cl42b[:2] == [
+                        "no", "sooner"] and len(_cl42b) >= 3 \
+                        and _cl42b[2] in ("had", "did"):
+                    _r22("than", kind="grammar")
         if low == "to" and _plow in ("tell", "tells", "told",
                                      "telling") and nlow in (
                 "me", "him", "her", "us", "them", "you"):
@@ -28768,6 +28854,15 @@ def _teaching_23p_issues(text, tokens):
                     severity="warning",
                     explanation="প্রমিত লেখায় কাল/আজ হয়, "
                                 "কালকে/আজকে কথ্য রূপ।"))
+            elif w in ("সেজন্য", "সেইজন্য") and any(
+                    words[j] == "কারণ"
+                    for j in range(idx)
+                    if sent[j] == sent[idx]):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [""], severity="warning",
+                    explanation="কারণ থাকলে আবার সেজন্য "
+                                "বসে না।"))
             elif w == "কিন্তু" and any(
                     words[j] == "যদিও"
                     for j in range(idx)
