@@ -19758,6 +19758,64 @@ def test_round40r_small_gga_for_gga():
     finally:
         c.set_languages([])
 
+def test_round40s_education_bigwriting_cycle3():
+    # Round 40s BIG-WRITING education cycle3: original bn
+    # ছুটির আবেদন + পরীক্ষার বিজ্ঞপ্তি + রচনা, en application
+    # + essay. রচনাশৈলি/মার্কসিট wrong top1; correct
+    # মার্কশিট(ে/ের) FP pre. Correct docs FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (("পরিক্ষা", "পরীক্ষা"),
+                          ("শিক্ষার্থি", "শিক্ষার্থী"),
+                          ("গবেষনা", "গবেষণা"),
+                          ("রচনাশৈলি", "রচনাশৈলী"),
+                          ("মার্কসিট", "মার্কশিট"),
+                          ("মার্কসিটের", "মার্কশিটের"),
+                          ("libary", "library"),
+                          ("scholarhip", "scholarship"),
+                          ("grammer", "grammar")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in (
+                "বিষয়: ছুটির জন্য আবেদন। মাননীয় অধ্যক্ষ "
+                "মহোদয়, বিনীত নিবেদন এই যে, আমি আপনার "
+                "বিদ্যালয়ের দশম শ্রেণির একজন শিক্ষার্থী। "
+                "পারিবারিক কারণে আগামী তিন দিন আমি "
+                "বিদ্যালয়ে উপস্থিত থাকতে পারব না। অতএব, "
+                "অনুগ্রহ করে আমাকে তিন দিনের ছুটি মঞ্জুর "
+                "করতে আজ্ঞা হয়। বিনীত, আপনার অনুগত শিক্ষার্থী।",
+                "বিজ্ঞপ্তি: আগামী সোমবার থেকে বার্ষিক পরীক্ষা "
+                "শুরু হবে। সকল শিক্ষার্থীকে নির্ধারিত সময়ে "
+                "পরীক্ষা কক্ষে উপস্থিত থাকতে হবে। উত্তরপত্রে "
+                "রোল নম্বর স্পষ্টভাবে লিখতে হবে। মার্কশিটে "
+                "প্রাপ্ত নম্বর উল্লেখ থাকবে এবং মার্কশিটের "
+                "একটি কপি অভিভাবককে দেওয়া হবে।",
+                "শিক্ষা মানুষের জীবনে অপরিহার্য। অধ্যয়নের "
+                "মাধ্যমে মানুষ জ্ঞান অর্জন করে। রচনাশৈলীর "
+                "উন্নতি অনুশীলনের উপর নির্ভর করে। "
+                "গ্রন্থাগারে বই পড়ার অভ্যাস মেধা বিকাশে সহায়ক।",
+                # Fresh unseen holdout: ভর্তি বিজ্ঞপ্তি.
+                "ভর্তি বিজ্ঞপ্তি: একাদশ শ্রেণিতে ভর্তির "
+                "আবেদন আগামী সপ্তাহ থেকে গ্রহণ করা হবে। "
+                "আবেদনকারীদের মার্কশিট ও প্রশংসাপত্রের "
+                "কপি জমা দিতে হবে। মেধাবী শিক্ষার্থীদের "
+                "জন্য বৃত্তির ব্যবস্থা রয়েছে।",
+                "Dear Principal, I am a student of class "
+                "ten at your school. I could not attend "
+                "classes yesterday due to illness. I "
+                "therefore request you to grant me leave "
+                "for two days. Yours obediently, a student "
+                "of your school.",
+                "Education is the backbone of a nation. "
+                "Students should study regularly and respect "
+                "their teachers. The library provides books "
+                "for knowledge and research. Scholarships "
+                "encourage meritorious students."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
