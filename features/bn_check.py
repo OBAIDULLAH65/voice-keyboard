@@ -6864,6 +6864,9 @@ EN_KNOWN_MISSPELLINGS = {
     "stomache": "stomach",
     # Round 40g personal: unflagged pre.
     "maried": "married",
+    # Round 40l small: wrong top1 pre.
+    "harrasment": "harassment",
+    "definatly": "definitely",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.
     "persistancy": "persistence",
@@ -7921,6 +7924,9 @@ BN_NATWA_EXCEPTIONS = {
     "ঝরনা", "রানী", "রানি", "দুর্নীতি", "দুর্নাম", "ত্রিনয়ন",
     "সর্বনাম", "দর্শন", "অর্চনা", "বর্জন", "রান্না", "রতন",
     "রসুন", "রজনী", "ভবন", "রঙিন", "প্রেরণা",
+    # Round 40l: ধরন is the standard form (ধরণের->ধরনের
+    # taught); ণত্ব must not flip ধরনে back to ধরণে.
+    "ধরন",
     # Foreign স্ত clusters keep স (round 3): খ্রিস্ট, ইস্ট,
     # পোস্ট — ষত্ব does not apply to loanwords.
     "খ্রিস্ট", "খ্রিস্টীয়", "খ্রিস্টধর্ম", "খ্রিস্টপূর্ব",

@@ -19585,6 +19585,25 @@ def test_round40k_factory_bigwriting_cycle3():
         c.set_languages([])
 
 
+def test_round40l_small_dhoron_unshakeable():
+    # Round 40l small: ধরনে was ণত্ব-flagged to ধরণে while
+    # ধরণের->ধরনের is taught (inconsistent); correct
+    # unshakeable was FP; harrasment/definatly wrong top1.
+    c = get_checker()
+    try:
+        for bad, good in (("harrasment", "harassment"),
+                          ("definatly", "definitely")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        iss = c.check("ধরণের")
+        assert iss and iss[0].suggestions[0] == "ধরনের", iss
+        for good in ("এই ধরনের কাজ ধরনে ধরনটা।",
+                     "His unshakeable and unshakable faith."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
