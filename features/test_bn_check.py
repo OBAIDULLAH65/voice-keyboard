@@ -18633,6 +18633,38 @@ def test_round39k_medical_big_writing():
         c.set_languages([])
 
 
+def test_round39l_ri_for_ri_vowel():
+    # ঋ written রি where ranking missed; রিতু name FP fix.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("রিনী", "ঋণী"), ("রিনীর", "ঋণীর"),
+                ("ক্রিশক", "কৃষক"), ("ক্রিশকের", "কৃষকের"),
+                ("ক্রিশকরা", "কৃষকরা"), ("ম্রিত", "মৃত"),
+                ("ম্রিতদেহ", "মৃতদেহ"), ("শ্রিঙ্খলা", "শৃঙ্খলা"),
+                ("শ্রিঙ্খলার", "শৃঙ্খলার"),
+                ("প্রিকৃতি", "প্রকৃতি")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for bad, good in (("দ্রিরতা", "দৃঢ়তা"),
+                          ("দ্রিরভাবে", "দৃঢ়ভাবে")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in ("তার নাম রিতু।",
+                     "রিতু নামে একটি মেয়ে আছে।",
+                     "ঋতু পরিবর্তন হচ্ছে।",
+                     "কৃষক মাঠে কাজ করেন।",
+                     "মৃত ব্যক্তির পরিবার।",
+                     "শৃঙ্খলা বজায় রাখুন।", "ঋণী ব্যক্তি।",
+                     "প্রকৃতির সৌন্দর্য।"):
+            assert not c.check(good), (good, c.check(good))
+        iss = c.check("রিতু পরিবর্তন হচ্ছে।")
+        assert iss and iss[0].suggestions[0] == "ঋতু", iss
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
