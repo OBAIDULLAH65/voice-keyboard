@@ -21020,6 +21020,36 @@ def test_round41v_small():
         c.set_languages([])
 
 
+def test_round41w_religious_big_writing_cycle4():
+    # Round 41w religious cycle4: genitive possessor FP
+    # (আল্লাহর রহমতে সবাই… was আল্লাহর->আল্লাহরা), শরীফ/
+    # salam phrase/worshippers/puja clean, needy peoples.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("ছাত্রর মাঠে খেলছে সবাই।", "ছাত্ররা"),
+                ("He gave alms to the needy peoples.",
+                 "people"),
+                ("মসজিদের নোটিসে বলা হয়েছে।", "নোটিশে")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "আল্লাহর রহমতে সবাই ভালো আছে।",
+                "মায়ের দোয়ায় সবাই ভালো আছে।",
+                "পবিত্র কাবা শরীফের দিকে মুখ করে "
+                "নামাজ পড়ুন।",
+                "আসসালামু আলাইকুম ওয়া রহমাতুল্লাহি "
+                "ওয়া বারাকাতুহু।",
+                "Worshippers gathered in the mosque "
+                "for prayer.",
+                "The puja was held at the temple.",
+                "Indigenous peoples have rights."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
