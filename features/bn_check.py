@@ -28105,7 +28105,10 @@ def _bn_en_extra_issues(text, tokens):
                 # আবেদনকারীরা কাগজ আনবেন / পরীক্ষার্থীরা
                 # আসবেন is standard respectful future.
                 "আবেদনকারী", "পরীক্ষার্থী",
-                "প্রশিক্ষণার্থী", "প্রার্থী")}
+                "প্রশিক্ষণার্থী", "প্রার্থী",
+                # 44k newspaper cycle8: স্থানীয়রা
+                # দাবি করেছেন / জানিয়েছেন standard.
+                "স্থানীয়", "বাসিন্দা")}
             if any(_norm_bn(x).endswith(_norm_bn("রা"))
                    and (_norm_bn(x)[:-3]
                         if _norm_bn(x).endswith(
@@ -36742,6 +36745,159 @@ def _teaching_23z_issues(text, tokens):
                 and _n(-2) in ("dare", "dares",
                                "dared"):
             _one(0, "", "dare not go হয়।")
+
+    # --- round 44k BIG-WRITING newspaper/media cycle8:
+    # original bn/en news/editorial/social planted
+    # errors; missed general en fled away, meeting
+    # held, rain fall, arrested in charge of, bank
+    # side, for indefinite period, remained suspend,
+    # head on collision, puller driver, lost its
+    # control, increased up, facing loss, criticised
+    # against, gave interview, viral in social media,
+    # subscribe our, share..to, in below, will
+    # telecast, for latest, newspaper paper, mistake
+    # mistakes, investigating into, flood water;
+    # bn trailing dup after imperative করুন/জানান
+    # and stem ক্ষতির..ক্ষতি.
+    _lows44k = [x.lower() for x in words]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k1 and i+k2 < len(tokens):
+                a, b = tokens[i+k1], tokens[i+k2]
+                if not any(_iss.start == a[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        a[1], b[2], text[a[1]:b[2]],
+                        "grammar", a[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and i >= 2 and (
+                    words[i-1] in (
+                        "করুন", "জানান", "দিন",
+                        "পড়ুন", "দেখুন", "শুনুন",
+                        "লিখুন", "বলুন")
+                    or words[i-1].endswith("ছেন")) \
+                    and any(x == w or (
+                        x.startswith(w)
+                        and len(x) > len(w))
+                        for x in words[:i-1]) \
+                    and "," not in text[
+                        tokens[words.index(
+                            next(x for x in words[:i-1]
+                                 if x == w or
+                                 x.startswith(w)))][2]:st]:
+                _one(0, "", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "away" and _n(-1) in (
+                "fled", "fleeing", "flees"):
+            _one(0, "", "fled from হয়।")
+        if low == "held" and _n(-1) in (
+                "meeting", "conference", "session",
+                "seminar", "rally", "election") and \
+                _n(1) in ("yesterday", "today",
+                           "last", "on", "at", "in"):
+            _one(0, "was held", "was held হয়।")
+        if low == "rain" and _n(1) == "fall":
+            _span(0, 1, "rainfall", "rainfall হয়।")
+        if low == "flood" and _n(1) == "water":
+            _span(0, 1, "floodwater",
+                  "floodwater হয়।")
+        if low == "in" and _n(-1) in (
+                "arrested", "charged") and \
+                _n(1) == "charge" and _n(2) == "of":
+            _span(0, 2, "on a charge of",
+                  "on a charge of হয়।")
+        if low == "side" and _n(-1) == "bank" \
+                and _n(-2) == "river":
+            _span(-2, 0, "riverbank",
+                  "riverbank হয়।")
+        if low == "side" and _n(-1) == "road":
+            _span(-1, 0, "roadside",
+                  "roadside হয়।")
+        if low == "indefinite" and _n(-1) == "for" \
+                and _n(1) in ("period", "time"):
+            _one(0, "an indefinite",
+                 "for an indefinite period হয়।")
+        if low == "suspend" and _n(-1) in (
+                "remained", "remains", "stayed",
+                "was", "were", "is", "are"):
+            _one(0, "suspended", "suspended হয়।")
+        if low == "head" and _n(1) == "on" and \
+                _n(2) in ("collision", "crash"):
+            _span(0, 1, "head-on", "head-on হয়।")
+        if low == "driver" and _n(-1) == "puller":
+            _one(0, "", "rickshaw puller হয়।")
+        if low in ("its", "his", "her", "their") \
+                and _n(-1) == "lost" and \
+                _n(1) == "control":
+            _one(0, "", "lost control হয়।")
+        if low == "up" and _n(-1) in (
+                "increased", "increase", "rose",
+                "risen", "grew") and _n(1) != "to":
+            _one(0, "", "increased হয়, up নয়।")
+        if low == "loss" and _n(-1) in (
+                "facing", "face", "faced",
+                "suffering"):
+            _one(0, "losses", "facing losses হয়।")
+        if low == "against" and _n(-1) in (
+                "criticised", "criticized",
+                "opposed"):
+            _one(0, "", "criticised হয়।")
+        if low == "interview" and _n(-1) in (
+                "gave", "give", "gives", "given"):
+            _one(0, "an interview",
+                 "gave an interview হয়।")
+        if low == "in" and _n(1) == "social" \
+                and _n(2) == "media":
+            _one(0, "on", "on social media হয়।")
+        if low in ("subscribe", "subscribes",
+                   "subscribed") and _n(1) in (
+                "our", "the", "this", "my",
+                "your", "his", "her", "their"):
+            _one(0, w + " to",
+                 "subscribe to হয়।")
+        if low == "to" and "share" in \
+                _lows44k[max(0, i-4):i] and \
+                _n(1) in ("your", "his", "her",
+                           "their", "my", "our",
+                           "friends", "others"):
+            _one(0, "with", "share with হয়।")
+        if low == "in" and _n(1) == "below":
+            _one(0, "", "below হয়।")
+        if low == "telecast" and _n(-1) in (
+                "will", "shall"):
+            _one(0, "be telecast",
+                 "will be telecast হয়।")
+        if low == "latest" and _n(-1) == "for":
+            _one(0, "the latest",
+                 "for the latest হয়।")
+        if low == "paper" and _n(-1) == "newspaper":
+            _one(0, "", "newspaper হয়।")
+        if low in ("mistakes", "errors") and \
+                _n(-1) in ("mistake", "error"):
+            _span(-1, 0, low, "একবারই হয়।")
+        if low == "into" and _n(-1) in (
+                "investigating", "investigate",
+                "investigates", "investigated"):
+            _one(0, "", "investigating হয়।")
 
     return issues
 
