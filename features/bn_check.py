@@ -30335,6 +30335,125 @@ def _bn_en_extra_issues(text, tokens):
                         break
                     if _n(_k) in ("।", ""):
                         break
+    # --- round 42u office/govt cycle6: submit by
+    # (not till) tomorrow, in principle, unavoidable
+    # circumstances, being processed, within three
+    # days (not days time), attached (not attached
+    # herewith), inform us (not intimate us about),
+    # through the proper channel, since long ->
+    # for a long time; bn আগামীকালের মধ্যে,
+    # তারিখ: colon. Guards: wait till, in principal
+    # amount, under process control, since long ago,
+    # intimate relationship, আজকের মধ্যে.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _p(k, i=i):
+            return (words[i-k].lower()
+                    if i-k >= 0 else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if 0 <= i+k < len(tokens) else None)
+        def _swap(k, sug, expl):
+            t = _t(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        def _span(k1, k2, sug, expl):
+            t1, t2 = _t(k1), _t(k2)
+            if t1 and t2:
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning",
+                    explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        if lang == "en":
+            if low in ("submit", "complete",
+                       "finish", "send", "reply",
+                       "respond", "return",
+                       "submitted", "completed"):
+                for _k in (1, 2, 3, 4):
+                    if _n(_k) in ("till", "until") \
+                            and _n(_k+1) in (
+                            "tomorrow", "monday",
+                            "tuesday", "wednesday",
+                            "thursday", "friday",
+                            "saturday", "sunday",
+                            "next", "the"):
+                        _swap(_k, "by",
+                              "সময়সীমায় by "
+                              "tomorrow বসে।")
+                        break
+            if low == "in" and _n(1) == "principal" \
+                    and _n(2) not in (
+                    "amount", "sum", "and", "only"):
+                _swap(1, "principle",
+                      "In principle বসে, principal "
+                      "মানে প্রধান/আসল।")
+            if low == "unavoidable" and \
+                    _n(1) == "circumstance":
+                _swap(1, "circumstances",
+                      "Unavoidable circumstances "
+                      "বসে।")
+            if low == "under" and _n(1) == "process" \
+                    and _n(2) not in (
+                    "control", "conditions"):
+                _span(0, 1, "being processed",
+                      "Being processed বসে।")
+            if low in ("days", "weeks", "months") \
+                    and _n(1) == "time" and _p(2) \
+                    in ("within", "in") or \
+                    low in ("days", "weeks",
+                            "months") and \
+                    _n(1) == "time" and \
+                    _p(1).isdigit():
+                _drop(1, "Within three days বসে, "
+                      "time বাড়তি।")
+            if low == "attached" and \
+                    _n(1) == "herewith":
+                _drop(1, "Attached থাকলে herewith "
+                      "বাড়তি।")
+            if low in ("intimate", "intimates",
+                       "intimated") and _n(1) in (
+                    "us", "me", "him", "her",
+                    "them", "the") and _n(2) in (
+                    "about", "of"):
+                _swap(0, "inform" if low ==
+                      "intimate" else
+                      "informed" if low ==
+                      "intimated" else "informs",
+                      "Inform us about বসে।")
+            if low == "through" and \
+                    _n(1) == "proper" and \
+                    _n(2) == "channel":
+                _swap(1, "the proper",
+                      "Through the proper channel "
+                      "বসে।")
+            if low == "since" and _n(1) == "long" \
+                    and _n(2) not in ("ago",):
+                _span(0, 1, "for a long time",
+                      "For a long time বসে।")
+        elif lang == "bn":
+            if w in ("আগামীকালকের", "গতকালকের"):
+                _swap(0, w.replace("কালকের",
+                                    "কালের"),
+                      "আগামীকালের মধ্যে বসে।")
+            if w == "তারিখঃ":
+                _swap(0, "তারিখ:",
+                      "তারিখ: এভাবে কোলন বসে।")
+
     return issues
 
 

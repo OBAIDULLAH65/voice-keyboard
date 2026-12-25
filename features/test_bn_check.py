@@ -22302,6 +22302,61 @@ def test_round42t_small():
         c.set_languages([])
 
 
+def test_round42u_office_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Please submit the file till tomorrow.",
+                 "by"),
+                ("Please complete the work till Friday.",
+                 "by"),
+                ("The authority has approved the proposal "
+                 "in principal.", "principle"),
+                ("The meeting was postponed due to "
+                 "unavoidable circumstance.",
+                 "circumstances"),
+                ("Your application is under process.",
+                 "being processed"),
+                ("Submit the report within three days "
+                 "time.", ""),
+                ("Please find attached herewith the "
+                 "report.", ""),
+                ("Please intimate us about your "
+                 "decision.", "inform"),
+                ("The application should be submitted "
+                 "through proper channel.",
+                 "the proper"),
+                ("The file is lying pending since long.",
+                 "for a long time"),
+                ("আবেদনপত্রটি আগামীকালকের মধ্যে জমা "
+                 "দিতে হবে।", "আগামীকালের"),
+                ("স্মারক নং- ১২৩ তারিখঃ ৫ মে ২০২৬।",
+                 "তারিখ:")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Please wait till tomorrow.",
+                "The office is open till Friday.",
+                "He repaid the loan in principal amount.",
+                "The plant is under process control.",
+                "It has been known since long ago.",
+                "They share an intimate relationship.",
+                "আজকের মধ্যে জমা দিন।",
+                "Submit the file by Friday.",
+                "Please find attached the report.",
+                "Inform us about your decision.",
+                "Go through the proper channel.",
+                "Within three days, submit it.",
+                "He was transferred vide office order.",
+                "The principal is in the office."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
