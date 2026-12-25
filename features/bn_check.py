@@ -38052,6 +38052,108 @@ def _teaching_23z_issues(text, tokens):
                         for stem in _vn44t[w]):
             _one44t("", "শেষে এই শব্দটি হয় না।")
 
+    # --- round 44u MEDICAL cycle8 big-writing: suffering
+    # from by, admitted into hospital, pain on chest,
+    # sugar disease->diabetes, soap water->soap and water,
+    # gave injection->an injection, pregnant by 3 months,
+    # medical synonym dups (illness sickness, surgery
+    # operation, successful success...); bn trailing
+    # medical-noun dup (ধূমপান/অবস্থা/হাসপাতাল/নীরবতা/জ্বর).
+    _dup44u = {("illness", "sickness"), ("sickness", "illness"),
+               ("surgery", "operation"), ("operation", "surgery"),
+               ("successful", "success"), ("silence", "quiet"),
+               ("clean", "cleanliness"), ("appetite", "hunger"),
+               ("weak", "weakness"), ("healing", "heal"),
+               ("wound", "skin"), ("hand", "arm"),
+               ("immediately", "urgent"), ("here", "there"),
+               ("smoking", "cigarette"), ("water", "plenty"),
+               ("life", "lives"), ("temperature", "fever"),
+               ("disease", "illness"), ("doctor", "physician")}
+    _body44u = {"chest", "back", "head", "neck", "shoulder",
+                "stomach", "abdomen", "leg", "arm", "knee",
+                "throat", "ear", "eye", "tooth", "joint"}
+    _num44u = {"one", "two", "three", "four", "five", "six",
+               "seven", "eight", "nine", "ten"}
+    _med44u = {"ধূমপান", "অবস্থা", "হাসপাতাল", "নীরবতা", "জ্বর",
+               "সেবা", "যত্ন", "বিশ্রাম", "সুস্থতা", "আরোগ্য"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one44u(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        def _span44u(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        prev = words[i - 1] if i else ""
+        comma = i and any(ch in text[tokens[i - 1][2]:st]
+                          for ch in ",;।")
+        if lang == "en":
+            lw, lp = w.lower(), prev.lower()
+            lp2 = words[i - 2].lower() if i >= 2 else ""
+            nxt = words[i + 1].lower() \
+                if i + 1 < len(tokens) else ""
+            if comma:
+                continue
+            if lw in ("by", "in") and lp == "from" and lp2 in (
+                    "suffering", "discharged", "released",
+                    "recovered", "recovering", "returned"):
+                _one44u("", "from-এর পরে এই শব্দটি হয় না।")
+            elif lw == "into" and lp in ("admitted", "admit") \
+                    and (nxt in ("hospital", "ward", "clinic",
+                                 "icu")
+                         or nxt in ("the", "a") and i + 2
+                         < len(tokens) and words[i + 2].lower()
+                         in ("hospital", "ward", "clinic",
+                             "icu")):
+                _one44u("to", "admitted to hospital হয়।")
+            elif lw in _body44u and lp in (
+                    "his", "her", "my", "the", "your") \
+                    and lp2 == "on" and i >= 3 \
+                    and words[i - 3].lower() == "pain":
+                t0 = tokens[i - 2]
+                if not any(x.start == t0[1] for x in issues):
+                    issues.append(_issue(
+                        t0[1], t0[2], text[t0[1]:t0[2]],
+                        "grammar", lang, ["in"],
+                        severity="warning",
+                        explanation="শরীরের ভিতরের ব্যথায় "
+                                    "pain in হয়।"))
+            elif lw == "disease" and lp == "sugar":
+                _span44u(i - 1, "diabetes",
+                         "sugar disease নয়, diabetes হয়।")
+            elif lw == "water" and lp == "soap":
+                _span44u(i - 1, "soap and water",
+                         "soap and water হয়।")
+            elif lw == "injection" and lp in (
+                    "gave", "give", "given", "gives", "took",
+                    "take", "received"):
+                _one44u("an injection",
+                        "an injection হয়।")
+            elif lw == "by" and lp == "pregnant" \
+                    and (nxt in _num44u or nxt.isdigit()):
+                _one44u("for",
+                        "pregnant for three months হয়।")
+            elif (lp, lw) in _dup44u:
+                _one44u("", "একই অর্থের শব্দ আবার হয় না।")
+            continue
+        if lang != "bn" or comma:
+            continue
+        if i == len(tokens) - 1 and w in _med44u:
+            for j in range(i - 1):
+                if words[j] == w or words[j].startswith(w) \
+                        and len(words[j]) - len(w) <= 3:
+                    if not any(ch in text[tokens[j][2]:st]
+                               for ch in "।.!?,;"):
+                        _one44u("", "শেষে একই কথা আবার হয় না।")
+                    break
+
     return issues
 
 
