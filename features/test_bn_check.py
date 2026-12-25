@@ -25420,6 +25420,87 @@ def test_round44m_business_cycle8():
         c.set_languages([])
 
 
+
+def test_round44n_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Order for two shirts.", ""),
+                ("A lots of people came.", "lot"),
+                ("The bottle is full of with "
+                 "water.", ""),
+                ("Avoid to smoke here.", "smoking"),
+                ("He has difficulty to breathe.",
+                 "breathing"),
+                ("Habit to smoke is bad.",
+                 "of smoking"),
+                ("He was charged of murder.",
+                 "with"),
+                ("Ability of speaking English "
+                 "helps.", "to speak"),
+                ("Tendency of lying is bad.",
+                 "to lie"),
+                ("Unable of doing it, he left.",
+                 "to do"),
+                ("Items are on stock now.", "in"),
+                ("Goods are at stock.", "in"),
+                ("কাজ শেষ সমাপ্ত হলো।", ""),
+                ("কাজ শুরু আরম্ভ হলো।", ""),
+                ("পুরাতন পুরনো বাড়ি।", ""),
+                ("আমি জল পানি খাব।", ""),
+                ("বই পুস্তক পড়ুন।", ""),
+                ("ছাত্র শিক্ষার্থী এসেছে।", ""),
+                ("ডাক্তার চিকিৎসক এসেছেন।", ""),
+                ("টাকা অর্থ দিন।", ""),
+                ("সময় কাল ভালো নয়।", ""),
+                ("রাত রাত্রি গভীর।", ""),
+                ("সকাল প্রভাত হলো।", ""),
+                ("খাবার আহার করুন।", ""),
+                ("শত্রু দুশমন এলো।", ""),
+                ("আনন্দ খুশি হলাম।", ""),
+                ("ভয় আতঙ্ক ছড়াল।", ""),
+                ("রাগ ক্রোধ বাড়ল।", ""),
+                ("সমাপ্ত শেষ হলো।", ""),
+                ("পানি জল খাব।", ""),
+                ("শিক্ষার্থী ছাত্র এসেছে।", ""),
+                ("অর্থ টাকা দিন।", ""),
+                ("বৎসর বছর পার হলো।", ""),
+                ("গুরু শিক্ষক এলেন।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Place an order for two shirts.",
+                "Order two shirts please.",
+                "A lot of people came.",
+                "Lots of people came.",
+                "The bottle is full of water.",
+                "Avoid smoking here.",
+                "He has difficulty breathing.",
+                "The habit of smoking is bad.",
+                "He was charged with murder.",
+                "He is in charge of the office.",
+                "Ability to speak English helps.",
+                "Items are in stock now.",
+                "The stock market rose.",
+                "কাজ শেষ হলো।",
+                "বই পড়ুন।",
+                "টাকার অর্থ কী?",
+                "শেষ দিনটি ভালো ছিল।",
+                "সকাল হলো।",
+                "খাবার খান।",
+                "শিক্ষক এলেন।",
+                "ছাত্ররা এসেছে।",
+                "সময় ভালো নয়।",
+                "রাত গভীর।",
+                "আনন্দ হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

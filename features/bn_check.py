@@ -37223,6 +37223,122 @@ def _teaching_23z_issues(text, tokens):
                      "are" else "has been",
                      "since-এর পর have been হয়।")
 
+    # --- round 44n SMALL: bn adjacent synonym dup
+    # (শেষ সমাপ্ত/জল পানি type); en order for + numeral,
+    # a lots of, full of with, avoid/difficulty/habit
+    # + to-verb, charged of, ability/tendency/unable
+    # of -ing, on/at stock.
+    _syn44n = [("শেষ", "সমাপ্ত"), ("শুরু", "আরম্ভ"),
+               ("পুরাতন", "পুরনো"), ("জল", "পানি"),
+               ("বই", "পুস্তক"), ("ছাত্র", "শিক্ষার্থী"),
+               ("ডাক্তার", "চিকিৎসক"), ("টাকা", "অর্থ"),
+               ("সময়", "কাল"), ("দিন", "দিবস"),
+               ("রাত", "রাত্রি"), ("বছর", "বৎসর"),
+               ("সকাল", "প্রভাত"), ("বিকেল", "অপরাহ্ণ"),
+               ("খাবার", "আহার"), ("শিক্ষক", "গুরু"),
+               ("শত্রু", "দুশমন"), ("আনন্দ", "খুশি"),
+               ("ভয়", "আতঙ্ক"), ("রাগ", "ক্রোধ")]
+    _syn44n = {frozenset(x) for x in _syn44n}
+    _ing44n = {"smoke": "smoking", "drink": "drinking",
+               "eat": "eating", "go": "going",
+               "come": "coming", "make": "making",
+               "take": "taking", "write": "writing",
+               "read": "reading", "speak": "speaking",
+               "breathe": "breathing", "walk": "walking",
+               "run": "running", "sleep": "sleeping",
+               "lie": "lying", "tell": "telling",
+               "work": "working", "play": "playing",
+               "drive": "driving", "swim": "swimming",
+               "sing": "singing", "dance": "dancing",
+               "move": "moving", "live": "living",
+               "give": "giving", "see": "seeing",
+               "do": "doing", "be": "being",
+               "have": "having", "learn": "learning",
+               "teach": "teaching", "help": "helping",
+               "wait": "waiting", "stand": "standing",
+               "sit": "sitting", "think": "thinking",
+               "forget": "forgetting", "pay": "paying",
+               "buy": "buying", "sell": "selling"}
+    _base44n = {v: k for k, v in _ing44n.items()}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k1 and i+k2 < len(tokens):
+                a, b = tokens[i+k1], tokens[i+k2]
+                if not any(_iss.start == a[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        a[1], b[2], text[a[1]:b[2]],
+                        "grammar", a[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if frozenset((w, _n(-1))) in _syn44n \
+                    and w != _n(-1):
+                _one(0, "", "একই অর্থের শব্দ একবারই হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        prev = _n(-1)
+        if low == "for" and prev in (
+                "order", "orders", "ordered",
+                "ordering") and _n(1) in (
+                "two", "three", "four", "five",
+                "six", "seven", "eight", "nine",
+                "ten", "some", "more", "another") \
+                and _n(-2) not in ("an", "the",
+                                   "your", "my"):
+            _one(0, "", "order-এর পর for হয় না।")
+        if low == "lots" and prev == "a" \
+                and _n(1) == "of":
+            _one(0, "lot", "a lot of হয়।")
+        if low == "with" and prev == "of" \
+                and _n(-2) == "full":
+            _one(0, "", "full of হয়।")
+        if low == "to" and prev in (
+                "avoid", "avoids", "avoided",
+                "avoiding") and _n(1) in _ing44n:
+            _span(0, 1, _ing44n[_n(1)],
+                  "avoid-এর পর -ing হয়।")
+        if low == "to" and prev == "difficulty" \
+                and _n(1) in _ing44n:
+            _span(0, 1, _ing44n[_n(1)],
+                  "difficulty-র পর -ing হয়।")
+        if low == "to" and prev in (
+                "habit", "habits") \
+                and _n(1) in _ing44n:
+            _span(0, 1, "of " + _ing44n[_n(1)],
+                  "habit of -ing হয়।")
+        if low == "of" and prev == "charged":
+            _one(0, "with", "charged with হয়।")
+        if low == "of" and prev in (
+                "ability", "tendency", "unable",
+                "capability") and _n(1) in _base44n:
+            _span(0, 1, "to " + _base44n[_n(1)],
+                  "to + verb হয়।")
+        if low in ("on", "at") and _n(1) == "stock" \
+                and prev in ("is", "are", "was",
+                             "were", "be", "been",
+                             "items", "item", "goods",
+                             "products", "product") \
+                and _n(2) not in ("market",
+                                  "exchange",
+                                  "price", "prices"):
+            _one(0, "in", "in stock হয়।")
+
     return issues
 
 
