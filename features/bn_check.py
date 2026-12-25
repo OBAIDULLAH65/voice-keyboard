@@ -4385,6 +4385,13 @@ BN_KNOWN_MISSPELLINGS = {
     # (গুন/মনি/শ্রেণী valid, never mapped).
     "বিপনন": "বিপণন", "বেনী": "বেণী",
     "অন্তকরন": "অন্তঃকরণ",
+    # Round 39k (medical big-writing): ড় written র in কাপড়
+    # family (কাপর nonsense, wrong top1 কাপের pre) and
+    # এলার্জি for অ্যালার্জি (wrong top1 এনার্জি pre).
+    "কাপর": "কাপড়", "কাপরটা": "কাপড়টা",
+    "কাপরে": "কাপড়ে", "কাপরের": "কাপড়ের",
+    "কাপরগুলো": "কাপড়গুলো",
+    "এলার্জি": "অ্যালার্জি", "এলার্জির": "অ্যালার্জির",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
