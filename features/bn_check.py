@@ -7294,8 +7294,9 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("proud", "for"): "of", ("interested", "with"): "in",
     ("married", "by"): "to", ("angry", "against"): "with",
     ("good", "in"): "at", ("bad", "in"): "at",
-    ("weak", "in"): "at", ("strong", "in"): "at",
-    ("clever", "in"): "at", ("poor", "in"): "at",
+    # weak/strong/poor in a subject is standard
+    # (weak in English); only good/bad/clever take at.
+    ("clever", "in"): "at",
     # Round 9 ESL preposition collocations (warning level:
     # several have a defensible variant in some registers).
     ("accused", "for"): "of", ("accustomed", "with"): "to",
@@ -18608,6 +18609,93 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif nxt and nxt[0][:1].isupper():
                 _r22("I am", kind="grammar", sev="error",
                      s0=start, e0=end)
+        # Round 42g education big-writing: a.m. in the
+        # morning / p.m. at night redundancy, a leave ->
+        # leave (a leave of absence stays), all + singular
+        # countable -> plural (all day stays), title + sir/
+        # madam -> title alone, present verb + since point
+        # -> has/have been -ing (has known since stays).
+        if low in ("in", "at") and nxt:
+            _pre42g = text[:start].rstrip().lower()
+            if (_pre42g.endswith(("a.m.", "am"))
+                    and (low, nlow, _alow) == (
+                        "in", "the", "morning")) or (
+                    _pre42g.endswith(("p.m.", "pm"))
+                    and (low, nlow, _alow) in (
+                        ("in", "the", "evening"),
+                        ("in", "the", "afternoon"),
+                        ("at", "", "night"))):
+                _r22("", kind="grammar",
+                     s0=prev_end(text, (w, start, end, lang)),
+                     e0=tokens[idx + 2][2])
+            elif _pre42g.endswith(("p.m.", "pm")) \
+                    and (low, nlow) == ("at", "night"):
+                _r22("", kind="grammar",
+                     s0=prev_end(text, (w, start, end, lang)),
+                     e0=nxt[2])
+        if low == "a" and nlow == "leave" and _alow != "of":
+            _r22("leave", kind="grammar", s0=start,
+                 e0=nxt[2])
+        if low == "all":
+            _pl42g = {"student": "students",
+                      "teacher": "teachers",
+                      "book": "books", "boy": "boys",
+                      "girl": "girls", "child": "children",
+                      "man": "men", "woman": "women",
+                      "person": "people", "worker": "workers",
+                      "member": "members",
+                      "employee": "employees",
+                      "candidate": "candidates",
+                      "participant": "participants"}
+            if nlow in _pl42g:
+                _r22(_pl42g[nlow], kind="grammar",
+                     s0=nxt[1], e0=nxt[2])
+        if low in ("principal", "headmaster",
+                   "headmistress", "teacher", "professor",
+                   "lecturer") and nlow in ("sir", "madam"):
+            _r22("", kind="grammar", s0=end, e0=nxt[2])
+        _since42g = {"works": ("has", "working"),
+                     "lives": ("has", "living"),
+                     "studies": ("has", "studying"),
+                     "reads": ("has", "reading"),
+                     "teaches": ("has", "teaching"),
+                     "stays": ("has", "staying"),
+                     "work": ("have", "working"),
+                     "live": ("have", "living"),
+                     "study": ("have", "studying"),
+                     "read": ("have", "reading"),
+                     "teach": ("have", "teaching"),
+                     "stay": ("have", "staying")}
+        if low in _since42g and _plow not in (
+                "has", "have", "had", "to", "will",
+                "would", "can", "could", "should"):
+            _fol42g = [t[0].lower()
+                       for t in tokens[idx + 1:idx + 7]]
+            if "since" in _fol42g:
+                _si42g = _fol42g.index("since")
+                _after42g = (_fol42g[_si42g + 1]
+                             if _si42g + 1 < len(_fol42g)
+                             else "")
+                if _after42g in (
+                        "monday", "tuesday", "wednesday",
+                        "thursday", "friday", "saturday",
+                        "sunday", "january", "february",
+                        "march", "april", "may", "june",
+                        "july", "august", "september",
+                        "october", "november", "december",
+                        "last", "childhood", "morning") or (
+                        _after42g.isdigit()
+                        and len(_after42g) == 4) or (
+                        # year may not be a token
+                        not _after42g and re.match(
+                            r"\s+(19|20)\d\d\b",
+                            text[tokens[idx + 1
+                                        + _si42g][2]:
+                                 tokens[idx + 1
+                                        + _si42g][2] + 8])):
+                    _aux42g, _ing42g = _since42g[low]
+                    _r22(_aux42g + " been " + _ing42g,
+                         kind="grammar", sev="error")
         if low == "avail" and nlow in ("the", "this",
                                        "that", "your") \
                 and (not text[:start].strip()
@@ -21607,9 +21695,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _r23(_t24, "than", "grammar")
 
             # ESL prepositions: good at, afraid of...
+            # weak/strong/poor in a subject is
+            # standard; good/bad/excellent take at.
             if _low24 == "in" and _pl24 in (
-                    "good", "bad", "weak", "strong",
-                    "excellent", "poor") and _nl24 in (
+                    "good", "bad",
+                    "excellent") and _nl24 in (
                     "english", "mathematics", "math",
                     "maths", "science", "history",
                     "geography", "physics", "chemistry",
@@ -27379,6 +27469,23 @@ def _bn_en_extra_issues(text, tokens):
         if lang == "bn":
             _nw5 = _norm_bn(w)
             _before5 = words[max(0, i - 4):i]
+            # Round 42g education: adjective + বোধ ->
+            # noun + বোধ (গর্বিত বোধ -> গর্ব বোধ,
+            # আনন্দিত/লজ্জিত/দুঃখিত বোধ likewise).
+            _bodh42g = {_norm_bn(k): _norm_bn(v)
+                        for k, v in {
+                            "গর্বিত": "গর্ব",
+                            "আনন্দিত": "আনন্দ",
+                            "লজ্জিত": "লজ্জা",
+                            "দুঃখিত": "দুঃখ"}.items()}
+            if _nw5 in _bodh42g and i + 1 < len(words) \
+                    and _norm_bn(words[i + 1]) == \
+                    _norm_bn("বোধ"):
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_bodh42g[_nw5]], severity="warning",
+                    explanation="বোধ-এর আগে বিশেষ্য বসে "
+                                "(গর্ব বোধ)।"))
             # ছেলেরা খেলছেন -> খেলছে: রা-plural subject takes
             # the plain verb. তাঁরা/যাঁরা (honorific plural)
             # and আমরা/তোমরা (own endings) never match; a
