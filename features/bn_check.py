@@ -4528,6 +4528,11 @@ BN_KNOWN_MISSPELLINGS = {
     "পচিমে": "পশ্চিমে", "নিচয়": "নিশ্চয়",
     "নিচয়তা": "নিশ্চয়তা", "নিচিত": "নিশ্চিত",
     "পচাত": "পশ্চাৎ", "সুয্য": "সূর্য",
+    # Round 39w (big-writing business cycle2): ড় written র in
+    # discount compound (wrong top1 pre) + -কারী/-সায়ী ি for ী
+    # unflagged pre; valid ছার (ashes) never mapped alone.
+    "মূল্যছার": "মূল্যছাড়", "মুল্যছার": "মূল্যছাড়",
+    "ব্যবসায়ি": "ব্যবসায়ী", "সরবরাহকারি": "সরবরাহকারী",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -10420,6 +10425,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "কারখানার", "যানবাহনের", "চিমনির",
                         "আগুনের", "কালো")}:
                 _r18bn("ধোঁয়া", "confusable")
+            # 39w business: ছার (ashes, valid) vs ছাড়
+            # (discount): discount context decides.
+            if w == "ছার" and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "বিশেষ", "শতাংশ", "মূল্যে",
+                        "মূল্যছাড়", "অফার")}:
+                _r18bn("ছাড়", "confusable")
             # সাধু infinitive stem+ত before motion/modal verb:
             # খেলত গেলাম -> খেলতে, গাইত পারে -> গাইতে.
             if nw.endswith("ত") and len(nw) >= 4 and not \

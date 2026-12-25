@@ -19118,6 +19118,41 @@ def test_round39v_conjunct_drop_small():
         c.set_languages([])
 
 
+def test_round39w_business_cycle2():
+    # Big-writing business cycle2: bn letter + en quotation
+    # + fresh product-description holdout; correct FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("মূল্যছার", "মূল্যছাড়"),
+                ("মুল্যছার", "মূল্যছাড়"),
+                ("ব্যবসায়ি", "ব্যবসায়ী"),
+                ("সরবরাহকারি", "সরবরাহকারী")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        hits = [i for i in c.check(
+            "সীমিত সময়ের জন্য বিশেষ ছার দেওয়া হচ্ছে।")
+            if _norm_bn(i.word) == _norm_bn("ছার")]
+        assert hits and _norm_bn(
+            hits[0].suggestions[0]) == _norm_bn("ছাড়"), hits
+        for good in (
+                "সম্মানিত গ্রাহক, আপনার ক্রয়াদেশের জন্য "
+                "ধন্যবাদ। পণ্যের মূল্য পরিশোধের শেষ তারিখ "
+                "আগামী সপ্তাহে। করযোগ্য আয় ও সুদহার হিসাব "
+                "করা হলো। চেকবই ও জমাদানের রশিদ সংযুক্ত "
+                "করা হলো। প্রতিষ্ঠানের পক্ষ থেকে শুভেচ্ছা "
+                "রইল। ছারখার হয়ে গেছে পুরনো গুদাম।",
+                "Dear Sir, please find attached our "
+                "quotation for the requested items. The "
+                "total amount includes delivery charges. "
+                "Payment is due within thirty days of the "
+                "invoice date."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
