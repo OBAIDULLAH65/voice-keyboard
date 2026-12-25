@@ -25616,6 +25616,49 @@ def test_round44p_small():
         c.set_languages([])
 
 
+def test_round44q_book_cycle8():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The novel is by a famous writer author.", ""),
+                ("He wrote a book named as The River.", ""),
+                ("In the end of the story, he died.", "At"),
+                ("The hero of the novel he was brave.", ""),
+                ("The story ends with a happy ending end.", ""),
+                ("The novel deals with about love.", ""),
+                ("In chapter five chapter, he returns.", ""),
+                ("The author has written wrote poems.", ""),
+                ("She has gone went home.", ""),
+                ("উপন্যাসটি বিখ্যাত লেখক লেখকের লেখা।", ""),
+                ("বইটিতে দশটি অধ্যায় অধ্যায় আছে।", ""),
+                ("তাঁর প্রথম উপন্যাস উপন্যাসটি বিখ্যাত।", ""),
+                ("গল্পের শেষে শেষে নায়ক মারা যায়।", ""),
+                ("পাঠক পাঠকরা বইটি ভালোবেসেছেন।", ""),
+                ("কবিতাটি সহজ ভাষায় ভাষায় লেখা।", ""),
+                ("গল্পটি একটি ছেলেকে নিয়ে গল্প।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The novel is by a famous author.",
+                "In the end, he died.",
+                "At the end of the story, he died.",
+                "The hero of the novel was brave.",
+                "The novel deals with love.",
+                "In chapter five, he returns.",
+                "The author has written poems.",
+                "মানুষ মানুষের জন্য।",
+                "ভাগে ভাগে ভাগ করা হলো।",
+                "বইটিতে দশটি অধ্যায় আছে।",
+                "গল্পের শেষে নায়ক মারা যায়।",
+                "পাঠকরা বইটি ভালোবেসেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
