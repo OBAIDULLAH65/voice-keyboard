@@ -20857,6 +20857,53 @@ def test_round41r_kkho_cluster_small():
         c.set_languages([])
 
 
+
+def test_round41s_medical_big_writing_cycle4():
+    # Round 41s medical cycle4: adviced, admitted in
+    # hospital, operated (no on), suffering with disease
+    # were unflagged pre; He advices rest was FP.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The doctor adviced rest.", "advised"),
+                ("She adviced me to take medicine.",
+                 "advised"),
+                ("The patient was admitted in the hospital.",
+                 "to"),
+                ("He got admitted in a clinic.", "to"),
+                ("He was operated yesterday.",
+                 "operated on"),
+                ("She will be operated tomorrow.",
+                 "operated on"),
+                ("He is suffering with fever.", "from"),
+                ("She suffers with asthma.", "from"),
+                # fresh unseen holdout
+                ("The nurse adviced the patient to "
+                 "drink water.", "advised"),
+                ("She was admitted in a ward yesterday.",
+                 "to"),
+                ("The patient will be operated tomorrow.",
+                 "operated on"),
+                ("He suffers with diabetes.", "from")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "He advices rest. The doctor advised rest. "
+                "My advice is to rest.",
+                "She was admitted to the hospital. "
+                "The evidence was admitted in court.",
+                "He was operated on yesterday. "
+                "The machine was operated yesterday.",
+                "He is suffering from fever. "
+                "He is suffering with his family.",
+                "রোগীকে হাসপাতালে ভর্তি করা হয়েছে। "
+                "ওষুধ খেতে হবে। বিশ্রাম নিন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
