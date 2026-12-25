@@ -120,6 +120,7 @@ BN_REDUPLICATION = {
     "বছর", "মাস", "ঘরে", "চোখে", "মুখে", "কানে", "পায়ে", "একটু",
     # কখনও কখনও / যখন যখন / যেখানে যেখানে ... (measured
     # false-flagged in correct Wikipedia sentences 2026-12-21)
+    "গান",  # 43c: গান গান = song (noun) + sing (verb)
     "কখনও", "কখনো", "যখন", "তখন", "যেখানে", "সেখানে", "যেমন",
     "তেমন", "কিছু", "কেউ", "যে", "সে", "যা", "তা", "যত", "তত",
     # Round 3 (2026-12-21): measured correct reduplications in
@@ -17330,7 +17331,8 @@ def _rule_issues(text: str, tokens, strict: bool,
         _pprev = tokens[idx - 2][0].lower() if idx >= 2 else ""
         # Ambiguous-number nouns (sheep/deer/aircraft/fish/
         # series/species): is and are are both correct.
-        if _plow in _DET and _pprev != "of" and low not in (
+        if _plow in _DET and _pprev != "of" \
+                and _pprev != "over" and low not in (
                 "sheep", "deer", "aircraft", "fish", "series",
                 "species", "data", "media") \
                 and _pprev not in (
@@ -31479,6 +31481,207 @@ def _bn_en_extra_issues(text, tokens):
                 and not _n(3).endswith("ing"):
             _one(2, "about",
                  "warn someone about something হয়।")
+
+    # --- round 43c BOOK cycle6 big-writing: original bn
+    # গল্প/জীবনী + en novel/biography/review prose, planted
+    # errors mostly missed pre: sentence-start Author of
+    # -> The author, born on YYYY -> in, his life time ->
+    # lifetime, children/childrens/child book ->
+    # children's, story book -> storybook, is about of
+    # drop of, deals about -> with, contains of drop of,
+    # biography of the poet life -> poet's, at/in/from
+    # his early age -> at/from an early age, in the age
+    # of -> at, age of seventy years drop years, died at
+    # seventy years old drop years old, dedicated ...
+    # for -> to, in all over drop in, played as a king
+    # drop as, in the stage -> on, in the year of YYYY
+    # drop the year of, translated in many languages ->
+    # into; bn ছিলো -> ছিল, জীবনী গ্রন্থ/স্কুল জীবন/
+    # কলেজ জীবন/ছাত্র জীবন/কর্ম জীবন joins, তাঁর মা কে
+    # -> মাকে. FP fixes: গান গান (noun+verb) repeated,
+    # Readers all over the world love (all over guard).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        def _dropspan(k1, k2, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                if t1[1] > 0:
+                    issues.append(_issue(
+                        t1[1]-1, t2[2],
+                        text[t1[1]-1:t2[2]],
+                        "grammar", t1[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        _prev43c = words[i-1].lower() if i else ""
+        if lang == "bn":
+            if w == "ছিলো":
+                _one(0, "ছিল",
+                     "প্রমিত রূপ ছিল, ছিলো নয়।")
+            _join43c = {"জীবনী": "জীবনীগ্রন্থ",
+                        "স্কুল": "স্কুলজীবন",
+                        "কলেজ": "কলেজজীবন",
+                        "ছাত্র": "ছাত্রজীবন",
+                        "কর্ম": "কর্মজীবন"}
+            if w in _join43c and (
+                    (w == "জীবনী" and _n(1) in
+                     ("গ্রন্থ", "গ্রন্থটি", "গ্রন্থে"))
+                    or (w != "জীবনী" and _n(1) in
+                        ("জীবন", "জীবনে", "জীবনের",
+                         "জীবনটা"))):
+                _suf43c = _n(1)[len("গ্রন্থ"):] \
+                    if w == "জীবনী" else \
+                    _n(1)[len("জীবন"):]
+                _span(0, 1, _join43c[w] + _suf43c,
+                      "এক শব্দে হয় (" + _join43c[w]
+                      + ")।")
+            if w in ("তাঁর", "আমার", "তার", "নিজের",
+                     "তোমার", "আপনার") and _n(1) in (
+                    "মা", "বাবা") and _n(2) == "কে":
+                _span(1, 2, _n(1) + "কে",
+                      "এক শব্দে হয় (" + _n(1)
+                      + "কে)।")
+            continue
+        if lang != "en":
+            continue
+        if i == 0 and low in ("author", "writer",
+                              "poet", "novelist",
+                              "playwright") \
+                and _n(1) == "of":
+            _one(0, "The " + low,
+                 "বাক্যের শুরুতে The " + low + " হয়।")
+        if low in ("born", "died") and _n(1) == "on" \
+                and _n(2) not in (
+                    "monday", "tuesday", "wednesday",
+                    "thursday", "friday", "saturday",
+                    "sunday", "january", "february",
+                    "march", "april", "may", "june",
+                    "july", "august", "september",
+                    "october", "november", "december",
+                    "the", "a", "an", "this", "that"):
+            _one(1, "in", "সালের আগে in হয়।")
+        if low in ("his", "her", "their", "my",
+                   "your", "our") and _n(1) == "life" \
+                and _n(2) == "time":
+            _span(1, 2, "lifetime",
+                  "এক শব্দে lifetime হয়।")
+        if low in ("children", "childrens", "child") \
+                and _n(1) in ("book", "books", "story",
+                              "stories", "novel",
+                              "literature"):
+            _one(0, "children's",
+                 "children's book হয়।")
+        if low == "story" and _n(1) in ("book",
+                                        "books"):
+            _span(0, 1, "storybook" if _n(1) == "book"
+                  else "storybooks",
+                  "এক শব্দে storybook হয়।")
+        if low == "about" and _n(1) == "of" \
+                and _prev43c in ("is", "was", "are",
+                                 "were"):
+            _drop(1, "is about হয়, of লাগে না।")
+        if low in ("deals", "deal", "dealt") \
+                and _n(1) == "about":
+            _one(1, "with", "deal with হয়।")
+        if low in ("contains", "contain",
+                   "contained") and _n(1) == "of":
+            _drop(1, "contains হয়, of লাগে না।")
+        if low in ("poet", "writer", "author",
+                   "king", "queen", "hero", "artist",
+                   "singer", "leader", "novelist") \
+                and _n(1) == "life" and _prev43c in (
+                    "the", "a", "his", "her"):
+            _one(0, low + "'s",
+                 "সম্বন্ধ বোঝাতে " + low + "'s life হয়।")
+        if low in ("at", "in", "from") and _n(1) in (
+                "his", "her", "their", "my") \
+                and _n(2) == "early" and _n(3) == "age":
+            _cap43c = low.capitalize() if i == 0 \
+                else low
+            _span(0, 1, ("From an" if low == "from"
+                         else _cap43c.replace(
+                             "In", "At").replace(
+                             "in", "at") + " an"),
+                  "at/from an early age হয়।")
+        if low in ("at", "from") and _n(1) == "early" \
+                and _n(2) == "age":
+            _one(0, low.capitalize() + " an"
+                 if i == 0 else low + " an",
+                 low + " an early age হয়।")
+        if low == "in" and _n(1) == "the" \
+                and _n(2) == "age" and _n(3) == "of":
+            _one(0, "at", "at the age of হয়।")
+        if low == "age" and _n(1) == "of" \
+                and _n(3) == "years":
+            _drop(3, "at the age of seventy হয়, "
+                     "years লাগে না।")
+        if low in ("died", "dies") and _n(1) == "at" \
+                and _n(3) == "years" \
+                and _n(4) == "old":
+            _dropspan(3, 4, "died at seventy হয়, "
+                            "years old লাগে না।")
+        if low in ("dedicated", "dedicate",
+                   "dedicates"):
+            for _k43c in (1, 2, 3):
+                if _n(_k43c) == "for" and _n(
+                        _k43c + 1) in (
+                        "his", "her", "my", "their",
+                        "our", "your", "the", "him",
+                        "them", "you"):
+                    _one(_k43c, "to",
+                         "dedicated to হয়।")
+                    break
+        if low == "in" and _n(1) == "all" \
+                and _n(2) == "over":
+            _drop(0, "all over হয়, in লাগে না।")
+        if low == "played" and _n(1) == "as" \
+                and _n(2) in ("a", "an") and _n(3) in (
+                    "king", "queen", "hero", "heroine",
+                    "villain", "prince", "princess",
+                    "father", "mother", "teacher",
+                    "doctor", "farmer"):
+            _drop(1, "played a king হয়, as লাগে না।")
+        if low == "in" and _n(1) == "the" \
+                and _n(2) == "stage":
+            _one(0, "on", "on the stage হয়।")
+        if low == "in" and _n(1) == "the" \
+                and _n(2) == "year" and _n(3) == "of" \
+                and _n(4) not in (
+                    "the", "a", "an", "this", "that",
+                    "his", "her", "their", "our"):
+            _dropspan(1, 3, "in 1971 হয়, the year "
+                            "of লাগে না।")
+        if low == "translated" and _n(1) == "in" \
+                and _n(2) in ("many", "several",
+                              "various", "different") \
+                and _n(3) == "languages":
+            _one(1, "into",
+                 "translated into হয়।")
 
     return issues
 
