@@ -4711,6 +4711,13 @@ BN_KNOWN_MISSPELLINGS = {
     # top1 ত্রিশূল/ত্রিকুল pre.
     "ত্রিনমূল": "তৃণমূল", "ত্রিনমুল": "তৃণমূল",
     "ত্রিনমূলে": "তৃণমূলে", "ত্রিনমূলের": "তৃণমূলের",
+    # Round 41o book/literature big-writing cycle4: -নী
+    # written -নি (লেখনি/জীবনি) + রঙ্গিন unflagged pre.
+    "লেখনি": "লেখনী", "লেখনিতে": "লেখনীতে",
+    "লেখনির": "লেখনীর", "জীবনি": "জীবনী",
+    "জীবনিতে": "জীবনীতে", "জীবনির": "জীবনীর",
+    "আত্মজীবনিতে": "আত্মজীবনীতে",
+    "আত্মজীবনির": "আত্মজীবনীর", "রঙ্গিন": "রঙিন",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -12297,6 +12304,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                     {_norm_bn(x) for x in (
                         "কাল", "আমি", "বাজারে", "স্কুলে")}:
                 _homo = "যাব"
+            elif nw == _norm_bn("উঠে") and nxt is None and \
+                    _prev_bn in {_norm_bn(x) for x in (
+                        "হয়ে", "গড়ে", "ফুটে", "বেড়ে",
+                        "জেগে", "ভেসে")}:
+                # Round 41o literature: sentence-final finite
+                # slot হয়ে/ফুটে ওঠে (উঠে = conjunctive,
+                # kept when a verb follows: উঠে দাঁড়াল).
+                _homo = "ওঠে"
             elif nw in {_norm_bn(x) for x in (
                     "উঠে", "শুনে", "বুঝে", "খুঁজে", "ঢুকে",
                     "ছুটে")} and nxt is None and any(
@@ -14935,6 +14950,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _n2 == "at" and _sent18 & {
                     "yesterday", "last"}:
             _r18("were", "homophone")
+        # Round 41o literature: noun-list lose -> loss
+        # (love, lose and redemption; fear of lose).
+        if low == "lose" and (
+                (_plow in ("love", "grief", "sorrow",
+                           "pain", "joy", "courage",
+                           "hope", "faith", "fear",
+                           "trust") and
+                 nlow == "and") or
+                (_plow in ("of", "a", "the", "great",
+                           "heavy", "big") and nlow in (
+                    "of", "and", "in", ""))):
+            _r18("loss", "homophone")
         # sentence-initial Than + pronoun/article -> Then
         if low == "than" and idx == 0 and nlow in (
                 "he", "she", "they", "we", "i", "you",
@@ -20520,7 +20547,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                              "grammar")
                         break
                     if _vw24 in EN_VERBS and _k24 > \
-                            _i24 + 2 and not (
+                            _i24 + 2 and tokens[
+                                _k24 - 1][0].lower() not in (
+                                # Round 41o: noun list
+                                # one of courage, loss and
+                                # hope (hope = noun here).
+                                "and", "or") and "," not in \
+                            text[tokens[_k24 - 1][2]:
+                                 tokens[_k24][1]] and not (
                             # noun slot: one of his work
                             _k24 == _i24 + 3 and tokens[
                                 _i24 + 2][0].lower() in (

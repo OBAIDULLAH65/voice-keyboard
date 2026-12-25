@@ -20679,6 +20679,42 @@ def test_round41n_small_indefinite_where_than():
         c.set_languages([])
 
 
+
+def test_round41o_book_literature_cycle4():
+    # Round 41o BIG-WRITING book/literature cycle4:
+    # original story/novel lines planted errors caught;
+    # -নী written -নি, রঙ্গিন, হয়ে উঠে, love/lose were
+    # missed pre; correct ছত্রে/তুলত were FP, now clean.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("সাহিত্যিকের লেখনিতে সমাজের চিত্র জীবন্ত "
+                 "হয়ে উঠে।", "লেখনীতে"),
+                ("লেখক তাঁর আত্মজীবনিতে শৈশবের ঘটনা "
+                 "লিখেছেন।", "আত্মজীবনীতে"),
+                ("শিশুদের বইটিতে রঙ্গিন ছবি আছে।", "রঙিন"),
+                ("It is a tale of love, lose and "
+                 "redemption.", "loss")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in (
+                "কবিতাটিতে প্রকৃতির সৌন্দর্য ফুটে উঠেছে "
+                "প্রতিটি ছত্রে। সে প্রতিদিন ভোরে ফুল তুলত।",
+                "সাহিত্যিকের লেখনীতে সমাজের চিত্র জীবন্ত "
+                "হয়ে ওঠে। সে উঠে দাঁড়াল।",
+                "লেখক তাঁর আত্মজীবনীতে শৈশবের ঘটনা "
+                "লিখেছেন। শিশুদের বইটিতে রঙিন ছবি আছে।",
+                "It is a tale of love, loss and "
+                "redemption. Do not lose hope.",
+                "The story is one of courage, loss "
+                "and hope."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
