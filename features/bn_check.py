@@ -16815,9 +16815,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "decide",
                    "decides", "promise", "promises", "learn",
                    "learns") and nlow in EN_VERBS and not (
-                nlow == "help" and (_alow in (
+                # Round 41a FP: noun wishes/hopes after an
+                # adjective or before a comma ("With best
+                # wishes, take care") is not a verb missing
+                # "to"; a comma also breaks the clause.
+                "," in text[end:nxt[1]]
+                or ";" in text[end:nxt[1]]
+                or (low in ("wishes", "hopes", "plans")
+                    and _plow in ("best", "warm", "kind",
+                                  "good", "many", "future",
+                                  "my", "our", "your",
+                                  "his", "her", "their"))
+                or (nlow == "help" and (_alow in (
                     "with", "from", "in", "for")
-                    or idx + 2 >= len(tokens))):
+                    or idx + 2 >= len(tokens)))):
             issues.append(_issue(
                 start, nxt[2], text[start:nxt[2]], "tense", "en",
                 [w + " to " + nxt[0]], severity="warning"))
