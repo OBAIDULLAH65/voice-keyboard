@@ -779,3 +779,16 @@ inferable
 conferable
 differable
 fairytale
+sunnah
+zakat
+sadaqah
+umrah
+iftar
+taraweeh
+jumuah
+khutbah
+dua
+duas
+koran
+moslem
+ummah

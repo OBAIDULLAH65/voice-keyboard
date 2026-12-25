@@ -10970,6 +10970,24 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 "পাশে", "কাছে", "দিকে",
                                 "মধ্যে", "মাঝে")}
                             and nw.endswith(_norm_bn("ে"))) \
+                        and not (
+                            # Round 40i religious: vowel-final
+                            # stem + র genitive before a
+                            # postposition is correct
+                            # (আল্লাহর কাছে, stem আল্লাহ ends
+                            # া but surface ends াহর, so the
+                            # ার suffix test below misses it).
+                            bn_checker is not None
+                            and nw.endswith("র") and len(nw) > 2
+                            and nw[:-1].endswith(
+                                ("া", "ি", "ী", "ু", "ূ", "ো",
+                                 # াহ-final loanwords take র
+                                 # directly: আল্লাহর, বাদশাহর
+                                 # (but শহর/নহর still flag).
+                                 "াহ", "ীহ", "ূহ", "োহ"))
+                            and (nw[:-1] in bn_checker.words
+                                 or nw[:-1] in bn_checker.extra
+                                 or nw[:-1] in BN_COMMON)) \
                         and not nw.endswith(tuple(
                             _norm_bn(x) for x in (
                                 "ের", "এর", "ার", "ির", "ীর",
