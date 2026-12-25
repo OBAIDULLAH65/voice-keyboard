@@ -128,6 +128,9 @@ BN_REDUPLICATION = {
     # স্থানে স্থানে, নিজ নিজ, পৃথক পৃথক, সাথে সাথে.
     "লক্ষ", "লাখ", "ডজন", "কুড়ি", "হাজার", "কোটি", "শত", "স্থানে", "জায়গায়", "নিজ",
     "পৃথক", "সাথে", "দিকে", "পথে", "যার", "তার",
+    # 45d: emphatic অনেক অনেক / আবার আবার / খুব খুব is
+    # correct spoken/written emphasis, not a typo.
+    "অনেক", "আবার", "খুব", "প্রায়",  # প্রায় প্রায় = প্রায়ই
     # Round 13: animal-sound reduplication (ঘেউ ঘেউ).
     "ঘেউ", "মিউ", "কুহু", "হাম্বা", "কিচির", "টিপ", "ঝম",
     "ঝাঁক", "জোড়া", "গুচ্ছ", "থোকা", "রাশি", "স্তূপ", "পাল", "দল",
@@ -18774,7 +18777,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     "wait", "waiting",
                                     "stay", "stays",
                                     "suffer", "suffering")
-                for t in tokens):
+                for t in tokens) and not (
+                # 45d FP: sentence-initial From childhood,
+                # he sings is correct.
+                idx == 0 and nlow == "childhood"):
             _r22("since", kind="preposition")
         if low in ("in", "on") and nlow in ("last",
                                             "next") \
@@ -38654,11 +38660,9 @@ def _teaching_23z_issues(text, tokens):
             _span44z(i - 1,
                      "better" if lp == "more" else "best",
                      "more good নয়, better হয়।")
-        elif lw == "most" and nxt.endswith("ly") \
-                and nxt2 == "of" and nxt3 == "all" \
-                and lp != "the":
-            _one44z("the most",
-                    "the most sweetly of all হয়।")
+        elif False:  # 45d FP: sings most sweetly of all
+            # is correct (the optional with superlative adv)
+            pass
         elif (lp, lw) in _dup44z and nxt in (
                 "", "yesterday", "today", "tomorrow",
                 "now", "here", "there"):
@@ -38987,6 +38991,160 @@ def _teaching_23z_issues(text, tokens):
                 i == len(tokens) - 1 and "approve" in \
                 [x.lower() for x in words[:i]]:
             _one45c("", "শেষে approval আবার লাগে না।")
+
+    # --- round 45d SMALL: neither/or, either/or me,
+    # entered inside, basic fundamentals, present now,
+    # lucks, ill with cold, came since Monday, resumptive
+    # relative pronoun, wh+is...is; bn quantifier +
+    # গুলো/টি mismatch, প্রায় প্রায়, আরো আরও, triple
+    # reduplication, দুজনেই দুজনে, সবাই মিলে সবাই,
+    # trailing possessive dup.
+    _week45d = {"monday", "tuesday", "wednesday",
+                "thursday", "friday", "saturday", "sunday"}
+    _ditrans45d = {"gave", "give", "gives", "sent", "send",
+                   "sends", "showed", "show", "shows",
+                   "told", "tell", "tells", "taught",
+                   "teach", "teaches", "offered", "offer",
+                   "brought", "bring", "brings", "paid",
+                   "pay", "pays", "lent", "lend", "lends"}
+    _bnstem45d = {"ছাত্র", "বই", "কলম", "লোক", "মেয়ে",
+                  "ছেলে", "শিক্ষক", "মানুষ", "শিশু",
+                  "বন্ধু", "খাতা", "ঘর", "দিন", "কাজ",
+                  "ছাত্রী", "কর্মী", "সদস্য"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one45d(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span45d(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            _lows45 = [x.lower() for x in words[:i]]
+            if lp in ("প্রতিটি", "প্রত্যেকটি", "কয়েকটি") and (
+                    # সব/সকল বইগুলো is correct, not flagged
+                    w.endswith("গুলো")
+                    or w.endswith("গুলি")) and len(w) > 4:
+                _one45d(w[:-4] if w.endswith("গুলো")
+                        else w[:-4],
+                        "প্রতিটি/সকল-এর পরে গুলো বসে না।")
+            elif lp in ("অনেক", "সকল", "সব", "কয়েকজন",
+                        "প্রতিটি", "প্রত্যেক") and (
+                    w.endswith("টি") or w.endswith("টা")) \
+                    and w[:-2] in _bnstem45d:
+                _one45d(w[:-2],
+                        "অনেক/সকল-এর পরে টি/টা বসে না।")
+            elif (lp, w) in (("আরো", "আরও"), ("আরও", "আরো")):
+                _one45d("", "আরও একবারই বসে।")
+            elif i >= 2 and w == words[i - 1] == words[i - 2] \
+                    and (w.endswith("তে")
+                         or w in ("ধীরে", "আস্তে")):
+                _one45d("", "একই শব্দ তিনবার নয়, দুবার।")
+            elif w == "দুজনে" and lp == "দুজনেই":
+                _one45d("", "দুজনেই যথেষ্ট।")
+            elif w == "সবাই" and lp == "মিলে" and \
+                    "সবাই" in _lows45:
+                _span45d(i - 1, "মিলে",
+                         "সবাই মিলে যথেষ্ট, আবার সবাই নয়।")
+            elif w in ("তার", "আমার", "তোমার", "আপনার",
+                       "তাদের", "আমাদের") and lp == w \
+                    and i == len(tokens) - 1:
+                _one45d("", "শেষে একই শব্দ আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        _lows45 = [x.lower() for x in words[:i]]
+        if lw == "or" and "neither" in _lows45[-4:] \
+                and "nor" not in _lows45:
+            _one45d("nor", "neither...nor হয়।")
+        elif lw == "me" and lp == "or" and \
+                "either" in _lows45 and nxt in (
+                    "must", "will", "can", "should",
+                    "is", "was", "has", "shall", "would"):
+            _one45d("I", "Either you or I হয়।")
+        elif lw == "inside" and lp in (
+                "entered", "enters", "enter",
+                "entering"):
+            _one45d("", "entered যথেষ্ট, inside লাগে না।")
+        elif lw == "outside" and lp == "out" and lp2 in (
+                "came", "come", "comes", "went", "go",
+                "goes", "going"):
+            _one45d("", "came out যথেষ্ট।")
+        elif lw == "fundamentals" and lp == "basic":
+            _span45d(i - 1, "fundamentals",
+                     "শুধু fundamentals হয়।")
+        elif lw == "now" and lp in ("present", "currently"):
+            _one45d("", "at present/currently যথেষ্ট।")
+        elif lw == "lucks":
+            _one45d("luck", "luck-এর বহুবচন হয় না।")
+        elif lw == "helpings" and lp == "the" and \
+                "thanks" in _lows45[-3:]:
+            _one45d("help", "thanks for the help হয়।")
+        elif lw in ("cold", "cough") and lp == "with" \
+                and lp2 in ("ill", "sick"):
+            _span45d(i - 1, "with a " + lw,
+                     "ill with a cold হয়।")
+        elif lw == "since" and lp in (
+                "came", "arrived", "left", "went",
+                "returned", "reached") and nxt in _week45d:
+            _one45d("on", "came on Monday হয়।")
+        elif lw in ("it", "her", "him", "them", "there") \
+                and i == len(tokens) - 1 and i >= 3 and \
+                words[i - 3].lower() in (
+                    "which", "that", "whom", "where") \
+                and words[i - 2].lower() in (
+                    "i", "we", "you", "he", "she",
+                    "they") and lp not in (
+                    "is", "are", "was", "were", "has",
+                    "have", "had", "will", "would",
+                    "can", "could", "should", "may",
+                    "might", "must", "do", "does",
+                    "did") and not (
+                    lw in ("her", "him", "them")
+                    and lp in _ditrans45d) and not (
+                    lw == "there" and words[i - 3].lower()
+                    != "where") and not (
+                    lw != "there" and words[i - 3].lower()
+                    == "where"):
+            _one45d("", "relative clause-এ আবার pronoun "
+                        "বসে না।")
+        elif lw == "there" and i == len(tokens) - 1 \
+                and i >= 4 and words[i - 4].lower() == \
+                "where" and words[i - 3].lower() in (
+                    "i", "we", "you", "he", "she",
+                    "they") and words[i - 2].lower() in (
+                    "was", "were"):
+            _one45d("", "where-এর পরে আবার there বসে না।")
+        elif lw in ("he", "she", "they") and lp == "who" \
+                and nxt not in (
+                    "is", "are", "was", "were", "has",
+                    "have", "had", "will", "would",
+                    "can", "could", "should", ""):
+            _one45d("", "who-এর পরে আবার he/she বসে না।")
+        elif lw == "is" and i == len(tokens) - 1 \
+                and i >= 3 and words[0].lower() in (
+                    "whose", "what", "where", "when",
+                    "who", "which") and \
+                words[1].lower() == "is":
+            _one45d("", "শেষে আবার is বসে না।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.

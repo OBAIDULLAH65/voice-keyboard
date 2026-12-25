@@ -26035,7 +26035,6 @@ def test_round44z_small():
                 "He was bear in 1990.",
                 "This book is more good.",
                 "That road is most good.",
-                "She sings most sweetly of all.",
                 "He gave me a present gift.",
                 "She bought a new novel book.",
                 "We watched a movie film.",
@@ -26055,6 +26054,7 @@ def test_round44z_small():
                 "Most good students passed.",
                 "He did more good than harm.",
                 "She sings the most sweetly of all.",
+                "She sings most sweetly of all.",
                 "He gave me a gift.",
                 "She bought a new novel.",
                 "We watched a movie.",
@@ -26201,6 +26201,78 @@ def test_round45c_office_cycle9():
                 "শেষ তারিখ আগামী সোমবার।",
                 "Please do the needful.",
                 "Forwarded for necessary action please."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round45d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is neither rich or poor.",
+                "Either Rahim or me will go.",
+                "She entered inside the hall.",
+                "They went out outside quickly.",
+                "Learn the basic fundamentals first.",
+                "At present now the office is closed.",
+                "Currently now it is raining.",
+                "Best of lucks for your exam.",
+                "Thanks for the helpings, friend.",
+                "He is sick with cough.",
+                "She arrived since Tuesday.",
+                "This is the pen which I lost it.",
+                "The girl who she won is here.",
+                "That is the village where I was born there.",
+                "What is your name is?",
+                "প্রতিটি খাতাগুলো নতুন।",
+                "সকল বইটি টেবিলে।",
+                "অনেক কলমটি ভাঙা।",
+                "আরও আরো দাও।",
+                "সে হাঁটতে হাঁটতে হাঁটতে গেল।",
+                "তারা দুজনেই দুজনে এলো।",
+                "সবাই মিলে সবাই খেলল।",
+                "বইটি আমার আমার।",
+                "ধীরে ধীরে ধীরে চলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is neither rich nor poor.",
+                "Either Rahim or I will go.",
+                "Give it to either you or me.",
+                "She entered the hall.",
+                "They went out quickly.",
+                "Learn the fundamentals first.",
+                "At present the office is closed.",
+                "Best of luck for your exam.",
+                "Thanks for the help, friend.",
+                "He is sick with a cough.",
+                "She arrived on Tuesday.",
+                "She has been here since Tuesday.",
+                "This is the pen which I lost.",
+                "The book which I gave her is new.",
+                "The girl who won is here.",
+                "I know who he is.",
+                "That is the village where I was born.",
+                "What is your name?",
+                "প্রতিটি খাতা নতুন।",
+                "সকল বই টেবিলে।",
+                "অনেক কলম ভাঙা।",
+                "প্রায় সব শেষ।",
+                "তিনি প্রায় প্রায় আসেন।",
+                "সব বইগুলো টেবিলে।",
+                "আরও দাও।",
+                "সে হাঁটতে হাঁটতে গেল।",
+                "তারা দুজনেই এলো।",
+                "সবাই মিলে খেলল।",
+                "বইটি আমার।",
+                "সবাই তার তার কাজ করল।",
+                "আমি অনেক অনেক ধন্যবাদ জানাই।",
+                "আবার আবার বলো।",
+                "সে খুব খুব ভালো ছেলে।",
+                "From childhood he sings well.",
+                "She sings most sweetly of all.",
+                "He is ill with fever.",
+                "Two helpings of rice, please."):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
