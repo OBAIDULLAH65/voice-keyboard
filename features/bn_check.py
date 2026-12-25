@@ -4556,6 +4556,11 @@ BN_KNOWN_MISSPELLINGS = {
     "জবানবন্দী": "জবানবন্দি", "বাদি": "বাদী",
     "বাদির": "বাদীর", "বিবাদি": "বিবাদী",
     "বিবাদির": "বিবাদীর", "আইনজিবির": "আইনজীবীর",
+    # Round 40d (small): শ/স + ং/ঙ confusion, wrong top1
+    # pre; accepted variants রং/অলঙ্কার never mapped.
+    "শশা": "শসা", "সসা": "শসা", "ভাংগা": "ভাঙা",
+    "হঙস": "হংস", "ঝঙ্কার": "ঝংকার",
+    "অহঙ্কার": "অহংকার", "সঙ্ঘ": "সংঘ",
     # Round 40b (small): ঈ-agent/feminine written ই, wrong/
     # unflagged pre; valid মানি (verb) / সরকারি / দরকারি
     # never mapped.
@@ -6819,6 +6824,10 @@ EN_KNOWN_MISSPELLINGS = {
     "playwrite": "playwright",
     # Round 40b: mishevious flagged, no suggestion pre.
     "mishevious": "mischievous",
+    # Round 40d: wrong top1 pre; judgement/planing/siting
+    # are valid words, never mapped.
+    "wholy": "wholly", "whith": "with",
+    "vocabularly": "vocabulary",
     # Round 39z: -ible for -able after -fer (unflagged pre).
     "preferible": "preferable", "referible": "referable",
     "inferible": "inferable", "conferible": "conferable",
