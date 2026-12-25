@@ -29473,6 +29473,107 @@ def _bn_en_extra_issues(text, tokens):
                      else "hurt",
                      "ব্যথায় hurts বসে (my head "
                      "hurts)।")
+    # --- round 42n small: will/would be + base verb
+    # (will be go -> will go), know/knows to + verb
+    # (knows to swim -> knows how to swim), a/an +
+    # trouser/jean/short/goggle (plural-only clothes),
+    # writes neat / did it perfect -> neatly/perfectly.
+    # Guards: will be going/done/happy/ready/present,
+    # will be play time, know how to, know to be/to
+    # whom, learned/wants to, a short film, a jean
+    # jacket, trousers/jeans/shorts/goggles, works
+    # hard, runs fast, it is perfect.
+    _base42n = (
+        "go", "come", "play", "write", "read", "eat",
+        "drink", "run", "study", "teach", "learn",
+        "help", "meet", "call", "send", "bring",
+        "take", "give", "buy", "sell", "start",
+        "finish", "visit", "attend", "join", "leave",
+        "arrive", "return", "speak", "talk", "listen",
+        "watch", "sing", "dance", "cook", "drive",
+        "travel", "wait", "stay", "sit", "stand",
+        "sleep", "wake", "open", "close", "make",
+        "do", "see", "look", "try", "use", "ask",
+        "answer", "pay", "pass", "fail", "win",
+        "lose", "begin", "end", "live", "have",
+        "swim", "type", "draw", "paint", "climb",
+        "ride", "fly", "walk", "jump", "kick",
+        "throw", "catch", "build", "grow", "wash",
+        "clean", "repair", "prepare", "collect")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+
+        def _n42n(k, i=i):
+            return (words[i + k].lower()
+                    if i + k < len(words) else "")
+
+        def _tok42n(k, i=i):
+            return (tokens[i + k]
+                    if i + k < len(tokens) else None)
+
+        if low in ("will", "would") and \
+                _n42n(1) == "be" and \
+                _n42n(2) in _base42n and \
+                _n42n(3) not in ("time",):
+            t = _tok42n(1)
+            issues.append(_issue(
+                t[1] - 1, t[2], text[t[1] - 1:t[2]],
+                "grammar", "en", [""], severity="warning",
+                explanation="Will/would-এর পরে সরাসরি "
+                            "verb বসে (will go), will "
+                            "be go নয়।"))
+        if low in ("know", "knows", "knew") and \
+                _n42n(1) == "to" and \
+                _n42n(2) in _base42n:
+            t = _tok42n(1)
+            issues.append(_issue(
+                t[1], t[2], t[0], "grammar", "en",
+                ["how to"], severity="warning",
+                explanation="কাজ জানা বোঝাতে know how "
+                            "to বসে (knows how to "
+                            "swim)।"))
+        _plural42n = {"trouser": "trousers",
+                      "jean": "jeans",
+                      "short": "shorts",
+                      "goggle": "goggles"}
+        if low in ("a", "an") and \
+                _n42n(1) in _plural42n and \
+                _n42n(2) in ("", "is", "was", "are",
+                             "were", "please", "today",
+                             "yesterday", "now", "then",
+                             "and", "but", "for", "to",
+                             "from", "with"):
+            t = _tok42n(1)
+            issues.append(_issue(
+                st, t[2], text[st:t[2]], "grammar",
+                "en", [_plural42n[_n42n(1)]],
+                severity="warning",
+                explanation="Trousers/jeans/shorts/"
+                            "goggles সবসময় plural, "
+                            "a বসে না।"))
+        if low in ("neat", "perfect") and i > 0 and \
+                (words[i - 1].lower() in (
+                    "writes", "write", "wrote",
+                    "writing", "does", "did", "do",
+                    "sings", "sing", "plays", "play",
+                    "works", "work", "speaks", "speak")
+                 or (words[i - 1].lower() == "it"
+                     and i > 1
+                     and words[i - 2].lower() in (
+                         "did", "do", "does",
+                         "done"))) and \
+                _n42n(1) in ("", "please", "today",
+                             "now", "then"):
+            issues.append(_issue(
+                st, en, w, "grammar", "en",
+                ["neatly" if low == "neat"
+                 else "perfectly"],
+                severity="warning",
+                explanation="Verb-এর পরে adverb বসে "
+                            "(writes neatly, did it "
+                            "perfectly)।"))
     return issues
 
 
