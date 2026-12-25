@@ -37807,6 +37807,99 @@ def _teaching_23z_issues(text, tokens):
                                 for x in words[_j + 1:i]):
                 _one44r("", "শেষে একই ক্রিয়া আবার হয় না।")
 
+    # --- round 44s LEGAL cycle8 big-writing: en against of
+    # (general), in favour to->of, agreement contract / law
+    # act / crime offence dup, witness gave witness->evidence,
+    # did/made a case against->filed, punished with fine->a
+    # fine, years jail->in jail, gave (false) statement->a,
+    # ownership on->of, has right on->to, from to drop;
+    # bn trailing legal-noun dup (জরিমানা/হাজত type).
+    _legal44s = {"জরিমানা", "হাজত", "মামলা", "জামিন", "রায়",
+                 "শুনানি", "সাক্ষ্য", "আপিল", "নোটিশ", "চুক্তি",
+                 "দলিল", "হলফনামা", "অভিযোগ", "গ্রেপ্তার",
+                 "কারাদণ্ড", "মালিকানা", "স্বাক্ষর", "যুক্তি",
+                 "দোষী", "নির্দোষ", "আইন", "আদালত", "থানা",
+                 "বাদী", "বিবাদী", "আসামি", "সাক্ষী", "ওয়ারেন্ট",
+                 "সমন", "জব্দ", "নিলাম", "দখল", "উচ্ছেদ"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one44s(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        prev = words[i - 1] if i else ""
+        comma = i and any(ch in text[tokens[i - 1][2]:st]
+                          for ch in ",;।")
+        if lang == "en":
+            lw, lp = w.lower(), prev.lower()
+            lp2 = words[i - 2].lower() if i >= 2 else ""
+            if comma:
+                continue
+            if lw == "of" and lp == "against":
+                _one44s("", "against-এর পরে of হয় না।")
+            elif lw == "to" and lp in ("favour", "favor") \
+                    and lp2 == "in":
+                _one44s("of", "in favour of হয়।")
+            elif (lp, lw) in (("agreement", "contract"),
+                              ("contract", "agreement"),
+                              ("law", "act"), ("law", "rule"),
+                              ("crime", "offence"),
+                              ("crime", "offense"),
+                              ("compensation", "money"),
+                              ("citizen", "person")):
+                _one44s("", "একই কথা দুইবার হয় না।")
+            elif lw == "witness" and lp == "gave":
+                _one44s("evidence", "gave evidence হয়।")
+            elif lw in ("did", "made") and i + 3 < len(words) \
+                    and words[i + 1].lower() in ("a", "the") \
+                    and words[i + 2].lower() in ("case", "suit") \
+                    and words[i + 3].lower() == "against":
+                _one44s("filed", "filed a case হয়।")
+            elif lw == "fine" and lp == "with" \
+                    and any(x.lower().startswith("punish")
+                            for x in words[max(0, i - 4):i]):
+                _one44s("a fine", "with a fine হয়।")
+            elif lw == "jail" and lp in ("years", "year"):
+                _one44s("in jail", "years in jail হয়।")
+            elif lw == "statement" and (
+                    lp in ("gave", "give", "given")
+                    or (lp in ("false", "written", "oral")
+                        and lp2 in ("gave", "give", "given"))):
+                # flag the adjective slot when present:
+                if lp in ("false", "written", "oral"):
+                    t = tokens[i - 1]
+                    if not any(x.start == t[1] for x in issues):
+                        issues.append(_issue(
+                            t[1], t[2], text[t[1]:t[2]],
+                            "grammar", t[3],
+                            ["a " + prev], severity="warning",
+                            explanation="gave a statement হয়।"))
+                else:
+                    _one44s("a statement",
+                            "gave a statement হয়।")
+            elif lw == "on" and lp == "ownership":
+                _one44s("of", "ownership of হয়।")
+            elif lw == "on" and lp == "right" \
+                    and lp2 in ("has", "have", "had", "no"):
+                _one44s("to", "right to হয়।")
+            elif lw == "to" and lp == "from" \
+                    and not any(ch.isdigit() for ch in
+                                text[tokens[i - 1][2]:st]):
+                _one44s("", "from-এর পরে to হয় না।")
+            continue
+        if lang != "bn" or comma:
+            continue
+        if i == len(tokens) - 1 and w in _legal44s:
+            for j in range(i - 1):
+                if words[j] == w or words[j].startswith(w) \
+                        and len(words[j]) - len(w) <= 3:
+                    if not any(ch in text[tokens[j][2]:st]
+                               for ch in "।.!?,;"):
+                        _one44s("", "শেষে একই কথা আবার হয় না।")
+                    break
+
     return issues
 
 
