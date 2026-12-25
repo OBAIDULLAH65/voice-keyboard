@@ -16265,6 +16265,27 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(start, end, w, "grammar",
                                  "en", ["lately"],
                                  severity="warning"))
+        # Round 42h last-token: borned -> born, be/very +
+        # talent -> talented, feel (very) boring -> bored
+        # (rules below need a following token).
+        if nxt is None and low == "borned":
+            issues.append(_issue(start, end, w, "grammar",
+                                 "en", ["born"],
+                                 severity="error"))
+        if nxt is None and low == "talent" \
+                and prev is not None \
+                and prev[0].lower() in (
+                    "very", "so", "is", "are", "was",
+                    "were", "am"):
+            issues.append(_issue(start, end, w, "grammar",
+                                 "en", ["talented"],
+                                 severity="warning"))
+        if nxt is None and low == "boring" and any(
+                t[0].lower() in ("feel", "feels", "felt")
+                for t in tokens[max(0, idx - 2):idx]):
+            issues.append(_issue(start, end, w, "grammar",
+                                 "en", ["bored"],
+                                 severity="warning"))
         if nxt is None:
             continue
         nlow = nxt[0].lower()
@@ -18696,6 +18717,134 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _aux42g, _ing42g = _since42g[low]
                     _r22(_aux42g + " been " + _ing42g,
                          kind="grammar", sev="error")
+        # Round 42h small: borned, double negative after
+        # nobody/no one/nothing/never, in/take tension,
+        # sentence-initial On/Off the light, doing job,
+        # reads/reading in class <number>, feel boring,
+        # very talent, a scissor/pant, wears a glass,
+        # cent percent, be + hundred percent, a doctor
+        # name X, send in my mail, told in phone.
+        if low == "borned":
+            _r22("born", kind="grammar", sev="error")
+        _dn42h = None
+        if low in ("nobody", "nothing", "none", "never",
+                   "nowhere") and nlow in ("did", "does") \
+                and _alow == "not" and idx + 3 < len(tokens):
+            _dn42h = (nxt, tokens[idx + 3])
+        elif (low, nlow) == ("no", "one") \
+                and idx + 4 < len(tokens) \
+                and tokens[idx + 2][0].lower() in (
+                    "did", "does") \
+                and tokens[idx + 3][0].lower() == "not":
+            _dn42h = (tokens[idx + 2], tokens[idx + 4])
+        if _dn42h:
+            _aux42h, _vb42h = _dn42h
+            _base42h = _vb42h[0].lower()
+            if _aux42h[0].lower() == "did":
+                _fix42h = _en_past_of(_base42h)
+            elif _base42h.endswith(("s", "x", "z", "ch",
+                                     "sh")):
+                _fix42h = _base42h + "es"
+            elif _base42h.endswith("y") \
+                    and _base42h[-2:-1] not in "aeiou":
+                _fix42h = _base42h[:-1] + "ies"
+            else:
+                _fix42h = _base42h + "s"
+            if _fix42h:
+                _r22(_fix42h, kind="grammar", sev="error",
+                     s0=_aux42h[1], e0=_vb42h[2])
+        if low == "in" and nlow == "tension" and _plow in (
+                "am", "is", "are", "was", "were", "feel",
+                "feels", "felt"):
+            _r22("tense", kind="grammar", s0=start,
+                 e0=nxt[2])
+        if low in ("take", "taking") and nlow == "tension":
+            _r22("worry" if low == "take" else "worrying",
+                 kind="grammar", s0=start, e0=nxt[2])
+        if low in ("on", "off") and nlow == "the" \
+                and _alow in ("light", "fan", "tv",
+                              "television", "computer",
+                              "heater", "ac") \
+                and (not text[:start].strip()
+                     or text[:start].rstrip()[-1:]
+                     in ".!?\n") and (
+                    idx + 3 >= len(tokens)
+                    or tokens[idx + 3][0].lower()
+                    == "please"):
+            _r22("Turn " + low, kind="grammar",
+                 s0=start, e0=end)
+        if low in ("doing", "does", "do") and nlow == "job":
+            _r22({"doing": "working", "does": "works",
+                  "do": "work"}[low], kind="grammar",
+                 s0=start, e0=nxt[2])
+        _cls42h = ("one", "two", "three", "four", "five",
+                   "six", "seven", "eight", "nine", "ten",
+                   "eleven", "twelve")
+        if nlow == "in" and _alow == "class" \
+                and idx + 3 < len(tokens) \
+                and tokens[idx + 3][0].lower() in _cls42h:
+            if low == "reads":
+                _r22("is", kind="grammar")
+            elif low == "read" and _plow in (
+                    "they", "we", "you", "students"):
+                _r22("are", kind="grammar")
+            elif low == "reading" and _plow in (
+                    "am", "is", "are"):
+                _r22("", kind="grammar",
+                     s0=prev_end(text, (w, start, end,
+                                        lang)), e0=end)
+        if low in ("feel", "feels", "felt") \
+                and nlow == "boring":
+            _r22("bored", kind="grammar", s0=nxt[1],
+                 e0=nxt[2])
+        if low in ("feel", "feels", "felt") \
+                and nlow in ("very", "so", "really") \
+                and _alow == "boring":
+            _r22("bored", kind="grammar",
+                 s0=tokens[idx + 2][1],
+                 e0=tokens[idx + 2][2])
+        if low == "talent" and _plow in (
+                "very", "so", "is", "are", "was", "were",
+                "am") and nlow not in (
+                    "show", "contest", "hunt", "search",
+                    "pool", "agency", "manager"):
+            _r22("talented", kind="grammar")
+        if low in ("a", "an") and nlow in (
+                "scissor", "pant", "sunglass"):
+            _r22({"scissor": "scissors", "pant": "pants",
+                  "sunglass": "sunglasses"}[nlow],
+                 kind="grammar", s0=start, e0=nxt[2])
+        if low in ("wears", "wear", "wearing", "wore") \
+                and nlow in ("a", "an") and _alow == "glass":
+            _r22("glasses", kind="grammar", s0=nxt[1],
+                 e0=tokens[idx + 2][2])
+        if low == "cent" and nlow == "percent":
+            _r22("a hundred", kind="grammar", s0=start,
+                 e0=end)
+        if low == "hundred" and nlow == "percent" \
+                and _plow in ("am", "is", "are", "was",
+                              "were"):
+            _r22("a hundred", kind="grammar")
+        if low == "name" and nxt and nxt[0][:1].isupper() \
+                and _plow not in ("", "my", "his", "her",
+                                  "your", "their", "our",
+                                  "the", "a", "an", "is",
+                                  "was", "named") \
+                and idx >= 2 and tokens[idx - 2][0].lower(
+                    ) in ("a", "an"):
+            _r22("named", kind="grammar")
+        if low == "in" and nlow in ("my", "your", "his",
+                                     "her") \
+                and _alow in ("mail", "email") \
+                and any(t[0].lower() in (
+                    "send", "sent", "sending")
+                    for t in tokens[max(0, idx - 6):idx]):
+            _r22("to", kind="preposition")
+        if low == "in" and nlow == "phone" and _plow in (
+                "told", "said", "spoke", "talked",
+                "talk", "speak"):
+            _r22("on the", kind="preposition", s0=start,
+                 e0=end)
         if low == "avail" and nlow in ("the", "this",
                                        "that", "your") \
                 and (not text[:start].strip()
@@ -29312,11 +29461,12 @@ def _teaching_23p_issues(text, tokens):
                     [_norm_bn(_poss[w])], severity="warning",
                     explanation="সম্বন্ধ পদের পরে আবার দের "
                                 "বসে না (আমাদের)।"))
-            elif w in ("কালকে", "আজকে"):
+            elif w in ("কালকে", "আজকে", "গতকালকে"):
                 issues.append(_issue(
                     st, en, w, "grammar", "bn",
-                    [_norm_bn("কাল" if w == "কালকে"
-                              else "আজ")],
+                    [_norm_bn({"কালকে": "কাল",
+                               "আজকে": "আজ",
+                               "গতকালকে": "গতকাল"}[w])],
                     severity="warning",
                     explanation="প্রমিত লেখায় কাল/আজ হয়, "
                                 "কালকে/আজকে কথ্য রূপ।"))

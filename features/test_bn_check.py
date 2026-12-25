@@ -21446,6 +21446,71 @@ def test_round42g_education_big():
     finally:
         c.set_languages([])
 
+def test_round42h_small():
+    # Round 42h small: borned, double negative, tension,
+    # On/Off the light, doing job, reading in class N,
+    # feel boring, very talent, a scissor/pant, cent
+    # percent, doctor name X, in my mail/phone, bn
+    # গতকালকে; FP talent show, does his job, a glass.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She was borned in Dhaka.", "born"),
+                ("She was borned.", "born"),
+                ("No one did not come.", "came"),
+                ("Nobody does not know it.", "knows"),
+                ("I am in tension today.", "tense"),
+                ("Do not take tension.", "worry"),
+                ("Off the light please.", "Turn off"),
+                ("On the fan.", "Turn on"),
+                ("He is doing job in a bank.", "working"),
+                ("She reads in class five.", "is"),
+                ("He is reading in class ten.", ""),
+                ("I feel very boring today.", "bored"),
+                ("She is very talent student.", "talented"),
+                ("He is very talent.", "talented"),
+                ("I need a scissor.", "scissors"),
+                ("He bought a pant.", "pants"),
+                ("She wears a glass.", "glasses"),
+                ("Cent percent sure.", "A hundred"),
+                ("I am hundred percent sure.",
+                 "a hundred"),
+                ("He is a doctor name Rahim.", "named"),
+                ("Send the file in my mail.", "to"),
+                ("He told in phone yesterday.",
+                 "on the"),
+                ("তারা গতকালকে এসেছিল।", "গতকাল")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "She was born in Dhaka.",
+                "No one came.",
+                "Nobody knows it.",
+                "I am tense today.",
+                "Do not worry.",
+                "On the fan, there is dust.",
+                "Turn off the light.",
+                "He does his job well.",
+                "She reads in class every day.",
+                "They are reading in class now.",
+                "I feel bored today.",
+                "The film is boring.",
+                "A talent show was held.",
+                "He has talent in music.",
+                "I need scissors.",
+                "She wears glasses.",
+                "A glass of water is here.",
+                "I am a hundred percent sure.",
+                "He is a doctor named Rahim.",
+                "My name is Rahim.",
+                "Send the file to my email.",
+                "He told me on the phone.",
+                "তারা গতকাল এসেছিল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
