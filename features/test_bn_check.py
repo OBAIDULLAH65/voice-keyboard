@@ -26853,3 +26853,70 @@ def test_round45q_personal_cycle9():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I prevented him from go.",
+                "He had trouble to find the house.",
+                "I spent two hours to finish it.",
+                "She wasted time to play games.",
+                "It is no use to cry.",
+                "There is no point to wait.",
+                "He charged me for stealing.",
+                "He apologized me.",
+                "I advised him go home.",
+                "She allowed me going.",
+                "I felt something to move.",
+                "She appears being tired.",
+                "I anticipate to go.",
+                "She delays to answer.",
+                "He postpones to decide.",
+                "I resist to eat.",
+                "She tolerates to wait.",
+                "She cannot help to laugh.",
+                "He came prior than me.",
+                "He works at day.",
+                "I am supposing so.",
+                "She spent three days to complete it.",
+                "There is no point to argue.",
+                "আমি তার প্রতি গর্বিত।",
+                "আমি কুকুর থেকে ভয় পাই।",
+                "সে যেতে জোর করল।",
+                "কাঁদতে কোনো লাভ নেই।",
+                "অপেক্ষা করতে কোনো মানে হয় না।",
+                "সে আমাকে ক্ষমা চাইল।",
+                "সে ইংরেজি বলতে অনুশীলন করে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He prevented the fire from spreading.",
+                "He took the trouble to find it.",
+                "I spent money to buy a book.",
+                "It took two hours to finish.",
+                "He charged me for parking.",
+                "He apologized to me.",
+                "I advised him to go home.",
+                "Smoking is allowed here.",
+                "I saw him to the door.",
+                "She appears to be tired.",
+                "He resisted the temptation to eat.",
+                "He came prior to me.",
+                "He works at night.",
+                "I suppose so.",
+                "She cannot help laughing.",
+                "It is no use crying.",
+                "আমি ছোটবেলা থেকে ভয় পাই।",
+                "সে যাওয়ার জন্য জোর করল।",
+                "সে আমাকে যেতে অনুমতি দিল।",
+                "তিনি সবাইকে সাবধানে চলাচল করতে "
+                "অনুরোধ করেন।",
+                "বলে কোনো লাভ নেই।",
+                "সে আমার কাছে ক্ষমা চাইল।",
+                "আমি তাকে নিয়ে গর্বিত।",
+                "সে যেতে চেষ্টা করল।",
+                "আমি কুকুরকে ভয় পাই।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
