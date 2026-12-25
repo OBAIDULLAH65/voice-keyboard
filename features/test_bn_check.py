@@ -25575,6 +25575,47 @@ def test_round44o_education_cycle8():
         c.set_languages([])
 
 
+def test_round44p_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He felled down.", "fell"),
+                ("She sawed him.", "saw"),
+                ("He hearded the news.", "heard"),
+                ("She creeped slowly.", "crept"),
+                ("He beared pain.", "bore"),
+                ("Do it quick.", "quickly"),
+                ("She came late lately.", ""),
+                ("I lately saw him.", "recently"),
+                ("She nearly almost fell.", ""),
+                ("She is too old enough.", ""),
+                ("আমি এখন খেয়েছিলাম।", "খেয়েছি"),
+                ("সে এখন এসেছিল।", "এসেছে"),
+                ("আমি বাজারে যাই যাওয়া।", ""),
+                ("সে বই পড়ে পড়া।", ""),
+                ("আমরা কাজ করি করা।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He fell down.",
+                "The tree was felled.",
+                "He sawed the wood.",
+                "Do it quickly.",
+                "I have seen him lately.",
+                "She is old enough.",
+                "আমি এখন খাচ্ছি।",
+                "সে এখন এসেছে।",
+                "গান গাওয়া সহজ।",
+                "পড়া শেষ হয়েছে।",
+                "সে যায়, যাওয়া কঠিন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
