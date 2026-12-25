@@ -22004,6 +22004,56 @@ def test_round42o_personal_cycle5():
         c.set_languages([])
 
 
+
+def test_round42p_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Repeat the lesson again.", ""),
+                ("Repeat it again please.", ""),
+                ("Come in the morning time.", ""),
+                ("Wait in the evening time.", ""),
+                ("She is in home now.", "at"),
+                ("They are in home today.", "at"),
+                ("I requested to you to help.", ""),
+                ("He requested to the teacher.", ""),
+                ("We are ready for go now.", "to"),
+                ("She is eager for learn.", "to"),
+                ("তিনি পুনরায় আবার এলেন।", "পুনরায়"),
+                # Fresh unseen variants.
+                ("Repeat this sentence again.", ""),
+                ("She repeated her question again.", ""),
+                ("Come in the afternoon time.", ""),
+                ("He was in home. She came.", "at"),
+                ("Please request to him.", ""),
+                ("They are willing for help.", "to"),
+                ("He is able for walk.", "to")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, (bad, iss)
+        for good in (
+                "Say it again please.",
+                "Read it again.",
+                "Repeat the lesson please.",
+                "In the evening we play.",
+                "She is at home now.",
+                "In home care, nurses visit.",
+                "He is in his home country now.",
+                "He requested help.",
+                "He requested to leave early.",
+                "Send a request to him.",
+                "I request you to help.",
+                "Ready for school.",
+                "She is ready for the exam.",
+                "Ready to go now.",
+                "He is eager for success.",
+                "Happy for you.",
+                "তিনি পুনরায় এলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
