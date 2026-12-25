@@ -37502,7 +37502,15 @@ def _teaching_23z_issues(text, tokens):
                 "depended"):
             _one(0, "on", "focus/depend on হয়।")
         if low == "in" and prev in (
-                "consists", "consist", "consisted"):
+                "consists", "consist", "consisted") \
+                and _n(1) in (
+                    "a", "an", "the", "one", "two",
+                    "three", "four", "five", "six",
+                    "seven", "eight", "nine", "ten",
+                    "many", "several", "few"):
+            # round 45k FP guard: consists in +
+            # abstract noun (consists in contentment)
+            # is correct formal English.
             _one(0, "of", "consists of হয়।")
         if low == "think" and prev == "i" \
                 and _n(-2) == "opinion," or (
@@ -39857,14 +39865,17 @@ def _teaching_23z_issues(text, tokens):
                 _one45k("তাঁর",
                         "সম্মানিত ব্যক্তির ক্ষেত্রে "
                         "তাঁর হয়।")
-            elif i and w.endswith(("লেন", "লাম", "লো")) \
+            elif i and w.endswith(("লেন", "লাম", "লো",
+                                   "ল")) \
                     and "িল" not in w:
                 _prev45k = words[i - 1]
                 for _ps in ("েছেন", "েছি", "েছো", "েছে"):
                     if _prev45k.endswith(_ps):
                         _stem_p = _prev45k[:-len(_ps)]
                         _stem_w = w[:-3] if w.endswith(
-                            ("লেন", "লাম")) else w[:-2]
+                            ("লেন", "লাম")) else (
+                            w[:-2] if w.endswith("লো")
+                            else w[:-1])
                         if _stem_w == "গে":
                             _stem_w = "গ"
                         if _stem_p and _stem_p == _stem_w:
