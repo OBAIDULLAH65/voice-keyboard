@@ -7278,6 +7278,13 @@ EN_VERBS = {
     "decide": "decides", "promise": "promises", "offer": "offers",
     "refuse": "refuses", "manage": "manages", "prepare": "prepares",
     "remember": "remembers", "imagine": "imagines",
+    # Round 44z: common verbs missing from modal/to checks.
+    "submit": "submits", "attend": "attends",
+    "apply": "applies",
+    "join": "joins", "receive": "receives",
+    "inform": "informs", "request": "requests",
+    "allow": "allows", "pray": "prays",
+    "obey": "obeys", "avoid": "avoids",
 }
 # Drop the disambiguation keys above (buy/learn/... already exist).
 EN_VERBS = {k.rstrip("2"): v for k, v in EN_VERBS.items()}
@@ -38582,6 +38589,78 @@ def _teaching_23z_issues(text, tokens):
                     "requests", "request"):
             _span44y(i - 1, lw,
                      "requests all হয়, to লাগে না।")
+
+
+    # --- round 44z SMALL: ought+base, was bore/bear,
+    # more/most good, most+adv+of all, synonym dup pairs,
+    # bn trailing একজন dup.
+    _dup44z = {("present", "gift"), ("gift", "present"),
+               ("novel", "book"), ("movie", "film"),
+               ("film", "movie"), ("story", "tale"),
+               ("tale", "story"), ("photo", "picture"),
+               ("picture", "photo")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        nxt2 = words[i + 2].lower() \
+            if i + 2 < len(tokens) else ""
+        nxt3 = words[i + 3].lower() \
+            if i + 3 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one44z(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span44z(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if w == "একজন" and i == len(tokens) - 1 and \
+                    any(t[0] == "একজন"
+                        for t in tokens[:i]):
+                _one44z("", "একজন একবারই বসে, শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw in EN_VERBS and lp == "ought":
+            _span44z(i - 1, "ought to " + lw,
+                     "ought to + verb হয়।")
+        elif lw in ("bore", "bear") and lp in (
+                "was", "were", "is", "are") and nxt in (
+                "in", "at", "on"):
+            _one44z("born", "was born হয়।")
+        elif lw == "good" and lp in ("more", "most") \
+                and lp2 in ("is", "are", "was", "were",
+                            "be", "seems", "looks",
+                            "feels") and nxt in (
+                "", "than", "now", "today"):
+            _span44z(i - 1,
+                     "better" if lp == "more" else "best",
+                     "more good নয়, better হয়।")
+        elif lw == "most" and nxt.endswith("ly") \
+                and nxt2 == "of" and nxt3 == "all" \
+                and lp != "the":
+            _one44z("the most",
+                    "the most sweetly of all হয়।")
+        elif (lp, lw) in _dup44z and nxt in (
+                "", "yesterday", "today", "tomorrow",
+                "now", "here", "there"):
+            _one44z("", "একই অর্থের দুই শব্দ একসাথে নয়।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
