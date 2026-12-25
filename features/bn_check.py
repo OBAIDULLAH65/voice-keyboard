@@ -17378,7 +17378,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "shall", "should", "is", "are", "was",
                     "were", "has", "have", "had", "do", "does",
                     "did", "be", "been", "being", "am"):
-            _plural = low in _IRREG_PLURAL or (
+            _plural = (low in _IRREG_PLURAL
+                       and not (low == "people"
+                                and _plow == "a")) or (
                 low.endswith("s") and not low.endswith(
                     ("ss", "us", "is"))
                 and low not in EN_PLURAL_WAS_GUARD
@@ -17926,7 +17928,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                          ("rice", "curry"), ("salt", "pepper"),
                          ("macaroni", "cheese"), ("ham", "eggs"),
                          ("law", "order"), ("peace", "quiet"),
-                         ("trial", "error"), ("pros", "cons")):
+                         ("trial", "error"), ("pros", "cons"),
+                         ("truth", "honesty"),
+                         ("slow", "steady")):
                 pass  # singular verb is correct here
             elif not (tokens and tokens[0][0].lower()
                       in ("each", "every", "no")
@@ -17966,6 +17970,7 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low == "and" and (_plow, nlow) in (
                 ("bread", "butter"), ("fish", "chips"),
                 ("rice", "curry"), ("salt", "pepper"),
+                ("truth", "honesty"),
                 ("macaroni", "cheese")) and \
                 _alow in ("are", "were", "have"):
             _v = _after
@@ -21298,24 +21303,34 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "কয়েকজন", "কয়েকটা")}
             if _pw24 in _CLSPL24:
                 _stem24 = None
-                for _suf24 in ("গুলো", "গুলি", "রা"):
+                # 43t: এরা-strip first (লোকেরা->লোক, not
+                # লোকে); fall through if stem unknown
+                # (মেয়েরা->মেয়ে via রা-strip).
+                for _suf24 in ("গুলো", "গুলি", "েরা", "রা"):
                     _suf24 = _norm_bn(_suf24)
                     if _nw24.endswith(_suf24) and \
                             len(_nw24) > len(_suf24) + 1:
                         _cand24 = _nw24[:-len(_suf24)]
+                        # এরা-strip only for person stems
+                        # (লোক/মানুষ); ছেলেরা->ছেল is a verb
+                        # stem, so fall through to রা-strip.
+                        if _suf24 == _norm_bn("েরা") and \
+                                _cand24 not in {
+                                _norm_bn(x) for x in (
+                                "লোক", "মানুষ", "শিক্ষক",
+                                "ছাত্র", "মহিলা", "পুরুষ",
+                                "বন্ধু", "ডাক্তার", "কৃষক",
+                                "শ্রমিক", "নারী", "শিশু",
+                                "অতিথি", "রোগী", "যাত্রী",
+                                "কর্মী", "সদস্য", "নাগরিক",
+                                "রাজা", "রানী", "যুবক",
+                                "নেতা", "বক্তা", "পাঠক",
+                                "দর্শক", "শ্রোতা")}:
+                            continue
                         if bn_checker is not None and \
                                 bn_checker.known(_cand24):
                             _stem24 = _cand24
-                        elif _suf24 == _norm_bn("রা") and \
-                                _nw24.endswith(
-                                    _norm_bn("েরা")):
-                            _cand24 = _nw24[:-len(
-                                _norm_bn("েরা"))]
-                            if bn_checker is not None and \
-                                    bn_checker.known(
-                                        _cand24):
-                                _stem24 = _cand24
-                        break
+                            break
                 if _stem24:
                     _r23(_t24, _stem24, "grammar")
 
@@ -30778,7 +30793,9 @@ def _bn_en_extra_issues(text, tokens):
                 "politics", "economics", "mathematics",
                 "physics", "measles", "headquarters",
                 "years", "months", "days", "hours",
-                "minutes", "weeks", "seconds")
+                "minutes", "weeks", "seconds", "miles",
+                "kilometres", "kilometers", "litres",
+                "liters", "grams", "kilograms")
             if (low.endswith("s")
                     and not low.endswith(("ss", "us", "is"))
                     and low not in _notpl42w
@@ -34757,6 +34774,111 @@ def _teaching_23z_issues(text, tokens):
             _one(0, low + " an", "place an order হয়।")
         if low == "at" and _n(1) == "earliest":
             _one(0, "at the", "at the earliest হয়।")
+    # --- round 43t SMALL: slow and steady win, time and
+    # tide waits, no sooner/hardly/scarcely inversion,
+    # comparatively+comparative, people is, bn জন+রা-
+    # plural (লোকেরা->লোক), bn কেউ...নাই না double neg.
+    # FP: wins/wait, had he come, better alone, a people
+    # is (nation), তিনজন লোক, কেউ আসেনি, question tag না.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "en":
+            if low == "steady" and _n(-2) == "slow" \
+                    and _n(-1) == "and" and _n(1) == "win":
+                _one(1, "wins",
+                     "Slow and steady wins the race হয়।")
+            if low == "tide" and _n(-2) == "time" \
+                    and _n(-1) == "and" and _n(1) == "waits":
+                _one(1, "wait",
+                     "Time and tide wait for none হয়।")
+            _past_part = {
+                "came": "come", "went": "gone",
+                "left": "left", "reached": "reached",
+                "arrived": "arrived", "started": "started",
+                "finished": "finished", "sat": "sat",
+                "stood": "stood", "saw": "seen",
+                "heard": "heard", "entered": "entered",
+                "opened": "opened", "closed": "closed",
+                "began": "begun", "rang": "rung",
+                "fell": "fallen", "spoke": "spoken",
+                "took": "taken", "gave": "given",
+                "ate": "eaten", "drank": "drunk",
+                "wrote": "written", "slept": "slept",
+                "woke": "woken", "returned": "returned",
+                "called": "called", "stopped": "stopped"}
+            if low == "sooner" and _n(-1) == "no" \
+                    and _n(1) in ("he", "she", "they",
+                                  "we", "i") \
+                    and _n(2) in _past_part:
+                _span(1, 2, "had " + _n(1) + " "
+                      + _past_part[_n(2)],
+                      "No sooner had he come than হয়।")
+            if low == "sooner" and _n(-1) == "no" \
+                    and _n(1) in ("he", "she", "they",
+                                  "we", "i") \
+                    and _n(2) == "had":
+                _span(1, 2, "had " + _n(1),
+                      "No sooner had he come than হয়।")
+            if low in ("hardly", "scarcely") \
+                    and _n(1) in ("he", "she", "they",
+                                  "we", "i") \
+                    and _n(2) == "had":
+                _span(1, 2, "had " + _n(1),
+                      "Hardly had he reached when হয়।")
+            if low == "comparatively" and _n(1) in (
+                    "better", "worse", "bigger", "smaller",
+                    "taller", "higher", "lower", "faster",
+                    "slower", "easier", "harder", "stronger",
+                    "weaker", "richer", "poorer", "happier",
+                    "earlier", "later", "greater", "lesser",
+                    "more", "less"):
+                _one(0, "",
+                     "Comparatively-এর সঙ্গে comparative "
+                     "বসে না (better হয়)।")
+            if low == "people" and _n(-1) != "a" \
+                    and _n(1) in ("is", "was", "has"):
+                _one(1, {"is": "are", "was": "were",
+                         "has": "have"}[_n(1)],
+                     "People-এর সঙ্গে are/were বসে।")
+        elif lang == "bn":
+            _jon_pl = {
+                "ছাত্ররা": "ছাত্র", "মেয়েরা": "মেয়ে",
+                "ছেলেরা": "ছেলে", "শিক্ষকরা": "শিক্ষক",
+                "লোকেরা": "লোক", "বন্ধুরা": "বন্ধু",
+                "মানুষেরা": "মানুষ", "শিশুরা": "শিশু",
+                "কর্মীরা": "কর্মী", "শ্রমিকরা": "শ্রমিক",
+                "সদস্যরা": "সদস্য", "নেতারা": "নেতা",
+                "যুবকরা": "যুবক", "মহিলারা": "মহিলা"}
+            if w in _jon_pl and i and \
+                    words[i-1].endswith("জন"):
+                _one(0, _jon_pl[w],
+                     "জন-এর পরে একবচন বসে (তিনজন লোক)।")
+            if w == "না" and i and words[i-1] in (
+                    "নাই", "নেই", "নি") and any(
+                    x in ("কেউ", "কিছু", "কখনো",
+                          "কোথাও", "কোনো")
+                    for x in words[:i]) and "," not in \
+                    text[tokens[i-1][2]:st] and "?" not in \
+                    text[tokens[i-1][2]:st]:
+                _one(0, "",
+                     "দ্বৈত না বসে না (কেউ আসেনি হয়)।")
 
     return issues
 
