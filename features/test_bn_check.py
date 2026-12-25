@@ -21050,6 +21050,50 @@ def test_round41w_religious_big_writing_cycle4():
         c.set_languages([])
 
 
+def test_round41x_small():
+    # Round 41x small: each/either of the + singular,
+    # both of them was, many a student were, in hurry,
+    # travelled by a train, came by walk, made a
+    # discussion, did a speech (all unflagged pre).
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Each of the student was present.",
+                 "students"),
+                ("Either of the book is fine.", "books"),
+                ("Both of them was present.", "were"),
+                ("Both of the students has books.", "have"),
+                ("Many a student were absent.", "was"),
+                ("Many a teachers are present.", "teacher"),
+                ("She is in hurry.", "a hurry"),
+                ("We travelled by a train to Dhaka.", ""),
+                ("She came by walk.", "on foot"),
+                ("We made a discussion.", "had"),
+                ("She did a speech at school.", "gave")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "Each of the students was present.",
+                "One of the days was sunny.",
+                "Both of them were present.",
+                "Many a student was absent.",
+                "She is in a hurry.",
+                "He stood by a bus stop.",
+                "He stood by a bus.",
+                "He travelled by a red bus.",
+                "She went on foot.",
+                "He gave a speech.",
+                "She made a speech.",
+                "We had a discussion.",
+                "Hurry up, please.",
+                "None of the rest was ready.",
+                "One of the first students came."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

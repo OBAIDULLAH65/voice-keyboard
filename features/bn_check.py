@@ -18955,6 +18955,96 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "time", "way", "day", "side", "end"):
                     _r23(_nn23, _r23_pluralize(_nn23[0].lower()),
                          "grammar")
+            # Round 41x: each/either/neither/any/none/one of
+            # the + singular countable -> plural (each of the
+            # student); uncountable/time nouns never flag.
+            if _low23 in ("each", "either", "neither", "any",
+                          "none", "one") and _nl23 == "of" \
+                    and _n2l23 == "the" and _i23 + 3 < len(tokens):
+                _nn23 = tokens[_i23 + 3]
+                _nnl23 = _nn23[0].lower()
+                if not _r23_plural(_nnl23) \
+                        and _nnl23 not in EN_UNCOUNTABLE_BASE \
+                        and _nnl23 not in (
+                            "time", "way", "day", "side", "end",
+                            "rest", "same", "other", "first",
+                            "last", "best", "worst") \
+                        and _nnl23 not in _R23_BE \
+                        and not _sent_break(_n2_23, _nn23):
+                    _r23(_nn23, _r23_pluralize(_nnl23),
+                         "grammar")
+            # both of them/us/you + was/is/has -> were/are/have;
+            # both of the + plural noun + was/is/has likewise.
+            if _low23 == "both" and _nl23 == "of":
+                _vb23 = None
+                if _n2l23 in ("them", "us", "you") \
+                        and _i23 + 3 < len(tokens):
+                    _vb23 = tokens[_i23 + 3]
+                elif _n2l23 == "the" and _i23 + 4 < len(tokens) \
+                        and _r23_plural(
+                            tokens[_i23 + 3][0].lower()):
+                    _vb23 = tokens[_i23 + 4]
+                if _vb23 is not None and _vb23[0].lower() in (
+                        "was", "is", "has"):
+                    _r23(_vb23, {"was": "were", "is": "are",
+                                 "has": "have"}[
+                                     _vb23[0].lower()],
+                         "grammar")
+            # many a + plural -> singular; many a + singular
+            # + were/are/have -> was/is/has.
+            if _low23 == "many" and _nl23 == "a" \
+                    and _n2_23 is not None:
+                if _r23_plural(_n2l23):
+                    _r23(_n2_23, _r23_singularize(_n2l23),
+                         "grammar")
+                elif _i23 + 3 < len(tokens):
+                    _vb23 = tokens[_i23 + 3]
+                    if _vb23[0].lower() in ("were", "are",
+                                            "have"):
+                        _r23(_vb23, {"were": "was",
+                                     "are": "is",
+                                     "have": "has"}[
+                                         _vb23[0].lower()],
+                             "grammar")
+            # in hurry -> in a hurry.
+            if _low23 == "hurry" and _pl23 == "in":
+                _r23(_t23, "a hurry", "grammar")
+            # travel verb + by a/an + transport -> by transport
+            # (stood by a bus = beside, never flags; by a bus
+            # stop guarded). Travel verb + by walk -> on foot.
+            _travel23 = ("travel", "travelled", "traveled",
+                         "come", "came", "comes", "go", "went",
+                         "goes", "going", "arrive", "arrived",
+                         "return", "returned", "leave", "left",
+                         "reach", "reached")
+            if _low23 in ("a", "an") and _pl23 == "by" \
+                    and _i23 >= 2 and tokens[_i23 - 2][0].lower() \
+                    in _travel23 and _nl23 in (
+                        "bus", "train", "car", "plane", "boat",
+                        "rickshaw", "taxi", "launch", "steamer",
+                        "bicycle", "cycle", "aeroplane",
+                        "airplane", "tram", "ferry") \
+                    and _n2l23 not in ("stop", "station",
+                                       "stand", "driver",
+                                       "park"):
+                _r23span(_s23, _e23 + 1, "", "article")
+            if _low23 == "by" and _nl23 == "walk" \
+                    and _pl23 in _travel23:
+                _r23span(_s23, _n23[2], "on foot", "grammar")
+            # did/made a discussion -> had; did a speech/
+            # lecture -> gave (made a speech stays correct).
+            if _low23 in ("did", "made", "do", "make", "does",
+                          "makes") and _nl23 in ("a", "an") \
+                    and _n2l23 == "discussion":
+                _r23(_t23, {"did": "had", "made": "had",
+                            "do": "have", "make": "have",
+                            "does": "has", "makes": "has"}[_low23],
+                     "grammar")
+            if _low23 in ("did", "do", "does") \
+                    and _nl23 in ("a", "an") and _n2l23 in (
+                        "speech", "lecture"):
+                _r23(_t23, {"did": "gave", "do": "give",
+                            "does": "gives"}[_low23], "grammar")
             # most/some/all/none of + bare plural -> of the
             if _low23 in ("most", "some", "all", "none", "many",
                           "much", "few", "several") \
