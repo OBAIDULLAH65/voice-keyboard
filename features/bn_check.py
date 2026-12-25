@@ -7252,7 +7252,7 @@ EN_VERBS = {
     "sell": "sells", "send": "sends", "learn": "learns",
     "watch": "watches", "teach": "teaches", "study": "studies",
     "love": "loves", "hate": "hates", "wish": "wishes",
-    "hope": "hopes", "look": "looks", "seem": "seems", "lead": "leads",
+    "hope": "hopes", "look": "looks", "seem": "seems",
     # Round 4: more common verbs for noun-subject agreement,
     # modal/to/did form checks and tense rules.
     "bark": "barks", "sing": "sings", "cook": "cooks",
@@ -39773,12 +39773,13 @@ def _teaching_23z_issues(text, tokens):
                     severity="warning",
                     explanation="two days ago হয়, "
                                 "before নয়।"))
-        elif lw in EN_VERBS and lp.endswith("s") and \
+        elif (lw in EN_VERBS or lw == "lead") and \
+                lp.endswith("s") and \
                 lp2 in ("the", "these", "those") and \
                 lp3 == "of" and i >= 4 and \
                 words[i - 4].lower() in ("either",
                                          "neither"):
-            _one45j(EN_VERBS[lw],
+            _one45j(EN_VERBS.get(lw, "leads"),
                     "either/neither of-এর পরে "
                     "singular verb হয় (leads)।")
 
