@@ -29794,6 +29794,166 @@ def _bn_en_extra_issues(text, tokens):
                 "earn","win","pass","graduate"):
             _swap(1, "to", "Ready to go বসে, "
                   "ready for go নয়।")
+
+    # --- round 42q BIG-WRITING religious cycle5:
+    # keep silence, in loud voice, togetherly/joyly,
+    # believe/faith on, very much + adjective, May
+    # Allah grants, a kind hearted man, modal+thanks,
+    # must to respect; bn আগামী শুক্রবারে, জন্যে,
+    # কামনা করা যাচ্ছে, হজ্ব. Guards: maintain silence,
+    # in a loud voice, faith on earth (locative list),
+    # very much appreciated, kind hearted predicate,
+    # শুক্রবারে habitual, করা যাচ্ছে না, দেখা যাচ্ছে.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n42q(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _t42q(k, i=i):
+            return (tokens[i+k]
+                    if i+k < len(tokens) else None)
+        def _swap42q(k, sug, expl):
+            t = _t42q(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        def _drop42q(k, expl):
+            t = _t42q(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        prev42q = words[i-1].lower() if i else ""
+        if lang == "en":
+            if low in ("keep", "keeps", "kept",
+                       "keeping") and \
+                    _n42q(1) == "silence":
+                _swap42q(1, "silent",
+                         "Keep silent বসে, "
+                         "keep silence নয়।")
+            if low == "in" and _n42q(1) in (
+                    "loud", "soft", "low", "high",
+                    "clear", "deep") and \
+                    _n42q(2) == "voice":
+                _swap42q(1, "a " + _n42q(1),
+                         "In a loud voice বসে।")
+            if low in ("togetherly", "joyly",
+                       "sadlyly", "happilyly",
+                       "quicklyly", "slowlyly"):
+                _swap42q(0, {"togetherly": "together",
+                             "joyly": "joyfully",
+                             "sadlyly": "sadly",
+                             "happilyly": "happily",
+                             "quicklyly": "quickly",
+                             "slowlyly": "slowly"}[low],
+                         "এই -ly রূপটি হয় না।")
+            if low in ("believe", "believes",
+                       "believed", "believing",
+                       "faith") and _n42q(1) == "on" \
+                    and _n42q(2) in (
+                        "god", "allah", "you", "him",
+                        "her", "them", "me", "us",
+                        "myself", "yourself",
+                        "himself", "herself",
+                        "themselves", "fate", "luck",
+                        "destiny", "humanity"):
+                _swap42q(1, "in",
+                         "Believe in / faith in বসে।")
+            if low == "very" and _n42q(1) == "much" \
+                    and _n42q(2) in (
+                        "interesting", "inspiring",
+                        "beautiful", "important",
+                        "happy", "sad", "good", "bad",
+                        "difficult", "easy", "useful",
+                        "popular", "famous", "kind",
+                        "helpful", "exciting",
+                        "boring", "dangerous"):
+                _drop42q(1, "Very interesting বসে, "
+                            "much বাড়তি।")
+            if low == "may" and _n42q(1) in (
+                    "god", "allah", "he", "she",
+                    "they", "we") and _n42q(2) in (
+                        "grants", "blesses", "gives",
+                        "helps", "protects", "forgives",
+                        "rewards", "guides", "keeps",
+                        "succeeds", "prospers"):
+                _swap42q(2, {"grants": "grant",
+                             "blesses": "bless",
+                             "gives": "give",
+                             "helps": "help",
+                             "protects": "protect",
+                             "forgives": "forgive",
+                             "rewards": "reward",
+                             "guides": "guide",
+                             "keeps": "keep",
+                             "succeeds": "succeed",
+                             "prospers": "prosper"}
+                         [_n42q(2)],
+                         "May Allah grant বসে, "
+                         "grants নয়।")
+            if low in ("kind", "religious", "soft",
+                       "warm", "cold", "open",
+                       "narrow", "broad", "well",
+                       "good", "bad", "hard",
+                       "light") and _n42q(1) in (
+                           "hearted", "minded",
+                           "spoken", "known",
+                           "looking", "working",
+                           "tempered") and \
+                    prev42q in ("a", "an", "the",
+                                "very", "so") and \
+                    _n42q(2) and _n42q(2) not in (
+                        "and", "but", "or"):
+                t2 = _t42q(1)
+                if t2 and "-" not in text[en:t2[1]]:
+                    issues.append(_issue(
+                        st, t2[2],
+                        text[st:t2[2]], "grammar",
+                        "en",
+                        [low + "-" + _n42q(1)],
+                        severity="warning",
+                        explanation="বিশেষণের আগে "
+                                    "hyphen বসে: "
+                                    "kind-hearted man।"))
+            if low in ("should", "would", "can",
+                       "could", "must", "will",
+                       "shall") and \
+                    _n42q(1) == "thanks":
+                _swap42q(1, "thank",
+                         "Should thank বসে, "
+                         "thanks নয়।")
+            if low == "must" and _n42q(1) == "to" \
+                    and _n42q(2) in (
+                        "respect", "obey", "follow",
+                        "honour", "honor", "love",
+                        "help", "serve", "remember"):
+                _drop42q(1, "Must respect বসে, "
+                            "must to নয়।")
+        if lang == "bn":
+            if w in ("আগামী", "গত") and \
+                    _n42q(1) in (
+                        "শুক্রবারে", "শনিবারে",
+                        "রবিবারে", "সোমবারে",
+                        "মঙ্গলবারে", "বুধবারে",
+                        "বৃহস্পতিবারে"):
+                _swap42q(1, words[i+1][:-1],
+                         "আগামী শুক্রবার বসে, "
+                         "শুক্রবারে নয়।")
+            if w == "জন্যে":
+                _swap42q(0, "জন্য",
+                         "লেখায় জন্য বসে, "
+                         "জন্যে নয়।")
+            if w in ("হজ্ব", "হজ্বে", "হজ্বের",
+                     "হজ্বকে"):
+                _swap42q(0, {"হজ্ব": "হজ",
+                             "হজ্বে": "হজে",
+                             "হজ্বের": "হজের",
+                             "হজ্বকে": "হজকে"}[w],
+                         "মানক বানান হজ।")
     return issues
 
 
