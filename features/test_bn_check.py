@@ -25044,6 +25044,96 @@ def test_round44i_office_cycle8():
         c.set_languages([])
 
 
+def test_round44j_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He passed out from Dhaka "
+                 "University.", "graduated from"),
+                ("She passed out of school last "
+                 "year.", "graduated from"),
+                ("I am a pass out of this college.",
+                 "graduate"),
+                ("Please clarify my doubt.",
+                 "clear up"),
+                ("He is residing at Dhaka.", "in"),
+                ("I was born at Dhaka.", "in"),
+                ("He took a rent house.", "rented"),
+                ("He is not picking my call.",
+                 "answering"),
+                ("She cut the call.", "hung up"),
+                ("The line is busy engaged.", ""),
+                ("He is in a meeting now only.", ""),
+                ("I am very much thankful to you.",
+                 ""),
+                ("She died with fever.", "of"),
+                ("She is suffering with a cold.",
+                 "from"),
+                ("He is ill from fever.", "with"),
+                ("I know him from childhood.",
+                 "since"),
+                ("I will go tomorrow morning early.",
+                 "early morning"),
+                ("She woke up early morning.",
+                 "early in the morning"),
+                ("He slept late night.",
+                 "late at night"),
+                ("I take bath in the morning.",
+                 "a bath"),
+                ("He brushes his teeth daily "
+                 "morning.", "every"),
+                ("He wears a shirt and pant.",
+                 "pants"),
+                ("He wore a spectacle.",
+                 "spectacles"),
+                ("She opened her shoes.",
+                 "took off"),
+                ("He tied his shoe lace.",
+                 "shoelace"),
+                ("He dare not to go.", ""),
+                ("সে ফোন ধরছে না ধরছে।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He graduated from Dhaka "
+                "University.",
+                "Please clear up my doubt.",
+                "He is residing in Dhaka.",
+                "I was born in Dhaka.",
+                "He took a rented house.",
+                "He is not answering my call.",
+                "She hung up.",
+                "The line is busy.",
+                "He is in a meeting now.",
+                "I am very thankful to you.",
+                "She died of fever.",
+                "She is suffering from a cold.",
+                "He is ill with fever.",
+                "I have known him since childhood.",
+                "I will go early tomorrow morning.",
+                "She woke up early in the morning.",
+                "He slept late at night.",
+                "I take a bath in the morning.",
+                "He brushes his teeth every "
+                "morning.",
+                "He wears a shirt and pants.",
+                "He wore spectacles.",
+                "She took off her shoes.",
+                "He tied his shoelace.",
+                "He dare not go.",
+                "সে ফোন ধরছে না।",
+                "She is my own sister.",
+                "Please give me a ring tomorrow.",
+                "She is known to me.",
+                "Please do the needful."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
