@@ -20311,6 +20311,31 @@ def test_round41c_religious_big_writing_cycle3():
         c.set_languages([])
 
 
+def test_round41d_small_phonetic():
+    # Round 41d small: মাতৃভাসা unflagged pre; en phonetic
+    # nite/laf/enuf/coff/altho/thruout wrong top1 pre;
+    # অপরাহ্ন→অপরাহ্ণ curated already; valid lite/rite clean.
+    c = get_checker()
+    try:
+        for bad, good in (("মাতৃভাসা", "মাতৃভাষা"),
+                          ("মাতৃভাসায়", "মাতৃভাষায়"),
+                          ("nite", "night"), ("laf", "laugh"),
+                          ("enuf", "enough"), ("coff", "cough"),
+                          ("altho", "although"),
+                          ("thruout", "throughout")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("মাতৃভাষায় কথা বলি। অপরাহ্ণে সভা, "
+                     "পূর্বাহ্ণে কাজ শেষ। মধ্যাহ্নে বিশ্রাম।",
+                     "A lite meal and a rite of passage "
+                     "at night, laugh enough."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

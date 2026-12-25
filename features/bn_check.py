@@ -4681,6 +4681,10 @@ BN_KNOWN_MISSPELLINGS = {
     "মুসল্লিগনকে": "মুসল্লিগণকে",
     "মুসল্লিগনের": "মুসল্লিগণের",
     "ঈদগা": "ঈদগাহ", "মুনাযাত": "মোনাজাত",
+    # Round 41d small: ষ written স in মাতৃভাষা compound,
+    # unflagged pre.
+    "মাতৃভাসা": "মাতৃভাষা", "মাতৃভাসায়": "মাতৃভাষায়",
+    "মাতৃভাসার": "মাতৃভাষার",
     "চাদে": "চাঁদে", "চাদের": "চাঁদের",
     "হাটুর": "হাঁটুর", "হাটুতে": "হাঁটুতে",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
@@ -7003,6 +7007,11 @@ EN_KNOWN_MISSPELLINGS = {
     # top1 pre (musition/optition/magition).
     "musition": "musician", "optition": "optician",
     "magition": "magician",
+    # Round 41d small: phonetic -ough/-ight spellings,
+    # wrong top1 pre; valid lite/rite never mapped.
+    "nite": "night", "laf": "laugh", "enuf": "enough",
+    "coff": "cough", "altho": "although",
+    "thruout": "throughout",
     # Round 41b small: silent g/t dropped (-ign, -isten),
     # wrong top1 pre; valid sine/dam/tom never mapped.
     "desine": "design", "asine": "assign",
