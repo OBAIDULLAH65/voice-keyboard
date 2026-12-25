@@ -40354,6 +40354,301 @@ def _teaching_23z_issues(text, tokens):
             _one45o("", "enter the ward হয়, "
                     "enter in নয়।")
 
+    # --- round 45p SMALL: probe 117 bn/en, 13 missed.
+    # en a black pant, indirect-question inversion
+    # (know where does he live), age years w/o old,
+    # pronoun+born w/o was, interesting in (person),
+    # look the picture, searching my key / a job.
+    # bn এবং ও double conjunction, যিনি...সে->তিনি,
+    # যাঁর...তার->তাঁর, কোন+noun+negative->কোনো,
+    # যদি present+conditional and
+    # যদি habitual+future tense mismatch.
+    _low45p = [x.lower() for x in words]
+    _bnw45p = [_norm_bn(x) for x in words]
+    _COND45p = {"যেতাম": "যাব", "খেতাম": "খাব",
+                "করতাম": "করব", "বলতাম": "বলব",
+                "আসতাম": "আসব", "দিতাম": "দেব",
+                "নিতাম": "নেব", "হতাম": "হব",
+                "থাকতাম": "থাকব", "পড়তাম": "পড়ব",
+                "দেখতাম": "দেখব", "শুনতাম": "শুনব",
+                "লিখতাম": "লিখব", "কিনতাম": "কিনব",
+                "পারতাম": "পারব", "চাইতাম": "চাইব"}
+    _FUT45p = {v: k for k, v in _COND45p.items()}
+    _PRES45p = {_norm_bn(x) for x in (
+        "আসে", "যায়", "করে", "বলে", "খায়", "হয়",
+        "থাকে", "পড়ে", "দেখে", "শোনে", "লেখে",
+        "কেনে", "পারে", "চায়", "দেয়", "নেয়", "আসেন",
+        "যান", "করেন", "বলেন", "হন", "থাকেন",
+        "পড়েন", "দেখেন", "শোনেন", "লেখেন", "পারেন",
+        "চান", "দেন", "নেন", "খান", "বলো", "আসো",
+        "যাও", "করো", "খাও", "থাকো", "পড়ো",
+        "দেখো", "শোনো", "লেখো", "পারো", "চাও",
+        "দাও", "নাও", "হও")}
+    _HAB45p = {_norm_bn(x) for x in (
+        "আসত", "যেত", "করত", "বলত", "খেত", "হত",
+        "থাকত", "পড়ত", "দেখত", "শুনত", "লিখত",
+        "কিনত", "পারত", "চাইত", "দিত", "নিত",
+        "আসতেন", "যেতেন", "করতেন", "বলতেন",
+        "খেতেন", "হতেন", "থাকতেন", "পড়তেন",
+        "দেখতেন", "শুনতেন", "লিখতেন", "দিতেন",
+        "নিতেন")}
+    _PERSON45p = {_norm_bn(x) for x in (
+        "মানুষ", "ছাত্র", "শিক্ষক", "লোক", "মেয়ে",
+        "ছেলে", "বন্ধু", "শিশু", "নারী", "পুরুষ",
+        "কর্মী", "রোগী", "ছাত্রী", "মহিলা", "ভদ্রলোক")}
+    _NEG45p = {_norm_bn(x) for x in (
+        "আসেনি", "যায়নি", "করেনি", "হয়নি", "নেই",
+        "নাই", "পারেনি", "খায়নি", "দেখেনি", "বলেনি",
+        "শোনেনি", "পড়েনি", "লেখেনি", "দেয়নি",
+        "নেয়নি", "থাকেনি", "জানেনি", "চেনেনি",
+        "বোঝেনি", "আসেননি", "করেননি")}
+    _KONNOUN45p = _PERSON45p | {_norm_bn(x) for x in (
+        "বই", "কাজ", "দিন", "সময়", "জায়গা", "কথা",
+        "সমস্যা", "উপায়", "কারণ", "খবর", "চিঠি",
+        "গ্রাম", "শহর", "স্কুল", "অফিস", "ঘর", "টাকা")}
+
+    def _verbs45p(base):
+        if base.endswith(("s", "x", "z", "ch", "sh")):
+            return base + "es"
+        if base.endswith("y") and base[-2:-1] \
+                not in "aeiou":
+            return base[:-1] + "ies"
+        if base == "have":
+            return "has"
+        return base + "s"
+
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45p[i]
+        lp = _low45p[i - 1] if i else ""
+        lp2 = _low45p[i - 2] if i > 1 else ""
+        nxt = _low45p[i + 1] \
+            if i + 1 < len(tokens) else ""
+        nxt2 = _low45p[i + 2] \
+            if i + 2 < len(tokens) else ""
+        nxt3 = _low45p[i + 3] \
+            if i + 3 < len(tokens) else ""
+
+        def _one45p(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        def _span45p(j, sug, expl, i=i):
+            t0, t1 = tokens[i], tokens[j]
+            if not any(x.start < t1[2]
+                       and x.end > t0[1]
+                       for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t0[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45p[i]
+            bp = _bnw45p[i - 1] if i else ""
+            bnxt = _bnw45p[i + 1] \
+                if i + 1 < len(tokens) else ""
+            if bw == _norm_bn("ও") \
+                    and bp == _norm_bn("এবং"):
+                _one45p("", "এবং ও একসাথে নয়, "
+                        "শুধু এবং।")
+            elif bw == _norm_bn("এবং") \
+                    and bp == _norm_bn("ও"):
+                _one45p("", "ও এবং একসাথে নয়, "
+                        "শুধু ও।")
+            elif bw == _norm_bn("সে") \
+                    and _norm_bn("যিনি") in _bnw45p[:i] \
+                    and _norm_bn("তিনি") \
+                    not in _bnw45p[:i] \
+                    and bnxt in {_norm_bn(x) for x in (
+                        "আমার", "তোমার", "আপনার",
+                        "তার", "তাঁর", "একজন", "খুব",
+                        "এখন", "আগামীকাল", "গতকাল")}:
+                _one45p(_norm_bn("তিনি"),
+                        "যিনি থাকলে তিনি হয়, সে নয়।")
+            elif bw == _norm_bn("তার") \
+                    and _norm_bn("যাঁর") in _bnw45p[:i]:
+                _one45p(_norm_bn("তাঁর"),
+                        "যাঁর থাকলে তাঁর হয়।")
+            elif bw == _norm_bn("তাকে") \
+                    and _norm_bn("যাঁকে") in _bnw45p[:i]:
+                _one45p(_norm_bn("তাঁকে"),
+                        "যাঁকে থাকলে তাঁকে হয়।")
+            elif bw == _norm_bn("কোন") \
+                    and bnxt in _KONNOUN45p \
+                    and any(x in _NEG45p
+                            for x in _bnw45p) \
+                    and "?" not in text \
+                    and _norm_bn("তা") not in _bnw45p \
+                    and _norm_bn("সেটা") not in _bnw45p:
+                _one45p(_norm_bn("কোনো"),
+                        "না-বোধক বাক্যে কোনো হয়, "
+                        "কোন নয়।")
+            elif bw in {_norm_bn(k) for k in _COND45p} \
+                    and _norm_bn("যদি") in _bnw45p[:i] \
+                    and any(x in _PRES45p
+                            for x in _bnw45p[:i]) \
+                    and not any(x in _HAB45p
+                                for x in _bnw45p[:i]):
+                _one45p(_norm_bn(_COND45p.get(
+                    w, _COND45p.get(bw, ""))),
+                    "যদি + বর্তমান থাকলে ভবিষ্যৎ "
+                    "হয় (যদি আসে, যাব)।")
+            elif bw in {_norm_bn(k) for k in _FUT45p} \
+                    and _norm_bn("যদি") in _bnw45p[:i] \
+                    and any(x in _HAB45p
+                            for x in _bnw45p[:i]) \
+                    and not any(x in _PRES45p
+                                for x in _bnw45p[:i]):
+                _one45p(_norm_bn(_FUT45p.get(
+                    w, _FUT45p.get(bw, ""))),
+                    "যদি + অতীত অভ্যাস থাকলে "
+                    "-তাম হয় (যদি আসত, যেতাম)।")
+            continue
+        if lang != "en":
+            continue
+        if lw in ("pant", "trouser") and nxt not in (
+                "leg", "legs", "suit", "suits",
+                "size", "sizes", "press", "pocket",
+                "pockets", "cuff", "cuffs", "hem",
+                "hems", "crease", "material",
+                "fabric", "cloth", "length",
+                "waist", "belt", "button", "zip",
+                "hanger"):
+            if lp in ("a", "an"):
+                t0 = tokens[i - 1]
+                if not any(x.start < en
+                           and x.end > t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t0[1], en, text[t0[1]:en],
+                        "grammar", lang,
+                        [lw + "s"], severity="warning",
+                        explanation="pants/trousers "
+                        "হয়, a pant নয়।"))
+            elif lp2 in ("a", "an") and lp.isalpha():
+                t0 = tokens[i - 2]
+                if not any(x.start < en
+                           and x.end > t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t0[1], en, text[t0[1]:en],
+                        "grammar", lang,
+                        [lp + " " + lw + "s"],
+                        severity="warning",
+                        explanation="black pants হয়, "
+                        "a black pant নয়।"))
+        elif lw in ("where", "what", "when", "why",
+                    "how", "who") and i > 0 \
+                and nxt in ("does", "do", "did") \
+                and nxt2 in ("he", "she", "it", "they",
+                             "you", "we") \
+                and nxt3.isalpha() \
+                and any(x in (
+                    "know", "knows", "knew", "ask",
+                    "asked", "asks", "tell", "tells",
+                    "told", "understand", "remember",
+                    "wonder", "explain", "say", "says",
+                    "said", "check", "see", "find")
+                    for x in _low45p[:i]):
+            if nxt == "did":
+                _vf45p = _en_past_of(nxt3)
+            elif nxt2 in ("he", "she", "it"):
+                _vf45p = _verbs45p(nxt3)
+            else:
+                _vf45p = nxt3
+            if _vf45p:
+                _span45p(i + 3,
+                         lw + " " + nxt2 + " " + _vf45p,
+                         "ভেতরের প্রশ্নে where he "
+                         "lives হয়, where does he "
+                         "live নয়।")
+        elif lw in ("where", "what", "when", "why",
+                    "how") and i > 0 \
+                and nxt in ("does", "did") \
+                and nxt2 == "the" and nxt3.isalpha() \
+                and i + 4 < len(tokens) \
+                and _low45p[i + 4].isalpha() \
+                and any(x in (
+                    "know", "knows", "knew", "ask",
+                    "asked", "asks", "tell", "tells",
+                    "told", "understand", "remember",
+                    "wonder", "explain", "say", "says",
+                    "said", "check", "see", "find")
+                    for x in _low45p[:i]):
+            _vb45p = _low45p[i + 4]
+            _vf45p = _en_past_of(_vb45p) \
+                if nxt == "did" else _verbs45p(_vb45p)
+            if _vf45p:
+                _span45p(i + 4,
+                         lw + " the " + nxt3 + " "
+                         + _vf45p,
+                         "ভেতরের প্রশ্নে when the "
+                         "train leaves হয়।")
+        elif lw == "years" and nxt == "" \
+                and ((lp2 in ("am", "is", "are",
+                              "was", "were")
+                      and lp in (
+                    "one", "two", "three", "four",
+                    "five", "six", "seven", "eight",
+                    "nine", "ten", "eleven", "twelve",
+                    "thirteen", "fourteen", "fifteen",
+                    "sixteen", "seventeen", "eighteen",
+                    "nineteen", "twenty", "thirty",
+                    "forty", "fifty", "sixty",
+                    "seventy", "eighty", "ninety"))
+                     or (lp in ("am", "is", "are",
+                                 "was", "were")
+                         and i > 0 and any(
+                             ch.isdigit() for ch in
+                             text[tokens[i - 1][2]:st]))):
+            _one45p("years old",
+                    "বয়স বললে years old হয়।")
+        elif lw == "born" and lp in (
+                "i", "he", "she", "it", "we", "they",
+                "you"):
+            _one45p("were born" if lp in (
+                        "we", "they", "you")
+                    else "was born",
+                    "was born হয়, শুধু born নয়।")
+        elif lw == "interesting" and nxt in ("in", "to") \
+                and not (nxt == "to" and nxt2 in (
+                    "note", "see", "read", "know",
+                    "watch", "hear")) \
+                and lp in ("am", "is", "are", "was",
+                           "were", "very", "so",
+                           "really", "quite") \
+                and any(x in ("i", "he", "she", "we",
+                              "they", "you")
+                        for x in _low45p[max(0, i - 4):i]):
+            _one45p("interested",
+                    "মানুষের ক্ষেত্রে interested "
+                    "in হয়।")
+        elif lw in ("look", "looks", "looked",
+                    "looking") and nxt in (
+                "the", "this", "that") and nxt2 in (
+                "picture", "photo", "board", "map",
+                "sky", "window", "door", "book",
+                "page", "screen", "chart", "diagram",
+                "image", "painting", "clock",
+                "calendar", "notice", "sign"):
+            _one45p(lw + " at",
+                    "look at the picture হয়।")
+        elif lw in ("search", "searches", "searched",
+                    "searching") and (
+                (nxt in ("my", "his", "her", "their",
+                         "our", "your") and nxt2 in (
+                    "key", "keys", "phone", "wallet",
+                    "passport", "glasses", "pen"))
+                or (nxt in ("a", "an")
+                    and nxt2 == "job")):
+            _one45p(lw + " for",
+                    "search for হয়, শুধু search "
+                    "নয়।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
