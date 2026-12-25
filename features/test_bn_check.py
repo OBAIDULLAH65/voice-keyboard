@@ -20757,6 +20757,55 @@ def test_round41p_small_invariant_verbs():
         c.set_languages([])
 
 
+def test_round41q_legal_big_writing_cycle4():
+    # Round 41q legal big-writing cycle4: নোটিস and
+    # দলিলে সাক্ষর করেছেন unflagged pre; en two witness /
+    # many student unflagged pre.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("আইনি নোটিস পাঠানো হয়েছে।", "নোটিশ"),
+                ("নোটিসটি পেয়েছেন কি?", "নোটিশটি"),
+                ("দলিলে সাক্ষর করেছেন।", "স্বাক্ষর"),
+                ("চুক্তিতে সাক্ষর করা হয়েছে।", "স্বাক্ষর"),
+                ("দলিলে সাক্ষর করার সময় সাক্ষী ছিলেন।",
+                 "স্বাক্ষর"),
+                ("Two witness were present.", "witnesses"),
+                ("Many student came to court.", "students"),
+                ("Several lawyer signed the deed.",
+                 "lawyers"),
+                ("Two child played outside.", "children"),
+                ("Three copy were filed.", "copies")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in (
+                "আইনি নোটিশ। আমার মক্কেলের পক্ষে জানানো "
+                "যাচ্ছে যে, আপনি গত মাসে চুক্তি ভঙ্গ "
+                "করেছেন। আগামী সাত দিনের মধ্যে ক্ষতিপূরণ "
+                "না দিলে আপনার বিরুদ্ধে মামলা দায়ের করা "
+                "হবে। দলিলে স্বাক্ষর করার সময় দুইজন সাক্ষী "
+                "উপস্থিত ছিলেন।",
+                "তিনি সাক্ষর ব্যক্তি। সাক্ষরতা হার বেড়েছে।",
+                "থানায় অভিযোগ দায়ের করা হয়েছে। তদন্ত "
+                "কর্মকর্তা ঘটনাস্থল পরিদর্শন করেছেন। "
+                "অভিযুক্তকে গ্রেপ্তার করে আদালতে হাজির করা "
+                "হয়েছে। জামিনের আবেদন নামঞ্জুর হয়েছে।",
+                "This legal notice is hereby served upon "
+                "you for breach of contract. The agreement "
+                "was signed in the presence of two "
+                "witnesses. Please contact our office "
+                "immediately.",
+                "The witness was present. Many people came. "
+                "Two sheep grazed in the field. "
+                "It is a two day course. "
+                "He served a three month notice."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

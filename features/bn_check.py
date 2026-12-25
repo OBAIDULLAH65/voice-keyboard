@@ -4721,6 +4721,10 @@ BN_KNOWN_MISSPELLINGS = {
     # Round 41p small: রংগিন suggested রঙ্গিন (itself wrong).
     "রংগিন": "রঙিন", "রংগিনের": "রঙিনের",
     "রংগিনে": "রঙিনে",
+    # Round 41q legal big-writing cycle4: নোটিস unflagged.
+    "নোটিস": "নোটিশ", "নোটিসটি": "নোটিশটি",
+    "নোটিসে": "নোটিশে", "নোটিসের": "নোটিশের",
+    "নোটিসগুলো": "নোটিশগুলো",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -10825,11 +10829,18 @@ def _rule_issues(text: str, tokens, strict: bool,
             if w == "সাক্ষর" and (
                     _pw in {_norm_bn(x) for x in (
                         "অভিভাবকের", "শিক্ষকের", "অধ্যক্ষের",
-                        "প্রধানের", "আপনার", "তাঁর")}
+                        "প্রধানের", "আপনার", "তাঁর",
+                        # 41q legal: document-locative before
+                        # সাক্ষর (দলিলে/চুক্তিতে সাক্ষর করেছেন).
+                        "দলিলে", "চুক্তিতে", "আবেদনে",
+                        "হলফনামায়", "নথিতে", "কাগজে",
+                        "চিঠিতে", "ফরমে")}
                     or _nw2 in {_norm_bn(x) for x in (
                         "করুন", "দিন", "নিন", "ছাড়া",
                         "করতে", "করে", "করলে", "করলেন",
-                        "করবেন", "করবে", "করল", "করলাম")}
+                        "করবেন", "করবে", "করল", "করলাম",
+                        "করার", "করেছেন", "করেছি",
+                        "করেছে", "করেন", "করছেন")}
                     # 40k factory: সাক্ষর না করলে/করে
                     or (_nw2 == _norm_bn("না")
                         and idx + 2 < len(tokens)
@@ -14975,6 +14986,49 @@ def _rule_issues(text: str, tokens, strict: bool,
                            "heavy", "big") and nlow in (
                     "of", "and", "in", ""))):
             _r18("loss", "homophone")
+        # Round 41q legal: plural quantifier + singular
+        # countable noun (two witness, many student) ->
+        # plural; invariant nouns (sheep/people) excluded.
+        if _plow in (
+                "two", "three", "four", "five", "six",
+                "seven", "eight", "nine", "ten", "eleven",
+                "twelve", "many", "several", "both",
+                "various", "numerous", "few") and low in (
+                _Q41Q := {
+                    "witness": "witnesses",
+                    "student": "students",
+                    "teacher": "teachers",
+                    "worker": "workers",
+                    "child": "children", "man": "men",
+                    "woman": "women", "person": "people",
+                    "lawyer": "lawyers", "judge": "judges",
+                    "officer": "officers",
+                    "member": "members", "day": "days",
+                    "year": "years", "month": "months",
+                    "week": "weeks", "book": "books",
+                    "letter": "letters", "copy": "copies",
+                    "case": "cases",
+                    "document": "documents",
+                    "signature": "signatures",
+                    "page": "pages", "file": "files",
+                    "notice": "notices", "party": "parties",
+                    "plaintiff": "plaintiffs",
+                    "defendant": "defendants",
+                    "employee": "employees",
+                    "customer": "customers",
+                    "village": "villages",
+                    "school": "schools",
+                    "hospital": "hospitals"}) and not (
+                # compound adjective: two day course,
+                # three month notice stay clean.
+                low in ("day", "year", "month", "week")
+                and nlow in (
+                    "course", "workshop", "training",
+                    "leave", "notice", "contract",
+                    "period", "programme", "program",
+                    "event", "trip", "tour", "holiday",
+                    "deadline", "warranty", "guarantee")):
+            _r18(_Q41Q[low], "grammar")
         # sentence-initial Than + pronoun/article -> Then
         if low == "than" and idx == 0 and nlow in (
                 "he", "she", "they", "we", "i", "you",
