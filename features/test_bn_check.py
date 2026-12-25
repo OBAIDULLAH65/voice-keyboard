@@ -19851,6 +19851,72 @@ def test_round40t_small_shoccho_shun():
         c.set_languages([])
 
 
+def test_round40u_book_bigwriting_cycle3():
+    # Round 40u BIG-WRITING book/literature cycle3: original
+    # bn গল্প + en novel excerpt, planted errors; -তো habitual
+    # past (আসতো/হতো/বলতো...) and অধির were unflagged pre.
+    # FP fixes: correct চরপাড়া/রহিমুদ্দিন/করিমুদ্দিন/
+    # নসিমুদ্দিন (bn_extra) and en "a faint smell lingered"
+    # (faint = adjective, smell = noun head) were flagged.
+    # Fresh unseen জীবনী/biography holdout planted 4 bn + 3 en
+    # caught top1, correct versions FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (("আসতো", "আসত"), ("হতো", "হত"),
+                          ("বলতো", "বলত"), ("দিতো", "দিত"),
+                          ("নিতো", "নিত"), ("চাইতো", "চাইত"),
+                          ("পারতো", "পারত"), ("অধির", "অধীর"),
+                          ("নদির", "নদীর"), ("দুরে", "দূরে"),
+                          ("বিষন্নতা", "বিষণ্ণতা"),
+                          ("নদি", "নদী"), ("হচ্ছিলো", "হচ্ছিল"),
+                          ("বল্লেন", "বললেন"),
+                          ("আসছিলো", "আসছিল"),
+                          ("উঠতো", "উঠত"), ("প্রেরনা", "প্রেরণা"),
+                          ("পান্ডুলিপিটি", "পাণ্ডুলিপিটি"),
+                          ("familar", "familiar"),
+                          ("furnature", "furniture"),
+                          ("adressed", "addressed"),
+                          ("distence", "distance"),
+                          ("writter", "writer"),
+                          ("imediate", "immediate"),
+                          ("travellled", "travelled")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("অধ্যায় এক। নদীর ধারে ছোট্ট গ্রামটির নাম "
+                     "ছিল চরপাড়া। সন্ধ্যা নামতেই কুয়াশা ঘনিয়ে "
+                     "আসত, আর দূরে শেয়ালের ডাক শোনা যেত। বৃদ্ধ "
+                     "মাঝি রহিমুদ্দিন নৌকাটি ঘাটে বেঁধে বাড়ির "
+                     "দিকে হাঁটতে লাগলেন। তাঁর চোখে ছিল অদ্ভুত "
+                     "এক বিষণ্ণতা। মিতা খাটে বসে অধীর আগ্রহে "
+                     "অপেক্ষা করতে লাগল। করিমুদ্দিন ও "
+                     "নসিমুদ্দিন তখন উঠোনে বসে ছিলেন।",
+                     "কবি প্রতিদিন ভোরে উঠে নদীর পাড়ে "
+                     "হাঁটতেন। তাঁর কবিতায় ফুটে উঠত গ্রামবাংলার "
+                     "সরল জীবন। তিনি বলতেন, মানুষের দুঃখই তাঁর "
+                     "লেখার প্রেরণা। তাঁর অসমাপ্ত পাণ্ডুলিপিটি "
+                     "আজও যত্নে রাখা আছে জাদুঘরে।",
+                     "Chapter One. The old house stood at the "
+                     "end of the lane, its windows dark and its "
+                     "garden overgrown. Inside, dust covered the "
+                     "furniture, and a faint smell of lavender "
+                     "lingered in the air. On the table lay a "
+                     "letter, addressed to her in her "
+                     "grandmother's careful handwriting.",
+                     "Born in a small village, the writer spent "
+                     "her youth reading by candlelight. Her first "
+                     "novel brought her immediate fame. Though "
+                     "she travelled widely in later years, she "
+                     "always returned to the quiet house where "
+                     "her stories began. A faint smell of old "
+                     "paper lingered in her study."):
+            assert not c.check(good), (good, c.check(good))
+        # Real agreement error still caught after faint fix.
+        iss = c.check("The dog smell bad.")
+        assert iss and iss[0].suggestions[0] == "smells", iss
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

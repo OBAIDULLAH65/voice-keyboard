@@ -4616,6 +4616,11 @@ BN_KNOWN_MISSPELLINGS = {
     # Round 40t small: স্বচ্ছ/মূর্ছা family + প্রাহ্ণ wrong top1 pre.
     "সচ্চ": "স্বচ্ছ", "সচ্চতা": "স্বচ্ছতা", "সচ্চন্দ": "স্বচ্ছন্দ",
     "মূর্চ্চা": "মূর্ছা", "মূর্চ্চিত": "মূর্ছিত", "প্রান্হ": "প্রাহ্ণ",
+    # Round 40u book big-writing cycle3: -তো habitual past and
+    # অধির were unflagged pre (যেতো/করতো/খেতো already taught).
+    "আসতো": "আসত", "হতো": "হত", "বলতো": "বলত",
+    "দিতো": "দিত", "নিতো": "নিত", "চাইতো": "চাইত",
+    "পারতো": "পারত", "অধির": "অধীর",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -16633,7 +16638,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     "different", "difficult",
                                     "easy", "hard", "strong",
                                     "weak", "rich", "poor",
-                                    "famous", "popular"):
+                                    "famous", "popular", "faint",
+                                    "dim", "pale", "vague", "hazy",
+                                    "misty", "gloomy", "still",
+                                    "calm", "gentle", "tender",
+                                    "weary", "lonely", "empty",
+                                    "hollow", "steep", "mere",
+                                    "lone", "sole"):
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
                     [EN_VERBS[nlow]]))
