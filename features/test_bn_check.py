@@ -20371,6 +20371,36 @@ def test_round41e_factory_big_writing_cycle4():
         c.set_languages([])
 
 
+def test_round41f_small_th_dh_shth():
+    # Round 41f small: ঠ/ঢ/ষ্ঠ/ণ্ট written ট/ড/স্ট/ন্ঠ wrong
+    # top1 pre; valid পাট/টিক/ডাকা/ডিল/গারো never mapped.
+    # FP fix: correct British counsellor was flagged.
+    c = get_checker()
+    try:
+        for bad, good in (("আটারো", "আঠারো"),
+                          ("পৃস্টা", "পৃষ্ঠা"),
+                          ("পৃস্টায়", "পৃষ্ঠায়"),
+                          ("পৃস্টার", "পৃষ্ঠার"),
+                          ("গোষ্টি", "গোষ্ঠী"),
+                          ("গোষ্টির", "গোষ্ঠীর"),
+                          ("ডেউ", "ঢেউ"),
+                          ("ডেউয়ের", "ঢেউয়ের"),
+                          ("বন্ঠন", "বণ্টন"),
+                          ("সংগি", "সঙ্গী")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("আঠারো পৃষ্ঠায় গোষ্ঠীর কথা, ঢেউয়ের "
+                     "শব্দে বণ্টন হলো, সঙ্গী এলো। "
+                     "পাটের দাম, টিক চিহ্ন, গারো পাহাড়।",
+                     "The counsellor and counsellors "
+                     "met the counselor."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
