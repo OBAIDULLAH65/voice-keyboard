@@ -4613,6 +4613,9 @@ BN_KNOWN_MISSPELLINGS = {
     "রচনাশৈলি": "রচনাশৈলী", "রচনাশৈলির": "রচনাশৈলীর",
     "মার্কসিট": "মার্কশিট", "মার্কসিটে": "মার্কশিটে",
     "মার্কসিটের": "মার্কশিটের",
+    # Round 40t small: স্বচ্ছ/মূর্ছা family + প্রাহ্ণ wrong top1 pre.
+    "সচ্চ": "স্বচ্ছ", "সচ্চতা": "স্বচ্ছতা", "সচ্চন্দ": "স্বচ্ছন্দ",
+    "মূর্চ্চা": "মূর্ছা", "মূর্চ্চিত": "মূর্ছিত", "প্রান্হ": "প্রাহ্ণ",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -6901,6 +6904,11 @@ EN_KNOWN_MISSPELLINGS = {
     # Round 40q business big-writing cycle3: enquirey wrong
     # top1 pre; correct enquiry/enquiries were FP (en_extra).
     "enquirey": "enquiry",
+    # Round 40t small: -shun for -tion/-sion, no sugg. pre.
+    "educashun": "education", "informashun": "information",
+    "discushun": "discussion", "attenshun": "attention",
+    "directshun": "direction", "productshun": "production",
+    "solushun": "solution",
     "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.

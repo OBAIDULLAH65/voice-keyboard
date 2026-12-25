@@ -19816,6 +19816,41 @@ def test_round40s_education_bigwriting_cycle3():
         c.set_languages([])
 
 
+def test_round40t_small_shoccho_shun():
+    # Round 40t small: bn স্বচ্ছ/মূর্ছা family + প্রাহ্ণ
+    # wrong top1 pre; en -shun for -tion/-sion no sugg. pre.
+    # Correct forms FP 0 (অপরাহ্ণ is standard, not অপরাহ্ন).
+    c = get_checker()
+    try:
+        for bad, good in (("সচ্চ", "স্বচ্ছ"),
+                          ("সচ্চতা", "স্বচ্ছতা"),
+                          ("সচ্চন্দ", "স্বচ্ছন্দ"),
+                          ("মূর্চ্চা", "মূর্ছা"),
+                          ("মূর্চ্চিত", "মূর্ছিত"),
+                          ("প্রান্হ", "প্রাহ্ণ"),
+                          ("ইচ্চা", "ইচ্ছা"),
+                          ("বিদ্দান", "বিদ্বান"),
+                          ("educashun", "education"),
+                          ("informashun", "information"),
+                          ("discushun", "discussion"),
+                          ("attenshun", "attention"),
+                          ("directshun", "direction"),
+                          ("productshun", "production"),
+                          ("solushun", "solution")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("স্বচ্ছ পানিতে মাছ দেখা যায়। স্বচ্ছতা "
+                     "বজায় রাখা সবার দায়িত্ব। প্রাহ্ণে তিনি "
+                     "মূর্ছিত হয়ে পড়লেন। বিদ্বান ব্যক্তি "
+                     "উদ্বেগ প্রকাশ করেননি।",
+                     "Education and information need attention. "
+                     "The discussion found a solution for "
+                     "production and direction."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
