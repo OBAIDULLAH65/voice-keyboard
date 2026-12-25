@@ -19373,6 +19373,31 @@ def test_round40d_sha_sa_ng_small():
         c.set_languages([])
 
 
+def test_round40e_medical_bigwriting_cycle2():
+    # Round 40e medical cycle2: রোগির unflagged, কাসি/
+    # stomache wrong top1 pre; variants বেশী/ঔষধ clean.
+    c = get_checker()
+    try:
+        for bad, good in (("রোগির", "রোগীর"),
+                          ("কাসি", "কাশি"),
+                          ("stomache", "stomach")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "হাসপাতালের জরুরি বিভাগে রোগীকে ভর্তি করা "
+                "হয়েছে। চিকিৎসক পরীক্ষা করে দেখলেন রোগীর "
+                "জ্বর ও সর্দি আছে, রক্তচাপও বেশি। তিনি "
+                "ব্যবস্থাপত্রে ওষুধ লিখে দিলেন। বেশী ঔষধ "
+                "খাওয়া ঠিক নয়।",
+                "The doctor prescribed an antibiotic for "
+                "the patient with stomach pain. A follow-up "
+                "appointment is scheduled next week."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
