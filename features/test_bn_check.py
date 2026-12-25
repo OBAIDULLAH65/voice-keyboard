@@ -19294,6 +19294,60 @@ def test_round40b_ee_agent_small():
         c.set_languages([])
 
 
+def test_round40c_legal_big_writing():
+    # Legal cycle2: original আইনি নোটিশ; taught দেওয়ানী/
+    # বিবাদি/ফৌজদারী/জবানবন্দী/বাদি(+র)/বিবাদির/
+    # আইনজিবির; FP fixes সমন clean + প্রতি, addressee
+    # header takes no genitive; valid রাই/দেওয়ানির clean.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("দেওয়ানী", "দেওয়ানি"),
+                ("ফৌজদারী", "ফৌজদারি"),
+                ("জবানবন্দী", "জবানবন্দি"),
+                ("বাদি", "বাদী"), ("বাদির", "বাদীর"),
+                ("বিবাদি", "বিবাদী"),
+                ("বিবাদির", "বিবাদীর"),
+                ("আইনজিবির", "আইনজীবীর")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        bad_doc = (
+            "আইনি নোটিশ\nপ্রতি, জনাব করিম উদ্দিন।\n"
+            "আইনজিবি জানাচ্ছেন, দেওয়ানী মামলায় বাদি ও "
+            "বিবাদি হাজির হবেন। ফৌজদারী মামলায় জবানবন্দী "
+            "নেওয়া হবে।")
+        flagged = {i.word for i in c.check(bad_doc)}
+        assert {"আইনজিবি", "দেওয়ানী", "বাদি", "বিবাদি",
+                "ফৌজদারী", "জবানবন্দী"} <= flagged, flagged
+        assert "নোটিশ" not in flagged, flagged
+        for good in (
+                "আইনি নোটিশ\nপ্রতি, জনাব করিম উদ্দিন, "
+                "সাং মিরপুর, ঢাকা।\nআমার মক্কেলের পক্ষে "
+                "আইনজীবী হিসেবে জানাচ্ছি যে, আপনি চুক্তির "
+                "শর্ত ভঙ্গ করেছেন। প্রমাণসহ দলিলে আপনার "
+                "স্বাক্ষর রয়েছে। ক্ষতিপূরণ বাবদ সাত দিনের "
+                "মধ্যে টাকা পরিশোধ না করলে দেওয়ানি আদালতে "
+                "মামলা দায়ের করা হবে। আবেদনকারী প্রয়োজনে "
+                "নিষেধাজ্ঞা চাইবেন। অঙ্গীকারনামা অনুযায়ী "
+                "আপনি বাধ্য। শুনানিতে হাজির না হলে একতরফা "
+                "রায় হতে পারে। হলফনামায় বাদী ও বিবাদী "
+                "উভয়ের নাম, সাক্ষীর জবানবন্দি, অভিযুক্তের "
+                "জামিন ও কারাদণ্ডের বিষয় উল্লেখ ছিল। বিচারক "
+                "আপিল খারিজ করে স্থগিতাদেশ দিলেন। ফৌজদারি "
+                "মামলায় সমন ও ওয়ারেন্ট জারি হলো। সমনের কপি "
+                "দেওয়ানির ও ফৌজদারির ফাইলে রাখা হলো। "
+                "রাই শাক খেলাম।",
+                "The affidavit, plaintiff, defendant, "
+                "jurisdiction, negligence, liability, "
+                "injunction, subpoena, testimony, attorney, "
+                "evidence, warrant, appeal, tribunal, "
+                "arbitration and settlement were recorded."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
