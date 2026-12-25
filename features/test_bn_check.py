@@ -20449,6 +20449,35 @@ def test_round41g_office_big_writing_cycle4():
         c.set_languages([])
 
 
+def test_round41h_small_ally_ikoron():
+    # Round 41h small: -ally written -ly/-aly unflagged or
+    # wrong top1 pre; -ীকরণ written -িকরণ wrong top1 pre.
+    # FP fix: correct বেসরকারিকরণ was flagged, now clean.
+    c = get_checker()
+    try:
+        for bad, good in (("সাধারণিকরণ", "সাধারণীকরণ"),
+                          ("traditionly", "traditionally"),
+                          ("additionly", "additionally"),
+                          ("emotionly", "emotionally"),
+                          ("professionly", "professionally"),
+                          ("originly", "originally"),
+                          ("especaly", "especially"),
+                          ("formalys", "formally")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("বেসরকারিকরণের সিদ্ধান্তে সাধারণীকরণ "
+                     "প্রক্রিয়া শুরু হয়েছে। জাতীয় "
+                     "পর্যায়ে আধুনিকীকরণ চলছে।",
+                     "Traditionally, we work "
+                     "professionally and especially "
+                     "carefully. It is truly fully "
+                     "and duly approved."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
