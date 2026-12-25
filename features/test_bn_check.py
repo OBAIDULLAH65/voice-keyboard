@@ -25134,6 +25134,90 @@ def test_round44j_small():
         c.set_languages([])
 
 
+def test_round44k_newspaper_cycle8():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The driver fled away from the "
+                 "spot.", ""),
+                ("The meeting held yesterday.",
+                 "was held"),
+                ("Due to rain fall, play stopped.",
+                 "rainfall"),
+                ("He was arrested in charge of "
+                 "theft.", "on a charge of"),
+                ("The body lay on the river bank "
+                 "side.", "riverbank"),
+                ("Closed for indefinite period.",
+                 "an indefinite"),
+                ("Traffic remained suspend.",
+                 "suspended"),
+                ("A head on collision occurred.",
+                 "head-on"),
+                ("He is a rickshaw puller driver.",
+                 ""),
+                ("The truck lost its control.", ""),
+                ("Prices increased up sharply.", ""),
+                ("Farmers are facing loss.",
+                 "losses"),
+                ("The editorial criticised against "
+                 "it.", ""),
+                ("She gave interview yesterday.",
+                 "an interview"),
+                ("It went viral in social media.",
+                 "on"),
+                ("Subscribe our channel.",
+                 "Subscribe to"),
+                ("Share this news to your "
+                 "friends.", "with"),
+                ("Comment in below.", ""),
+                ("It will telecast live.",
+                 "be telecast"),
+                ("Stay for latest update.",
+                 "the latest"),
+                ("In yesterday's newspaper paper.",
+                 ""),
+                ("Spelling mistake mistakes.", "mistakes"),
+                ("Police are investigating into it.",
+                 ""),
+                ("Flood water entered homes.",
+                 "floodwater"),
+                ("চ্যানেলটি সাবস্ক্রাইব করুন "
+                 "সাবস্ক্রাইব।", ""),
+                ("মতামত জানান মতামত।", ""),
+                ("কৃষকরা ক্ষতির মুখে পড়েছেন "
+                 "ক্ষতি।", ""),
+                ("ভিডিওটি দেখুন ভিডিওটি।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The driver fled the scene.",
+                "The meeting was held yesterday.",
+                "He is in charge of the office.",
+                "Prices increased up to five "
+                "percent.",
+                "Farmers are facing a loss.",
+                "They protested against the plan.",
+                "She gave an interview yesterday.",
+                "It went viral on social media.",
+                "Subscribe to our channel.",
+                "Share this news with your "
+                "friends.",
+                "Comment below.",
+                "Stay for the latest update.",
+                "স্থানীয়রা বিচার দাবি করেছেন।",
+                "বাসিন্দারা দাবি করেছেন।",
+                "ভিডিওটি দেখুন।",
+                "আরও খবরের জন্য চ্যানেলটি "
+                "সাবস্ক্রাইব করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
