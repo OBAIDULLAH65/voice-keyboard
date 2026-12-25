@@ -4674,6 +4674,13 @@ BN_KNOWN_MISSPELLINGS = {
     # Round 41b small: ঁ dropped in inflections, wrong
     # top1/unflagged pre; valid homographs কাটা/বাধা/
     # কাদা/হাসি/শাখা never mapped.
+    # Round 41c religious big-writing cycle3: গন for গণ
+    # in মুসল্লিগণ family (wrong top1 মুসল্লীগণ pre),
+    # ঈদগা/মুনাযাত wrong/no sugg. pre.
+    "মুসল্লিগন": "মুসল্লিগণ",
+    "মুসল্লিগনকে": "মুসল্লিগণকে",
+    "মুসল্লিগনের": "মুসল্লিগণের",
+    "ঈদগা": "ঈদগাহ", "মুনাযাত": "মোনাজাত",
     "চাদে": "চাঁদে", "চাদের": "চাঁদের",
     "হাটুর": "হাঁটুর", "হাটুতে": "হাঁটুতে",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
@@ -10731,7 +10738,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _r18bn("স্বাক্ষর", "confusable")
             # সাধু infinitive stem+ত before motion/modal verb:
             # খেলত গেলাম -> খেলতে, গাইত পারে -> গাইতে.
+            # Round 41c FP fix: -ত nouns in the dic itself
+            # (মোনাজাত/জান্নাত/রহমত/বরকত/কেয়ামত + হবে) were
+            # flagged to -তে; sadhu stems live only in extra,
+            # so dic membership exempts the noun.
             if nw.endswith("ত") and len(nw) >= 4 and not \
+                    (bn_checker is not None
+                     and nw in bn_checker.words) and not \
                     nw.endswith(tuple(_norm_bn(x) for x in (
                         "স্ত", "িত", "ীত"))) and _nw2 in {
                     _norm_bn(x) for x in (
