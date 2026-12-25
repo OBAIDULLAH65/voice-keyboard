@@ -24917,6 +24917,60 @@ def test_round44g_factory_cycle8():
         c.set_languages([])
 
 
+def test_round44h_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("We met last night yesterday.", ""),
+                ("We met yesterday last night.", ""),
+                ("Please order for me a coffee.", ""),
+                ("She ordered for us the food.", ""),
+                ("সে এখন আসবে এখন।", ""),
+                ("আমি বাড়ি যাই বাড়ি।", ""),
+                ("সে বাজারে গেছে বাজারে।", ""),
+                ("আমরা সবাই মিলে যাব সবাই।", ""),
+                ("তিনি শিক্ষক হন শিক্ষক।", ""),
+                ("আমি ছাত্র হই ছাত্র।", ""),
+                ("সে গান গায় গান।", ""),
+                ("সে হাসে হাসে।", ""),
+                ("আমি ভাত খাই ভাত।", ""),
+                ("সে পানি খায় পানি।", ""),
+                ("তিনি বই লেখেন বই।", ""),
+                ("আমি চিঠি লিখি চিঠি।", ""),
+                ("তুমি কাল আসবে কাল।", ""),
+                ("আমরা মাঠে খেলব মাঠে।", ""),
+                ("সে ছবি আঁকে ছবি।", ""),
+                ("তুমি বইটা নাও বইটা।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He came before I left.",
+                "Before I go, tell me.",
+                "She left after he came.",
+                "He arrived after she had finished.",
+                "Call me before he returns.",
+                "We met last night.",
+                "Please order me a coffee.",
+                "I want a coffee.",
+                "Give me a tea.",
+                "She ordered tea for us.",
+                "সে এখন আসবে।",
+                "আমি বাড়ি যাই।",
+                "সে গান গায়।",
+                "আমি ভাত খাই।",
+                "তিনি বই লেখেন।",
+                "সে ভালো ছাত্র, সত্যিই ভালো।",
+                "তিনি শিক্ষক, ভালো শিক্ষক।",
+                "আমি জানি, সত্যিই জানি।",
+                "সে আসবে, অবশ্যই আসবে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

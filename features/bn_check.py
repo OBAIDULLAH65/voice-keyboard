@@ -17188,7 +17188,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(start, end, w, "tense", "en",
                                  [EN_VERB_3SG[low]]))
         # --- Uncountable / ESL ------------------------------------
-        if low in ("a", "an") and (nlow in EN_UNCOUNTABLE_BASE
+        if low in ("a", "an") and nlow not in (
+                "tea", "coffee") and (
+                nlow in EN_UNCOUNTABLE_BASE
                 or EN_UNCOUNTABLE.get(nlow) in
                 EN_UNCOUNTABLE_BASE) \
                 and not (idx + 2 < len(tokens) and tokens[
@@ -20402,6 +20404,35 @@ def _rule_issues(text: str, tokens, strict: bool,
                           "beside", "behind", "near") \
                     and _nl23 in ("she", "he", "they", "i",
                                   "we") and _n2l23 != "who" \
+                    and not (_low23 in ("before", "after")
+                             and (_n2l23 in _R23_VERBS
+                                  or _n2l23.endswith("ed")
+                                  or _n2l23 in (
+                                      "was", "were", "had",
+                                      "has", "is", "are",
+                                      "can", "could", "will",
+                                      "would", "left",
+                                      "came", "went", "saw",
+                                      "took", "gave", "ate",
+                                      "slept", "woke",
+                                      "spoke", "wrote",
+                                      "met", "sat", "stood",
+                                      "ran", "fell",
+                                      "became", "began",
+                                      "brought", "bought",
+                                      "thought", "caught",
+                                      "taught", "sold",
+                                      "told", "found",
+                                      "kept", "held", "made",
+                                      "paid", "sent",
+                                      "built", "spent",
+                                      "lost", "won", "grew",
+                                      "knew", "heard",
+                                      "felt", "comes",
+                                      "goes", "arrives",
+                                      "leaves", "returns",
+                                      "finishes",
+                                      "starts"))) \
                     and not any(ch.isdigit() for ch in
                                 text[_t23[2]:_n23[1]]):
                 _r23(_n23, {"she": "her", "he": "him",
@@ -36334,6 +36365,90 @@ def _teaching_23z_issues(text, tokens):
                 and low in [x.lower()
                              for x in words[:i]]:
             _one(0, "", "শেষে আবার নয়।")
+
+    # --- round 44h SMALL: probe ~80 bn/en mostly caught
+    # pre. Missed general bn trailing dup after a finite
+    # verb (এখন/বাড়ি/বাজারে/সবাই/শিক্ষক/ছাত্র/গান/ভাত/
+    # পানি/বই/চিঠি/হাসে), en last night yesterday,
+    # order for me a coffee. FP fix above: before/after
+    # + subject pronoun + verb is a clause (before I
+    # left), not preposition + object. Comma emphasis
+    # repetition (সত্যিই ভালো) is correct: drop earlier
+    # trailing-dup flags when a comma separates them.
+    _words44h = [t[0] for t in tokens]
+    issues = [
+        _iss for _iss in issues
+        if not (_iss.suggestions == [""]
+                and _iss.lang == "bn"
+                and _iss.word in _words44h
+                and "," in text[
+                    tokens[_words44h.index(
+                        _iss.word)][2]:_iss.start])]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and i >= 2 and len(w) >= 2 \
+                    and not (words[i-1] == "নাও"
+                             and w == words[i-2]
+                             and w.endswith((
+                                 "ি", "ে", "বে", "লাম",
+                                 "ছে", "য়", "ই"))) \
+                    and w in words[:i] \
+                    and w not in (
+                        "সে", "আমি", "তুমি", "আপনি",
+                        "তিনি", "তারা", "আমরা", "তা",
+                        "এটা", "ওটা", "না", "নয়",
+                        "হয়", "আছে", "ছিল", "কি",
+                        "কী", "তো", "ই", "ও", "আর",
+                        "এবং", "বা", "কিন্তু", "যে",
+                        "একটা", "একটি", "খুবই") \
+                    and (words[i-1] in (
+                            "হন", "হই", "হও", "আছি",
+                            "আছো", "আছেন", "যান",
+                            "খান", "চান", "পান")
+                         or words[i-1].endswith((
+                        "বে", "বেন", "বো", "ছে",
+                        "ছেন", "ছিল", "ছিলেন",
+                        "লাম", "লেন", "তেন", "য়",
+                        "এন", "ি", "েন",
+                        "সে", "দে", "চে", "খে",
+                        "লে", "ড়ে", "টে", "ই",
+                        "ব", "কে", "গে", "ও"))) \
+                    and "," not in text[
+                        tokens[words.index(w)][2]:st] \
+                    and "—" not in text[
+                        tokens[words.index(w)][2]:st]:
+                _one(0, "", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "yesterday" and last \
+                and _n(-2) == "last" \
+                and _n(-1) in ("night", "evening",
+                               "morning"):
+            _one(0, "", "last night হয়।")
+        if low == "yesterday" and _n(1) == "last" \
+                and _n(2) in ("night", "evening",
+                              "morning"):
+            _one(0, "", "last night হয়।")
+        if low == "for" and _n(-1) in (
+                "order", "orders", "ordered") \
+                and _n(1) in ("me", "him", "her",
+                              "us", "them", "you") \
+                and _n(2) in ("a", "an", "the",
+                              "some"):
+            _one(0, "", "order me a coffee হয়।")
 
     return issues
 
