@@ -20226,7 +20226,9 @@ def test_round41a_personal_bigwriting_cycle3():
                      "Your presence will make us very "
                      "happy. Please reply soon. With best "
                      "wishes and with love, take care. "
-                     "See you soon, thank you very much."):
+                     "See you soon, thank you very much.",
+                     "With best wishes, take care. "
+                     "She wishes to go home."):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
