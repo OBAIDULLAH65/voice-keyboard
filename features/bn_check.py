@@ -32172,6 +32172,10 @@ def _bn_en_extra_issues(text, tokens):
                  "told me to go হয়, said to me to go "
                  "নয়।")
         if low in ("stressed", "stresses", "stress") \
+                and not (low == "stress" and i and
+                         words[i - 1].lower() in (
+                             "laid", "lay", "lays", "put",
+                             "puts")) \
                 and _n(1) == "on" and _n(2) in (
                     "the", "this", "that",
                     "discipline", "honesty",
@@ -38383,6 +38387,132 @@ def _teaching_23z_issues(text, tokens):
                     x in _thing44w for x in _pre44w):
                 _span44w(i - 1, "",
                          "bring-এর পরে with you লাগে না।")
+
+    # --- round 44x SMALL: comparative+then, action
+    # verb+hardly, prohibited to, emphasis, reached/
+    # entered in, said about/to, responded/begged.
+    _ing44x = {"enter": "entering", "leave": "leaving",
+               "smoke": "smoking", "go": "going",
+               "come": "coming", "use": "using",
+               "park": "parking", "do": "doing",
+               "bring": "bringing", "sit": "sitting",
+               "run": "running", "eat": "eating",
+               "drink": "drinking", "play": "playing"}
+    _act44x = {"threw", "hit", "kicked", "pushed",
+               "pulled", "struck", "beat", "knocked",
+               "throw", "kick", "push", "pull"}
+    _pron44x = {"me", "us", "him", "her", "them",
+                "you", "it"}
+    _place44x = {"school", "college", "office",
+                 "home", "hospital", "station"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        lp3 = words[i - 3].lower() if i >= 3 else ""
+        lp4 = words[i - 4].lower() if i >= 4 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        nxt2 = words[i + 2].lower() \
+            if i + 2 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one44x(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span44x(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lw == "then" and (
+                (lp.endswith("ly") and lp2 == "more")
+                or (lp in ("today", "yesterday", "now")
+                    and lp2.endswith("er")
+                    and lp2 not in ("other", "over",
+                                    "after", "never"))):
+            _one44x("than",
+                    "তুলনায় than হয়, then নয়।")
+        elif lw == "hardly" and (
+                lp in _act44x or lp2 in _act44x
+                or lp3 in _act44x) \
+                and nxt in ("", "and", "but"):
+            _one44x("hard",
+                    "জোরে বোঝাতে hard, hardly মানে "
+                    "কদাচিৎ।")
+        elif lw in _ing44x and lp == "to" and lp2 in (
+                "prohibited", "forbidden") and lp3 in (
+                "is", "are", "was", "were"):
+            if lp4.endswith("ing"):
+                _span44x(i - 1, "",
+                         "is prohibited-ই যথেষ্ট।")
+            elif lp4 not in ("it", "there", ""):
+                _span44x(i - 1, "from " + _ing44x[lw],
+                         "prohibited from + -ing হয়।")
+        elif lw in _ing44x and lp == "to" \
+                and lp2 == "allowed" and lp3 == "not" \
+                and lp4 in ("is", "are") \
+                and i >= 5 and words[i - 5].lower(
+                ).endswith("ing"):
+            _span44x(i - 1, "",
+                     "is not allowed-ই যথেষ্ট।")
+        elif lw in ("emphasis", "stress") and lp in (
+                "gave", "give", "gives"):
+            _span44x(i - 1, "put " + lw,
+                     "put emphasis/stress on হয়।")
+        elif lw == "in" and lp in ("emphasis",
+                                   "stress") and lp2 in (
+                "put", "puts", "lay", "laid", "lays"):
+            _one44x("on", "emphasis/stress on হয়।")
+        elif lw == "in" and lp in (
+                "reached", "reach", "reaches") and (
+                nxt in _place44x or (
+                    nxt and words[i + 1][:1].isupper())):
+            _one44x("", "reached-এর পরে in হয় না।")
+        elif lw == "in" and lp in (
+                "entered", "enter", "enters") \
+                and nxt == "the" and nxt2 in (
+                "room", "hall", "building", "house",
+                "office", "garden"):
+            _one44x("", "entered the room হয়।")
+        elif lw == "about" and lp in ("said", "says") \
+                and lp2 in ("he", "she", "they", "i",
+                            "we", "you") and (
+                i == 2 or text[:tokens[i - 2][1]]
+                .rstrip().endswith(
+                    (".", "।", "!", "?"))):
+            _span44x(i - 1, "talked about",
+                     "talked/spoke about হয়।")
+        elif lw in ("the", "a") \
+                and lp in _pron44x and lp2 == "to" \
+                and lp3 in ("said", "says"):
+            _span44x(i - 3, "told " + lp + " " + lw,
+                     "told me the truth হয়।")
+        elif lw in _pron44x and lp in (
+                "responded", "respond", "responds"):
+            _one44x("to " + lw,
+                    "responded to me হয়।")
+        elif lw in _pron44x and lp == "to" and lp2 in (
+                "begged", "beg", "begs"):
+            _span44x(i - 1, lw, "begged me হয়।")
+        elif lw in ("go", "come", "leave", "stop",
+                    "start", "move", "return") \
+                and lp == "to" and lp2 in (
+                "commanded", "command", "commands"):
+            _span44x(i - 2, "gave the command to",
+                     "command-এর পরে object লাগে।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
