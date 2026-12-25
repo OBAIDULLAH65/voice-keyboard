@@ -17052,7 +17052,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                                   "allergic", "prone",
                                   "due") \
                 and not (prev is not None
-                         and prev[0][:1].isupper()):
+                         and prev[0][:1].isupper()) \
+                and not (idx + 2 < len(tokens)
+                         and tokens[idx + 2][0].lower()
+                         in ("people", "families",
+                             "children", "men", "women",
+                             "patients", "students",
+                             "villagers", "workers",
+                             "neighbours", "neighbors",
+                             "orphans", "widows",
+                             "believers")):
+            # 45s: given to poor people = to+adj+noun,
+            # a real preposition, not too.
             issues.append(_issue(start, end, w, "homophone", "en",
                                  ["too"]))
         # go/come ... their at sentence end handled above via nxt;
@@ -41113,6 +41124,165 @@ def _teaching_23z_issues(text, tokens):
                          else "suppose",
                          "I suppose so হয়, I am "
                          "supposing নয়।")
+
+    # --- round 45s RELIGIOUS cycle9 big-writing:
+    # mosque notice/waz/gojol + en sermon/condolence.
+    # Misses: soul rest in peace, converted into
+    # Islam, for mosque building fund, buried in
+    # graveyard, Recite...is important, festival
+    # will celebrate, those who repents, offered
+    # his prayer five times; bn একটা ত্রিশ মিনিটে.
+    # FP fix: given to poor people (to+adj+noun).
+    _low45s = [x.lower() for x in words]
+    _bnw45s = [_norm_bn(x) for x in words]
+    _rel45s = ("islam", "christianity", "hinduism",
+               "buddhism", "judaism", "sikhism")
+    _ger45s = {"recite": "Reciting", "read": "Reading",
+               "pray": "Praying", "fast": "Fasting",
+               "give": "Giving", "help": "Helping",
+               "worship": "Worshipping",
+               "remember": "Remembering"}
+    _who45s = {"repents": "repent",
+               "believes": "believe", "prays": "pray",
+               "fasts": "fast", "gives": "give",
+               "helps": "help", "seeks": "seek",
+               "follows": "follow",
+               "worships": "worship",
+               "trusts": "trust"}
+    _min45s = {_norm_bn(k): v for k, v in {
+        "পাঁচ": "পাঁচে", "দশ": "দশে",
+        "পনেরো": "পনেরোতে", "বিশ": "বিশে",
+        "পঁচিশ": "পঁচিশে", "ত্রিশ": "ত্রিশে",
+        "পঁয়ত্রিশ": "পঁয়ত্রিশে",
+        "চল্লিশ": "চল্লিশে",
+        "পঁয়তাল্লিশ": "পঁয়তাল্লিশে",
+        "পঞ্চাশ": "পঞ্চাশে",
+        "পঞ্চান্ন": "পঞ্চান্নতে"}.items()}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45s[i]
+        lp = _low45s[i - 1] if i else ""
+        lp2 = _low45s[i - 2] if i > 1 else ""
+        nxt = _low45s[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45s(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        def _span45s(a, b, sug, expl):
+            t0, t1 = tokens[a], tokens[b]
+            if not any(x.start < t1[2]
+                       and x.end > t0[1]
+                       for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t0[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45s[i]
+            bp = _bnw45s[i - 1] if i else ""
+            bp2 = _bnw45s[i - 2] if i > 1 else ""
+            if bw == _norm_bn("মিনিটে") and bp in _min45s \
+                    and bp2.endswith(_norm_bn("টা")):
+                _span45s(i - 1, i, _min45s[bp],
+                         "একটা ত্রিশে হয়, একটা ত্রিশ "
+                         "মিনিটে নয়।")
+            elif bw == _norm_bn("মিনিটে") \
+                    and bp.endswith(_norm_bn("টা")):
+                _span45s(i - 1, i,
+                         bp[:-len(_norm_bn("টা"))]
+                         + _norm_bn("টায়"),
+                         "সাতটায় হয়, সাতটা মিনিটে "
+                         "নয়।")
+        elif lw == "rest" and lp == "soul" \
+                and nxt == "in" \
+                and "may" not in _low45s[max(0, i - 4):i]:
+            _one45s("to rest",
+                    "pray for his soul to rest in "
+                    "peace হয়।")
+        elif lw == "into" and lp in (
+                "converted", "convert", "converts",
+                "converting") and nxt in _rel45s:
+            _one45s("to",
+                    "converted to Islam হয়, into "
+                    "নয়।")
+        elif lw == "fund" and lp == "building" \
+                and lp2 in ("mosque", "temple",
+                            "church", "school",
+                            "hospital", "madrasa") \
+                and (i < 3 or _low45s[i - 3]
+                     not in ("the", "a", "our")):
+            _span45s(i - 2, i - 2, "the " + lp2,
+                     "the mosque building fund হয়।")
+        elif lw in ("graveyard", "cemetery") \
+                and lp == "in" and any(
+                    x in ("buried", "burial", "laid")
+                    for x in _low45s[max(0, i - 5):i]):
+            _one45s("the " + lw,
+                    "buried in the graveyard হয়।")
+        elif i == 0 and lw in _ger45s and any(
+                _low45s[j] == "is" and j + 1
+                < len(tokens) and _low45s[j + 1] in (
+                    "important", "necessary", "good",
+                    "obligatory", "essential",
+                    "beneficial")
+                for j in range(1, min(i + 9,
+                                      len(tokens)))):
+            _one45s(_ger45s[lw],
+                    "Reciting the Quran is important "
+                    "হয়, Recite...is নয়।")
+        elif lw in ("celebrate", "observe") \
+                and lp == "will" and any(
+                    x in ("festival", "eid", "day",
+                          "occasion", "programme",
+                          "program")
+                    for x in _low45s[max(0, i - 4):i - 1]):
+            _span45s(i - 1, i,
+                     "will be " + lw + "d",
+                     "The festival will be "
+                     "celebrated হয়।")
+        elif lw in _who45s and lp == "who" \
+                and lp2 in ("those", "these",
+                            "people", "men", "women",
+                            "believers", "all"):
+            _one45s(_who45s[lw],
+                    "those who repent হয়, repents "
+                    "নয়।")
+        elif lw == "prayer" and lp in (
+                "his", "her", "their") \
+                and lp2 in ("offered", "offers",
+                            "offer") and "times" in \
+                _low45s[i + 1:i + 7]:
+            _one45s("prayers",
+                    "offered his prayers five times "
+                    "হয়।")
+    # 45s FP guard: to + adjective + noun is a real
+    # preposition (given to poor people), not too.
+    _noun45s = ("people", "families", "children",
+                "men", "women", "patients",
+                "students", "villagers", "workers",
+                "neighbours", "neighbors", "orphans",
+                "widows", "believers", "muslims",
+                "hindus", "christians")
+    _keep45s = []
+    for _iss in issues:
+        _drop45s = False
+        if _iss.lang == "en" \
+                and _iss.word.lower() == "to" \
+                and _iss.suggestions == ["too"]:
+            for _k, _t in enumerate(tokens):
+                if _t[1] == _iss.start and _k + 2 \
+                        < len(tokens) and \
+                        _low45s[_k + 2] in _noun45s:
+                    _drop45s = True
+        if not _drop45s:
+            _keep45s.append(_iss)
+    issues = _keep45s
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
