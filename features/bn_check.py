@@ -36567,6 +36567,182 @@ def _teaching_23z_issues(text, tokens):
                      "has": "have"}[low],
                  "বহুবচন কর্তার সঙ্গে are/were/have হয়।")
 
+    # --- round 44j SMALL: probe ~190 bn/en, most
+    # caught pre. Missed general en: passed out from
+    # (institution), do the needful, clarify my doubt,
+    # residing/born at + city, a rent house, not
+    # picking my call, cut the call, busy engaged,
+    # now only, very much thankful, died with fever,
+    # suffering with, ill from fever, know from
+    # childhood, tomorrow morning early, woke early
+    # morning, slept late night, take bath, daily
+    # morning, a pant, a spectacle, opened shoes,
+    # shoe lace, dare not to; bn trailing dup after
+    # না (ফোন ধরছে না ধরছে). Regional-but-correct
+    # forms (own brother, give a ring, shift house,
+    # known to me) left alone.
+    _lows44j = [x.lower() for x in words]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k1 and i+k2 < len(tokens):
+                a, b = tokens[i+k1], tokens[i+k2]
+                if not any(_iss.start == a[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        a[1], b[2], text[a[1]:b[2]],
+                        "grammar", a[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and i >= 3 and words[i-1] == "না" \
+                    and w in words[:i-1] \
+                    and "," not in text[
+                        tokens[words.index(w)][2]:st]:
+                _one(0, "", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "passed" and _n(1) == "out" \
+                and _n(2) in ("from", "of"):
+            _span(0, 2, "graduated from",
+                  "প্রতিষ্ঠান থেকে graduated from হয়।")
+        if low == "pass" and _n(1) == "out" \
+                and _n(-1) in ("a", "an", "the"):
+            _span(0, 1, "graduate",
+                  "a graduate হয়।")
+        if low == "passout" and _n(-1) in (
+                "a", "an", "the"):
+            _one(0, "graduate", "a graduate হয়।")
+        if low == "clarify" and _n(2) in (
+                "doubt", "doubts") and _n(1) in (
+                "my", "your", "his", "her", "our",
+                "their", "this", "the"):
+            _one(0, "clear up",
+                 "clear up my doubt হয়।")
+        if low == "at" and _n(-1) in (
+                "residing", "born", "living") \
+                and i + 1 < len(words) \
+                and words[i+1][:1].isupper():
+            _one(0, "in", "শহরের আগে in হয়।")
+        if low == "rent" and _n(1) in (
+                "house", "flat", "apartment", "room") \
+                and _n(-1) in ("a", "an", "the", "this",
+                               "that"):
+            _one(0, "rented", "a rented house হয়।")
+        if low == "picking" and "call" in \
+                _lows44j[i+1:i+5] and any(
+                    x in ("not", "never", "isn't",
+                          "aren't", "wasn't")
+                    for x in _lows44j[max(0, i-3):i]):
+            _one(0, "answering",
+                 "answering my call হয়।")
+        if low == "cut" and _n(1) == "the" \
+                and _n(2) == "call":
+            _span(0, 2, "hung up", "hung up হয়।")
+        if low in ("busy", "engaged") and _n(-1) in (
+                "busy", "engaged") and _n(-1) != low:
+            _one(0, "", "busy/engaged একটাই হয়।")
+        if low == "only" and last and _n(-1) == "now":
+            _one(0, "", "শেষে only নয়।")
+        if low == "much" and _n(-1) == "very" \
+                and _n(1) in ("thankful", "grateful",
+                              "happy", "glad", "sorry"):
+            _one(0, "", "very thankful হয়।")
+        if low == "with" and _n(-1) in (
+                "died", "dies") and _n(1) in (
+                "fever", "cancer", "disease",
+                "illness", "hunger", "thirst"):
+            _one(0, "of", "died of fever হয়।")
+        if low == "with" and _n(-1) in (
+                "suffering", "suffers", "suffered") \
+                and (_n(1) in (
+                    "fever", "cold", "flu", "cough",
+                    "cancer", "disease", "illness",
+                    "pain", "headache", "asthma",
+                    "diabetes", "infection")
+                     or (_n(1) in ("a", "an", "the")
+                         and _n(2) in (
+                             "fever", "cold", "flu",
+                             "cough", "cancer",
+                             "disease", "illness",
+                             "pain", "headache",
+                             "asthma", "infection"))):
+            _one(0, "from", "suffering from হয়।")
+        if low == "from" and _n(-1) in (
+                "ill", "sick") and _n(1) in (
+                "fever", "cold", "flu", "cough"):
+            _one(0, "with", "ill with fever হয়।")
+        if low == "from" and _n(1) == "childhood" \
+                and any(x in ("know", "known",
+                              "knows", "knew")
+                        for x in _lows44j[max(0, i-4):i]):
+            _one(0, "since",
+                 "known since childhood হয়।")
+        if low == "morning" and _n(1) == "early" \
+                and _n(-1) in ("tomorrow", "today",
+                               "yesterday"):
+            _span(0, 1, "early morning",
+                  "early tomorrow morning হয়।")
+        if low == "early" and _n(1) == "morning" \
+                and _n(-1) in ("up", "woke", "wakes",
+                               "wake", "got", "get"):
+            _span(0, 1, "early in the morning",
+                  "early in the morning হয়।")
+        if low == "late" and _n(1) == "night" \
+                and _n(-1) in ("slept", "sleep",
+                               "sleeps", "went", "goes",
+                               "bed"):
+            _span(0, 1, "late at night",
+                  "late at night হয়।")
+        if low == "bath" and _n(-1) in (
+                "take", "takes", "took", "taking",
+                "have", "has", "had"):
+            _one(0, "a bath", "take a bath হয়।")
+        if low == "daily" and _n(1) in (
+                "morning", "evening", "night",
+                "afternoon"):
+            _one(0, "every", "every morning হয়।")
+        if low == "pant" and _n(-1) in (
+                "a", "an", "and", "his", "her",
+                "my", "your"):
+            _one(0, "pants", "pants হয়।")
+        if low == "spectacle" and _n(-1) in (
+                "a", "an", "wore", "wears", "wear",
+                "his", "her", "my", "your"):
+            _one(0, "spectacles", "spectacles হয়।")
+        if low in ("opened", "open", "opens") \
+                and _n(2) in ("shoes", "shoe",
+                              "sandals") and _n(1) in (
+                "his", "her", "my", "your",
+                "their", "the"):
+            _one(0, {"opened": "took off",
+                     "open": "take off",
+                     "opens": "takes off"}[low],
+                 "took off his shoes হয়।")
+        if low == "shoe" and _n(1) in (
+                "lace", "laces"):
+            _span(0, 1, "shoelace" if _n(1) == "lace"
+                  else "shoelaces", "shoelace হয়।")
+        if low == "to" and _n(-1) == "not" \
+                and _n(-2) in ("dare", "dares",
+                               "dared"):
+            _one(0, "", "dare not go হয়।")
+
     return issues
 
 
