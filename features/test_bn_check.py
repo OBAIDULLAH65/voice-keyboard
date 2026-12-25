@@ -25700,6 +25700,50 @@ def test_round44r_small():
         c.set_languages([])
 
 
+def test_round44s_legal_cycle8():
+    c = get_checker()
+    try:
+        for bad in (
+                "He filed a case against of him.",
+                "The court gave verdict in favour to him.",
+                "The lawyer argued in favour to his client.",
+                "He broke the agreement contract.",
+                "According to the law act, this is illegal.",
+                "He committed a crime offence.",
+                "The witness gave witness in court.",
+                "He did a case against him.",
+                "She made a case against him.",
+                "The court punished him with fine.",
+                "She was sentenced to five years jail.",
+                "He gave statement to the police.",
+                "She gave false statement in court.",
+                "She claimed ownership on the land.",
+                "He has right on this property.",
+                "She sought justice from to the court.",
+                "He demanded compensation money from them.",
+                "তিনি জরিমানা দিতে বাধ্য জরিমানা।",
+                "তাকে হাজতে পাঠানো হয়েছে হাজত।",
+                "তিনি ওয়ারেন্ট জারি করেছেন ওয়ারেন্ট।"):
+            assert c.check(bad), bad
+        for good in (
+                "He filed a case against him.",
+                "The court gave a verdict in his favour.",
+                "He made a case for reform.",
+                "She gave a statement to the police.",
+                "She gave a false statement in court.",
+                "She claimed ownership of the land.",
+                "He has a right to this property.",
+                "It is right on time.",
+                "The book is right on the table.",
+                "She was sentenced to five years in jail.",
+                "তিনি জরিমানা দিতে বাধ্য।",
+                "তাকে হাজতে পাঠানো হয়েছে।",
+                "বাদী ও বিবাদী আদালতে উপস্থিত ছিলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
