@@ -24822,3 +24822,6 @@ Bazar
 শরীকের
 # 43s business bn (accessories FP)
 এক্সেসরিজ
+# 44e religious (tayala/hoste FP)
+তায়ালা
+হস্তে

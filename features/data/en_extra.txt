@@ -871,3 +871,8 @@ lakh
 crore
 # 43o office formal (supersession FP)
 supersession
+# 44e religious (waz/mahfil/Jumma FP)
+waz
+mahfil
+jumma
+jumuah
