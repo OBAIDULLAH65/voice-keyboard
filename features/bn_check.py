@@ -10835,17 +10835,36 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "খুঁটি", "বেড়া", "পুঁটলি")}:
                 _r18bn(_BEDH19[w], "spelling")
             # পড়া (read/fall) vs পরা (wear): object field.
+            # 41y factory: পড়তে/পড়ুন/পড়া forms + safety/
+            # workwear nouns (হেলমেট পড়তে হবে -> পরতে);
+            # fall complement (পড়ে গেছে) never flags.
             _POR19 = {"পড়ে": "পরে", "পড়ি": "পরি",
                       "পড়ো": "পরো", "পড়েন": "পরেন",
-                      "পড়ছি": "পরছি", "পড়েছে": "পরেছে"}
+                      "পড়ছি": "পরছি", "পড়েছে": "পরেছে",
+                      "পড়তে": "পরতে", "পড়ুন": "পরুন",
+                      "পড়া": "পরা", "পড়বেন": "পরবেন",
+                      "পড়বে": "পরবে"}
             _POR19B = {"পরে": "পড়ে", "পরি": "পড়ি",
                        "পরো": "পড়ো", "পরেন": "পড়েন",
-                       "পরছি": "পড়ছি", "পরেছে": "পড়েছে"}
-            if w in _POR19 and _bn_sent & {
+                       "পরছি": "পড়ছি", "পরেছে": "পড়েছে",
+                       "পরতে": "পড়তে", "পরুন": "পড়ুন",
+                       "পরা": "পড়া", "পরবেন": "পড়বেন",
+                       "পরবে": "পড়বে"}
+            if w in _POR19 and _nw2 not in {
+                    _norm_bn(x) for x in (
+                        "গেছে", "গেল", "গেলেন", "যায়",
+                        "যাবে", "গিয়ে", "যেতে")} \
+                    and _bn_sent & {
                     _norm_bn(x) for x in (
                         "জামা", "শাড়ি", "পাঞ্জাবি", "টুপি",
                         "চশমা", "জুতা", "জুতো", "পোশাক",
-                        "কাপড়", "ঘড়ি", "আংটি", "হার")}:
+                        "কাপড়", "ঘড়ি", "আংটি", "হার",
+                        "হেলমেট", "মুখোশ", "মাস্ক", "গ্লাভস",
+                        "দস্তানা", "ইউনিফর্ম", "অ্যাপ্রন",
+                        "জ্যাকেট", "শার্ট", "প্যান্ট", "কোট",
+                        "মোজা", "বুট", "চুড়ি", "সোয়েটার",
+                        "লুঙ্গি", "ধুতি", "বোরকা", "হিজাব",
+                        "ওড়না", "স্কার্ফ", "বেল্ট", "টাই")}:
                 _r18bn(_POR19[w], "confusable")
             if w in _POR19B and _bn_sent & {
                     _norm_bn(x) for x in (
@@ -17677,7 +17696,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _plow not in _EN_PAST_TO_BASE and \
                     not (_plow.endswith("s") and not
                          _plow.endswith(("ss", "us", "is"))) and \
-                    nlow not in ("is", "are", "was", "were"):
+                    nlow not in ("is", "are", "was", "were") and \
+                    not any(t[0].lower() in (
+                        "is", "are", "was", "were", "am", "has",
+                        "have", "had", "will", "would", "can",
+                        "could", "shall", "should", "may",
+                        "might", "must")
+                        for t in tokens[:idx]
+                        if t[1] > max(text.rfind(c, 0, start)
+                                      for c in ".!?।")):
+                    # 41y FP guard: a finite verb before
+                    # "and" in the same sentence means Y is a
+                    # new clause subject (Reading is good
+                    # and smoking is bad), not a compound
+                    # subject.
                 _v = _after
                 issues.append(_issue(
                     _v[1], _v[2], _v[0], "subject-verb", "en",
@@ -18955,6 +18987,59 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "time", "way", "day", "side", "end"):
                     _r23(_nn23, _r23_pluralize(_nn23[0].lower()),
                          "grammar")
+            # Round 41y factory big-writing: be (+ adverb) +
+            # base verb -> past participle (are please to
+            # inform, will be dispatch, is strictly
+            # prohibit, are request to attend). Curated
+            # passive-prone verbs only: adjective bases
+            # (complete/open/close/present) never flag.
+            _PASS41 = {
+                "please": "pleased", "dispatch": "dispatched",
+                "prohibit": "prohibited",
+                "request": "requested",
+                "schedule": "scheduled",
+                "satisfy": "satisfied", "inform": "informed",
+                "advise": "advised", "notify": "notified",
+                "invite": "invited", "allow": "allowed",
+                "permit": "permitted", "require": "required",
+                "expect": "expected", "approve": "approved",
+                "confirm": "confirmed", "deliver": "delivered",
+                "ship": "shipped", "send": "sent",
+                "keep": "kept", "hold": "held",
+                "cancel": "cancelled",
+                "postpone": "postponed", "finish": "finished",
+                "prepare": "prepared", "arrange": "arranged",
+                "announce": "announced",
+                "declare": "declared", "decide": "decided",
+                "select": "selected", "appoint": "appointed",
+                "assign": "assigned", "employ": "employed",
+                "dismiss": "dismissed", "suspend": "suspended",
+                "inspect": "inspected", "examine": "examined",
+                "check": "checked", "pack": "packed",
+                "load": "loaded", "unload": "unloaded",
+                "print": "printed", "sign": "signed",
+                "issue": "issued", "grant": "granted",
+                "refuse": "refused", "accept": "accepted",
+                "reject": "rejected", "provide": "provided",
+                "supply": "supplied", "include": "included",
+                "mention": "mentioned",
+                "describe": "described", "discuss": "discussed",
+                "consider": "considered", "treat": "treated",
+                "pay": "paid", "sell": "sold", "buy": "bought",
+                "make": "made", "build": "built",
+                "write": "written", "choose": "chosen",
+                "take": "taken", "give": "given",
+                "show": "shown", "tell": "told",
+                "teach": "taught", "catch": "caught"}
+            if _low23 in _PASS41 and (
+                    _pl23 in ("am", "is", "are", "was", "were",
+                              "be", "been", "being")
+                    or (_pl23.endswith("ly")
+                        or _pl23 in ("hereby", "also", "now",
+                                     "already", "not"))
+                    and _i23 >= 2 and tokens[_i23 - 2][0].lower()
+                    in ("am", "is", "are", "was", "were", "be")):
+                _r23(_t23, _PASS41[_low23], "grammar")
             # Round 41x: each/either/neither/any/none/one of
             # the + singular countable -> plural (each of the
             # student); uncountable/time nouns never flag.
