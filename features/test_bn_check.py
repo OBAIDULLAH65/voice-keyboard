@@ -17895,6 +17895,22 @@ def test_teaching_2026_12_38r_bn_long_i_written_short():  # noqa: E302
         c.set_languages([])
 
 
+def test_teaching_2026_12_38s_bn_dropped_nya_nna():  # noqa: E302
+    """Round 38s: dropped ণ্য/ন্য/ন্ন; correct forms clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("ভিন মত।", "ভিন্ন"), ("প্রসন মুখ।", "প্রসন্ন"), ("দৈন অবস্থা।", "দৈন্য"), ("সৈন দল।", "সৈন্য"), ("চৈতন লাভ।", "চৈতন্য"), ("জঘন কাজ।", "জঘন্য"), ("মূর্ধন বর্ণ।", "মূর্ধন্য"), ("সনিকট গ্রাম।", "সন্নিকট"), ("তনতন খোঁজ।", "তন্নতন্ন"), ("নিপুন হাত।", "নিপুণ"), ("শংসার জীবন।", "সংসার"), ("অইশী শক্তি।", "ঐশী")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("ভিন্ন মত।", "প্রসন্ন মুখ।", "দৈন্য অবস্থা।", "সৈন্য দল।", "চৈতন্য লাভ।", "জঘন্য কাজ।", "মূর্ধন্য বর্ণ।", "সন্নিকট গ্রাম।", "তন্নতন্ন খোঁজ।", "নিপুণ হাত।", "সংসার জীবন।", "ঐশী শক্তি।", "আসন আছে।", "সমান মান।", "ধন আছে।", "বন আছে।", "জন আছে।", "কন্যা আছে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
