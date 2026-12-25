@@ -21935,6 +21935,75 @@ def test_round42n_small():
         c.set_languages([])
 
 
+def test_round42o_personal_cycle5():
+    # Round 42o personal big-writing cycle5: original
+    # letter/email/invitation/greeting/CV writing
+    # (bn+en) with planted errors; fresh unseen
+    # variants below; correct controls FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Please reply me soon.", "to me"),
+                ("Please reply this email.", "to this"),
+                ("She attended in the meeting.", ""),
+                ("Please contact with me.", ""),
+                ("Sorry for late reply.", "the late"),
+                ("Dear sir, thank you.", "Sir"),
+                ("Congratulations for your success.",
+                 "on"),
+                ("Awaiting for your reply.", ""),
+                ("Best wish for your exam.", "wishes"),
+                ("I completed my graduation in 2015.",
+                 "degree"),
+                ("She completed her masters in 2020.",
+                 "master's"),
+                # Fresh unseen variants.
+                ("Reply him at once.", "to him"),
+                ("He is attending in a seminar today.",
+                 ""),
+                ("You can contact with the office.", ""),
+                ("Sorry for late payment.", "the late"),
+                ("Dear madam, I am writing.", "Madam"),
+                ("Congratulations for the new job.",
+                 "on"),
+                ("Awaiting for your kind response.",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "Please reply to me soon.",
+                "Please reply to this email.",
+                "She attended the meeting.",
+                "We attended in person.",
+                "He attended in 2020.",
+                "Please contact me.",
+                "Contact with me is not allowed.",
+                "Sorry for the late reply.",
+                "Sorry for being late.",
+                "Dear Sir, thank you.",
+                "Dear Madam, I am writing.",
+                "Congratulations on your success.",
+                "Awaiting your reply.",
+                "Waiting for your reply.",
+                "Best wishes for your exam.",
+                "My best wish is for you.",
+                "I completed my degree in 2015.",
+                "She completed her master's in 2020.",
+                "Assalamu alaikum, how are you?",
+                "Walaikum assalam, I am fine.",
+                "Inshallah I will come tomorrow.",
+                "Alhamdulillah I am well.",
+                "Jazakallah khairan.",
+                "প্রিয় বন্ধু, আশা করি তুমি ভালো আছো।",
+                "আপনার উত্তরের অপেক্ষায় রইলাম।",
+                "শুভ জন্মদিন তোমাকে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

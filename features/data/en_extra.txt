@@ -846,3 +846,14 @@ bds
 mphil
 llb
 llm
+# 42o personal greetings (Assalamu alaikum was FP)
+assalamu
+alaikum
+walaikum
+assalam
+mubarak
+inshallah
+alhamdulillah
+jazakallah
+khairan
+mashallah
