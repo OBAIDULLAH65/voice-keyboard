@@ -20401,6 +20401,54 @@ def test_round41f_small_th_dh_shth():
         c.set_languages([])
 
 
+def test_round41g_office_big_writing_cycle4():
+    # Round 41g office cycle4: original বদলির আদেশ/টেন্ডার
+    # বিজ্ঞপ্তি + en transfer order planted errors caught
+    # top1 pre; taught alottment (wrong top1 pre).
+    # FP fixes: correct সিডিউল/অর্থছাড়/মহাহিসাবরক্ষক
+    # were flagged, now clean (bn_extra).
+    c = get_checker()
+    try:
+        for bad, good in (("আগামি", "আগামী"),
+                          ("অনুযায়ি", "অনুযায়ী"),
+                          ("প্রশাষনিক", "প্রশাসনিক"),
+                          ("সংশ্লিষ্ঠ", "সংশ্লিষ্ট"),
+                          ("নথিভূক্ত", "নথিভুক্ত"),
+                          ("আগ্রহি", "আগ্রহী"),
+                          ("আহবান", "আহ্বান"),
+                          ("চলাকালিন", "চলাকালীন"),
+                          ("alottment", "allotment"),
+                          ("refrence", "reference"),
+                          ("sucessor", "successor"),
+                          ("postponned", "postponed"),
+                          ("relavent", "relevant")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("বিষয়: বদলির আদেশ প্রসঙ্গে। আগামী "
+                     "মাস থেকে জেলা কার্যালয়ে যোগদান "
+                     "করবেন। স্মারক নম্বর অনুযায়ী "
+                     "দায়িত্ব বুঝিয়ে দেবেন। প্রশাসনিক "
+                     "কারণে অনুলিপি সংশ্লিষ্ট সকলকে "
+                     "পাঠানো হলো, নথিভুক্ত করুন।",
+                     "টেন্ডার বিজ্ঞপ্তি: আগ্রহী "
+                     "ঠিকাদারগণকে দরপত্র জমা দেওয়ার "
+                     "জন্য আহ্বান করা যাচ্ছে। দরপত্রের "
+                     "সিডিউল অফিস চলাকালীন সময়ে "
+                     "সংগ্রহ করা যাবে। অর্থছাড়ের "
+                     "হিসাব মহাহিসাবরক্ষকের দপ্তরে "
+                     "পাঠাতে হবে।",
+                     "With reference to the above, "
+                     "please hand over all files to "
+                     "your successor. The allotment "
+                     "is approved for necessary "
+                     "action."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

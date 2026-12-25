@@ -6983,6 +6983,8 @@ EN_KNOWN_MISSPELLINGS = {
     # Round 40q business big-writing cycle3: enquirey wrong
     # top1 pre; correct enquiry/enquiries were FP (en_extra).
     "enquirey": "enquiry",
+    # Round 41g office big-writing cycle4: wrong top1 pre.
+    "alottment": "allotment", "alottments": "allotments",
     # Round 40t small: -shun for -tion/-sion, no sugg. pre.
     "educashun": "education", "informashun": "information",
     "discushun": "discussion", "attenshun": "attention",
