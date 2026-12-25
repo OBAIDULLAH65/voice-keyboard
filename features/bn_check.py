@@ -11035,8 +11035,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "এগারো", "বারো", "পনেরো", "বিশ",
                         "ত্রিশ", "কয়েক", "কিছু", "অনেক")}
                      or (_pw and _pw[0].isdigit()))
+            # 40y medical: object + সঙ্গে + আন/রাখ verb
+            # is adverbial "along" (টিকা কার্ড সঙ্গে
+            # আনবেন, টাকা সঙ্গে রাখুন), bare object, no
+            # genitive; রহিম সঙ্গে যাবেন still flags.
+            _along40y = _nw2 == _norm_bn("সঙ্গে") and \
+                idx + 2 < len(tokens) and any(
+                    _norm_bn(tokens[idx + 2][0]).startswith(
+                        _norm_bn(x))
+                    for x in ("আন", "রাখ", "করে"))
             if _nw2 in _POST21 and not _addr40c and \
-                    not _numtime40k and (
+                    not _numtime40k and not _along40y and (
                     prev is not None
                                     or w in _PRON21
                                     or _nw2 in {
@@ -26088,7 +26097,15 @@ def _bn_en_extra_issues(text, tokens):
                 # PERFECT -েছেন (নিয়েছেন/জানিয়েছেন/
                 # করেছেন) is standard reporting, while
                 # present পড়ছেন still flags (23e).
-                "জেল", "মাঝি")}
+                "জেল", "মাঝি",
+                # Round 40y (medical notice register):
+                # মায়েরা টিকা নেবেন / সেবিকারা ওষুধ
+                # দেবেন / চিকিৎসকরা বলবেন is standard
+                # respectful future; present still flags.
+                "মায়", "বোন", "ভাইয়", "সেবিকা",
+                "ধাত্রী", "নার্স", "চিকিৎসক",
+                "বিশেষজ্ঞ", "গর্ভবতী", "অভিভাবক",
+                "প্রবীণ", "বৃদ্ধ")}
             if any(_norm_bn(x).endswith(_norm_bn("রা"))
                    and (_norm_bn(x)[:-3]
                         if _norm_bn(x).endswith(
