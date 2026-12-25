@@ -17928,6 +17928,23 @@ def test_teaching_2026_12_38t_bn_dropped_ra_ba_phala():  # noqa: E302
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_38u_bn_dropped_ja_phala():  # noqa: E302
+    """Round 38u: dropped য-ফলা; correct forms clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (('বেকরণ বই।', 'ব্যাকরণ'), ('বেস্ত আছি।', 'ব্যস্ত'), ('বেথা পেলাম।', 'ব্যথা'), ('বেখ্যা দাও।', 'ব্যাখ্যা'), ('বেপক প্রচার।', 'ব্যাপক'), ('বেপার আছে।', 'ব্যাপার'), ('বেংক খোলা।', 'ব্যাংক'), ('অবেক্ত কথা।', 'অব্যক্ত'), ('বেকুল মন।', 'ব্যাকুল'), ('বেঞ্জন বর্ণ।', 'ব্যঞ্জন')):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ('ব্যাকরণ বই।', 'ব্যস্ত আছি।', 'ব্যথা পেলাম।', 'ব্যাখ্যা দাও।', 'ব্যাপক প্রচার।', 'ব্যাপার আছে।', 'ব্যাংক খোলা।', 'অব্যক্ত কথা।', 'ব্যাকুল মন।', 'ব্যঞ্জন বর্ণ।', 'বেদি আছে।', 'বেকার আছে।', 'বেশ আছে।'):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
