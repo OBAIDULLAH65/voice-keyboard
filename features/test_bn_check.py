@@ -24273,6 +24273,71 @@ def test_round43y_legal_cycle7():
         c.set_languages([])
 
 
+def test_round43z_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Him and me did it.", "He and I"),
+                ("Her and me went there.", "She and I"),
+                ("Me and him came yesterday.", "He and I"),
+                ("I need a paper to write.",
+                 "a piece of paper"),
+                ("He is angry with my behaviour.", "at"),
+                ("She is angry with his decision.", "at"),
+                ("আমি বইটি পড়ে শেষ করেছি পড়া।", ""),
+                ("তিনি চিঠিটি লিখে শেষ করেছেন লেখা।", ""),
+                ("সে গানটি শুনে শেষ করেছে শোনা।", ""),
+                ("তারা পরস্পর একে অপরকে সাহায্য করে।", ""),
+                ("তারা একে অপরের পরস্পরের বন্ধু।", ""),
+                ("তিনি ধীরে আস্তে কথা বলেন।", ""),
+                ("সে ধীরে ধীরে আস্তে আস্তে হাঁটছে।", ""),
+                ("সে জোরে জোরে উচ্চস্বরে চিৎকার করল।",
+                 ""),
+                ("সে ফিরে আবার এলো।", ""),
+                ("আমি ফিরে আবার যাব।", ""),
+                ("তিনি একা একাই থাকেন।", ""),
+                ("সে নিজে নিজেই কাজটি করেছে।", ""),
+                ("আমরা দুজনে দুজন মিলে যাব।", ""),
+                ("তারা তিনজনে তিনজন এসেছে।", ""),
+                ("আমি তোমার চেয়ে বেশি জানি বেশি।", ""),
+                ("তিনি প্রতিদিন সকালে হাঁটতে যান হাঁটার "
+                 "জন্য।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He and I did it.",
+                "She and I went there.",
+                "I gave it to him and me.",
+                "I need a piece of paper to write on.",
+                "I need a paper to write for the journal.",
+                "He is angry with me.",
+                "He is angry at my behaviour.",
+                "আমি বইটি পড়ে শেষ করেছি।",
+                "তিনি পড়া শেষ করেছেন।",
+                "তারা একে অপরকে সাহায্য করে।",
+                "তারা পরস্পরকে সাহায্য করে।",
+                "তারা একে অপরের বন্ধু।",
+                "তারা পরস্পরের বন্ধু।",
+                "তিনি ধীরে ধীরে কথা বলেন।",
+                "তিনি আস্তে আস্তে হাঁটছেন।",
+                "সে উচ্চস্বরে চিৎকার করল।",
+                "সে জোরে জোরে চিৎকার করল।",
+                "সে ফিরে এলো।",
+                "সে আবার এলো।",
+                "তিনি একাই থাকেন।",
+                "সে নিজেই কাজটি করেছে।",
+                "আমরা দুজনে মিলে যাব।",
+                "আমি তোমার চেয়ে বেশি জানি।",
+                "তিনি হাঁটতে যান।",
+                "তিনি হাঁটার জন্য বের হয়েছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

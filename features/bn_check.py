@@ -35534,6 +35534,122 @@ def _teaching_23z_issues(text, tokens):
             _one(1, "the " + _n(1),
                  "vacate the house হয়।")
 
+    # --- round 43z SMALL: probe ~90 bn/en, most already
+    # caught. Missed: Him/Her and me (subject), a paper
+    # to write (final), angry with behaviour; bn trailing
+    # verbal noun after শেষ করেছি, পরস্পর একে অপরকে,
+    # একে অপরের পরস্পরের, ধীরে আস্তে / ধীরে ধীরে
+    # আস্তে আস্তে, জোরে জোরে উচ্চস্বরে, ফিরে আবার
+    # এলো, একা একাই, নিজে নিজেই, দুজনে দুজন,
+    # চেয়ে বেশি ... বেশি, হাঁটতে যান হাঁটার জন্য.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w in ("করেছি", "করেছেন", "করেছে",
+                     "করলাম", "করলেন", "করল") \
+                    and _n(-1) == "শেষ" \
+                    and _n(1) in ("পড়া", "লেখা",
+                                  "শোনা", "দেখা",
+                                  "খাওয়া", "শেখা") \
+                    and i + 1 == len(words) - 1:
+                _one(1, "", "পড়ে শেষ করেছি হয়।")
+            if w == "পরস্পর" and _n(1) == "একে" \
+                    and _n(2) == "অপরকে":
+                _one(0, "", "একে অপরকে হয়।")
+            if w == "পরস্পরের" \
+                    and _n(-1) == "অপরের":
+                _one(0, "", "একে অপরের হয়।")
+            if (w, _n(1)) in (("ধীরে", "আস্তে"),
+                              ("আস্তে", "ধীরে")) \
+                    and _n(-1) != w and _n(2) != _n(1):
+                _one(1, "", "একই অর্থের শব্দ দুবার নয়।")
+            if w == "আস্তে" and _n(-1) == "ধীরে" \
+                    and _n(1) == "আস্তে":
+                _span(0, 1, "",
+                      "ধীরে ধীরে হয়।")
+            if w == "উচ্চস্বরে" and _n(-1) == "জোরে":
+                _one(0, "", "জোরে জোরে হয়।")
+            if w == "আবার" and _n(-1) == "ফিরে" \
+                    and _n(1) in ("এলো", "এলেন",
+                                  "আসব", "যাব",
+                                  "গেলাম", "গেলেন",
+                                  "আসবে", "যাবে"):
+                _one(0, "", "ফিরে এলো হয়।")
+            if (w, _n(1)) in (("একা", "একাই"),
+                              ("নিজে", "নিজেই")):
+                _one(0, "", "একাই / নিজেই হয়।")
+            if (w, _n(1)) in (("দুজনে", "দুজন"),
+                              ("তিনজনে", "তিনজন"),
+                              ("চারজনে", "চারজন"),
+                              ("পাঁচজনে", "পাঁচজন")):
+                _one(1, "", "দুজনে মিলে হয়।")
+            if w == "বেশি" and i == len(words) - 1 \
+                    and "চেয়ে" in words[:i] \
+                    and "বেশি" in words[:i]:
+                _one(0, "", "চেয়ে বেশি জানি হয়।")
+            if _n(1) == "জন্য" \
+                    and i + 1 == len(words) - 1 \
+                    and (w, ) and any(
+                        (a, w) in (
+                            ("হাঁটতে", "হাঁটার"),
+                            ("পড়তে", "পড়ার"),
+                            ("খেলতে", "খেলার"),
+                            ("শিখতে", "শেখার"))
+                        for a in words[:i]):
+                _span(0, 1, "",
+                      "হাঁটতে যান হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if i == 0 and _n(1) == "and" and (
+                (low, _n(2)) in (("him", "me"),
+                                 ("me", "him"),
+                                 ("her", "me"),
+                                 ("me", "her"))) \
+                and _n(3) in ("did", "went", "came",
+                              "are", "were", "have",
+                              "will", "saw", "made"):
+            _span(0, 2,
+                  "She and I" if "her" in (low, _n(2))
+                  else "He and I",
+                  "He and I did it হয়।")
+        if low == "a" and _n(1) == "paper" \
+                and _n(2) == "to" \
+                and _n(3) == "write" \
+                and i + 3 == len(words) - 1:
+            _span(0, 1, "a piece of paper",
+                  "a piece of paper to write হয়।")
+        if low == "angry" and _n(1) == "with" \
+                and (_n(2) in ("behaviour", "behavior",
+                               "conduct", "decision",
+                               "attitude", "response")
+                     or (_n(2) in ("my", "his", "her",
+                                   "their", "your",
+                                   "the")
+                         and _n(3) in (
+                             "behaviour", "behavior",
+                             "conduct", "decision",
+                             "attitude", "response"))):
+            _one(1, "at",
+                 "angry at his behaviour হয়।")
+
     return issues
 
 
