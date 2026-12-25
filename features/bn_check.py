@@ -6618,6 +6618,15 @@ EN_KNOWN_MISSPELLINGS = {
     "congratulation": "congratulations",
     "shoeses": "shoes",
     "theirselves": "themselves", "ourself": "ourselves",
+    # Round 39b (en small round, 83-word probe): wrong or
+    # missing top1 pre; correct forms clean, FP 0.
+    # truely/withing were unflagged; manoeuvre is correct
+    # British (en_extra), manouver maps to it.
+    "fourty": "forty", "nineth": "ninth",
+    "persue": "pursue", "liase": "liaise",
+    "liased": "liaised", "rember": "remember",
+    "rembered": "remembered", "truely": "truly",
+    "withing": "within", "manouver": "manoeuvre",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",

@@ -150,6 +150,10 @@ handbell
 maths
 jewellery
 jeweller
+manoeuvre
+manoeuvres
+manoeuvred
+manoeuvring
 
 # Round 7: correct variants pattern rules must never flag
 collectable

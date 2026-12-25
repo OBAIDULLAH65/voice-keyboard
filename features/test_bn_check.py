@@ -18181,6 +18181,32 @@ def test_teaching_2026_12_39a_bn_newspaper_report():
         c.set_languages([])
 
 
+def test_teaching_2026_12_39b_en_misspellings():
+    """Round 39b small en round: 83-word probe, wrong/missing
+    top1 taught; British manoeuvre FP fixed; correct FP 0."""
+    c = get_checker()
+    try:
+        c.set_languages(["en"])
+        for bad, good in (
+                ("fourty", "forty"), ("nineth", "ninth"),
+                ("persue", "pursue"), ("liase", "liaise"),
+                ("liased", "liaised"), ("rember", "remember"),
+                ("rembered", "remembered"), ("truely", "truly"),
+                ("withing", "within"),
+                ("manouver", "manoeuvre")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[:1] == [good], \
+                (bad, iss)
+            assert not c.check(good), (good, c.check(good))
+        for t_ in ("The manoeuvre worked.",
+                   "She truly remembered forty names.",
+                   "Within the ninth week we pursue it.",
+                   "They liaised with the team."):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
