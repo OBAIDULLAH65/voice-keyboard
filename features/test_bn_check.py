@@ -26722,3 +26722,38 @@ def test_round45n_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45o_medical():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is suffering from diabetics.",
+                "She has a high blood pressure problem.",
+                "The patient complains of pain since "
+                "three days.",
+                "He broke his leg bone.",
+                "Blood test report will come tomorrow "
+                "morning time.",
+                "Admission will start from 9 am morning.",
+                "The child was vaccinated against from "
+                "polio.",
+                "Admission of patient will start at nine.",
+                "Visitors are not allowed to enter in "
+                "the ward.",
+                "হাসপাতালে প্রবেশ নিষেধ প্রবেশ।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is suffering from diabetes.",
+                "Diabetics should avoid sugar.",
+                "She has high blood pressure.",
+                "He has a high blood pressure reading.",
+                "The patient complains of chest pain "
+                "since morning.",
+                "Visitors are not allowed to enter "
+                "the ward.",
+                "রোগীকে আইসিইউতে স্থানান্তর করা হয়েছে।",
+                "হাসপাতালে প্রবেশ নিষেধ।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
