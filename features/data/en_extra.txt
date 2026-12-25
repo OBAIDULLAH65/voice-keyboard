@@ -831,3 +831,18 @@ cad
 chf
 bkash
 nagad
+# 42l degree/exam abbreviations (BSc was FP-flagged)
+bsc
+msc
+mba
+bba
+phd
+hsc
+ssc
+jsc
+bcs
+mbbs
+bds
+mphil
+llb
+llm

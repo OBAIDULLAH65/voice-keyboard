@@ -29176,6 +29176,162 @@ def _bn_en_extra_issues(text, tokens):
                 ["a charge"], severity="warning",
                 explanation="Submitted a charge sheet "
                             "বসে।"))
+    # --- round 42l small: having a fever, not agree,
+    # feel happily, amount + are, hairs, a advice/news/
+    # marks, made a crime, out of station, a M.A.
+    # Guards: having lunch/a baby/a good time, grey/few
+    # hairs (strands), a good mark, a one-eyed man,
+    # word-pronounced acronyms (a NASA scientist).
+    _vowel_sound_initial = set("AEFHILMNORSX")
+    _word_acronyms = {"nasa", "nato", "unesco", "unicef",
+                      "fifa", "laser", "radar", "scuba"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+
+        def _n42l(k, i=i):
+            return (words[i + k].lower()
+                    if i + k < len(words) else "")
+
+        def _tok42l(k, i=i):
+            return (tokens[i + k]
+                    if i + k < len(tokens) else None)
+
+        def _swap42l(k, sug, expl, i=i):
+            t = _tok42l(k, i)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar", "en",
+                    [sug], severity="warning",
+                    explanation=expl))
+
+        # be having a fever/cold/headache -> has/have.
+        if low in ("am", "is", "are") and \
+                _n42l(1) == "having" and \
+                _n42l(2) in ("a", "an") and _n42l(3) in (
+                    "fever", "cold", "headache",
+                    "stomachache", "toothache", "cough",
+                    "temperature"):
+            t = _tok42l(1)
+            issues.append(_issue(
+                tokens[i][1], t[2],
+                text[tokens[i][1]:t[2]], "grammar", "en",
+                ["have" if low in ("am", "are")
+                 else "has"], severity="warning",
+                explanation="অসুখের ক্ষেত্রে have/has a "
+                            "fever বসে, is having নয়।"))
+        # be not agree -> do/does not agree.
+        if low in ("am", "is", "are") and \
+                _n42l(1) == "not" and _n42l(2) == "agree":
+            t = _tok42l(2)
+            issues.append(_issue(
+                tokens[i][1], t[2],
+                text[tokens[i][1]:t[2]], "grammar", "en",
+                [("do" if low in ("am", "are")
+                  else "does") + " not agree"],
+                severity="warning",
+                explanation="Agree verb, তাই do/does not "
+                            "agree বসে।"))
+        # feel (very) happily/sadly/... -> adjective.
+        _feel_adv = {"happily": "happy", "sadly": "sad",
+                     "proudly": "proud", "angrily": "angry",
+                     "nervously": "nervous",
+                     "gladly": "glad"}
+        if low in ("feel", "feels", "felt", "feeling"):
+            k = 2 if _n42l(1) in ("very", "so", "really") \
+                else 1
+            if _n42l(k) in _feel_adv:
+                _swap42l(k, _feel_adv[_n42l(k)],
+                         "Feel-এর পর adjective বসে "
+                         "(feel happy)।")
+        # Amount as one unit: Ten taka are enough -> is.
+        _num_words = {"two", "three", "four", "five",
+                      "six", "seven", "eight", "nine",
+                      "ten", "twenty", "thirty", "forty",
+                      "fifty", "hundred", "thousand"}
+        if (low in _num_words or low.isdigit()) and \
+                _n42l(1) in ("taka", "dollars", "years",
+                             "hours", "minutes", "months",
+                             "kilometres", "kilometers",
+                             "miles", "days") and \
+                _n42l(2) == "are" and _n42l(3) in (
+                    "enough", "sufficient", "a", "an",
+                    "more", "not"):
+            _swap42l(2, "is",
+                     "পরিমাণ একক হিসেবে ধরলে is বসে "
+                     "(ten taka is enough)।")
+        # Possessive/descriptive hairs -> hair (mass noun);
+        # grey/few hairs = individual strands, stays.
+        if low == "hairs":
+            plow = words[i - 1].lower() if i else ""
+            pplow = words[i - 2].lower() if i > 1 else ""
+            if plow in ("my", "her", "his", "your",
+                        "their", "our", "long", "short",
+                        "black", "curly", "straight",
+                        "thick", "thin", "beautiful") or \
+                    pplow in ("my", "her", "his", "your",
+                              "their", "our"):
+                if _n42l(1) == "are":
+                    t = _tok42l(1)
+                    issues.append(_issue(
+                        tokens[i][1], t[2],
+                        text[tokens[i][1]:t[2]],
+                        "grammar", "en", ["hair is"],
+                        severity="warning",
+                        explanation="চুল অর্থে hair uncountable "
+                                    "(my hair is)।"))
+                else:
+                    _swap42l(0, "hair",
+                             "চুল অর্থে hair uncountable।")
+        # a/an (+ adjective) advice/news/marks -> drop a/an.
+        if low in ("a", "an"):
+            # Bare an advice already taught (-> some);
+            # only the adjective frame was missed.
+            if _n42l(2) in ("advice", "news", "marks") \
+                    and _n42l(1) not in ("", "the", "few",
+                                         "little", "hundred",
+                                         "thousand"):
+                _swap42l(0, "",
+                         "Advice/news/marks-এর আগে a/an "
+                         "বসে না (good advice, good "
+                         "marks)।")
+        # made/do a crime -> committed/commit a crime.
+        _crime_verb = {"made": "committed",
+                       "make": "commit", "makes": "commits",
+                       "did": "committed", "do": "commit",
+                       "does": "commits"}
+        if low in _crime_verb and _n42l(1) in ("a", "the") \
+                and _n42l(2) == "crime":
+            _swap42l(0, _crime_verb[low],
+                     "Crime-এর সঙ্গে commit বসে।")
+        # be out of station -> out of town.
+        if low in ("am", "is", "are", "was", "were") and \
+                _n42l(1) == "out" and _n42l(2) == "of" and \
+                _n42l(3) == "station" and _n42l(4) in (
+                    "", "for", "now", "today", "since",
+                    "till", "until"):
+            _swap42l(3, "town",
+                     "শহরের বাইরে অর্থে out of town বসে।")
+        # a M.A. / a MBA / an BSc: article by initial
+        # letter sound. Word-pronounced acronyms excluded.
+        if low in ("a", "an") and i + 1 < len(tokens):
+            nxt = words[i + 1]
+            is_initial = (
+                len(nxt) == 1 and nxt.isupper() and
+                text[tokens[i + 1][2]:
+                     tokens[i + 1][2] + 1] in ".-")
+            is_acronym = (
+                len(nxt) >= 2 and nxt.isupper() and
+                nxt.lower() not in _word_acronyms)
+            if is_initial or is_acronym:
+                want = ("an" if nxt[0] in
+                        _vowel_sound_initial else "a")
+                if low != want:
+                    _swap42l(0, want,
+                             "সংক্ষেপের প্রথম অক্ষরের ধ্বনি "
+                             "অনুযায়ী a/an বসে (an M.A., "
+                             "a B.A.)।")
     return issues
 
 
