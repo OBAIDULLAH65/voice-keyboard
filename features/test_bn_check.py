@@ -25282,6 +25282,144 @@ def test_round44l_small():
         c.set_languages([])
 
 
+def test_round44m_business_cycle8():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("We offer a discount of ten "
+                 "percent off.", ""),
+                ("Products are available in stock "
+                 "availability.", ""),
+                ("We are dealing in garments "
+                 "business.", ""),
+                ("He is a businessman man.", ""),
+                ("We sell at a cheap price.",
+                 "low"),
+                ("We provide best quality "
+                 "products.", "the best"),
+                ("We guarantee for the quality.",
+                 ""),
+                ("Please contact to us.", ""),
+                ("Free delivery charge applies.",
+                 ""),
+                ("No hidden charge charges.", ""),
+                ("Our shop is opened from 9 am.",
+                 "open"),
+                ("We are located at Dhaka city.",
+                 "in Dhaka"),
+                ("Sign in into your account.", ""),
+                ("We will reply soon shortly.",
+                 ""),
+                ("Grab it before stock out.",
+                 "stock runs out"),
+                ("Best seller selling product.",
+                 ""),
+                ("We export to abroad countries.",
+                 ""),
+                ("Terms and conditions apply "
+                 "applicable.", ""),
+                ("Total amount payable amount "
+                 "is due.", ""),
+                ("Advance payment of 50 percent "
+                 "advance is required.", ""),
+                ("In reference to your letter "
+                 "reference, we quote.", ""),
+                ("Yours faithfully yours, Rahim.",
+                 ""),
+                ("According to as per our "
+                 "discussion, pay.", ""),
+                ("Since 2010 we are serving "
+                 "customers.", "have been"),
+                ("Dear valued customer customers.",
+                 ""),
+                ("We have many branches branch.",
+                 ""),
+                ("আমাদের পণ্যের মূল্য দাম কম।",
+                 ""),
+                ("মূল্য ছাড়ে ডিসকাউন্ট পাবেন।",
+                 ""),
+                ("সেরা মানের কোয়ালিটি পণ্য।",
+                 ""),
+                ("চালান পত্র চালান পাঠানো হলো।",
+                 ""),
+                ("দোকান ঘর দোকান ভাড়া হবে।",
+                 ""),
+                ("সম্মানিত ক্রেতা ক্রেতাগণ আসুন।",
+                 ""),
+                ("নতুন পণ্য পণ্যসমূহ এসেছে।",
+                 ""),
+                ("সর্বমোট মোট টাকা দিন।", ""),
+                ("ওয়ারেন্টি গ্যারান্টি সহ পণ্য।",
+                 ""),
+                ("উভয় পক্ষ সম্মত সম্মতি হলো।",
+                 ""),
+                ("অফার সীমিত সময়ের জন্য সীমিত।",
+                 ""),
+                ("যোগাযোগ করুন যোগাযোগ নম্বরে।",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "We offer a discount of ten "
+                "percent.",
+                "Ten percent off today.",
+                "Our products are available in "
+                "stock.",
+                "We are dealing in garments.",
+                "He is a businessman.",
+                "We sell at a low price.",
+                "We provide the best quality "
+                "products.",
+                "We guarantee the quality.",
+                "It is guaranteed for one year.",
+                "Please contact us.",
+                "Free delivery for all orders.",
+                "The delivery charge is free.",
+                "Our shop is open from 9 am.",
+                "The shop was opened in 2010.",
+                "We are located in Dhaka.",
+                "Sign in to your account.",
+                "We will contact you soon.",
+                "Order before the stock runs "
+                "out.",
+                "This is our best seller.",
+                "He went abroad for business.",
+                "We export to foreign countries.",
+                "Terms and conditions apply.",
+                "The total amount payable is "
+                "due.",
+                "Pay the advance payment in "
+                "advance.",
+                "Yours faithfully, Rahim.",
+                "According to the agreement, "
+                "pay now.",
+                "Since 2010 we have been "
+                "serving customers.",
+                "Since you are coming, we "
+                "shall wait.",
+                "Dear valued customers, welcome.",
+                "We have many branches.",
+                "Glass glasses are on the shelf.",
+                "আমাদের পণ্যের মূল্য মাত্র ৫০০ "
+                "টাকা।",
+                "অফারটি সীমিত সময়ের জন্য।",
+                "সেরা মানের পণ্য।",
+                "যোগাযোগ করুন এই নম্বরে।",
+                "শর্ত প্রযোজ্য।",
+                "সর্বমোট টাকা পাঁচ হাজার।",
+                "চালান পত্র পাঠানো হলো।",
+                "দোকান ঘর ভাড়া দেওয়া হবে।",
+                "সম্মানিত ক্রেতাগণ আসুন।",
+                "নতুন পণ্যসমূহ এসেছে।",
+                "উভয় পক্ষ সম্মত হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
