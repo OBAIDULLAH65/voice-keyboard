@@ -5040,6 +5040,11 @@ BN_KNOWN_MISSPELLINGS = {
     "শ্রেনী": "শ্রেণী", "শ্রেনীর": "শ্রেণীর",
     "শ্রেনীতে": "শ্রেণীতে", "শ্রেনীকে": "শ্রেণীকে",
     "জর": "জ্বর", "জরে": "জ্বরে", "জরের": "জ্বরের",
+    # Round 42m medical cycle5: সেলাইন wrong top1
+    # (সেলাইর), চিকিত্সা unflagged.
+    "সেলাইন": "স্যালাইন", "সেলাইনের": "স্যালাইনের",
+    "চিকিত্সা": "চিকিৎসা", "চিকিত্সার": "চিকিৎসার",
+    "চিকিত্সায়": "চিকিৎসায়",
 }
 BN_KNOWN_MISSPELLINGS = {
     _norm_bn(k): _norm_bn(v)
@@ -29332,6 +29337,142 @@ def _bn_en_extra_issues(text, tokens):
                              "সংক্ষেপের প্রথম অক্ষরের ধ্বনি "
                              "অনুযায়ী a/an বসে (an M.A., "
                              "a B.A.)।")
+    # --- round 42m medical big-writing cycle5: dose
+    # frequency, after/before meal, take rest, pregnant
+    # of N months, died from cancer, in serious
+    # condition, high than, healing good, operated for,
+    # consulted to, do a blood test, under treatment
+    # of, in empty stomach, head is paining. Guards:
+    # after a/the meal, take a rest, pregnant with,
+    # died from injuries, in stable condition, feeling
+    # good, operated on, consulted with, do the test,
+    # under treatment at, on an empty stomach.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+
+        def _n42m(k, i=i):
+            return (words[i + k].lower()
+                    if i + k < len(words) else "")
+
+        def _tok42m(k, i=i):
+            return (tokens[i + k]
+                    if i + k < len(tokens) else None)
+
+        def _swap42m(k, sug, expl, i=i):
+            t = _tok42m(k, i)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar", "en",
+                    [sug], severity="warning",
+                    explanation=expl))
+
+        def _span42m(k, sug, expl, i=i):
+            t = _tok42m(k, i)
+            if t:
+                issues.append(_issue(
+                    tokens[i][1], t[2],
+                    text[tokens[i][1]:t[2]], "grammar",
+                    "en", [sug], severity="warning",
+                    explanation=expl))
+
+        if low == "times" and _n42m(1) == "in" and \
+                _n42m(2) == "a" and _n42m(3) == "day":
+            t = _tok42m(2)
+            issues.append(_issue(
+                _tok42m(1)[1], t[2],
+                text[_tok42m(1)[1]:t[2]], "grammar",
+                "en", ["a"], severity="warning",
+                explanation="ওষুধের মাত্রায় times a day "
+                            "বসে (twice a day)।"))
+        if low in ("after", "before") and \
+                _n42m(1) == "meal":
+            _swap42m(1, "meals",
+                     "খাবারের আগে/পরে before/after "
+                     "meals বসে।")
+        if low in ("take", "takes", "took", "taking") \
+                and _n42m(1) == "rest":
+            _span42m(1, {"take": "get some rest",
+                         "taking": "getting some rest",
+                         "takes": "gets some rest",
+                         "took": "got some rest"}[low],
+                     "বিশ্রামে get some rest / rest "
+                     "বসে, take rest নয়।")
+        if low == "pregnant" and _n42m(1) == "of" and \
+                _n42m(3) in ("month", "months", "week",
+                             "weeks"):
+            _span42m(3, f"{words[i + 2]} "
+                        f"{_n42m(3)} pregnant",
+                     "Seven months pregnant বসে, "
+                     "pregnant of নয়।")
+        if low in ("died", "die", "dies") and \
+                _n42m(1) == "from" and _n42m(2) in (
+                    "cancer", "fever", "dengue",
+                    "malaria", "pneumonia", "diabetes",
+                    "tuberculosis", "cholera", "typhoid",
+                    "hepatitis", "aids", "covid",
+                    "heart"):
+            _swap42m(1, "of",
+                     "রোগে মারা গেলে died of বসে "
+                     "(died of cancer)।")
+        if low == "in" and _n42m(1) in ("serious",
+                                        "critical") \
+                and _n42m(2) == "condition":
+            _swap42m(0, "in a",
+                     "In a serious condition বসে।")
+        if low in ("high", "low") and _n42m(1) == "than":
+            _swap42m(0, "higher" if low == "high"
+                     else "lower",
+                     "Than-এর আগে comparative বসে "
+                     "(higher than normal)।")
+        if low in ("healing", "recovering") and \
+                _n42m(1) == "good":
+            _swap42m(1, "well",
+                     "Healing/recovering well বসে।")
+        if low == "operated" and _n42m(1) == "for":
+            _swap42m(0, "operated on",
+                     "অস্ত্রোপচারে operated on for "
+                     "বসে।")
+        if low in ("consulted", "consult", "consults") \
+                and _n42m(1) == "to" and _n42m(2) in (
+                    "a", "an", "the"):
+            t = _tok42m(1)
+            issues.append(_issue(
+                t[1], t[2] + 1, text[t[1]:t[2] + 1],
+                "grammar", "en", [""],
+                severity="warning",
+                explanation="Consulted a doctor বসে, "
+                            "to বসে না।"))
+        _test_verb = {"do": "have", "does": "has",
+                      "did": "had"}
+        if low in _test_verb and _n42m(1) in ("a", "an") \
+                and _n42m(3) == "test" and _n42m(2) in (
+                    "blood", "urine", "stool", "sugar",
+                    "pregnancy", "dengue", "covid"):
+            _swap42m(0, _test_verb[low],
+                     "পরীক্ষা করালে have a blood test "
+                     "বসে।")
+        if low == "under" and _n42m(1) == "treatment" \
+                and _n42m(2) == "of":
+            _swap42m(0, "under the",
+                     "Under the treatment of বসে।")
+        if low == "in" and _n42m(1) == "empty" and \
+                _n42m(2) == "stomach":
+            _span42m(2, "on an empty stomach",
+                     "খালি পেটে on an empty stomach "
+                     "বসে।")
+        if low == "in" and _n42m(1) == "an" and \
+                _n42m(2) == "empty" and \
+                _n42m(3) == "stomach":
+            _swap42m(0, "on",
+                     "খালি পেটে on an empty stomach "
+                     "বসে।")
+        if low in ("is", "was") and _n42m(1) == "paining":
+            _span42m(1, "hurts" if low == "is"
+                     else "hurt",
+                     "ব্যথায় hurts বসে (my head "
+                     "hurts)।")
     return issues
 
 

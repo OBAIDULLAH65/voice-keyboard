@@ -21784,6 +21784,92 @@ def test_round42l_small():
         c.set_languages([])
 
 
+def test_round42m_medical_cycle5():
+    # Round 42m medical big-writing cycle5: original
+    # hospital notice / prescription / report writing
+    # (bn+en) with planted errors; fresh unseen
+    # variants below; correct controls FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Take this medicine two times in a day "
+                 "after meal.", "a"),
+                ("The doctor advised him to take rest "
+                 "for a week.", "get some rest"),
+                ("She is pregnant of seven months.",
+                 "seven months pregnant"),
+                ("He died from cancer last year.", "of"),
+                ("The patient is in serious condition.",
+                 "in a"),
+                ("His blood pressure is high than "
+                 "normal.", "higher"),
+                ("The wound is healing good.", "well"),
+                ("He was operated for appendicitis.",
+                 "operated on"),
+                ("She consulted to a doctor yesterday.",
+                 ""),
+                ("The patient needs to do a blood test.",
+                 "have"),
+                ("He is under treatment of Dr Rahman.",
+                 "under the"),
+                ("Do not take medicine in empty "
+                 "stomach.", "on an empty stomach"),
+                ("My head is paining.", "hurts"),
+                ("রোগীকে সেলাইন দেওয়া হচ্ছে।",
+                 "স্যালাইন"),
+                ("চিকিত্সা চলছে।", "চিকিৎসা"),
+                # Fresh unseen variants.
+                ("Take one tablet three times in a day "
+                 "before meal.", "a"),
+                ("She is pregnant of five months.",
+                 "five months pregnant"),
+                ("He died from dengue in hospital.",
+                 "of"),
+                ("She is in critical condition now.",
+                 "in a"),
+                ("Her sugar level is low than normal.",
+                 "lower"),
+                ("He consulted to the specialist.", ""),
+                ("Did you do a urine test?", "have"),
+                ("Take the tablet in an empty stomach.",
+                 "on"),
+                ("সেলাইনের বোতল শেষ।", "স্যালাইনের")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "Take one tablet twice a day after meals.",
+                "Take the medicine after a meal.",
+                "Take a rest for a while.",
+                "She is seven months pregnant.",
+                "She is pregnant with twins.",
+                "He died of cancer last year.",
+                "He died from his injuries.",
+                "The patient is in a serious condition.",
+                "The patient is in stable condition.",
+                "His blood pressure is higher than "
+                "normal.",
+                "The wound is healing well.",
+                "I am feeling good today.",
+                "He was operated on for appendicitis.",
+                "She consulted a doctor yesterday.",
+                "She consulted with a doctor about the "
+                "report.",
+                "The patient needs to have a blood test.",
+                "The technician will do the test now.",
+                "He is under the treatment of Dr Rahman.",
+                "He is under treatment at the hospital.",
+                "Take medicine on an empty stomach.",
+                "রোগীকে স্যালাইন দেওয়া হচ্ছে।",
+                "চিকিৎসা চলছে।",
+                "রোগীকে হাসপাতালে ভর্তি করা হয়েছে।",
+                "প্রেসক্রিপশন অনুযায়ী ওষুধ খান।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
