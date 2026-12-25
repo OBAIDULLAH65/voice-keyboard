@@ -1827,6 +1827,18 @@ class SpellChecker:
                         w[:-1] in self.extra
                         or w[:-1] in BN_COMMON):
                     return True
+                # Round 42v: তুমি negative -ওনি (করোনি,
+                # আসোনি, দেখোনি) — base তুমি form করো/
+                # আসো must itself be known and common, so
+                # noun+ওনি typos stay flagged.
+                if w.endswith(_norm_bn("োনি")) \
+                        and len(w) >= 5:
+                    _base42v = w[:-2]
+                    if _base42v.endswith(_norm_bn("ো")) \
+                            and self.freq_rank.get(
+                                _base42v, 99999) < 20000 \
+                            and self.known(_base42v):
+                        return True
                 # Bengali-script acronym: a sequence of English
                 # letter names (এলটিটিই = এল+টি+টি+ই, জিবিই,
                 # সিভি), optionally + বিভক্তি (এফজিএমের).
@@ -11404,7 +11416,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                                                 "বে", "তেন",
                                                 "আছেন", "আছে",
                                                 "আছি", "থাকেন",
-                                                "থাকে")))) \
+                                                "থাকে",
+                                                # 42v: past ল/লো
+                                                # (গেল, উঠল,
+                                                # নামল), ছো/বো/
+                                                # তো/উন/ো
+                                                # imperative,
+                                                # য়ে/ে conjunctive
+                                                # (উঠে, নেমে) —
+                                                # pronoun is the
+                                                # subject.
+                                                "ল", "লো", "ছো",
+                                                "বো", "তো", "উন",
+                                                "ো", "য়ে",
+                                                "ে")))) \
                         and not (_nw2 in {_norm_bn(x) for x in (
                             "সঙ্গে", "সাথে")} and idx + 2
                             < len(tokens) and _norm_bn(
@@ -16346,6 +16371,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "broadcast", "forecast", "bet", "bid",
                     "burst", "cast", "fit", "quit", "rid",
                     "shed", "slit", "thrust", "upset", "wed") \
+                and not (nlow == "need" and idx + 2 < len(tokens)
+                         and tokens[idx + 2][0].lower()
+                         == "not") \
                 and not _aux_before and not _past_time \
                 and not (prev is not None and prev[
                     0].lower() == "that" and any(
@@ -30453,6 +30481,86 @@ def _bn_en_extra_issues(text, tokens):
             if w == "তারিখঃ":
                 _swap(0, "তারিখ:",
                       "তারিখ: এভাবে কোলন বসে।")
+
+    # --- round 42v small: need not (not need not to),
+    # can (not can able to), will be able to (not will
+    # can), one modal only (not must should); bn
+    # যেহেতু...তাই redundancy. FP fixes elsewhere:
+    # তুমি -ওনি negatives known (করোনি), pronoun +
+    # উপরে/নিচে + verb = subject (তারা উপরে গেল),
+    # modal need (He need not come). Guards: need to
+    # go, is able to, will be able to, may be,
+    # যেহেতু without তাই, সে অসুস্থ তাই.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if 0 <= i+k < len(tokens) else None)
+        def _span(k1, k2, sug, expl):
+            t1, t2 = _t(k1), _t(k2)
+            if t1 and t2:
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning",
+                    explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        if lang == "en":
+            _modal42v = ("can", "could", "will",
+                         "would", "shall", "should",
+                         "may", "might", "must")
+            if low == "need" and _n(1) == "not" \
+                    and _n(2) == "to":
+                _drop(2, "Need not go বসে, to "
+                         "বাড়তি।")
+            if low in ("can", "could") and \
+                    _n(1) == "able" and _n(2) == "to":
+                _span(0, 2,
+                      low.capitalize()
+                      if w[:1].isupper() else low,
+                      "Can swim বসে, can able to "
+                      "নয়।")
+            elif low in ("will", "would") and \
+                    _n(1) == "able" and _n(2) == "to":
+                _span(0, 2,
+                      (low.capitalize()
+                       if w[:1].isupper() else low)
+                      + " be able to",
+                      "Will be able to বসে।")
+            elif low in _modal42v and \
+                    _n(1) in _modal42v:
+                if low in ("will", "would") and \
+                        _n(1) in ("can", "could"):
+                    _sug42v = low + " be able to"
+                else:
+                    _sug42v = low
+                _span(0, 1,
+                      _sug42v.capitalize()
+                      if w[:1].isupper() else _sug42v,
+                      "এক বাক্যে একটাই modal বসে।")
+        elif lang == "bn":
+            if w == "যেহেতু" and (
+                    i == 0 or text[:st].rstrip()
+                    .endswith(("।", ".", "!", "?"))):
+                for _k in range(1, 10):
+                    if _n(_k) == "তাই" and \
+                            _n(_k+1) not in (
+                            "না", "বলে", "নাকি"):
+                        _drop(_k, "যেহেতু থাকলে তাই "
+                                  "বাড়তি।")
+                        break
+                    if _n(_k) in ("।", ""):
+                        break
 
     return issues
 
