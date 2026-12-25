@@ -4547,6 +4547,15 @@ BN_KNOWN_MISSPELLINGS = {
     # top1 pre (শির্ষক->শিক্ষক, জীবনি->জীব নি).
     "শির্ষক": "শীর্ষক", "প্রকাশনি": "প্রকাশনী",
     "জীবনি": "জীবনী", "নদিতীর": "নদীতীর",
+    # Round 40c legal big-writing cycle2: দেওয়ানী/বিবাদি/
+    # ফৌজদারী/জবানবন্দী unflagged pre, বাদি wrong top1
+    # (বাঁদি), আইনজিবির flagged no suggestion; valid রাই
+    # (mustard) and correct genitives দেওয়ানির/ফৌজদারির
+    # never mapped.
+    "দেওয়ানী": "দেওয়ানি", "ফৌজদারী": "ফৌজদারি",
+    "জবানবন্দী": "জবানবন্দি", "বাদি": "বাদী",
+    "বাদির": "বাদীর", "বিবাদি": "বিবাদী",
+    "বিবাদির": "বিবাদীর", "আইনজিবির": "আইনজীবীর",
     # Round 40b (small): ঈ-agent/feminine written ই, wrong/
     # unflagged pre; valid মানি (verb) / সরকারি / দরকারি
     # never mapped.
@@ -10811,7 +10820,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "আমরা": "আমাদের", "আপনি": "আপনার",
                        "তিনি": "তাঁর", "তুই": "তোর",
                        "তোমরা": "তোমাদের", "আপনারা": "আপনাদের"}
-            if _nw2 in _POST21 and (prev is not None
+            # Round 40c legal: প্রতি, as addressee header
+            # (আইনি নোটিশ\nপ্রতি, জনাব...) is not a
+            # postposition; heading noun takes no genitive.
+            _addr40c = _nw2 == _norm_bn("প্রতি") and \
+                nxt is not None and (
+                    text[nxt[2]:nxt[2] + 1] == ","
+                    or "\n" in text[end:nxt[1]])
+            if _nw2 in _POST21 and not _addr40c and (
+                    prev is not None
                                     or w in _PRON21
                                     or _nw2 in {
                                         _norm_bn(x) for x in (
