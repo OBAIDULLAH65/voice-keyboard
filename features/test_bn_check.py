@@ -21870,6 +21870,71 @@ def test_round42m_medical_cycle5():
         c.set_languages([])
 
 
+def test_round42n_small():
+    # Round 42n small: will/would be + base verb,
+    # know to + verb, a trouser/jean/short/goggle,
+    # writes neat / did it perfect; controls FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("I will be go tomorrow.", ""),
+                ("She will be come soon.", ""),
+                ("He would be play football.", ""),
+                ("He knows to swim.", "how to"),
+                ("She knows to cook well.", "how to"),
+                ("Do you know to drive?", "how to"),
+                ("She wore a trouser.", "trousers"),
+                ("She put on a jean.", "jeans"),
+                ("He wore a short.", "shorts"),
+                ("He wore a goggle.", "goggles"),
+                ("She writes neat.", "neatly"),
+                ("He did it perfect.", "perfectly"),
+                # Fresh unseen variants.
+                ("They will be attend the meeting.", ""),
+                ("We will be have lunch together.", ""),
+                ("I know to speak English.", "how to"),
+                ("They know to play cricket.", "how to"),
+                ("Buy me a trouser please.", "trousers"),
+                ("Write neat please.", "neatly")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "I will go tomorrow.",
+                "I will be going tomorrow.",
+                "It will be done tomorrow.",
+                "He will be happy.",
+                "He will be present tomorrow.",
+                "She will be ready soon.",
+                "This will be play time.",
+                "Will you be there?",
+                "I will be a doctor.",
+                "He knows how to swim.",
+                "He learned to swim.",
+                "She wants to swim.",
+                "I know to be careful.",
+                "He knows to whom to speak.",
+                "She wore trousers.",
+                "She put on jeans.",
+                "He wore shorts.",
+                "He wore goggles.",
+                "A pair of trousers is enough.",
+                "A short film was shown.",
+                "She wore a jean jacket.",
+                "A trouser press is useful.",
+                "She writes neatly.",
+                "He did it perfectly.",
+                "Make it perfect.",
+                "Keep it neat.",
+                "It is perfect.",
+                "He works hard.",
+                "He runs fast."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
