@@ -20646,6 +20646,38 @@ def test_round41m_education_cycle4():
         c.set_languages([])
 
 
+def test_round41n_small_indefinite_where_than():
+    # Round 41n small: indefinite pronoun + base verb
+    # (Nobody know), where/were, sentence-initial than,
+    # you're + letter/email, ত্রিনমূল->তৃণমূল were missed
+    # or wrong-top1 pre; correct forms FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (("Nobody know the answer.", "knows"),
+                          ("Anybody know this?", "knows"),
+                          ("Were are you going?", "Where"),
+                          ("We where happy.", "were"),
+                          ("Where you at home yesterday?", "Were"),
+                          ("Than he went home.", "Then"),
+                          ("You're letter arrived.", "Your"),
+                          ("ত্রিনমূল পর্যায়ে কাজ চলছে।", "তৃণমূল")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("Nobody knows the answer.",
+                     "Nobody move!",
+                     "Where were you yesterday?",
+                     "We were happy.",
+                     "Then he went home.",
+                     "Your letter arrived.",
+                     "You're welcome here.",
+                     "তৃণমূল পর্যায়ে কাজ চলছে।",
+                     "He is taller than me."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):

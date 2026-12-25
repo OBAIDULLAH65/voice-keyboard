@@ -4707,6 +4707,10 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged pre in business docs.
     "বিনিয়োগকারি": "বিনিয়োগকারী",
     "বিনিয়োগকারিরা": "বিনিয়োগকারীরা",
+    # Round 41n small: ঋ written রি in তৃণমূল, wrong
+    # top1 ত্রিশূল/ত্রিকুল pre.
+    "ত্রিনমূল": "তৃণমূল", "ত্রিনমুল": "তৃণমূল",
+    "ত্রিনমূলে": "তৃণমূলে", "ত্রিনমূলের": "তৃণমূলের",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -14911,6 +14915,31 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "are", "is", "was", "were", "do", "does",
                 "did", "can", "will"):
             _r18("where", "homophone")
+        # Round 41n: where/were + than/then confusions.
+        # Were are you -> Where; pronoun + where + adj/prep
+        # -> were (We where happy); Where you at + past
+        # marker -> Were (present slang left alone).
+        if low == "were" and idx == 0 and nlow in (
+                "are", "is", "do", "does", "did", "can",
+                "will", "shall"):
+            _r18("where", "homophone")
+        if low == "where" and _plow in (
+                "we", "they", "you", "he", "she", "it",
+                "i") and nlow in (
+                "happy", "sad", "late", "ready", "there",
+                "here", "at", "in", "on", "absent",
+                "present", "busy", "tired", "angry"):
+            _r18("were", "homophone")
+        if low == "where" and nlow in (
+                "you", "we", "they", "he", "she") and \
+                _n2 == "at" and _sent18 & {
+                    "yesterday", "last"}:
+            _r18("were", "homophone")
+        # sentence-initial Than + pronoun/article -> Then
+        if low == "than" and idx == 0 and nlow in (
+                "he", "she", "they", "we", "i", "you",
+                "the", "a", "an", "it"):
+            _r18("then", "homophone")
         # by plain (transport) -> plane; plain + noun safe
         if low == "plain" and _plow == "by" and nlow in (
                 "to", "from", "for", "and", ""):
@@ -14932,7 +14961,13 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low in EN_VERBS and low not in (
                 "read", "put", "set", "cut", "hit", "shut",
                 "let", "cost", "hurt", "be", "have") and \
-                idx >= 2 and idx <= 5 and _plow not in (
+                ((idx >= 2 and idx <= 5) or
+                 # Round 41n: pronoun directly + base verb
+                 # (Nobody know the answer); nlow guard
+                 # keeps imperative "Nobody move!" clean.
+                 (idx == 1 and nlow and nlow not in (
+                     "now", "please", "today"))) and \
+                _plow not in (
                     "the", "a", "an", "my", "his", "her",
                     "their", "our", "your", "this", "that",
                     "to", "will", "can", "could", "must",
@@ -17134,7 +17169,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "eyes", "hair", "shirt", "dress", "pen",
                     "key", "money", "time", "life", "heart",
                     "mind", "voice", "story", "question",
-                    "answer", "problem", "idea", "plan")):
+                    "answer", "problem", "idea", "plan",
+                    # Round 41n: you're letter/email missed.
+                    "letter", "email", "message", "result",
+                    "marks", "exam", "class", "job",
+                    "address", "number", "age", "birthday",
+                    "ticket", "passport", "certificate")):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("your")]))
         # its + -ing verb (its raining/going to) -> it's;
