@@ -4474,6 +4474,16 @@ BN_KNOWN_MISSPELLINGS = {
     "এক্সিডেন্ট": "অ্যাক্সিডেন্ট",
     "এডমিশন": "অ্যাডমিশন",
     "এলুমিনিয়াম": "অ্যালুমিনিয়াম",
+    # Round 39q (factory big-writing cycle 2): মজুরী/
+    # যন্ত্রপাতী/লক্ষমাত্রা unflagged, গাফিলতী wrong
+    # top1 pre; correct শোকজ/কর্তন were flagged
+    # (bn_extra).
+    "মজুরী": "মজুরি", "মজুরীর": "মজুরির",
+    "মজুরীতে": "মজুরিতে",
+    "যন্ত্রপাতী": "যন্ত্রপাতি",
+    "লক্ষমাত্রা": "লক্ষ্যমাত্রা",
+    "লক্ষমাত্রার": "লক্ষ্যমাত্রার",
+    "গাফিলতী": "গাফিলতি",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6742,6 +6752,8 @@ EN_KNOWN_MISSPELLINGS = {
     "shoeses": "shoes",
     # Round 39o (religious big-writing en): unflagged pre.
     "familys": "families",
+    # Round 39q (factory buyer email en): unflagged pre.
+    "employes": "employees",
     "theirselves": "themselves", "ourself": "ourselves",
     # Round 39b (en small round, 83-word probe): wrong or
     # missing top1 pre; correct forms clean, FP 0.

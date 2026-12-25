@@ -18850,6 +18850,74 @@ def test_round39p_aspirate_drop_and_ae_loans():
         assert not c.check(good), (good, c.check(good))
 
 
+def test_round39q_factory_big_writing():
+    # Factory genre cycle 2 (worker notice + safety/
+    # production note + en buyer email, fresh holdout
+    # শোকজ notice): মজুরী/যন্ত্রপাতী/লক্ষমাত্রা
+    # unflagged, গাফিলতী wrong top1, employes
+    # unflagged pre; correct শোকজ/কর্তন were flagged
+    # (bn_extra). Planted doc errors all caught top1
+    # pre-teaching except the taught classes.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("মজুরী", "মজুরি"), ("মজুরীর", "মজুরির"),
+                ("যন্ত্রপাতী", "যন্ত্রপাতি"),
+                ("লক্ষমাত্রা", "লক্ষ্যমাত্রা"),
+                ("লক্ষমাত্রার", "লক্ষ্যমাত্রার"),
+                ("গাফিলতী", "গাফিলতি"),
+                ("ছুটী", "ছুটি"), ("নিরাপতা", "নিরাপত্তা"),
+                ("ওবারটাইম", "ওভারটাইম"),
+                ("শৃংখলা", "শৃঙ্খলা"),
+                ("উতপাদন", "উৎপাদন"),
+                ("রপ্তানী", "রপ্তানি"),
+                ("প্রশিক্ষন", "প্রশিক্ষণ"),
+                ("অনুপস্তিত", "অনুপস্থিত"),
+                ("অসদাচরন", "অসদাচরণ"),
+                ("ছাটাই", "ছাঁটাই"),
+                ("employes", "employees"),
+                ("shipement", "shipment"),
+                ("attendence", "attendance")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "সকল শ্রমিকের অবগতির জন্য জানানো যাচ্ছে "
+                "যে আগামী মাস থেকে হাজিরা সকাল আটটায় "
+                "নেওয়া হবে। বিলম্বে উপস্থিত হলে বেতন "
+                "থেকে কর্তন করা হবে। ওভারটাইমের হিসাব "
+                "সুপারভাইজারের স্বাক্ষরসহ জমা দিতে হবে। "
+                "নিরাপত্তার জন্য হেলমেট ও গ্লাভস পরা "
+                "বাধ্যতামূলক। শৃঙ্খলা ভঙ্গ করলে "
+                "সতর্কীকরণ পত্র দেওয়া হবে। আদেশক্রমে, "
+                "মহাব্যবস্থাপক, মানবসম্পদ বিভাগ।",
+                "কারখানার উৎপাদন লক্ষ্যমাত্রা পূরণে "
+                "সকলের সহযোগিতা কাম্য। ত্রুটিপূর্ণ পণ্য "
+                "গুদামে পাঠানো যাবে না। রপ্তানির চালান "
+                "পরিদর্শনের পর অনুমোদন দেওয়া হবে। "
+                "অগ্নিনির্বাপক যন্ত্রের ব্যবহার বিষয়ে "
+                "প্রশিক্ষণ আগামী সপ্তাহে অনুষ্ঠিত হবে। "
+                "জরুরি বহির্গমন পথ সবসময় খোলা রাখুন।",
+                "বিষয়: শোকজ নোটিশ। আপনার বিরুদ্ধে "
+                "অসদাচরণের অভিযোগ উঠেছে। তিন "
+                "কর্মদিবসের মধ্যে লিখিত ব্যাখ্যা দাখিল "
+                "করুন, অন্যথায় শাস্তিমূলক ব্যবস্থা "
+                "নেওয়া হবে। মজুরি বোর্ডের নির্দেশনা "
+                "অনুযায়ী ছাঁটাইয়ের ক্ষেত্রে ক্ষতিপূরণ "
+                "দেওয়া হবে।",
+                "Dear Buyer, The shipment schedule is "
+                "confirmed. Our merchandising team will "
+                "share the packing list after final "
+                "inspection. Please approve the "
+                "accessories quantity by tomorrow. "
+                "Production quality and compliance audit "
+                "reports are attached. Regards, "
+                "Merchandising Manager."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
