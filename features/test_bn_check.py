@@ -19684,6 +19684,24 @@ def test_round40o_newspaper_bigwriting_cycle3():
     finally:
         c.set_languages([])
 
+def test_round40p_small_kha_for_kkha():
+    # Round 40p small: ক্ষ written খ, wrong top1 pre.
+    c = get_checker()
+    try:
+        for bad, good in (("নিরিখন", "নিরীক্ষণ"),
+                          ("পরিখক", "পরীক্ষক"),
+                          ("যখা", "যক্ষ্মা"), ("তিখ্ন", "তীক্ষ্ণ")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("পরীক্ষক নিরীক্ষণ করে তীক্ষ্ণ মন্তব্য করলেন। "
+                     "যক্ষ্মা রোগের চিকিৎসা চলছে। শিক্ষা ও দীক্ষা "
+                     "নিয়ে লক্ষ্য ঠিক হলো।",
+                     "The occurrence was independent. Existence "
+                     "and persistence matter."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
