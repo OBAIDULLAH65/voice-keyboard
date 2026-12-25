@@ -4511,6 +4511,12 @@ BN_KNOWN_MISSPELLINGS = {
     "পশাসনের": "প্রশাসনের", "গামের": "গ্রামের",
     "পচারণা": "প্রচারণা", "পতারণা": "প্রতারণা",
     "শাবণ": "শ্রাবণ",
+    # Round 39u (newspaper/media cycle 2): joined থেকে
+    # (পক্ষথেকে wrong suggestion, কাছথেকে unflagged) +
+    # media -ও/-ো overuse, no/wrong top1 pre.
+    "পক্ষথেকে": "পক্ষ থেকে", "কাছথেকে": "কাছ থেকে",
+    "সম্পাদকিয়ো": "সম্পাদকীয়", "পাঠোক": "পাঠক",
+    "অনুষ্ঠানো": "অনুষ্ঠান", "সম্প্রচারো": "সম্প্রচার",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -7108,6 +7114,8 @@ EN_POSSESSIVE_NOUNS = {
     "owner", "capital", "population", "length", "height", "weight",
     "surface", "edge", "corner", "top", "bottom", "side", "end",
     "beginning", "purpose", "value", "quality", "shape", "taste",
+    # Round 39u (media): it's implementation -> its.
+    "implementation", "publication", "circulation",
 }
 EN_YOURE_ADJ = {
     "welcome", "right", "wrong", "late", "early", "ready", "sure",
@@ -7585,6 +7593,17 @@ for _q in _BN_VERB_QUADS:
     BN_PERSON_VERB[_norm_bn("যারা")].pop(_norm_bn(_q[3]), None)
 for _f1, _f2, _f3 in _BN_FUTURE_TRIPLES:
     BN_PERSON_VERB[_norm_bn("যারা")].pop(_norm_bn(_f3), None)
+# Round 39u (newspaper register): plural pronouns
+# তারা/ওরা/এরা + respectful verb is a register choice
+# (তারা বলেছেন / তারা ভাতা পাবেন, standard reporting),
+# never flag the verb; সে বলেছেন still flags.
+for _pron39u in ("তারা", "ওরা", "এরা"):
+    for _q in _BN_VERB_QUADS:
+        BN_PERSON_VERB[_norm_bn(_pron39u)].pop(
+            _norm_bn(_q[3]), None)
+    for _f1, _f2, _f3 in _BN_FUTURE_TRIPLES:
+        BN_PERSON_VERB[_norm_bn(_pron39u)].pop(
+            _norm_bn(_f3), None)
 # Round 12 bare-subject agreement: আমি/তুমি verb forms after a
 # bare name/noun subject (রহিম যাই, বাবা যাই, শিক্ষক আসি).
 # সে-form after a bare subject is never flagged (রহিম যায় /
@@ -25717,7 +25736,12 @@ def _bn_en_extra_issues(text, tokens):
                 "ফেরেশতা", "ফেরেস্তা", "মুসল্লি",
                 "সাহাবী", "সাহাবি",
                 "আলেম", "হাফেজ", "মুফতি", "হুজুর",
-                "ভাইয়া")}
+                "ভাইয়া",
+                # Round 39u (newspaper/feature register):
+                # প্রত্যক্ষদর্শীরা বলেছেন / সাংবাদিকরা
+                # জানিয়েছেন / যুবকরা পাচ্ছেন standard.
+                "প্রত্যক্ষদর্শী", "সাংবাদিক", "যুবক",
+                "তরুণ")}
             # Round 38w (factory/government notice
             # register): official group plurals keep the
             # respectful FUTURE (শ্রমিকরা উপস্থিত থাকবেন,
@@ -26547,7 +26571,9 @@ def _bn_en_extra_issues(text, tokens):
                      "তুমি": "েছো", "তোমরা": "েছো",
                      "আপনি": "েছেন", "আপনারা": "েছেন",
                      "তিনি": "েছেন", "সে": "েছে",
-                     "তারা": "েছে", "উনি": "েছেন",
+                     "তারা": "েছে", "ওরা": "েছে",
+                     "এরা": "েছে", "যারা": "েছে",
+                     "উনি": "েছেন",
                      "ইনি": "েছেন", "যিনি": "েছেন",
                      "তাঁরা": "েছেন"}
             for _end in ("েছেন", "েছি", "েছো", "েছে"):
@@ -26560,7 +26586,13 @@ def _bn_en_extra_issues(text, tokens):
                         if _t[0] in _perf:
                             _subj = _t[0]
                             break
-                    if _subj and _perf[_subj] != _end:
+                    # 39u: plural pronoun + respectful
+                    # perfect (তারা বলেছেন) is standard
+                    # reporting, never flag.
+                    if _subj and _perf[_subj] != _end and not (
+                            _subj in ("তারা", "ওরা", "এরা",
+                                      "যারা")
+                            and _end == "েছেন"):
                         issues.append(_issue(
                             st, en, w, "grammar", "bn",
                             [_norm_bn(w[:-len(_end)]

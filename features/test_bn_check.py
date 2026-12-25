@@ -928,7 +928,9 @@ def test_round4_esl_and_bn_grammar():
             ("স্বর্নের দাম বেড়েছে।", "স্বর্নের", "স্বর্ণের"),
             ("সে বই পড়িয়া আমাকে বলল।", "পড়িয়া", "পড়ে"),
             ("আপনি কাল কাজটা যাবে তো?", "যাবে", "যাবেন"),
-            ("তারা রোজ মাঠে যান বিকেলে।", "যান", "যায়"),
+            # 39u: তারা + respectful verb is a register
+            # choice; only তারা->তাঁরা warns, verb clean.
+            ("তারা রোজ মাঠে যান বিকেলে।", "তারা", "তাঁরা"),
             ("আগামীকাল আমি ঢাকায় গিয়েছিলাম।", "গিয়েছিলাম",
              "যাব"),
             ("গতকাল সে আমাদের বাড়ি আসবে।", "আসবে", "এসেছিল"),
@@ -19034,6 +19036,53 @@ def test_round39t_ra_phala_drop():
                 "আছে গাছে?",
                 "The meeting is on Wednesday and the "
                 "visible result is definitely possible."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round39u_newspaper_media_cycle2():
+    # Big-writing newspaper/media cycle 2: original bn
+    # report + editorial + feature holdout + en news.
+    # Taught joined থেকে, media -ও overuse, it's+noun;
+    # FP fixes: তারা/প্রত্যক্ষদর্শীরা/যুবকরা respectful
+    # verb and সম্পাদকীয়তে clean (ছেলেরা খেলছেন and
+    # সে বলেছেন still flag).
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("পক্ষথেকে", "পক্ষ থেকে"),
+                ("কাছথেকে", "কাছ থেকে"),
+                ("সম্পাদকিয়ো", "সম্পাদকীয়"),
+                ("পাঠোক", "পাঠক"),
+                ("অনুষ্ঠানো", "অনুষ্ঠান"),
+                ("সম্প্রচারো", "সম্প্রচার")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        iss = c.check("warned about it's implementation")
+        assert any(i.word == "it's" and
+                   i.suggestions[0] == "its" for i in iss), iss
+        assert c.check("ছেলেরা খেলছেন।")
+        assert c.check("সে বলেছেন।")
+        for good in (
+                "নিজস্ব প্রতিবেদক: গতকাল সন্ধ্যায় শহরের "
+                "প্রধান সড়কে ভয়াবহ দুর্ঘটনায় তিনজন নিহত "
+                "হয়েছেন। পুলিশ জানিয়েছে, অতিরিক্ত গতির "
+                "কারণে বাসটি নিয়ন্ত্রণ হারিয়ে ফেলে। "
+                "প্রত্যক্ষদর্শীরা বলেছেন, চালক মোবাইল ফোনে "
+                "কথা বলছিলেন। প্রশাসনের পক্ষ থেকে তদন্ত "
+                "কমিটি গঠন করা হয়েছে। সম্পাদকীয়তে বলা "
+                "হয়েছে, সাংবাদিকদের নিরাপত্তা নিশ্চিত "
+                "করতে হবে। তারা বলেছেন, সাক্ষাৎকারে "
+                "মতামত দিয়েছেন।",
+                "ফিচার: গ্রামের তরুণ উদ্যোক্তা এখন "
+                "অনলাইনে পণ্য বিক্রি করে সফল। স্থানীয় "
+                "যুবকরা তার কাছ থেকে অনুপ্রেরণা পাচ্ছেন।",
+                "The government announced a new policy, "
+                "according to the minister. The editorial "
+                "warned about its implementation. A "
+                "spokesperson declined to comment."):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
