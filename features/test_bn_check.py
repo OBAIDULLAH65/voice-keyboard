@@ -22516,6 +22516,96 @@ def test_round42x_small():
         c.set_languages([])
 
 
+def test_round42y_business_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The price is 500 taka per pieces.",
+                 "piece"),
+                ("Rate per boxes is fixed.", "box"),
+                ("The minimum order is 100 piece.",
+                 "pieces"),
+                ("Order 50 carton only.", "cartons"),
+                ("Payment should be made within 30 day.",
+                 "days"),
+                ("In accordance to the agreement, "
+                 "payment is due.", "with"),
+                ("We are manufacturer of garments.",
+                 "a manufacturer"),
+                ("He is supplier in Dhaka.",
+                 "a supplier"),
+                ("We deals in electronics.", "deal"),
+                ("They supplies raw materials.",
+                 "supply"),
+                ("Our company are a leading supplier.",
+                 "is"),
+                ("The total amount are five thousand.",
+                 "is"),
+                ("The payment terms is thirty days.",
+                 "are"),
+                ("Prices is subject to change.", "are"),
+                ("We have served customers since "
+                 "10 years.", "for"),
+                ("Serving since five years.", "for"),
+                ("A discount of 10 percents is given.",
+                 "percent"),
+                ("Please make the payment in our bank "
+                 "account.", "to"),
+                ("We assure you to provide quality.",
+                 "that we will"),
+                ("Kindly do payment this week.", "make"),
+                ("The price includes delivery charge "
+                 "also.", ""),
+                ("পণ্যটির মান খুবই ভাল।", "ভালো"),
+                ("মান খুব ভাল।", "ভালো"),
+                ("আপনাদের সন্তুষ্টিই আমাদের একমাত্র "
+                 "লক্ষ।", "লক্ষ্য"),
+                ("এটাই আমাদের প্রধান লক্ষ।", "লক্ষ্য"),
+                ("আমরা পণ্যগুলো পাঠিয়ে দিব।", "দেব"),
+                ("আমি কাল টাকা পাঠাইব।", "পাঠাব"),
+                ("বকেয়া টাকাটা ব্যাংকে জমা দিয়েন।",
+                 "দেবেন"),
+                ("অর্ডারটি কনফার্ম করিয়েন।", "করবেন"),
+                ("খবরটা জানাইয়েন।", "জানাবেন"),
+                ("মূল্য তালিকা সংযুক্ত করে পাঠান হলো।",
+                 "পাঠানো"),
+                ("নোটিশ জানান হয়েছে।", "জানানো"),
+                ("প্রতিটি পণ্যের মূল্য পাঁচশত টাকা।",
+                 "পাঁচশ"),
+                ("দাম সাতশত টাকা।", "সাতশ")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The rate is 50 taka per piece.",
+                "Only 1 piece is left.",
+                "We have served since 2010.",
+                "A 30 day notice was given.",
+                "We deal in garments.",
+                "They sell quality products.",
+                "The company is growing.",
+                "Terms are negotiable.",
+                "Please do the needful.",
+                "He deals in electronics.",
+                "It is manufacturer recommended.",
+                "We are looking forward to hearing "
+                "from you.",
+                "মোট লক্ষ টাকা বকেয়া আছে।",
+                "আমি তাহাকে টাকা দিব।",
+                "চিঠিটা আজই পাঠান।",
+                "ভাল করে দেখুন।",
+                "দাম পাঁচশ টাকা।",
+                "আমরা পণ্য পাঠিয়ে দেব।",
+                "টাকা জমা দেবেন।",
+                "মূল্য তালিকা পাঠানো হলো।",
+                "পণ্যটির মান খুবই ভালো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
