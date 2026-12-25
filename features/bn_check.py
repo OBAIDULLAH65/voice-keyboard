@@ -4695,6 +4695,10 @@ BN_KNOWN_MISSPELLINGS = {
     "বন্ঠন": "বণ্টন", "সংগি": "সঙ্গী",
     "চাদে": "চাঁদে", "চাদের": "চাঁদের",
     "হাটুর": "হাঁটুর", "হাটুতে": "হাঁটুতে",
+    # Round 41h small: -ীকরণ written -িকরণ, wrong top1 pre;
+    # correct বেসরকারিকরণ was FP (bn_extra).
+    "সাধারণিকরণ": "সাধারণীকরণ",
+    "সাধারণিকরণের": "সাধারণীকরণের",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -6985,6 +6989,13 @@ EN_KNOWN_MISSPELLINGS = {
     "enquirey": "enquiry",
     # Round 41g office big-writing cycle4: wrong top1 pre.
     "alottment": "allotment", "alottments": "allotments",
+    # Round 41h small: -ally written -ly/-aly, unflagged or
+    # wrong top1 pre; valid truly/duly/fully never mapped.
+    "traditionly": "traditionally",
+    "additionly": "additionally", "emotionly": "emotionally",
+    "professionly": "professionally",
+    "originly": "originally", "especaly": "especially",
+    "formalys": "formally",
     # Round 40t small: -shun for -tion/-sion, no sugg. pre.
     "educashun": "education", "informashun": "information",
     "discushun": "discussion", "attenshun": "attention",
