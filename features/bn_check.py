@@ -4540,6 +4540,9 @@ BN_KNOWN_MISSPELLINGS = {
     "পাঠা": "পাঁঠা", "গুড়া": "গুঁড়া",
     "আটি": "আঁটি", "দাতে": "দাঁতে",
     "কাংখিত": "কাঙ্ক্ষিত",
+    # Round 39y education: সাক্ষরসহ wrong top1 pre
+    # (সমাক্ষরসহ); সাক্ষর alone = literate, never mapped.
+    "সাক্ষরসহ": "স্বাক্ষরসহ",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6780,6 +6783,7 @@ EN_KNOWN_MISSPELLINGS = {
     "publically": "publicly", "refering": "referring",
     "recieve": "receive", "seperate": "separate",
     "goverment": "government", "enviroment": "environment",
+    "studing": "studying",
     "neccessary": "necessary", "adress": "address",
     "calender": "calendar", "definately": "definitely",
     "experiance": "experience", "freind": "friend",
@@ -10439,6 +10443,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "বিশেষ", "শতাংশ", "মূল্যে",
                         "মূল্যছাড়", "অফার")}:
                 _r18bn("ছাড়", "confusable")
+            # 39y education: সাক্ষর (literate, valid) vs
+            # স্বাক্ষর (signature): signature context decides;
+            # সাক্ষর ব্যক্তি/সাক্ষরতা stay clean.
+            if w == "সাক্ষর" and (
+                    _pw in {_norm_bn(x) for x in (
+                        "অভিভাবকের", "শিক্ষকের", "অধ্যক্ষের",
+                        "প্রধানের", "আপনার", "তাঁর")}
+                    or _nw2 in {_norm_bn(x) for x in (
+                        "করুন", "দিন", "নিন", "ছাড়া",
+                        "করতে", "করে")}):
+                _r18bn("স্বাক্ষর", "confusable")
             # সাধু infinitive stem+ত before motion/modal verb:
             # খেলত গেলাম -> খেলতে, গাইত পারে -> গাইতে.
             if nw.endswith("ত") and len(nw) >= 4 and not \
