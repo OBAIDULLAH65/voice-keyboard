@@ -20989,6 +20989,37 @@ def test_round41u_personal_big_writing_cycle4():
         c.set_languages([])
 
 
+
+def test_round41v_small():
+    # Round 41v small: according with, emphasised on,
+    # শুধুমাত্র/অন্যান্যরা; FP fix conjunction + new subject
+    # (তিনি আসেননি কিন্তু কাজ হলো was হলো->হলেন).
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("According with the report, sales rose.",
+                 "to"),
+                ("He emphasised on quality.", ""),
+                ("She emphasizes on discipline.", ""),
+                ("শুধুমাত্র সে জানে।", "শুধু"),
+                ("অন্যান্যরা পরে আসবে।", "অন্যরা"),
+                ("তিনি কিন্তু হলো।", "হলেন")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "According to the report, sales rose.",
+                "He emphasised quality. "
+                "She emphasizes discipline.",
+                "শুধু সে জানে। অন্যরা পরে আসবে।",
+                "তিনি আসেননি কিন্তু কাজ হলো।",
+                "তিনি আসেননি তবে কাজ হলো।",
+                "আমি যাইনি এবং কাজ হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

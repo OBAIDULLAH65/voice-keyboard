@@ -7287,6 +7287,11 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("reach", "to"): "", ("reached", "to"): "",
     ("angry", "on"): "with", ("independent", "from"): "of",
     ("emphasise", "on"): "", ("emphasize", "on"): "",
+    # Round 41v: emphasise inflections + according with.
+    ("emphasised", "on"): "", ("emphasized", "on"): "",
+    ("emphasises", "on"): "", ("emphasizes", "on"): "",
+    ("emphasising", "on"): "", ("emphasizing", "on"): "",
+    ("according", "with"): "to",
     # Round 22 bulk verb/adjective/noun + preposition
     # collocations (authored ESL classes; warning level in
     # the handler for heads with a defensible variant).
@@ -8213,6 +8218,9 @@ WORDINESS = {
     "সবাই মিলে একসাথে": "সবাই মিলে",
     "করার উদ্দেশ্যে": "করতে",
     "কেবলমাত্র": "কেবল",
+    # Round 41v: শুধুমাত্র/অন্যান্যরা wordiness.
+    "শুধুমাত্র": "শুধু", "অন্যান্যরা": "অন্যরা",
+    "অন্যান্যদের": "অন্যদের",
 }
 BN_SYNONYMS_RAW = {
     "ভালো": ["উত্তম", "চমৎকার"], "বড়": ["বিশাল", "বৃহৎ"],
@@ -11519,6 +11527,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                     break
                 if tw in BN_PAST_VERBS or tw in BN_FUTURE_VERBS \
                         or tw in _BN_VERB_FORM_SET:
+                    break
+                # Round 41v: conjunction + a new subject
+                # starts a new clause (তিনি আসেননি কিন্তু কাজ
+                # হলো clean); verb right after the
+                # conjunction still belongs to the pronoun
+                # (তিনি কিন্তু হলো -> হলেন).
+                if tw in {_norm_bn(x) for x in (
+                        "কিন্তু", "তবুও", "তবে", "অথচ",
+                        "সুতরাং", "তাই", "অতএব", "এবং",
+                        "আর")} and t is not prev:
                     break
             _pore_fix = False
             _prev_stem = _norm_bn(prev[0]) if prev else ""
