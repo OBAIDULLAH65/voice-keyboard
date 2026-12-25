@@ -20904,6 +20904,51 @@ def test_round41s_medical_big_writing_cycle4():
         c.set_languages([])
 
 
+
+def test_round41t_small_suggest_insist_want_nes():
+    # Round 41t small: suggest/recommend/insist + object
+    # + to, want that, subjunctive FP, -nes -> -ness.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("I suggested him to go early.",
+                 "that he go"),
+                ("She insisted me to stay.", "that i stay"),
+                ("I recommend her to rest.",
+                 "that she rest"),
+                ("I want that you come.", "you to come"),
+                ("He wants that she stays.",
+                 "she to stay"),
+                ("She suggested that he goes.", "go"),
+                ("brightnes", "brightness"),
+                ("readines", "readiness"),
+                # fresh unseen holdout
+                ("They suggested us to join.",
+                 "that we join"),
+                ("He insisted her to submit the form.",
+                 "that she submit"),
+                ("I want that he return soon.",
+                 "he to return"),
+                ("carefulnes", "carefulness")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "He advised me to go. "
+                "She suggested that he go. "
+                "I suggest that she come. "
+                "It is important that he be present. "
+                "I demand that she leave. "
+                "He insisted on staying. "
+                "I want you to come. "
+                "The brightness and readiness helped. "
+                "Ones and bones and lines are fine. "
+                "আমি তাকে যেতে বললাম। সে রাজি হলো।",):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
