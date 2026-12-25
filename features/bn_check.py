@@ -38748,6 +38748,124 @@ def _teaching_23z_issues(text, tokens):
             _span45a(i - 1, lp + " be " + _part45a[lw],
                      "application should be submitted হয়।")
 
+    # --- round 45b SMALL: question aux inversion (Do she,
+    # Did you went? final, Have you went), reflexive
+    # subject, did it/come quick, in evening, at yesterday
+    # evening, wished to me, request you to, the both /
+    # both the two / all the three, no one of them;
+    # bn হয়তো...সম্ভবত dup, প্রায় প্রায়ই, সব/অনেক/প্রত্যেক
+    # + গণ-plural.
+    _past45b = {"went": ("go", "gone"), "came": ("come", "come"),
+                "ate": ("eat", "eaten"), "wrote": ("write", "written"),
+                "saw": ("see", "seen"), "took": ("take", "taken"),
+                "gave": ("give", "given"), "spoke": ("speak", "spoken"),
+                "broke": ("break", "broken"), "drove": ("drive", "driven"),
+                "forgot": ("forget", "forgotten"), "ran": ("run", "run"),
+                "sang": ("sing", "sung"), "drank": ("drink", "drunk"),
+                "began": ("begin", "begun"), "chose": ("choose", "chosen"),
+                "flew": ("fly", "flown"), "grew": ("grow", "grown"),
+                "knew": ("know", "known"), "threw": ("throw", "thrown"),
+                "wore": ("wear", "worn"), "did": ("do", "done")}
+    _refl45b = {"himself": "He", "herself": "She",
+                "themselves": "They", "myself": "I",
+                "yourself": "You", "ourselves": "We",
+                "itself": "It"}
+    _gon45b = {"শিক্ষকগণ": "শিক্ষক", "ছাত্রগণ": "ছাত্র",
+               "মানুষগণ": "মানুষ", "কর্মীগণ": "কর্মী",
+               "সদস্যগণ": "সদস্য", "অতিথিগণ": "অতিথি",
+               "নারীগণ": "নারী", "পুরুষগণ": "পুরুষ"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one45b(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span45b(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if w in _gon45b and words[i - 1] in (
+                    "সব", "সকল", "অনেক", "প্রত্যেক",
+                    "প্রতিটি") if i else False:
+                _one45b(_gon45b[w],
+                        "সব/অনেক-এর পরে একবচন বসে।")
+            elif w == "সম্ভবত" and "হয়তো" in words[:i]:
+                _one45b("", "হয়তো আর সম্ভবত একসাথে নয়।")
+            elif w == "প্রায়ই" and i and \
+                    words[i - 1] == "প্রায়":
+                _span45b(i - 1, "প্রায়ই",
+                         "শুধু প্রায়ই হয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw in ("she", "he") and lp == "do" and \
+                i == 1:
+            _span45b(i - 1, "Does " + lw,
+                     "he/she/it-এর সাথে Does হয়।")
+        elif lw in ("they", "we", "you", "i") and \
+                lp == "does" and i == 1:
+            _span45b(i - 1, "Do " + lw,
+                     "they/we/you-এর সাথে Do হয়।")
+        elif lw in _past45b and lp in (
+                "you", "he", "she", "they", "we", "i",
+                "it") and lp2 == "did":
+            _one45b(_past45b[lw][0],
+                    "Did-এর পরে মূল ক্রিয়া বসে।")
+        elif lw in _past45b and lp in (
+                "you", "he", "she", "they", "we", "i",
+                "it") and lp2 in ("have", "has", "had") \
+                and _past45b[lw][1] != lw:
+            _one45b(_past45b[lw][1],
+                    "have/has-এর পরে past participle হয়।")
+        elif lw in _refl45b and i == 0 and nxt not in (
+                "i", "he", "she", "they", "we", "you",
+                "it", "is", "am", "are", "was", "were", ""):
+            _one45b(_refl45b[lw],
+                    "বাক্যের কর্তা হিসেবে He/She/I হয়।")
+        elif lw == "quick" and lp in ("it", "come"):
+            _one45b("quickly",
+                    "ক্রিয়া বোঝালে quickly হয়।")
+        elif lw == "evening" and lp == "in" and \
+                nxt in ("", "today", "yesterday"):
+            _one45b("the evening",
+                    "in the evening হয়।")
+        elif lw in ("yesterday", "tomorrow") and \
+                lp == "at" and nxt in (
+                    "evening", "morning", "night"):
+            _span45b(i - 1, lw + " " + nxt,
+                     "at লাগে না।")
+        elif lw == "to" and lp == "wished" and nxt in (
+                "me", "him", "her", "us", "them", "you"):
+            _span45b(i - 1, "wished " + nxt,
+                     "wished me হয়, to লাগে না।")
+        elif lw == "both" and lp == "the":
+            _span45b(i - 1, "both the",
+                     "both the হয়।")
+        elif lw in ("two", "three", "four", "five") and \
+                lp == "the" and lp2 in ("both", "all"):
+            _span45b(i - 2, lp2 + " the",
+                     "both/all the হয়, সংখ্যা লাগে না।")
+        elif lw == "one" and lp == "no" and nxt == "of":
+            _span45b(i - 1, "none",
+                     "none of them হয়।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
