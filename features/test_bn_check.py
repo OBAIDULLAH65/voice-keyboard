@@ -26022,6 +26022,49 @@ def test_round44y_religious_cycle8():
         c.set_languages([])
 
 
+def test_round44z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "You must to submit the form.",
+                "She may to attend the class.",
+                "He must to apply today.",
+                "You ought submit it.",
+                "She ought go now.",
+                "She was bore in Dhaka.",
+                "He was bear in 1990.",
+                "This book is more good.",
+                "That road is most good.",
+                "She sings most sweetly of all.",
+                "He gave me a present gift.",
+                "She bought a new novel book.",
+                "We watched a movie film.",
+                "He told a story tale.",
+                "সে খুব ভালো একজন মানুষ একজন।",
+                "তিনি একজন বড় নেতা একজন।"):
+            assert c.check(bad), bad
+        for good in (
+                "You must submit the form.",
+                "She may attend the class.",
+                "You ought to submit it.",
+                "She was born in Dhaka.",
+                "He bore the pain silently.",
+                "She bore a child.",
+                "This book is better.",
+                "More good people came.",
+                "Most good students passed.",
+                "He did more good than harm.",
+                "She sings the most sweetly of all.",
+                "He gave me a gift.",
+                "She bought a new novel.",
+                "We watched a movie.",
+                "সে খুব ভালো একজন মানুষ।",
+                "একজন ছাত্র একজন শিক্ষককে ডাকল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
