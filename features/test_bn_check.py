@@ -17829,6 +17829,22 @@ def test_teaching_2026_12_38n_bn_ri_for_ri_vowel():
     finally:
         c.set_languages([])
 
+def test_teaching_2026_12_38o_bn_ou_written_au():  # noqa: E302
+    """Round 38o: ঔ written অউ; correct forms + কর্ণ clean (FP fix)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("অউষধ খান।", "ঔষধ"), ("অউদার্য মহৎ।", "ঔদার্য"), ("অউপন্যাসিক লেখা।", "ঔপন্যাসিক"), ("অউপনিবেশিক শাসন।", "ঔপনিবেশিক"), ("অউরস সন্তান।", "ঔরস"), ("অউদাসীন্য ভাব।", "ঔদাসীন্য"), ("অউজ্জ্বল্য বাড়ে।", "ঔজ্জ্বল্য"), ("অউষধি গাছ।", "ঔষধি"), ("অউৎসবিক আমেজ।", "ঔৎসবিক"), ("অউপচারিক অনুষ্ঠান।", "ঔপচারিক"), ("অউপম্য গুণ।", "ঔপম্য")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("ঔষধ খান।", "ঔদার্য মহৎ।", "ঔপন্যাসিক লেখা।", "ঔপনিবেশিক শাসন।", "ঔরস সন্তান।", "ঔদাসীন্য ভাব।", "ঔজ্জ্বল্য বাড়ে।", "ঔষধি গাছ।", "ঔৎসবিক আমেজ।", "ঔপচারিক অনুষ্ঠান।", "ঔপম্য গুণ।", "কর্ণ বীর।", "অন্ধ জন।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
