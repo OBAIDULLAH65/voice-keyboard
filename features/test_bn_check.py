@@ -19487,6 +19487,46 @@ def test_round40h_small_recursion_gun():
         c.set_languages([])
 
 
+
+def test_round40i_religious_bigwriting_cycle2():
+    # Round 40i religious cycle2: correct আল্লাহর কাছে
+    # was grammar-flagged (আল্লাহরের), correct আমল/
+    # সিরাত/মহররম/তারাবীহর and en sunnah/zakat/iftar/
+    # taraweeh/khutbah/dua were FP; শহর/রহিম কাছে
+    # must still flag.
+    c = get_checker()
+    try:
+        for bad, good in (("নামায", "নামাজ"),
+                          ("নামাযের", "নামাজের"),
+                          ("ফরয", "ফরজ"),
+                          ("ওযুর", "ওজুর"),
+                          ("শহর কাছে", "শহরের"),
+                          ("রহিম কাছে", "রহিমের")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "বিজ্ঞপ্তি। আগামী শুক্রবার বাদ মাগরিব "
+                "মসজিদে দোয়ার মাহফিল অনুষ্ঠিত হবে। "
+                "সকল মুসল্লিকে উপস্থিত থাকার জন্য "
+                "অনুরোধ করা হলো। ওজুর ব্যবস্থা মসজিদের "
+                "পশ্চিম পাশে। যাকাত ও সদকার অর্থ "
+                "মসজিদ কমিটির কাছে জমা দিন। তারাবীহর "
+                "নামাজ রাত আটটায় শুরু হবে।",
+                "প্রিয় ভাইয়েরা, আল্লাহর রহমতে আমরা "
+                "ঈমানের পথে চলব। আল্লাহর কাছে দোয়া "
+                "করুন, তিনি সকলের আমল কবুল করুন। "
+                "মহররম মাসে সিরাত পাঠের আসর হবে। "
+                "নবী ও রাসূলের সুন্নত অনুসরণ করুন।",
+                "The congregation gathered for taraweeh "
+                "prayers after iftar. The imam gave a "
+                "khutbah about zakat and sadaqah. "
+                "Everyone made dua for the ummah."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
