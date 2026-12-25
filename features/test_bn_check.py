@@ -17845,6 +17845,23 @@ def test_teaching_2026_12_38o_bn_ou_written_au():  # noqa: E302
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_38p_bn_gya_for_jna():  # noqa: E302
+    """Round 38p: জ্ঞ written গ্য; correct forms + ঐশান clean (FP fix)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("গ্যান অর্জন।", "জ্ঞান"), ("বিগ্যান পড়া।", "বিজ্ঞান"), ("অগ্য লোক।", "অজ্ঞ"), ("যগ্য করা।", "যজ্ঞ"), ("প্রগ্যা গভীর।", "প্রজ্ঞা"), ("বিগ্য জন।", "বিজ্ঞ"), ("সর্বগ্য ঈশ্বর।", "সর্বজ্ঞ"), ("কৃতগ্য আমি।", "কৃতজ্ঞ"), ("অভিগ্য শিক্ষক।", "অভিজ্ঞ"), ("গ্যাত তথ্য।", "জ্ঞাত"), ("গ্যাপন করা।", "জ্ঞাপন"), ("আগ্যা পালন।", "আজ্ঞা")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("জ্ঞান অর্জন।", "বিজ্ঞান পড়া।", "অজ্ঞ লোক।", "যজ্ঞ করা।", "প্রজ্ঞা গভীর।", "বিজ্ঞ জন।", "সর্বজ্ঞ ঈশ্বর।", "কৃতজ্ঞ আমি।", "অভিজ্ঞ শিক্ষক।", "জ্ঞাত তথ্য।", "জ্ঞাপন করা।", "আজ্ঞা পালন।", "ঐশান কোণ।", "যোগ্য লোক।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
