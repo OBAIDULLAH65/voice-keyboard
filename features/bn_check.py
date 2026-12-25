@@ -4392,6 +4392,15 @@ BN_KNOWN_MISSPELLINGS = {
     "কাপরে": "কাপড়ে", "কাপরের": "কাপড়ের",
     "কাপরগুলো": "কাপড়গুলো",
     "এলার্জি": "অ্যালার্জি", "এলার্জির": "অ্যালার্জির",
+    # Round 39l: ঋ written রি where ranking missed (রিনী->রানী,
+    # ক্রিশক->ক্রিক, ম্রিত->মারিত, শ্রিঙ্খলা no suggestion pre).
+    "রিনী": "ঋণী", "রিনীর": "ঋণীর",
+    "ক্রিশক": "কৃষক", "ক্রিশকের": "কৃষকের",
+    "ক্রিশকরা": "কৃষকরা",
+    "ম্রিত": "মৃত", "ম্রিতদেহ": "মৃতদেহ",
+    "দ্রিরতা": "দৃঢ়তা", "দ্রিরভাবে": "দৃঢ়ভাবে",
+    "শ্রিঙ্খলা": "শৃঙ্খলা", "শ্রিঙ্খলার": "শৃঙ্খলার",
+    "প্রিকৃতি": "প্রকৃতি",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -9112,6 +9121,16 @@ def _rule_issues(text: str, tokens, strict: bool,
             # Joined-না forms defer to the person-aware joined-না
             # rule below (তিনি আসবেনা -> আসবেন না, not আসবে না).
             if nw in BN_KNOWN_MISSPELLINGS and not (
+                    # Round 39l FP fix: রিতু is also a personal
+                    # name (নাম রিতু / রিতু নামে); season sense
+                    # still flags elsewhere.
+                    nw == _norm_bn("রিতু") and (
+                        (prev is not None and _norm_bn(prev[0])
+                         == _norm_bn("নাম"))
+                        or (nxt is not None and _norm_bn(nxt[0])
+                            in {_norm_bn("নামে"),
+                                _norm_bn("নামের")}))
+                    ) and not (
                     nw.endswith(_norm_bn("না"))
                     and nw[:-2].endswith(tuple(_norm_bn(x) for x in (
                         "বেন", "বে", "বো", "ব", "ছেন", "ছে",
