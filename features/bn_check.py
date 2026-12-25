@@ -32245,6 +32245,200 @@ def _bn_en_extra_issues(text, tokens):
                          if not (x.start == st
                                  and x.end == en)]
 
+    # --- round 43i BIG-WRITING personal cycle6: original
+    # bn+en letter/email/CV/invitation planted errors mostly
+    # missed pre; taught after long time -> after a long
+    # time, grace of god -> God, very muchly -> very much,
+    # are shifted to a new house -> have shifted, is
+    # retired + last year -> retired, elder than -> older
+    # than, elder sister than me -> drop than me, in Eid
+    # day -> on, invited in the ceremony -> to, join with
+    # us at/in the -> join us, presented me a gift ->
+    # presented me with, many many happy -> many, live
+    # long life -> live a long life, done my masters ->
+    # master's, five years experience -> years', interested
+    # to join -> in joining, attached with this email ->
+    # to, attached ... herewith -> drop, given bellow ->
+    # below, in near future -> in the, enjoyed in the
+    # picnic -> at, very much enjoyable -> very, bn ভাল
+    # লাগল -> ভালো. FP fix salam in en_extra. Guards:
+    # after long deliberation, are shifted by crane, is
+    # retired now, elder sister, invited in June, join
+    # with us in demanding, presented a gift to me, many
+    # many thanks (emphatic), live long, masters of the
+    # house, interested to know, attached with a rope,
+    # bellow (verb), in the near future.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if w == "ভাল" and _n(1) in (
+                    "লাগল", "লাগছে", "লেগেছে", "লাগে",
+                    "লাগবে", "লেগেছিল"):
+                _one(0, "ভালো",
+                     "ভালো লাগল হয়, ভাল লাগল নয়।")
+            continue
+        if lang != "en":
+            continue
+        if low == "after" and _n(1) == "long" \
+                and _n(2) == "time":
+            _one(1, "a long",
+                 "after a long time হয়।")
+        if low == "grace" and _n(1) == "of" \
+                and _n(2) == "god" and i+2 < len(tokens) \
+                and tokens[i+2][0] == "god":
+            _one(2, "God",
+                 "by the grace of God — বড় হাতের।")
+        if low == "muchly":
+            _one(0, "much", "very much হয়, muchly নয়।")
+        if low in ("are", "am") and _n(1) == "shifted" \
+                and _n(2) == "to" and _n(3) in (
+                    "a", "our", "my", "their") and _n(4) \
+                in ("new", "another"):
+            _one(0, "have" if low == "are" else "has",
+                 "have shifted to a new house হয়।")
+        if low in ("is", "are") and _n(1) == "retired" \
+                and any(_n(k) in ("last", "yesterday")
+                        for k in range(2, 7)):
+            _drop(0, "retired last year হয়, is retired "
+                     "last year নয়।")
+        if low == "elder" and _n(1) == "than":
+            _one(0, "older",
+                 "older than হয়, elder than নয়।")
+            issues[:] = [x for x in issues
+                         if not (x.start == tokens[i+1][1]
+                                 and x.suggestions == ["to"])]
+        if low == "elder" and _n(2) == "than" \
+                and _n(3) in ("me", "him", "her", "us",
+                              "them", "you"):
+            _span(2, 3, "",
+                  "my elder sister হয়, than me "
+                  "লাগে না।")
+        if low == "in" and _n(1) in ("eid", "christmas") \
+                and _n(2) == "day":
+            _one(0, "on", "on Eid day হয়।")
+        if low == "invited" and _n(1) == "in" \
+                and _n(2) in ("the", "a", "our", "my") \
+                and _n(3) in ("wedding", "ceremony",
+                              "party", "function",
+                              "programme", "program",
+                              "reception", "dinner"):
+            _one(1, "to",
+                 "invited to the ceremony হয়।")
+        if low == "join" and _n(1) == "with" \
+                and _n(2) in ("us", "me", "him", "her",
+                              "them") and _n(3) in (
+                    "at", "in", "for") and _n(4) in (
+                    "the", "a", "our", "my", "this"):
+            _drop(1, "join us at the party হয়।")
+        if low in ("presented", "presents", "present") \
+                and _n(1) in ("me", "him", "her", "us",
+                              "them", "you") \
+                and _n(2) in ("a", "an", "the"):
+            _one(1, _n(1) + " with",
+                 "presented me with a gift হয়।")
+        if low == "many" and _n(1) == "many" \
+                and _n(2) == "happy":
+            _span(0, 1, "Many",
+                  "Many happy returns হয়।")
+            issues[:] = [x for x in issues
+                         if not (x.suggestions == ["many"]
+                                 and x.start
+                                 == tokens[i+1][1])]
+        if low == "live" and _n(1) == "long" \
+                and _n(2) == "life":
+            _one(1, "a long", "live a long life হয়।")
+        if low in ("done", "did", "doing") \
+                and _n(1) in ("my", "his", "her",
+                              "their", "your") \
+                and _n(2) == "masters":
+            _one(2, "master's",
+                 "done my master's হয়।")
+        if low == "masters" and _n(1) == "degree":
+            _one(0, "master's",
+                 "master's degree হয়।")
+        if low in ("years", "months") \
+                and _n(1) == "experience" and _n(-1) in (
+                    "two", "three", "four", "five",
+                    "six", "seven", "eight", "nine",
+                    "ten", "fifteen", "twenty") or (
+                low in ("years", "months")
+                and _n(1) == "experience"
+                and _n(-1).isdigit()):
+            _one(0, low + "'",
+                 "five years' experience হয়।")
+        if low == "interested" and _n(1) == "to" \
+                and (_n(2) in EN_VERBS or _n(2) in (
+                    "join", "apply", "work", "buy",
+                    "sell", "visit", "attend", "take",
+                    "participate", "study", "play")) \
+                and _n(2) not in (
+                    "know", "hear", "see", "learn",
+                    "find", "meet"):
+            _span(1, 2, "in " + _en_ing(_n(2)),
+                  "interested in joining হয়।")
+        if low == "with" and _n(1) in ("this", "the") \
+                and _n(2) in ("email", "mail", "letter") \
+                and any(_n(k) in ("attached", "attach",
+                                  "enclosed")
+                        for k in range(-5, 0)):
+            _one(0, "to",
+                 "attached to this email হয়।")
+        if low == "herewith" and _n(1) not in (
+                "is", "are", "was", "were") and any(
+                _n(k) in ("attached", "enclosed",
+                          "attach", "enclose")
+                for k in range(-6, 0)):
+            _drop(0, "attached my resume হয়, herewith "
+                     "লাগে না।")
+        if low == "bellow" and _n(-1) in (
+                "given", "stated", "mentioned", "shown",
+                "written", "listed"):
+            _one(0, "below", "given below হয়।")
+        if low == "in" and _n(1) == "near" \
+                and _n(2) == "future":
+            _one(1, "the near",
+                 "in the near future হয়।")
+        if low in ("enjoyed", "enjoy") and _n(1) in (
+                "a", "very") and _n(3) == "in" \
+                and _n(4) == "the" and _n(5) in (
+                    "picnic", "party", "function",
+                    "programme", "program"):
+            _one(3, "at", "enjoyed a lot at the "
+                          "picnic হয়।")
+        if low == "much" and _n(-1) == "very" \
+                and _n(1) in ("enjoyable", "memorable",
+                              "delightful", "pleasant",
+                              "comfortable", "useful",
+                              "helpful", "beautiful"):
+            _drop(0, "very enjoyable হয়, very much "
+                     "enjoyable নয়।")
+
     return issues
 
 
