@@ -20133,6 +20133,55 @@ def test_round40y_medical_bigwriting_cycle3():
         c.set_languages([])
 
 
+def test_round40z_small_joined_words():
+    # Round 40z small: ণ written ন + words joined
+    # without space; correct ধরণী family was FP.
+    c = get_checker()
+    try:
+        for bad, good in (("ধরনী", "ধরণী"),
+                          ("ধরনীর", "ধরণীর"),
+                          ("হয়তবা", "হয়তো বা"),
+                          ("হয়তোবা", "হয়তো বা"),
+                          ("চলেযায়", "চলে যায়"),
+                          ("চলেগেলো", "চলে গেলো"),
+                          ("চলেআসে", "চলে আসে"),
+                          ("হয়েগেছে", "হয়ে গেছে"),
+                          ("হয়েযায়", "হয়ে যায়"),
+                          ("হয়েউঠলো", "হয়ে উঠলো"),
+                          ("করেদিলো", "করে দিলো"),
+                          ("করেফেললো", "করে ফেললো"),
+                          ("করেযায়", "করে যায়"),
+                          ("বলেফেললো", "বলে ফেললো"),
+                          ("বলেদিলো", "বলে দিলো"),
+                          ("নিয়েযাও", "নিয়ে যাও"),
+                          ("নিয়েগেলো", "নিয়ে গেলো"),
+                          ("দিয়েদাও", "দিয়ে দাও"),
+                          ("দিয়েগেলো", "দিয়ে গেলো"),
+                          ("মনেকরি", "মনে করি"),
+                          ("মনেহচ্ছে", "মনে হচ্ছে"),
+                          ("বুঝতেপারছি", "বুঝতে পারছি"),
+                          ("হয়নাই", "হয় নাই"),
+                          ("করেনাই", "করে নাই"),
+                          ("পারতোনা", "পারত না"),
+                          ("musition", "musician"),
+                          ("optition", "optician"),
+                          ("magition", "magician")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("ধরণীর বুকে গুণী মানুষের গুণ থাকে, "
+                     "ধরণীতে শান্তি আসুক। হয়তো বা সে "
+                     "চলে যায়, কাজ হয়ে গেছে। করে দিলো, "
+                     "বলে ফেললো, নিয়ে যাও, দিয়ে দাও। "
+                     "গুনে গুনে টাকা দিলাম।",
+                     "The musician, optician and magician "
+                     "met the physician and technician."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

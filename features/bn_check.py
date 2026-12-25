@@ -4648,6 +4648,24 @@ BN_KNOWN_MISSPELLINGS = {
     "স্বরনময়": "স্বর্ণময়", "স্ফুরতি": "স্ফূর্তি",
     "ফরদ": "ফর্দ", "মরতবা": "মর্তবা",
     "শরতকাল": "শরৎকাল",
+    # Round 40z small: ণ written ন (ধরনী unflagged;
+    # correct ধরণী family was FP, now bn_extra) and words
+    # joined without space (চলেযায়/হয়েগেছে/করেদিলো
+    # unflagged or wrong top1 pre); valid গুনে (verb)
+    # never mapped (গুন kept valid per 39j).
+    "ধরনী": "ধরণী", "ধরনীর": "ধরণীর",
+    "হয়তবা": "হয়তো বা", "হয়তোবা": "হয়তো বা",
+    "চলেযায়": "চলে যায়", "চলেগেলো": "চলে গেলো",
+    "চলেআসে": "চলে আসে", "হয়েগেছে": "হয়ে গেছে",
+    "হয়েযায়": "হয়ে যায়", "হয়েউঠলো": "হয়ে উঠলো",
+    "করেদিলো": "করে দিলো", "করেফেললো": "করে ফেললো",
+    "করেযায়": "করে যায়", "বলেফেললো": "বলে ফেললো",
+    "বলেদিলো": "বলে দিলো", "নিয়েযাও": "নিয়ে যাও",
+    "নিয়েগেলো": "নিয়ে গেলো", "দিয়েদাও": "দিয়ে দাও",
+    "দিয়েগেলো": "দিয়ে গেলো", "মনেকরি": "মনে করি",
+    "মনেহচ্ছে": "মনে হচ্ছে",
+    "বুঝতেপারছি": "বুঝতে পারছি", "হয়নাই": "হয় নাই",
+    "করেনাই": "করে নাই", "পারতোনা": "পারত না",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -6964,6 +6982,10 @@ EN_KNOWN_MISSPELLINGS = {
     "effervesant": "effervescent",
     "phosphoresant": "phosphorescent",
     "convalesant": "convalescent",
+    # Round 40z small: -ition/-itian for -ician, wrong
+    # top1 pre (musition/optition/magition).
+    "musition": "musician", "optition": "optician",
+    "magition": "magician",
     "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.
