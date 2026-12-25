@@ -25931,6 +25931,59 @@ def test_round44w_personal_cycle8():
         c.set_languages([])
 
 
+def test_round44x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He runs more quickly then me.",
+                "She sings more beautifully then her sister.",
+                "It is colder today then yesterday.",
+                "She threw the ball hardly.",
+                "He hit him hardly.",
+                "Smoking is prohibited to do here.",
+                "Students are prohibited to enter.",
+                "He is forbidden to leave.",
+                "Parking is not allowed to do here.",
+                "He gave emphasis on discipline.",
+                "She put emphasis in quality.",
+                "He laid stress in punctuality.",
+                "We reached in Dhaka at night.",
+                "He reached in school late.",
+                "He entered in the hall.",
+                "She entered in the room quietly.",
+                "He said about the matter.",
+                "She said to me the truth.",
+                "She responded me quickly.",
+                "He begged to me for help.",
+                "She commanded to go."):
+            assert c.check(bad), bad
+        for good in (
+                "He runs more quickly than me.",
+                "It is colder today than yesterday.",
+                "He ran quickly, then stopped.",
+                "She threw the ball hard.",
+                "He hardly works.",
+                "It is forbidden to smoke here.",
+                "Students are prohibited from entering.",
+                "He is not allowed to enter.",
+                "She put emphasis on quality.",
+                "He laid stress on punctuality.",
+                "We reached Dhaka at night.",
+                "He reached in time.",
+                "He entered the hall.",
+                "She entered into an agreement.",
+                "What he said about the plan was true.",
+                "He spoke about the plan.",
+                "I told him the truth.",
+                "She said to me, 'Go now.'",
+                "She responded to me quickly.",
+                "He begged me for help.",
+                "He begged to go home."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
