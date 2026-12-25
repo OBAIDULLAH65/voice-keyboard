@@ -8259,8 +8259,9 @@ WORDINESS = {
     "সবাই মিলে একসাথে": "সবাই মিলে",
     "করার উদ্দেশ্যে": "করতে",
     "কেবলমাত্র": "কেবল",
-    # Round 41v: শুধুমাত্র/অন্যান্যরা wordiness.
-    "শুধুমাত্র": "শুধু", "অন্যান্যরা": "অন্যরা",
+    # Round 41v: অন্যান্যরা wordiness. (42t: শুধুমাত্র
+    # is correct standard spelling — never flag it.)
+    "অন্যান্যরা": "অন্যরা",
     "অন্যান্যদের": "অন্যদের",
 }
 BN_SYNONYMS_RAW = {
@@ -30200,6 +30201,140 @@ def _bn_en_extra_issues(text, tokens):
                       _m.group(2) + (_m.group(3) or ""),
                       "সংখ্যা আর দিন/মাস আলাদা "
                       "বসে: তিন দিন।")
+
+    # --- round 42t small: searching for a job,
+    # listening to music, Can you (not Do you can),
+    # lost (not I loss), some advice (not an advise),
+    # by bus (not came in bus), on foot (not by
+    # walk); bn আমার চেয়ে বড় (not থেকে বড়),
+    # কারণ...তাই redundancy, শুধুমাত্র joined.
+    # Guards: searching the room, listening
+    # carefully/to, a loss of, I advise you, in the
+    # bus, by walking, আমার থেকে বই নাও, তাই না।
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _p(k, i=i):
+            return (words[i-k].lower()
+                    if i-k >= 0 else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if 0 <= i+k < len(tokens) else None)
+        def _swap(k, sug, expl):
+            t = _t(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        def _span(k1, k2, sug, expl):
+            t1, t2 = _t(k1), _t(k2)
+            if t1 and t2:
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning",
+                    explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        if lang == "en":
+            if low == "searching" and _n(1) in (
+                    "a", "an"):
+                _swap(0, "searching for",
+                      "Searching for a job বসে।")
+            if low in ("listening", "listens",
+                       "listened") and _n(1) in (
+                    "music", "the", "a", "an", "my",
+                    "his", "her", "their", "your",
+                    "him", "them", "me", "us",
+                    "radio", "song", "songs", "news",
+                    "lecture", "speech"):
+                _swap(0, w + " to",
+                      "Listening to music বসে।")
+            if low in ("do", "does") and _n(1) in (
+                    "you", "he", "she", "they", "we",
+                    "i", "it") and _n(2) in (
+                    "can", "could", "will", "would",
+                    "shall", "should", "may",
+                    "might", "must"):
+                _m = _n(2)
+                _span(0, 2,
+                      (_m.capitalize() if w[:1]
+                       .isupper() else _m)
+                      + " " + _n(1),
+                      "Can you swim? বসে, Do you "
+                      "can নয়।")
+            if low == "loss" and _p(1) in (
+                    "i", "you", "he", "she", "we",
+                    "they") and _n(1) in (
+                    "my", "his", "her", "their",
+                    "your", "our", "the", "a", "an",
+                    "this", "that"):
+                _swap(0, "lost",
+                      "I lost my pen বসে, loss "
+                      "বিশেষ্য।")
+            if low in ("a", "an") and _n(1) == \
+                    "advise":
+                _span(0, 1, "some advice",
+                      "Some advice বসে, an advise "
+                      "নয়।")
+            if low == "advices" and _p(1) in (
+                    "his", "her", "my", "their",
+                    "your", "our", "these", "those",
+                    "some", "many", "good", "the"):
+                _swap(0, "advice",
+                      "Advice অগণনীয়, advices নয়।")
+            if low in ("came", "come", "comes",
+                       "going", "go", "goes", "went",
+                       "travel", "travelled",
+                       "traveled", "arrived",
+                       "arrive") and _n(1) == "in" \
+                    and _n(2) in (
+                    "bus", "train", "car",
+                    "rickshaw", "launch", "boat",
+                    "plane", "taxi", "cng", "auto"):
+                _swap(1, "by",
+                      "যানবাহনে by bus বসে।")
+            if low in ("go", "went", "come", "came",
+                       "going", "comes", "goes") \
+                    and _n(1) == "by" \
+                    and _n(2) == "walk":
+                _span(1, 2, "on foot",
+                      "On foot বসে, by walk নয়।")
+        elif lang == "bn":
+            if w == "থেকে" and _n(1) in (
+                    "বড়", "ছোট", "ভালো", "খারাপ",
+                    "বেশি", "কম", "লম্বা", "খাটো",
+                    "শক্তিশালী", "ধনী", "গরিব",
+                    "সুন্দর", "কঠিন", "সহজ", "দ্রুত",
+                    "ধীর", "উঁচু", "নিচু", "ভারী",
+                    "হালকা", "দামি", "সস্তা"):
+                _swap(0, "চেয়ে",
+                      "তুলনায় চেয়ে বসে: আমার "
+                      "চেয়ে বড়।")
+            if w == "শুধু" and _n(1) == "মাত্র":
+                _span(0, 1, "শুধুমাত্র",
+                      "শুধুমাত্র একসাথে বসে।")
+            if w == "কারণ" and (
+                    i == 0 or text[:st].rstrip()
+                    .endswith(("।", ".", "!", "?"))):
+                for _k in range(1, 10):
+                    if _n(_k) == "তাই" and \
+                            _n(_k+1) not in (
+                            "না", "বলে", "নাকি"):
+                        _drop(_k, "কারণ থাকলে তাই "
+                              "বাড়তি।")
+                        break
+                    if _n(_k) in ("।", ""):
+                        break
     return issues
 
 
