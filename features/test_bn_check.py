@@ -21001,7 +21001,6 @@ def test_round41v_small():
                  "to"),
                 ("He emphasised on quality.", ""),
                 ("She emphasizes on discipline.", ""),
-                ("শুধুমাত্র সে জানে।", "শুধু"),
                 ("অন্যান্যরা পরে আসবে।", "অন্যরা"),
                 ("তিনি কিন্তু হলো।", "হলেন")):
             iss = c.check(bad)
@@ -22237,6 +22236,67 @@ def test_round42s_factory_cycle6():
                 "ছুটির আবেদন তিন দিন আগে জমা দিন।",
                 "অনুপস্থিতির কারণ জানাতে হবে।",
                 "উপস্থিতির হার বেড়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round42t_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He is searching a house in Dhaka.",
+                 "searching for"),
+                ("She listens music every evening.",
+                 "listens to"),
+                ("They listened the lecture carefully.",
+                 "listened to"),
+                ("Does she can speak French?",
+                 "Can she"),
+                ("Do they will come tomorrow?",
+                 "Will they"),
+                ("She loss her bag in the bus.",
+                 "lost"),
+                ("Please give me a advise on this.",
+                 "some advice"),
+                ("His advices helped me a lot.",
+                 "advice"),
+                ("We went in train to Chattogram.",
+                 "by"),
+                ("She goes by walk to school.",
+                 "on foot"),
+                ("রহিম আমার থেকে লম্বা।", "চেয়ে"),
+                ("এই বইটি ওই বইটি থেকে দামি।", "চেয়ে"),
+                ("সে শুধু মাত্র দশ টাকা পেয়েছে।",
+                 "শুধুমাত্র"),
+                ("কারণ বৃষ্টি হচ্ছিল তাই খেলা বন্ধ ছিল।",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "I am searching for a job now.",
+                "He is searching the room carefully.",
+                "She is listening to music.",
+                "Please listen carefully to me.",
+                "Can you swim?",
+                "Do you know him?",
+                "I lost my pen yesterday.",
+                "The loss of his father saddened him.",
+                "I advise you to rest.",
+                "Please give me some advice.",
+                "He came by bus.",
+                "The bag is in the car.",
+                "She goes on foot to school.",
+                "He came by walking all the way.",
+                "সে আমার চেয়ে বড়।",
+                "আমার থেকে বইটি নাও।",
+                "সে ঢাকা থেকে এসেছে।",
+                "সে শুধুমাত্র একজন ছাত্র।",
+                "কারণ সে অসুস্থ, সে আসেনি।",
+                "তাই না বললেই নয়।"):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
