@@ -18094,6 +18094,36 @@ def test_teaching_2026_12_38y_bn_leave_application():  # noqa: E302
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_38z_bn_dropped_conjunct():  # noqa: E302
+    """Round 38z: dropped ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ half + nonsense র-forms;
+    correct forms (incl. লক্ষ্মী/বুদ্বুদ FP fixes) clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (('সুক্ষ কাজ।', 'সূক্ষ্ম'),
+                         ('মহত্ত আছে।', 'মহত্ত্ব'),
+                         ('তত্ত জানো।', 'তত্ত্ব'),
+                         ('চিন্ন আছে।', 'চিহ্ন'),
+                         ('ক্ষুন্ন হলো।', 'ক্ষুণ্ণ'),
+                         ('অক্ষুন্ন আছে।', 'অক্ষুণ্ণ'),
+                         ('লখী মেয়ে।', 'লক্ষ্মী'),
+                         ('আষার মাস।', 'আষাঢ়'),
+                         ('আরি পেতে শোনে।', 'আড়ি')):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ('সূক্ষ্ম কাজ।', 'মহত্ত্ব আছে।', 'তত্ত্ব জানো।',
+                   'চিহ্ন আছে।', 'ক্ষুণ্ণ হলো।', 'লক্ষ্মী মেয়ে।',
+                   'আষাঢ় মাস।', 'আড়ি পেতে শোনে।',
+                   'বুদ্বুদ উঠেছে।', 'গারো পাহাড়।',
+                   'চুরি হয়েছে।', 'পারা যাবে।'):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
