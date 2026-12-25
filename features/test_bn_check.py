@@ -19003,6 +19003,42 @@ def test_round39s_office_govt_cycle2():
         c.set_languages([])
 
 
+def test_round39t_ra_phala_drop():
+    # Small round: র-ফলা dropped (প্রশাসন->পশাসন etc)
+    # wrong top1 pre; valid কম/কয়/পাত never mapped,
+    # correct forms FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("পশাসন", "প্রশাসন"), ("পচার", "প্রচার"),
+                ("পশিক্ষণ", "প্রশিক্ষণ"),
+                ("পমাণ", "প্রমাণ"), ("পবিত", "পবিত্র"),
+                ("শতু", "শত্রু"), ("গাম", "গ্রাম"),
+                ("গহণ", "গ্রহণ"), ("গন্থ", "গ্রন্থ"),
+                ("বাম্মণ", "ব্রাহ্মণ"), ("দব্য", "দ্রব্য"),
+                ("পেম", "প্রেম"), ("ফান্স", "ফ্রান্স"),
+                ("পশাসনের", "প্রশাসনের"),
+                ("গামের", "গ্রামের"),
+                ("পচারণা", "প্রচারণা"),
+                ("পতারণা", "প্রতারণা"),
+                ("শাবণ", "শ্রাবণ"),
+                ("wensday", "Wednesday")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "প্রশাসন ও প্রচারের জন্য প্রশিক্ষণ দরকার, "
+                "প্রমাণসহ পবিত্র গ্রন্থটি গ্রামে পৌঁছেছে। "
+                "শত্রু দ্রব্য নিয়ে ফ্রান্সে গেল, প্রেম ও "
+                "গ্রহণ অনুষ্ঠান হলো। দাম কম, কয়টি পাতা "
+                "আছে গাছে?",
+                "The meeting is on Wednesday and the "
+                "visible result is definitely possible."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -4497,6 +4497,20 @@ BN_KNOWN_MISSPELLINGS = {
     "মন্জুরী": "মঞ্জুরি", "মঞ্জুরী": "মঞ্জুরি",
     "মন্জুরীর": "মঞ্জুরির",
     "বদলী": "বদলি", "বদলীর": "বদলির",
+    # Round 39t (small): র-ফলা dropped (প্র/ত্র/গ্র/ব্র/দ্র)
+    # where the dropped form is nonsense, wrong top1
+    # pre; কম/কয়/পাত/সুত/মিত valid, never mapped.
+    "পশাসন": "প্রশাসন", "পচার": "প্রচার",
+    "পশিক্ষণ": "প্রশিক্ষণ", "পমাণ": "প্রমাণ",
+    "পবিত": "পবিত্র", "শতু": "শত্রু",
+    "গাম": "গ্রাম", "গহণ": "গ্রহণ", "গন্থ": "গ্রন্থ",
+    "বাম্মণ": "ব্রাহ্মণ", "দব্য": "দ্রব্য",
+    "পেম": "প্রেম", "ফান্স": "ফ্রান্স",
+    # 39t fresh holdout same class; দুত/কমিক valid
+    # (messenger / comic), never mapped.
+    "পশাসনের": "প্রশাসনের", "গামের": "গ্রামের",
+    "পচারণা": "প্রচারণা", "পতারণা": "প্রতারণা",
+    "শাবণ": "শ্রাবণ",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6767,6 +6781,8 @@ EN_KNOWN_MISSPELLINGS = {
     "familys": "families",
     # Round 39q (factory buyer email en): unflagged pre.
     "employes": "employees",
+    # Round 39t (en small): wensday wrong top1 pre.
+    "wensday": "Wednesday",
     # Round 39r (en small): -ally written -ly / equipt,
     # unflagged or wrong top1 pre; therefor is a valid
     # word (for that reason), never mapped.
