@@ -23748,6 +23748,50 @@ def test_round43q_newspaper_cycle7():
         c.set_languages([])
 
 
+def test_round43r_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He ate many rices.", "rice"),
+                ("I am so much busy now.", ""),
+                ("He works here for ten years.",
+                 "has been working"),
+                ("We live in Dhaka for twenty years.",
+                 "have been living"),
+                ("He is ill for three days.", "has been"),
+                ("She came by walking.", ""),
+                ("He is in the committee.", "on"),
+                ("Water boils at 100 degree.", "degrees"),
+                ("He bought a dozen of eggs.", ""),
+                ("She made a party.", "gave"),
+                ("I did a phone call.", "made"),
+                ("I met him last night evening.", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He ate rice and bread.",
+                "I am so busy now.",
+                "It is so much better now.",
+                "He has been working here for ten years.",
+                "He works for a company.",
+                "He saved money by walking.",
+                "He is in the committee meeting.",
+                "It is a 90 degree angle.",
+                "He bought a dozen of the eggs.",
+                "She made a cake.",
+                "He did a job well.",
+                "I met him last night.",
+                "She is on the committee.",
+                "Water boils at 100 degrees.",
+                "He bought a dozen eggs."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

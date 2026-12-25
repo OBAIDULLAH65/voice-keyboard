@@ -33376,6 +33376,108 @@ def _bn_en_extra_issues(text, tokens):
             _one(0, "affected",
                  "affected thousands হয়।")
 
+    # --- round 43r SMALL: many rices/breads, so much+adj,
+    # present simple/is+for duration, came by walking,
+    # in the committee, 100 degree, dozen of eggs,
+    # made a party, did a call, night evening.
+    # FP: so much better, by walking he saved, committee
+    # meeting, 90 degree angle, dozen of the eggs,
+    # made a cake, did a job, works for a company.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if low in ("rices", "breads") and _n(-1) in (
+                "many", "much", "some", "more", "few"):
+            _one(0, low[:-1], "much rice হয়।")
+        if low == "so" and _n(1) == "much" and _n(2) in (
+                "busy", "tired", "happy", "sad", "angry",
+                "hungry", "sick", "weak", "hot", "cold",
+                "late", "early", "difficult", "easy",
+                "important", "beautiful", "expensive",
+                "careful", "serious", "polite", "famous",
+                "popular", "useful", "comfortable"):
+            _one(1, "", "so busy হয়।")
+        _DUR43R = ("days", "weeks", "months", "years")
+        _NUM43R = ("two", "three", "four", "five", "six",
+                   "seven", "eight", "nine", "ten",
+                   "eleven", "twelve", "fifteen",
+                   "twenty", "thirty", "many", "several",
+                   "few")
+        if low in ("works", "lives", "teaches", "studies",
+                   "serves", "stays", "work", "live",
+                   "teach", "study", "serve", "stay") \
+                and _n(1) in ("here", "there", "in", "at") \
+                and "for" in words[i+1:i+6]:
+            _j = words[i+1:i+6].index("for") + i + 1
+            if words[_j+1].lower() in _NUM43R and \
+                    words[_j+2].lower() in _DUR43R:
+                _ing = {"works": "working", "work": "working",
+                        "lives": "living", "live": "living",
+                        "teaches": "teaching",
+                        "teach": "teaching",
+                        "studies": "studying",
+                        "study": "studying",
+                        "serves": "serving",
+                        "serve": "serving",
+                        "stays": "staying",
+                        "stay": "staying"}[low]
+                _aux = ("has" if low.endswith("s")
+                        else "have")
+                _one(0, _aux + " been " + _ing,
+                     "has been working here for হয়।")
+        if low in ("am", "is", "are") and _n(1) in (
+                "ill", "sick", "absent", "dead", "closed",
+                "married", "present") and _n(2) == "for" \
+                and _n(3) in _NUM43R and _n(4) in _DUR43R:
+            _one(0, {"am": "have been", "is": "has been",
+                     "are": "have been"}[low],
+                 "has been ill for হয়।")
+        if low in ("came", "went", "arrived", "returned",
+                   "travelled", "traveled") \
+                and _n(1) == "by" and _n(2) == "walking" \
+                and _n(3) == "":
+            _one(1, "", "came walking হয়।")
+        if low == "in" and _n(1) == "the" \
+                and _n(2) == "committee" and _n(3) in (
+                "", "and", "but", "for", "since", "as"):
+            _one(0, "on", "on the committee হয়।")
+        _degm = re.search(r"(\d+)\s*$", text[:st])
+        if low == "degree" and _degm \
+                and int(_degm.group(1)) > 1 and _n(1) in (
+                "", "celsius", "centigrade", "and",
+                "today", "outside"):
+            _one(0, "degrees", "100 degrees হয়।")
+        if low == "dozen" and _n(1) == "of" and _n(2) \
+                not in ("the", "these", "those", ""):
+            _one(1, "", "a dozen eggs হয়।")
+        if low in ("made", "did") and _n(1) in ("a", "an") \
+                and _n(2) == "party":
+            _one(0, "gave", "gave a party হয়।")
+        if low == "did" and _n(1) in ("a", "an") and (
+                _n(2) == "call" or (_n(2) == "phone"
+                                    and _n(3) == "call")):
+            _one(0, "made", "made a call হয়।")
+        if low == "night" and _n(1) == "evening":
+            _one(0, "", "last evening হয়।")
+
     return issues
 
 
