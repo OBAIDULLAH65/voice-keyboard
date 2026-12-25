@@ -4621,6 +4621,17 @@ BN_KNOWN_MISSPELLINGS = {
     "আসতো": "আসত", "হতো": "হত", "বলতো": "বলত",
     "দিতো": "দিত", "নিতো": "নিত", "চাইতো": "চাইত",
     "পারতো": "পারত", "অধির": "অধীর",
+    # Round 40v small: য় dropped (খেআ/দেঅা...) and ড়/ঢ়
+    # written র (আরাল/চরুই/ষোরশ/দৃরতা), unflagged or wrong
+    # top1 pre; valid গারো/হারি/শারি never mapped.
+    "খেআ": "খেয়া", "দেঅা": "দেওয়া", "নেঅা": "নেওয়া",
+    "হঅা": "হওয়া", "যাআ": "যাওয়া", "খাআ": "খাওয়া",
+    "পাআ": "পাওয়া", "চাআ": "চাওয়া", "গাএ": "গায়ে",
+    "পাএ": "পায়ে", "মাএর": "মায়ের", "ভাইএর": "ভাইয়ের",
+    "মেএর": "মেয়ের", "বইএর": "বইয়ের",
+    "ছাত্রএর": "ছাত্রের", "কবিএর": "কবির",
+    "নদীএর": "নদীর", "আরাল": "আড়াল", "চরুই": "চড়ুই",
+    "ষোরশ": "ষোড়শ", "দৃরতা": "দৃঢ়তা",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -6914,6 +6925,21 @@ EN_KNOWN_MISSPELLINGS = {
     "discushun": "discussion", "attenshun": "attention",
     "directshun": "direction", "productshun": "production",
     "solushun": "solution",
+    # Round 40v small: common misspellings unflagged pre;
+    # valid planning/siting/judgement never mapped.
+    "accomodate": "accommodate", "persistant": "persistent",
+    "resistence": "resistance", "attendence": "attendance",
+    "appearence": "appearance", "writting": "writing",
+    "runing": "running", "happend": "happened",
+    "finaly": "finally", "realy": "really",
+    "usualy": "usually", "basicly": "basically",
+    "apparantly": "apparently", "desparate": "desperate",
+    "dissapear": "disappear", "embarass": "embarrass",
+    "equiped": "equipped", "forseeable": "foreseeable",
+    "harrass": "harass", "humourus": "humorous",
+    "liason": "liaison", "millenium": "millennium",
+    "occassion": "occasion", "repitition": "repetition",
+    "vaccuum": "vacuum",
     "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.

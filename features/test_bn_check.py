@@ -19917,6 +19917,72 @@ def test_round40u_book_bigwriting_cycle3():
         c.set_languages([])
 
 
+def test_round40v_small_ya_drop_and_en():
+    # Round 40v small: য়-dropped and ড়/ঢ়-as-র bn forms plus
+    # common en misspellings were unflagged/wrong-top1 pre.
+    # Valid গারো/হারি/শারি/planning/siting/judgement clean.
+    c = get_checker()
+    try:
+        for bad, good in (("খেআ", "খেয়া"), ("দেঅা", "দেওয়া"),
+                          ("নেঅা", "নেওয়া"), ("হঅা", "হওয়া"),
+                          ("যাআ", "যাওয়া"), ("খাআ", "খাওয়া"),
+                          ("পাআ", "পাওয়া"), ("চাআ", "চাওয়া"),
+                          ("গাএ", "গায়ে"), ("পাএ", "পায়ে"),
+                          ("মাএর", "মায়ের"),
+                          ("ভাইএর", "ভাইয়ের"),
+                          ("মেএর", "মেয়ের"),
+                          ("বইএর", "বইয়ের"),
+                          ("ছাত্রএর", "ছাত্রের"),
+                          ("কবিএর", "কবির"), ("নদীএর", "নদীর"),
+                          ("আরাল", "আড়াল"), ("চরুই", "চড়ুই"),
+                          ("ষোরশ", "ষোড়শ"),
+                          ("দৃরতা", "দৃঢ়তা"),
+                          ("accomodate", "accommodate"),
+                          ("persistant", "persistent"),
+                          ("resistence", "resistance"),
+                          ("attendence", "attendance"),
+                          ("appearence", "appearance"),
+                          ("writting", "writing"),
+                          ("runing", "running"),
+                          ("happend", "happened"),
+                          ("finaly", "finally"),
+                          ("realy", "really"),
+                          ("usualy", "usually"),
+                          ("basicly", "basically"),
+                          ("apparantly", "apparently"),
+                          ("desparate", "desperate"),
+                          ("dissapear", "disappear"),
+                          ("embarass", "embarrass"),
+                          ("equiped", "equipped"),
+                          ("forseeable", "foreseeable"),
+                          ("harrass", "harass"),
+                          ("humourus", "humorous"),
+                          ("liason", "liaison"),
+                          ("millenium", "millennium"),
+                          ("occassion", "occasion"),
+                          ("repitition", "repetition"),
+                          ("vaccuum", "vacuum")):
+            iss = c.check(bad)
+            # Dictionary stores য়/ড়/ঢ় precomposed (U+09DF/
+            # U+09DC/U+09DD); normalise before comparing.
+            top = (iss[0].suggestions[0]
+                   .replace("\u09df", "\u09af\u09bc")
+                   .replace("\u09dc", "\u09a1\u09bc")
+                   .replace("\u09dd", "\u09a2\u09bc")) if iss else ""
+            assert iss and top == good, (bad, iss)
+        for good in ("নদীর খেয়া পার হয়ে মায়ের বাড়ি যাওয়া "
+                     "হলো। ভাইয়ের বইয়ের পাতায় কবির ছবি। "
+                     "আড়াল থেকে চড়ুই পাখি উড়ে গেল। "
+                     "গারো পাহাড়ে শারি পরা মেয়ে হাঁটছিল।",
+                     "The persistent writer was writing "
+                     "finally, usually running in the "
+                     "morning. Planning the occasion took "
+                     "real resistance to embarrass anyone."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
