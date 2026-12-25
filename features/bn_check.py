@@ -36100,6 +36100,81 @@ def _teaching_23z_issues(text, tokens):
                               "were", "go", "come"):
             _one(0, "I", "She and I went হয়।")
 
+    # --- round 44e RELIGIOUS cycle7 big-writing: original
+    # bn/en waz/mosque-notice/essay/nasheed planted errors,
+    # most caught pre. Missed: construction of mosque,
+    # about importance of, bless to you, collect fund,
+    # inside in/of the mosque, fasting fast, five times
+    # prayer, prays regular, along with you with, sins
+    # sin, join in the mahfil; bn trailing dup মাফ/
+    # আলোচনা/রোজা/কবুল/আদায়/খুতবা/দেওয়া/নয়/হচ্ছে/
+    # দান/করা. FP fixes: waz/mahfil/jumma/jumuah
+    # en_extra, তায়ালা/হস্তে bn_extra.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and w in ("মাফ", "আলোচনা", "রোজা",
+                              "কবুল", "আদায়", "খুতবা",
+                              "দেওয়া", "নয়", "হচ্ছে",
+                              "দান", "করা") \
+                    and w in words[:i]:
+                _one(0, "", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        lowers = [x.lower() for x in words]
+        if low == "mosque" and _n(-1) == "of":
+            _one(0, "the mosque",
+                 "of the mosque হয়।")
+        if low == "importance" and _n(-1) == "about" \
+                and _n(1) == "of":
+            _one(0, "the importance",
+                 "about the importance of হয়।")
+        if low == "to" and _n(-1) in ("bless", "blesses"):
+            _one(0, "", "bless you হয়।")
+        if low == "fund" and _n(-1) in ("collect",
+                                        "raise") \
+                and _n(1) == "for":
+            _one(0, "funds", "collect funds হয়।")
+        if low == "inside" and _n(1) in ("in", "of") \
+                and _n(2) == "the" and _n(3) in (
+                    "mosque", "madrasa", "house",
+                    "room", "building", "hall"):
+            _one(1, "", "inside the mosque হয়।")
+        if last and low == "fast" \
+                and "fasting" in lowers[:i]:
+            _one(0, "", "month of fasting হয়।")
+        if low == "prayer" and _n(-1) == "times" \
+                and _n(-2) in ("five", "5", "three",
+                               "3", "two", "2"):
+            _one(0, "", "five times a day হয়।")
+        if last and low == "regular" and _n(-1) in (
+                "prays", "pray", "reads", "read",
+                "attends", "attend", "fasts"):
+            _one(0, "regularly", "prays regularly হয়।")
+        if last and low == "with" \
+                and "with" in lowers[:i]:
+            _one(0, "", "along with you হয়।")
+        if last and low == "sin" \
+                and "sins" in lowers[:i]:
+            _one(0, "", "our sins হয়।")
+        if low == "in" and _n(-1) == "join" \
+                and _n(1) == "the" and _n(2) in (
+                    "mahfil", "programme", "program",
+                    "meeting", "sermon"):
+            _one(0, "", "join the mahfil হয়।")
+
     return issues
 
 

@@ -24665,6 +24665,100 @@ def test_round44d_small():
         c.set_languages([])
 
 
+
+def test_round44e_religious_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Donate generously for the "
+                 "construction of mosque.",
+                 "the mosque"),
+                ("The donation box is kept in "
+                 "front of mosque door.",
+                 "the mosque"),
+                ("The imam gave a speech about "
+                 "importance of prayer.",
+                 "the importance"),
+                ("May Allah bless to you all.", ""),
+                ("The committee has decided to "
+                 "collect fund for repairs.",
+                 "funds"),
+                ("Please maintain silence inside "
+                 "in the mosque.", ""),
+                ("Children must not play inside "
+                 "of the mosque.", ""),
+                ("Ramadan is the month of "
+                 "fasting fast.", ""),
+                ("We pray five times prayer "
+                 "every day.", ""),
+                ("He is a man who prays regular.",
+                 "regularly"),
+                ("Please bring your prayer mat "
+                 "along with you with.", ""),
+                ("May Allah forgive our sins sin.",
+                 ""),
+                ("All are invited to join in "
+                 "the mahfil.", ""),
+                ("আল্লাহ আমাদের সবাইকে মাফ করুন "
+                 "মাফ।", ""),
+                ("হুজুর নামাজের গুরুত্ব সম্পর্কে "
+                 "আলোচনা করলেন আলোচনা।", ""),
+                ("রমজান মাসে সবাই রোজা রাখে "
+                 "রোজা।", ""),
+                ("আল্লাহর কাছে দোয়া করি যেন "
+                 "তিনি আমাদের কবুল করেন কবুল।",
+                 ""),
+                ("মসজিদে জামাতে নামাজ আদায় "
+                 "করুন আদায়।", ""),
+                ("ইমাম সাহেব খুতবা দিলেন খুতবা।",
+                 ""),
+                ("মাহফিলে দাওয়াত দেওয়া হলো "
+                 "দেওয়া।", ""),
+                ("নামাজের সময় কথা বলা উচিত "
+                 "নয় নয়।", ""),
+                ("সবাইকে আহ্বান জানানো হচ্ছে "
+                 "হচ্ছে।", ""),
+                ("মুক্ত হস্তে দান করুন দান।", ""),
+                ("অনুরোধ করা হলো করা।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Donate for the construction of "
+                "the mosque.",
+                "The imam spoke about the "
+                "importance of prayer.",
+                "May Allah bless you all.",
+                "The committee will collect funds "
+                "for repairs.",
+                "Please maintain silence inside "
+                "the mosque.",
+                "Ramadan is the month of fasting.",
+                "We pray five times a day.",
+                "He prays regularly.",
+                "Bring your prayer mat along "
+                "with you.",
+                "May Allah forgive our sins.",
+                "All are invited to join the "
+                "mahfil.",
+                "The waz mahfil will be held on "
+                "Friday night.",
+                "Jumuah prayer will start at "
+                "1:30 pm.",
+                "আল্লাহ আমাদের সবাইকে মাফ করুন।",
+                "আল্লাহ তায়ালা পরম দয়ালু।",
+                "মুক্ত হস্তে দান করুন।",
+                "রমজান মাসে সবাই রোজা রাখে।",
+                "ইমাম সাহেব খুতবা দিলেন।",
+                "নামাজের সময় কথা বলা উচিত নয়।",
+                "সবাইকে আহ্বান জানানো হচ্ছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
