@@ -4590,6 +4590,10 @@ BN_KNOWN_MISSPELLINGS = {
     "আমারি": "আমারই", "আপনারি": "আপনারই",
     "তোমারি": "তোমারই", "দুঃখি": "দুঃখী", "দুখি": "দুঃখী",
     "বিবাহবার্ষিকিতে": "বিবাহবার্ষিকীতে",
+    # Round 40n small: ঋ written রি, wrong top1 pre;
+    # correct কৃপণ family in bn_extra (was FP).
+    "স্ম্রিতি": "স্মৃতি", "স্ম্রিতির": "স্মৃতির",
+    "স্ম্রিতিতে": "স্মৃতিতে",
     # Round 40f (small): য written জ / ড় written র, wrong
     # top1 or unflagged pre; valid পরি/খরা/জারা never mapped.
     "জৌবন": "যৌবন", "জৌবনের": "যৌবনের",

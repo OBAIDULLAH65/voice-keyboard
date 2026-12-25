@@ -19642,6 +19642,24 @@ def test_round40m_office_bigwriting_cycle3():
     finally:
         c.set_languages([])
 
+def test_round40n_small_ri_kripan():
+    # Round 40n small: স্ম্রিতি wrong top1 pre,
+    # correct কৃপণ was FP pre. Correct text must stay clean.
+    c = get_checker()
+    try:
+        for bad, good in (("স্ম্রিতি", "স্মৃতি"),
+                          ("স্ম্রিতির", "স্মৃতির"),
+                          ("স্ম্রিতিতে", "স্মৃতিতে")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("কৃপণ মানুষের স্মৃতিতে কৃপণতার কথা থাকে। "
+                     "ঋষির স্মৃতি ও কৃষির কথা বইতে আছে।",
+                     "Please publish the report. The successful "
+                     "writer is careful and helpful."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
