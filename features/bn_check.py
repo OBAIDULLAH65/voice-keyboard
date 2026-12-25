@@ -35650,6 +35650,151 @@ def _teaching_23z_issues(text, tokens):
             _one(1, "at",
                  "angry at his behaviour হয়।")
 
+    # --- round 44a BIG-WRITING medical cycle7: original
+    # bn/en doctor report/prescription/hospital notice
+    # planted errors. en gave him a medicine, was
+    # operated by, allergic from, check by this machine,
+    # complained pain, prescribed him some, medicine
+    # before food, taking treatment from, lack of blood
+    # in body, two times daily, having high temperature,
+    # dressed by nurse; bn থেকে থেকে, যাবৎ...থেকে,
+    # খাওয়ার জন্য খেতে, খাবেন খেতে হবে, ভালো...ভালো,
+    # খাওয়ার খেতে, সুস্থ...অসুস্থতা থেকে, শরীরে...শরীরে,
+    # ডাক্তার দেখাতে...ডাক্তারের কাছে, ছাড়পত্র...ছাড়া,
+    # জ্বর...ভুগছেন জ্বরে, অনুযায়ী...অনুসারে.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            last = i == len(words) - 1
+            if w in ("থেকে", "জন্য", "দিয়ে", "করে") \
+                    and _n(1) == w:
+                _one(1, "", "একই শব্দ দুবার নয়।")
+            if w == "থেকে" and last \
+                    and "যাবৎ" in words[:i]:
+                _one(0, "", "তিন দিন যাবৎ জ্বরে ভুগছেন হয়।")
+            if (w, _n(1), _n(2)) in (
+                    ("খাওয়ার", "জন্য", "খেতে"),
+                    ("নেওয়ার", "জন্য", "নিতে"),
+                    ("দেওয়ার", "জন্য", "দিতে")) \
+                    and i + 2 == len(words) - 1:
+                _span(1, 2, "", "ওষুধ দিয়েছেন হয়।")
+            if w in ("খাবেন", "খাবে", "নেবেন") \
+                    and _n(1) in ("খেতে", "নিতে") \
+                    and _n(2) == "হবে" \
+                    and i + 2 == len(words) - 1:
+                _span(1, 2, "", "দিনে দুইবার খাবেন হয়।")
+            if w in ("ভালো", "সুস্থ") and last \
+                    and w in words[:i]:
+                _one(0, "", "অবস্থা এখন ভালো আছে হয়।")
+            if w == "খেতে" and last \
+                    and _n(-1) == "খাওয়ার":
+                _one(0, "", "নিয়মিত ওষুধ খাওয়ার পরামর্শ হয়।")
+            if (w, _n(1)) == ("অসুস্থতা", "থেকে") \
+                    and i + 1 == len(words) - 1 \
+                    and "সুস্থ" in words[:i]:
+                _span(0, 1, "", "সুস্থ হয়ে উঠেছেন হয়।")
+            if w == "শরীরে" and last \
+                    and w in words[:i]:
+                _one(0, "", "শরীরে রক্ত কম আছে হয়।")
+            if (w, _n(1)) == ("ডাক্তারের", "কাছে") \
+                    and i + 1 == len(words) - 1 \
+                    and "দেখাতে" in words[:i]:
+                _span(0, 1, "", "ডাক্তার দেখাতে গেছেন হয়।")
+            if w == "ছাড়া" and last \
+                    and "ছাড়পত্র" in words[:i]:
+                _one(0, "", "ছাড়পত্র দেওয়া হয়েছে হয়।")
+            if w == "জ্বরে" and last \
+                    and "জ্বর" in words[:i]:
+                _one(0, "", "জ্বর ও সর্দিতে ভুগছেন হয়।")
+            if w == "অনুসারে" and last \
+                    and "অনুযায়ী" in words[:i]:
+                _one(0, "", "প্রেসক্রিপশন অনুযায়ী হয়।")
+            if w == "অনুযায়ী" and last \
+                    and "অনুসারে" in words[:i]:
+                _one(0, "", "নির্দেশনা অনুসারে হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low in ("gave", "give", "gives", "given") \
+                and _n(1) in ("him", "her", "me", "them",
+                              "us", "you") \
+                and _n(2) == "a" \
+                and _n(3) == "medicine" \
+                and _n(4) in ("for", "to", ""):
+            _one(2, "", "gave him medicine হয়।")
+        if low == "operated" and _n(-1) in ("was", "were",
+                                            "been") \
+                and _n(1) == "by":
+            _one(0, "operated on",
+                 "was operated on by হয়।")
+        if low == "allergic" and _n(1) == "from":
+            _one(1, "to", "allergic to হয়।")
+        if low in ("check", "measure", "test") \
+                and _n(1) in ("my", "his", "her", "the",
+                              "your") \
+                and "by" in words[i+1:i+6]:
+            j = words.index("by", i + 1) - i
+            if _n(j + 1) in ("this", "that") \
+                    and _n(j + 2) in ("machine", "device",
+                                      "instrument"):
+                _one(j, "with",
+                     "check with this machine হয়।")
+        if low in ("complained", "complains", "complain") \
+                and _n(1) in ("pain", "headache", "fever",
+                              "weakness", "dizziness"):
+            _one(0, low + " of",
+                 "complained of pain হয়।")
+        if low in ("prescribed", "prescribe", "prescribes") \
+                and _n(1) in ("him", "her", "me", "them",
+                              "us") \
+                and _n(2) in ("some", "a", "an", "the",
+                              "antibiotics", "medicine",
+                              "tablets"):
+            _one(1, "", "prescribed some antibiotics হয়।")
+        if low == "medicine" \
+                and _n(1) in ("before", "after") \
+                and _n(2) == "food":
+            _one(2, "meals",
+                 "medicine before meals হয়।")
+        if low == "taking" and _n(1) == "treatment" \
+                and _n(2) == "from":
+            _span(0, 1, "receiving treatment",
+                  "receiving treatment from হয়।")
+        if low == "in" and _n(1) == "body" \
+                and i + 1 == len(words) - 1:
+            _span(0, 1, "in the body",
+                  "lack of blood in the body হয়।")
+        if (low, _n(1), _n(2)) == ("two", "times",
+                                   "daily"):
+            _span(0, 1, "twice", "twice daily হয়।")
+        if low in ("having", "running") \
+                and _n(1) == "high" \
+                and _n(2) == "temperature":
+            _one(1, "a high",
+                 "having a high temperature হয়।")
+        if low == "by" and _n(1) in ("nurse", "doctor") \
+                and _n(-1) in ("dressed", "treated",
+                               "checked", "examined"):
+            _one(1, "a " + _n(1),
+                 "dressed by a nurse হয়।")
+
     return issues
 
 
