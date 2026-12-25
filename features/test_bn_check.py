@@ -19178,6 +19178,39 @@ def test_round39x_chandrabindu_drop_small():
         c.set_languages([])
 
 
+def test_round39y_education_big_writing():
+    # Education cycle 2: school notice + leave application +
+    # en exam answer, college-notice/essay holdout. Taught:
+    # সাক্ষরসহ->স্বাক্ষরসহ, signature-context সাক্ষর->স্বাক্ষর
+    # (valid সাক্ষর ব্যক্তি/সাক্ষরতা clean), studing->studying.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("সাক্ষরসহ", "স্বাক্ষরসহ"),
+                ("অধ্যক্ষের সাক্ষর ছাড়া আবেদন গ্রহণযোগ্য নয়।",
+                 "স্বাক্ষর"),
+                ("studing", "studying")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "বিজ্ঞপ্তি: আগামী সপ্তাহে বার্ষিক পরীক্ষা শুরু "
+                "হবে। সকল পরীক্ষার্থীকে নির্ধারিত সিলেবাস "
+                "অনুযায়ী প্রস্তুতি নিতে হবে। উপস্থিতি "
+                "বাধ্যতামূলক। অভিভাবকের স্বাক্ষরসহ জমা দেবে।",
+                "বরাবর, প্রধান শিক্ষক মহোদয়। বিনীত নিবেদন "
+                "এই যে, অসুস্থতার কারণে আমি তিন দিন স্কুলে "
+                "আসতে পারিনি। ছুটি মঞ্জুর করলে কৃতজ্ঞ থাকব। "
+                "সাক্ষর ব্যক্তি মাত্রই শিক্ষিত নন; সাক্ষরতার "
+                "হার বাড়ছে।",
+                "Students must submit their assignments "
+                "before the deadline. The library remains "
+                "open until evening for studying."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
