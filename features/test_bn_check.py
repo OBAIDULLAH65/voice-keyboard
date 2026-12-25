@@ -19421,6 +19421,45 @@ def test_round40f_ja_ya_ph_small():
         c.set_languages([])
 
 
+def test_round40g_personal_bigwriting_cycle2():
+    # Round 40g personal cycle2: আমারি/maried unflagged,
+    # আপনারি/তোমারি/দুঃখি wrong top1 pre; correct
+    # বিবাহবার্ষিকীতে/দাওয়াতপত্রে were FP, now clean.
+    c = get_checker()
+    try:
+        for bad, good in (("আমারি", "আমারই"),
+                          ("আপনারি", "আপনারই"),
+                          ("তোমারি", "তোমারই"),
+                          ("দুঃখি", "দুঃখী"),
+                          ("দুখি", "দুঃখী"),
+                          ("বিবাহবার্ষিকিতে",
+                           "বিবাহবার্ষিকীতে"),
+                          ("maried", "married"),
+                          ("affectionatly",
+                           "affectionately")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "প্রিয় মা, আশা করি তুমি ভালো আছো। "
+                "আগামী শুক্রবার আমার জন্মদিনের অনুষ্ঠানে "
+                "তোমাকে সপরিবারে নিমন্ত্রণ জানাচ্ছি। "
+                "দাওয়াতপত্রে সব লেখা আছে। তোমার উপস্থিতি "
+                "ও আশীর্বাদ কামনা করি। শুভেচ্ছান্তে, "
+                "তোমার ছেলে।",
+                "স্নেহের বোন, তোমার বিবাহবার্ষিকীতে অনেক "
+                "শুভেচ্ছা ও অভিনন্দন। তুমি সুখী হও, "
+                "সুস্বাস্থ্য ও দীর্ঘায়ু কামনা করি। "
+                "ইতি, তোমার ভাই।",
+                "Dear Sir, I am writing to apply for the "
+                "position. My curriculum vitae is attached "
+                "for your reference. I have five years of "
+                "experience. Yours sincerely, Rahim."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
