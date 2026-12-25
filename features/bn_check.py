@@ -29574,6 +29574,135 @@ def _bn_en_extra_issues(text, tokens):
                 explanation="Verb-এর পরে adverb বসে "
                             "(writes neatly, did it "
                             "perfectly)।"))
+    # --- round 42o personal big-writing cycle5: letter/
+    # email/invitation/greeting/CV writing. reply +
+    # pronoun/this email -> reply to; attend in + the
+    # programme -> attend the; contact with + pronoun
+    # -> contact; sorry for late reply -> the late;
+    # Dear sir/madam -> Sir/Madam; congratulations for
+    # + your success -> on; awaiting for -> awaiting;
+    # best wish for -> wishes; completed my graduation
+    # -> degree, completed her masters -> master's.
+    # Guards: reply to me, attend in person / in 2020,
+    # contact with me is (noun), sorry for being late,
+    # congratulations for making, my best wish is.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+
+        def _n42o(k, i=i):
+            return (words[i + k].lower()
+                    if i + k < len(words) else "")
+
+        def _tok42o(k, i=i):
+            return (tokens[i + k]
+                    if i + k < len(tokens) else None)
+
+        def _swap42o(k, sug, expl, i=i):
+            t = _tok42o(k, i)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar", "en",
+                    [sug], severity="warning",
+                    explanation=expl))
+
+        def _ins42o(k, sug, expl, i=i):
+            t = _tok42o(k, i)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar", "en",
+                    [sug + " " + t[0]],
+                    severity="warning",
+                    explanation=expl))
+
+        def _drop42o(k, expl, i=i):
+            t = _tok42o(k, i)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2] + 1,
+                    text[t[1]:t[2] + 1], "grammar",
+                    "en", [""], severity="warning",
+                    explanation=expl))
+
+        if low in ("reply", "replies", "replied",
+                   "replying") and (
+                _n42o(1) in ("me", "you", "him", "her",
+                             "us", "them")
+                or (_n42o(1) in ("this", "that") and
+                    _n42o(2) in ("email", "message",
+                                  "letter", "mail"))):
+            _ins42o(1, "to",
+                    "Reply to me / reply to this "
+                    "email বসে, reply me নয়।")
+        if low in ("attend", "attends", "attended",
+                   "attending") and _n42o(1) == "in" and \
+                _n42o(2) in ("the", "a", "an", "this",
+                             "that", "my", "our",
+                             "your", "his", "her",
+                             "their"):
+            _drop42o(1,
+                     "Attend the programme বসে, "
+                     "attend in নয়।")
+        _prev42o = (words[i - 1].lower()
+                    if i > 0 else "")
+        if low in ("contact", "contacts",
+                   "contacted", "contacting") and \
+                _n42o(1) == "with" and (
+                _n42o(2) in ("me", "you", "him", "her",
+                             "us", "them")
+                or _prev42o in ("please", "to", "will",
+                                "would", "can",
+                                "could", "should",
+                                "kindly")) and \
+                _n42o(3) not in ("is", "was", "are",
+                                 "were"):
+            _drop42o(1,
+                     "Contact me বসে, contact "
+                     "with me নয়।")
+        if low == "sorry" and _n42o(1) == "for" and \
+                _n42o(2) == "late" and _n42o(3) in (
+                "reply", "response", "arrival",
+                "delivery", "payment", "submission"):
+            _ins42o(2, "the",
+                    "Sorry for the late reply "
+                    "বসে।")
+        if low == "dear" and i == 0 and _n42o(1) in (
+                "sir", "madam") and _tok42o(1) and \
+                _tok42o(1)[0] == _n42o(1):
+            _swap42o(1, _n42o(1).capitalize(),
+                     "চিঠিতে Dear Sir / Dear Madam "
+                     "বড় হাতের হয়।")
+        if low == "congratulations" and \
+                _n42o(1) == "for" and _n42o(2) in (
+                "your", "his", "her", "their", "the",
+                "this", "that"):
+            _swap42o(1, "on",
+                     "Congratulations on your "
+                     "success বসে।")
+        if low == "awaiting" and _n42o(1) == "for":
+            _drop42o(1,
+                     "Awaiting your reply বসে, "
+                     "awaiting for নয়।")
+        if low == "best" and _n42o(1) == "wish" and \
+                _n42o(2) == "for":
+            _swap42o(1, "wishes",
+                     "Best wishes for বসে।")
+        if low in ("completed", "complete",
+                   "completes") and _n42o(1) in (
+                "my", "his", "her", "their", "your",
+                "our") and _n42o(2) == "graduation":
+            _swap42o(2, "degree",
+                     "Completed my degree / "
+                     "graduated বসে, completed "
+                     "graduation নয়।")
+        if low in ("completed", "complete",
+                   "completes") and _n42o(1) in (
+                "my", "his", "her", "their", "your",
+                "our") and _n42o(2) == "masters":
+            _swap42o(2, "master's",
+                     "Completed her master's "
+                     "বসে।")
     return issues
 
 
