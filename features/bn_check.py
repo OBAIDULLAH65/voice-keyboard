@@ -32660,6 +32660,77 @@ def _bn_en_extra_issues(text, tokens):
                  else "maghrib",
                  "Maghrib বানান হয়।")
 
+    # --- round 43l SMALL: probe misses taught belongs
+    # with me -> to, room filled by people -> with, busy
+    # in his work -> with, confident for success -> of,
+    # stopped me to smoke -> from smoking, recall to
+    # meet -> meeting. Guards: weak in/at English (both
+    # correct), belongs to/with the others, filled by
+    # the staff (passive), filled with, busy in the
+    # kitchen/with work, confident of/about, stopped to
+    # smoke (purpose), stopped me from smoking, recall
+    # meeting, remembers to lock.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang != "en":
+            continue
+        if low in ("belongs", "belong", "belonged") \
+                and _n(1) == "with" and _n(2) in (
+                "me", "him", "her", "them", "us", "you"):
+            _one(1, "to", "belongs to me হয়।")
+        if low == "filled" and _n(1) == "by" and _n(2) in (
+                "people", "students", "children", "water",
+                "smoke", "books", "guests", "visitors",
+                "workers", "passengers", "fans", "flowers",
+                "toys", "boxes", "clothes"):
+            _one(1, "with",
+                 "filled with people হয়।")
+        if low == "busy" and _n(1) == "in" and _n(2) in (
+                "his", "her", "my", "their", "our",
+                "your") and _n(3) in (
+                "work", "studies", "study", "job",
+                "business", "reading", "writing"):
+            _one(1, "with", "busy with his work হয়।")
+        if low == "confident" and _n(1) == "for" \
+                and _n(2) in (
+                "success", "victory", "winning",
+                "passing", "selection"):
+            _one(1, "of", "confident of success হয়।")
+        if low in ("stopped", "stop", "stops") \
+                and _n(1) in (
+                "me", "him", "her", "them", "us", "you") \
+                and _n(2) == "to" and (_n(3) in EN_VERBS
+                or _n(3) in ("smoke", "drink", "eat",
+                             "sleep", "work", "study",
+                             "play", "talk", "meet")):
+            _span(2, 3, "from " + _en_ing(_n(3)),
+                  "stopped me from smoking হয়।")
+        if low in ("recall", "recalls", "recalled") \
+                and _n(1) == "to" and (_n(2) in EN_VERBS
+                or _n(2) in ("smoke", "drink", "eat",
+                             "sleep", "work", "study",
+                             "play", "talk", "meet",
+                             "see")):
+            _span(1, 2, _en_ing(_n(2)),
+                  "recall meeting him হয়।")
+
     return issues
 
 
