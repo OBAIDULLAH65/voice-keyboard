@@ -4312,6 +4312,12 @@ BN_KNOWN_MISSPELLINGS = {
     "যগ্য": "যজ্ঞ", "প্রগ্যা": "প্রজ্ঞা", "বিগ্য": "বিজ্ঞ",
     "সর্বগ্য": "সর্বজ্ঞ", "কৃতগ্য": "কৃতজ্ঞ", "অভিগ্য": "অভিজ্ঞ",
     "গ্যাত": "জ্ঞাত", "গ্যাপন": "জ্ঞাপন", "আগ্যা": "আজ্ঞা",
+    # Round 38q: ষ্ট/ষ্ঠ written সট/সঠ (10/14 wrong/unflagged pre).
+    "কসট": "কষ্ট", "নসট": "নষ্ট", "সপসট": "স্পষ্ট",
+    "দ্রিসটি": "দৃষ্টি", "স্রিসটি": "সৃষ্টি", "ব্রিসটি": "বৃষ্টি",
+    "মিসটি": "মিষ্টি", "প্রিসঠ": "পৃষ্ঠ", "নিসঠা": "নিষ্ঠা",
+    "প্রতিসঠা": "প্রতিষ্ঠা", "অনুসঠান": "অনুষ্ঠান", "সসঠ": "ষষ্ঠ",
+    "কনিসঠ": "কনিষ্ঠ", "জ্যেসঠ": "জ্যেষ্ঠ",
     # Round 32k: colloquial habitual past -তো -> standard
     # -ত (unflagged pre-teach; মতো correct, never mapped).
     "করতো": "করত", "যেতো": "যেত",
@@ -10016,6 +10022,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             # Truncated classifier ট (আমট পাকা ছিল): stem is a
             # known noun, typed form unattested, stem+টি real.
             if nw.endswith("ট") and len(nw) >= 3 \
+                    and nw not in BN_KNOWN_MISSPELLINGS \
                     and bn_checker is not None \
                     and nw not in bn_checker.extra \
                     and nw not in BN_COMMON \
@@ -17254,6 +17261,12 @@ def _rule_issues(text: str, tokens, strict: bool,
     # guards sit beside each rule and the round-23 correct set
     # covers them.
     def _r23(tok, fix, kind="grammar", sev="warning"):
+        # Round 38q: a fix built on a known-misspelled stem
+        # (কনিসঠ -> কনিসঠের) must not outrank the taught
+        # correct spelling (কনিষ্ঠ); suggestions stay correct.
+        if fix and _norm_bn(tok[0]) in BN_KNOWN_MISSPELLINGS \
+                and _norm_bn(fix).startswith(_norm_bn(tok[0])):
+            return
         s0, e0 = tok[1], tok[2]
         for i in issues:
             if i.start == s0:
@@ -17875,7 +17888,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "আমার", "তোমার", "তার", "তাদের",
                         "আমাদের", "আপনার", "এই", "ওই",
                         "সেই", "এক", "বড়", "ছোট", "ভালো",
-                        "নতুন", "পুরনো", "সুন্দর")} \
+                        "নতুন", "পুরনো", "সুন্দর", "কনিষ্ঠ",
+                        "জ্যেষ্ঠ", "শ্রেষ্ঠ")} \
                     and not _nw23.endswith(tuple(
                         _norm_bn(x) for x in (
                             "ের", "এর", "ার", "ির", "দের",

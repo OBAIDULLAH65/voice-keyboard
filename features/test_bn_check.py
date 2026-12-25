@@ -17862,6 +17862,23 @@ def test_teaching_2026_12_38p_bn_gya_for_jna():  # noqa: E302
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_38q_bn_sta_written_sata():  # noqa: E302
+    """Round 38q: ষ্ট/ষ্ঠ written সট/সঠ; correct forms clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("কসট করা।", "কষ্ট"), ("নসট হওয়া।", "নষ্ট"), ("সপসট কথা।", "স্পষ্ট"), ("দ্রিসটি ভালো।", "দৃষ্টি"), ("স্রিসটি করা।", "সৃষ্টি"), ("ব্রিসটি পড়া।", "বৃষ্টি"), ("মিসটি খাওয়া।", "মিষ্টি"), ("প্রিসঠ দেখা।", "পৃষ্ঠ"), ("নিসঠা রাখা।", "নিষ্ঠা"), ("প্রতিসঠা গড়া।", "প্রতিষ্ঠা"), ("অনুসঠান করা।", "অনুষ্ঠান"), ("সসঠ দিন।", "ষষ্ঠ"), ("কনিসঠ ভাই।", "কনিষ্ঠ"), ("জ্যেসঠ ভাই।", "জ্যেষ্ঠ")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("কষ্ট করা।", "নষ্ট হওয়া।", "স্পষ্ট কথা।", "দৃষ্টি ভালো।", "সৃষ্টি করা।", "বৃষ্টি পড়া।", "মিষ্টি খাওয়া।", "পৃষ্ঠ দেখা।", "নিষ্ঠা রাখা।", "প্রতিষ্ঠা গড়া।", "অনুষ্ঠান করা।", "ষষ্ঠ দিন।", "কনিষ্ঠ ভাই।", "জ্যেষ্ঠ ভাই।", "আসা যাওয়া।", "ভাসা নৌকা।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
