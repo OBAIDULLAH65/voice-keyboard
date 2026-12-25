@@ -4561,6 +4561,10 @@ BN_KNOWN_MISSPELLINGS = {
     "শশা": "শসা", "সসা": "শসা", "ভাংগা": "ভাঙা",
     "হঙস": "হংস", "ঝঙ্কার": "ঝংকার",
     "অহঙ্কার": "অহংকার", "সঙ্ঘ": "সংঘ",
+    # Round 40e medical big-writing cycle2: রোগির
+    # unflagged, কাসি wrong top1 pre; variants বেশী/
+    # ঔষধ/চিকিত্সা never mapped.
+    "রোগির": "রোগীর", "কাসি": "কাশি",
     # Round 40b (small): ঈ-agent/feminine written ই, wrong/
     # unflagged pre; valid মানি (verb) / সরকারি / দরকারি
     # never mapped.
@@ -6824,6 +6828,8 @@ EN_KNOWN_MISSPELLINGS = {
     "playwrite": "playwright",
     # Round 40b: mishevious flagged, no suggestion pre.
     "mishevious": "mischievous",
+    # Round 40e medical: stomache wrong top1 pre.
+    "stomache": "stomach",
     # Round 40d: wrong top1 pre; judgement/planing/siting
     # are valid words, never mapped.
     "wholy": "wholly", "whith": "with",
