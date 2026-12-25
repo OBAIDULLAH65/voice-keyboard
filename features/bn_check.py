@@ -8852,6 +8852,22 @@ def _bn_pattern_repairs(nw, checker):
     # যক্ষা->যক্ষ্মা (রক্ষা/শিক্ষা repairs are not words).
     if "ক্ষ" in nw and "ক্ষ্ম" not in nw:
         add(nw.replace("ক্ষ", "ক্ষ্ম", 1))
+    # Round 41r small: ক্ষ written খখ/কখ as pronounced
+    # (শিখখা->শিক্ষা, পরিখখা->পরীক্ষা, কখমা->ক্ষমা,
+    # শিকখা->শিক্ষা) and ঞ্চ/ঞ্জ written নচ/নজ
+    # (কুনজিত->কুঞ্চিত); repair-known + freq guards keep
+    # correct একখানা/মনজুর-type forms clean.
+    for _a41, _b41 in (("খখ", "ক্ষ"), ("কখ", "ক্ষ"),
+                       ("নচ", "ঞ্চ"), ("নজ", "ঞ্জ"),
+                       ("নজ", "ঞ্চ")):
+        if _a41 in nw:
+            _c41 = nw.replace(_a41, _b41, 1)
+            add(_c41)
+            # পরিখখা->পরীক্ষা / দিখখা->দীক্ষা: ি before ক্ষ
+            # is often ঈ in the standard form (শিক্ষা keeps ি,
+            # repair-known guard picks the real word).
+            if "িক্ষ" in _c41:
+                add(_c41.replace("িক্ষ", "ীক্ষ", 1))
     # য-ফলা as doubled consonant, incl. aspirated/ভ variants:
     # উদ্দান->উদ্যান, অদ্ধায়->অধ্যায়, কন্না->কন্যা,
     # মুল্ল->মূল্য (ু->ূ too), সব্ব->সভ্য, অভ্ভাস->অভ্যাস.
