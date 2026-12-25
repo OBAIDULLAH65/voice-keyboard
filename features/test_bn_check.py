@@ -18037,6 +18037,63 @@ def test_teaching_2026_12_38x_bn_chandrabindu_nga():  # noqa: E302
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_38y_bn_leave_application():  # noqa: E302
+    """Round 38y big-writing office/govt: original leave
+    application (ছুটির দরখাস্ত). Planted: শ্রেনীর, জরে,
+    ডাক্তার বলেছে (honorific perfect), মন্জুর, করিলে
+    (sadhu slip; আমাকে/ছুটি must not FP), কৃতগ্য, তুমি
+    pronoun-mix. Correct application clean (সবিনয়/বাধিত/
+    সমীপেষু FP fixed); fresh unseen transfer application
+    catches জরে/বলেছে/করিলে."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        bad = (
+            "বরাবর, প্রধান শিক্ষক, নদীপাড়া উচ্চ বিদ্যালয়। "
+            "বিষয়: ছুটির জন্য আবেদন। মহোদয়, সবিনয় নিবেদন "
+            "এই যে, আমি আপনার বিদ্যালয়ের দশম শ্রেনীর ছাত্র। "
+            "গতকাল থেকে আমি জরে আক্রান্ত হয়ে আছি। ডাক্তার "
+            "আমাকে তিন দিনের বিশ্রাম নিতে বলেছে। অতএব, "
+            "অনুগ্রহপূর্বক আমাকে তিন দিনের ছুটি মন্জুর করিলে "
+            "আপনার কাছে কৃতগ্য থাকব। আপনি ছুটি দিলে তুমি "
+            "আমার উপকার করবে। ইতি, আপনার বিশ্বস্ত ছাত্র, "
+            "রহিম উদ্দিন।")
+        flagged = {i.word for i in c.check(bad)}
+        for w in ("শ্রেনীর", "জরে", "বলেছে", "মন্জুর",
+                  "করিলে", "কৃতগ্য", "তুমি"):
+            assert w in flagged, (w, flagged)
+        assert "আমাকে" not in flagged, flagged
+        assert "ছুটি" not in flagged, flagged
+        good = (
+            "বরাবর, প্রধান শিক্ষক, নদীপাড়া উচ্চ বিদ্যালয়। "
+            "বিষয়: ছুটির জন্য আবেদন। মহোদয় সমীপেষু, সবিনয় "
+            "নিবেদন এই যে, আমি আপনার বিদ্যালয়ের দশম শ্রেণির "
+            "ছাত্র। গতকাল থেকে আমি জ্বরে আক্রান্ত হয়ে আছি। "
+            "ডাক্তার আমাকে তিন দিনের বিশ্রাম নিতে বলেছেন। "
+            "অতএব, অনুগ্রহপূর্বক আমাকে তিন দিনের ছুটি মঞ্জুর "
+            "করলে আপনার কাছে কৃতজ্ঞ থাকব। আপনি ছুটি নিন, "
+            "তিনি ছুটি নিয়েছেন। ইতি, আপনার একান্ত বাধিত, "
+            "রহিম উদ্দিন।")
+        assert not c.check(good), c.check(good)
+        fresh = (
+            "বরাবর, অধ্যক্ষ মহোদয়, সরকারি কলেজ। বিষয়: "
+            "বদলির আবেদন। জনাব, বিনীত নিবেদন এই যে, আমি "
+            "গত পাঁচ বছর ধরে এই কলেজে কর্মরত আছি। আমার "
+            "মা জরে আক্রান্ত, ডাক্তার বলেছে তাঁকে সেবা করতে "
+            "হবে। অতএব, আমাকে নিজ জেলায় বদলি করিলে "
+            "চিরকৃতজ্ঞ থাকব। ইতি, আপনার একান্ত বাধিত, "
+            "করিম হোসেন।")
+        flagged = {i.word for i in c.check(fresh)}
+        assert {"জরে", "বলেছে", "করিলে"} <= flagged, flagged
+        assert "ডাক্তার" not in flagged, flagged
+        for t_ in ("সে বলেছে।", "তারা বলেছে।",
+                   "আমি মাঠে ছুটি।", "আপনি এলে আমি যাব।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
