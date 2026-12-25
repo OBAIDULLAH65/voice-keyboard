@@ -19398,6 +19398,29 @@ def test_round40e_medical_bigwriting_cycle2():
         c.set_languages([])
 
 
+
+def test_round40f_ja_ya_ph_small():
+    # Round 40f small: য written জ, ড় written র, ph written f;
+    # valid পরি/খরা/rite/nee and correct মড়ক stay clean.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("জৌবন", "যৌবন"), ("জৌবনের", "যৌবনের"),
+                ("জেভাবে", "যেভাবে"), ("জখনি", "যখনি"),
+                ("মরক", "মড়ক"), ("মরকের", "মড়কের"),
+                ("delfin", "dolphin"), ("sofmore", "sophomore"),
+                ("filosofy", "philosophy"), ("fisics", "physics"),
+                ("suttle", "subtle"), ("hym", "hymn")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in ("যৌবনে যেভাবে কাজ করবে, মড়ক দেখা দিলে "
+                     "সতর্ক হতে হবে। পরি খরা rite nee",):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

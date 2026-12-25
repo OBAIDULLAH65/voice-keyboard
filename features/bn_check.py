@@ -4565,6 +4565,13 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged, কাসি wrong top1 pre; variants বেশী/
     # ঔষধ/চিকিত্সা never mapped.
     "রোগির": "রোগীর", "কাসি": "কাশি",
+    # Round 40f (small): য written জ / ড় written র, wrong
+    # top1 or unflagged pre; valid পরি/খরা/জারা never mapped.
+    "জৌবন": "যৌবন", "জৌবনের": "যৌবনের",
+    "জৌবনে": "যৌবনে", "জেভাবে": "যেভাবে",
+    "জেভাবেই": "যেভাবেই", "জখনি": "যখনি",
+    "জদিবা": "যদিবা", "মরক": "মড়ক",
+    "মরকের": "মড়কের", "মরকে": "মড়কে",
     # Round 40b (small): ঈ-agent/feminine written ই, wrong/
     # unflagged pre; valid মানি (verb) / সরকারি / দরকারি
     # never mapped.
@@ -6830,6 +6837,14 @@ EN_KNOWN_MISSPELLINGS = {
     "mishevious": "mischievous",
     # Round 40e medical: stomache wrong top1 pre.
     "stomache": "stomach",
+    # Round 40f: ph written f / silent b, wrong/no top1 pre;
+    # valid rite/nee never mapped.
+    "delfin": "dolphin", "delfins": "dolphins",
+    "sofmore": "sophomore", "sofomores": "sophomores",
+    "filosofy": "philosophy", "fotograf": "photograph",
+    "fisics": "physics", "sfera": "sphere",
+    "suttle": "subtle", "suttly": "subtly",
+    "hym": "hymn",
     # Round 40d: wrong top1 pre; judgement/planing/siting
     # are valid words, never mapped.
     "wholy": "wholly", "whith": "with",
