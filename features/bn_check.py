@@ -37339,6 +37339,206 @@ def _teaching_23z_issues(text, tokens):
                                   "price", "prices"):
             _one(0, "in", "in stock হয়।")
 
+    # --- round 44o BIG-WRITING education cycle8:
+    # original bn/en essay/application/notice/exam
+    # planted errors; missed general en GPA marks,
+    # admission going on, admitted in, explained to
+    # X about, teaches to, interest to, focus/
+    # concentrate/depends to, consists in, in my
+    # opinion I think, lastly and finally, must/do
+    # not to, absent since, late in class, capital
+    # letter, ink pen, will complete/has published/
+    # will deduct (passive), is graduated, has
+    # passed + year, June month, will hang, class
+    # suspended, close for vacation, own language,
+    # compulsory to answer, choose correct, tick
+    # mark; bn trailing dup নিষিদ্ধ নিষেধ/চলছে
+    # চলমান/সীমিত সীমাবদ্ধ/হবে অনুষ্ঠিত/পাস করেছে
+    # উত্তীর্ণ type. Traditional application phrases
+    # (বিনীত নিবেদন, মঞ্জুর করতে আজ্ঞা হয়, বাধ্যগত,
+    # respected sir) are CORRECT - never flagged.
+    _bn44o = {("নিষিদ্ধ", "নিষেধ"), ("নিষেধ", "নিষিদ্ধ"),
+              ("চলছে", "চলমান"), ("চলমান", "চলছে"),
+              ("সীমিত", "সীমাবদ্ধ"), ("সীমাবদ্ধ", "সীমিত"),
+              ("হবে", "অনুষ্ঠিত"), ("হবে", "প্রকাশিত"),
+              ("হবে", "বাধ্যতামূলক"), ("করেছে", "উত্তীর্ণ"),
+              ("করেছে", "অকৃতকার্য"), ("করছি", "ছুটি"),
+              ("লিখুন", "লেখা"), ("বিষয়", "বিষয়টি"),
+              ("নম্বর", "মান")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k1 and i+k2 < len(tokens):
+                a, b = tokens[i+k1], tokens[i+k2]
+                if not any(_iss.start == a[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        a[1], b[2], text[a[1]:b[2]],
+                        "grammar", a[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if (_n(-1), w) in _bn44o:
+                _one(0, "", "একই কথা দুইবার হয় না।")
+            if w == "নম্বর" and _n(-2) == "মান":
+                _one(0, "", "মান-এর পর নম্বর হয় না।")
+            if w == "নিষিদ্ধ" and _n(-1) == "না":
+                _one(0, "", "যাবে না-র পর নিষিদ্ধ হয় না।")
+            if w == "প্রকাশিত" and _n(-1) == "হবে" \
+                    and _n(-2) == "প্রকাশ":
+                _one(0, "", "প্রকাশ হবে হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        prev = _n(-1)
+        if low == "marks" and "gpa" in \
+                [x.lower() for x in words[max(0, i-3):i]]:
+            _one(0, "", "GPA-র পর marks হয় না।")
+        if low == "going" and prev in (
+                "admission", "admissions") \
+                and _n(1) == "on":
+            _one(0, "is going",
+                 "admission is going on হয়।")
+        if low == "in" and prev in (
+                "admitted", "admit", "admits") \
+                and _n(1) in ("the", "a", "this"):
+            _one(0, "to", "admitted to হয়।")
+        if low == "about" and prev in (
+                "students", "student", "us", "me",
+                "him", "her", "them") and any(
+                x in ("explained", "explain",
+                      "explains")
+                for x in [y.lower() for y in
+                          words[max(0, i-5):i]]):
+            _one(0, "", "explained the topic to হয়।")
+        if low == "to" and prev in (
+                "teaches", "teach", "taught") \
+                and _n(1) in ("the", "students",
+                              "student", "us"):
+            _one(0, "", "teaches the students হয়।")
+        if low == "to" and prev == "interest":
+            _one(0, "in", "interest in হয়।")
+        if low == "to" and prev in (
+                "focus", "focused", "concentrate",
+                "concentrated", "depends", "depend",
+                "depended"):
+            _one(0, "on", "focus/depend on হয়।")
+        if low == "in" and prev in (
+                "consists", "consist", "consisted"):
+            _one(0, "of", "consists of হয়।")
+        if low == "think" and prev == "i" \
+                and _n(-2) == "opinion," or (
+                low == "think" and prev == "i"
+                and "opinion" in [y.lower() for y in
+                                  words[max(0, i-4):i]]):
+            _span(-1, 0, "",
+                  "in my opinion-এর পর I think হয় না।")
+        if low == "finally" and prev == "and" \
+                and _n(-2) == "lastly":
+            _span(-2, 0, "finally",
+                  "lastly/finally একটাই হয়।")
+        if low == "to" and prev == "not" \
+                and _n(-2) in ("must", "do", "does",
+                               "should", "shall",
+                               "will", "can", "could"):
+            _one(0, "", "must not copy হয়।")
+        if low == "since" and any(
+                x == "absent"
+                for x in [y.lower() for y in
+                          words[max(0, i-5):i]]) \
+                and not any(
+                x in ("has", "have", "had", "been")
+                for x in [y.lower() for y in
+                          words[max(0, i-6):i]]):
+            _one(0, "from",
+                 "absent from Monday / has been "
+                 "absent since হয়।")
+        if low == "in" and prev == "late" \
+                and _n(1) in ("the", "class"):
+            _one(0, "to", "late to class হয়।")
+        if low == "letter" and prev == "capital":
+            _one(0, "letters", "capital letters হয়।")
+        if low == "pen" and prev == "ink":
+            _one(0, "", "ink pen হয় না।")
+        if low in ("complete", "publish",
+                   "deduct", "hang", "suspend",
+                   "close") and prev in (
+                "will", "shall") and any(
+                x in ("course", "routine", "result",
+                      "marks", "mark", "plan",
+                      "class", "school", "college",
+                      "notice", "list", "exam",
+                      "examination")
+                for x in [y.lower() for y in
+                          words[max(0, i-5):i]]):
+            _one(0, "be " + {"complete": "completed",
+                             "publish": "published",
+                             "deduct": "deducted",
+                             "hang": "hung",
+                             "suspend": "suspended",
+                             "close": "closed"}[low],
+                 "will be + past participle হয়।")
+        if low == "graduated" and prev in (
+                "is", "are", "was", "were"):
+            _one(0, "has graduated",
+                 "has graduated হয়।")
+        if low == "passed" and prev in (
+                "has", "have") and _n(1) in (
+                "ssc", "hsc", "jsc", "psc", "in") \
+                and any(y in text[en:en+24]
+                        for y in (" 19", " 20")) \
+                and " in " in text[en:en+24].lower():
+            _span(-1, 0, "passed",
+                  "নির্দিষ্ট বছরে has passed হয় না।")
+        if low == "month" and prev in (
+                "january", "february", "march",
+                "april", "may", "june", "july",
+                "august", "september", "october",
+                "november", "december"):
+            _one(0, "", "June month হয় না।")
+        if low == "suspended" and prev in (
+                "class", "classes", "school"):
+            _one(0, "is suspended",
+                 "class is suspended হয়।")
+        if low == "published" and prev == "has" \
+                and any(x in ("routine", "result",
+                              "notice", "list")
+                        for x in [y.lower() for y in
+                                  words[max(0, i-4):i]]):
+            _span(-1, 0, "has been published",
+                  "has been published হয়।")
+        if low == "own" and prev == "in" \
+                and _n(1) in ("language", "words"):
+            _one(0, "your own", "in your own হয়।")
+        if low == "to" and prev == "compulsory" \
+                and _n(1) in ("answer", "attend",
+                              "submit", "write"):
+            _span(-1, 1, "must be answered"
+                  if _n(1) == "answer" else
+                  "compulsory",
+                  "must be answered হয়।")
+        if low == "correct" and prev in (
+                "choose", "select", "tick",
+                "mark") and _n(1) in (
+                "answer", "option", "one"):
+            _one(0, "the correct",
+                 "choose the correct হয়।")
+        if low == "mark" and prev == "tick":
+            _one(0, "", "tick the answer হয়।")
+
     return issues
 
 

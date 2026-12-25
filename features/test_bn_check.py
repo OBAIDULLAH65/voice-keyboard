@@ -25501,6 +25501,80 @@ def test_round44n_small():
         c.set_languages([])
 
 
+def test_round44o_education_cycle8():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He got GPA 5.00 marks.", ""),
+                ("Admission going on.", "is going"),
+                ("He admitted in the school.", "to"),
+                ("Teacher explained to the students "
+                 "about grammar.", ""),
+                ("She teaches to the students.", ""),
+                ("He has interest to study.", "in"),
+                ("Focus to your study.", "on"),
+                ("He depends to his teacher.", "on"),
+                ("This essay consists in three "
+                 "parts.", "of"),
+                ("Students must not to copy.", ""),
+                ("She was absent from school since "
+                 "Monday.", "from"),
+                ("He came late in the class.", "to"),
+                ("Write in capital letter.", "letters"),
+                ("Use blue ink pen.", ""),
+                ("Course will complete soon.",
+                 "be completed"),
+                ("She is graduated from university.",
+                 "has graduated"),
+                ("He has passed SSC in 2022.",
+                 "passed"),
+                ("Exam starts from June month.", ""),
+                ("Routine of exam has published.",
+                 "has been published"),
+                ("Marks will deduct for delay.",
+                 "be deducted"),
+                ("Write in own language.", "your own"),
+                ("Choose correct answer.",
+                 "the correct"),
+                ("Tick mark the right answer.", ""),
+                ("পরীক্ষায় নকল সম্পূর্ণ নিষিদ্ধ নিষেধ।", ""),
+                ("ভর্তি চলছে চলমান।", ""),
+                ("আসন সংখ্যা সীমিত সীমাবদ্ধ।", ""),
+                ("ক্লাস আগামীকাল হবে অনুষ্ঠিত।", ""),
+                ("সে পরীক্ষায় পাস করেছে উত্তীর্ণ।", ""),
+                ("প্রতিটি প্রশ্নের মান দশ নম্বর।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He got GPA 5.00.",
+                "Admission is going on.",
+                "He was admitted to the school.",
+                "She teaches the students.",
+                "Focus on your study.",
+                "This essay consists of three parts.",
+                "Students must not copy.",
+                "She has been absent since Monday.",
+                "Course will be completed soon.",
+                "He passed SSC in 2022.",
+                "He has passed SSC.",
+                "Routine has been published.",
+                "Write in your own language.",
+                "বিনীত নিবেদন এই যে আমি অসুস্থ।",
+                "ছুটি মঞ্জুর করতে আজ্ঞা হয়।",
+                "আপনার একান্ত বাধ্যগত ছাত্র।",
+                "আমি দশম শ্রেণীতে পড়াশোনা করি।",
+                "পরীক্ষায় নকল সম্পূর্ণ নিষিদ্ধ।",
+                "ভর্তি চলছে।",
+                "ক্লাস আগামীকাল অনুষ্ঠিত হবে।",
+                "সে পরীক্ষায় পাস করেছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
