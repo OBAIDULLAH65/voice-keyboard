@@ -20336,6 +20336,41 @@ def test_round41d_small_phonetic():
         c.set_languages([])
 
 
+def test_round41e_factory_big_writing_cycle4():
+    # Round 41e BIG-WRITING factory cycle4: original bn শ্রমিক
+    # নোটিশ + en buyer email planted errors caught top1 pre;
+    # correct factory loanwords কোয়ালিটি/কার্টন/কাটিং/হেলপার
+    # (+inflections) were FP -> bn_extra.
+    c = get_checker()
+    try:
+        for bad, good in (("আগামি", "আগামী"),
+                          ("হাজিরা খাতায় সাক্ষর করুন", "স্বাক্ষর"),
+                          ("সতর্কিকরন", "সতর্কীকরণ"),
+                          ("ব্যাবহার", "ব্যবহার"),
+                          ("shippment", "shipment"),
+                          ("tommorow", "tomorrow"),
+                          ("quantaty", "quantity"),
+                          ("delivary", "delivery"),
+                          ("seperately", "separately"),
+                          ("recieved", "received")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("সকল শ্রমিককে জানানো যাচ্ছে যে আগামী "
+                     "সপ্তাহ থেকে ওভারটাইমের হিসাব নতুন নিয়মে "
+                     "হবে। কোয়ালিটির জন্য কাটিংয়ে হেলপার "
+                     "থাকবে, কার্টনে মাল প্যাকিং হবে। "
+                     "কার্টনগুলো গুদামে রাখুন।",
+                     "Dear buyer, the shipment will leave "
+                     "tomorrow. Please confirm the quantity "
+                     "and the delivery address. Payment should "
+                     "be received before loading."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
