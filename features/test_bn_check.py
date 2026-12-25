@@ -19527,6 +19527,29 @@ def test_round40i_religious_bigwriting_cycle2():
         c.set_languages([])
 
 
+def test_round40j_small_bara_cotton_ancy():
+    # Round 40j small: correct বাড়া/কটন family were FP;
+    # persistancy/independancy/excellensey had no sugg.,
+    # hesitancey wrong top1; valid hesitancy/relevancy
+    # and বাড়ানো must stay clean.
+    c = get_checker()
+    try:
+        for bad, good in (("persistancy", "persistence"),
+                          ("independancy", "independence"),
+                          ("excellensey", "excellency"),
+                          ("hesitancey", "hesitancy")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("ভাত বাড়া হয়েছে, খেতে বসো। "
+                     "কটনের শার্টটা কটনে তৈরি। "
+                     "দাম বাড়ানো হয়েছে।",
+                     "His hesitancy and the relevancy "
+                     "of persistence matter."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

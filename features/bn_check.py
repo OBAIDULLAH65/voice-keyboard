@@ -6864,6 +6864,12 @@ EN_KNOWN_MISSPELLINGS = {
     "stomache": "stomach",
     # Round 40g personal: unflagged pre.
     "maried": "married",
+    # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
+    # valid hesitancy/relevancy never mapped.
+    "persistancy": "persistence",
+    "independancy": "independence",
+    "excellensey": "excellency",
+    "hesitancey": "hesitancy",
     "affectionatly": "affectionately",
     # Round 40f: ph written f / silent b, wrong/no top1 pre;
     # valid rite/nee never mapped.
