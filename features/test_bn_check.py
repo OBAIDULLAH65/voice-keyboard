@@ -20040,6 +20040,42 @@ def test_round40w_legal_bigwriting_cycle3():
         c.set_languages([])
 
 
+def test_round40x_small_ref_esant():
+    # Round 40x small: রেফ dropped + en -esant for -escent.
+    c = get_checker()
+    try:
+        for bad, good in (("মুরতি", "মূর্তি"),
+                          ("মুরতির", "মূর্তির"),
+                          ("মুরতিতে", "মূর্তিতে"),
+                          ("মুরতিগুলো", "মূর্তিগুলো"),
+                          ("স্বরন", "স্বর্ণ"),
+                          ("স্বরনে", "স্বর্ণে"),
+                          ("স্বরনময়", "স্বর্ণময়"),
+                          ("স্ফুরতি", "স্ফূর্তি"),
+                          ("ফরদ", "ফর্দ"),
+                          ("মরতবা", "মর্তবা"),
+                          ("শরতকাল", "শরৎকাল"),
+                          ("florescent", "fluorescent"),
+                          ("florescence", "fluorescence"),
+                          ("incandesant", "incandescent"),
+                          ("effervesant", "effervescent"),
+                          ("phosphoresant", "phosphorescent"),
+                          ("convalesant", "convalescent")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("শরৎকালে মূর্তির পাশে স্বর্ণময় আলো "
+                     "পড়ল, স্ফূর্তি ফিরে এলো। ফর্দ হাতে "
+                     "মর্তবা বুঝলাম। কাটা গা সরব পরব "
+                     "বরফি ঠিক আছে।",
+                     "The fluorescent light and its "
+                     "fluorescence, an incandescent bulb, "
+                     "effervescent water, a phosphorescent "
+                     "glow and a convalescent patient."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

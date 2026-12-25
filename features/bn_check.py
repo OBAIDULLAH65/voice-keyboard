@@ -4639,6 +4639,15 @@ BN_KNOWN_MISSPELLINGS = {
     "নিম্নসাক্ষরকারী": "নিম্নস্বাক্ষরকারী",
     "বিবাদিগণ": "বিবাদীগণ", "বিবাদিগন": "বিবাদীগণ",
     "বাদিগণ": "বাদীগণ", "বাদিগন": "বাদীগণ",
+    # Round 40x small: রেফ dropped (মুরতি/স্বরন/স্ফুরতি
+    # unflagged or wrong top1 pre); valid কাটা/গা/সরব/পরব/
+    # পুরন/বরফি never mapped.
+    "মুরতি": "মূর্তি", "মুরতির": "মূর্তির",
+    "মুরতিতে": "মূর্তিতে", "মুরতিগুলো": "মূর্তিগুলো",
+    "স্বরন": "স্বর্ণ", "স্বরনে": "স্বর্ণে",
+    "স্বরনময়": "স্বর্ণময়", "স্ফুরতি": "স্ফূর্তি",
+    "ফরদ": "ফর্দ", "মরতবা": "মর্তবা",
+    "শরতকাল": "শরৎকাল",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -6947,6 +6956,14 @@ EN_KNOWN_MISSPELLINGS = {
     "liason": "liaison", "millenium": "millennium",
     "occassion": "occasion", "repitition": "repetition",
     "vaccuum": "vacuum",
+    # Round 40x small: -esant for -escent (florescent
+    # unflagged, others no sugg. pre).
+    "florescent": "fluorescent",
+    "florescence": "fluorescence",
+    "incandesant": "incandescent",
+    "effervesant": "effervescent",
+    "phosphoresant": "phosphorescent",
+    "convalesant": "convalescent",
     "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.
