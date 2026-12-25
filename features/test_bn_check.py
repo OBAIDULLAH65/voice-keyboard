@@ -19739,6 +19739,25 @@ def test_round40q_business_bigwriting_cycle3():
     finally:
         c.set_languages([])
 
+def test_round40r_small_gga_for_gga():
+    # Round 40r small: জ্ঞ written গ্গ/গ, ঙ্‌ক্ত written ংক্ত.
+    c = get_checker()
+    try:
+        for bad, good in (("অগ্গান", "অজ্ঞান"),
+                          ("সংগা", "সংজ্ঞা"),
+                          ("পংক্তি", "পঙ্ক্তি"),
+                          ("অভিগ্গ", "অভিজ্ঞ"), ("যগ্গ", "যজ্ঞ")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("অজ্ঞানতা দূর করতে বিজ্ঞানীর সংজ্ঞা পড়ুন। "
+                     "পঙ্‌ক্তির পর পঙ্‌ক্তি সাজানো হলো, অভিজ্ঞ "
+                     "লোক যজ্ঞের কথা বললেন।",
+                     "The visible and responsible manager gave "
+                     "a noticeable change."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
