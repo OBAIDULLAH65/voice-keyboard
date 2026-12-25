@@ -37539,6 +37539,102 @@ def _teaching_23z_issues(text, tokens):
         if low == "mark" and prev == "tick":
             _one(0, "", "tick the answer হয়।")
 
+    # --- round 44p SMALL: en irregular past
+    # over-regularised (felled down, sawed him,
+    # hearded, creeped, beared), do it quick,
+    # late lately / lately + past, nearly almost,
+    # too old enough, tomorrow..yesterday; bn
+    # এখন + past-perfect sentence-final, finite
+    # verb + same verbal noun trailing dup.
+    _bn44p = {"যাওয়া": {"যাই", "যায়", "যাও", "যাচ্ছি",
+                         "যাচ্ছে", "যাচ্ছ", "যান",
+                         "যাচ্ছেন"},
+              "খাওয়া": {"খাই", "খায়", "খাও", "খাচ্ছি",
+                         "খেয়েছি", "খেয়েছে", "খান"},
+              "করা": {"করি", "করে", "করো", "করছি",
+                      "করছে", "করেন"},
+              "পড়া": {"পড়ি", "পড়ে", "পড়ো", "পড়ছি",
+                      "পড়ছে", "পড়েন"},
+              "লেখা": {"লিখি", "লেখে", "লেখো", "লিখছি",
+                       "লিখছে", "লেখেন"},
+              "গাওয়া": {"গাই", "গায়", "গাও", "গাইছি",
+                         "গাইছে"},
+              "শোনা": {"শুনি", "শোনে", "শোনো", "শুনছি",
+                       "শুনছে", "শোনেন"},
+              "আঁকা": {"আঁকি", "আঁকে", "আঁকো", "আঁকছি",
+                       "আঁকছে"},
+              "খেলা": {"খেলি", "খেলে", "খেলো", "খেলছি",
+                       "খেলছে", "খেলেন"}}
+    _past44p = {"hearded": "heard", "creeped": "crept",
+                "beared": "bore"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if w in _bn44p and _n(-1) in _bn44p[w] \
+                    and i and not any(
+                        ch in text[tokens[i-1][2]:st]
+                        for ch in ",;।"):
+                _one(0, "", "একই ক্রিয়া দুইবার হয় না।")
+            if _n(-1) == "এখন" and i == len(tokens)-1:
+                for _suf, _rep in (
+                        ("ছিলাম", "ছি"), ("ছিলেন", "ছেন"),
+                        ("ছিলে", "ছ"), ("ছিল", "ছে")):
+                    if w.endswith(_suf) \
+                            and len(w) > len(_suf)+1:
+                        _one(0, w[:-len(_suf)] + _rep,
+                             "এখন-এর সঙ্গে পুরাঘটিত "
+                             "বর্তমান হয়।")
+                        break
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        prev = _n(-1)
+        if low in _past44p:
+            _one(0, _past44p[low],
+                 "অনিয়মিত অতীত রূপ হয়।")
+        if low == "felled" and _n(1) == "down":
+            _one(0, "fell", "fell down হয়।")
+        if low == "sawed" and _n(1) in (
+                "him", "her", "me", "them", "us",
+                "you"):
+            _one(0, "saw", "saw him হয়।")
+        if low == "quick" and prev == "it" \
+                and _n(-2) == "do":
+            _one(0, "quickly", "do it quickly হয়।")
+        if low == "lately" and (
+                prev == "late"
+                or "yesterday" in words):
+            _one(0, "", "lately এখানে হয় না।")
+        if low == "lately" and _n(1) in (
+                "saw", "came", "went", "met",
+                "visited", "heard"):
+            _one(0, "recently", "recently হয়।")
+        if (low, prev) in (("almost", "nearly"),
+                           ("nearly", "almost")):
+            _one(0, "", "nearly almost একসঙ্গে হয় না।")
+        if low == "enough" and _n(-2) == "too":
+            _one(0, "", "too old হয়, enough হয় না।")
+        if low == "yesterday" and any(
+                words[j].lower() == "tomorrow"
+                and not any(ch in text[tokens[j][2]:st]
+                            for ch in ".!?")
+                for j in range(i)):
+            _one(0, "", "tomorrow-এর সঙ্গে yesterday "
+                        "হয় না।")
+
     return issues
 
 
