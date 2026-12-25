@@ -35337,6 +35337,203 @@ def _teaching_23z_issues(text, tokens):
             _one(1, "for " + _n(1),
                  "searched for a job হয়।")
 
+    # --- round 43y BIG-WRITING legal cycle7: original
+    # bn/en legal notice/affidavit/court planted errors.
+    # gave false witness, signed in the agreement, notice
+    # served to, presented before court, sentenced him
+    # five years imprisonment, appealed in high court,
+    # in fixed date, in favour his, guilty in murder,
+    # is death sentence, took oath, before notary, that
+    # above statement, complaint in police station, is
+    # habitual offender, bail to accused, violated court
+    # order, whereof parties, vacate house; bn বিচারাধীন
+    # আছে, অনুযায়ী অনুসারে, মঞ্জুর করেছেন আসামির,
+    # উভয়...উভয়ই, করেন নাই এখনো, দণ্ডিত...শাস্তি
+    # হিসেবে, জোরপূর্বকভাবে, বর্তমানে এখন. FP guards in
+    # test (dinner served to, signed in ink, guilty in
+    # court, সাক্ষীগণ accepted by dictionary: not flagged).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            # বিচারাধীন আছে left: existing correct set
+            # accepts it as a variant, do not flag.
+            if (w, _n(1)) in (("অনুযায়ী", "অনুসারে"),
+                              ("অনুসারে", "অনুযায়ী"),
+                              ("মোতাবেক", "অনুযায়ী"),
+                              ("বর্তমানে", "এখন"),
+                              ("এখন", "বর্তমানে")):
+                _one(1, "", "একই অর্থের শব্দ দুবার নয়।")
+            if w in ("করেছেন", "করলেন", "করেছে") \
+                    and _n(-1) == "মঞ্জুর" \
+                    and _n(1) in ("আসামির",
+                                  "অভিযুক্তের",
+                                  "আবেদনকারীর") \
+                    and i + 1 == len(words) - 1:
+                _one(1, {"আসামির": "আসামিকে",
+                         "অভিযুক্তের": "অভিযুক্তকে",
+                         "আবেদনকারীর":
+                         "আবেদনকারীকে"}[_n(1)],
+                     "আসামিকে জামিন মঞ্জুর হয়।")
+            if w == "উভয়ই" and i == len(words) - 1 \
+                    and "উভয়" in words[:i]:
+                _one(0, "", "উভয় পক্ষ সম্মত হলেন হয়।")
+            if w in ("করেন", "দেন", "যান") \
+                    and _n(1) == "নাই" \
+                    and _n(2) == "এখনো" \
+                    and i + 2 == len(words) - 1:
+                _span(0, 2, "এখনো " + {
+                    "করেন": "করেননি", "দেন": "দেননি",
+                    "যান": "যাননি"}[w],
+                    "এখনো করেননি হয়।")
+            if w == "শাস্তি" and _n(1) == "হিসেবে" \
+                    and i + 1 == len(words) - 1 \
+                    and "দণ্ডিত" in words[:i]:
+                _span(0, 1, "",
+                      "কারাদণ্ডে দণ্ডিত করা হলো হয়।")
+            if w.endswith("পূর্বকভাবে") and len(w) > 9:
+                _one(0, w[:-4], "জোরপূর্বক হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low in ("gave", "give", "gives") \
+                and _n(1) == "false" \
+                and _n(2) == "witness":
+            _one(2, "evidence",
+                 "gave false evidence হয়।")
+        if low in ("signed", "sign", "signs") \
+                and _n(1) == "in" and _n(2) in (
+                "the", "a", "an") and _n(3) in (
+                "agreement", "deed", "contract",
+                "document"):
+            _one(1, "", "signed the agreement হয়।")
+        if low == "served" and _n(1) == "to" and any(
+                x in ("notice", "summons")
+                for x in words[max(0, i-3):i]):
+            _one(1, "on", "notice served on you হয়।")
+        if low == "before" and _n(1) == "court" \
+                and i + 1 == len(words) - 1 \
+                and _n(-1) in ("presented", "produced",
+                               "appeared", "appear",
+                               "brought"):
+            _one(1, "the court",
+                 "before the court হয়।")
+        if low == "sentenced" and _n(1) in (
+                "him", "her", "them") \
+                and _n(3) in ("years", "year") \
+                and _n(4) == "imprisonment":
+            _span(1, 4, _n(1) + " to " + words[i+2]
+                  + " " + _n(3) + "' imprisonment",
+                  "sentenced him to five years' "
+                  "imprisonment হয়।")
+        if low == "sentenced" and _n(2) == "to" \
+                and _n(5) == "imprisonment" \
+                and _n(4) in ("years", "year") \
+                and text[tokens[i+4][2]:
+                         tokens[i+4][2]+1] != "'":
+            _one(4, _n(4) + "'",
+                 "five years' imprisonment হয়।")
+        if low == "sentenced" and _n(1) == "to" \
+                and _n(4) == "imprisonment" \
+                and _n(3) in ("years", "year") \
+                and text[tokens[i+3][2]:
+                         tokens[i+3][2]+1] != "'":
+            _one(3, _n(3) + "'",
+                 "five years' imprisonment হয়।")
+        if low == "in" and _n(1) == "high" \
+                and _n(2) == "court" and any(
+                x in ("appealed", "appeal", "appeals")
+                for x in words[:i]):
+            _one(1, "the High",
+                 "in the High Court হয়।")
+        if low == "in" and _n(1) == "fixed" \
+                and _n(2) == "date":
+            _span(0, 1, "on the fixed",
+                  "on the fixed date হয়।")
+        if low == "on" and _n(1) == "fixed" \
+                and _n(2) == "date":
+            _one(1, "the fixed",
+                 "on the fixed date হয়।")
+        if low in ("favour", "favor") and _n(1) in (
+                "his", "her", "their", "my", "your",
+                "our", "the", "this"):
+            _one(1, "of " + _n(1),
+                 "in favour of his client হয়।")
+        if low == "guilty" and _n(1) == "in" \
+                and _n(2) in ("murder", "theft",
+                              "robbery", "fraud",
+                              "corruption", "rape",
+                              "kidnapping", "arson",
+                              "bribery"):
+            _one(1, "of", "guilty of murder হয়।")
+        if low in ("is", "was") and _n(1) == "death" \
+                and _n(2) == "sentence":
+            _one(1, "a death",
+                 "is a death sentence হয়।")
+        if low in ("took", "take", "takes") \
+                and _n(1) == "oath":
+            _one(1, "an oath", "took an oath হয়।")
+        if low == "before" and _n(1) in (
+                "notary", "magistrate") and (
+                i + 1 == len(words) - 1
+                or _n(2) == "public"):
+            _one(1, "a " + _n(1),
+                 "before a notary হয়।")
+        if low == "that" and _n(1) == "above" \
+                and _n(2) in ("statement", "facts",
+                              "information", "details"):
+            _one(1, "the above",
+                 "that the above statement হয়।")
+        if low == "complaint" and _n(1) == "in" \
+                and _n(2) == "police":
+            _span(1, 2, "at the police",
+                  "at the police station হয়।")
+        if low == "complaint" and _n(1) == "in" \
+                and _n(2) == "the" \
+                and _n(3) == "police":
+            _one(1, "at",
+                 "at the police station হয়।")
+        if low in ("is", "was") and _n(1) in (
+                "habitual", "notorious") \
+                and _n(2) in ("offender", "criminal",
+                              "thief"):
+            _one(1, "a " + _n(1),
+                 "is a habitual offender হয়।")
+        if low == "bail" and _n(1) == "to" \
+                and _n(2) in ("accused", "applicant",
+                              "petitioner"):
+            _one(2, "the " + _n(2),
+                 "bail to the accused হয়।")
+        if low in ("violated", "violates", "violate") \
+                and _n(1) == "court" \
+                and _n(2) == "order":
+            _one(1, "the court",
+                 "violated the court order হয়।")
+        if low == "whereof" and _n(1) == "parties":
+            _one(1, "the parties",
+                 "whereof the parties হয়।")
+        if low in ("vacate", "vacated", "vacates") \
+                and _n(1) in ("house", "flat",
+                              "premises"):
+            _one(1, "the " + _n(1),
+                 "vacate the house হয়।")
+
     return issues
 
 

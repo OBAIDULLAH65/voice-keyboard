@@ -24163,6 +24163,116 @@ def test_round43x_small():
         c.set_languages([])
 
 
+def test_round43y_legal_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The witness gave false witness in court.",
+                 "evidence"),
+                ("He signed in the agreement yesterday.", ""),
+                ("Legal notice is served to you.", "on"),
+                ("The accused was presented before court.",
+                 "the court"),
+                ("The judge sentenced him five years "
+                 "imprisonment.",
+                 "him to five years' imprisonment"),
+                ("He was sentenced to five years "
+                 "imprisonment.", "years'"),
+                ("He appealed against the verdict in high "
+                 "court.", "the High"),
+                ("He did not appear in fixed date.",
+                 "on the fixed"),
+                ("He must appear on fixed date.",
+                 "the fixed"),
+                ("The lawyer argued in favour his client.",
+                 "of his"),
+                ("He was found guilty in murder.", "of"),
+                ("Punishment for this offence is death "
+                 "sentence.", "a death"),
+                ("He took oath in court.", "an oath"),
+                ("The affidavit was sworn before notary.",
+                 "a notary"),
+                ("I declare that above statement is true.",
+                 "the above"),
+                ("He lodged a complaint in police station.",
+                 "at the police"),
+                ("He lodged a complaint in the police "
+                 "station.", "at"),
+                ("He is habitual offender.", "a habitual"),
+                ("The court granted bail to accused.",
+                 "the accused"),
+                ("He violated court order.", "the court"),
+                ("In witness whereof parties signed below.",
+                 "the parties"),
+                ("The tenant refused to vacate house.",
+                 "the house"),
+                ("আইন অনুযায়ী অনুসারে ব্যবস্থা নেওয়া হবে।",
+                 ""),
+                ("আদালত জামিন মঞ্জুর করেছেন আসামির।",
+                 "আসামিকে"),
+                ("উভয় পক্ষ চুক্তিতে সম্মত হলেন উভয়ই।", ""),
+                ("তিনি টাকা পরিশোধ করেন নাই এখনো।",
+                 "এখনো করেননি"),
+                ("আসামিকে কারাদণ্ডে দণ্ডিত করা হলো শাস্তি "
+                 "হিসেবে।", ""),
+                ("তিনি জমি দখল করেছেন জোরপূর্বকভাবে।",
+                 "জোরপূর্বক"),
+                ("অভিযোগের বিষয়ে তদন্ত চলছে বর্তমানে এখন।",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The witness gave false evidence in court.",
+                "He signed the agreement in the presence "
+                "of witnesses.",
+                "He signed in ink at the bottom of the page.",
+                "A legal notice was served on you yesterday.",
+                "Dinner is served to you at eight.",
+                "The accused was produced before the court.",
+                "He appeared before the court on Monday.",
+                "The judge sentenced him to five years' "
+                "imprisonment.",
+                "He appealed to the High Court against the "
+                "verdict.",
+                "He did not appear on the fixed date.",
+                "The lawyer argued in favour of his client.",
+                "He was found guilty of murder.",
+                "He was found guilty in court yesterday.",
+                "The punishment for this offence is a death "
+                "sentence.",
+                "He took an oath in court.",
+                "The affidavit was sworn before a notary.",
+                "I do hereby declare that the above "
+                "statement is true.",
+                "He lodged a complaint at the police "
+                "station.",
+                "He is a habitual offender.",
+                "The court granted bail to the accused.",
+                "He violated the court order.",
+                "In witness whereof, the parties signed "
+                "below.",
+                "The tenant refused to vacate the house.",
+                "মামলাটি আদালতে বিচারাধীন আছে।",
+                "আইন অনুযায়ী ব্যবস্থা নেওয়া হবে।",
+                "আদালত আসামিকে জামিন মঞ্জুর করেছেন।",
+                "আসামির জামিন মঞ্জুর করেছেন আদালত।",
+                "সাক্ষীগণ দলিলে স্বাক্ষর করেছেন।",
+                "উভয় পক্ষ চুক্তিতে সম্মত হলেন।",
+                "তিনি এখনো টাকা পরিশোধ করেননি।",
+                "আসামিকে পাঁচ বছরের কারাদণ্ডে দণ্ডিত করা "
+                "হলো।",
+                "শাস্তি হিসেবে তাকে জরিমানা করা হলো।",
+                "তিনি জোরপূর্বক জমি দখল করেছেন।",
+                "অভিযোগের বিষয়ে বর্তমানে তদন্ত চলছে।",
+                "অভিযোগের বিষয়ে এখন তদন্ত চলছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
