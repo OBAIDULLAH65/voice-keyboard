@@ -18378,6 +18378,28 @@ def test_teaching_2026_12_39e_education_essay():
         c.set_languages([])
 
 
+def test_teaching_2026_12_39f_sha_sa_skar():
+    """Round 39f small: ষ/শ/স + স্কার-class + en sence.
+    115-word probe 3 wrong/unflagged pre + 2 holdout;
+    correct forms + কুল (valid) clean, FP 0."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        for wrong, right in [
+                ("সাশন", "শাসন"), ("সাশিত", "শাসিত"),
+                ("পুরুস্কার", "পুরস্কার"), ("বহুস্কার", "বহিষ্কার"),
+                ("sence", "sense")]:
+            iss = c.check(wrong)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == _norm_bn(right), \
+                (wrong, iss)
+        for good in ("দেশের শাসন ব্যবস্থা।", "তিনি পুরস্কার পেলেন।",
+                     "নদীর কুল।", "It makes sense."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
