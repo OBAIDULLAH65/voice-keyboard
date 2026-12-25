@@ -799,3 +799,10 @@ adhan
 suhoor
 counsellor
 counsellors
+syllabi
+voce
+marksheet
+marksheets
+examinee
+examinees
+madrasha

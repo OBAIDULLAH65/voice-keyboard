@@ -16547,7 +16547,30 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "given", "written", "eaten", "known",
                     "come", "run", "become")):
             _base_of = None  # auxiliary, not main verb
-        if _past_time and _base_of and prev is not None and \
+        # Round 41m education: past-time marker must sit in
+        # the SAME sentence; yesterday in an earlier sentence
+        # must not tense-flag a later correct sentence
+        # (leave letter: absent yesterday ... library remains
+        # open during the lunch break).
+        _sb41 = max(text.rfind(_c41, 0, start)
+                    for _c41 in ".!?\u0964\n")
+        _se41 = min([text.find(_c41, end) for _c41 in
+                     ".!?\u0964\n"
+                     if text.find(_c41, end) >= 0]
+                    or [len(text)])
+        _past_same41 = any(
+            _sb41 < _t41[1] < _se41 and (
+                _t41[0].lower() in ("yesterday", "ago")
+                or (_t41[0].lower() == "last"
+                    and _k41 + 1 < len(tokens)
+                    and tokens[_k41 + 1][0].lower() in (
+                        "night", "week", "month", "year",
+                        "evening", "morning", "monday",
+                        "tuesday", "wednesday", "thursday",
+                        "friday", "saturday", "sunday")))
+            for _k41, _t41 in enumerate(tokens))
+        if _past_time and _past_same41 and _base_of \
+                and prev is not None and \
                 prev[0].lower() not in (
                     # adjective + noun (the new plan yesterday)
                     # is not a verb subject (round 14 FP).
@@ -16798,6 +16821,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and low not in EN_UNCOUNTABLE_BASE \
                     and nlow in EN_VERBS and not _past_time \
                     and not _pprev.endswith("ed") \
+                    and not (nlow == "break" and low in (
+                        # Round 41m education: modifier+break
+                        # is a noun compound (the lunch/winter
+                        # break), not subject+verb.
+                        "lunch", "tea", "coffee", "winter",
+                        "summer", "spring", "study", "exam",
+                        "short", "long", "midday", "noon",
+                        "morning", "afternoon", "evening",
+                        "semester", "school", "christmas",
+                        "eid")) \
                     and not (nlow in (
                         # noun-verb ambiguous head of a noun
                         # compound: the job offer letter, the
@@ -20217,7 +20250,23 @@ def _rule_issues(text: str, tokens, strict: bool,
 
             # tomorrow/next + past -> will + base.
             # the next day he came (narrative) clean.
-            if _future24 and _low24 in _EN_PAST_TO_BASE \
+            # Round 41m: future marker in an earlier
+            # sentence must not flag a correct past verb
+            # here (closed tomorrow. He went yesterday).
+            _fut_same41 = any(
+                not any(_c41 in text[min(_t41[1], _s24):
+                                     max(_t41[1], _s24)]
+                        for _c41 in ".!?\u0964\n")
+                for _k41, _t41 in enumerate(tokens)
+                if _t41[0].lower() == "tomorrow"
+                or (_t41[0].lower() == "next"
+                    and _k41 + 1 < len(tokens)
+                    and tokens[_k41 + 1][0].lower() in (
+                        "week", "month", "year", "monday",
+                        "tuesday", "wednesday", "thursday",
+                        "friday", "saturday", "sunday")))
+            if _future24 and _fut_same41 \
+                    and _low24 in _EN_PAST_TO_BASE \
                     and _pl24 in ("i", "you", "he", "she",
                                   "we", "they", "it") and \
                     not (_nl24 == "to" and _low24 in (
@@ -26306,7 +26355,12 @@ def _bn_en_extra_issues(text, tokens):
                 # Round 41k (business register):
                 # বিনিয়োগকারীরা মুনাফা পেয়েছেন /
                 # উদ্যোক্তারা ঋণ পাবেন is standard.
-                "বিনিয়োগকারী", "উদ্যোক্তা")}
+                "বিনিয়োগকারী", "উদ্যোক্তা",
+                # Round 41m (education notice register):
+                # আবেদনকারীরা কাগজ আনবেন / পরীক্ষার্থীরা
+                # আসবেন is standard respectful future.
+                "আবেদনকারী", "পরীক্ষার্থী",
+                "প্রশিক্ষণার্থী", "প্রার্থী")}
             if any(_norm_bn(x).endswith(_norm_bn("রা"))
                    and (_norm_bn(x)[:-3]
                         if _norm_bn(x).endswith(

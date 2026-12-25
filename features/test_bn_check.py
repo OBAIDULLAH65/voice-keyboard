@@ -20606,6 +20606,47 @@ def test_round41l_small_neg_ni_and_participle_past():
         c.set_languages([])
 
 
+def test_round41m_education_cycle4():
+    # Round 41m BIG-WRITING education cycle4: original
+    # ছুটির আবেদন/leave letter planted errors caught;
+    # correct docs FP 0 after fixes: modifier+break noun
+    # compound, past/future marker same-sentence only,
+    # আবেদনকারীরা respectful future, syllabi/voce/
+    # marksheet/examinee clean (en_extra).
+    c = get_checker()
+    try:
+        for bad, good in (("আগামি সপ্তাহে পরিক্ষা হবে।",
+                           "আগামী"),
+                          ("The calss begins tommorrow.",
+                           "class"),
+                          ("He goes to school yesterday.",
+                           "went"),
+                          ("He went to school tomorrow.",
+                           "will go"),
+                          ("The dog break the glass.",
+                           "breaks")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in (
+                "আবেদনকারীরা প্রয়োজনীয় কাগজপত্র সঙ্গে "
+                "আনবেন। পরীক্ষা আগামী মাসে অনুষ্ঠিত হবে।",
+                "Dear Sir, I could not attend the class "
+                "yesterday due to fever. The library "
+                "remains open during the lunch break. "
+                "Your most obedient pupil.",
+                "The school will remain closed tomorrow. "
+                "He went to school yesterday.",
+                "The syllabi were approved and the viva "
+                "voce was held. Examinees collected "
+                "their marksheets."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
