@@ -38255,6 +38255,154 @@ def _teaching_23z_issues(text, tokens):
                     else lw + "s",
                     "-ing-এর পরে বহুবচন বা a/the বসে।")
 
+    # --- round 44w PERSONAL cycle8 big-writing:
+    # letter/email/invite/CV/greeting errors; bn
+    # trailing-dup must not cross sentence boundary
+    # (কেমন আছো? ... ভালো আছো। was FP).
+    _ger44w = {"informing": "inform", "telling": "tell",
+               "inviting": "invite",
+               "requesting": "request", "asking": "ask"}
+    _num44w = {"two", "three", "four", "five", "six",
+               "seven", "eight", "nine", "ten"}
+    _city44w = {"dhaka", "chattogram", "chittagong",
+                "khulna", "rajshahi", "sylhet",
+                "barishal", "barisal", "rangpur",
+                "mymensingh", "cumilla", "comilla",
+                "narayanganj", "gazipur"}
+    _thing44w = {"camera", "book", "books", "umbrella",
+                 "phone", "bag", "passport", "documents",
+                 "document", "laptop", "charger", "gift",
+                 "letter", "photo", "photos", "clothes"}
+    _lang44w = {"english", "bangla", "bengali", "hindi",
+                "urdu", "arabic", "french", "german"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        lp3 = words[i - 3].lower() if i >= 3 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one44w(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span44w(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lw in _ger44w and lp == "for" and lp2 in (
+                "letter", "email", "mail", "message",
+                "note", "writing", "write"):
+            _span44w(i - 1, "to " + _ger44w[lw],
+                     "চিঠি লেখার উদ্দেশ্যে to + verb হয়।")
+        elif lw == "soonest" and lp in (
+                "reply", "write", "come", "send",
+                "return", "answer", "me", "us"):
+            _one44w("as soon as possible",
+                    "soonest একা হয় না।")
+        elif lw == "health" and lp == "good" \
+                and lp2 == "and" and lp3 in ("fine", "well"):
+            _span44w(i - 2, "and in good health",
+                     "in good health হয়।")
+        elif lw in ("him", "her", "them") and lp == "for" \
+                and lp2 == "wishes":
+            _span44w(i - 1, "to " + lw,
+                     "best wishes to him/her হয়।")
+        elif lw == "letter" and lp in ("reply", "answer"):
+            _one44w("", "reply letter নয়, শুধু reply।")
+        elif lw in ("me", "us") and lp == "help" \
+                and lp2 in ("kind", "great", "generous"):
+            _one44w("", "kind help-এর পরে me/us হয় না।")
+        elif lw in ("boy", "girl", "man", "woman",
+                    "student", "person") and lp == "old" \
+                and lp2 == "years":
+            _m44w = re.search(r"(\d+)\s+$",
+                              text[:tokens[i - 2][1]])
+            if _m44w:
+                _t0, _t1 = tokens[i - 2], tokens[i]
+                if not any(x.start == _t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        _m44w.start(1), _t1[2],
+                        text[_m44w.start(1):_t1[2]],
+                        "grammar", lang,
+                        ["a " + _m44w.group(1)
+                         + "-year-old " + lw],
+                        severity="warning",
+                        explanation="a 25-year-old boy হয়।"))
+        elif lw == "operating" and lp == "computer":
+            _one44w("operation",
+                    "computer operation হয়।")
+        elif lw == "time" and lp == "free" and lp2 == "in":
+            _span44w(i - 1, "my free time",
+                     "in my free time হয়।")
+        elif lw == "members" and lp in _num44w \
+                and lp2 == "are" and lp3 == "we":
+            _span44w(i - 3, "there are " + lp + " members",
+                     "There are four members হয়।")
+        elif lw == "holder" and lp == "service":
+            _span44w(i - 1, "employee",
+                     "service holder নয়, employee।")
+        elif lw == "wife" and lp == "house":
+            _span44w(i - 1, "housewife",
+                     "housewife এক শব্দ।")
+        elif lw == "city" and lp in _city44w and lp2 in (
+                "in", "at", "from", "to"):
+            _one44w("", "শহরের নামের পরে city লাগে না।")
+        elif lw in ("village", "town") and lp == "in" \
+                and nxt in ("", "with", "and", "near",
+                            "now", "today"):
+            _span44w(i - 1, "in the " + lw,
+                     "in the village হয়।")
+        elif lw == "language" and lp in _lang44w \
+                and lp2 == "about":
+            _span44w(i - 2, "of " + words[i - 1],
+                     "knowledge of English হয়।")
+        elif lw == "members" and lp == "family" \
+                and lp2 in ("your", "my", "our", "his",
+                            "her", "their") and lp3 == "with":
+            _one44w("", "with your family-ই যথেষ্ট।")
+        elif lw == "you" and lp == "with":
+            _pre44w = [words[k].lower()
+                       for k in range(max(0, i - 7), i - 1)]
+            if "bring" in _pre44w and any(
+                    x in _thing44w for x in _pre44w):
+                _span44w(i - 1, "",
+                         "bring-এর পরে with you লাগে না।")
+
+    # bn trailing-dup FP guard: a repeated final word
+    # after . ? ! । is a new sentence, not a dup.
+    _keep44w = []
+    for _iss in issues:
+        _drop44w = False
+        if _iss.lang == "bn" and _iss.suggestions == [""] \
+                and "আবার" in (_iss.explanation or ""):
+            for _k, _t in enumerate(tokens):
+                if _t[1] >= _iss.start:
+                    break
+                if _t[0] == _iss.word and any(
+                        ch in text[_t[2]:_iss.start]
+                        for ch in ".?!।"):
+                    _drop44w = True
+                    break
+        if not _drop44w:
+            _keep44w.append(_iss)
+    issues = _keep44w
+
     return issues
 
 

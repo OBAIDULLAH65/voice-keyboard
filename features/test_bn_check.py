@@ -25880,6 +25880,57 @@ def test_round44v_small():
         c.set_languages([])
 
 
+def test_round44w_personal_cycle8():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am writing this letter for informing you.",
+                "Please reply to me soonest.",
+                "I hope you are fine and good health.",
+                "Please convey my best wishes for him.",
+                "I am waiting for your reply letter.",
+                "Thanks a lot for your kind help me.",
+                "I am 25 years old boy.",
+                "I am expert in computer operating.",
+                "I read books in free time.",
+                "We are four members in our family.",
+                "My father is a service holder.",
+                "My mother is a house wife.",
+                "I live in Dhaka city with my family.",
+                "My permanent address is in village.",
+                "I have good knowledge about English language.",
+                "Please come with your family members.",
+                "Please bring your camera with you.",
+                "She is writing an email for inviting us.",
+                "He is 30 years old man.",
+                "We are five members in our family."):
+            assert c.check(bad), bad
+        for good in (
+                "I am writing this letter to inform you.",
+                "Please reply to me soon.",
+                "I hope you are fine and in good health.",
+                "Please convey my best wishes to him.",
+                "Best wishes for your future.",
+                "I am waiting for your reply.",
+                "Thanks a lot for your kind help.",
+                "Please help me.",
+                "I am a 25-year-old boy.",
+                "I am 25 years old.",
+                "I read books in my free time.",
+                "There are four members in our family.",
+                "My mother is a housewife.",
+                "I live in Dhaka with my family.",
+                "My family members live in Dhaka.",
+                "Please bring your friend with you.",
+                "Thanks for informing me.",
+                "তুমি কেমন আছো? আশা করি ভালো আছো।",
+                "জন্মদিনের অনেক শুভেচ্ছা রইলো।",
+                "তোমার চিঠি পেয়ে খুব খুশি হলাম।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
