@@ -26920,3 +26920,50 @@ def test_round45r_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45s_religious_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "We will pray for his soul rest "
+                "in peace.",
+                "He converted into Islam last year.",
+                "Donations are requested for mosque "
+                "building fund.",
+                "The deceased was buried in "
+                "graveyard yesterday.",
+                "Recite the Quran with correct "
+                "pronunciation is important.",
+                "The festival will celebrate "
+                "tomorrow.",
+                "God is merciful to those who "
+                "repents.",
+                "He offered his prayer in the mosque "
+                "five times daily.",
+                "জুমার নামাজ দুপুর একটা ত্রিশ মিনিটে "
+                "অনুষ্ঠিত হবে।",
+                "মাহফিল শুরু হবে সন্ধ্যা সাতটা মিনিটে।"):
+            assert c.check(bad), bad
+        for good in (
+                "May his soul rest in peace.",
+                "He converted to Islam last year.",
+                "He converted the money into taka.",
+                "The festival will be celebrated "
+                "tomorrow.",
+                "God is merciful to those who "
+                "repent.",
+                "He who believes will succeed.",
+                "Charity is given to poor people.",
+                "Help is given to sick patients.",
+                "This is too poor.",
+                "Reciting the Quran is important.",
+                "জুমার নামাজ দুপুর দেড়টায় অনুষ্ঠিত "
+                "হবে।",
+                "নামাজ শুরু হবে দুইটা পনেরোতে।",
+                "আল্লাহ আমাদের সবাইকে ক্ষমা করুন।",
+                "মরহুমের আত্মার মাগফেরাত কামনা "
+                "করছি।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
