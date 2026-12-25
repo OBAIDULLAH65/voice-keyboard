@@ -11054,7 +11054,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "কি", "কী", "কে", "কাকে", "কোন",
                         "কীসের", "এটা", "ওটা", "সেটা",
                         "এখানে", "ওখানে", "সেখানে",
-                        "কোথায়", "কখন", "কেন", "কীভাবে")} \
+                        "কোথায়", "কখন", "কেন", "কীভাবে",
+                        # 43e legal: demonstrative determiner
+                        # (সে এই নোটিশটি দিয়েছে) is not a
+                        # recipient; never এইকে.
+                        "এই", "সেই", "ওই", "এইসব", "সেইসব")} \
                     and not nw.endswith(tuple(
                         _norm_bn(x) for x in (
                             "কে", "দের", "এর", "ের", "তে",
@@ -22551,7 +22555,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # reported frame: আগামী সপ্তাহে হবে বলে
                 # জানানো হয়েছে (round 14 FP audit).
                 bn_set & {_norm_bn(x) for x in (
-                    "বলে", "জানানো", "ঘোষণা", "বলা")}):
+                    "বলে", "জানানো", "ঘোষণা", "বলা",
+                    # 43e legal: scheduling already done
+                    # for a future date (শুনানির তারিখ
+                    # আগামীকাল ধার্য করা হয়েছে, আগামী মাস
+                    # পর্যন্ত মুলতবি করেছেন) is past-correct.
+                    "ধার্য", "মুলতবি", "নির্ধারণ",
+                    "নির্ধারিত", "স্থগিত", "স্থির")}):
             issues.append(_issue(
                 start, end, w, "tense-mix", "bn",
                 [BN_PAST_TO_FUTURE[nw]], severity="warning",
@@ -31805,6 +31815,150 @@ def _bn_en_extra_issues(text, tokens):
         if low == "accompanied" and _n(1) == "with" \
                 and _n(2) in _pron43d:
             _drop(1, "accompanied someone হয়।")
+
+    # --- round 43e LEGAL cycle6 big-writing: original bn
+    # আইনি নোটিশ/থানায় অভিযোগ + en legal notice/affidavit/
+    # deed prose, planted errors mostly missed pre:
+    # since last three months -> for the last, date of
+    # receive -> receipt, comply with, (no object) drop
+    # with, serve notice to -> on, against/before of drop
+    # of, convicted for -> of, applied for bail to ->
+    # before, arrested in charge of -> on a charge of,
+    # case lodged/filed/registered in the police station
+    # -> at, signed/made in between -> between,
+    # transferred on his name -> in, deceased person
+    # property -> person's, true to my knowledge -> the
+    # best of my, adjourned for next month -> until,
+    # settle out of the court -> out of court, terms and
+    # condition -> conditions, under the circumstances
+    # -> in. FP fixes above: সে এই নোটিশটি দিয়েছে,
+    # শুনানির তারিখ আগামীকাল ধার্য করা হয়েছে.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        _prev43e = words[i-1].lower() if i else ""
+        if lang != "en":
+            continue
+        if low == "since" and _n(1) == "last" \
+                and _n(3) in ("months", "weeks",
+                              "years", "days"):
+            _span(0, 1, "for the last",
+                  "for the last three months হয়।")
+        if low == "date" and _n(1) == "of" \
+                and _n(2) == "receive":
+            _one(2, "receipt",
+                 "date of receipt হয়।")
+        if low in ("comply", "complied", "complies") \
+                and _n(1) == "with" and i + 2 < len(tokens) \
+                and "," in text[tokens[i+1][2]:
+                                tokens[i+2][1]]:
+            _drop(1, "comply হয়, object না থাকলে "
+                     "with লাগে না।")
+        if low in ("serve", "served", "serves",
+                   "serving") and _n(1) in (
+                       "this", "the", "a", "legal") \
+                and _n(2) == "notice" and _n(3) == "to":
+            _one(3, "on", "serve notice on হয়।")
+        if low in ("against", "before") \
+                and _n(1) == "of" and _n(2) in (
+                    "the", "his", "her", "their",
+                    "this", "that", "a", "an"):
+            _drop(1, low + " হয়, of লাগে না।")
+        if low == "convicted" and _n(1) == "for" \
+                and _n(2) in (
+                    "murder", "theft", "robbery",
+                    "fraud", "corruption", "rape",
+                    "assault", "bribery", "forgery",
+                    "cheating", "kidnapping"):
+            _one(1, "of", "convicted of হয়।")
+        if low in ("applied", "apply", "applies") \
+                and _n(1) == "for" and _n(2) == "bail" \
+                and _n(3) == "to":
+            _one(3, "before",
+                 "applied for bail before the court হয়।")
+        if low in ("arrested", "remanded") \
+                and _n(2) == "in" and _n(3) == "charge" \
+                and _n(4) == "of":
+            _span(2, 2, "on a",
+                  "arrested on a charge of হয়।")
+        if low in ("lodged", "filed", "registered") \
+                and (_n(1) == "against" or any(
+                    words[j].lower() in (
+                        "case", "complaint", "fir",
+                        "suit", "report")
+                    for j in range(max(0, i - 4), i))):
+            for _k43e in (1, 2, 3):
+                if _n(_k43e) == "in" and _n(
+                        _k43e + 1) == "the" and _n(
+                        _k43e + 2) == "police" and _n(
+                        _k43e + 3) == "station":
+                    _one(_k43e, "at",
+                         "lodged at the police "
+                         "station হয়।")
+                    break
+        if low in ("signed", "made", "executed",
+                   "entered") and _n(1) == "in" \
+                and _n(2) == "between":
+            _drop(1, "between হয়, in লাগে না।")
+        if low in ("agreement", "deed", "contract") \
+                and _n(3) == "in" and _n(4) == "between":
+            _drop(3, "between হয়, in লাগে না।")
+        if low in ("transferred", "registered",
+                   "recorded") and _n(1) == "on" \
+                and _n(2) in ("his", "her", "their",
+                              "my", "your") \
+                and _n(3) == "name":
+            _one(1, "in", "transferred in his name হয়।")
+        if low == "deceased" and _n(1) == "person" \
+                and _n(2) in ("property", "estate",
+                              "assets", "land"):
+            _one(1, "person's",
+                 "deceased person's property হয়।")
+        if low == "true" and _n(1) == "to" \
+                and _n(2) == "my" and _n(3) == "knowledge":
+            _one(2, "the best of my",
+                 "true to the best of my knowledge হয়।")
+        if low == "adjourned" and _n(3) == "for" \
+                and _n(4) in ("next", "coming"):
+            _one(3, "until",
+                 "adjourned until next month হয়।")
+        if low in ("settle", "settled", "settlement") \
+                and _n(3) == "out" and _n(4) == "of" \
+                and _n(5) == "the" and _n(6) == "court":
+            _drop(5, "out of court হয়।")
+        if low == "terms" and _n(1) == "and" \
+                and _n(2) == "condition":
+            _one(2, "conditions",
+                 "terms and conditions হয়।")
+        if low == "under" and _n(1) == "the" \
+                and _n(2) == "circumstances":
+            _one(0, "In" if i == 0 else "in",
+                 "in the circumstances হয়।")
 
     return issues
 

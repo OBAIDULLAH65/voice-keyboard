@@ -22963,6 +22963,95 @@ def test_round43d_small():
         c.set_languages([])
 
 
+def test_round43e_legal_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("You have failed to pay the rent "
+                 "since last three months.",
+                 "for the last"),
+                ("Pay within seven days from the date "
+                 "of receive of this notice.", "receipt"),
+                ("If you fail to comply with, legal "
+                 "action will be taken.", ""),
+                ("Serve this notice to you at once.",
+                 "on"),
+                ("He filed a case against of his "
+                 "neighbour.", ""),
+                ("He swore an affidavit before of the "
+                 "magistrate.", ""),
+                ("She was convicted for murder.", "of"),
+                ("He applied for bail to the court.",
+                 "before"),
+                ("The police arrested him in charge "
+                 "of theft.", "on a"),
+                ("A case was lodged against him in "
+                 "the police station.", "at"),
+                ("The agreement was signed in between "
+                 "the two parties.", ""),
+                ("The property was transferred on his "
+                 "name.", "in"),
+                ("He is heir of the deceased person "
+                 "property.", "person's"),
+                ("The statements are true to my "
+                 "knowledge.", "the best of my"),
+                ("The court adjourned the hearing for "
+                 "next month.", "until"),
+                ("They agreed to settle the dispute "
+                 "out of the court.", ""),
+                ("He violated the terms and condition "
+                 "of the agreement.", "conditions"),
+                ("Under the circumstances, return the "
+                 "money.", "In")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "You have failed to pay the rent for "
+                "the last three months.",
+                "Pay within seven days from the date "
+                "of receipt of this notice.",
+                "If you fail to comply with the order, "
+                "legal action will be taken.",
+                "He served the notice on the tenant.",
+                "He filed a case against his neighbour.",
+                "She was convicted of murder.",
+                "He applied for bail before the court.",
+                "He is in charge of the office.",
+                "A case was lodged against him at the "
+                "police station.",
+                "He was lodged in the police station "
+                "lockup.",
+                "The agreement was signed between the "
+                "two parties.",
+                "He sat in between the two men.",
+                "The property was transferred in his "
+                "name.",
+                "The deceased person's property was "
+                "divided.",
+                "The statements are true to the best "
+                "of my knowledge.",
+                "The court adjourned the hearing for "
+                "a month.",
+                "They agreed to settle the dispute "
+                "out of court.",
+                "He walked out of the court slowly.",
+                "In the circumstances, return the "
+                "money.",
+                "সে এই নোটিশটি দিয়েছে।",
+                "আমি এই বইটি পাঠিয়েছি।",
+                "শুনানির তারিখ আগামীকাল ধার্য করা "
+                "হয়েছে।",
+                "আদালত আগামী মাস পর্যন্ত শুনানি "
+                "মুলতবি করেছেন।",
+                "মামলাটি আদালতে বিচারাধীন আছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
