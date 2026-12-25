@@ -25744,6 +25744,46 @@ def test_round44s_legal_cycle8():
         c.set_languages([])
 
 
+
+def test_round44t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is good to play football.",
+                "She is bad to sing.",
+                "He is weak to read.",
+                "I am happy to helping you.",
+                "He is ready to going.",
+                "I am sorry to hearing that.",
+                "I managed to escapes.",
+                "She hopes to succeeds.",
+                "তিনি আসবেন আসা।",
+                "তারা খেলবে খেলা।",
+                "আমি পড়ব পড়া।",
+                "সে লিখবে লেখা।",
+                "তিনি দেবেন দেওয়া।",
+                "সে ঘুমাবে ঘুম।",
+                "তিনি হাঁটবেন হাঁটা।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is good at playing football.",
+                "It is good to see you.",
+                "This food is good to eat.",
+                "We are good to go.",
+                "I am ready to go.",
+                "I am happy to help you.",
+                "I am used to waking early.",
+                "I look forward to meeting you.",
+                "আমি লেখা শিখব।",
+                "তিনি কথা বলবেন।",
+                "আমি বই পড়ব।",
+                "সে ঢাকা যাবে।",
+                "তিনি কাল আসবেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -37900,6 +37900,158 @@ def _teaching_23z_issues(text, tokens):
                         _one44s("", "শেষে একই কথা আবার হয় না।")
                     break
 
+    # --- round 44t SMALL: en skill adj + to + verb -> at
+    # + -ing (good to play); adj + to + -ing -> to + base
+    # (happy to helping, ready to going; used/forward-to
+    # excluded); to + 3rd-person verb for more verbs
+    # (managed to escapes); bn future finite + trailing
+    # same-stem verbal noun (আসবেন আসা, খেলবে খেলা).
+    _skill44t = {"good", "bad", "weak", "strong", "poor",
+                 "excellent", "great", "terrible", "best",
+                 "worst", "brilliant", "awful"}
+    _act44t = {"play": "playing", "sing": "singing",
+               "read": "reading", "write": "writing",
+               "swim": "swimming", "dance": "dancing",
+               "draw": "drawing", "paint": "painting",
+               "cook": "cooking", "drive": "driving",
+               "speak": "speaking", "listen": "listening",
+               "study": "studying", "teach": "teaching",
+               "learn": "learning", "run": "running",
+               "lift": "lifting", "type": "typing",
+               "sew": "sewing", "knit": "knitting",
+               "fish": "fishing", "spell": "spelling",
+               "count": "counting", "climb": "climbing",
+               "jump": "jumping", "fight": "fighting",
+               "argue": "arguing", "manage": "managing",
+               "lead": "leading", "sell": "selling",
+               "buy": "buying", "make": "making",
+               "build": "building", "fix": "fixing",
+               "clean": "cleaning", "wash": "washing"}
+    _adj44t = {"happy", "ready", "sorry", "glad", "proud",
+               "eager", "keen", "willing", "able", "unable",
+               "prepared", "pleased", "delighted", "sad",
+               "afraid", "anxious", "determined", "free",
+               "likely", "unlikely", "sure", "certain"}
+    _ing44t = {"helping": "help", "going": "go",
+               "hearing": "hear", "meeting": "meet",
+               "seeing": "see", "doing": "do",
+               "coming": "come", "leaving": "leave",
+               "working": "work", "playing": "play",
+               "singing": "sing", "reading": "read",
+               "writing": "write", "swimming": "swim",
+               "running": "run", "making": "make",
+               "taking": "take", "giving": "give",
+               "getting": "get", "starting": "start",
+               "trying": "try", "studying": "study",
+               "teaching": "teach", "learning": "learn",
+               "speaking": "speak", "listening": "listen",
+               "waiting": "wait", "staying": "stay",
+               "living": "live", "dying": "die",
+               "lying": "lie", "tying": "tie",
+               "winning": "win", "losing": "lose",
+               "paying": "pay", "buying": "buy",
+               "selling": "sell", "driving": "drive",
+               "eating": "eat", "drinking": "drink",
+               "sleeping": "sleep", "waking": "wake",
+               "joining": "join", "visiting": "visit",
+               "calling": "call", "asking": "ask",
+               "telling": "tell", "showing": "show",
+               "finding": "find", "keeping": "keep",
+               "letting": "let", "putting": "put",
+               "sitting": "sit", "standing": "stand",
+               "walking": "walk", "talking": "talk"}
+    _verb3_44t = {"escapes": "escape", "manages": "manage",
+                  "arrives": "arrive", "survives": "survive",
+                  "succeeds": "succeed", "fails": "fail",
+                  "wins": "win", "loses": "lose",
+                  "passes": "pass", "reaches": "reach",
+                  "enters": "enter", "returns": "return",
+                  "appears": "appear", "disappears": "disappear",
+                  "happens": "happen", "exists": "exist",
+                  "remains": "remain", "belongs": "belong",
+                  "contains": "contain", "includes": "include",
+                  "requires": "require", "allows": "allow",
+                  "provides": "provide", "offers": "offer",
+                  "receives": "receive", "accepts": "accept",
+                  "rejects": "reject", "admits": "admit",
+                  "denies": "deny", "claims": "claim",
+                  "proves": "prove", "shows": "show",
+                  "means": "mean", "seems": "seem",
+                  "becomes": "become", "grows": "grow",
+                  "falls": "fall", "rises": "rise",
+                  "breaks": "break", "catches": "catch",
+                  "throws": "throw", "holds": "hold",
+                  "brings": "bring", "carries": "carry",
+                  "follows": "follow", "leads": "lead",
+                  "meets": "meet", "joins": "join",
+                  "visits": "visit", "attends": "attend",
+                  "serves": "serve", "helps": "help",
+                  "supports": "support", "protects": "protect",
+                  "creates": "create", "builds": "build",
+                  "develops": "develop", "improves": "improve",
+                  "increases": "increase", "reduces": "reduce",
+                  "changes": "change", "moves": "move",
+                  "travels": "travel", "crosses": "cross"}
+    _vn44t = {"আসা": ("আস",), "খেলা": ("খেল",),
+              "পড়া": ("পড়",), "লেখা": ("লিখ", "লেখ"),
+              "শেখা": ("শিখ", "শেখ"), "বলা": ("বল",),
+              "দেখা": ("দেখ",), "কেনা": ("কিন", "কেন"),
+              "দেওয়া": ("দে", "দেও"), "নেওয়া": ("নে", "নেও"),
+              "করা": ("কর",), "যাওয়া": ("যা", "যাও"),
+              "খাওয়া": ("খা", "খাও"),
+              "গাওয়া": ("গাই", "গা", "গাও"),
+              "বোঝা": ("বুঝ", "বোঝ"), "ঘুম": ("ঘুমা", "ঘুম"),
+              "হাঁটা": ("হাঁট",), "দৌড়": ("দৌড়া", "দৌড়"),
+              "শোনা": ("শুন", "শোন"), "হওয়া": ("হ", "হও"),
+              "থাকা": ("থাক",), "বসা": ("বস",),
+              "ওঠা": ("উঠ", "ওঠ"), "নামা": ("নাম",),
+              "চলা": ("চল",), "ফেরা": ("ফির", "ফের"),
+              "ধরা": ("ধর",), "ছাড়া": ("ছাড়",),
+              "মারা": ("মার",), "কাটা": ("কাট",),
+              "ভাঙা": ("ভাঙ",), "গড়া": ("গড়",)}
+    _fut44t = ("বেন", "বি", "বে", "বো", "ব")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one44t(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        prev = words[i - 1] if i else ""
+        comma = i and any(ch in text[tokens[i - 1][2]:st]
+                          for ch in ",;।")
+        if lang == "en":
+            lw, lp = w.lower(), prev.lower()
+            lp2 = words[i - 2].lower() if i >= 2 else ""
+            if comma:
+                continue
+            if lw in _act44t and lp == "to" \
+                    and lp2 in _skill44t:
+                t0 = tokens[i - 1]
+                if not any(x.start == t0[1] for x in issues):
+                    issues.append(_issue(
+                        t0[1], en, text[t0[1]:en], "grammar",
+                        lang, ["at " + _act44t[lw]],
+                        severity="warning",
+                        explanation="দক্ষতা বোঝালে good at "
+                                    "playing হয়।"))
+            elif lw in _ing44t and lp == "to" \
+                    and lp2 in _adj44t:
+                _one44t(_ing44t[lw],
+                        "to-এর পরে মূল ক্রিয়া বসে।")
+            elif lw in _verb3_44t and lp == "to":
+                _one44t(_verb3_44t[lw],
+                        "to-এর পরে মূল ক্রিয়া বসে।")
+            continue
+        if lang != "bn" or comma:
+            continue
+        if i == len(tokens) - 1 and w in _vn44t and i >= 1 \
+                and prev.endswith(_fut44t) \
+                and any(prev.startswith(stem)
+                        for stem in _vn44t[w]):
+            _one44t("", "শেষে এই শব্দটি হয় না।")
+
     return issues
 
 
