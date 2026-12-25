@@ -17781,6 +17781,22 @@ def test_teaching_2026_12_38k_bn_sasthya_dropped_ya_phala():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_38l_bn_dropped_ya_phala_common():
+    """Round 38l: dropped য-ফলা/ত্ব common words; correct লক্ষ/অবশ clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("তথ দরকার।", "তথ্য"), ("সত কথা।", "সত্য"), ("মিথা বলো না।", "মিথ্যা"), ("ধনবাদ জানাই।", "ধন্যবাদ"), ("বেবসা ভালো।", "ব্যবসা"), ("বেবহার শিখুন।", "ব্যবহার"), ("দায়িত বড়।", "দায়িত্ব"), ("মন্তব দিন।", "মন্তব্য"), ("গন্তব দূরে।", "গন্তব্য"), ("আবশক কাজ।", "আবশ্যক"), ("সমসা আছে।", "সমস্যা"), ("প্রতেক দিন।", "প্রত্যেক")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("তথ্য দরকার।", "সত্য কথা।", "মিথ্যা বলো না।", "ধন্যবাদ জানাই।", "ব্যবসা ভালো।", "ব্যবহার শিখুন।", "দায়িত্ব বড়।", "মন্তব্য দিন।", "গন্তব্য দূরে।", "আবশ্যক কাজ।", "সমস্যা আছে।", "প্রত্যেক দিন।", "লক্ষ টাকা।", "অবশ হাত।", "পথ ভালো।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
