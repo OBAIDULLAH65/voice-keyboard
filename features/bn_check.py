@@ -4366,6 +4366,11 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged pre + 2 holdout; কুল valid word, never mapped).
     "সাশন": "শাসন", "সাশিত": "শাসিত",
     "পুরুস্কার": "পুরস্কার", "বহুস্কার": "বহিষ্কার",
+    # Round 39g (book/literature): wrong-top1/unflagged pre.
+    # অনুদিত is a dictionary variant, never mapped; the old
+    # অনূদিত->অনুদিত map spoiled the standard form, removed.
+    "উপন্যাসিক": "ঔপন্যাসিক", "উৎসর্গীত": "উৎসর্গীকৃত",
+    "অনুবাদিত": "অনূদিত", "আত্মজীবনি": "আত্মজীবনী",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6650,6 +6655,8 @@ EN_KNOWN_MISSPELLINGS = {
     "develope": "develop", "developes": "develops",
     # Round 39f: wrong top1 pre (since).
     "sence": "sense",
+    # Round 39g (book/literature): unflagged pre.
+    "authour": "author",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
@@ -7505,7 +7512,7 @@ BN_GRAMMAR_FIXES = {
     "নিরিক্ষণ": "নিরীক্ষণ", "উৎকর্ষতা": "উৎকর্ষ",
     "দারিদ্রতা": "দারিদ্র্য",
     # উপসর্গ/প্রত্যয়/সমাসের প্রচলিত ভুল (2026-12-21, আরো শেখা)
-    "অনূদিত": "অনুদিত", "দুরাবস্থা": "দুরবস্থা",
+    "দুরাবস্থা": "দুরবস্থা",
     "অপরাহ্ন": "অপরাহ্ণ", "পূর্বাহ্ন": "পূর্বাহ্ণ",
     "উর্ধ্ব": "ঊর্ধ্ব", "উর্দ্ধ": "ঊর্ধ্ব", "আয়ত্ব": "আয়ত্ত",
     "মহত্ব": "মহত্ত্ব", "সত্বা": "সত্তা", "তত্ব": "তত্ত্ব",
@@ -16352,7 +16359,24 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "answer", "problem", "idea", "plan")):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("your")]))
-        if low == "its" and nlow.endswith("ing") and len(nlow) > 5:
+        # its + -ing verb (its raining/going to) -> it's;
+        # its + gerund noun (its writing style / its reading
+        # is good) is possessive and stays clean: flag only
+        # when the word after -ing is adverb/prep/article/
+        # pronoun or the -ing ends the clause.
+        _after_its = (tokens[idx + 2][0].lower()
+                      if idx + 2 < len(tokens) else "")
+        if low == "its" and nlow.endswith("ing") \
+                and len(nlow) > 5 and (
+                    not _after_its
+                    or _after_its.endswith("ly")
+                    or _after_its in (
+                        "to", "a", "an", "the", "today",
+                        "tomorrow", "now", "soon", "home",
+                        "back", "here", "there", "me", "him",
+                        "her", "us", "them", "you", "it",
+                        "in", "on", "at", "for", "with",
+                        "again", "already", "still")):
             issues.append(_issue(start, end, w, "homophone", "en",
                                  [_cap("it's")]))
         if low == "it's" and nlow.endswith("s") and _plow in (
@@ -19038,12 +19062,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "কিনেছি": "কিনি"}
             _HABIT24 = {_norm_bn(k): _norm_bn(v)
                         for k, v in _HABIT24.items()}
-            if _nw24 in _HABIT24 and any(
-                    w in {_norm_bn(x) for x in (
-                        "প্রতিদিন", "রোজ", "প্রতিরাতে",
-                        "প্রতিসকালে", "প্রতিবছর", "প্রতিমাসে",
-                        "প্রতিসপ্তাহে")}
-                    for w in _bn_words24) and not any(
+            # Round 39g: habit word must be in the SAME
+            # sentence as the verb; প্রতিদিন in a later
+            # sentence must not flag হয়েছে/উঠেছে here.
+            _hab24_same = any(
+                _norm_bn(_ht[0]) in {_norm_bn(x) for x in (
+                    "প্রতিদিন", "রোজ", "প্রতিরাতে",
+                    "প্রতিসকালে", "প্রতিবছর", "প্রতিমাসে",
+                    "প্রতিসপ্তাহে")}
+                and not any(ch in text[
+                    min(_ht[2], _e24):max(_ht[1], _s24)]
+                    for ch in "।.!?\n")
+                for _ht in _bn_toks24)
+            if _nw24 in _HABIT24 and _hab24_same and not any(
                     w in {_norm_bn(x) for x in (
                         "ছিল", "ছিলাম", "ছিলেন", "হতো",
                         "করতাম", "যেতাম", "খেতাম")}
@@ -25448,6 +25479,10 @@ def _bn_en_extra_issues(text, tokens):
                 "অধ্যক্ষ", "প্রধান", "চেয়ারম্যান", "স্যার",
                 "ম্যাডাম", "বাবা", "মা", "দাদা", "নানা",
                 "চাচা", "মামা", "খালা", "ফুফু", "আপা",
+                # Round 39g (book/literature): সমালোচকরা
+                # প্রশংসা করেছেন is standard.
+                "সমালোচক", "লেখক", "কবি", "সাহিত্যিক",
+                "সম্পাদক", "প্রকাশক",
                 "ভাইয়া")}
             # Round 38w (factory/government notice
             # register): official group plurals keep the
@@ -25526,9 +25561,14 @@ def _bn_en_extra_issues(text, tokens):
             # প্রতিদিন/রোজ + past-perfect -> present habit.
             # গত সপ্তাহে প্রতিদিন গিয়েছিলাম is a past habit
             # report and stays untouched.
-            if any(x in words for x in (
-                    "প্রতিদিন", "রোজ", "নিয়মিত",
-                    "সাধারণত")) and not any(
+            # Round 39g: same-sentence habit word only
+            # (প্রতিদিন elsewhere flagged এসেছিল here).
+            if any(t[0] in ("প্রতিদিন", "রোজ", "নিয়মিত",
+                            "সাধারণত")
+                   and not any(ch in text[
+                       min(t[2], en):max(t[1], st)]
+                       for ch in "।.!?\n")
+                   for t in tokens) and not any(
                         x in words for x in (
                             "গত", "আগের", "তখন")):
                 _hab5 = {

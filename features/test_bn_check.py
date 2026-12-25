@@ -18400,6 +18400,42 @@ def test_teaching_2026_12_39f_sha_sa_skar():
         c.set_languages([])
 
 
+
+def test_teaching_2026_12_39g_book_literature():
+    """Round 39g BIG-WRITING book/literature: original bn
+    story passage 11/11 planted caught top1, correct FP 0;
+    fresh poem review 3/3; en literary 5/5 + clean. FP
+    fixes: অনূদিত standard no longer spoiled, its+gerund
+    noun clean (its raining still flags), habit word in
+    another sentence no longer flags হয়েছে/এসেছিল,
+    সমালোচকরা করেছেন standard (ছেলেরা খেলছেন flags)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        for wrong, right in [
+                ("উপন্যাসিক", "ঔপন্যাসিক"),
+                ("উৎসর্গীত", "উৎসর্গীকৃত"),
+                ("অনুবাদিত", "অনূদিত"),
+                ("আত্মজীবনি", "আত্মজীবনী"),
+                ("authour", "author")]:
+            iss = c.check(wrong)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == _norm_bn(right), \
+                (wrong, iss)
+        for good in (
+                "ঔপন্যাসিকের অনূদিত বইটির চরিত্রায়নের প্রশংসা হয়েছে।",
+                "বইটি সমাদৃত হয়েছে। তিনি প্রতিদিন বই পড়েন।",
+                "সে শহরে এসেছিল। তিনি প্রতিদিন বই পড়েন।",
+                "সমালোচকরা প্রশংসা করেছেন।",
+                "Its writing style won praise.",
+                "Its reading is good."):
+            assert not c.check(good), (good, c.check(good))
+        assert c.check("ছেলেরা মাঠে খেলছেন।")
+        assert c.check("Its raining today.")
+        assert c.check("আমি প্রতিদিন সকালে উঠেছিলাম।")
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
