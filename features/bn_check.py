@@ -8254,6 +8254,7 @@ WORDINESS = {
     "past history": "history",
     "end result": "result",
     "আবার পুনরায়": "আবার",
+    "পুনরায় আবার": "পুনরায়",
     "খুবই বেশি": "খুব",
     "সবাই মিলে একসাথে": "সবাই মিলে",
     "করার উদ্দেশ্যে": "করতে",
@@ -29703,6 +29704,96 @@ def _bn_en_extra_issues(text, tokens):
             _swap42o(2, "master's",
                      "Completed her master's "
                      "বসে।")
+
+    # --- round 42p small: repeat + object + again,
+    # in the morning/evening time, be in home now,
+    # request to + person, ready/eager/willing/able/
+    # happy for + base verb. Guards: say/read it again,
+    # in the evening, at home, in home care, request
+    # to leave / a request to him, ready for school.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if i+k < len(tokens) else None)
+        def _swap(k, sug, expl):
+            t=_t(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar", "en",
+                    [sug], severity="warning",
+                    explanation=expl))
+        def _drop_pre(k, expl):
+            t=_t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", "en", [""],
+                    severity="warning",
+                    explanation=expl))
+        prev = words[i-1].lower() if i else ""
+        if low in ("repeat","repeats","repeated",
+                   "repeating"):
+            if _n(1) in ("it","this","that") and \
+                    _n(2) == "again":
+                _drop_pre(2, "Repeat it বসে, "
+                          "repeat it again নয়।")
+            elif _n(1) in ("the","my","his","her",
+                           "our","your","their",
+                           "this","that") and \
+                    _n(3) == "again" and _n(2):
+                _drop_pre(3, "Repeat the lesson "
+                          "বসে, again বাড়তি।")
+        if low in ("morning","evening",
+                   "afternoon") and _n(1) == "time" \
+                and prev in ("the","this","that"):
+            _drop_pre(1, "In the morning / evening "
+                      "বসে, time বাড়তি।")
+        if low in ("am","is","are","was","were",
+                   "been","be") and _n(1) == "in" \
+                and _n(2) == "home" and (
+                _n(3) in ("now","today","tonight",
+                          "alone","") or
+                (_t(3) and any(ch in ".!?,;"
+                    for ch in text[_t(2)[2]:_t(3)[1]]))):
+            _swap(1, "at", "At home বসে, "
+                  "in home নয়।")
+        if low in ("request","requests","requested",
+                   "requesting") and _n(1) == "to" \
+                and prev not in ("a","an","the","my",
+                    "his","her","our","your","their",
+                    "this","that") and (
+                _n(2) in ("me","you","him","her",
+                          "us","them","the","a",
+                          "an")):
+            _drop_pre(1, "Request him / request the "
+                      "teacher বসে, request to নয়।")
+        if low in ("ready","eager","willing","able",
+                   "happy","glad","prepared") and \
+                _n(1) == "for" and _n(2) in (
+                "go","leave","learn","help","walk",
+                "come","start","work","play","study",
+                "join","buy","sell","write","read",
+                "speak","run","eat","drink","sleep",
+                "travel","meet","try","do","make",
+                "take","give","see","visit","attend",
+                "apply","submit","pay","wait",
+                "listen","teach","drive","cook",
+                "clean","open","close","return",
+                "stay","live","move","change",
+                "finish","begin","continue","accept",
+                "receive","send","bring","call",
+                "ask","answer","explain","choose",
+                "decide","prepare","improve","build",
+                "create","manage","support","save",
+                "earn","win","pass","graduate"):
+            _swap(1, "to", "Ready to go বসে, "
+                  "ready for go নয়।")
     return issues
 
 
