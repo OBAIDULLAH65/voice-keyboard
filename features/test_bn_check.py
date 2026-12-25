@@ -26684,3 +26684,41 @@ def test_round45m_legal_cycle9():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I did my homework already yesterday.",
+                "He just arrived yesterday evening.",
+                "She already finished it last night.",
+                "I used to could swim.",
+                "I have a lot of works today.",
+                "He is a coward man.",
+                "She is a miser woman.",
+                "He is a fool boy.",
+                "I hardly cannot hear you.",
+                "She never hardly speaks.",
+                "She retyped the letter again.",
+                "সে গতকাল চিঠি লিখেছে গতকাল।"):
+            assert c.check(bad), bad
+        for good in (
+                "I saw him just yesterday.",
+                "Just last night he called me.",
+                "She has already finished it.",
+                "I already finished it.",
+                "He used to be able to swim.",
+                "A lot of works of art are shown here.",
+                "He is a coward.",
+                "She is a foolish girl.",
+                "I can hardly hear you.",
+                "She hardly ever speaks.",
+                "He typed the letter again.",
+                "সে চিঠি লিখেছে।",
+                "তিনি গত সপ্তাহে এসেছেন।",
+                "আমি গতরাতে ভাত খেয়েছি।",
+                "তারা তারা মানুষ এসেছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
