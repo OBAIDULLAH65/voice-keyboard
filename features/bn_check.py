@@ -4351,6 +4351,12 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged pre; হাস/আধার/কাপে/গা/বাটা valid, never mapped).
     "চাদ": "চাঁদ",     "পাজর": "পাঁজর",     "লংকা": "লঙ্কা",
     "শংখ": "শঙ্খ",     "বাংগালি": "বাঙালি",     "সংগীত": "সঙ্গীত",
+    # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
+    # written র where the র-form is nonsense (9 wrong/unflagged pre;
+    # গারো/চুরি/পারা valid words, never mapped).
+    "সুক্ষ": "সূক্ষ্ম",   "মহত্ত": "মহত্ত্ব",   "তত্ত": "তত্ত্ব",
+    "চিন্ন": "চিহ্ন",   "ক্ষুন্ন": "ক্ষুণ্ণ",   "অক্ষুন্ন": "অক্ষুণ্ণ",
+    "লখী": "লক্ষ্মী",   "আষার": "আষাঢ়",     "আরি": "আড়ি",
     # Round 32k: colloquial habitual past -তো -> standard
     # -ত (unflagged pre-teach; মতো correct, never mapped).
     "করতো": "করত", "যেতো": "যেত",
@@ -18046,7 +18052,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "আমাদের", "আপনার", "এই", "ওই",
                         "সেই", "এক", "বড়", "ছোট", "ভালো",
                         "নতুন", "পুরনো", "সুন্দর", "কনিষ্ঠ",
-                        "জ্যেষ্ঠ", "শ্রেষ্ঠ")} \
+                        "জ্যেষ্ঠ", "শ্রেষ্ঠ", "লক্ষ্মী")} \
                     and not _nw23.endswith(tuple(
                         _norm_bn(x) for x in (
                             "ের", "এর", "ার", "ির", "দের",
