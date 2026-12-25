@@ -18953,6 +18953,56 @@ def test_round39r_kha_uu_ally():
         c.set_languages([])
 
 
+def test_round39s_office_govt_cycle2():
+    # Big-writing office/govt cycle 2: original
+    # দরখাস্ত/অফিস আদেশ + en memorandum; মন্জুরী
+    # wrong top1, বদলী unflagged pre. সাক্ষর (literate)
+    # valid, never mapped; correct docs FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("মন্জুরী", "মঞ্জুরি"), ("মঞ্জুরী", "মঞ্জুরি"),
+                ("মন্জুরীর", "মঞ্জুরির"),
+                ("বদলী", "বদলি"), ("বদলীর", "বদলির"),
+                ("পদন্নতি", "পদোন্নতি"),
+                ("কার্যবিবরনী", "কার্যবিবরণী"),
+                ("সিধান্ত", "সিদ্ধান্ত"),
+                ("অনুমোধন", "অনুমোদন"),
+                ("মন্ত্রনালয়", "মন্ত্রণালয়"),
+                ("নিস্পত্তি", "নিষ্পত্তি"),
+                ("memorandom", "memorandum"),
+                ("undersinged", "undersigned"),
+                ("complience", "compliance"),
+                ("procurment", "procurement")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "বরাবর, জেলা প্রশাসক, মহোদয়। বিষয়: ছুটি "
+                "মঞ্জুরির আবেদন। বিনীত নিবেদন এই যে, "
+                "পারিবারিক প্রয়োজনে পাঁচ দিনের ছুটি "
+                "প্রার্থনা করছি। দায়িত্বভার হস্তান্তর করে "
+                "যাব। স্মারক ও পরিপত্র অনুযায়ী অনুলিপি "
+                "সংযুক্ত করা হলো। সাক্ষর ব্যক্তি স্বাক্ষর "
+                "করলেন।",
+                "অফিস আদেশ: কর্মকর্তার বদলির আদেশ জারি "
+                "করা হলো। কার্যবিবরণীতে সিদ্ধান্ত লিপিবদ্ধ "
+                "আছে। অনুমোদনক্রমে স্বাক্ষর করা হলো, "
+                "অনুলিপি সকল অধিদপ্তরে প্রেরণ করা হবে।",
+                "টেন্ডার বিজ্ঞপ্তি: দরপত্রের সঙ্গে জামানত "
+                "জমা দিতে হবে। কার্যাদেশ পাওয়ার পর "
+                "সরবরাহ সম্পন্ন করতে হবে, অন্যথায় "
+                "চুক্তি বাতিল হবে।",
+                "Memorandum: The undersigned is directed "
+                "to convey sanction of leave. A copy is "
+                "forwarded to the department for necessary "
+                "action and compliance. Enclosure: "
+                "requisition form."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

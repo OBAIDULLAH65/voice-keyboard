@@ -4491,6 +4491,12 @@ BN_KNOWN_MISSPELLINGS = {
     "কূতূহল": "কৌতূহল", "কূতূহলী": "কৌতূহলী",
     "দূখ": "দুঃখ", "দূখের": "দুঃখের",
     "দূখিত": "দুঃখিত",
+    # Round 39s (office/govt big-writing cycle 2):
+    # মন্জুরী wrong top1 (মন্ত্রী), বদলী unflagged pre;
+    # সাক্ষর is a valid word (literate), never mapped.
+    "মন্জুরী": "মঞ্জুরি", "মঞ্জুরী": "মঞ্জুরি",
+    "মন্জুরীর": "মঞ্জুরির",
+    "বদলী": "বদলি", "বদলীর": "বদলির",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
