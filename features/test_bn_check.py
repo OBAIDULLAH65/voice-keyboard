@@ -22606,6 +22606,56 @@ def test_round42y_business_cycle6():
         c.set_languages([])
 
 
+
+def test_round42z_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He is proud on his son.", "of"),
+                ("She is proud on her achievement.", "of"),
+                ("He is fond to music.", "of"),
+                ("She is fond to reading.", "of"),
+                ("He is cruel with animals.", "to"),
+                ("She is rude with me.", "to"),
+                ("He is responsible to the damage.",
+                 "for"),
+                ("Who is responsible to this accident?",
+                 "for"),
+                ("She is responsible to the mistake.",
+                 "for"),
+                ("He is used to smoke daily.", "smoking"),
+                ("She is used to smoke.", "smoking"),
+                ("He is confident to win.", "of winning"),
+                ("She is confident to pass the exam.",
+                 "of passing"),
+                ("They are confident to succeed.",
+                 "of succeeding"),
+                ("তুমি কি খাইছো?", "খেয়েছ"),
+                ("তুমি যাইছো?", "গিয়েছ")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He is proud of his son.",
+                "She is fond of music.",
+                "He is kind to animals.",
+                "She is polite to everyone.",
+                "He is responsible for the damage.",
+                "He is responsible to his manager.",
+                "I used to smoke.",
+                "He is used to smoking.",
+                "She is confident of winning.",
+                "He is confident enough to win.",
+                "I am confident that I will win.",
+                "তুমি খেয়েছ?",
+                "তুমি গিয়েছ?"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
