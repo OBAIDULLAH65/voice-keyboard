@@ -7273,6 +7273,12 @@ EN_BE_FIX = {
 EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("depend", "in"): "on", ("married", "with"): "to",
     ("discuss", "about"): "", ("discussed", "about"): "",
+    # Round 42f small: discuss on the topic, similar
+    # like/as, preferable than (guards in handler).
+    ("discuss", "on"): "", ("discussed", "on"): "",
+    ("discusses", "on"): "", ("discussing", "on"): "",
+    ("similar", "like"): "to", ("similar", "as"): "to",
+    ("preferable", "than"): "to",
     ("comprise", "of"): "", ("comprises", "of"): "",
     ("depends", "in"): "on", ("depended", "in"): "on",
     ("interested", "for"): "in", ("afraid", "from"): "of",
@@ -18116,6 +18122,50 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "subject", "subjects", "exam",
                             "exams", "school", "class"))):
                 right = None  # good in bed / strong in faith
+            if low.startswith("discuss") and nlow in (
+                    "about", "on") and (
+                    # about + quantity = approximately
+                    # (discussed about fifty cases / an
+                    # hour / 10 minutes); on + day/date/
+                    # phone = when/how (discuss on Monday,
+                    # on the phone) -- all correct.
+                    _alow in ("one", "two", "three", "four",
+                              "five", "six", "seven",
+                              "eight", "nine", "ten",
+                              "eleven", "twelve", "twenty",
+                              "thirty", "forty", "fifty",
+                              "sixty", "seventy", "eighty",
+                              "ninety", "hundred",
+                              "thousand", "million",
+                              "hour", "hours", "minute",
+                              "minutes", "day", "days",
+                              "week", "weeks", "month",
+                              "months", "year", "years")
+                    or _alow[:1].isdigit()
+                    or (_alow in ("a", "an") and idx + 3
+                        < len(tokens) and tokens[idx + 3]
+                        [0].lower() in (
+                            "hour", "minute", "day",
+                            "week", "month", "year",
+                            "hundred", "thousand",
+                            "dozen"))
+                    or (nlow == "on" and (
+                        _alow in ("monday", "tuesday",
+                                  "wednesday", "thursday",
+                                  "friday", "saturday",
+                                  "sunday", "january",
+                                  "february", "march",
+                                  "april", "may", "june",
+                                  "july", "august",
+                                  "september", "october",
+                                  "november", "december")
+                        or (_alow == "the" and idx + 3
+                            < len(tokens) and tokens
+                            [idx + 3][0].lower() in (
+                                "phone", "call", "air",
+                                "radio", "television"))))):
+                right = None
+                _sev = "warning"
             if low in ("focus", "focused", "concentrate",
                        "concentrated") and nlow == "in" and \
                     _alow == "on":
@@ -18538,6 +18588,33 @@ def _rule_issues(text: str, tokens, strict: bool,
                     tokens[idx + 2][2]:tokens[idx + 2][2]
                     + 2].startswith("'s"):
             _r22("", kind="grammar", s0=start, e0=nxt[1])
+        # Round 42f small: blunder mistake -> blunder,
+        # please kindly / kindly please -> one, sentence-
+        # initial Myself + name/is -> I am (I myself went
+        # stays), imperative Avail the/this -> Avail
+        # yourself of the/this.
+        if low == "blunder" and nlow == "mistake":
+            _r22("blunder", kind="grammar", sev="error",
+                 s0=start, e0=nxt[2])
+        if (low, nlow) in (("please", "kindly"),
+                           ("kindly", "please")):
+            _r22(low, kind="grammar", s0=start, e0=nxt[2])
+        if low == "myself" and (
+                not text[:start].strip()
+                or text[:start].rstrip()[-1:] in ".!?\n"):
+            if nlow in ("is", "am"):
+                _r22("I am", kind="grammar", sev="error",
+                     s0=start, e0=nxt[2])
+            elif nxt and nxt[0][:1].isupper():
+                _r22("I am", kind="grammar", sev="error",
+                     s0=start, e0=end)
+        if low == "avail" and nlow in ("the", "this",
+                                       "that", "your") \
+                and (not text[:start].strip()
+                     or text[:start].rstrip()[-1:]
+                     in ".!?\n"):
+            _r22("avail yourself of", kind="grammar",
+                 s0=start, e0=end)
         # Round 42b frame doubles, same clause only (comma
         # or sentence end stops the scan, so "Unless you
         # study, you will not fail" and "In case it rains,
@@ -21571,7 +21648,32 @@ def _rule_issues(text: str, tokens, strict: bool,
                           "explain", "explained",
                           "explains", "mention",
                           "mentioned", "mentions") and \
-                    _nl24 == "about" and _n24:
+                    _nl24 == "about" and _n24 and not (
+                        # 42f: about + quantity =
+                        # approximately (discussed about
+                        # fifty cases / an hour).
+                        _n2l24 in ("one", "two", "three",
+                                   "four", "five", "six",
+                                   "seven", "eight", "nine",
+                                   "ten", "eleven", "twelve",
+                                   "twenty", "thirty",
+                                   "forty", "fifty", "sixty",
+                                   "seventy", "eighty",
+                                   "ninety", "hundred",
+                                   "thousand", "million",
+                                   "hour", "hours",
+                                   "minute", "minutes",
+                                   "day", "days", "week",
+                                   "weeks", "month",
+                                   "months", "year",
+                                   "years")
+                        or _n2l24[:1].isdigit()
+                        or (_n2l24 in ("a", "an")
+                            and _n3l24 in (
+                                "hour", "minute", "day",
+                                "week", "month", "year",
+                                "hundred", "thousand",
+                                "dozen"))):
                 _r23span(prev_end(text, _n24), _n24[2], "",
                          "preposition")
             if _low24 in ("reach", "reached", "reaches") \
@@ -27410,6 +27512,62 @@ def _bn_en_extra_issues(text, tokens):
                                         "সাধারণ ক্রিয়া বসে "
                                         "(ছেলেরা খেলছে)।"))
                         break
+            # Round 42f small: non-honorific subject +
+            # টি/টা with honorific verb (মেয়েটি পড়ছেন ->
+            # পড়ছে, ছেলেটা গেলেন -> গেল). Respected
+            # subjects (লোকটি/শিক্ষকটি গেলেন) never match:
+            # only clearly non-honorific heads listed.
+            if any(_norm_bn(x) in {
+                    _norm_bn(a + b) for a in (
+                        "মেয়ে", "ছেলে", "শিশু", "বাচ্চা",
+                        "ছাত্র", "ছাত্রী", "কুকুর", "বিড়াল",
+                        "পাখি", "গরু", "ছাগল", "ঘোড়া")
+                    for b in ("টি", "টা")}
+                   for x in _before5) and not any(
+                       _norm_bn(x) in {
+                           _norm_bn(y) for y in (
+                               "যে", "তিনি", "আপনি")}
+                       for x in _before5):
+                _hon42f = {_norm_bn(k): _norm_bn(v)
+                           for k, v in {
+                               "ছিলেন": "ছিল",
+                               "আছেন": "আছে",
+                               "করেন": "করে",
+                               "বলেন": "বলে",
+                               "দেখেন": "দেখে",
+                               "যান": "যায়",
+                               "খান": "খায়",
+                               "দেন": "দেয়",
+                               "নেন": "নেয়"}.items()}
+                if _nw5 in _hon42f:
+                    issues.append(_issue(
+                        st, en, w, "grammar", "bn",
+                        [_hon42f[_nw5]],
+                        severity="warning",
+                        explanation="সাধারণ কর্তার সঙ্গে "
+                                    "সাধারণ ক্রিয়া বসে "
+                                    "(মেয়েটি পড়ছে)।"))
+                else:
+                    for _suf6, _rep6 in (
+                            ("চ্ছেন", "চ্ছে"),
+                            ("ছেন", "ছে"),
+                            ("লেন", "ল"),
+                            ("বেন", "বে"),
+                            ("তেন", "ত")):
+                        _ns6 = _norm_bn(_suf6)
+                        if _nw5.endswith(_ns6) and \
+                                len(_nw5) > len(_ns6) + 1:
+                            issues.append(_issue(
+                                st, en, w, "grammar",
+                                "bn",
+                                [_nw5[:-len(_ns6)]
+                                 + _norm_bn(_rep6)],
+                                severity="warning",
+                                explanation="সাধারণ "
+                                    "কর্তার সঙ্গে সাধারণ "
+                                    "ক্রিয়া বসে "
+                                    "(মেয়েটি পড়ছে)।"))
+                            break
             # প্রতিদিন/রোজ + past-perfect -> present habit.
             # গত সপ্তাহে প্রতিদিন গিয়েছিলাম is a past habit
             # report and stays untouched.

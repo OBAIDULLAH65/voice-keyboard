@@ -21368,6 +21368,45 @@ def test_round42e_business_big():
     finally:
         c.set_languages([])
 
+def test_round42f_small():
+    # Round 42f small: similar like/as, preferable than,
+    # discuss on, blunder mistake, please kindly, Myself
+    # + name, imperative Avail the; bn মেয়েটি পড়ছেন ->
+    # পড়ছে; FP discuss about + quantity / on Monday /
+    # on the phone, লোকটি গেলেন.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("His work is similar like mine.", "to"),
+                ("It is similar as before.", "to"),
+                ("Tea is preferable than coffee.", "to"),
+                ("Let us discuss on this topic.", ""),
+                ("It was a blunder mistake.", "blunder"),
+                ("Please kindly help me.", "Please"),
+                ("Myself Rahim, from Dhaka.", "I am"),
+                ("Myself is a student.", "I am"),
+                ("Avail this offer today.",
+                 "Avail yourself of"),
+                ("মেয়েটি পড়ছেন।", "পড়ছে"),
+                ("ছেলেটা স্কুলে গেলেন।", "গেল"),
+                ("শিশুটি কাঁদছেন।", "কাঁদছে")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "We discussed about fifty cases.",
+                "We discussed about an hour.",
+                "Discuss about 10 minutes of the lesson.",
+                "They will discuss on Monday.",
+                "We discussed it on the phone.",
+                "I myself went there.",
+                "Avail yourself of this chance.",
+                "লোকটি গেলেন।",
+                "মেয়েটি পড়ছে।",
+                "শিক্ষকটি পড়াচ্ছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
