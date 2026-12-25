@@ -10771,8 +10771,15 @@ def _rule_issues(text: str, tokens, strict: bool,
             # marker (ছাত্রর মাঠে খেলছে সবাই, শিক্ষকর সভায়
             # বসেছেন, দর্শকর হাততালি দিল সবাই): typed র-final
             # noun, repair appends া. Genitive ছাত্রর বই has
-            # no plural marker and is never flagged.
+            # no plural marker and is never flagged. Round
+            # 41w: a common genitive (আল্লাহর রহমতে সবাই…,
+            # মায়ের দোয়ায় সবাই…) is a possessor phrase, not
+            # a truncated plural — freq guard: only flag
+            # when the র-form itself is unattested/rare.
             if nw.endswith("র") and len(nw) >= 3 \
+                    and bn_checker is not None \
+                    and bn_checker.freq_rank.get(nw, 99999) \
+                    >= 10000 \
                     and nw not in {_norm_bn(x) for x in (
                         "তার", "আমার", "তোমার", "আপনার",
                         "তাদের", "আমাদের", "তাঁর", "তোর",
@@ -15990,7 +15997,11 @@ def _rule_issues(text: str, tokens, strict: bool,
         # many + peoples -> people (peoples = nations is
         # correct without a quantifier, left alone)
         if low == "peoples" and _plow in (
-                "many", "much", "few", "several"):
+                "many", "much", "few", "several",
+                # round 41w religious: alms to the needy
+                # peoples -> people (indigenous peoples,
+                # peoples of the world stay clean)
+                "needy", "hungry", "homeless", "sick"):
             issues.append(_issue(start, end, w, "uncountable",
                                  "en", ["people"],
                                  severity="warning"))

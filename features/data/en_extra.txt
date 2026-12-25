@@ -806,3 +806,8 @@ marksheets
 examinee
 examinees
 madrasha
+worshipper
+worshippers
+worshipping
+puja
+pujas
