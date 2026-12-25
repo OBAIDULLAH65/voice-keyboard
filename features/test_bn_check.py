@@ -26155,6 +26155,57 @@ def test_round45b_small():
         c.set_languages([])
 
 
+
+def test_round45c_office_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "She was transferred at Chattogram office.",
+                "The rule will applicable from July.",
+                "It comes into force since Monday.",
+                "The proposal is under consideration process.",
+                "The session was presided by the director.",
+                "She presided a meeting yesterday.",
+                "The minutes of the meeting is ready.",
+                "Officers are directed report tomorrow.",
+                "Staff are instructed attend the training.",
+                "Submit it before 10 July date.",
+                "He has joined since 2022.",
+                "Please sign in the attendance register.",
+                "Keep the register book here.",
+                "Put your signature sign below.",
+                "The notice has been published by today.",
+                "It was delayed for unavoidable reason cause.",
+                "He received his appointment appointed.",
+                "প্রতিবেদনটি আগামীকাল জমা দিতে হবে প্রতিবেদন।",
+                "শেষ তারিখ আগামী সোমবার তারিখ।"):
+            assert c.check(bad), bad
+        for good in (
+                "She was transferred to the Chattogram office.",
+                "The rule will be applicable from July.",
+                "It comes into force from Monday.",
+                "The proposal is under consideration.",
+                "The session was presided over by the director.",
+                "She presided over a meeting yesterday.",
+                "The minutes of the meeting are ready.",
+                "Officers are directed to report tomorrow.",
+                "Submit it before 10 July.",
+                "He joined in 2022.",
+                "He has joined the office.",
+                "Please sign the attendance register.",
+                "Please sign in to your account.",
+                "Keep the register here.",
+                "The notice will be published by today.",
+                "He received his appointment letter.",
+                "প্রতিবেদনটি আগামীকাল জমা দিতে হবে।",
+                "শেষ তারিখ আগামী সোমবার।",
+                "Please do the needful.",
+                "Forwarded for necessary action please."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

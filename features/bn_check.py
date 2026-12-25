@@ -18747,7 +18747,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "starts", "start", "started", "opens",
                 "open", "opened", "begins", "begin",
                 "began", "valid", "effective", "available",
-                "runs", "run", "validity", "effect",
+                "runs", "run", "validity", "effect", "force",
                 "leave") and (
                 nlow in ("morning", "evening", "january",
                          "february", "march", "april", "may",
@@ -38865,6 +38865,128 @@ def _teaching_23z_issues(text, tokens):
         elif lw == "one" and lp == "no" and nxt == "of":
             _span45b(i - 1, "none",
                      "none of them হয়।")
+
+
+    # --- round 45c OFFICE cycle9 big-writing: transferred
+    # at place, will effective, effect since, under
+    # consideration process, presided (over) by/the,
+    # minutes ... is, requested submit (missing to),
+    # June date trailing, has joined since, sign in the
+    # register / register book / signature sign, been
+    # issued by today, reasons cause, promotion promoted
+    # trailing participle; bn trailing প্রতিবেদন/তারিখ
+    # when stem earlier in sentence.
+    _req45c = {"submit", "attend", "send", "report",
+               "appear", "apply", "join", "bring",
+               "provide", "ensure", "maintain", "follow"}
+    _trail45c = {"promoted": "promotion",
+                 "transferred": "transfer",
+                 "appointed": "appointment",
+                 "approved": "approval",
+                 "granted": "grant", "sanctioned": "sanction"}
+    _months45c = {"january", "february", "march",
+                  "april", "may", "june", "july",
+                  "august", "september", "october",
+                  "november", "december"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        nxtw = words[i + 1] if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one45c(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span45c(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if w in ("প্রতিবেদন", "তারিখ") and \
+                    i == len(tokens) - 1 and any(
+                        x.startswith(w) for x in words[:i]):
+                _one45c("", w + " আবার লাগে না।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "at" and lp in ("transferred", "posted") \
+                and (nxtw[:1].isupper() or nxt in (
+                    "dhaka", "headquarters", "office")):
+            _one45c("to", "transferred to হয়।")
+        elif lw in ("effective", "applicable") and \
+                lp in ("will", "shall"):
+            _span45c(i - 1, lp + " be " + lw,
+                     "will be effective হয়।")
+        elif lw == "since" and lp in ("effect", "force"):
+            _one45c("from", "effect from হয়।")
+        elif lw == "process" and lp == "consideration":
+            _one45c("", "under consideration হয়।")
+        elif lw == "by" and lp == "presided":
+            _span45c(i - 1, "presided over by",
+                     "presided over by হয়।")
+        elif lw in ("the", "a", "this") and \
+                lp == "presided":
+            _span45c(i - 1, "presided over " + lw,
+                     "presided over the meeting হয়।")
+        elif lw == "is" and "minutes" in \
+                [x.lower() for x in words[max(0, i - 4):i]]:
+            _one45c("are", "minutes are হয়।")
+        elif lw in _req45c and lp in (
+                "requested", "directed", "instructed",
+                "advised"):
+            _span45c(i - 1, lp + " to " + lw,
+                     "requested to submit হয়।")
+        elif lw == "date" and lp in _months45c and \
+                i == len(tokens) - 1:
+            _one45c("", "শুধু মাসের নামই যথেষ্ট।")
+        elif lw == "joined" and lp in ("has", "have") \
+                and "since" in [x.lower()
+                                 for x in words[i:]]:
+            _span45c(i - 1, "joined",
+                     "joined ... since নয়, joined হয়।")
+        elif lw == "in" and lp == "sign" and \
+                nxt in ("the", "this") and i + 2 < len(
+                    tokens) and words[i + 2].lower() in (
+                        "register", "book", "file",
+                        "attendance"):
+            _span45c(i - 1, "sign " + nxt,
+                     "sign the register হয়।")
+        elif lw == "book" and lp == "register":
+            _one45c("", "শুধু register হয়।")
+        elif lw == "sign" and lp == "signature":
+            _one45c("", "শুধু signature হয়।")
+        elif lw == "by" and lp in (
+                "issued", "published", "sent",
+                "circulated") and nxt in (
+                    "today", "yesterday") and \
+                "been" in [x.lower()
+                           for x in words[max(0, i - 3):i]]:
+            _span45c(i - 1, lp + " " + nxt,
+                     "issued today হয়, by লাগে না।")
+        elif lw == "cause" and lp in ("reasons", "reason"):
+            _one45c("", "শুধু reasons হয়।")
+        elif lw in _trail45c and lp == _trail45c[lw] \
+                and i == len(tokens) - 1:
+            _one45c("", "শেষে আবার লাগে না।")
+        elif lw == "approval" and lp in (
+                "proposal", "proposals") and \
+                i == len(tokens) - 1 and "approve" in \
+                [x.lower() for x in words[:i]]:
+            _one45c("", "শেষে approval আবার লাগে না।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
