@@ -4594,6 +4594,9 @@ BN_KNOWN_MISSPELLINGS = {
     # correct কৃপণ family in bn_extra (was FP).
     "স্ম্রিতি": "স্মৃতি", "স্ম্রিতির": "স্মৃতির",
     "স্ম্রিতিতে": "স্মৃতিতে",
+    # Round 40o newspaper big-writing cycle3: wrong top1 pre.
+    "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
+    "সম্পাদকিয়তে": "সম্পাদকীয়তে",
     # Round 40f (small): য written জ / ড় written র, wrong
     # top1 or unflagged pre; valid পরি/খরা/জারা never mapped.
     "জৌবন": "যৌবন", "জৌবনের": "যৌবনের",
@@ -6874,6 +6877,8 @@ EN_KNOWN_MISSPELLINGS = {
     # Round 40m office big-writing cycle3: greatful unflagged,
     # greatfully no sugg., ministery/directoret wrong top1 pre.
     "greatful": "grateful", "greatfully": "gratefully",
+    # Round 40o newspaper: editior wrong top1 (edition) pre.
+    "editior": "editor",
     "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.
@@ -9276,7 +9281,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _fix = "তাঁরা"  # তারা এলেন -> তাঁরা এলেন
             elif _nw == _norm_bn("তাঁরা") and _sent_has(
                     "এলো", "গেল", "বলল", "করল", "আসে", "যায়",
-                    "বলে", "করে", "দেয়", "নেয়", "খায়", "পড়ে"):
+                    "করে", "দেয়", "নেয়", "খায়", "পড়ে"):
+                _fix = "তারা"
+            elif _nw == _norm_bn("তাঁরা") and _sent_has("বলে") \
+                    and _prev != _norm_bn("বলে"):
+                # Round 40o: "কমবে বলে তাঁরা" quotative বলে is
+                # not তাঁরা's verb; তাঁরা বলে এলো still flags.
                 _fix = "তারা"
             elif _nw == _norm_bn("হাঁটে") and (
                     _next in {_norm_bn(x) for x in (

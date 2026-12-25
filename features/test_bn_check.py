@@ -19660,6 +19660,30 @@ def test_round40n_small_ri_kripan():
     finally:
         c.set_languages([])
 
+def test_round40o_newspaper_bigwriting_cycle3():
+    # Round 40o newspaper cycle3: planted errors top1;
+    # quotative বলে + তাঁরা and correct terms stay clean.
+    c = get_checker()
+    try:
+        for bad, good in (("সম্পন্ন্ন", "সম্পন্ন"),
+                          ("আশাবাদি", "আশাবাদী"),
+                          ("সম্পাদকিয়তে", "সম্পাদকীয়তে"),
+                          ("editior", "editor")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("এলাকাবাসী জানান, যানজট কমবে বলে তাঁরা "
+                     "আশাবাদী। উপসম্পাদকীয়তে পাঠকপ্রিয় লেখাটি "
+                     "ছাপা হয়েছে। পুনর্বাসনকাজ চলমান রয়েছে।",
+                     "The editor said the government announced "
+                     "a new policy. Journalists attended the "
+                     "conference and reported the development."):
+            assert not c.check(good), (good, c.check(good))
+        # তাঁরা with plain verb still flags.
+        iss = c.check("তাঁরা বলে এলো।")
+        assert any(i.word == "তাঁরা" for i in iss), iss
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
