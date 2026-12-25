@@ -4565,6 +4565,14 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged, কাসি wrong top1 pre; variants বেশী/
     # ঔষধ/চিকিত্সা never mapped.
     "রোগির": "রোগীর", "কাসি": "কাশি",
+    # Round 40g personal big-writing cycle2: possessive+ই
+    # written ি (আমারি unflagged, আপনারি/তোমারি wrong
+    # top1), দুঃখী written দুঃখি/দুখি wrong top1,
+    # বিবাহবার্ষিকীতে correct was FP (bn_extra) and its
+    # ি-variant had no suggestion.
+    "আমারি": "আমারই", "আপনারি": "আপনারই",
+    "তোমারি": "তোমারই", "দুঃখি": "দুঃখী", "দুখি": "দুঃখী",
+    "বিবাহবার্ষিকিতে": "বিবাহবার্ষিকীতে",
     # Round 40f (small): য written জ / ড় written র, wrong
     # top1 or unflagged pre; valid পরি/খরা/জারা never mapped.
     "জৌবন": "যৌবন", "জৌবনের": "যৌবনের",
@@ -6837,6 +6845,9 @@ EN_KNOWN_MISSPELLINGS = {
     "mishevious": "mischievous",
     # Round 40e medical: stomache wrong top1 pre.
     "stomache": "stomach",
+    # Round 40g personal: unflagged pre.
+    "maried": "married",
+    "affectionatly": "affectionately",
     # Round 40f: ph written f / silent b, wrong/no top1 pre;
     # valid rite/nee never mapped.
     "delfin": "dolphin", "delfins": "dolphins",
