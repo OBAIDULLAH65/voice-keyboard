@@ -24835,6 +24835,88 @@ def test_round44f_small():
         c.set_languages([])
 
 
+def test_round44g_factory_cycle8():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("No worker will allowed to leave "
+                 "before time.", "will be"),
+                ("Explain why disciplinary action "
+                 "will not taken against you.",
+                 "will not be"),
+                ("Workers will not allowed inside.",
+                 "will not be"),
+                ("The gate will closed at 8 pm.",
+                 "will be"),
+                ("The buyer will visit in our "
+                 "factory tomorrow.", ""),
+                ("Use gloves while handling "
+                 "chemical.", "chemicals"),
+                ("Smoking is strictly prohibited "
+                 "inside in the factory.", ""),
+                ("Every worker must punch his card "
+                 "at entering.", "on"),
+                ("In case of fire, use the stair.",
+                 "stairs"),
+                ("Do not use lift.", "the lift"),
+                ("Tomorrow is holiday.", "a holiday"),
+                ("Production target was not achieved "
+                 "due to shortage of fabric "
+                 "shortage.", ""),
+                ("আগামীকাল কারখানা বন্ধ থাকবে বন্ধ।", ""),
+                ("আপনি তিন দিন যাবৎ অনুপস্থিত আছেন "
+                 "অনুপস্থিত।", ""),
+                ("সেলাই বিভাগের সকলকে সভায় থাকতে হবে "
+                 "সভায়।", ""),
+                ("হাজিরা খাতায় স্বাক্ষর করুন স্বাক্ষর।", ""),
+                ("ছুটির আবেদন সুপারভাইজারের কাছে জমা "
+                 "দিন জমা।", ""),
+                ("আগুন লাগলে সিঁড়ি ব্যবহার করুন "
+                 "ব্যবহার।", ""),
+                ("বায়ার আগামীকাল কারখানা পরিদর্শন "
+                 "করবেন পরিদর্শন।", ""),
+                ("সকল শ্রমিককে জানানো যাচ্ছে যে "
+                 "জানানো।", ""),
+                ("বেতন বৃদ্ধির সিদ্ধান্ত নেওয়া হয়েছে "
+                 "সিদ্ধান্ত।", ""),
+                ("পরিচয়পত্র সঙ্গে রাখুন সঙ্গে।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "No worker will be allowed to "
+                "leave early.",
+                "Workers will not be allowed inside.",
+                "The buyer will visit our factory "
+                "tomorrow.",
+                "Use gloves while handling "
+                "chemicals.",
+                "Use chemical waste bags.",
+                "Smoking is strictly prohibited "
+                "inside the factory.",
+                "Every worker must punch his card "
+                "on entering.",
+                "In case of fire, use the stairs; "
+                "do not use the lift.",
+                "All workers are informed that "
+                "tomorrow is a holiday.",
+                "Overtime will be paid with this "
+                "month's salary.",
+                "আগামীকাল কারখানা বন্ধ থাকবে।",
+                "সেলাই বিভাগের সকলকে সভায় থাকতে "
+                "হবে।",
+                "হাজিরা খাতায় স্বাক্ষর করুন।",
+                "কারখানার ভিতরে ধূমপান নিষেধ।",
+                "বায়ার আগামীকাল কারখানা পরিদর্শন "
+                "করবেন।",
+                "পরিচয়পত্র সঙ্গে রাখুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

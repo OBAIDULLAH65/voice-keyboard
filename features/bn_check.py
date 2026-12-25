@@ -19989,6 +19989,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "week", "month", "year", "time", "day",
                         "one", "way") \
                     and _nl23 not in EN_UNCOUNTABLE_BASE \
+                    and not _nl23.endswith("'s") \
                     and _nl23 not in EN_VERB_3SG:
                 if _low23 in ("this", "that") \
                         and _r23_plural(_nl23):
@@ -33368,7 +33369,9 @@ def _bn_en_extra_issues(text, tokens):
                 "him", "her", "them", ""):
             _span(0, 1, "announced plans to",
                   "announced plans to হয়।")
-        if low == "informed" and _n(1) == "that":
+        if low == "informed" and _n(1) == "that" \
+                and _n(-1) not in ("are", "is", "was",
+                                   "were", "be", "been"):
             _one(0, "said", "said that হয়।")
         if low == "told" and _n(1) == "to" and _n(2) in (
                 "reporters", "journalists", "newsmen",
@@ -36241,6 +36244,96 @@ def _teaching_23z_issues(text, tokens):
                 and _n(2) in ("school", "college",
                               "madrasa"):
             _one(0, "at", "teacher at this school হয়।")
+
+    # --- round 44g BIG-WRITING factory/textile cycle8:
+    # original bn/en worker notice, safety, wage, buyer
+    # email planted errors; missed will allowed / will
+    # not taken, visit in our factory, handling chemical,
+    # inside in the factory, punch card at entering,
+    # use the stair / use lift, trailing dup shortage;
+    # bn trailing dup বন্ধ/অনুপস্থিত/সভায়/স্বাক্ষর/জমা/
+    # ব্যবহার/ধরা/পরিদর্শন/পূরণ/জানানো/সিদ্ধান্ত/সঙ্গে.
+    # FP fixes: are informed that (passive notice) and
+    # this month's salary are correct, left alone.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and w in (
+                    "বন্ধ", "অনুপস্থিত", "সভায়", "স্বাক্ষর",
+                    "জমা", "ব্যবহার", "ধরা", "পরিদর্শন",
+                    "পূরণ", "জানানো", "সিদ্ধান্ত", "সঙ্গে",
+                    "বেতন", "হাজিরা", "ছুটি", "নোটিশ",
+                    "কারখানা", "শ্রমিক", "গেটে", "মাস্ক",
+                    "নিরাপত্তা", "আবেদন") \
+                    and w in words[:i]:
+                _one(0, "", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        _part = ("allowed", "taken", "granted", "given",
+                 "done", "sent", "closed", "opened",
+                 "held", "increased", "deducted",
+                 "marked", "informed", "notified",
+                 "provided", "supplied", "completed",
+                 "delivered", "shipped", "checked",
+                 "inspected", "punished", "warned",
+                 "suspended", "terminated", "transferred",
+                 "promoted", "appointed", "issued",
+                 "distributed", "arranged", "conducted",
+                 "postponed", "cancelled", "canceled",
+                 "declared", "announced", "decided",
+                 "paid", "made", "shown", "written")
+        if low == "will" and _n(1) in _part:
+            _one(0, "will be", "will be হয়।")
+        if low == "will" and _n(1) == "not" \
+                and _n(2) in _part:
+            _one(0, "will not be", "will not be হয়।")
+            _one(1, "", "will not be হয়।")
+        if low == "in" and _n(-1) == "visit" \
+                and _n(1) in ("our", "the", "this",
+                               "my", "his", "her",
+                               "their") and _n(2):
+            _one(0, "", "visit our factory হয়।")
+        if low == "chemical" and _n(-1) in (
+                "handling", "using", "touching",
+                "handle", "use") \
+                and _n(1) in ("", "in", "on", "with",
+                               "without", "carefully"):
+            _one(0, "chemicals", "chemicals হয়।")
+        if low == "in" and _n(-1) == "inside" \
+                and _n(1) in ("the", "our", "this"):
+            _one(0, "", "inside the factory হয়।")
+        if low == "at" and _n(1) in (
+                "entering", "leaving", "coming",
+                "going", "arriving"):
+            _one(0, "on", "on entering হয়।")
+        if low == "holiday" and _n(-1) in (
+                "is", "was") and last:
+            _one(0, "a holiday", "a holiday হয়।")
+        if low == "stair" and _n(-1) == "the":
+            _one(0, "stairs", "the stairs হয়।")
+        if low == "lift" and _n(-1) == "use" and last:
+            _one(0, "the lift", "use the lift হয়।")
+        if last and low in (
+                "shortage", "salary", "overtime",
+                "notice", "factory", "section",
+                "production", "shipment", "delivery",
+                "holiday", "attendance", "safety",
+                "machine", "gate") \
+                and low in [x.lower()
+                             for x in words[:i]]:
+            _one(0, "", "শেষে আবার নয়।")
 
     return issues
 
