@@ -40858,6 +40858,262 @@ def _teaching_23z_issues(text, tokens):
             _keep45q.append(_iss)
     issues = _keep45q
 
+    # --- round 45r SMALL: probe misses. en gerund
+    # slots (prevented him from go, had trouble to
+    # find, spent hours/wasted time to finish, no
+    # use/point to cry, anticipate/delay/postpone/
+    # resist/tolerate to, cannot help to laugh),
+    # charged for stealing, apologized me, advised
+    # him go, allowed me going, felt something to
+    # move, appears being, prior/subsequent than,
+    # works at day, am supposing. bn তার প্রতি
+    # গর্বিত, কুকুর থেকে ভয় পাই, যেতে জোর/পরামর্শ/
+    # উপদেশ/অনুমতি/অনুশীলন, কাঁদতে কোনো লাভ নেই,
+    # আমাকে ক্ষমা চাইল.
+    _low45r = [x.lower() for x in words]
+    _bnw45r = [_norm_bn(x) for x in words]
+    _pron45r = ("me", "him", "her", "them", "us",
+                "you", "it")
+    # complete/argue stay out of EN_VERBS (was
+    # complete FP, 45z); local set for these slots.
+    _verbs45r = set(EN_VERBS) | {"complete", "argue"}
+    _te45r = {_norm_bn(k): _norm_bn(v) for k, v in {
+        "যেতে": "যাওয়ার", "করতে": "করার",
+        "খেতে": "খাওয়ার", "আসতে": "আসার",
+        "পড়তে": "পড়ার", "বলতে": "বলার",
+        "দিতে": "দেওয়ার", "নিতে": "নেওয়ার",
+        "দেখতে": "দেখার", "শুনতে": "শোনার",
+        "থাকতে": "থাকার", "হতে": "হওয়ার"}.items()}
+    _conj45r = {_norm_bn(k): _norm_bn(v) for k, v in {
+        "কাঁদতে": "কেঁদে", "করতে": "করে",
+        "বলতে": "বলে", "যেতে": "গিয়ে",
+        "খেতে": "খেয়ে", "পড়তে": "পড়ে",
+        "দেখতে": "দেখে", "শুনতে": "শুনে",
+        "আসতে": "এসে", "হতে": "হয়ে",
+        "দিতে": "দিয়ে", "নিতে": "নিয়ে"}.items()}
+    _nb45r = _norm_bn
+    _gorbo45r = {_nb45r(x) for x in (
+        "তার", "তাঁর", "তোমার", "আপনার")}
+    _bhoy45r = {_nb45r(x) for x in (
+        "পাই", "পায়", "পান", "পাও", "পেয়েছি",
+        "পেয়েছে")}
+    _bhoytime45r = {_nb45r(x) for x in (
+        "ছোটবেলা", "শৈশব", "তখন", "সকাল", "কাল",
+        "আগে", "ছোটবেলায়")}
+    # পরামর্শ/উপদেশ/অনুমতি/অনুরোধ take a correct
+    # -তে infinitive (চলাচল করতে অনুরোধ করেন, 39a
+    # FP); only জোর/অনুশীলন need -ার form.
+    _jor45r = {_nb45r(x) for x in (
+        "জোর", "অনুশীলন")}
+    _labh45r = {_nb45r(x) for x in (
+        "লাভ", "মানে", "অর্থ")}
+    _khomap45r = {_nb45r(x) for x in (
+        "আমাকে", "তাকে", "তোমাকে", "আপনাকে",
+        "তাঁকে")}
+    _khomav45r = {_nb45r(x) for x in (
+        "চাইল", "চায়", "চান", "চাইলেন", "চেয়েছে",
+        "চেয়েছি")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45r[i]
+        lp = _low45r[i - 1] if i else ""
+        lp2 = _low45r[i - 2] if i > 1 else ""
+        lp3 = _low45r[i - 3] if i > 2 else ""
+        nxt = _low45r[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45r(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        def _span45r(a, b, sug, expl):
+            t0, t1 = tokens[a], tokens[b]
+            if not any(x.start < t1[2]
+                       and x.end > t0[1]
+                       for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t0[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45r[i]
+            bp = _bnw45r[i - 1] if i else ""
+            bp2 = _bnw45r[i - 2] if i > 1 else ""
+            bnxt = _bnw45r[i + 1] \
+                if i + 1 < len(tokens) else ""
+            bnxt2 = _bnw45r[i + 2] \
+                if i + 2 < len(tokens) else ""
+            _nb = lambda s: _norm_bn(s)  # noqa: E731
+            if bw == _nb("গর্বিত") and bp == _nb("প্রতি") \
+                    and bp2 in _gorbo45r:
+                _obj45r = {
+                    _nb("তার"): "তাকে নিয়ে",
+                    _nb("তাঁর"): "তাঁকে নিয়ে",
+                    _nb("তোমার"): "তোমাকে নিয়ে",
+                    _nb("আপনার"): "আপনাকে নিয়ে"}[bp2]
+                _span45r(i - 2, i - 1, _obj45r,
+                         "তাকে নিয়ে গর্বিত হয়, "
+                         "তার প্রতি গর্বিত নয়।")
+            elif bw == _nb("থেকে") and bnxt == _nb("ভয়") \
+                    and bnxt2 in _bhoy45r and bp \
+                    and bp not in _bhoytime45r \
+                    and not bp.endswith(_nb("তে")):
+                _obj45r = {
+                    _nb("কার"): "কাকে",
+                    _nb("তার"): "তাকে",
+                    _nb("তাঁর"): "তাঁকে"}.get(
+                        bp, bp + _nb("কে"))
+                _span45r(i - 1, i, _obj45r,
+                         "কুকুরকে ভয় পাই হয়, কুকুর "
+                         "থেকে ভয় নয়।")
+            elif bw in _jor45r \
+                    and bp in _te45r:
+                _sug45r = _te45r[bp] + (
+                    " " + _nb("জন্য")
+                    if bw == _nb("জোর") else "")
+                _span45r(i - 1, i - 1, _sug45r,
+                         "যাওয়ার জন্য জোর / বলার "
+                         "অনুশীলন হয়, যেতে জোর নয়।")
+            elif bw in _conj45r and bnxt == _nb("কোনো") \
+                    and bnxt2 in _labh45r:
+                _one45r(_conj45r[bw],
+                        "কেঁদে কোনো লাভ নেই হয়, "
+                        "কাঁদতে নয়।")
+            elif bw == _nb("ক্ষমা") \
+                    and bp in _khomap45r \
+                    and bnxt in _khomav45r:
+                _obj45r = {
+                    _nb("আমাকে"): "আমার কাছে",
+                    _nb("তাকে"): "তার কাছে",
+                    _nb("তোমাকে"): "তোমার কাছে",
+                    _nb("আপনাকে"): "আপনার কাছে",
+                    _nb("তাঁকে"): "তাঁর কাছে"}[bp]
+                _span45r(i - 1, i - 1, _obj45r,
+                         "আমার কাছে ক্ষমা চাইল হয়, "
+                         "আমাকে ক্ষমা নয়।")
+        elif lang == "en":
+            if lw in _verbs45r and lp == "from" \
+                    and lp2 in _pron45r and any(
+                        x.startswith(("prevent", "stop",
+                                      "prohibit"))
+                        or x in ("kept", "keep",
+                                 "keeps")
+                        for x in _low45r[max(0, i - 5):i]):
+                _one45r(_en_ing(lw),
+                        "prevented him from going হয়, "
+                        "from go নয়।")
+            elif lw in _verbs45r and lp == "to" and (
+                    (lp2 == "trouble" and lp3 in (
+                        "had", "has", "have",
+                        "having", "got"))
+                    or (lp2 in ("use", "point")
+                        and lp3 == "no")
+                    or lp2 in (
+                        "anticipate", "anticipates",
+                        "anticipated", "delay",
+                        "delays", "delayed",
+                        "postpone", "postpones",
+                        "postponed", "resist",
+                        "resists", "resisted",
+                        "tolerate", "tolerates",
+                        "tolerated")
+                    or (lp2 == "help" and lp3 in (
+                        "cannot", "can't",
+                        "couldn't", "can"))
+                    or (lp2 in ("hours", "hour",
+                                "minutes", "minute",
+                                "days", "day", "time")
+                        and any(x in (
+                            "spent", "spend", "spends",
+                            "wasted", "waste",
+                            "wastes")
+                            for x in
+                            _low45r[max(0, i - 6):i]))):
+                _span45r(i - 1, i, _en_ing(lw),
+                         "এখানে -ing হয় (no use "
+                         "crying / spent hours "
+                         "finishing), to + verb নয়।")
+            elif lw == "for" and lp in _pron45r \
+                    and lp2 in ("charged", "charge",
+                                "charges") and nxt in (
+                        "stealing", "robbing",
+                        "killing", "cheating",
+                        "smuggling", "kidnapping",
+                        "assaulting", "murdering"):
+                _one45r("with",
+                        "charged with stealing হয়, "
+                        "charged for নয়।")
+            elif lw in _pron45r and lp in (
+                    "apologized", "apologised",
+                    "apologize", "apologise",
+                    "apologizes", "apologises"):
+                _one45r("to " + lw,
+                        "apologized to me হয়।")
+            elif lw in _verbs45r and lp in _pron45r \
+                    and lp2 in ("advised", "advise",
+                                "advises"):
+                _one45r("to " + lw,
+                        "advised him to go হয়।")
+            elif lw.endswith("ing") and lp in _pron45r \
+                    and lp2 in ("allowed", "permitted",
+                                "allows", "permits"):
+                _base45r = None
+                for _cand45r in (
+                        lw[:-3], lw[:-3] + "e",
+                        lw[:-4] if len(lw) > 4
+                        and lw[-4] == lw[-5]
+                        else ""):
+                    if _cand45r in EN_VERBS:
+                        _base45r = _cand45r
+                        break
+                if _base45r:
+                    _one45r("to " + _base45r,
+                            "allowed me to go হয়, "
+                            "allowed me going নয়।")
+            elif lw == "to" and nxt in EN_VERBS \
+                    and nxt != "be" and lp in (
+                        "something", "anything",
+                        "it", "him", "her", "them",
+                        "me", "us", "you") \
+                    and lp2 in (
+                        "felt", "feel", "feels",
+                        "heard", "hear", "hears",
+                        "saw", "see", "sees",
+                        "watched", "watch",
+                        "watches", "noticed",
+                        "notice", "notices"):
+                _one45r("",
+                        "felt something move হয়, "
+                        "to move নয়।")
+            elif lw == "being" and lp in (
+                    "appears", "seems", "appeared",
+                    "seemed"):
+                _one45r("to be",
+                        "appears to be tired হয়।")
+            elif lw == "than" and lp in (
+                    "prior", "subsequent"):
+                _one45r("to",
+                        "prior to হয়, prior than "
+                        "নয়।")
+            elif lw == "day" and lp == "at" \
+                    and lp2 in ("works", "work",
+                                "worked", "working") \
+                    and not nxt:
+                _span45r(i - 1, i - 1, "during the",
+                         "works during the day হয়, "
+                         "at day নয়।")
+            elif lw == "supposing" and lp in (
+                    "am", "is", "are"):
+                _span45r(i - 1, i,
+                         "supposes" if lp == "is"
+                         else "suppose",
+                         "I suppose so হয়, I am "
+                         "supposing নয়।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
