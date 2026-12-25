@@ -24825,3 +24825,8 @@ Bazar
 # 44e religious (tayala/hoste FP)
 তায়ালা
 হস্তে
+# 44i office cycle8 (correct office words FP)
+এতৎসঙ্গে
+কারণবশত
+করণিক
+ফরম

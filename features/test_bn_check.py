@@ -24971,6 +24971,79 @@ def test_round44h_small():
         c.set_languages([])
 
 
+def test_round44i_office_cycle8():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Please grant me leave for three "
+                 "days leave.", ""),
+                ("Please grant me leave of absence "
+                 "for two days absence.", ""),
+                ("Please submit the report within "
+                 "by tomorrow.", ""),
+                ("In continuation of this memo, the "
+                 "following officers is transferred.",
+                 "are"),
+                ("The undersigned is directed to "
+                 "convey the sanction of the "
+                 "government sanction.", ""),
+                ("Joining report of the officer is "
+                 "enclosed report.", ""),
+                ("Your kind cooperation in this "
+                 "regard is highly solicited "
+                 "cooperation.", ""),
+                ("Leave has been granted to him "
+                 "from 1st June to till 5th June.",
+                 ""),
+                ("As per the decision, a committee "
+                 "has been formed committee.", ""),
+                ("সকল কর্মকর্তাকে সভায় উপস্থিত থাকার "
+                 "জন্য অনুরোধ করা হলো অনুরোধ।", ""),
+                ("প্রতিবেদন জমা দেওয়ার জন্য নির্দেশ "
+                 "দেওয়া হলো নির্দেশ।", ""),
+                ("আপনার পত্রের প্রেক্ষিতে জানানো "
+                 "যাচ্ছে যে পত্র।", ""),
+                ("আপনার সদয় অনুমোদনের জন্য নথি "
+                 "উপস্থাপন করা হলো অনুমোদন।", ""),
+                ("দরপত্র দাখিলের শেষ তারিখ আগামী "
+                 "রবিবার তারিখ।", ""),
+                ("এ বিষয়ে প্রয়োজনীয় ব্যবস্থা গ্রহণ "
+                 "করার জন্য অনুরোধ করা হলো ব্যবস্থা।",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Please grant me leave for three "
+                "days.",
+                "Please submit the report by "
+                "tomorrow.",
+                "The following officers are "
+                "transferred.",
+                "Leave has been granted to him "
+                "from 1 June to 5 June.",
+                "The list of candidates is "
+                "enclosed.",
+                "The news is good.",
+                "He called the boy a boy.",
+                "সকল কর্মকর্তাকে সভায় উপস্থিত থাকার "
+                "জন্য অনুরোধ করা হলো।",
+                "সংযুক্ত তালিকা এতৎসঙ্গে প্রেরণ করা "
+                "হলো।",
+                "অনিবার্য কারণবশত আগামীকাল অফিস বন্ধ "
+                "থাকবে।",
+                "তিনি এই অফিসে করণিক হিসেবে নিয়োগ "
+                "পেয়েছেন।",
+                "নির্ধারিত ফরমে তথ্য পাঠান।",
+                "দরপত্র দাখিলের শেষ তারিখ আগামী "
+                "রবিবার।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

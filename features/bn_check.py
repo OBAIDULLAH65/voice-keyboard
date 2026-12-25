@@ -18232,7 +18232,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "october", "november", "december",
                             "monday", "tuesday", "wednesday",
                             "thursday", "friday", "saturday",
-                            "sunday", "yesterday", "childhood")):
+                            "sunday", "yesterday", "childhood")) \
+                and not re.search(
+                    r"\bto\s+(\d|january|february|"
+                    r"march|april|may|june|july|august|"
+                    r"september|october|november|"
+                    r"december|monday|tuesday|"
+                    r"wednesday|thursday|friday|"
+                    r"saturday|sunday)",
+                    text[end:end + 40].lower()):
+            # 44i: from 1 June to 5 June is a range,
+            # not since.
             issues.append(_issue(start, end, w, "preposition",
                                  "en", [_cap("since")],
                                  severity="warning"))
@@ -36449,6 +36459,113 @@ def _teaching_23z_issues(text, tokens):
                 and _n(2) in ("a", "an", "the",
                               "some"):
             _one(0, "", "order me a coffee হয়।")
+
+    # --- round 44i OFFICE cycle8 big-writing: original
+    # bn/en application/notice/memo/tender planted
+    # errors 36/54 caught pre. Missed en trailing dup
+    # noun (leave/absence/sanction/report/cooperation/
+    # committee/note), within by, to till, plural
+    # subject + is (officers is transferred); bn
+    # trailing dup after হলো/যে (অনুরোধ/নির্দেশ/
+    # প্রাপ্তি/অনুমোদন/ব্যবস্থা/লক্ষ্য/তারিখ/পত্র).
+    # FP: from 1 June to 5 June range flagged since
+    # (guard below); এতৎসঙ্গে/কারণবশত/করণিক/ফরম
+    # bn_extra.
+    _lows44i = [x.lower() for x in words]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and i >= 2 and len(w) >= 2 \
+                    and any(
+                        x == w or x.startswith(w)
+                        and x[len(w):] in (
+                            "এর", "ের", "কে", "তে",
+                            "য়", "র", "টি", "টা")
+                        for x in words[:i]) \
+                    and w not in (
+                        "সে", "আমি", "তুমি", "আপনি",
+                        "তিনি", "তারা", "আমরা", "না",
+                        "নয়", "হয়", "আছে", "ছিল") \
+                    and (words[i-1] in (
+                            "হলো", "হল", "গেল", "এল",
+                            "দিল", "নিল", "করল",
+                            "বলল", "চলল", "যে")
+                         or words[i-1].endswith(
+                             ("লো", "বার"))) \
+                    and "," not in text[
+                        tokens[words.index(w)][2]:st]:
+                _one(0, "", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if last and i >= 3 and len(low) >= 3 \
+                and low in _lows44i[:i] \
+                and _n(-1) != low \
+                and low not in (
+                    "the", "and", "for", "you", "that",
+                    "with", "this", "from", "have",
+                    "will", "been", "were", "they",
+                    "them", "then", "than", "what",
+                    "when", "your", "yours") \
+                and _n(-1) not in (
+                    "a", "an", "the", "of", "to", "in",
+                    "on", "at", "for", "with", "by",
+                    "and", "or", "is", "are", "was",
+                    "were", "be", "been", "my", "your",
+                    "his", "her", "our", "their",
+                    "this", "that", "as", "called",
+                    "named", "till", "until") \
+                and "," not in text[
+                    tokens[_lows44i.index(low)][2]:st] \
+                and not any(
+                    ch in text[
+                        tokens[_lows44i.index(
+                            low)][2]:st]
+                    for ch in ".!?।") \
+                and not any(
+                    _iss.start == st
+                    for _iss in issues):
+            _one(0, "", "শেষে আবার নয়।")
+        if low == "by" and _n(-1) == "within":
+            _one(0, "", "within tomorrow হয়।")
+        if low == "till" and _n(-1) == "to":
+            _one(0, "", "to 5 June হয়, to till নয়।")
+        if low in ("is", "was", "has") \
+                and _n(-1).endswith("s") \
+                and not _n(-1).endswith(
+                    ("ss", "us", "is")) \
+                and _n(-1) not in (
+                    "news", "works", "means",
+                    "series", "species") \
+                and _n(-2) in (
+                    "the", "these", "those",
+                    "following", "all", "both",
+                    "many", "several", "my", "our",
+                    "their", "his", "her") \
+                and _n(-3) not in (
+                    "each", "one", "either",
+                    "neither", "none", "every") \
+                and _n(-4) not in (
+                    "each", "one", "either",
+                    "neither", "none") \
+                and "of" not in _lows44i[
+                    max(0, i - 5):i - 1] \
+                and "well" not in _lows44i[
+                    max(0, i - 5):i - 1]:
+            _one(0, {"is": "are", "was": "were",
+                     "has": "have"}[low],
+                 "বহুবচন কর্তার সঙ্গে are/were/have হয়।")
 
     return issues
 
