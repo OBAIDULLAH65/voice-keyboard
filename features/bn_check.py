@@ -32731,6 +32731,136 @@ def _bn_en_extra_issues(text, tokens):
             _span(1, 2, _en_ing(_n(2)),
                   "recall meeting him হয়।")
 
+    # --- round 43m BIG-WRITING factory cycle7: original
+    # bn/en factory notice/letter planted errors missed
+    # pre; taught report in the gate -> at, wear helmet
+    # -> a helmet, in the production floor -> on,
+    # attendance in time -> on time, facing problem ->
+    # a problem, month salary -> month's salary, regret
+    # for the delay drop for, target could not achieve
+    # -> be achieved, revert you -> reply to you,
+    # postponed for next week -> until, running in loss
+    # -> at a loss, do the needful, attached please
+    # find, are in receipt of -> have received, bn
+    # সকল শ্রমিকগণকে -> শ্রমিককে, দেওয়া হল -> হলো,
+    # ভিতরে -> ভেতরে. Guards: report in person/morning,
+    # wear a helmet/gloves, on the floor, come in time,
+    # facing difficulties, feel regret for, demanded to
+    # see, postponed for a week, running at a loss,
+    # revert to, correct bn controls.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w.endswith("গণকে") and _n(-1) in (
+                    "সকল", "সব", "সমস্ত"):
+                _one(0, w[:-4] + "কে",
+                     "সকল শ্রমিককে হয়।")
+            if w == "হল" and _n(-1) in (
+                    "দেওয়া", "করা", "জানানো", "হলো") \
+                    and _n(1) == "":
+                _one(0, "হলো", "দেওয়া হলো হয়।")
+            continue
+        if lang != "en":
+            continue
+        if low in ("report", "reports", "reported",
+                   "reporting") and _n(1) == "in" \
+                and _n(2) == "the" and _n(3) in (
+                "gate", "office", "factory", "desk",
+                "reception", "entrance"):
+            _one(1, "at", "report at the gate হয়।")
+        if low in ("wear", "wears", "wearing", "wore") \
+                and _n(1) in ("helmet", "mask", "uniform",
+                              "cap", "badge", "apron"):
+            _span(1, 1, "a " + _n(1),
+                  "wear a helmet হয়।")
+        if low == "in" and _n(1) == "the" and _n(2) in (
+                "production", "shop", "factory") \
+                and _n(3) == "floor":
+            _one(0, "on",
+                 "on the production floor হয়।")
+        if low == "in" and _n(1) == "time" and any(
+                _n(-k) in ("attendance", "ensure",
+                           "ensuring")
+                for k in (1, 2, 3, 4, 5)):
+            _one(0, "on", "attendance on time হয়।")
+        if low in ("facing", "face", "faces", "faced") \
+                and _n(1) in ("problem", "difficulty",
+                              "challenge", "shortage",
+                              "crisis", "delay"):
+            _span(1, 1, "a " + _n(1),
+                  "facing a problem হয়।")
+        if low in ("month", "week") and _n(1) in (
+                "salary", "wages", "payment") \
+                and _n(-1) in ("next", "this", "last",
+                               "the"):
+            _one(0, low + "'s",
+                 "next month's salary হয়।")
+        if low in ("regret", "regrets", "regretted") \
+                and _n(1) == "for" and _n(2) in (
+                "the", "this", "any") \
+                and _n(-1) not in ("feel", "feels",
+                                   "express", "deep",
+                                   "great", "sincere"):
+            _span(1, 1, "",
+                  "regret the delay হয়, for নয়।")
+        if low in ("could", "can", "will", "would") \
+                and _n(1) == "not" \
+                and _n(2) in ("achieve", "reach",
+                              "meet") and any(
+                _n(-k) in ("target", "goal")
+                for k in (1, 2, 3)):
+            _span(2, 2, "be " + {
+                "achieve": "achieved",
+                "reach": "reached",
+                "meet": "met"}[_n(2)],
+                "target could not be achieved হয়।")
+        if low in ("revert", "reverts", "reverted") \
+                and _n(1) in ("you", "us", "him", "her",
+                              "them", "me"):
+            _span(0, 1, "reply to " + _n(1),
+                  "reply to you হয়।")
+        if low in ("postponed", "postpone", "deferred",
+                   "adjourned") and _n(1) == "for" \
+                and _n(2) in ("next", "tomorrow",
+                              "monday", "tuesday",
+                              "wednesday", "thursday",
+                              "friday", "saturday",
+                              "sunday"):
+            _one(1, "until",
+                 "postponed until next week হয়।")
+        if low in ("running", "operating", "run") \
+                and _n(1) == "in" and _n(2) == "loss":
+            _span(1, 2, "at a loss",
+                  "running at a loss হয়।")
+        if low == "attached" and _n(1) == "please" \
+                and _n(2) == "find":
+            _span(0, 2, "please find attached",
+                  "please find attached হয়।")
+        if low in ("are", "is", "am") \
+                and _n(1) == "in" and _n(2) == "receipt" \
+                and _n(3) == "of":
+            _span(0, 3,
+                  ("have" if low in ("are", "am")
+                   else "has") + " received",
+                  "have received your letter হয়।")
+
     return issues
 
 
