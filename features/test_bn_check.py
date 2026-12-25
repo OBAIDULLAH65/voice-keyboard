@@ -26629,3 +26629,58 @@ def test_round45l_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45m_legal_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "He denied to accept the notice.",
+                "She denied to sign the deed.",
+                "He failed to comply in the order.",
+                "He failed to comply with in the order.",
+                "The agreement will remain in force until two years.",
+                "The police filed a case under section of 302.",
+                "He was sentenced five years imprisonment.",
+                "He was released bail from jail.",
+                "He was arrested by police in the charge of theft.",
+                "He was acquitted from the charge.",
+                "As per to the agreement, payment is due.",
+                "The order takes effect with effect of 1 January.",
+                "The appointment is subjected to approval.",
+                "He violated the rules and regulation.",
+                "He lodged complaint to the police station.",
+                "সাক্ষীদের উপস্থিতি স্বাক্ষর করা হয়েছে।",
+                "তিনি জামিন মুক্তি পেয়েছেন।",
+                "তিনি রায় বিরুদ্ধে আপিল করেছেন।",
+                "চুক্তি শর্ত ভঙ্গ করা হয়েছে।",
+                "আদালত নির্দেশে তাকে হাজির হতে হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He denied accepting the notice.",
+                "He refused to accept the notice.",
+                "He complied with the order.",
+                "Please comply in time.",
+                "The agreement remains in force for two years.",
+                "Wait until two years have passed.",
+                "A case under section 302 of the Penal Code was filed.",
+                "He was sentenced to five years' imprisonment.",
+                "He was released on bail.",
+                "He is in charge of the office.",
+                "He was acquitted of the charge.",
+                "As per the agreement, payment is due.",
+                "The order takes effect with effect from 1 January.",
+                "The effect of the medicine was quick.",
+                "He was subjected to torture.",
+                "The appointment is subject to approval.",
+                "He followed the rules and regulations.",
+                "He lodged a complaint with the police.",
+                "সাক্ষীদের উপস্থিতিতে স্বাক্ষর করা হয়েছে।",
+                "তিনি জামিনে মুক্তি পেয়েছেন।",
+                "তিনি রায়ের বিরুদ্ধে আপিল করেছেন।",
+                "চুক্তির শর্ত ভঙ্গ করা হয়েছে।",
+                "আদালতের নির্দেশে তাকে হাজির হতে হবে।",
+                "তার বিরুদ্ধে মামলা দায়ের করা হয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

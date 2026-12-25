@@ -40016,6 +40016,147 @@ def _teaching_23z_issues(text, tokens):
                         "tomorrow")):
             _one45l("in", "in the morning হয়।")
 
+    # --- round 45m LEGAL cycle9 big-writing: en denied
+    # to+verb -> -ing, comply in/with in, in force until
+    # +duration -> for, section of+number, sentenced+
+    # duration (missing to), released bail -> on bail,
+    # arrested in the charge of, acquitted from, as per
+    # to, with effect of+date, subjected to approval,
+    # rules and regulation, lodged complaint to; bn
+    # উপস্থিতি স্বাক্ষর, জামিন মুক্তি, রায় বিরুদ্ধে,
+    # চুক্তি শর্ত, আদালত নির্দেশে (missing ের/তে).
+    _NUM45m = {"one", "two", "three", "four", "five",
+               "six", "seven", "eight", "nine", "ten",
+               "eleven", "twelve", "fifteen", "twenty",
+               "thirty", "a", "an"}
+    _ING45m = {"accept": "accepting",
+               "receive": "receiving", "sign": "signing",
+               "take": "taking", "pay": "paying",
+               "give": "giving", "know": "knowing",
+               "steal": "stealing", "meet": "meeting",
+               "write": "writing", "send": "sending",
+               "make": "making", "do": "doing",
+               "have": "having", "be": "being",
+               "go": "going", "come": "coming",
+               "see": "seeing", "say": "saying",
+               "agree": "agreeing", "admit": "admitting"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        low = [x.lower() for x in words]
+        lp = low[i - 1] if i else ""
+        lp2 = low[i - 2] if i > 1 else ""
+        nxt = low[i + 1] if i + 1 < len(tokens) else ""
+        nxt2 = low[i + 2] if i + 2 < len(tokens) else ""
+
+        def _one45m(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if w == "উপস্থিতি" and nxt in (
+                    "স্বাক্ষর", "সই", "স্বাক্ষরিত"):
+                _one45m("উপস্থিতিতে",
+                        "উপস্থিতিতে স্বাক্ষর হয়।")
+            elif w == "জামিন" and nxt in (
+                    "মুক্তি", "ছাড়া", "খালাস"):
+                _one45m("জামিনে", "জামিনে মুক্তি হয়।")
+            elif w in ("রায়", "সিদ্ধান্ত", "আদেশ") and \
+                    nxt == "বিরুদ্ধে":
+                _one45m(w + "ের",
+                        "রায়ের বিরুদ্ধে হয়।")
+            elif w == "চুক্তি" and nxt in (
+                    "শর্ত", "মেয়াদ", "শর্তাবলি"):
+                _one45m("চুক্তির", "চুক্তির শর্ত হয়।")
+            elif w == "আদালত" and nxt in (
+                    "নির্দেশে", "আদেশে", "রায়ে"):
+                _one45m("আদালতের",
+                        "আদালতের নির্দেশে হয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "to" and lp in ("denied", "denies",
+                                "deny") and \
+                nxt in _ING45m:
+            t0, t1 = tokens[i], tokens[i + 1]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", "en", [_ING45m[nxt]],
+                    severity="warning",
+                    explanation="deny-এর পরে -ing হয় "
+                    "(denied accepting)।"))
+        elif lw == "in" and lp in ("comply", "complied",
+                                   "complies",
+                                   "complying") and \
+                nxt in ("the", "this", "that"):
+            _one45m("with", "comply with হয়।")
+        elif lw == "in" and lp == "with" and lp2 in (
+                "comply", "complied", "complies"):
+            _one45m("", "comply with হয়, with in নয়।")
+        elif lw == "until" and lp == "force" and \
+                lp2 == "in" and (nxt in _NUM45m
+                                 or nxt.isdigit()):
+            _one45m("for",
+                    "in force for two years হয়।")
+        elif lw == "of" and lp == "section" and \
+                text[en:en + 8].strip()[:1].isdigit():
+            _one45m("", "section 302 হয়, of লাগে না।")
+        elif lw == "sentenced" and \
+                (nxt in _NUM45m or nxt.isdigit()) and \
+                nxt2 in ("years", "year", "months",
+                         "month"):
+            _one45m("sentenced to",
+                    "sentenced to five years হয়।")
+        elif lw == "bail" and lp == "released":
+            _one45m("on bail", "released on bail হয়।")
+        elif lw == "in" and nxt == "the" and \
+                nxt2 == "charge" and any(
+                    x in ("arrested", "held", "detained")
+                    for x in low[max(0, i - 5):i]):
+            t0, t1 = tokens[i], tokens[i + 1]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", "en", ["on a"],
+                    severity="warning",
+                    explanation="arrested on a charge "
+                    "of হয়।"))
+        elif lw == "from" and lp == "acquitted":
+            _one45m("of", "acquitted of হয়।")
+        elif lw == "to" and lp == "per" and lp2 == "as":
+            _one45m("", "as per হয়, to লাগে না।")
+        elif lw == "of" and lp == "effect" and \
+                lp2 == "with" and (
+                    text[en:en + 8].strip()[:1].isdigit()
+                    or nxt in (
+                    "today", "tomorrow", "january",
+                    "february", "march", "april", "may",
+                    "june", "july", "august", "september",
+                    "october", "november",
+                    "december")):
+            _one45m("from", "with effect from হয়।")
+        elif lw == "subjected" and nxt == "to" and \
+                nxt2 in ("approval", "confirmation",
+                         "verification", "ratification",
+                         "sanction"):
+            _one45m("subject",
+                    "subject to approval হয়।")
+        elif lw == "regulation" and lp == "and" and \
+                lp2 == "rules":
+            _one45m("regulations",
+                    "rules and regulations হয়।")
+        elif lw == "duty" and lp == "and" and \
+                lp2 == "rights":
+            _one45m("duties", "rights and duties হয়।")
+        elif lw == "to" and lp == "complaint" and \
+                lp2 in ("lodged", "lodge", "lodges"):
+            _one45m("with",
+                    "lodged a complaint with হয়।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
