@@ -4362,6 +4362,10 @@ BN_KNOWN_MISSPELLINGS = {
     "সংক্ষাগরিষ্ঠ": "সংখ্যাগরিষ্ঠ",
     # Round 39e (education essay): wrong top1 pre (দুষত).
     "দুষিত": "দূষিত",
+    # Round 39f: ষ/শ/স + স্কার-class (115-word probe, 3 wrong/
+    # unflagged pre + 2 holdout; কুল valid word, never mapped).
+    "সাশন": "শাসন", "সাশিত": "শাসিত",
+    "পুরুস্কার": "পুরস্কার", "বহুস্কার": "বহিষ্কার",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6644,6 +6648,8 @@ EN_KNOWN_MISSPELLINGS = {
     "maintainance": "maintenance",
     # Round 39e (education assignment): unflagged pre.
     "develope": "develop", "developes": "develops",
+    # Round 39f: wrong top1 pre (since).
+    "sence": "sense",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
