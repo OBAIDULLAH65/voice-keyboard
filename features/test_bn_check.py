@@ -17879,6 +17879,22 @@ def test_teaching_2026_12_38q_bn_sta_written_sata():  # noqa: E302
         c.set_languages([])
 
 
+def test_teaching_2026_12_38r_bn_long_i_written_short():  # noqa: E302
+    """Round 38r: ঈ/ী written ই/ি; correct forms clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("দিরঘ পথ।", "দীর্ঘ"), ("দিপ জ্বলে।", "দীপ"), ("গিত শোনা।", "গীত"), ("বির সৈনিক।", "বীর"), ("কির্টন গাওয়া।", "কীর্তন"), ("লিন হওয়া।", "লীন"), ("দিনতা কষ্ট।", "দীনতা"), ("শিৎকার করা।", "শীৎকার")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("দীর্ঘ পথ।", "দীপ জ্বলে।", "গীত শোনা।", "বীর সৈনিক।", "নীল আকাশ।", "সে কাজটা করিয়ে নিল।", "কীর্তন গাওয়া।", "লীন হওয়া।", "দীনতা কষ্ট।", "শীৎকার করা।", "শিলা পাথর।", "নিলাম ডাকা।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
