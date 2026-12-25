@@ -21408,6 +21408,44 @@ def test_round42f_small():
     finally:
         c.set_languages([])
 
+def test_round42g_education_big():
+    # Round 42g education big-writing cycle5: a.m. in the
+    # morning, a leave, all + singular, principal sir,
+    # present + since -> has been -ing, bn গর্বিত বোধ;
+    # FP weak/poor in subject, leave of absence, all day.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Class starts at 10 a.m. in the morning.",
+                 ""),
+                ("He returned at 11 p.m. at night.", ""),
+                ("Please give me a leave for two days.",
+                 "leave"),
+                ("All student must attend.", "students"),
+                ("The principal sir addressed us.", ""),
+                ("He reads in this school since 2020.",
+                 "has been reading"),
+                ("They study here since last year.",
+                 "have been studying"),
+                ("সে গর্বিত বোধ করে।", "গর্ব")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "Class starts at 10 a.m.",
+                "He came in the morning.",
+                "A leave of absence was granted.",
+                "All day he worked.",
+                "All the students came.",
+                "Sir, the principal addressed us.",
+                "He has known me since 2020.",
+                "He is weak in English.",
+                "She is poor in mathematics.",
+                "আমি গর্ব বোধ করি।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
