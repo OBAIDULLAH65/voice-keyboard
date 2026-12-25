@@ -18275,6 +18275,35 @@ def test_teaching_2026_12_39c_business_letter():
         c.set_languages([])
 
 
+def test_teaching_2026_12_39d_dropped_ref_japhala():
+    """Round 39d small: dropped রেফ/য-ফলা/ক্ষ half + স্ব- overuse.
+    78-word probe 6 wrong/unflagged pre, holdout 3 more same class;
+    correct forms + স্বার্থ/স্বার্থপর/ধরন clean, FP 0."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        for wrong, right in [
+                ("স্বার্থক", "সার্থক"), ("অন্তভুক্ত", "অন্তর্ভুক্ত"),
+                ("অভন্তর", "অভ্যন্তর"), ("সামর্থ", "সামর্থ্য"),
+                ("বৈশিষ্ট", "বৈশিষ্ট্য"), ("সংক্ষা", "সংখ্যা"),
+                ("সেশ", "শেষ"), ("অভন্তরীণ", "অভ্যন্তরীণ"),
+                ("বৈচিত্র", "বৈচিত্র্য"),
+                ("সংক্ষাগরিষ্ঠ", "সংখ্যাগরিষ্ঠ"),
+                ("maintainance", "maintenance")]:
+            iss = c.check(wrong)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == _norm_bn(right), \
+                (wrong, iss)
+        for good in ("সার্থক উদ্যোগ।", "তালিকায় অন্তর্ভুক্ত হলো।",
+                     "অভ্যন্তরীণ বিষয়।", "তার সামর্থ্য আছে।",
+                     "বৈশিষ্ট্য ও বৈচিত্র্য।", "সংখ্যাগরিষ্ঠ মত।",
+                     "শেষ দিন।", "স্বার্থপর লোক।", "কাজের ধরন।",
+                     "Regular maintenance is due."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -4353,6 +4353,13 @@ BN_KNOWN_MISSPELLINGS = {
     "শংখ": "শঙ্খ",     "বাংগালি": "বাঙালি",     "সংগীত": "সঙ্গীত",
     # Round 39c (business letter): unflagged/wrong-top1 pre.
     "গুনগত": "গুণগত", "অঙ্গিকার": "অঙ্গীকার", "বিনিত": "বিনীত",
+    # Round 39d: dropped রেফ/য-ফলা/ক্ষ half + স্ব- overuse
+    # (78-word probe, 6 wrong/unflagged pre; ধরন valid, unmapped).
+    "স্বার্থক": "সার্থক", "অন্তভুক্ত": "অন্তর্ভুক্ত",
+    "অভন্তর": "অভ্যন্তর", "সামর্থ": "সামর্থ্য",
+    "বৈশিষ্ট": "বৈশিষ্ট্য", "সংক্ষা": "সংখ্যা", "সেশ": "শেষ",
+    "অভন্তরীণ": "অভ্যন্তরীণ", "বৈচিত্র": "বৈচিত্র্য",
+    "সংক্ষাগরিষ্ঠ": "সংখ্যাগরিষ্ঠ",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6631,6 +6638,8 @@ EN_KNOWN_MISSPELLINGS = {
     "withing": "within", "manouver": "manoeuvre",
     # Round 39c (business email): unflagged pre.
     "payement": "payment",
+    # Round 39d: flagged but no suggestion pre.
+    "maintainance": "maintenance",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
