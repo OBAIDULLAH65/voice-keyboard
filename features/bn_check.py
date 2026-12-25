@@ -33203,7 +33203,10 @@ def _bn_en_extra_issues(text, tokens):
                     "interesting", "beautiful",
                     "important", "good", "bad",
                     "difficult", "easy", "useful",
-                    "popular", "famous", "dangerous"):
+                    "popular", "famous", "dangerous",
+                    "happy", "sad", "tired", "angry",
+                    "hungry", "busy", "sick", "weak",
+                    "strong", "careful"):
                 _span(-1, 0, "very", "very hot হয়।")
             elif _n(-1) in ("am", "is", "are", "was",
                             "were", "feel", "feels", "felt",
