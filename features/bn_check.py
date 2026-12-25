@@ -7053,6 +7053,8 @@ EN_KNOWN_MISSPELLINGS = {
     "adviced": "advised",
     # Round 41k business: -ablity unflagged pre.
     "profitablity": "profitability",
+    # Round 42e business cycle5: upto wrong top1 pre.
+    "upto": "up to",
     # Round 40t small: -shun for -tion/-sion, no sugg. pre.
     "educashun": "education", "informashun": "information",
     "discushun": "discussion", "attenshun": "attention",
@@ -8230,6 +8232,11 @@ WORDINESS = {
     "in spite of the fact that": "although",
     "a large number of": "many",
     "return back": "return",
+    # 42e business: assure needs an object (assure you);
+    # assure to do -> promise to do.
+    "assure to": "promise to",
+    "assures to": "promises to",
+    "assured to": "promised to",
     "repeat again": "repeat",
     "free gift": "gift",
     "past history": "history",
@@ -8455,7 +8462,17 @@ def _en_ing(base: str) -> str:
             and base[-2] in "aeiou" and base[-3] not in "aeiou"
             and base not in ("open", "listen", "visit", "answer",
                              "follow", "happen", "offer", "enter",
-                             "remember", "imagine", "prepare")):
+                             "remember", "imagine", "prepare",
+                             # 42e: unstressed final syllable
+                             # never doubles (delivering, not
+                             # deliverring; considering...).
+                             "deliver", "consider", "discover",
+                             "recover", "suffer", "differ",
+                             "gather", "wonder", "develop",
+                             "limit", "edit", "credit",
+                             "benefit", "target", "market",
+                             "budget", "order", "cover",
+                             "lower", "power", "shower")):
         return base + base[-1] + "ing"
     return base + "ing"
 
@@ -20195,6 +20212,11 @@ def _rule_issues(text: str, tokens, strict: bool,
         "laugh", "cry", "smile", "listen", "look",
         "watch", "hear", "feel", "notice", "help",
         "thank", "open", "close", "wash", "eat",
+        # 42e business: look forward to receive/confirm...
+        "receive", "confirm", "deliver", "dispatch",
+        "submit", "process", "collect", "refund",
+        "replace", "renew", "extend", "approve",
+        "develop", "expand", "launch", "introduce",
         "tell", "say", "fly", "swim", "sing",
         "drink", "drive", "ride", "break", "grow",
         "throw", "wear", "tear", "steal", "wake",
@@ -27318,6 +27340,10 @@ def _bn_en_extra_issues(text, tokens):
                 # বিনিয়োগকারীরা মুনাফা পেয়েছেন /
                 # উদ্যোক্তারা ঋণ পাবেন is standard.
                 "বিনিয়োগকারী", "উদ্যোক্তা",
+                # 42e business cycle5: বিক্রেতারা ক্ষতিগ্রস্ত
+                # হয়েছেন / ক্রেতারা পাবেন standard.
+                "বিক্রেতা", "ক্রেতা", "গ্রাহক",
+                "সরবরাহকারী", "দোকানদার", "পাইকার",
                 # Round 41m (education notice register):
                 # আবেদনকারীরা কাগজ আনবেন / পরীক্ষার্থীরা
                 # আসবেন is standard respectful future.
@@ -27359,7 +27385,10 @@ def _bn_en_extra_issues(text, tokens):
                            # covers it, never double-flag
                            # the verb.
                            "তারা", "এরা", "ওরা",
-                           "আমরা", "তোমরা", "আপনারা")}
+                           "আমরা", "তোমরা", "আপনারা",
+                           # 42e: খুচরা ends in রা but is
+                           # not a plural (খুচরা বিক্রেতারা).
+                           "খুচরা")}
                    for x in _before5) and not any(
                        _norm_bn(x) in {
                            _norm_bn(y) for y in (

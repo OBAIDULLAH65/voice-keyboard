@@ -21331,6 +21331,44 @@ def test_round42d_small():
     finally:
         c.set_languages([])
 
+def test_round42e_business_big():
+    # Round 42e BIG-WRITING business cycle5: look forward
+    # to + receive/confirm/deliver/develop -> -ing (no
+    # deliverring), upto -> up to, assure to -> promise
+    # to; FP currency Tk/BDT/USD, bKash/Nagad, খুচরা
+    # বিক্রেতারা হয়েছেন, ব্যালেন্স শিট.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("We look forward to receive your order.",
+                 "receiving"),
+                ("They look forward to deliver the goods.",
+                 "delivering"),
+                ("I look forward to consider it.",
+                 "considering"),
+                ("The rates are valid upto 30 June.",
+                 "up to"),
+                ("We assure to deliver on time.",
+                 "promise to"),
+                ("He assured to help us.", "promised to")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "We look forward to receiving your order.",
+                "Please send Tk 5000 by bKash.",
+                "Price is BDT 5000 or USD 50.",
+                "Pay via Nagad.",
+                "I assure you that goods are ready.",
+                "We assure you of our best service.",
+                "খুচরা বিক্রেতারা ক্ষতিগ্রস্ত হয়েছেন।",
+                "ক্রেতারা ছাড় পাবেন।",
+                "ব্যালেন্স শিট তৈরি করা হয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
