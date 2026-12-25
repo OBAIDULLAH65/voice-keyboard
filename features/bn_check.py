@@ -10558,7 +10558,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "প্রধানের", "আপনার", "তাঁর")}
                     or _nw2 in {_norm_bn(x) for x in (
                         "করুন", "দিন", "নিন", "ছাড়া",
-                        "করতে", "করে")}):
+                        "করতে", "করে", "করলে", "করলেন",
+                        "করবেন", "করবে", "করল", "করলাম")}
+                    # 40k factory: সাক্ষর না করলে/করে
+                    or (_nw2 == _norm_bn("না")
+                        and idx + 2 < len(tokens)
+                        and _norm_bn(tokens[idx + 2][0])
+                        in {_norm_bn(x) for x in (
+                            "করলে", "করে", "করলেন",
+                            "করবেন", "করতে", "করল")})):
                 _r18bn("স্বাক্ষর", "confusable")
             # সাধু infinitive stem+ত before motion/modal verb:
             # খেলত গেলাম -> খেলতে, গাইত পারে -> গাইতে.
@@ -10893,8 +10901,33 @@ def _rule_issues(text: str, tokens, strict: bool,
             _addr40c = _nw2 == _norm_bn("প্রতি") and \
                 nxt is not None and (
                     text[nxt[2]:nxt[2] + 1] == ","
-                    or "\n" in text[end:nxt[1]])
-            if _nw2 in _POST21 and not _addr40c and (
+                    or "\n" in text[end:nxt[1]]
+                    # 40k factory: distributive প্রতি +
+                    # time noun (মজুরি প্রতি মাসের সাত
+                    # তারিখে) is not a postposition.
+                    or (idx + 2 < len(tokens)
+                        and _norm_bn(tokens[idx + 2][0])
+                        in {_norm_bn(x) for x in (
+                            "মাসে", "মাসের", "মাস", "দিনে",
+                            "দিনের", "দিন", "বছরে", "বছরের",
+                            "বছর", "সপ্তাহে", "সপ্তাহের",
+                            "সপ্তাহ", "ঘণ্টায়", "ঘণ্টা")}))
+            # 40k factory: numeral + time unit + আগে/পরে
+            # takes the bare unit (তিন দিন আগে, দুই মাস
+            # পরে), no genitive.
+            _numtime40k = _nw2 in {_norm_bn(x) for x in (
+                    "আগে", "পরে")} and nw in {
+                    _norm_bn(x) for x in (
+                        "দিন", "মাস", "বছর", "সপ্তাহ",
+                        "ঘণ্টা", "মিনিট", "সেকেন্ড", "রাত")} \
+                and (_pw in {_norm_bn(x) for x in (
+                        "এক", "দুই", "তিন", "চার", "পাঁচ",
+                        "ছয়", "সাত", "আট", "নয়", "দশ",
+                        "এগারো", "বারো", "পনেরো", "বিশ",
+                        "ত্রিশ", "কয়েক", "কিছু", "অনেক")}
+                     or (_pw and _pw[0].isdigit()))
+            if _nw2 in _POST21 and not _addr40c and \
+                    not _numtime40k and (
                     prev is not None
                                     or w in _PRON21
                                     or _nw2 in {

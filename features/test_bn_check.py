@@ -19550,6 +19550,41 @@ def test_round40j_small_bara_cotton_ancy():
         c.set_languages([])
 
 
+def test_round40k_factory_bigwriting_cycle3():
+    # Round 40k factory cycle3: correct তিন দিন আগে /
+    # দুই মাস পরে / মজুরি প্রতি মাসের were FP-flagged;
+    # সাক্ষর না করলে was missed. রহিম/শহর কাছে and
+    # সাক্ষর ব্যক্তি behaviour must stay.
+    c = get_checker()
+    try:
+        for bad, good in (("আগামি", "আগামী"),
+                          ("বাধ্যতামুলক", "বাধ্যতামূলক"),
+                          ("শাস্তিমুলক", "শাস্তিমূলক"),
+                          ("খাতায় সাক্ষর না করলে", "স্বাক্ষর"),
+                          ("রহিম কাছে", "রহিমের"),
+                          ("শহর কাছে", "শহরের")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "বিজ্ঞপ্তি। সকল শ্রমিককে জানানো যাচ্ছে "
+                "যে আগামী শনিবার থেকে ওভারটাইমের হার "
+                "পরিবর্তন হবে। হাজিরা খাতায় স্বাক্ষর "
+                "না করলে বেতন কাটা যাবে। ছুটির আবেদন "
+                "তিন দিন আগে জমা দিতে হবে। মজুরি প্রতি "
+                "মাসের সাত তারিখে ব্যাংকের মাধ্যমে "
+                "দেওয়া হবে। দুই মাস পরে বোনাস দেওয়া "
+                "হবে। তিনি একজন সাক্ষর ব্যক্তি।",
+                "Dear Buyer, the shipment will be "
+                "dispatched next week. Our merchandiser "
+                "will send the inspection report "
+                "tomorrow. Please confirm receipt of "
+                "the sample."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
