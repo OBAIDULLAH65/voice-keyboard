@@ -15241,6 +15241,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # compound adjective: two day course,
                 # three month notice stay clean.
                 low in ("day", "year", "month", "week")
+                and nlow in ("old", "long") or
+                low in ("day", "year", "month", "week")
                 and nlow in (
                     "course", "workshop", "training",
                     "leave", "notice", "contract",
@@ -30725,6 +30727,119 @@ def _bn_en_extra_issues(text, tokens):
             if w == "আবারো":
                 _span(0, 0, "আবারও",
                       "আবারও বসে, আবারো নয়।")
+
+    # --- round 42x small: attributive measure compound
+    # (a ten years old boy -> a ten-year-old boy, three
+    # days leave -> three-day leave; predicative ten years
+    # old stays), bn গুলো joins noun (বই গুলো -> বইগুলো),
+    # double plural ছেলেরা গুলো -> ছেলেরা, উভয় দুজনেই ->
+    # দুজনেই, সবচেয়ে শ্রেষ্ঠ -> শ্রেষ্ঠ. FP fix in 41q:
+    # five year old / five-year-old no longer -> years.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if 0 <= i+k < len(tokens) else None)
+        def _span(k1, k2, sug, expl):
+            t1, t2 = _t(k1), _t(k2)
+            if t1 and t2:
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning",
+                    explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+            elif t:
+                _e42x = t[2] + (1 if t[2] < len(text)
+                                and text[t[2]] == " "
+                                else 0)
+                issues.append(_issue(
+                    t[1], _e42x, text[t[1]:_e42x],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        if lang == "en":
+            _units42x = {"years": "year", "year": "year",
+                         "months": "month",
+                         "month": "month",
+                         "weeks": "week", "week": "week",
+                         "days": "day", "day": "day",
+                         "hours": "hour", "hour": "hour",
+                         "minutes": "minute",
+                         "minute": "minute"}
+            _prev42x = words[i-1].lower() if i else ""
+            if low in ("two", "three", "four", "five",
+                       "six", "seven", "eight", "nine",
+                       "ten", "eleven", "twelve",
+                       "fifteen", "twenty", "thirty") \
+                    and _prev42x in ("a", "an", "the",
+                                     "this", "that", "") \
+                    and _n(1) in _units42x:
+                _k42x = 2
+                _tail42x = ""
+                if _n(2) in ("old", "long"):
+                    _tail42x = "-" + _n(2)
+                    _k42x = 3
+                _noun42x = _n(_k42x)
+                # singular unit unhyphenated (two day
+                # course) is accepted; flag plural unit
+                # or singular + old/long only.
+                if (_n(1).endswith("s") or _tail42x) \
+                        and _noun42x.isalpha() \
+                        and _noun42x not in (
+                        "of", "and", "in", "on", "at",
+                        "to", "for", "with", "is", "was",
+                        "are", "were", "ago", "later",
+                        "before", "after", "from", "by",
+                        "per", "each", "every"):
+                    _sug42x = (low + "-" +
+                               _units42x[_n(1)] +
+                               _tail42x)
+                    # already hyphenated in text: skip
+                    _seg42x = text[st:_t(_k42x-1)[2]]
+                    if "-" not in _seg42x:
+                        _span(0, _k42x-1, _sug42x,
+                              "নামের আগে মাপ বসলে "
+                              "hyphen দিয়ে একক বসে: "
+                              + _sug42x + "।")
+        elif lang == "bn":
+            _prev42x = words[i-1] if i else ""
+            if w in ("গুলো", "গুলোর", "গুলোকে",
+                     "গুলোতে") and _prev42x and \
+                    tokens[i-1][3] == "bn":
+                if _prev42x.endswith(("রা", "েরা")):
+                    if w == "গুলো":
+                        _drop(0, "রা থাকলে গুলো "
+                                 "বাড়তি (দ্বৈত বহুবচন)।")
+                elif not _prev42x.endswith((
+                        "ছে", "ছি", "ছেন", "লাম", "লেন",
+                        "লে", "লো", "বেন", "বো", "তাম",
+                        "তে", "নি", "গণ")):
+                    _span(-1, 0, _prev42x + w,
+                          "গুলো নামের সঙ্গে জুড়ে বসে: "
+                          + _prev42x + w + "।")
+            if _norm_bn(w) == _norm_bn("উভয়") and \
+                    _norm_bn(_n(1)) in {
+                    _norm_bn(x) for x in (
+                    "দুজনেই", "দুজনে", "দুজন",
+                    "দুইজনেই", "দুটিই", "দুটোই")}:
+                _drop(0, "দুজনেই থাকলে উভয় বাড়তি।")
+            if _norm_bn(w) == _norm_bn("সবচেয়ে") \
+                    and _norm_bn(_n(1)) in {
+                    _norm_bn(x) for x in (
+                    "শ্রেষ্ঠ", "উত্তম", "সেরা")}:
+                _drop(0, _n(1) + " নিজেই সবচেয়ে "
+                                 "বোঝায়।")
 
     return issues
 

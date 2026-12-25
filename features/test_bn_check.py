@@ -22464,6 +22464,58 @@ def test_round42w_newspaper_cycle6():
         c.set_languages([])
 
 
+def test_round42x_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("It is a ten years old boy.",
+                 "ten-year-old"),
+                ("A five years old girl came.",
+                 "five-year-old"),
+                ("She has a five year old son.",
+                 "five-year-old"),
+                ("I have a three days leave.",
+                 "three-day"),
+                ("It is a three hours journey.",
+                 "three-hour"),
+                ("We took a ten minutes break.",
+                 "ten-minute"),
+                ("A six months course started.",
+                 "six-month"),
+                ("ছেলেরা গুলো খেলছে।", ""),
+                ("মেয়েরা গুলো গান গাইছে।", ""),
+                ("বই গুলো টেবিলে আছে।", "বইগুলো"),
+                ("কলম গুলো আনো।", "কলমগুলো"),
+                ("বই গুলোর দাম বেশি।", "বইগুলোর"),
+                ("উভয় দুজনেই এসেছে।", ""),
+                ("সবচেয়ে শ্রেষ্ঠ ছেলে।", ""),
+                ("সবচেয়ে সেরা খেলোয়াড়।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He is ten years old.",
+                "The baby is ten months old.",
+                "She has a five-year-old son.",
+                "It is a ten-year-old boy.",
+                "A three-day leave was granted.",
+                "It was a two-hour meeting.",
+                "Two years ago he came.",
+                "বইগুলো টেবিলে আছে।",
+                "ছেলেগুলো খেলছে।",
+                "ছেলেরা খেলছে।",
+                "উভয় পক্ষ রাজি।",
+                "উভয়ে এসেছে।",
+                "সবচেয়ে ভালো ছেলে।",
+                "শ্রেষ্ঠ ছেলে।",
+                "দুজনেই এসেছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
