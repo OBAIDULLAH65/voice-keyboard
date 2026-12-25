@@ -876,3 +876,7 @@ waz
 mahfil
 jumma
 jumuah
+# 44y religious cycle8 (correct word FP)
+musalli
+musallis
+wudu

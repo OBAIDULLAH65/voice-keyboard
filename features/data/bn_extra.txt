@@ -24834,3 +24834,7 @@ Bazar
 প্রত্যহ
 # 44w personal cycle8 (correct word FP)
 রইলো
+# 44y religious cycle8 (correct word FP)
+খুতবা
+খুতবার
+খুতবায়
