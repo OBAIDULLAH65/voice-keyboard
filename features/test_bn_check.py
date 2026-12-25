@@ -24606,6 +24606,65 @@ def test_round44c_personal_cycle7():
         c.set_languages([])
 
 
+def test_round44d_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He gave to me a book.", ""),
+                ("She sent to him the letter.", ""),
+                ("She bought for me a gift "
+                 "yesterday gift.", ""),
+                ("The price of this book is cheap.",
+                 "low"),
+                ("The price is costly.", "high"),
+                ("I did my homework work.", ""),
+                ("I gave the examination yesterday "
+                 "exam.", ""),
+                ("He passed in the examination.", ""),
+                ("She passed in the test.", ""),
+                ("I am in class five class.", ""),
+                ("I and he went there.", "He"),
+                ("She and me went.", "I"),
+                ("He and me came.", "I"),
+                ("সে কখনো যায়নি কখনো।", ""),
+                ("আমি ইতিমধ্যে খেয়েছি ইতিমধ্যে।", ""),
+                ("তিনি সম্প্রতি এসেছেন সম্প্রতি।", ""),
+                ("আমি শীঘ্রই আসব শীঘ্রই।", ""),
+                ("সে ধীরে ধীরে হাঁটল ধীরে।", ""),
+                ("আমি জোরে জোরে পড়লাম জোরে।", ""),
+                ("সে চুপে চুপে এল চুপে।", ""),
+                ("তিনি বার বার বার বলেন।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He gave me a book.",
+                "He gave a book to me.",
+                "She bought a gift for me yesterday.",
+                "The price of this book is low.",
+                "This book is cheap.",
+                "I did my homework.",
+                "He passed the examination.",
+                "He passed in English.",
+                "I am in class five.",
+                "He and I went there.",
+                "She and I went.",
+                "সে কখনো যায়নি।",
+                "আমি ইতিমধ্যে খেয়েছি।",
+                "তিনি সম্প্রতি এসেছেন।",
+                "আমি শীঘ্রই আসব।",
+                "সে ধীরে ধীরে হাঁটল।",
+                "আমি অল্প অল্প পড়ি।",
+                "সে একটু একটু বোঝে।",
+                "তিনি প্রায় প্রায় আসেন।",
+                "তিনি বারবার বলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

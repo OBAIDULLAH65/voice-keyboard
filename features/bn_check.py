@@ -36025,6 +36025,81 @@ def _teaching_23z_issues(text, tokens):
                 and "experience" in lowers[:i]:
             _one(0, "", "three years' experience হয়।")
 
+    # --- round 44d SMALL: probe ~125 bn/en, most caught
+    # pre. Missed: gave to me a book, bought...gift
+    # trailing gift, price is cheap, homework work,
+    # examination...exam, passed in the examination,
+    # class five class, I and he / She and me subject;
+    # bn trailing কখনো/ইতিমধ্যে/সম্প্রতি/শীঘ্রই/
+    # ধীরে/জোরে/চুপে dup, বার বার বার triple.
+    # অল্প অল্প/একটু একটু/প্রায় প্রায় correct, untouched.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and w in ("কখনো", "ইতিমধ্যে",
+                              "সম্প্রতি", "শীঘ্রই",
+                              "ধীরে", "জোরে", "চুপে",
+                              "এখনো", "আগেই") \
+                    and w in words[:i]:
+                _one(0, "", "শেষে আবার নয়।")
+            if w == "বার" and _n(-1) == "বার" \
+                    and _n(-2) == "বার":
+                _one(0, "", "বারবার হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        lowers = [x.lower() for x in words]
+        if low == "to" and _n(-1) in (
+                "gave", "gives", "give", "sent",
+                "sends", "showed", "shows") \
+                and _n(1) in ("me", "him", "her",
+                              "us", "them") \
+                and _n(2) in ("a", "an", "the"):
+            _one(0, "", "gave me a book হয়।")
+        if last and low in ("gift", "exam", "class",
+                            "book", "letter") \
+                and (low in lowers[:i]
+                     or (low == "exam"
+                         and "examination"
+                         in lowers[:i])):
+            _one(0, "", "শেষে আবার নয়।")
+        if low in ("cheap", "costly") \
+                and "price" in lowers[:i]:
+            _one(0, "low" if low == "cheap"
+                 else "high",
+                 "The price is low হয়।")
+        if last and low == "work" \
+                and _n(-1) == "homework":
+            _one(0, "", "homework হয়।")
+        if low == "in" and _n(-1) in (
+                "passed", "passes") \
+                and _n(1) == "the" \
+                and _n(2) in ("examination",
+                              "exam", "test"):
+            _one(0, "", "passed the examination হয়।")
+        if low == "and" and i == 1 \
+                and _n(-1) == "i" \
+                and _n(1) in ("he", "she"):
+            _one(-1, _n(1).capitalize(),
+                 "He and I হয়।")
+            _one(1, "I", "He and I হয়।")
+        if low == "me" and _n(-1) == "and" \
+                and _n(-2) in ("he", "she") \
+                and _n(1) in ("went", "came", "are",
+                              "were", "go", "come"):
+            _one(0, "I", "She and I went হয়।")
+
     return issues
 
 
