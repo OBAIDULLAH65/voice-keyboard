@@ -20076,6 +20076,63 @@ def test_round40x_small_ref_esant():
         c.set_languages([])
 
 
+def test_round40y_medical_bigwriting_cycle3():
+    # Round 40y BIG-WRITING medical cycle3: hospital
+    # notice + discharge docs. Planted errors already
+    # caught top1 pre; FP fixes: correct অ্যানেসথেশিয়া/
+    # বেড/দন্ত family clean (bn_extra), respected-group
+    # plurals keep respectful future (মায়েরা টিকা
+    # নেবেন, সেবিকারা দেবেন; ছেলেরা খেলবেন still
+    # flags), object + সঙ্গে + আন/রাখ is adverbial
+    # (কার্ড সঙ্গে আনবেন; রহিম সঙ্গে যাবেন still flags).
+    c = get_checker()
+    try:
+        for bad, good in (("আগামি", "আগামী"),
+                          ("রোগি", "রোগী"),
+                          ("জর", "জ্বর"), ("কাসি", "কাশি"),
+                          ("গর্ভবতি", "গর্ভবতী"),
+                          ("ব্যাথা", "ব্যথা"),
+                          ("পরিক্ষা", "পরীক্ষা"),
+                          ("diabetis", "diabetes"),
+                          ("presure", "pressure"),
+                          ("outpaitent", "outpatient"),
+                          ("antiboitic", "antibiotic"),
+                          ("pregnent", "pregnant"),
+                          ("vacination", "vaccination"),
+                          ("headach", "headache"),
+                          ("emergancy", "emergency"),
+                          ("pharmecy", "pharmacy"),
+                          ("docter", "doctor"),
+                          ("paitent", "patient"),
+                          ("operasion", "operation")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in (
+                "হাসপাতাল বিজ্ঞপ্তি: আগামী সোমবার থেকে "
+                "বহির্বিভাগে রোগী দেখা হবে। রোগীরা টিকিট "
+                "কেটে অপেক্ষা করবেন। গর্ভবতী মায়েদের "
+                "জন্য আলাদা কক্ষ রয়েছে। অপারেশনের আগে "
+                "অ্যানেসথেশিয়া দেওয়া হয়। বেডে রোগী "
+                "আছেন, দন্ত বিভাগ খোলা আছে।",
+                "টিকা কর্মসূচি: মায়েরা টিকা কার্ড সঙ্গে "
+                "আনবেন। সেবিকারা নাম নথিভুক্ত করবেন। "
+                "চিকিৎসকরা পরামর্শ দেবেন। টাকা সঙ্গে "
+                "রাখুন।",
+                "Patients with diabetes should visit the "
+                "outpatient department. Pregnant women "
+                "must take vaccination on time. The "
+                "pharmacy will give you the medicine "
+                "after the doctor signs."):
+            assert not c.check(good), (good, c.check(good))
+        for bad, good in (("ছেলেরা খেলবেন।", "খেলবে"),
+                          ("তিনি রহিম সঙ্গে যাবেন।",
+                           "রহিমের")):
+            iss = c.check(bad)
+            assert iss and good in iss[0].suggestions, (bad, iss)
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
