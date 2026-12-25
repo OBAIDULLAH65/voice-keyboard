@@ -31781,11 +31781,8 @@ def _bn_en_extra_issues(text, tokens):
                               "literature"):
             _one(0, "children's",
                  "children's book হয়।")
-        if low == "story" and _n(1) in ("book",
-                                        "books"):
-            _span(0, 1, "storybook" if _n(1) == "book"
-                  else "storybooks",
-                  "এক শব্দে storybook হয়।")
+        # round 45k FP fix: story book(s) two words
+        # is correct standard English; not flagged.
         if low == "about" and _n(1) == "of" \
                 and _prev43c in ("is", "was", "are",
                                  "were"):
@@ -34164,6 +34161,18 @@ class BnEnChecker:
                               and i.lang == "bn"
                               and i.kind
                               == "subject-verb")]
+        # Round 45k FP fix: capitalised proper noun
+        # right after named/called (a village called
+        # Rampur) is a name, not a spelling error.
+        _named45k = {tokens[k + 1][1]
+                     for k in range(len(tokens) - 1)
+                     if tokens[k][0].lower() in (
+                         "named", "called")}
+        if _named45k:
+            issues = [i for i in issues
+                      if not (i.start in _named45k
+                              and i.kind == "spelling"
+                              and i.word[:1].isupper())]
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -39782,6 +39791,107 @@ def _teaching_23z_issues(text, tokens):
             _one45j(EN_VERBS.get(lw, "leads"),
                     "either/neither of-এর পরে "
                     "singular verb হয় (leads)।")
+
+    # --- round 45k BOOK cycle9 big-writing: en
+    # consists ten chapters -> consists of, sings
+    # very sweet -> sweetly; bn sadhu -ইয়া conjunctive
+    # mixed with cholito verb (গিয়া দেখলেন -> গিয়ে),
+    # honorific তার -> তাঁর (কবি তার কবিতায় বলেছেন),
+    # perfect+past same-stem dup (লিখেছেন লিখলেন).
+    # FP: proper noun after named/called not flagged.
+    _SADHU45k = {"গিয়া": "গিয়ে", "করিয়া": "করে",
+                 "বলিয়া": "বলে", "দেখিয়া": "দেখে",
+                 "হইয়া": "হয়ে", "লইয়া": "নিয়ে",
+                 "আসিয়া": "এসে", "খাইয়া": "খেয়ে",
+                 "পড়িয়া": "পড়ে", "লিখিয়া": "লিখে",
+                 "শুনিয়া": "শুনে", "বসিয়া": "বসে",
+                 "উঠিয়া": "উঠে", "চলিয়া": "চলে",
+                 "ধরিয়া": "ধরে", "রাখিয়া": "রেখে",
+                 "ভাবিয়া": "ভেবে", "কাঁদিয়া": "কেঁদে",
+                 "হাসিয়া": "হেসে", "দাঁড়াইয়া": "দাঁড়িয়ে"}
+    _ADV45k = {"sweet": "sweetly", "slow": "slowly",
+               "quick": "quickly",
+               "beautiful": "beautifully",
+               "nice": "nicely", "good": "well",
+               "clear": "clearly", "loud": "loudly",
+               "soft": "softly", "gentle": "gently",
+               "happy": "happily",
+               "careful": "carefully",
+               "quiet": "quietly", "neat": "neatly"}
+    _cholito45k = any(
+        (x.endswith(("লেন", "লাম", "লো", "বেন", "বো"))
+         and "িল" not in x and "ইল" not in x
+         and "িব" not in x)
+        for x in words)
+    _honor45k = any(
+        x.endswith(("ছেন", "লেন"))
+        and "িল" not in x and "ইল" not in x
+        for x in words)
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+
+        def _one45k(sug, expl, i=i, kind="grammar"):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], kind,
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        if lang == "bn":
+            if w in _SADHU45k and _cholito45k:
+                _one45k(_SADHU45k[w],
+                        "চলিত বাক্যে গিয়ে/করে হয়, "
+                        "সাধু গিয়া/করিয়া নয়।",
+                        kind="sadhu-cholito")
+            elif w == "তার" and _honor45k and any(
+                    x in ("কবি", "শিক্ষক",
+                          "লেখক", "ডাক্তার", "স্যার",
+                          "ম্যাডাম", "অধ্যাপক", "সাহিত্যিক",
+                          "ঔপন্যাসিক", "গল্পকার")
+                    for x in words[:i]):
+                _one45k("তাঁর",
+                        "সম্মানিত ব্যক্তির ক্ষেত্রে "
+                        "তাঁর হয়।")
+            elif i and w.endswith(("লেন", "লাম", "লো")) \
+                    and "িল" not in w:
+                _prev45k = words[i - 1]
+                for _ps in ("েছেন", "েছি", "েছো", "েছে"):
+                    if _prev45k.endswith(_ps):
+                        _stem_p = _prev45k[:-len(_ps)]
+                        _stem_w = w[:-3] if w.endswith(
+                            ("লেন", "লাম")) else w[:-2]
+                        if _stem_w == "গে":
+                            _stem_w = "গ"
+                        if _stem_p and _stem_p == _stem_w:
+                            _one45k("",
+                                    "একই ক্রিয়া দুবার "
+                                    "হয় না।")
+                        break
+            continue
+        if lw in ("consists", "consist", "consisted") \
+                and nxt in ("a", "an", "the", "one",
+                            "two", "three", "four",
+                            "five", "six", "seven",
+                            "eight", "nine", "ten",
+                            "many", "several", "few"):
+            _one45k(lw + " of",
+                    "consists of হয়।")
+        elif lw in _ADV45k and lp in ("very", "so",
+                                      "too") and lp2 in (
+                "sings", "sing", "plays", "play",
+                "speaks", "speak", "writes", "write",
+                "reads", "read", "dances", "dance",
+                "runs", "run", "walks", "walk",
+                "talks", "talk", "sang", "spoke",
+                "wrote", "danced"):
+            _one45k(_ADV45k[lw],
+                    "ক্রিয়ার পরে adverb হয় "
+                    "(sings sweetly)।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
