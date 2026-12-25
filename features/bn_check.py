@@ -40157,6 +40157,106 @@ def _teaching_23z_issues(text, tokens):
             _one45m("with",
                     "lodged a complaint with হয়।")
 
+    # --- round 45n SMALL: en already/just + definite
+    # past time (drop already/just), used to could,
+    # a lot of works, a coward/miser/fool + person noun,
+    # hardly/never double negative, more re-verb+again.
+    # bn perfect + গতকাল is correct bn, left alone.
+    _RE45n = {"retyped", "retype", "reprinted",
+              "resubmitted", "rechecked", "repacked",
+              "repainted", "refilled", "recharged",
+              "reinstalled", "reuploaded",
+              "redownloaded", "rebooked",
+              "rescheduled", "rearranged",
+              "recalculated", "remeasured",
+              "reweighed", "resealed", "relabelled",
+              "relabeled", "reissued"}
+    _past45n = any(
+        x.lower() == "yesterday" or (
+            x.lower() == "last" and j + 1 < len(words)
+            and words[j + 1].lower() in (
+                "night", "week", "month", "year",
+                "evening", "monday", "tuesday",
+                "wednesday", "thursday", "friday",
+                "saturday", "sunday"))
+        for j, x in enumerate(words))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        low = [x.lower() for x in words]
+        lp = low[i - 1] if i else ""
+        lp2 = low[i - 2] if i > 1 else ""
+        nxt = low[i + 1] if i + 1 < len(tokens) else ""
+        nxt2 = low[i + 2] if i + 2 < len(tokens) else ""
+
+        def _one45n(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        def _span45n(sug, expl, i=i):
+            t0, t1 = tokens[i], tokens[i + 1]
+            if not any(x.start < t1[2]
+                       and x.end > t0[1]
+                       for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t0[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            # তারা তারা (various people) is correct
+            # reduplication, left alone.
+            continue
+        if lang != "en":
+            continue
+        if lw in ("already", "just") and _past45n \
+                and not (lw == "just" and nxt in
+                         ("yesterday", "last")) \
+                and lp not in ("by", "before") \
+                and not any(x in ("have", "has", "had")
+                            for x in low):
+            _one45n("", "yesterday/last night থাকলে "
+                    "already/just লাগে না।")
+        elif lw == "could" and lp == "to" \
+                and lp2 == "used":
+            _one45n("be able to",
+                    "used to be able to হয়, "
+                    "used to could নয়।")
+        elif lw == "works" and lp == "of" \
+                and lp2 in ("lot", "lots") \
+                and nxt != "of" and nxt in (
+                    "today", "tomorrow", "pending",
+                    "left", "to", "now", ""):
+            _one45n("work", "a lot of work হয়, "
+                    "works নয়।")
+        elif lw in ("coward", "miser", "fool") \
+                and lp in ("a", "an") and nxt in (
+                    "man", "woman", "boy", "girl",
+                    "person", "lady", "gentleman"):
+            _one45n({"coward": "cowardly",
+                     "miser": "miserly",
+                     "fool": "foolish"}[lw],
+                    "cowardly/foolish man হয়।")
+        elif lw == "hardly" and nxt in (
+                "cannot", "can't", "couldn't"):
+            _span45n("can hardly" if nxt != "couldn't"
+                     else "could hardly",
+                     "can hardly হয়, hardly "
+                     "cannot নয়।")
+        elif lw in ("never", "hardly", "scarcely") \
+                and nxt in ("hardly", "scarcely",
+                            "never") and lw != nxt:
+            _span45n("hardly ever",
+                     "hardly ever হয়।")
+        elif lw == "again" and nxt != "and" and any(
+                x in _RE45n
+                for x in low[max(0, i - 5):i]):
+            _one45n("", "re-verb-এর পরে again "
+                    "লাগে না।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
