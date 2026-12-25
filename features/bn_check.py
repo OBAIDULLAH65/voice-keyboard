@@ -7299,7 +7299,9 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("comprise", "of"): "", ("comprises", "of"): "",
     ("depends", "in"): "on", ("depended", "in"): "on",
     ("interested", "for"): "in", ("afraid", "from"): "of",
-    ("proud", "from"): "of", ("different", "with"): "from",
+    ("proud", "from"): "of", ("proud", "on"): "of",
+    ("fond", "to"): "of", ("cruel", "with"): "to",
+    ("rude", "with"): "to", ("different", "with"): "from",
     ("depend", "of"): "on", ("depends", "of"): "on",
     ("suffer", "by"): "from", ("suffers", "by"): "from",
     # Round 4 ESL preposition pairs (guarded contexts in rules).
@@ -31080,6 +31082,70 @@ def _bn_en_extra_issues(text, tokens):
             if w in _shat42y:
                 _one(0, _shat42y[w],
                      "প্রচলিত রূপ " + _shat42y[w] + "।")
+
+    # --- round 42z small: responsible to + thing ->
+    # for (responsible to a person stays), be used to
+    # smoke -> smoking (smoke noun ambiguity missed it;
+    # past-habit used to smoke stays), confident to +
+    # verb -> confident of + gerund (confident enough
+    # to / confident that stay); bn খাইছো->খেয়েছ,
+    # যাইছো->গিয়েছ (wrong top suggestions before).
+    # EN_PREP_FIX: proud on->of, fond to->of,
+    # cruel/rude with->to.
+    _ger42z = {
+        "win": "winning", "pass": "passing",
+        "succeed": "succeeding", "get": "getting",
+        "do": "doing", "achieve": "achieving",
+        "complete": "completing", "finish": "finishing",
+        "score": "scoring", "qualify": "qualifying"}
+    _thing42z = {
+        "damage", "mistake", "accident", "error",
+        "delay", "loss", "failure", "problem",
+        "result", "outcome", "situation", "action",
+        "decision", "work", "task", "project"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "en":
+            if low == "responsible" and _n(1) == "to" \
+                    and ((_n(2) in ("the", "this", "that",
+                                     "a", "an")
+                          and _n(3) in _thing42z)
+                         or _n(2) in _thing42z):
+                _one(1, "for",
+                     "বস্তু/ঘটনার দায়িত্ব বোঝালে "
+                     "responsible for বসে।")
+            if low in ("am", "is", "are", "was", "were") \
+                    and _n(1) == "used" and _n(2) == "to" \
+                    and _n(3) == "smoke":
+                _one(3, "smoking",
+                     "be used to-এর পরে verb+ing বসে: "
+                     "used to smoking।")
+            if low == "confident" and _n(1) == "to" \
+                    and _n(2) in _ger42z:
+                t1 = tokens[i+1]; t2 = tokens[i+2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", "en",
+                    ["of " + _ger42z[_n(2)]],
+                    severity="warning",
+                    explanation="confident of + verb-ing "
+                                "বসে।"))
+        elif lang == "bn":
+            _fix42z = {"খাইছো": "খেয়েছ",
+                       "যাইছো": "গিয়েছ"}
+            if w in _fix42z:
+                _one(0, _fix42z[w],
+                     "প্রমিত রূপ " + _fix42z[w] + "।")
 
     return issues
 
