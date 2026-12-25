@@ -22656,6 +22656,93 @@ def test_round42z_small():
         c.set_languages([])
 
 
+def test_round43a_education_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She passed in the SSC examination.", ""),
+                ("She obtained full mark in mathematics.",
+                 "marks"),
+                ("He secured highest mark in the class.",
+                 "marks"),
+                ("He got more mark than me.", "marks"),
+                ("The teacher gave us a home work.",
+                 "homework"),
+                ("Submit the assignment within tomorrow.",
+                 "by"),
+                ("He failed in English subject.", ""),
+                ("She is weak in mathematics subject.", ""),
+                ("She is expert in computer.", "computers"),
+                ("The result will publish next week.",
+                 "be published"),
+                ("Students are requested to present in "
+                 "the class.", "be present"),
+                ("He admitted into Dhaka University.",
+                 "was admitted to"),
+                ("They admitted into the college.",
+                 "were admitted to"),
+                ("She gave a speech in the function.",
+                 "at"),
+                ("He delivered lecture on history.",
+                 "a lecture"),
+                ("He asked a question to the teacher.",
+                 "of"),
+                ("She answered to the question.", ""),
+                ("He gave exam yesterday.",
+                 "took the exam"),
+                ("He passed away the exam.", ""),
+                ("He came first position in the class.",
+                 ""),
+                ("She stood second position.", ""),
+                ("She got admitted in class six.", "to"),
+                ("She reads in a girls school.", "girls'"),
+                ("A boys school is near our house.",
+                 "boys'"),
+                ("He is a student of science group.",
+                 "the science"),
+                ("She chose arts group in college.",
+                 "the arts")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "She passed the SSC examination.",
+                "He passed in English.",
+                "She obtained full marks in mathematics.",
+                "The highest mark was ninety.",
+                "Homework is done.",
+                "Submit it within two days.",
+                "He failed in English.",
+                "English is my favourite subject.",
+                "She is an expert in computers.",
+                "The result will be published next week.",
+                "We will publish the result next week.",
+                "Students are requested to be present "
+                "in the class.",
+                "He was admitted to Dhaka University.",
+                "He admitted to the crime.",
+                "She gave a speech at the function.",
+                "He delivered a lecture on history.",
+                "He asked the teacher a question.",
+                "She answered the question.",
+                "The teacher gave an exam yesterday.",
+                "He passed away last year.",
+                "He came first in the class.",
+                "She got admitted to class six.",
+                "She reads in a girls' school.",
+                "He is a student of the science group.",
+                "Science group students sit here.",
+                "She learned the poem by rote.",
+                "শিক্ষক আমাদের বাড়ির কাজ দিয়েছেন।",
+                "সে পরীক্ষায় প্রথম স্থান অধিকার করেছে।",
+                "অনুগ্রহপূর্বক আমাকে ছুটি মঞ্জুর করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

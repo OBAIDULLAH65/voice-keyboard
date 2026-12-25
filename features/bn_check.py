@@ -31147,6 +31147,168 @@ def _bn_en_extra_issues(text, tokens):
                 _one(0, _fix42z[w],
                      "প্রমিত রূপ " + _fix42z[w] + "।")
 
+    # --- round 43a BIG-WRITING education cycle6: en
+    # full/highest mark->marks, a home work->homework,
+    # within tomorrow->by, failed/weak in X subject drop
+    # subject, expert in computer->computers, result will
+    # publish->be published, requested to present->be
+    # present, pronoun admitted into->was admitted to
+    # (admitted into evidence / admitted to a crime stay),
+    # speech in the function->at, delivered lecture->a
+    # lecture, asked a question to->of, answered to the
+    # question drop to, gave exam->took the exam, passed
+    # away the exam drop away, came first position drop
+    # position, got admitted in->to, girls/boys school->
+    # girls'/boys', of/chose science/arts group->the
+    # group, passed in the examination drop in; rote in
+    # en_extra (by rote was flagged wrote).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        if lang != "en":
+            continue
+        _prev43a = words[i-1].lower() if i else ""
+        if low in ("full", "highest", "more",
+                   "less") and _n(1) == "mark" \
+                and _n(2) in ("in", "on", "for", "than",
+                              "of", ""):
+            _one(1, "marks",
+                 "নম্বর বোঝালে marks বহুবচন হয়।")
+        if low in ("a", "the", "my", "our", "your",
+                   "his", "her") and _n(1) == "home" \
+                and _n(2) == "work":
+            _span(1, 2, "homework",
+                  "homework এক শব্দে লেখা হয়।")
+        if low == "within" and _n(1) in (
+                "tomorrow", "today", "tonight"):
+            _one(0, "by",
+                 "নির্দিষ্ট দিনের মধ্যে বোঝালে by বসে।")
+        if low == "subject" and _prev43a in (
+                "english", "bangla", "bengali",
+                "mathematics", "maths", "math",
+                "science", "history", "geography",
+                "physics", "chemistry", "biology",
+                "accounting", "economics") \
+                and i >= 3 and words[i-2].lower() in (
+                "in", "at") and words[i-3].lower() \
+                in ("failed", "fail", "weak", "good",
+                    "poor", "strong"):
+            _drop(0, "বিষয়ের নামের পরে subject লাগে না।")
+        if low == "expert" and _n(1) == "in" \
+                and _n(2) == "computer" \
+                and _n(3) in ("", "and", "but"):
+            _one(2, "computers",
+                 "expert in computers হয়।")
+        if low == "will" and _n(1) in (
+                "publish", "announce", "declare") \
+                and _prev43a in ("result", "results",
+                                 "list", "notice"):
+            _one(1, {"publish": "be published",
+                     "announce": "be announced",
+                     "declare": "be declared"}[_n(1)],
+                 "ফলাফল প্রকাশিত হবে: will be "
+                 "published।")
+        if low == "to" and _n(1) == "present" \
+                and _prev43a in ("requested", "asked",
+                                 "told", "required"):
+            _one(1, "be present",
+                 "উপস্থিত থাকতে be present হয়।")
+        if low in ("he", "she", "i", "we", "they",
+                   "you") and _n(1) == "admitted" \
+                and _n(2) == "into" \
+                and _n(3) not in ("evidence", ""):
+            _span(1, 2, "was admitted to"
+                  if low in ("he", "she", "i")
+                  else "were admitted to",
+                  "ভর্তি হওয়া বোঝালে was admitted "
+                  "to হয়।")
+        if low in ("speech", "lecture") \
+                and _n(1) == "in" and _n(2) == "the" \
+                and _n(3) in ("function", "programme",
+                              "program", "ceremony",
+                              "meeting", "seminar"):
+            _one(1, "at",
+                 "অনুষ্ঠানে বক্তৃতা: at the function।")
+        if low in ("delivered", "delivers", "gave",
+                   "gives") and _n(1) == "lecture":
+            _one(1, "a lecture",
+                 "lecture-এর আগে a বসে।")
+        if low == "question" and _n(1) == "to" \
+                and _n(2) in ("the", "a", "our", "my") \
+                and _prev43a in ("a", "one", "this",
+                                 "that"):
+            _one(1, "of",
+                 "ask a question of someone হয়।")
+        if low in ("answered", "answers", "answer") \
+                and _n(1) == "to" and _n(2) in (
+                "the", "this", "that", "my", "his",
+                "her", "your"):
+            _drop(1, "answer-এর পরে to বসে না।")
+        if low in ("he", "she", "i", "we", "they") \
+                and _n(1) == "gave" and _n(2) in (
+                "exam", "examination"):
+            _span(1, 2, "took the " + _n(2),
+                  "পরীক্ষা দেওয়া বোঝালে took the "
+                  "exam হয়।")
+        if low == "passed" and _n(1) == "away" \
+                and _n(2) in ("the", "his", "her",
+                              "my", "this"):
+            _drop(1, "পরীক্ষায় পাস বোঝালে passed-ই "
+                     "যথেষ্ট, away মানে মারা যাওয়া।")
+        if low in ("came", "stood", "got") \
+                and _n(1) in ("first", "second",
+                              "third") \
+                and _n(2) == "position":
+            _drop(2, "came first-ই যথেষ্ট, position "
+                     "লাগে না।")
+        if low == "admitted" and _n(1) == "in" \
+                and _prev43a == "got":
+            _one(1, "to",
+                 "got admitted to হয়।")
+        if low in ("girls", "boys") \
+                and _n(1) == "school" \
+                and text[en:en+1] != "'":
+            _one(0, low + "'",
+                 "girls' school / boys' school "
+                 "লেখা হয়।")
+        if low in ("science", "arts", "commerce",
+                   "humanities") and _n(1) == "group" \
+                and _prev43a in ("of", "chose",
+                                 "choose", "in",
+                                 "joined", "took"):
+            _one(0, "the " + low,
+                 "the science group এভাবে the বসে।")
+        if low == "passed" and _n(1) == "in" \
+                and _n(2) == "the" and _n(4) in (
+                "examination", "exam"):
+            _drop(1, "passed the examination হয়, "
+                     "in লাগে না।")
+
     return issues
 
 
