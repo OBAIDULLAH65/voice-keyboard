@@ -11142,7 +11142,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _prev20.endswith(tuple(
                         _norm_bn(x) for x in (
                             "জন", "টি", "টা", "খানা"))) \
-                    and (_prev20 in _SUBJ20 or _bpos20 == 1)
+                    and (_prev20 in _SUBJ20 or _bpos20 == 1) \
+                    and _prev20 not in {_norm_bn(x) for x in (
+                        # 45l FP fix: quantifier + animate noun
+                        # is the subject (সব/অনেক/সকল ছাত্র
+                        # পরীক্ষা দিয়েছে), not a recipient.
+                        "সব", "সকল", "সমস্ত", "অনেক", "বহু",
+                        "প্রতিটি", "প্রত্যেক", "কয়েকজন",
+                        "কোনো", "কোন", "প্রতি")}
                 # 38y: a comma/দাঁড়ি before this noun starts
                 # a new clause; its subject is not a recipient
                 # (মা জ্বরে আক্রান্ত, ডাক্তার বলেছেন ...).
@@ -39903,6 +39910,111 @@ def _teaching_23z_issues(text, tokens):
             _one45k(_ADV45k[lw],
                     "ক্রিয়ার পরে adverb হয় "
                     "(sings sweetly)।")
+
+    # --- round 45l SMALL: en re-verb + again redundancy
+    # (restarted ... again -> drop again), in the last
+    # night -> last night, at the morning -> in the
+    # morning (final position only; at the morning
+    # assembly is correct); bn colloquial নাই -> নেই,
+    # verb + নাই -> verbনি (খাই নাই -> খাইনি). FP fix
+    # above: সব/অনেক/সকল + animate noun subject no
+    # longer flagged as ditransitive recipient.
+    _RE45l = set()
+    for _b45l in ("restart", "reopen", "reread", "redo",
+                  "remake", "retake", "recheck",
+                  "rewrite", "rebuild", "rejoin",
+                  "revisit", "replay", "reprint",
+                  "resend", "reapply", "retype",
+                  "rearrange", "recalculate"):
+        _RE45l |= {_b45l, _b45l + "s", _b45l + "ed",
+                   _b45l + "ing"}
+    _RE45l |= {"rewrote", "rebuilt", "redid", "remade",
+               "retook", "resent"}
+    _VERB45l = {
+        "আসি", "আসে", "আসেন", "আসো", "যাই", "যায়",
+        "যান", "যাও", "খাই", "খায়", "খান", "খাও",
+        "করি", "করে", "করেন", "করো", "দেখি", "দেখে",
+        "দেখেন", "দেখো", "শুনি", "শোনে", "বলি", "বলে",
+        "বলেন", "পড়ি", "পড়ে", "লিখি", "লেখে", "বসি",
+        "বসে", "উঠি", "ওঠে", "চলি", "চলে", "ধরি",
+        "ধরে", "রাখি", "রাখে", "জানি", "জানে", "বুঝি",
+        "বোঝে", "পাই", "পায়", "দিই", "দেয়", "নিই",
+        "নেয়", "হই", "হয়", "হন", "থাকি", "থাকে",
+        "ঘুমাই", "ঘুমায়", "খেলি", "খেলে", "হাসি",
+        "হাসে", "কাঁদি", "কাঁদে", "দাঁড়াই", "দাঁড়ায়",
+        "শিখি", "শেখে", "ভাবি", "ভাবে", "চাই", "চায়",
+        "পারি", "পারে"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1] if i else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+
+        def _one45l(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if w == "নাই" and lp and not lp.endswith(
+                    ("লেন", "লাম", "ছে", "ছেন", "ছি")) \
+                    and not (
+                        # tag question কেউ আসে নাই, না?
+                        # is accepted colloquial (43t).
+                        i + 1 < len(tokens)
+                        and words[i + 1] == "না"
+                        and "," in text[en:tokens[i + 1][1]]):
+                if lp in _VERB45l:
+                    t0, t1 = tokens[i - 1], tokens[i]
+                    if not any(x.start == t0[1]
+                               for x in issues):
+                        issues.append(_issue(
+                            t0[1], t1[2],
+                            text[t0[1]:t1[2]], "grammar",
+                            "bn", [lp + "নি"],
+                            severity="warning",
+                            explanation="প্রমিত রূপে "
+                            "খাইনি/আসেনি হয়, খাই নাই নয়।"))
+                else:
+                    _one45l("নেই",
+                            "প্রমিত রূপে নেই হয়, "
+                            "নাই নয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "again" and nxt != "and" and any(
+                x.lower() in _RE45l
+                for x in words[max(0, i - 5):i]):
+            _one45l("", "re-verb-এর পরে again "
+                        "লাগে না।")
+        elif lw == "in" and nxt == "the" and \
+                i + 3 < len(tokens) and \
+                words[i + 2].lower() == "last" and \
+                words[i + 3].lower() == "night" and \
+                (i + 4 >= len(tokens)
+                 or words[i + 4].lower() != "of"):
+            t0, t1 = tokens[i], tokens[i + 1]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", "en", [""],
+                    severity="warning",
+                    explanation="last night হয়, "
+                    "in the last night নয়।"))
+        elif lw == "at" and nxt == "the" and \
+                i + 2 < len(tokens) and \
+                words[i + 2].lower() in (
+                    "morning", "evening",
+                    "afternoon") and (
+                    i + 3 >= len(tokens)
+                    or words[i + 3].lower() in (
+                        "and", "but", "then",
+                        "yesterday", "today",
+                        "tomorrow")):
+            _one45l("in", "in the morning হয়।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.

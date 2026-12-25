@@ -26590,3 +26590,42 @@ def test_round45k_book_cycle9():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She restarted the computer again.",
+                "He reopened the shop again.",
+                "Please reread the page again.",
+                "I will redo the work again.",
+                "She rewrote the letter again.",
+                "He came in the last night.",
+                "She will come at the morning.",
+                "আমি খাই নাই।",
+                "এখনো সে আসে নাই।",
+                "তিনি আসেন নাই।",
+                "টাকা নাই।",
+                "সময় নাই।",
+                "শিক্ষক ছাত্র বইটি দিলেন।",
+                "আমি বইটি সব ছাত্র দিলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "She restarted the computer.",
+                "He opened the shop again.",
+                "Please read the page again.",
+                "He came last night.",
+                "In the last night of Ramadan, we prayed.",
+                "She will come in the morning.",
+                "He spoke at the morning assembly.",
+                "আমি খাইনি।",
+                "এখনো সে আসেনি।",
+                "টাকা নেই।",
+                "সব ছাত্র পরীক্ষা দিয়েছে।",
+                "অনেক ছাত্র পরীক্ষা দিয়েছে।",
+                "সকল ছাত্রী পরীক্ষা দিয়েছে।",
+                "আমি বইটি সব ছাত্রকে দিলাম।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
