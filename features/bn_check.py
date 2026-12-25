@@ -4371,6 +4371,12 @@ BN_KNOWN_MISSPELLINGS = {
     # অনূদিত->অনুদিত map spoiled the standard form, removed.
     "উপন্যাসিক": "ঔপন্যাসিক", "উৎসর্গীত": "উৎসর্গীকৃত",
     "অনুবাদিত": "অনূদিত", "আত্মজীবনি": "আত্মজীবনী",
+    # Round 39h: ড়/ঢ় written র, র-form nonsense (বর/পরা/করা/
+    # তারা/সারা/হার/চুরি valid words, never mapped).
+    "গার": "গাঢ়", "দৃর": "দৃঢ়", "মূর": "মূঢ়", "আরাই": "আড়াই",
+    "ঝর": "ঝড়", "গরা": "গড়া", "রূর": "রূঢ়", "প্রৌর": "প্রৌঢ়",
+    "জরতা": "জড়তা", "নিগূর": "নিগূঢ়", "মূরতা": "মূঢ়তা",
+    "গারতর": "গাঢ়তর",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6656,7 +6662,7 @@ EN_KNOWN_MISSPELLINGS = {
     # Round 39f: wrong top1 pre (since).
     "sence": "sense",
     # Round 39g (book/literature): unflagged pre.
-    "authour": "author",
+    "authour": "author", "rembering": "remembering",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",

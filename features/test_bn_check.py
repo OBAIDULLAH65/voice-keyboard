@@ -18436,6 +18436,31 @@ def test_teaching_2026_12_39g_book_literature():
     finally:
         c.set_languages([])
 
+def test_round39h_r_for_dh():
+    """Round 39h small: ড়/ঢ় written র where র-form nonsense;
+    valid বর/পরা/করা/তারা never mapped; correct মড়া/গোড়া/
+    গরুড়/অজড়/সমূঢ় clean (bn_extra FP fixes)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        for wrong, right in [
+                ("গার", "গাঢ়"), ("দৃর", "দৃঢ়"), ("মূর", "মূঢ়"),
+                ("আরাই", "আড়াই"), ("ঝর", "ঝড়"), ("গরা", "গড়া"),
+                ("রূর", "রূঢ়"), ("প্রৌর", "প্রৌঢ়"),
+                ("জরতা", "জড়তা"), ("নিগূর", "নিগূঢ়"),
+                ("মূরতা", "মূঢ়তা"), ("গারতর", "গাঢ়তর"),
+                ("rembering", "remembering")]:
+            iss = c.check(wrong)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == _norm_bn(right), \
+                (wrong, iss)
+        for good in ("মড়া গোড়া গরুড় অজড় সমূঢ় গাঢ় দৃঢ় আড়াই ঝড়",
+                     "বর পরা করা তারা সারা হার চুরি"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
