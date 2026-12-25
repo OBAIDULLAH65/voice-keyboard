@@ -21511,6 +21511,68 @@ def test_round42h_small():
     finally:
         c.set_languages([])
 
+def test_round42i_book_cycle5():
+    # Round 42i BIG-WRITING book/literature cycle5:
+    # be+very+interestingly, the chapter one, in first
+    # person, for three times, most interestingest,
+    # translate in Bengali, author born / book published
+    # without be, Readers waits / Children loves, bn
+    # আবৃতি; FP ছোটগল্প/পদ্য, characters in the novel
+    # are, love picture books, a poetry book.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The story was very interestingly.",
+                 "interesting"),
+                ("In the chapter one, the hero returns.",
+                 ""),
+                ("She narrated it in first person.",
+                 "in the"),
+                ("I have read it for three times.", ""),
+                ("This is the most interestingest story.",
+                 "most interesting"),
+                ("This is the most happiest day.",
+                 "happiest"),
+                ("He translated the novel in Bengali.",
+                 "into"),
+                ("The author born in a small village.",
+                 "was born"),
+                ("Her first book published in 1990.",
+                 "was published"),
+                ("Readers waits for his next book.",
+                 "wait"),
+                ("Children loves picture books.", "love"),
+                ("Students reads story books.", "read"),
+                ("তিনি কবিতা আবৃতি করলেন।", "আবৃত্তি")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "The story was beautifully written.",
+                "The first chapter is short.",
+                "In the first person, she tells it.",
+                "He waited for three hours.",
+                "This is the happiest day.",
+                "She translated the novel into Hindi.",
+                "A child born in Dhaka can apply.",
+                "The man born in Dhaka is a poet.",
+                "A book published in 1990 won a prize.",
+                "The book was published in 1990.",
+                "Readers wait for his next book.",
+                "Children love picture books.",
+                "The characters in the novel are real.",
+                "The books on the table are mine.",
+                "She is reading a poetry book.",
+                "News travels fast.",
+                "Most students read books.",
+                "তিনি কবিতা আবৃত্তি করলেন।",
+                "তিনি ছোটগল্প লিখতে ভালোবাসতেন।",
+                "তিনি গদ্য ও পদ্য দুটোই লিখেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

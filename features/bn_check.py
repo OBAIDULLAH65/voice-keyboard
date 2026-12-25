@@ -17089,7 +17089,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "application", "tool", "platform",
                         "service", "solution", "business",
                         "shop", "store", "market", "job",
-                        "career", "course", "degree", "job")):
+                        "career", "course", "degree", "job",
+                        # round 42i book: a poetry book /
+                        # a furniture shop compound heads
+                        "book", "novel", "collection",
+                        "anthology", "class", "lesson",
+                        "teacher", "student", "room",
+                        "factory", "worker", "maker")):
             issues.append(_issue(
                 start, end, w, "uncountable",
                 "en", [_cap("some")], severity="warning"))
@@ -17281,6 +17287,23 @@ def _rule_issues(text: str, tokens, strict: bool,
                     ("ss", "us", "is"))
                 and low not in EN_PLURAL_WAS_GUARD
                 and low not in _COLLECTIVE)
+            # Round 42i book FP: plural head + prep phrase
+            # (The characters in the novel are / The books
+            # on the table are) - the singular noun right
+            # before are/have is not the subject.
+            _prep_plural42i = False
+            if nlow in ("are", "have") and idx >= 3:
+                _back42i = [t[0].lower() for t in
+                            tokens[max(0, idx - 5):idx]]
+                for _k42i in range(len(_back42i) - 1):
+                    if _back42i[_k42i + 1] in (
+                            "in", "on", "at", "of", "from",
+                            "with", "under", "behind") and (
+                            _back42i[_k42i] in _IRREG_PLURAL
+                            or (_back42i[_k42i].endswith("s")
+                                and not _back42i[_k42i].endswith(
+                                    ("ss", "us", "is")))):
+                        _prep_plural42i = True
             if _plural and nlow in ("is", "has"):
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
@@ -17395,6 +17418,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                     [EN_VERBS[nlow]]))
             elif not _plural and low not in _COLLECTIVE \
                     and nlow in ("are", "have") \
+                    and not _prep_plural42i \
                     and not low.endswith("s"):
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
@@ -17875,7 +17899,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "took", "take", "takes", "made", "make",
                    "makes", "wrote", "write", "writes", "read",
                    "reads", "like", "likes", "love", "loves") \
-                and nlow in _EN_COUNTABLE:
+                and nlow in _EN_COUNTABLE and not (
+                    # round 42i: love picture books /
+                    # read story books compound plural
+                    _alow.endswith("s") and not _alow.endswith(
+                        ("ss", "us", "is")) and len(_alow) > 2):
             _art = "an" if nlow[:1] in "aeiou" else "a"
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "article", "en",
@@ -18852,6 +18880,148 @@ def _rule_issues(text: str, tokens, strict: bool,
                      in ".!?\n"):
             _r22("avail yourself of", kind="grammar",
                  s0=start, e0=end)
+        # Round 42i book/literature cycle5: be+very+
+        # interestingly (sentence-final), the chapter one,
+        # in first person, for three times, most
+        # interestingest, translate in Bengali, author
+        # born / book published (no be, sentence-final
+        # phrase), plural subject + 3sg verb without a
+        # determiner (Readers waits, Children loves).
+        _adv42i = {"interestingly": "interesting",
+                   "excitingly": "exciting",
+                   "beautifully": "beautiful",
+                   "wonderfully": "wonderful",
+                   "excellently": "excellent",
+                   "nicely": "nice", "greatly": "great",
+                   "famously": "famous"}
+        if low in ("am", "is", "are", "was", "were") \
+                and nlow in ("very", "so", "really") \
+                and _alow in _adv42i and (
+                    idx + 3 >= len(tokens) or text[
+                        tokens[idx + 2][2]:tokens[idx + 3][1]
+                        ].strip()[:1] in ".!?"):
+            _r22(_adv42i[_alow], kind="grammar",
+                 s0=tokens[idx + 2][1],
+                 e0=tokens[idx + 2][2])
+        if low == "the" and nlow in (
+                "chapter", "page", "part", "volume",
+                "section") and (_alow in (
+                    "one", "two", "three", "four", "five",
+                    "six", "seven", "eight", "nine", "ten")
+                or _alow.isdigit()):
+            _r22("", kind="grammar",
+                 s0=start, e0=prev_end(text, nxt))
+        if low == "in" and nlow in (
+                "first", "second", "third") \
+                and _alow == "person":
+            _r22("in the", kind="grammar", s0=start, e0=end)
+        if low == "for" and nlow in (
+                "two", "three", "four", "five", "six",
+                "seven", "eight", "nine", "ten", "many",
+                "several") and _alow == "times" \
+                and _plow not in ("stands", "stand", ""):
+            _r22("", kind="grammar",
+                 s0=prev_end(text, (w, start, end, lang)),
+                 e0=end)
+        if low == "most" and nlow.endswith("est") \
+                and nlow not in EN_SUPERLATIVES \
+                and len(nlow) > 6:
+            _stem42i = nlow[:-3]
+            if _stem42i in ("interesting", "exciting",
+                            "beautiful", "wonderful",
+                            "important", "difficult",
+                            "popular", "famous"):
+                _r22("most " + _stem42i, kind="grammar",
+                     s0=start, e0=nxt[2])
+            elif _stem42i.endswith("i") or _stem42i in (
+                    "big", "tall", "small", "great",
+                    "young", "old", "rich", "poor",
+                    "strong", "weak", "fast", "slow",
+                    "hard", "easy", "happy", "sad"):
+                _r22(nlow, kind="grammar",
+                     s0=start, e0=nxt[2])
+        if low == "in" and nlow in (
+                "bengali", "english", "hindi", "urdu",
+                "arabic", "french", "german", "spanish",
+                "italian", "russian", "chinese",
+                "japanese", "korean", "persian",
+                "sanskrit", "tamil", "telugu", "marathi",
+                "punjabi", "gujarati", "malayalam",
+                "kannada", "oriya", "assamese",
+                "portuguese", "dutch", "turkish") and any(
+                t[0].lower() in (
+                    "translate", "translates", "translated",
+                    "translating", "translation")
+                for t in tokens[max(0, idx - 5):idx]):
+            _r22("into", kind="preposition")
+        _rest42i = [t[0].lower()
+                    for t in tokens[idx + 1:]]
+        _sent_rest42i = []
+        for _t42i in tokens[idx + 1:]:
+            if re.search(r"[.!?।]",
+                         text[(tokens[idx][2] if not
+                               _sent_rest42i else
+                               _sent_rest42i[-1][2]):_t42i[1]]):
+                break
+            _sent_rest42i.append(_t42i)
+        if low == "born" and _plow in (
+                "author", "writer", "poet", "he", "she",
+                "man", "woman", "boy", "girl", "child",
+                "king", "queen", "singer", "artist",
+                "scientist", "leader", "actor",
+                "actress") and idx >= 2 and tokens[
+                    idx - 2][0].lower() in (
+                    "the", "this", "that", "his", "her",
+                    "our", "their") and len(
+                    _sent_rest42i) <= 5 and not any(
+                    t[0].lower() in (
+                        "is", "was", "are", "were", "has",
+                        "have", "had", "wrote", "lives",
+                        "lived", "became", "died")
+                    for t in _sent_rest42i):
+            _r22("was born", kind="grammar")
+        if low == "published" and _plow in (
+                "book", "novel", "story", "poem",
+                "collection", "volume", "edition",
+                "work", "biography", "play", "essay") \
+                and idx >= 2 and tokens[idx - 2][0].lower(
+                    ) not in ("a", "an", "was", "were",
+                              "is", "are", "been", "be",
+                              "got") and len(
+                    _sent_rest42i) <= 4 and not any(
+                    t[0].lower() in (
+                        "is", "was", "are", "were", "has",
+                        "have", "won", "became", "sold",
+                        "remains", "stands")
+                    for t in _sent_rest42i):
+            _r22("was published", kind="grammar")
+        if nlow in EN_VERB_3SG and (
+                low in ("children", "people", "men",
+                        "women", "readers", "students",
+                        "teachers", "writers", "poets",
+                        "authors", "parents", "friends",
+                        "boys", "girls", "workers",
+                        "farmers", "villagers", "citizens",
+                        "members", "players", "singers",
+                        "artists", "leaders", "visitors",
+                        "customers", "passengers")
+                or (low.endswith("s") and not low.endswith(
+                    ("ss", "us", "is")) and low not in (
+                    "news", "mathematics", "physics",
+                    "economics", "politics", "measles",
+                    "billiards", "gymnastics",
+                    "athletics", "linguistics",
+                    "series", "species", "this", "yes",
+                    "always", "sometimes", "perhaps",
+                    "besides", "towards", "across"))) \
+                and low not in EN_VERBS and (
+                not text[:start].strip()
+                or text[:start].rstrip()[-1:] in ".!?\n"
+                or _plow in ("many", "all", "most",
+                             "some", "few", "several",
+                             "these", "those", "both")):
+            _r22(EN_VERB_3SG[nlow], kind="grammar",
+                 s0=nxt[1], e0=nxt[2])
         # Round 42b frame doubles, same clause only (comma
         # or sentence end stops the scan, so "Unless you
         # study, you will not fail" and "In case it rains,
@@ -29461,6 +29631,17 @@ def _teaching_23p_issues(text, tokens):
                     [_norm_bn(_poss[w])], severity="warning",
                     explanation="সম্বন্ধ পদের পরে আবার দের "
                                 "বসে না (আমাদের)।"))
+            elif w in ("আবৃতি", "আবৃতিতে", "আবৃতির",
+                       "আবৃতিগুলো"):
+                # Round 42i book: আবৃতি -> আবৃত্তি
+                # (আবৃত = covered stays clean).
+                issues.append(_issue(
+                    st, en, w, "grammar", "bn",
+                    [_norm_bn({"আবৃতি": "আবৃত্তি",
+                               "আবৃতিতে": "আবৃত্তিতে",
+                               "আবৃতির": "আবৃত্তির",
+                               "আবৃতিগুলো": "আবৃত্তিগুলো"}[w])],
+                    severity="warning"))
             elif w in ("কালকে", "আজকে", "গতকালকে"):
                 issues.append(_issue(
                     st, en, w, "grammar", "bn",
