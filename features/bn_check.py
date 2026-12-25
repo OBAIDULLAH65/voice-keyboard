@@ -4671,6 +4671,11 @@ BN_KNOWN_MISSPELLINGS = {
     # ঈদমোবারক→মোবারক).
     "দোয়াকরি": "দোয়া করি", "প্রার্থনাকরি": "প্রার্থনা করি",
     "ঈদমোবারক": "ঈদ মোবারক",
+    # Round 41b small: ঁ dropped in inflections, wrong
+    # top1/unflagged pre; valid homographs কাটা/বাধা/
+    # কাদা/হাসি/শাখা never mapped.
+    "চাদে": "চাঁদে", "চাদের": "চাঁদের",
+    "হাটুর": "হাঁটুর", "হাটুতে": "হাঁটুতে",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -6991,6 +6996,16 @@ EN_KNOWN_MISSPELLINGS = {
     # top1 pre (musition/optition/magition).
     "musition": "musician", "optition": "optician",
     "magition": "magician",
+    # Round 41b small: silent g/t dropped (-ign, -isten),
+    # wrong top1 pre; valid sine/dam/tom never mapped.
+    "desine": "design", "asine": "assign",
+    "asined": "assigned", "resine": "resign",
+    "consine": "consign", "benine": "benign",
+    "maline": "malign", "forin": "foreign",
+    "deciept": "deceit", "lisn": "listen",
+    "lisning": "listening", "sofning": "softening",
+    "glisn": "glisten", "moisn": "moisten",
+    "chrisn": "christen",
     "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.

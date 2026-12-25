@@ -20234,6 +20234,46 @@ def test_round41a_personal_bigwriting_cycle3():
         c.set_languages([])
 
 
+def test_round41b_small_silent_letters():
+    # Round 41b small: silent g/t dropped + ঁ-drop
+    # inflections taught; valid homographs FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (("চাদে", "চাঁদে"),
+                          ("চাদের", "চাঁদের"),
+                          ("হাটুর", "হাঁটুর"),
+                          ("হাটুতে", "হাঁটুতে"),
+                          ("desine", "design"),
+                          ("asine", "assign"),
+                          ("asined", "assigned"),
+                          ("resine", "resign"),
+                          ("consine", "consign"),
+                          ("benine", "benign"),
+                          ("maline", "malign"),
+                          ("forin", "foreign"),
+                          ("deciept", "deceit"),
+                          ("lisn", "listen"),
+                          ("lisning", "listening"),
+                          ("sofning", "softening"),
+                          ("glisn", "glisten"),
+                          ("moisn", "moisten"),
+                          ("chrisn", "christen")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("চাঁদে চাঁদের আলো। হাঁটুর ব্যথা, "
+                     "হাঁটুতে ব্যান্ডেজ। কাটা ঘুড়ি, বাধা "
+                     "নেই, কাদা মাটি, হাসি মুখ, শাখা "
+                     "প্রশাখা।",
+                     "Please design and assign the work, "
+                     "listen carefully. A benign foreign "
+                     "design, softening light."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
