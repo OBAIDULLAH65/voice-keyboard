@@ -15867,7 +15867,11 @@ def _rule_issues(text: str, tokens, strict: bool,
             ("prefer", "than"): "to",
         }
         if (_plow, low) in _PREP18 and not (
-                _plow == "good" and low == "in" and _n2 in (
+                # round 43v: nlow is the word after the prep
+                # (good in a crisis is correct); _n2 was one
+                # token too far and let the FP through.
+                _plow in ("good", "bad") and low == "in"
+                and nlow in (
                     "the", "a", "an", "this", "that")) and not (
                 _plow == "married" and low == "with" and not (
                     idx >= 2 and tokens[idx - 2][0].lower() in (
@@ -15883,7 +15887,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                              "is", "are", "was", "were",
                              "be", "been", "donations",
                              "donation", "help", "support",
-                             "assistance")):
+                             "assistance")) and not (
+                    # round 43v: ordered for the group/table
+                    # (on behalf of) is correct.
+                    _n2 in ("group", "table", "family",
+                            "team", "party", "office",
+                            "whole", "entire")):
             _r18("", "preposition")
         # gerund verbs + to + verb -> -ing (past forms too)
         if low == "to" and _plow in (
@@ -17125,7 +17134,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                     or [len(text)])
         _past_same41 = any(
             _sb41 < _t41[1] < _se41 and (
-                _t41[0].lower() in ("yesterday", "ago")
+                # round 43v: since yesterday is a present-
+                # perfect span, not a past-time marker
+                # (has had fever since yesterday is correct).
+                (_t41[0].lower() in ("yesterday", "ago")
+                 and not (_k41 > 0 and tokens[_k41 - 1][0]
+                          .lower() in ("since", "from")))
                 or (_t41[0].lower() == "last"
                     and not (_k41 > 0 and tokens[_k41 - 1][0]
                              .lower() in ("since", "from"))
@@ -34983,6 +34997,86 @@ def _teaching_23z_issues(text, tokens):
                 "will", "is", "was"):
             _one(0, "The admission",
                  "The admission test will হয়।")
+
+    # --- round 43v SMALL: my own self, ordered him that he
+    # should, married to with, died by accident, suffers
+    # from fever since, discussed to, asked for a pen to me;
+    # bn numeral+টা/টি + nounরা. FP guards in test
+    # (myself, ordered him to, married to him, died by
+    # suicide, suffers from fever, discussed the matter,
+    # asked me for, বোনরা alone, good in a crisis,
+    # ordered for the group, has had fever since yesterday).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            _prev43v = words[i-1] if i else ""
+            if w.endswith("রা") and len(w) > 2 and (
+                    _prev43v.endswith(("টা", "টি", "খানা"))
+                    and _prev43v[:-2] in (
+                        "এক", "দুই", "তিন", "চার", "পাঁচ",
+                        "ছয়", "সাত", "আট", "নয়", "দশ",
+                        "কয়েক", "অনেক")):
+                _one(0, w[:-2],
+                     "সংখ্যার পরে রা বসে না (তিনটা বোন হয়)।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        _SELF43V = {"my": "myself", "his": "himself",
+                    "her": "herself", "your": "yourself",
+                    "their": "themselves",
+                    "our": "ourselves"}
+        if low in _SELF43V and _n(1) == "own" \
+                and _n(2) == "self":
+            _span(0, 2, _SELF43V[low],
+                  "myself/himself হয়, my own self নয়।")
+        if low in ("ordered", "order", "orders") and (
+                _n(2) == "that" and _n(4) == "should"
+                or _n(3) == "that" and _n(5) == "should"):
+            _k43v = 2 if _n(2) == "that" else 3
+            _span(_k43v, _k43v + 2, "to",
+                  "ordered him to come হয়।")
+        if low == "married" and _n(1) == "to" \
+                and _n(2) == "with":
+            _one(2, "", "married to him হয়।")
+        if low in ("died", "dies") and _n(1) == "by" \
+                and _n(2) == "accident":
+            _span(1, 2, "in an accident",
+                  "died in an accident হয়।")
+        if low in ("suffers", "suffer") and _n(1) == "from" \
+                and "since" in words[i+2:i+6]:
+            _one(0, "has been suffering"
+                 if low == "suffers"
+                 else "have been suffering",
+                 "has been suffering since হয়।")
+        if low in ("discussed", "discuss", "discusses") \
+                and _n(1) == "to" and _n(2) in (
+                "the", "this", "that", "a", "an"):
+            _one(1, "", "discussed the matter হয়।")
+        if low in ("asked", "ask", "asks") \
+                and _n(1) == "for" and _n(2) in (
+                "a", "an", "the") and _n(4) == "to" \
+                and _n(5) in ("me", "him", "her", "us",
+                              "them", "you"):
+            _span(0, 5, low + " " + _n(5) + " for "
+                  + _n(2) + " " + _n(3),
+                  "asked me for a pen হয়।")
 
     return issues
 

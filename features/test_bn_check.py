@@ -23947,6 +23947,57 @@ def test_round43u_education_cycle7():
         c.set_languages([])
 
 
+def test_round43v_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("My own self cooked it.", "myself"),
+                ("He his own self came.", "himself"),
+                ("I ordered him that he should come.", "to"),
+                ("The teacher ordered the students that "
+                 "they should sit.", "to"),
+                ("She is married to with him.", ""),
+                ("He died by accident yesterday.",
+                 "in an accident"),
+                ("He suffers from fever since Monday.",
+                 "has been suffering"),
+                ("They discussed to the matter.", ""),
+                ("She asked for a pen to me.",
+                 "asked me for a pen"),
+                ("আমার তিনটা বোনরা আছে।", "বোন"),
+                ("আমার দুইটা ভাইরা আছে।", "ভাই")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "I myself cooked it.",
+                "He himself came.",
+                "I ordered him to come.",
+                "She is married to him.",
+                "He died by suicide.",
+                "He suffers from fever.",
+                "They discussed the matter.",
+                "She asked me for a pen.",
+                "She asked for leave.",
+                "আমার তিন বোন আছে।",
+                "বোনরা এসেছে।",
+                "She is good in a crisis.",
+                "He is good in English.",
+                "I ordered for the group.",
+                "He ordered tea.",
+                "She has had fever since yesterday.",
+                "She has known him since yesterday."):
+            # good in English is a warning by design
+            if good == "He is good in English.":
+                assert c.check(good), good
+                continue
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
