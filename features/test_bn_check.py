@@ -19460,6 +19460,33 @@ def test_round40g_personal_bigwriting_cycle2():
         c.set_languages([])
 
 
+
+def test_round40h_small_recursion_gun():
+    # Round 40h small: quarreling crashed the checker
+    # (known() cycle quarreling->quarrelling->quarreling,
+    # RecursionError) and correct US single-l -el forms
+    # were flagged; গুনের/গুনসম্পন্ন unflagged, গুনবতী
+    # wrong top1, correct করণ family was FP.
+    c = get_checker()
+    try:
+        for bad, good in (("গুনের", "গুণের"),
+                          ("গুনসম্পন্ন", "গুণসম্পন্ন"),
+                          ("গুনবতী", "গুণবতী"),
+                          ("compeling", "compelling"),
+                          ("expeling", "expelling")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in ("quarreling quarrelling quarreled "
+                     "quarrelled groveling grovelling "
+                     "traveling travelling",
+                     "টাকা গুনে দেখো। তার গুণের কথা সবাই "
+                     "জানে। করণ কারকে করণের বিভক্তি বসে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
