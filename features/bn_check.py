@@ -20284,7 +20284,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             if _low23 == "so" and _nl23 in ("a", "an"):
                 _r23(_t23, "such", "grammar")
             if _low23 == "such" and _nl23 in (
-                    "happy", "sad", "good", "bad", "big", "small",
+                    "good", "bad", "big", "small",
                     "beautiful", "nice", "kind", "tired", "busy",
                     "hot", "cold", "easy", "difficult", "hard",
                     "important", "interesting", "famous",
@@ -29867,7 +29867,7 @@ def _bn_en_extra_issues(text, tokens):
                     and _n42q(2) in (
                         "interesting", "inspiring",
                         "beautiful", "important",
-                        "happy", "sad", "good", "bad",
+                        "good", "bad",
                         "difficult", "easy", "useful",
                         "popular", "famous", "kind",
                         "helpful", "exciting",
