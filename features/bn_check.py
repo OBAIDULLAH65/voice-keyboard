@@ -10855,7 +10855,13 @@ def _rule_issues(text: str, tokens, strict: bool,
             # (পোশাক পরে বই পড়তে বসেছে) is not this verb's
             # object and must stay clean (41y FP fix).
             _por_prev = {_pw}
-            if idx >= 2:
+            if idx >= 2 and _pw in {
+                    _norm_bn(x) for x in (
+                        "অবশ্যই", "সবসময়", "নিয়মিত", "আগে",
+                        "প্রথমে", "মন", "মুখে", "দিয়ে")}:
+                # শাড়ি পরে পড়তে বসেছে: garment two back
+                # but পরে already the wear verb; পড়তে is
+                # read there and stays clean (41y FP fix).
                 _por_prev.add(_norm_bn(tokens[idx - 2][0]))
             if w in _POR19 and _nw2 not in {
                     _norm_bn(x) for x in (
