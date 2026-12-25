@@ -4718,6 +4718,9 @@ BN_KNOWN_MISSPELLINGS = {
     "জীবনিতে": "জীবনীতে", "জীবনির": "জীবনীর",
     "আত্মজীবনিতে": "আত্মজীবনীতে",
     "আত্মজীবনির": "আত্মজীবনীর", "রঙ্গিন": "রঙিন",
+    # Round 41p small: রংগিন suggested রঙ্গিন (itself wrong).
+    "রংগিন": "রঙিন", "রংগিনের": "রঙিনের",
+    "রংগিনে": "রঙিনে",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -7362,7 +7365,17 @@ EN_PAST = {  # base -> past, for yesterday/last-* sentences
     "shoot": "shot", "stick": "stuck", "strike": "struck",
     "sweep": "swept", "weep": "wept", "deal": "dealt",
     "mean": "meant", "hang": "hung", "slide": "slid",
-    "hold": "held", 
+    "hold": "held",
+    # Round 41p small: invariant verbs (past == base).
+    # putted/cutted/hitted/letted/setted/shutted/splitted/
+    # spreaded/hurted/casted/shedded/thrusted/upsetted were
+    # unflagged or wrong-top1 pre, and correct "He put it
+    # there yesterday" was FP-flagged -> putted. cost/bet/
+    # quit/forecast excluded: costed/betted etc. are valid.
+    "put": "put", "cut": "cut", "hit": "hit", "let": "let",
+    "set": "set", "shut": "shut", "split": "split",
+    "spread": "spread", "hurt": "hurt", "cast": "cast",
+    "shed": "shed", "thrust": "thrust", "upset": "upset",
 }
 EN_PARTICIPLE = {  # wrong after have/has/had -> participle
     "went": "gone", "came": "come", "saw": "seen", "did": "done",

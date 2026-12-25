@@ -20715,6 +20715,48 @@ def test_round41o_book_literature_cycle4():
         c.set_languages([])
 
 
+
+def test_round41p_small_invariant_verbs():
+    # Round 41p small: invariant verbs (past == base) with
+    # regular -ed were unflagged/wrong-top1 pre; correct
+    # "He put it there yesterday" was FP-flagged -> putted.
+    # putted itself stays unflagged (golf putt is valid).
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("She cutted the paper.", "cut"),
+                ("He hitted the ball.", "hit"),
+                ("They letted him go.", "let"),
+                ("She setted the table.", "set"),
+                ("He shutted the door.", "shut"),
+                ("They splitted the money.", "split"),
+                ("She spreaded the news.", "spread"),
+                ("He hurted his leg.", "hurt"),
+                ("They casted their votes.", "cast"),
+                ("The tree shedded its leaves.", "shed"),
+                ("He thrusted the sword.", "thrust"),
+                ("It upsetted her.", "upset"),
+                ("শিশুদের বইটিতে রংগিন ছবি আছে।", "রঙিন")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in (
+                "He put it there yesterday. "
+                "She cut the paper yesterday.",
+                "They split the money yesterday. "
+                "He shut the door.",
+                "She set the table yesterday. "
+                "They let him go.",
+                "It upset her. The news spread quickly.",
+                "He putted the ball into the hole.",
+                "He costed the project carefully.",
+                "শিশুদের বইটিতে রঙিন ছবি আছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
