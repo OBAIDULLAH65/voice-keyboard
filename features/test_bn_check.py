@@ -19604,6 +19604,44 @@ def test_round40l_small_dhoron_unshakeable():
         c.set_languages([])
 
 
+
+def test_round40m_office_bigwriting_cycle3():
+    # Round 40m BIG-WRITING office cycle3: original leave
+    # application + office order (bn) and leave letter (en).
+    # greatful unflagged, greatfully no sugg., ministery/
+    # directoret wrong top1; correct কার্যার্থে/অধিদফতর/
+    # পত্রাদি were FP. Correct documents must stay clean.
+    c = get_checker()
+    try:
+        for bad, good in (("greatful", "grateful"),
+                          ("greatfully", "gratefully"),
+                          ("ministery", "ministry"),
+                          ("directoret", "directorate"),
+                          ("আগামি", "আগামী"),
+                          ("কর্মচারি", "কর্মচারী"),
+                          ("aplication", "application"),
+                          ("aproval", "approval")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in (
+                "বিষয়: ছুটির আবেদন। মহোদয়, বিনীত নিবেদন এই যে, "
+                "আমি আগামী সপ্তাহে পাঁচ দিনের ছুটি প্রার্থনা "
+                "করছি। অতএব, অনুগ্রহপূর্বক আমার ছুটি মঞ্জুর "
+                "করতে আজ্ঞা হয়। আপনার বিশ্বস্ত কর্মচারী। "
+                "সংযুক্তি: চিকিৎসকের সনদপত্র। অনুলিপি: হিসাব "
+                "শাখা। স্মারক নম্বর অনুযায়ী কার্যবিবরণী "
+                "সংরক্ষণ করা হলো। কার্যার্থে অধিদফতরের "
+                "কর্মকর্তাকে পত্রাদি পাঠানো হলো।",
+                "Dear Sir, I respectfully request leave from "
+                "next Monday. Please grant my application and "
+                "forward it to the appropriate authority. I "
+                "shall be grateful for your kind approval. "
+                "Yours faithfully. Enclosure: medical "
+                "certificate. Copy to: accounts section."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

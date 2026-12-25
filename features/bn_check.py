@@ -6867,6 +6867,10 @@ EN_KNOWN_MISSPELLINGS = {
     # Round 40l small: wrong top1 pre.
     "harrasment": "harassment",
     "definatly": "definitely",
+    # Round 40m office big-writing cycle3: greatful unflagged,
+    # greatfully no sugg., ministery/directoret wrong top1 pre.
+    "greatful": "grateful", "greatfully": "gratefully",
+    "ministery": "ministry", "directoret": "directorate",
     # Round 40j small: -ancy/-ensey, no/wrong sugg. pre;
     # valid hesitancy/relevancy never mapped.
     "persistancy": "persistence",
