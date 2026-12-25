@@ -21573,6 +21573,66 @@ def test_round42i_book_cycle5():
         c.set_languages([])
 
 
+def test_round42j_small():
+    # Round 42j small: your good name, joined/merging
+    # together, go to there / come to here, asked to him,
+    # requested him for -> asked him for; FP a good name,
+    # Listen,/Wait, comma clause, cousin brother-in-law,
+    # requested a refund for.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("What is your good name?", ""),
+                ("May I know your good name?", ""),
+                ("His good name is Rahim.", ""),
+                ("We joined together for the meeting.",
+                 "joined"),
+                ("They merged together into one group.",
+                 "merged"),
+                ("Go to there and wait.", ""),
+                ("Come to here at once.", ""),
+                ("She went to there yesterday.", ""),
+                ("I asked to him about the result.", ""),
+                ("She asked to her teacher a question.", ""),
+                ("He requested me for help.",
+                 "requested me for"),
+                ("She requested the teacher for permission.",
+                 "requested the teacher for")):
+            iss = c.check(bad)
+            assert iss, bad
+            if good == "requested me for":
+                assert iss[0].suggestions[0] == \
+                    "asked me for", (bad, iss)
+            elif good == "requested the teacher for":
+                assert iss[0].suggestions[0] == \
+                    "asked the teacher for", (bad, iss)
+            else:
+                assert iss[0].suggestions[0] == good, \
+                    (bad, iss)
+        for good in (
+                "What is your name?",
+                "A good name is better than riches.",
+                "He has a good name in the village.",
+                "Your good name is known to all.",
+                "We joined the meeting.",
+                "Go there and wait.",
+                "Come here at once.",
+                "I asked him about the result.",
+                "He asked to leave early.",
+                "She asked him to come.",
+                "He requested leave.",
+                "A request for leave was approved.",
+                "He requested a refund for the delay.",
+                "Listen, me and Rahim went there.",
+                "Wait, me too!",
+                "My cousin brother-in-law came.",
+                "Please listen to me carefully.",
+                "Wait for me at the gate."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

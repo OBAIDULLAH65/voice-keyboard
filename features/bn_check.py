@@ -17533,15 +17533,19 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "preposition", "en", ["of " + _en_ing(_alow)],
                 severity="warning"))
         # Missing preposition: listen me / wait me
+        # (42j: "Listen, me and Rahim went" comma = new
+        # clause, never flag.)
         if low in ("listen", "listens", "listened", "listening") \
                 and nlow in ("me", "him", "her", "us", "them",
-                             "you", "it"):
+                             "you", "it") \
+                and not re.search(r"[,;]", text[end:nxt[1]]):
             issues.append(_issue(
                 start, nxt[2], text[start:nxt[2]], "preposition",
                 "en", [w + " to " + nxt[0]], severity="warning"))
         if low in ("wait", "waits", "waited", "waiting") \
                 and nlow in ("me", "him", "her", "us", "them",
-                             "you"):
+                             "you") \
+                and not re.search(r"[,;]", text[end:nxt[1]]):
             issues.append(_issue(
                 start, nxt[2], text[start:nxt[2]], "preposition",
                 "en", [w + " for " + nxt[0]], severity="warning"))
@@ -28550,7 +28554,9 @@ def _bn_en_extra_issues(text, tokens):
             _low7 = w.lower()
             _nl7 = lows[i + 1] if i + 1 < len(lows) else ""
             if _low7 == "cousin" and _nl7 in (
-                    "brother", "sister") and nxt_tok:
+                    "brother", "sister") and nxt_tok and not \
+                    text[nxt_tok[2]:nxt_tok[2] + 8].lower(
+                    ).startswith("-in-law"):
                 issues.append(_issue(
                     st, nxt_tok[2], w + " " + nxt_w,
                     "grammar", "en", ["cousin"],
@@ -28887,6 +28893,117 @@ def _bn_en_extra_issues(text, tokens):
                 severity="warning",
                 explanation="They're মানে they are; noun-এর "
                             "আগে their বসে।"))
+    # --- round 42j small: your good name -> your name
+    # (a good name / has a good name = reputation stays),
+    # joined/joins/merging together, motion verb + to
+    # here/there, asked to + person, requested + person
+    # + for -> asked + person + for. Warning only.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+        nxt_tok = tokens[i + 1] if i + 1 < len(tokens) else None
+        nlow = nxt_tok[0].lower() if nxt_tok else ""
+        prev_low = words[i - 1].lower() if i else ""
+        if low == "good" and nlow == "name" and prev_low in (
+                "your", "his", "her", "their") and nxt_tok:
+            _after42j = (words[i + 2].lower()
+                         if i + 2 < len(words) else "")
+            _rep42j = _after42j in ("is", "was") and \
+                i + 3 < len(words) and words[i + 3].lower() \
+                in ("known", "famous", "respected",
+                    "remembered", "lost", "ruined", "gone")
+            if not _rep42j and (
+                    _after42j in ("is", "was", "please", "")
+                    or "?" in text[nxt_tok[2]:
+                                   nxt_tok[2] + 12]):
+                issues.append(_issue(
+                    st - 1 if st and text[st - 1] == " "
+                    else st, en,
+                    text[st - 1:en] if st and
+                    text[st - 1] == " " else w,
+                    "wordiness", "en", [""], severity="warning",
+                    explanation="নাম জানতে good name নয়, "
+                                "শুধু name (your name)।"))
+        if low in ("joined", "joins", "joining", "merged",
+                   "merges", "merging") and \
+                nlow == "together" and nxt_tok:
+            issues.append(_issue(
+                st, nxt_tok[2], w + " " + nxt_tok[0],
+                "wordiness", "en", [w], severity="warning",
+                explanation="Join/merge মানেই একসঙ্গে; "
+                            "together বাড়তি।"))
+        if low == "to" and nlow in ("here", "there") and \
+                prev_low in (
+                    "go", "goes", "went", "going", "come",
+                    "comes", "came", "coming", "run", "runs",
+                    "ran", "walk", "walks", "walked", "over",
+                    "back", "return", "returned", "move",
+                    "moved", "travel", "travelled", "traveled"):
+            issues.append(_issue(
+                st - 1 if st and text[st - 1] == " " else st,
+                en, text[st - 1:en] if st and
+                text[st - 1] == " " else w,
+                "preposition", "en", [""], severity="warning",
+                explanation="Here/there-এর আগে to বসে না "
+                            "(go there, come here)।"))
+        if low in ("asked", "ask", "asks", "asking") and \
+                nlow == "to" and i + 2 < len(tokens):
+            _p42j = words[i + 2].lower()
+            if _p42j in ("me", "him", "her", "us", "them",
+                         "you") or (
+                    prev_low not in ("",) and _p42j in (
+                        "the", "a", "an", "my", "his", "her",
+                        "our", "their", "your")):
+                issues.append(_issue(
+                    nxt_tok[1] - 1
+                    if nxt_tok[1] and
+                    text[nxt_tok[1] - 1] == " "
+                    else nxt_tok[1], nxt_tok[2],
+                    text[nxt_tok[1] - 1:nxt_tok[2]],
+                    "preposition", "en", [""],
+                    severity="warning",
+                    explanation="Ask-এর পরে ব্যক্তির আগে to "
+                                "বসে না (asked him)।"))
+        if low in ("requested", "request", "requests",
+                   "requesting") and nlow in (
+                "me", "him", "her", "us", "them", "you",
+                "the", "a", "an") and nxt_tok:
+            # requested him for leave -> asked him for leave;
+            # requested the teacher for permission likewise.
+            _j42j = i + 1
+            if nlow in ("the", "a", "an"):
+                if i + 2 >= len(words) or \
+                        words[i + 2].lower() not in (
+                            "teacher", "manager", "officer",
+                            "principal", "headmaster",
+                            "headmistress", "authority",
+                            "authorities", "clerk", "boss",
+                            "supervisor", "director",
+                            "secretary", "chairman",
+                            "librarian", "guard", "driver",
+                            "doctor", "nurse", "professor"):
+                    _j42j = -1
+                else:
+                    _j42j = i + 2
+            if _j42j >= 0 and _j42j + 1 < len(tokens) and \
+                    words[_j42j + 1].lower() == "for" and \
+                    _j42j + 2 < len(tokens):
+                _span42j = text[st:tokens[_j42j + 1][2]]
+                _ask42j = {"requested": "asked",
+                           "request": "ask",
+                           "requests": "asks",
+                           "requesting": "asking"}[low]
+                if w[:1].isupper():
+                    _ask42j = _ask42j.capitalize()
+                issues.append(_issue(
+                    st, tokens[_j42j + 1][2], _span42j,
+                    "grammar", "en",
+                    [_ask42j + _span42j[len(w):]],
+                    severity="warning",
+                    explanation="ব্যক্তির কাছে চাইলে ask "
+                                "... for বসে (asked him "
+                                "for leave)।"))
     return issues
 
 
