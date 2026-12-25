@@ -29954,6 +29954,92 @@ def _bn_en_extra_issues(text, tokens):
                              "হজ্বের": "হজের",
                              "হজ্বকে": "হজকে"}[w],
                          "মানক বানান হজ।")
+
+    # --- round 42r small: accompanied with, divide
+    # in N parts, blind/deaf of, lacks of, invest on,
+    # knocked the door; bn আগামীকালকে, প্রত্যেকরা,
+    # উভয়রা, বয়স ... বছর বয়স redundancy. Guards:
+    # accompanied by, divide into, blind in, a lack
+    # of, invest in / on behalf, knocked at the door,
+    # পঁচিশ বছর বয়সে (no leading বয়স).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _t(k, i=i):
+            return (tokens[i+k]
+                    if i+k < len(tokens) else None)
+        def _swap(k, sug, expl):
+            t = _t(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        def _drop(k, expl):
+            t = _t(k)
+            if t and t[1] > 0:
+                issues.append(_issue(
+                    t[1]-1, t[2], text[t[1]-1:t[2]],
+                    "grammar", t[3], [""],
+                    severity="warning",
+                    explanation=expl))
+        if lang == "en":
+            if low in ("accompanied", "accompany",
+                       "accompanies", "accompanying") \
+                    and _n(1) == "with":
+                _swap(1, "by",
+                      "Accompanied by বসে, "
+                      "with নয়।")
+            if low in ("divide", "divided", "divides",
+                       "dividing", "split"):
+                for _k in (1, 2, 3, 4):
+                    if _n(_k) == "in" and (
+                            _n(_k+2) in (
+                                "parts", "pieces",
+                                "groups", "halves",
+                                "sections") or
+                            _n(_k+1) == "half"):
+                        _swap(_k, "into",
+                              "Divide into parts "
+                              "বসে।")
+                        break
+            if low in ("blind", "deaf") and \
+                    _n(1) == "of" and _n(3) in (
+                        "eye", "ear", "eyes",
+                        "ears"):
+                _swap(1, "in",
+                      "Blind in one eye বসে।")
+            if low in ("lacks", "lacked", "lacking") \
+                    and _n(1) == "of":
+                _drop(1, "Lacks confidence বসে, "
+                         "of বাড়তি।")
+            if low in ("invest", "invests",
+                       "invested", "investing") and \
+                    _n(1) == "on" and \
+                    _n(2) != "behalf":
+                _swap(1, "in",
+                      "Invest in shares বসে।")
+            if low in ("knock", "knocks", "knocked",
+                       "knocking") and \
+                    _n(1) == "the" and \
+                    _n(2) == "door":
+                _swap(1, "at the",
+                      "Knocked at the door বসে।")
+        elif lang == "bn":
+            if w == "আগামীকালকে":
+                _swap(0, "আগামীকাল",
+                      "লেখায় আগামীকাল বসে।")
+            if w in ("প্রত্যেকরা", "উভয়রা"):
+                _swap(0, {"প্রত্যেকরা": "প্রত্যেকে",
+                          "উভয়রা": "উভয়ে"}[w],
+                      "প্রত্যেকে/উভয়ে বসে, "
+                      "রা যোগ হয় না।")
+            if w == "বয়স" and "বছর" in words[max(0, i-4):i] \
+                    and "বয়স" in words[max(0, i-6):i]:
+                _drop(0, "বয়স একবারই বসে: "
+                         "বয়স ত্রিশ বছর।")
     return issues
 
 

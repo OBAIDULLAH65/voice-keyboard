@@ -22122,6 +22122,57 @@ def test_round42q_religious_cycle5():
         c.set_languages([])
 
 
+
+def test_round42r_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He came accompanied with his brother.",
+                 "by"),
+                ("Divide the cake in four parts.",
+                 "into"),
+                ("He is blind of one eye.", "in"),
+                ("She is deaf of one ear.", "in"),
+                ("She lacks of confidence.", ""),
+                ("Invest on shares.", "in"),
+                ("He knocked the door.", "at the"),
+                ("আগামীকালকে সভা হবে।", "আগামীকাল"),
+                ("প্রত্যেকরা বই পেয়েছে।", "প্রত্যেকে"),
+                ("উভয়রা এসেছে।", "উভয়ে"),
+                ("তার বয়স ত্রিশ বছর বয়স।", ""),
+                # Fresh unseen variants.
+                ("The letter was accompanied with a cheque.",
+                 "by"),
+                ("Split the class in three groups.",
+                 "into"),
+                ("Divide it in half.", "into"),
+                ("He lacked of experience.", ""),
+                ("She invested on land.", "in"),
+                ("আমার বয়স পঁচিশ বছর বয়স।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "He was accompanied by his wife.",
+                "Divide the cake into four parts.",
+                "He divided the money in the morning.",
+                "He is blind in one eye.",
+                "She lacks confidence.",
+                "A lack of confidence hurt him.",
+                "Invest in shares.",
+                "Invest on behalf of the company.",
+                "She knocked on the door.",
+                "আগামীকাল সভা হবে।",
+                "প্রত্যেকে বই পেয়েছে।",
+                "উভয়ে এসেছে।",
+                "তার বয়স ত্রিশ বছর।",
+                "পঁচিশ বছর বয়সে তিনি চাকরি পেলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
