@@ -20573,6 +20573,39 @@ def test_round41k_business_big_writing_cycle4():
         c.set_languages([])
 
 
+def test_round41l_small_neg_ni_and_participle_past():
+    # Round 41l small: bn negative -নি person agreement was
+    # missed (আমি যায়নি clean); en I goes/does missed and
+    # participle-as-past (He done / She seen) missed.
+    c = get_checker()
+    try:
+        for bad, good in (("আমি যায়নি।", "যাইনি"),
+                          ("সে যাইনি।", "যায়নি"),
+                          ("তুমি যায়নি।", "যাওনি"),
+                          ("আপনি যায়নি।", "যাননি"),
+                          ("তিনি করেনি।", "করেননি"),
+                          ("তারা করিনি।", "করেনি"),
+                          ("I goes home.", "go"),
+                          ("I does it.", "do"),
+                          ("He done it.", "did"),
+                          ("She seen the film.", "saw"),
+                          ("They gone home.", "went")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("আমি যাইনি।", "সে যায়নি।",
+                     "তুমি যাওনি।", "আপনি যাননি।",
+                     "তারা করেনি।", "তিনি করেননি।",
+                     "I go home.", "He has done it.",
+                     "She has seen it.", "Has he done it?",
+                     "The work is done.",
+                     "Well done, everyone."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
