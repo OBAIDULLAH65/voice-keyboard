@@ -35927,6 +35927,104 @@ def _teaching_23z_issues(text, tokens):
         if low == "two" and _n(1) == "twins":
             _one(0, "", "The twins are alike হয়।")
 
+    # --- round 44c PERSONAL cycle7 big-writing: original
+    # bn/en letter/invite/greeting/CV planted errors, most
+    # caught pre. Missed: wish...birthday to you, come in
+    # our house, hobby is to playing, belong from, Yours
+    # lovingly friend, inform about X will be held,
+    # waiting...eagerly waiting, birthday...many, life
+    # live, years old age, experience...experience; bn
+    # নিও নিবে/দিও দিবে, কেমন আছো কেমন, খেলা খেলতে,
+    # একজন ছাত্র হই, নাম হলো X নাম, দাওয়াত...আসতে,
+    # করবে করবে/আছে আছে, অপেক্ষা করব অপেক্ষা, কামনা
+    # করি কামনা, সালে...সালে, অভিজ্ঞতা আছে অভিজ্ঞতা,
+    # তোমারই তোমার, প্রিয়...প্রিয় trailing.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and (w, _n(-1)) in (
+                    ("নিবে", "নিও"), ("দিবে", "দিও"),
+                    ("নেবেন", "নিন"), ("দেবেন", "দিন")):
+                _one(0, "", "সালাম নিও হয়।")
+            if last and w == "কেমন" and "কেমন" in words[:i]:
+                _one(0, "", "কেমন আছো হয়।")
+            if last and w in ("খেলতে", "পড়তে", "লিখতে") \
+                    and _n(-1) in ("খেলা", "পড়া", "লেখা"):
+                _one(0, "", "শখ ফুটবল খেলা হয়।")
+            if last and w == "হই" and "একজন" in words[:i]:
+                _one(0, "", "আমি একজন ছাত্র হয়।")
+            if last and w == "নাম" and "নাম" in words[:i]:
+                _one(0, "", "আমার নাম রাহিম হয়।")
+            if last and w == "আসতে" and "দাওয়াত" in words[:i]:
+                _one(0, "", "দাওয়াত দিলাম হয়।")
+            if w in ("করবে", "আছে", "আসবে", "যাবে",
+                     "হবে", "দেবে", "করবেন", "আসবেন") \
+                    and _n(-1) == w:
+                _one(0, "", "একবারই হয়।")
+            if last and w in ("অপেক্ষা", "কামনা",
+                              "অভিজ্ঞতা", "সালে",
+                              "প্রিয়") and w in words[:i]:
+                _one(0, "", "শেষে আবার নয়।")
+            if last and w == "তোমার" \
+                    and _n(-1) == "তোমারই":
+                _one(0, "", "তোমারই হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        lowers = [x.lower() for x in words]
+        if last and low == "you" and _n(-1) == "to" \
+                and "wish" in lowers[:i]:
+            _one(-1, "", "Wish you a happy birthday হয়।")
+            _one(0, "", "Wish you a happy birthday হয়।")
+        if low == "in" and _n(-1) in ("come", "go",
+                                      "comes", "goes") \
+                and _n(1) in ("our", "your", "my",
+                              "his", "her", "their") \
+                and _n(2) in ("house", "home"):
+            _one(0, "to", "come to our house হয়।")
+        if low == "to" and _n(-1) == "is" \
+                and _n(-2) == "hobby" \
+                and _n(1).endswith("ing"):
+            _one(0, "", "My hobby is playing হয়।")
+        if low in ("belong", "belongs") \
+                and _n(1) == "from":
+            _one(0, "come" if low == "belong"
+                 else "comes",
+                 "I come from Dhaka হয়।")
+        if low == "friend" \
+                and _n(-1) == "lovingly" \
+                and _n(-2) == "yours":
+            _one(0, "", "Yours lovingly হয়।")
+        if low == "about" and _n(-1) == "you" \
+                and _n(-2) == "inform" \
+                and "will" in lowers[i:]:
+            _one(0, "that", "inform you that হয়।")
+        if last and low == "waiting" \
+                and "waiting" in lowers[:i]:
+            _one(0, "", "waiting for you হয়।")
+        if last and low == "many" \
+                and "birthday" in lowers[:i]:
+            _one(0, "", "Happy birthday হয়।")
+        if last and low == "live" and _n(-1) == "life":
+            _one(0, "", "long life হয়।")
+        if last and low == "age" and _n(-1) == "old" \
+                and _n(-2) == "years":
+            _one(0, "", "25 years old হয়।")
+        if last and low == "experience" \
+                and "experience" in lowers[:i]:
+            _one(0, "", "three years' experience হয়।")
+
     return issues
 
 

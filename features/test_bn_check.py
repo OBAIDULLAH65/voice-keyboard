@@ -24525,6 +24525,87 @@ def test_round44b_small():
         c.set_languages([])
 
 
+def test_round44c_personal_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Wish you a very happy birthday "
+                 "to you.", ""),
+                ("Please come in our house "
+                 "tomorrow.", "to"),
+                ("My hobby is to playing football.",
+                 ""),
+                ("I belong from Dhaka.", "come"),
+                ("Yours lovingly friend Rahim.", ""),
+                ("I am writing to inform you about "
+                 "my wedding ceremony will be held "
+                 "on Friday.", "that"),
+                ("I will be waiting for you eagerly "
+                 "waiting.", ""),
+                ("Happy birthday to you dear friend "
+                 "many.", ""),
+                ("May Allah bless you with long "
+                 "life live.", ""),
+                ("I am 25 years old age.", ""),
+                ("I have experience of three years "
+                 "experience.", ""),
+                ("আমার সালাম নিও নিবে।", ""),
+                ("ঈদের শুভেচ্ছা নিও নিবে।", ""),
+                ("তুমি কেমন আছো কেমন?", ""),
+                ("আমার শখ হলো ফুটবল খেলা খেলতে।",
+                 ""),
+                ("আমি একজন ছাত্র হই।", ""),
+                ("আমার নাম হলো রাহিম নাম।", ""),
+                ("তোমাকে অনুষ্ঠানে আসার জন্য "
+                 "দাওয়াত দিলাম আসতে।", ""),
+                ("আপনার উপস্থিতি আমাদের আনন্দিত "
+                 "করবে করবে।", ""),
+                ("বাসায় সবাই কেমন আছে আছে?", ""),
+                ("আমি তোমার জন্য অপেক্ষা করব "
+                 "অপেক্ষা।", ""),
+                ("তোমার দীর্ঘায়ু কামনা করি কামনা।",
+                 ""),
+                ("আমি ২০২২ সালে স্নাতক শেষ করেছি "
+                 "সালে।", ""),
+                ("আমার তিন বছরের অভিজ্ঞতা আছে "
+                 "অভিজ্ঞতা।", ""),
+                ("শুভেচ্ছান্তে তোমারই তোমার।", ""),
+                ("প্রিয় বন্ধু আমার প্রিয়।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Wish you a very happy birthday.",
+                "Please come to our house tomorrow.",
+                "Please come in.",
+                "My hobby is playing football.",
+                "I come from Dhaka.",
+                "Yours lovingly, Rahim.",
+                "Your loving friend Rahim.",
+                "I will be waiting for you.",
+                "Happy birthday to you, dear friend.",
+                "May Allah bless you with a long "
+                "life.",
+                "I am 25 years old.",
+                "I have three years of experience.",
+                "আমার সালাম নিও।",
+                "তুমি কেমন আছো?",
+                "আমার শখ ফুটবল খেলা।",
+                "আমি একজন ছাত্র।",
+                "আমার নাম রাহিম।",
+                "আপনার উপস্থিতি আমাদের আনন্দিত "
+                "করবে।",
+                "বাসায় সবাই কেমন আছে?",
+                "তোমার দীর্ঘায়ু কামনা করি।",
+                "শুভেচ্ছান্তে তোমারই, রাহিম।",
+                "প্রিয় বন্ধু,"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
