@@ -23466,6 +23466,55 @@ def test_round43l_small():
     finally:
         c.set_languages([])
 
+def test_round43m_factory_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("All workers are requested to report in the gate by 7 am.", "at"),
+                ("Workers must wear helmet on duty.", "a helmet"),
+                ("Workers must wear mask in the section.", "a mask"),
+                ("He works in the production floor.", "on"),
+                ("Please ensure the attendance of all workers in time.", "on"),
+                ("We are facing problem in the dyeing section.", "a problem"),
+                ("The overtime will be paid with the next month salary.", "month's"),
+                ("We regret for the delay in shipment.", ""),
+                ("The production target could not achieve due to power failure.", "be achieved"),
+                ("We will revert you soon.", "reply to you"),
+                ("The meeting was postponed for next week.", "until"),
+                ("The factory is running in loss since last year.", "at a loss"),
+                ("Attached please find the packing list.", "please find attached"),
+                ("We are in receipt of your letter dated 5 May.", "have received"),
+                ("সকল শ্রমিকগণকে জানানো যাচ্ছে যে আগামীকাল কারখানা বন্ধ থাকবে।", "শ্রমিককে"),
+                ("এই নোটিশটি সকলের অবগতির জন্য দেওয়া হল", "হলো"),
+):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "All workers are requested to report at the gate by 7 am.",
+                "Please report in person at the office.",
+                "She wears a helmet on the production floor.",
+                "Workers must wear gloves in the section.",
+                "Please come in time for the meeting.",
+                "We are facing difficulties in the dyeing section.",
+                "Next month's salary will include overtime.",
+                "We regret the delay in shipment.",
+                "I feel regret for the mistake.",
+                "The production target could not be achieved.",
+                "We will reply to you soon.",
+                "The meeting was postponed for a week.",
+                "The factory has been running at a loss since last year.",
+                "Please find attached the packing list.",
+                "We have received your letter dated 5 May.",
+                "He demanded to see the manager.",
+                "সকল শ্রমিককে জানানো যাচ্ছে যে আগামীকাল কারখানা বন্ধ থাকবে।",
+                "কারখানার ভিতরে ধূমপান সম্পূর্ণ নিষেধ।",
+                "বেতন আগামী মাসের দশ তারিখে দেওয়া হবে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
