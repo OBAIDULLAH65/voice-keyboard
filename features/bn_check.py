@@ -7376,6 +7376,9 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("refer", "about"): "to", ("referred", "about"): "to",
     ("deal", "about"): "with", ("dealt", "about"): "with",
     ("rely", "of"): "on", ("relies", "of"): "on",
+    # Round 43h: rely with -> on (all forms).
+    ("rely", "with"): "on", ("relies", "with"): "on",
+    ("relied", "with"): "on", ("relying", "with"): "on",
     ("reliance", "in"): "on",
     ("tired", "with"): "of", ("tired", "from"): "of",
     ("bored", "from"): "with",
@@ -18255,6 +18258,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "subject", "subjects", "exam",
                             "exams", "school", "class"))):
                 right = None  # good in bed / strong in faith
+            # Round 43h: the accused, for example, ...
+            if nlow == "for" and _alow in (
+                    "example", "instance"):
+                right = None
             if low.startswith("discuss") and nlow in (
                     "about", "on") and (
                     # about + quantity = approximately
@@ -19164,11 +19171,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                 in ("supply", "supplies", "supplied",
                     "provide", "provides", "provided"):
             _r22("with")
-        if low == "for" and nlow.endswith("ing") and any(
+        # Round 43h: accuse her for theft (noun too, not
+        # only -ing); for example / for she... stay.
+        if low == "for" and _plow not in (
+                "accuse", "accuses", "accused",
+                "accusing") and nlow not in (
+                "example", "instance", "i", "you", "he",
+                "she", "it", "we", "they") and any(
                 t[0].lower() in ("accuse", "accuses",
                                  "accused", "accusing")
                 for t in tokens[max(0, idx - 3):idx]):
             _r22("of")
+        # Round 43h: charged her for murder -> with
+        # (charged for the service stays).
+        if low == "for" and nlow in (
+                "murder", "theft", "robbery", "fraud",
+                "corruption", "rape", "assault", "arson",
+                "kidnapping", "smuggling", "bribery",
+                "negligence", "manslaughter") and any(
+                t[0].lower() in ("charge", "charges",
+                                 "charged", "charging")
+                for t in tokens[max(0, idx - 3):idx]):
+            _r22("with")
         if low == "for" and any(
                 t[0].lower() in ("congratulate",
                                  "congratulates",
@@ -19230,6 +19254,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "insist", "insists", "insisted",
                 "insisting"):
             _r22("on " + _en_ing(nlow), s0=start, e0=nxt[2])
+        # Round 43h: persisted to try -> in trying.
+        if low == "to" and nlow in EN_VERBS and _plow in (
+                "persist", "persists", "persisted",
+                "persisting"):
+            _r22("in " + _en_ing(nlow), s0=start, e0=nxt[2])
         if low == "to" and nlow in EN_VERBS and _plow in (
                 "worth", "busy", "object", "objects",
                 "objected"):
@@ -22406,7 +22435,10 @@ def _rule_issues(text: str, tokens, strict: bool,
         # Round 35w: dictionary -িত noun/adjective (গণিত/
         # চলিত/লিখিত) collides with the habitual -ত
         # paradigm (গণি+ত); correct চলিত, never সাধু.
-        return (bn_checker is not None
+        # Round 43h: গণিতে = noun গণিত + locative -ে
+        # (subject name), not সাধু infinitive গণিতে.
+        return w == _norm_bn("গণিতে") or (
+                bn_checker is not None
                 and w.endswith(_norm_bn("িত"))
                 and w in bn_checker.words)
     _sadhu_count = sum(
