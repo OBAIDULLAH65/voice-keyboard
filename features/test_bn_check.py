@@ -18304,6 +18304,80 @@ def test_teaching_2026_12_39d_dropped_ref_japhala():
         c.set_languages([])
 
 
+def test_teaching_2026_12_39e_education_essay():
+    """Round 39e BIG-WRITING education: original bn রচনা
+    (পরিবেশ দূষণ) planted 12/12 caught top1, correct essay
+    FP 0, fresh unseen school notice 3/3 + correct clean,
+    en assignment 4/4 + clean. Taught দুষিত/developes,
+    ধোয়া->ধোঁয়া + হুমকির মুখে পরেছে confusables; FP fix
+    নানা=various is not honorific grandfather."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        good = (
+            "ভূমিকা: পরিবেশ দূষণ বর্তমান বিশ্বের একটি গুরুতর "
+            "সমস্যা। শিল্পকারখানার ধোঁয়া, যানবাহনের কালো "
+            "ধোঁয়া ও প্লাস্টিক বর্জ্য বায়ু ও পানি দূষিত "
+            "করছে। ফলে মানুষ নানা রোগে আক্রান্ত হচ্ছে এবং "
+            "জীববৈচিত্র্য হুমকির মুখে পড়েছে। দূষণ রোধে "
+            "বৃক্ষরোপণ, বর্জ্য ব্যবস্থাপনা ও জনসচেতনতা "
+            "অপরিহার্য। উপসংহারে বলা যায়, পরিবেশ রক্ষা "
+            "আমাদের সবার দায়িত্ব।")
+        assert not c.check(good), c.check(good)
+        bad = (
+            "ভুমিকা: পরিবেশ দুষণ বর্তমান বিশ্বের একটি গুরুতর "
+            "সমস্যা। শিল্পকারখানার ধোয়া, যানবাহনের কালো "
+            "ধোয়া ও প্লাষ্টিক বর্জ্য বায়ু ও পানি দুষিত "
+            "করছে। ফলে মানুষ নানা রোগে আক্রান্ত হচ্ছে এবং "
+            "জীববৈচিত্র হুমকির মুখে পরেছে। দুষণ রোধে "
+            "বৃক্ষরোপন, বর্জ্য ব্যাবস্থাপনা ও জনসচেতনতা "
+            "অপরিহার্য। উপসংহারে বলা যায়, পরিবেশ রক্ষা "
+            "আমাদের সবার দায়ীত্ব।")
+        flagged = {i.word for i in c.check(bad)}
+        assert {"ভুমিকা", "দুষণ", "ধোয়া", "প্লাষ্টিক",
+                "দুষিত", "জীববৈচিত্র", "পরেছে",
+                "বৃক্ষরোপন", "ব্যাবস্থাপনা",
+                "দায়ীত্ব"} <= flagged, flagged
+        top = {i.word: i.suggestions[0]
+               for i in c.check(bad) if i.suggestions}
+        assert top["দুষিত"] == "দূষিত", top
+        assert _norm_bn(top["ধোয়া"]) == _norm_bn("ধোঁয়া"), top
+        fresh = (
+            "বিজ্ঞপ্তি: আগামী রবিবার থেকে বার্ষিক পরীক্ষা শুরু "
+            "হবে। সকল ছাত্রছাত্রীকে নির্ধারিত সময়ে পরীক্ষার "
+            "হলে উপস্থিত থাকতে হবে। পরিক্ষার সময় মোবাইল ফোন "
+            "আনা সম্পুর্ণ নিষেধ। প্রবেশপত্র ছারা কাউকে হলে "
+            "ঢুকতে দেওয়া হবে না। প্রধান শিক্ষক।")
+        flagged = {i.word for i in c.check(fresh)}
+        assert {"পরিক্ষার", "সম্পুর্ণ", "ছারা"} <= flagged, \
+            flagged
+        en_bad = ("Education is the backbone of a nation. "
+                  "It developes knowledge, skills and moral "
+                  "values. Students should attend classes "
+                  "regulary and complete their assignmants "
+                  "on time. A good teacher guides them with "
+                  "patience and encouragment.")
+        flagged = {i.word for i in c.check(en_bad)}
+        assert {"developes", "regulary", "assignmants",
+                "encouragment"} <= flagged, flagged
+        en_good = ("Education is the backbone of a nation. "
+                   "It develops knowledge, skills and moral "
+                   "values. Students should attend classes "
+                   "regularly and complete their assignments "
+                   "on time. A good teacher guides them with "
+                   "patience and encouragement.")
+        assert not c.check(en_good), c.check(en_good)
+        # Guards kept: grandfather নানা + honorific still
+        # flag; কাপড় ধোয়া / জামা পরেছে stay clean.
+        assert c.check("নানা বই পড়েছে।")
+        assert c.check("ডাক্তার বলেছে।")
+        for t_ in ("কাপড় ধোয়া হয়েছে।", "সে জামা পরেছে।",
+                   "মানুষ নানা রোগে ভুগছে।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

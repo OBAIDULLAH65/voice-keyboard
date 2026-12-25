@@ -4360,6 +4360,8 @@ BN_KNOWN_MISSPELLINGS = {
     "বৈশিষ্ট": "বৈশিষ্ট্য", "সংক্ষা": "সংখ্যা", "সেশ": "শেষ",
     "অভন্তরীণ": "অভ্যন্তরীণ", "বৈচিত্র": "বৈচিত্র্য",
     "সংক্ষাগরিষ্ঠ": "সংখ্যাগরিষ্ঠ",
+    # Round 39e (education essay): wrong top1 pre (দুষত).
+    "দুষিত": "দূষিত",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6640,6 +6642,8 @@ EN_KNOWN_MISSPELLINGS = {
     "payement": "payment",
     # Round 39d: flagged but no suggestion pre.
     "maintainance": "maintenance",
+    # Round 39e (education assignment): unflagged pre.
+    "develope": "develop", "developes": "develops",
 }
 EN_PROPER = {
     "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
@@ -10176,8 +10180,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _norm_bn(x) for x in (
                         "বই", "পত্রিকা", "গল্প", "উপন্যাস",
                         "কবিতা", "চিঠি", "কাগজ", "প্রবন্ধ",
-                        "নাটক", "পাঠ")}:
+                        "নাটক", "পাঠ",
+                        # 39e essay: হুমকির মুখে পরেছে -> পড়েছে.
+                        "হুমকির", "বিপদে", "সংকটে")}:
                 _r18bn(_POR19B[w], "confusable")
+            # 39e: ধোয়া (washed) vs ধোঁয়া (smoke): smoke
+            # source in sentence decides; কাপড় ধোয়া clean.
+            if w == "ধোয়া" and _bn_sent & {
+                    _norm_bn(x) for x in (
+                        "কারখানার", "যানবাহনের", "চিমনির",
+                        "আগুনের", "কালো")}:
+                _r18bn("ধোঁয়া", "confusable")
             # সাধু infinitive stem+ত before motion/modal verb:
             # খেলত গেলাম -> খেলতে, গাইত পারে -> গাইতে.
             if nw.endswith("ত") and len(nw) >= 4 and not \
@@ -10345,7 +10358,22 @@ def _rule_issues(text: str, tokens, strict: bool,
             _sent20 = {_norm_bn(t[0])
                        for t in tokens[_lo20:_hi20 + 1]
                        if t[3] == "bn"}
-            if nw in _HONV20 and _sent20 & _HON20 and not (
+            # 39e: নানা = "various" (নানা রোগে) is not the
+            # honorific grandfather; it counts only clause-
+            # initially (নানা বই পড়েছে still flags).
+            _hon20 = set()
+            for _j20 in range(_lo20, _hi20 + 1):
+                _tw20 = _norm_bn(tokens[_j20][0])
+                if _tw20 not in _HON20:
+                    continue
+                if _tw20 == _norm_bn("নানা") and _j20 > _lo20 \
+                        and not any(
+                            ch in text[tokens[_j20 - 1][2]:
+                                       tokens[_j20][1]]
+                            for ch in ",।.!?;"):
+                    continue
+                _hon20.add(_tw20)
+            if nw in _HONV20 and _hon20 and not (
                     _sent20 & {_norm_bn(x) for x in (
                         "সে", "তারা", "ছাত্র", "ছেলে",
                         "মেয়ে", "বন্ধু", "ভাই", "বোন",
@@ -19987,6 +20015,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                     # + locative -তে (boat-sinking news),
                     # not সাধু infinitive ডুবিতে->ডুবতে.
                     and _norm_bn(w) != _norm_bn("ডুবিতে")
+                    # Round 39e: taught spelling wins over
+                    # সাধু parse (দুষিত -> দূষিত, not দুষত).
+                    and _norm_bn(w) not in BN_KNOWN_MISSPELLINGS
                     and _bn_sadhu_fix(_norm_bn(w))):
                 fix = _bn_sadhu_fix(_norm_bn(w))
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:
