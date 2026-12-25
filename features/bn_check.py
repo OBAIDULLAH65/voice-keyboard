@@ -36175,6 +36175,73 @@ def _teaching_23z_issues(text, tokens):
                     "meeting", "sermon"):
             _one(0, "", "join the mahfil হয়।")
 
+    # --- round 44f SMALL: probe ~85 bn/en mostly caught
+    # pre. Missed: ATM machine, PIN number, close
+    # proximity, ate medicine, with mistake, today
+    # night, going to market,
+    # teacher of this school; bn trailing dup
+    # খুব/অনেক/পড়ে/কোথায়/কখন/জানি/স্কুলে/রান্না/
+    # অফিসে. younger than / going to school / weak in
+    # maths are correct, left alone.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        last = i == len(words) - 1
+        if lang == "bn":
+            if last and w in ("খুব", "অনেক", "পড়ে",
+                              "কোথায়", "কখন", "জানি",
+                              "স্কুলে", "রান্না",
+                              "অফিসে") \
+                    and w in words[:i]:
+                _one(0, "", "শেষে আবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "machine" and _n(-1) == "atm":
+            _one(0, "", "ATM হয়।")
+        if low == "number" and _n(-1) == "pin":
+            _one(0, "", "PIN হয়।")
+        if low == "close" and _n(1) == "proximity":
+            _one(0, "", "in proximity হয়।")
+        if low in ("ate", "eat", "eats", "eating") \
+                and (_n(1) in ("medicine", "medicines",
+                               "tablet", "tablets",
+                               "pill", "pills")
+                     or (_n(1) in ("his", "her", "the",
+                                   "my", "your", "a")
+                         and _n(2) in (
+                             "medicine", "medicines",
+                             "tablet", "tablets",
+                             "pill", "pills"))):
+            _one(0, {"ate": "took", "eat": "take",
+                     "eats": "takes",
+                     "eating": "taking"}[low],
+                 "take medicine হয়।")
+        if low == "with" and _n(1) == "mistake":
+            _one(0, "by", "by mistake হয়।")
+        if low == "today" and _n(1) == "night":
+            _one(0, "Tonight" if w[:1].isupper()
+                 else "tonight", "tonight হয়।")
+            _one(1, "", "tonight হয়।")
+        if low == "market" and _n(-1) == "to" \
+                and _n(-2) in ("going", "go", "goes",
+                               "went", "come", "came"):
+            _one(0, "the market", "to the market হয়।")
+        if low == "of" and _n(-1) == "teacher" \
+                and _n(1) in ("this", "the", "our") \
+                and _n(2) in ("school", "college",
+                              "madrasa"):
+            _one(0, "at", "teacher at this school হয়।")
+
     return issues
 
 

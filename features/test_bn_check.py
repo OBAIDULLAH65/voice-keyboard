@@ -24759,6 +24759,82 @@ def test_round44e_religious_cycle7():
         c.set_languages([])
 
 
+def test_round44f_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Use the ATM machine.", ""),
+                ("The ATM machine is broken.", ""),
+                ("Enter your PIN number.", ""),
+                ("Do not share your PIN number "
+                 "with anyone.", ""),
+                ("The shop is in close proximity.",
+                 ""),
+                ("The school is in close proximity "
+                 "to our house.", ""),
+                ("He ate his medicine.", None),
+                ("She eats medicine every day.",
+                 "takes"),
+                ("He is eating a tablet now.", None),
+                ("It happened with mistake.", "by"),
+                ("Sorry, I sent it with mistake.",
+                 "by"),
+                ("Today night we will go.",
+                 "Tonight"),
+                ("We will meet today night.",
+                 "tonight"),
+                ("I am going to market.",
+                 "the market"),
+                ("She goes to market every Friday.",
+                 "the market"),
+                ("My father is a teacher of this "
+                 "school.", "at"),
+                ("He is a teacher of our college.",
+                 "at"),
+                ("আমি খুব খুশি খুব।", ""),
+                ("সে অনেক ভালো অনেক।", ""),
+                ("সে বই পড়ে পড়ে।", ""),
+                ("তুমি কোথায় যাও কোথায়?", ""),
+                ("সে কখন আসবে কখন?", ""),
+                ("আমি জানি না জানি।", ""),
+                ("তিনি স্কুলে যান স্কুলে।", ""),
+                ("মা রান্না করেন রান্না।", ""),
+                ("বাবা অফিসে গেছেন অফিসে।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            if good is not None:
+                assert any(i.suggestions
+                           and i.suggestions[0] == good
+                           for i in iss), (bad, iss)
+        for good in (
+                "The ATM is nearby.",
+                "Enter your PIN.",
+                "The shop is in proximity to "
+                "the station.",
+                "He took his medicine.",
+                "She takes medicine every day.",
+                "It happened by mistake.",
+                "Tonight we will go.",
+                "I am going to the market.",
+                "He is going to school.",
+                "She is younger than me.",
+                "She is weak in maths.",
+                "He is a student of class ten.",
+                "My father is a teacher at this "
+                "school.",
+                "আমি খুব খুশি।",
+                "সে অনেক ভালো।",
+                "সে বই পড়ে।",
+                "তুমি কোথায় যাও?",
+                "আমি জানি না।",
+                "তিনি স্কুলে যান।",
+                "মা রান্না করেন।",
+                "বাবা অফিসে গেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
