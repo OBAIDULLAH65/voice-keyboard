@@ -10953,6 +10953,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                                        tokens[_j20][1]]
                             for ch in ",।.!?;"):
                     continue
+                # 41i: possessive coordination — প্রধান
+                # প্রতিবেদক ও বিশেষ সংবাদদাতার প্রতিবেদনে
+                # উঠে এসেছে চিত্র: the honorific noun is a
+                # possessor, not the verb's subject.
+                _w20 = [_norm_bn(tokens[_k][0])
+                        for _k in range(_j20 + 1,
+                                        min(idx, _j20 + 6))]
+                if _norm_bn("ও") in _w20[:2] and any(
+                        _x.endswith(tuple(
+                            _norm_bn(y) for y in
+                            ("এর", "দের", "র")))
+                        and len(_x) > 3
+                        for _x in _w20[2:]):
+                    continue
                 _hon20.add(_tw20)
             if nw in _HONV20 and _hon20 and not (
                     _sent20 & {_norm_bn(x) for x in (
@@ -27034,10 +27048,29 @@ def _bn_en_extra_issues(text, tokens):
                 if w.endswith(_end) and \
                         len(w) > len(_end) + 1:
                     _subj = None
-                    for _t in reversed(tokens[max(0, i - 5):i]):
+                    for _pi in range(i - 1,
+                                     max(-1, i - 6), -1):
+                        _t = tokens[_pi]
                         if _t[3] != "bn":
                             break
                         if _t[0] in _perf:
+                            # 41i: quotative clause — তিনি
+                            # বলেন, কাজ শেষ পর্যায়ে রয়েছে
+                            # (comma / reporting verb between
+                            # pronoun and verb) is not this
+                            # verb's subject; তিনি রয়েছে
+                            # still flags.
+                            if re.search(
+                                    r"[,;।.!?]",
+                                    text[_t[2]:st]) or any(
+                                    tokens[_k][0] in (
+                                        "বলেন", "বলেছেন",
+                                        "বললেন", "জানান",
+                                        "জানিয়েছেন",
+                                        "জানালেন")
+                                    for _k in range(
+                                        _pi + 1, i)):
+                                break
                             _subj = _t[0]
                             break
                     # 39u: plural pronoun + respectful

@@ -20478,6 +20478,42 @@ def test_round41h_small_ally_ikoron():
     finally:
         c.set_languages([])
 
+def test_round41i_newspaper_big_writing_cycle4():
+    # Round 41i BIG newspaper cycle4: original সংবাদ/
+    # সম্পাদকীয় + en news planted errors caught top1.
+    # FP fixes: quotative তিনি বলেন, কাজ ... রয়েছে and
+    # possessive প্রধান প্রতিবেদক ও ... সংবাদদাতার
+    # প্রতিবেদনে উঠে এসেছে চিত্র were flagged; তিনি
+    # রয়েছে / প্রধান শিক্ষক এসেছে still flag.
+    c = get_checker()
+    try:
+        for bad, good in (("আগামি", "আগামী"),
+                          ("উদ্ভোধন", "উদ্বোধন"),
+                          ("সম্পাদকিয়তে", "সম্পাদকীয়তে"),
+                          ("পৌছাতে", "পৌঁছাতে"),
+                          ("goverment", "government"),
+                          ("constuction", "construction"),
+                          ("editiorial", "editorial"),
+                          ("pedestians", "pedestrians")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("সংবাদ সম্মেলনে তিনি বলেন, নির্মাণকাজ "
+                     "শেষ পর্যায়ে রয়েছে। প্রধান প্রতিবেদক "
+                     "ও বিশেষ সংবাদদাতার প্রতিবেদনে উঠে "
+                     "এসেছে মফস্বল সংবাদের চিত্র।",
+                     "The government announced that traffic "
+                     "will move smoothly, the editorial "
+                     "said."):
+            assert not c.check(good), (good, c.check(good))
+        for bad in ("তিনি রয়েছে।",
+                    "প্রধান শিক্ষক এসেছে।"):
+            assert c.check(bad), bad
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
