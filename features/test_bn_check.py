@@ -23697,6 +23697,57 @@ def test_round43p_small():
         c.set_languages([])
 
 
+
+def test_round43q_newspaper_cycle7():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("The project will complete by next year.",
+                 "will be completed"),
+                ("The road will repair soon.", "will be repaired"),
+                ("Police has arrested three men.", "have"),
+                ("He denied to comment on the issue.", "declined"),
+                ("The company announced to increase prices.",
+                 "announced plans to"),
+                ("He informed that he was ill.", "said"),
+                ("The minister told to reporters that work "
+                 "would start.", ""),
+                ("The man was arrested in the spot.", "on"),
+                ("Fire broke out in the early hours of "
+                 "morning.", "of the morning"),
+                ("The victim was rushed in hospital.", "to"),
+                ("Case was filed with the police station.",
+                 "A case"),
+                ("When contacted, he could not reached.",
+                 "could not be reached"),
+                ("The flood effected thousands of people.",
+                 "affected")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The bridge will open for traffic tomorrow.",
+                "Police have arrested three men.",
+                "She refused to comment.",
+                "The company decided to increase prices.",
+                "He informed us that he was ill.",
+                "He spoke to reporters yesterday.",
+                "He died on the spot.",
+                "In the early hours of the morning, fire "
+                "broke out.",
+                "He was taken to hospital.",
+                "A case was filed against him.",
+                "He could not be reached for comment.",
+                "The new law effected a change.",
+                "যোগাযোগ করা হলে তিনি বলেন।",
+                "সূত্রে জানা গেছে, তিনি আসবেন।",
+                "আহতদের হাসপাতালে ভর্তি করা হয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
