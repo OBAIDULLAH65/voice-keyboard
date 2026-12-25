@@ -4425,6 +4425,30 @@ BN_KNOWN_MISSPELLINGS = {
     "জলন্ত": "জ্বলন্ত", "জলন": "জ্বলন",
     "বিদালয়": "বিদ্যালয়", "বিদুৎ": "বিদ্যুৎ",
     "বিদান": "বিদ্বান",
+    # Round 39o (religious big-writing): ওয়ায/আযান/
+    # জানাযা/হাদীস wrong-top1, মুনাজাত/ইনশাল্লাহ/
+    # ছওয়াব/ফেতরা/খোতবা/জেহাদ unflagged pre; valid
+    # variants জুম্মা/কোরান/জাকাত/নামায(top1 kept)/
+    # সেজদা/ইমান/হজ্জ/ওমরাহ never force-mapped.
+    # Correct ওয়াজ/তবারক/সওয়াব/তওবা/সূরা/গজল were
+    # flagged (bn_extra).
+    "ওয়ায": "ওয়াজ", "ওয়াযের": "ওয়াজের",
+    "আযান": "আজান", "ওযু": "ওজু",
+    "হাদীস": "হাদিস", "হাদীসের": "হাদিসের",
+    "হাদীসে": "হাদিসে",
+    "মুনাজাত": "মোনাজাত", "মুনাজাতে": "মোনাজাতে",
+    "ইনশাল্লাহ": "ইনশাআল্লাহ",
+    "ছওয়াব": "সওয়াব", "ছওয়াবের": "সওয়াবের",
+    "ফেতরা": "ফিতরা", "ফেতরার": "ফিতরার",
+    "জানাযা": "জানাজা", "জানাযার": "জানাজার",
+    "জানাযায়": "জানাজায়",
+    "তেলোয়াত": "তেলাওয়াত",
+    "ফেরেস্তা": "ফেরেশতা", "ফেরেস্তারা": "ফেরেশতারা",
+    "খোতবা": "খুতবা", "খোতবার": "খুতবার",
+    "কেরাআত": "কেরাত", "বিদাত": "বিদআত",
+    "জেহাদ": "জিহাদ", "জেহাদের": "জিহাদের",
+    "মেম্বর": "মিম্বর", "মেম্বরে": "মিম্বরে",
+    "তাফসীর": "তাফসির", "তাফসীরের": "তাফসিরের",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6691,6 +6715,8 @@ EN_KNOWN_MISSPELLINGS = {
     # Round 21: never-correct ESL forms.
     "congratulation": "congratulations",
     "shoeses": "shoes",
+    # Round 39o (religious big-writing en): unflagged pre.
+    "familys": "families",
     "theirselves": "themselves", "ourself": "ourselves",
     # Round 39b (en small round, 83-word probe): wrong or
     # missing top1 pre; correct forms clean, FP 0.
@@ -25611,6 +25637,12 @@ def _bn_en_extra_issues(text, tokens):
                 # প্রশংসা করেছেন is standard.
                 "সমালোচক", "লেখক", "কবি", "সাহিত্যিক",
                 "সম্পাদক", "প্রকাশক",
+                # Round 39o (religious register):
+                # ফেরেশতারা সাক্ষী থাকবেন / মুসল্লিরা
+                # পড়বেন / আলেমরা বলেছেন is standard.
+                "ফেরেশতা", "ফেরেস্তা", "মুসল্লি",
+                "সাহাবী", "সাহাবি",
+                "আলেম", "হাফেজ", "মুফতি", "হুজুর",
                 "ভাইয়া")}
             # Round 38w (factory/government notice
             # register): official group plurals keep the
