@@ -4377,6 +4377,10 @@ BN_KNOWN_MISSPELLINGS = {
     "ঝর": "ঝড়", "গরা": "গড়া", "রূর": "রূঢ়", "প্রৌর": "প্রৌঢ়",
     "জরতা": "জড়তা", "নিগূর": "নিগূঢ়", "মূরতা": "মূঢ়তা",
     "গারতর": "গাঢ়তর",
+    # Round 39i (legal notice): পুরন for পূরণ compound,
+    # inflected form had no suggestion at all pre.
+    "ক্ষতিপুরন": "ক্ষতিপূরণ",
+    "ক্ষতিপুরনের": "ক্ষতিপূরণের",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -10611,6 +10615,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                         and not (_nw2 in {_norm_bn(x) for x in (
                                 "আগে", "পরে")}
                             and nw.endswith(_norm_bn("ে"))) \
+                        and not (_nw2 in {_norm_bn(x) for x in (
+                                "ভেতরে", "ভিতরে", "বাইরে",
+                                "উপরে", "ওপরে", "নিচে",
+                                "সামনে", "পেছনে", "পিছনে",
+                                "পাশে", "কাছে", "দিকে",
+                                "মধ্যে", "মাঝে")}
+                            and nw.endswith(_norm_bn("ে"))) \
                         and not nw.endswith(tuple(
                             _norm_bn(x) for x in (
                                 "ের", "এর", "ার", "ির", "ীর",
@@ -12411,6 +12422,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 ("later", "latter", ("the",), ("of",), ()),
                 ("lone", "loan", (), ("from",),
                  ("bank", "repay", "year")),
+                # Round 39i (legal): loosing party/team is
+                # losing; loosing the dogs stays clean.
+                ("loosing", "losing",
+                 ("the", "is", "was", "are", "were", "been"),
+                 ("party", "team", "side", "game", "match",
+                  "battle", "case", "money", "weight",
+                  "hope", "control", "ground"), ()),
                 ("male", "mail", (), ("to", "box"),
                  ("house", "box", "letter", "post",
                   "send", "check")),
@@ -20066,11 +20084,32 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:
                 # আমি যাইবে -> যাব, আপনি যাইবে -> যাবেন.
                 if _norm_bn(w).endswith(_norm_bn("ইবে")):
-                    subj = next(
-                        (_norm_bn(t[0]) for t in tokens
-                         if t[3] == "bn"
+                    # Round 39i: subject must be clause-local.
+                    # আপনি টাকা না দিলে মামলা করা হইবে -> হবে
+                    # (conditional clause + passive করা; the
+                    # আপনি is not this verb's subject).
+                    _subj_tok = next(
+                        (t for t in tokens
+                         if t[3] == "bn" and t[1] < start
                          and _norm_bn(t[0]) in BN_PERSON_VERB),
                         None)
+                    subj = (_norm_bn(_subj_tok[0])
+                            if _subj_tok else None)
+                    if _subj_tok is not None:
+                        _between = [t for t in tokens
+                                    if _subj_tok[2] <= t[1]
+                                    and t[2] <= start]
+                        if any(_norm_bn(t[0]).endswith(
+                                _norm_bn("লে"))
+                               for t in _between) or (
+                                _between and _norm_bn(
+                                    _between[-1][0]) in {
+                                    _norm_bn(x) for x in (
+                                        "করা", "দেওয়া",
+                                        "নেওয়া", "হওয়া")}) or \
+                                any(ch in text[_subj_tok[2]:start]
+                                    for ch in "।.!?"):
+                            subj = None
                     if subj in (_norm_bn("আমি"), _norm_bn("আমরা")):
                         fix = fix[:-2] + _norm_bn("ব")
                     elif subj in (_norm_bn("আপনি"),

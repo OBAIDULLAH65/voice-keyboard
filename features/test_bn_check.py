@@ -18461,6 +18461,58 @@ def test_round39h_r_for_dh():
         c.set_languages([])
 
 
+def test_round39i_legal_big_writing():
+    """Round 39i BIG-WRITING legal (আইনি নোটিশ + থানায়
+    অভিযোগ holdout + en agreement): planted 8/8 top1,
+    correct FP 0. Taught ক্ষতিপুরন(ের)->ক্ষতিপূরণ(ের),
+    loosing party->losing; FP fixes: সিসি clean (bn_extra),
+    participle -ে + locative adverb not possessive
+    (তালা ভেঙে ভেতরে; টেবিল উপরে still flags), সাধু -ইবে
+    subject clause-local (আপনি না দিলে মামলা করা হইবে
+    ->হবে; আপনি যাইবে->যাবেন kept)."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn", "en"])
+        planted = ("আপনি চুক্তি ভংগ করেছেন। এমতাবস্তায় পনের "
+                   "দিনের মধ্যে পরিশোধ না করিলে মামলা দায়ের "
+                   "করা হইবে। টাকাটা আপনি গ্রহন করেছেন। "
+                   "আইনানুগ ব্যাবস্থা ও ক্ষতিপুরনের দাবি "
+                   "জানানো হবে।")
+        got = {i.word: i.suggestions[:1]
+               for i in c.check(planted)}
+        for wrong, right in [
+                ("ভংগ", "ভঙ্গ"), ("এমতাবস্তায়", "এমতাবস্থায়"),
+                ("পনের", "পনেরো"), ("করিলে", "করলে"),
+                ("হইবে", "হবে"), ("গ্রহন", "গ্রহণ"),
+                ("ব্যাবস্থা", "ব্যবস্থা"),
+                ("ক্ষতিপুরনের", "ক্ষতিপূরণের")]:
+            assert got.get(wrong) and _norm_bn(
+                got[wrong][0]) == _norm_bn(right), (wrong, got)
+        for good in (
+                "আপনি চুক্তি ভঙ্গ করেছেন। এমতাবস্থায় পনেরো "
+                "দিনের মধ্যে পরিশোধ না করলে মামলা দায়ের করা "
+                "হবে। আইনানুগ ব্যবস্থা ও ক্ষতিপূরণের দাবি "
+                "জানানো হবে।",
+                "সিসি ক্যামেরায় দেখা গেছে, অজ্ঞাত ব্যক্তি "
+                "তালা ভেঙে ভেতরে ঢুকেছে।",
+                "Loosing the dogs, he ran.",
+                "The losing party shall bear the costs."):
+            assert not c.check(good), (good, c.check(good))
+        for wrong, right in [
+                ("ব্যাক্তি", "ব্যক্তি"), ("সুষ্ঠ", "সুষ্ঠু")]:
+            iss = c.check(wrong)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(right)
+        iss = c.check("আপনি যাইবে।")
+        assert iss and _norm_bn(
+            iss[0].suggestions[0]) == _norm_bn("যাবেন")
+        assert c.check("টেবিল উপরে বই আছে।")
+        iss = c.check("the loosing party shall pay")
+        assert iss and iss[0].suggestions[0] == "losing"
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
