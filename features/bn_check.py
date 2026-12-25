@@ -4699,6 +4699,10 @@ BN_KNOWN_MISSPELLINGS = {
     # correct বেসরকারিকরণ was FP (bn_extra).
     "সাধারণিকরণ": "সাধারণীকরণ",
     "সাধারণিকরণের": "সাধারণীকরণের",
+    # Round 41j small: য written জ / joined জোরকরে,
+    # unflagged or wrong/no sugg. pre; valid জোরা kept.
+    "জোরকরে": "জোর করে", "জুক্তিজুক্ত": "যুক্তিযুক্ত",
+    "জৌন": "যৌন",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -6996,6 +7000,8 @@ EN_KNOWN_MISSPELLINGS = {
     "professionly": "professionally",
     "originly": "originally", "especaly": "especially",
     "formalys": "formally",
+    # Round 41j small: wrong top1 pre.
+    "restraunt": "restaurant", "shedul": "schedule",
     # Round 40t small: -shun for -tion/-sion, no sugg. pre.
     "educashun": "education", "informashun": "information",
     "discushun": "discussion", "attenshun": "attention",
