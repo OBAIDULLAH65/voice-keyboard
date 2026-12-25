@@ -19211,6 +19211,35 @@ def test_round39y_education_big_writing():
         c.set_languages([])
 
 
+def test_round39z_twa_ible_small():
+    # Small: -ত্ব/-ত্য য়-drop + ঋ-written-ই, en -ible for
+    # -able after -fer; valid দাসত্ব/সত্ত্ব/স্বত্ব clean, FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("দাইত্ব", "দায়িত্ব"), ("দাইত্বের", "দায়িত্বের"),
+                ("সাইত্ব", "সাহিত্য"), ("সাইত্বের", "সাহিত্যের"),
+                ("নেতিত্ব", "নেতৃত্ব"), ("পিতিত্ব", "পিতৃত্ব"),
+                ("preferible", "preferable"),
+                ("referible", "referable"),
+                ("inferible", "inferable"),
+                ("conferible", "conferable"),
+                ("transferible", "transferable"),
+                ("differible", "differable")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "দায়িত্ব ও সাহিত্য দুটোই গুরুত্বপূর্ণ। "
+                "নেতৃত্বে পিতৃত্বের ছাপ ছিল। দাসত্ব প্রথা "
+                "বিলুপ্ত হয়েছে; স্বত্ব ও সত্তা আলাদা বিষয়।",
+                "It is preferable and transferable; the "
+                "referable case is not inferable."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

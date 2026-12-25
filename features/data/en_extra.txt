@@ -775,3 +775,6 @@ whitehawkmewswards
 blackhawkmewswards
 brownhawkmewswards
 goldenhawkmewswards
+inferable
+conferable
+differable
