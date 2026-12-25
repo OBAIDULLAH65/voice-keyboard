@@ -7024,6 +7024,9 @@ EN_KNOWN_MISSPELLINGS = {
     "formalys": "formally",
     # Round 41j small: wrong top1 pre.
     "restraunt": "restaurant", "shedul": "schedule",
+    # Round 41s medical big-writing cycle4: adviced
+    # unflagged pre (advice noun / advise verb).
+    "adviced": "advised",
     # Round 41k business: -ablity unflagged pre.
     "profitablity": "profitability",
     # Round 40t small: -shun for -tion/-sion, no sugg. pre.
@@ -13003,7 +13006,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 issues.append(_issue(
                     start, end, w, "capitalization", "en",
                     [w[:1].upper() + w[1:]]))
-        if low in EN_UNCOUNTABLE:
+        if low in EN_UNCOUNTABLE and not (
+                # 41s medical: verb advices after subject
+                # (He advices rest) is correct, not noun.
+                low == "advices" and prev is not None
+                and prev[0].lower() in (
+                    "he", "she", "it", "who", "doctor",
+                    "nurse", "teacher")):
             issues.append(_issue(
                 start, end, w, "uncountable", "en",
                 [(EN_UNCOUNTABLE[low].capitalize()
@@ -15045,6 +15054,39 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "event", "trip", "tour", "holiday",
                     "deadline", "warranty", "guarantee")):
             _r18(_Q41Q[low], "grammar")
+        # Round 41s medical big-writing cycle4:
+        # admitted in the hospital -> to (admitted in
+        # court/evidence stays clean via place guard).
+        if low == "in" and _plow == "admitted" and (
+                nlow in ("hospital", "clinic", "ward")
+                or (nlow in ("the", "a", "an") and _n2 in (
+                    "hospital", "clinic", "ward", "icu",
+                    "unit", "centre", "center"))):
+            _r18("to", "grammar")
+        # passive operated + time, no on -> operated on
+        # (machine subject excluded via pronoun/patient).
+        if low == "operated" and _plow in (
+                "was", "were", "is", "are", "be", "been",
+                "got") and nlow in (
+                "yesterday", "tomorrow", "today", "soon",
+                "urgently", "") and any(
+                t[0].lower() in ("patient", "he", "she")
+                and t[1] > max(text.rfind(".", 0, start),
+                                text.rfind("!", 0, start),
+                                text.rfind("?", 0, start))
+                for t in tokens[:idx]):
+            _r18("operated on", "grammar")
+        # suffering/suffers with + disease -> from
+        # (suffering with his family stays clean).
+        if low == "with" and _plow in (
+                "suffering", "suffers", "suffer",
+                "suffered") and nlow in (
+                "fever", "asthma", "cancer", "diabetes",
+                "pain", "illness", "disease", "flu",
+                "cold", "cough", "infection", "anxiety",
+                "depression", "hypertension", "arthritis",
+                "malaria", "dengue", "tuberculosis"):
+            _r18("from", "grammar")
         # sentence-initial Than + pronoun/article -> Then
         if low == "than" and idx == 0 and nlow in (
                 "he", "she", "they", "we", "i", "you",
