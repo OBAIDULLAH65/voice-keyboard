@@ -26286,3 +26286,39 @@ if __name__ == "__main__":
     print("ALL PASS")
 
 
+
+
+def test_round45e_business_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "We submit our quotation for supplying of furniture.",
+                "This price is for providing of transport.",
+                "See the attached attachment for details.",
+                "Our goods are of high quality and durable durability.",
+                "Goods will be delivered at your doorstep address.",
+                "Pay by cheque in favour of our company name.",
+                "This offer is valid from today date.",
+                "আমাদের পণ্যের গুণগত মান অত্যন্ত উন্নত মানের।",
+                "আপনাদের সহযোগিতা কামনা করছি কাম্য।",
+                "মূল্য পরিশোধ করতে হবে চেকের মাধ্যমে মাধ্যমে।",
+                "আমরা সেবা প্রদানে প্রতিশ্রুতিবদ্ধ আছি থাকব।",
+                "অর্ডার পাওয়ার পর পরই পণ্য পাঠানো হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "We submit our quotation for supplying furniture.",
+                "This price is for the supply of transport.",
+                "See the attachment for details.",
+                "Our goods are of high quality and durability.",
+                "Goods will be delivered at your doorstep.",
+                "Pay by cheque in favour of our company.",
+                "This offer is valid from today.",
+                "আমাদের পণ্যের গুণগত মান অত্যন্ত উন্নত।",
+                "আপনাদের সহযোগিতা কামনা করছি।",
+                "মূল্য পরিশোধ করতে হবে চেকের মাধ্যমে।",
+                "আমরা সেবা প্রদানে প্রতিশ্রুতিবদ্ধ আছি।",
+                "অর্ডার পাওয়ার পরই পণ্য পাঠানো হবে।",
+                "চুক্তিপত্রের শর্তাবলী নিম্নে উল্লেখ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

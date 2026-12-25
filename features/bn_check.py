@@ -39146,6 +39146,76 @@ def _teaching_23z_issues(text, tokens):
                 words[1].lower() == "is":
             _one45d("", "শেষে আবার is বসে না।")
 
+    # --- round 45e BUSINESS cycle9 big-writing:
+    # quotation/invoice/contract letter errors:
+    # for supplying of, attached attachment, durable
+    # durability, doorstep address, company name after
+    # favour, today date; bn গুণগত মান...উন্নত মানের,
+    # কামনা করছি কাম্য, মাধ্যমে মাধ্যমে, আছি থাকব,
+    # পর পরই.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+        _lows45e = [x.lower() for x in words[:i]]
+
+        def _one45e(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span45e(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            if w == "মানের" and lp in ("উন্নত", "ভালো") \
+                    and "গুণগত" in _lows45e:
+                _one45e("", "গুণগত মান উন্নত যথেষ্ট।")
+            elif w == "কাম্য" and lp in ("করছি", "করি") \
+                    and "কামনা" in _lows45e:
+                _one45e("", "কামনা করছি যথেষ্ট।")
+            elif w == "মাধ্যমে" and lp == "মাধ্যমে":
+                _one45e("", "মাধ্যমে একবারই বসে।")
+            elif w in ("থাকব", "থাকবো", "থাকবেন") \
+                    and lp in ("আছি", "আছেন", "আছে"):
+                _one45e("", "আছি/থাকব একটাই বসে।")
+            elif w == "পরই" and lp == "পর":
+                _span45e(i - 1, "পরই",
+                         "শুধু পরই হয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "of" and lp2 == "for" and lp in (
+                "supplying", "providing", "delivering",
+                "manufacturing", "producing", "installing",
+                "repairing", "transporting"):
+            _one45e("", "for supplying হয়, of নয়।")
+        elif (lp, lw) in (("attached", "attachment"),
+                          ("enclosed", "enclosure"),
+                          ("durable", "durability")):
+            _span45e(i - 1, lw,
+                     "একই অর্থ দুবার নয়।")
+        elif lw == "address" and lp == "doorstep" \
+                and "delivered" in _lows45e:
+            _one45e("", "at your doorstep যথেষ্ট।")
+        elif lw == "name" and lp == "company" \
+                and "favour" in _lows45e:
+            _one45e("", "in favour of our company হয়।")
+        elif lw == "date" and lp in ("today", "yesterday",
+                                     "tomorrow"):
+            _one45e("", "today যথেষ্ট, date নয়।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
