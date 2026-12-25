@@ -8667,6 +8667,13 @@ def _en_pattern_repairs(low, checker, flagging=True):
         add("c" + low[1:], max_freq=25000)
     if low.startswith("sk"):
         add("sch" + low[2:], max_freq=25000)
+    # -nes -> -ness: brightnes/readines (repair-known
+    # guard keeps ones/bones/lines safe: their -ness
+    # forms are not words; common typed forms returned
+    # above).
+    if low.endswith("nes") and not low.endswith("ness") \
+            and len(low) > 5:
+        add(low + "s")
     if flagging:
         # Double/undouble repairs below are suggestion-ranking
         # only: planing/siting/taping are correct e-drop forms
@@ -15087,6 +15094,65 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "depression", "hypertension", "arthritis",
                 "malaria", "dengue", "tuberculosis"):
             _r18("from", "grammar")
+        # Round 41t small: suggest/recommend/insist + object
+        # + to + verb -> that + subject + base verb (advise
+        # + object + to stays correct, excluded); want +
+        # that + subject + verb -> want + subject + to verb;
+        # subjunctive that he goes -> go after suggest etc.
+        _SUBJ41T = {"me": "i", "him": "he", "her": "she",
+                    "us": "we", "them": "they", "you": "you"}
+        _V41T = set(EN_VERBS) | {
+            "stay", "rest", "return", "join", "apply",
+            "submit", "attend", "check", "sign", "stop",
+            "continue", "complete", "report", "accept",
+            "approve", "confirm", "contact", "inform",
+            "collect", "deliver", "prepare2"}
+        if low in ("suggest", "suggests", "suggested",
+                   "recommend", "recommends", "recommended",
+                   "insist", "insists", "insisted") and \
+                nlow in _SUBJ41T and _n2 == "to" and \
+                idx + 3 < len(tokens) and tokens[
+                    idx + 3][0].lower() in _V41T:
+            _r18("that " + _SUBJ41T[nlow] + " " +
+                 tokens[idx + 3][0].lower(), "grammar",
+                 s0=tokens[idx + 1][1],
+                 e0=tokens[idx + 3][2])
+        if low in ("want", "wants", "wanted") and \
+                nlow == "that" and _n2 in (
+                    "i", "you", "he", "she", "we", "they") \
+                and idx + 3 < len(tokens) and (
+                    tokens[idx + 3][0].lower() in _V41T
+                    or tokens[idx + 3][0].lower()
+                    in EN_VERB_3SG
+                    or tokens[idx + 3][0].lower()
+                    in ("stays", "rests", "returns",
+                        "joins", "applies", "submits",
+                        "attends", "checks", "signs",
+                        "stops", "continues", "completes",
+                        "reports", "accepts", "approves",
+                        "confirms", "contacts", "informs",
+                        "collects", "delivers")):
+            _v41t = tokens[idx + 3][0].lower()
+            _r18(_n2 + " to " + EN_VERB_3SG.get(
+                _v41t, _v41t[:-1] if _v41t.endswith("s")
+                and _v41t not in _V41T else _v41t),
+                "grammar",
+                s0=tokens[idx + 1][1],
+                e0=tokens[idx + 3][2])
+        if low in EN_VERB_3SG and _plow in (
+                "he", "she", "it") and idx >= 2 and tokens[
+                idx - 2][0].lower() == "that" and any(
+                t[0].lower() in (
+                    "suggest", "suggests", "suggested",
+                    "recommend", "recommends",
+                    "recommended", "insist", "insists",
+                    "insisted", "demand", "demands",
+                    "demanded", "require", "requires",
+                    "required", "propose", "proposes",
+                    "proposed", "important", "essential",
+                    "necessary", "vital")
+                for t in tokens[:idx - 2]):
+            _r18(EN_VERB_3SG[low], "grammar")
         # sentence-initial Than + pronoun/article -> Then
         if low == "than" and idx == 0 and nlow in (
                 "he", "she", "they", "we", "i", "you",
@@ -16072,7 +16138,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "broadcast", "forecast", "bet", "bid",
                     "burst", "cast", "fit", "quit", "rid",
                     "shed", "slit", "thrust", "upset", "wed") \
-                and not _aux_before and not _past_time:
+                and not _aux_before and not _past_time \
+                and not (prev is not None and prev[
+                    0].lower() == "that" and any(
+                    t in ("suggest", "suggests",
+                          "suggested", "recommend",
+                          "recommends", "recommended",
+                          "insist", "insists", "insisted",
+                          "demand", "demands", "demanded",
+                          "require", "requires", "required",
+                          "propose", "proposes", "proposed",
+                          "important", "essential",
+                          "necessary", "vital")
+                    for t in _lows_all[:idx])):
+            # Round 41t: subjunctive that he go after
+            # suggest/recommend/insist/demand/important
+            # is correct, never flag to goes.
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en",
                                  [EN_VERBS[nlow]]))
