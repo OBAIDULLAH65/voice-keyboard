@@ -22820,8 +22820,6 @@ def test_round43c_book_cycle6():
                  "children's"),
                 ("This is a childrens book.",
                  "children's"),
-                ("She reads a story book every night.",
-                 "storybook"),
                 ("The story is about of a poor boy.", ""),
                 ("The novel deals about village life.",
                  "with"),
@@ -26555,6 +26553,40 @@ def test_round45j_small():
                 "তিনি একজন শিক্ষক হন কিনা জানি না।",
                 "তিনি আসবেন কিনা জানি না।",
                 "শিক্ষকরা এসেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round45k_book_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "The book consists ten chapters.",
+                "The novel consists three parts.",
+                "She sings very sweet.",
+                "He speaks so slow.",
+                "She dances very beautiful.",
+                "তিনি গিয়া দেখলেন যে ঘর খালি।",
+                "সে করিয়া ফেলল কাজটা।",
+                "কবি তার কবিতায় প্রকৃতির কথা বলেছেন।",
+                "শিক্ষক তার ছাত্রদের গল্পটি পড়তে বললেন।",
+                "তিনি উপন্যাসটি লিখেছেন লিখলেন।",
+                "সে গল্পটি পড়েছে পড়লো।"):
+            assert c.check(bad), bad
+        for good in (
+                "The book consists of ten chapters.",
+                "Happiness consists in contentment.",
+                "She sings very sweetly.",
+                "She looks very sweet.",
+                "He lived in a village called Rampur.",
+                "She was fond of reading story books.",
+                "She reads a story book every night.",
+                "তিনি গিয়া দেখিলেন যে ঘর খালি।",
+                "কবি তাঁর কবিতায় প্রকৃতির কথা বলেছেন।",
+                "সে তার বইটি পড়লো।",
+                "তিনি উপন্যাসটি লিখেছেন।",
+                "ধীরে ধীরে সন্ধ্যা নামল।"):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
