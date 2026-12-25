@@ -11166,13 +11166,13 @@ def _rule_issues(text: str, tokens, strict: bool,
             while _lo20 > 0 and not any(
                     ch in text[tokens[_lo20 - 1][2]:
                                tokens[_lo20][1]]
-                    for ch in "।.!?"):
+                    for ch in "।.!?,;"):
                 _lo20 -= 1
             _hi20 = idx
             while _hi20 + 1 < len(tokens) and not any(
                     ch in text[tokens[_hi20][2]:
                                tokens[_hi20 + 1][1]]
-                    for ch in "।.!?"):
+                    for ch in "।.!?,;"):
                 _hi20 += 1
             _sent20 = {_norm_bn(t[0])
                        for t in tokens[_lo20:_hi20 + 1]
@@ -22608,7 +22608,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                                         "করা", "দেওয়া",
                                         "নেওয়া", "হওয়া")}) or \
                                 any(ch in text[_subj_tok[2]:start]
-                                    for ch in "।.!?"):
+                                    for ch in "।.!?,;"):
                             subj = None
                     if subj in (_norm_bn("আমি"), _norm_bn("আমরা")):
                         fix = fix[:-2] + _norm_bn("ব")
@@ -37740,6 +37740,72 @@ def _teaching_23z_issues(text, tokens):
         if prev in _pp44q and _pp44q[prev] == low \
                 and _n(-2) in ("has", "have", "had"):
             _one(0, "", "has written হয়, wrote হয় না।")
+
+    # --- round 44r SMALL: en verb+adverb+noun trailing
+    # (sings sweetly voice); bn trailing finite-verb dup
+    # (যাই...যাই), perfect+verbal-noun (পড়েছি পড়া),
+    # trailing নিজের, কখনোই/কখনো, আর কখনো আর,
+    # এখন/এখনই, তখন/তখনই, মিলে মিলে, একসাথে/একসঙ্গে.
+    _adv44r = {"sweetly", "loudly", "slowly", "beautifully",
+               "softly", "quickly", "gracefully", "nicely",
+               "well", "fast"}
+    _noun44r = {"voice", "speed", "pace", "dance", "song",
+                "sound", "way", "manner"}
+    _vn44r = {"পড়া", "শোনা", "লেখা", "খাওয়া", "দেখা",
+              "বলা", "করা", "যাওয়া", "আসা", "খেলা",
+              "গাওয়া", "নেওয়া", "দেওয়া", "শেখা", "বোঝা"}
+    _perf44r = ("ছিলাম", "ছিলেন", "ছিলে", "ছিল", "ছেন",
+                "ছিস", "ছি", "ছে", "ছো")
+    _verbend44r = ("ছিলাম", "ছিলেন", "লাম", "লেন", "ছেন",
+                   "বেন", "ছি", "ছে", "লো", "লে", "বি",
+                   "বে", "ব", "ি", "ই", "য়", "ে", "ও")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one44r(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+        prev = words[i - 1] if i else ""
+        comma = i and any(ch in text[tokens[i - 1][2]:st]
+                          for ch in ",;।")
+        if lang == "en":
+            if w.lower() in _noun44r and prev.lower() \
+                    in _adv44r and i >= 2:
+                _one44r("", "শেষে এই শব্দটি হয় না।")
+            continue
+        if lang != "bn" or comma:
+            continue
+        if (prev, w) in (("কখনোই", "কখনো"),
+                         ("কখনো", "কখনোই"),
+                         ("এখন", "এখনই"), ("এখনই", "এখন"),
+                         ("তখন", "তখনই"), ("তখনই", "তখন"),
+                         ("মিলে", "মিলে"),
+                         ("একসাথে", "একসঙ্গে"),
+                         ("একসঙ্গে", "একসাথে")):
+            _one44r("", "একই কথা দুইবার হয় না।")
+        if w == "আর" and prev == "কখনো" and i >= 2 \
+                and words[i - 2] == "আর":
+            _one44r("", "আর দুইবার হয় না।")
+        if w in _vn44r and prev.endswith(_perf44r):
+            _one44r("", "শেষে এই শব্দটি হয় না।")
+        if i == len(tokens) - 1 and i >= 3 \
+                and w in words[:i - 1] \
+                and (w == "নিজের" or (
+                    len(w) >= 2
+                    and w.endswith(_verbend44r)
+                    and w not in ("আছে", "নেই", "হয়",
+                                  "হবে", "হলো", "ছিল",
+                                  "থাকে", "করে", "দেয়"))):
+            _j = max(j for j in range(i - 1)
+                     if words[j] == w)
+            if not any(ch in text[tokens[_j][2]:st]
+                       for ch in "।.!?,;") \
+                    and not any(x in ("না", "নাও", "নয়",
+                                      "কি", "বা", "অথবা")
+                                for x in words[_j + 1:i]):
+                _one44r("", "শেষে একই ক্রিয়া আবার হয় না।")
 
     return issues
 

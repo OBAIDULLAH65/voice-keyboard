@@ -25659,6 +25659,47 @@ def test_round44q_book_cycle8():
         c.set_languages([])
 
 
+
+def test_round44r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She sings sweetly voice.",
+                "He speaks loudly voice.",
+                "She walks slowly speed.",
+                "আমি স্কুলে যাই প্রতিদিন যাই।",
+                "সে বাজারে যায় রোজ যায়।",
+                "আমি বইটা পড়েছি পড়া।",
+                "সে গানটা শুনেছে শোনা।",
+                "আমি আমার নিজের বইটা নিজের।",
+                "আমি কখনোই কখনো যাই না।",
+                "সে আর কখনো আর আসবে না।",
+                "আমি এখন এখনই যাব।",
+                "সে তখন তখনই এসেছিল।",
+                "আমরা সবাই মিলে মিলে কাজ করি।",
+                "সে একসাথে একসঙ্গে খায়।"):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == ""
+                       for i in iss), (bad, iss)
+        for good in (
+                "She sings in a sweet voice.",
+                "He walks at a slow speed.",
+                "আমি প্রতিদিন স্কুলে যাই।",
+                "আমি বইটা পড়েছি।",
+                "আমি আমার নিজের বইটা নিয়েছি।",
+                "আমি কখনোই যাই না।",
+                "সে আর কখনো আসবে না।",
+                "আমি এখনই যাব।",
+                "আমরা সবাই মিলে কাজ করি।",
+                "সে একসাথে খায়।",
+                "বইটা আমার, কলমটাও আমার।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
