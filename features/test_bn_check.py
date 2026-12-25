@@ -23052,6 +23052,60 @@ def test_round43e_legal_cycle6():
         c.set_languages([])
 
 
+def test_round43f_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He is angry with the delay.", "at"),
+                ("She is furious with the decision.",
+                 "at"),
+                ("She is famous for her village.",
+                 "in"),
+                ("He is famous for Bangladesh.", "in"),
+                ("She is anxious of the result.",
+                 "about"),
+                ("He is careful for his money.",
+                 "with"),
+                ("She said to him to wait.", "told"),
+                ("He stressed on the importance.", ""),
+                ("The team consists with eleven "
+                 "players.", "of"),
+                ("The machine is comprised of many "
+                 "parts.", "composed"),
+                ("She lives in a boarding near the "
+                 "college.", "boarding house"),
+                ("He failed from the exam.", "in"),
+                ("She failed from mathematics.", "in"),
+                ("He graduated in 2019 year.", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "She is angry with me.",
+                "He is famous for his songs.",
+                "She is anxious about the result.",
+                "She is anxious for news.",
+                "He was careful for her safety.",
+                "She is careful with her money.",
+                "He said to me that he was ill.",
+                "She stressed the importance of "
+                "honesty.",
+                "The team consists of eleven players.",
+                "The machine is composed of many "
+                "parts.",
+                "He lives in a boarding house.",
+                "He failed in the exam.",
+                "She graduated in 2019.",
+                "It took five years.",
+                "আমি স্কুল থেকে বাড়ি ফিরলাম।",
+                "তিনি অফিসে কাজ করেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

@@ -31960,6 +31960,124 @@ def _bn_en_extra_issues(text, tokens):
             _one(0, "In" if i == 0 else "in",
                  "in the circumstances হয়।")
 
+    # --- round 43f small: probe ~130 bn/en sentences, most
+    # caught pre; taught angry/furious with + thing -> at
+    # (with + person stays), famous for + place -> in
+    # (famous for his songs stays), anxious of -> about,
+    # careful for + money/books -> with (careful for her
+    # safety stays), said to + pronoun + to verb -> told,
+    # stressed on -> drop on, consists with -> of, is
+    # comprised of -> is composed of, in a boarding ->
+    # boarding house, failed from + exam/subject -> in,
+    # in 2019 year -> drop year (years suggestion wrong).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        if lang != "en":
+            continue
+        if low in ("angry", "furious") and _n(1) == "with" \
+                and _n(2) in ("the", "this", "that") \
+                and _n(3) in (
+                    "delay", "decision", "noise",
+                    "behaviour", "behavior", "result",
+                    "situation", "traffic", "weather",
+                    "news", "reply", "answer"):
+            _one(1, "at",
+                 "angry at + thing হয়, angry with + "
+                 "person।")
+        if low == "famous" and _n(1) == "for" and (
+                _n(2) in ("bangladesh", "india",
+                          "dhaka", "london")
+                or (_n(2) in ("the", "her", "his",
+                              "their", "this")
+                    and _n(3) in (
+                        "village", "town", "city",
+                        "district", "country",
+                        "area", "region"))):
+            _one(1, "in",
+                 "famous in + place হয়, famous for + "
+                 "কাজ/গুণ।")
+        if low == "anxious" and _n(1) == "of":
+            _one(1, "about", "anxious about হয়।")
+        if low == "careful" and _n(1) == "for" \
+                and _n(2) in ("his", "her", "their",
+                              "my", "your", "the") \
+                and _n(3) in (
+                    "money", "books", "book",
+                    "belongings", "things", "bag",
+                    "phone", "documents"):
+            _one(1, "with",
+                 "careful with + thing হয়।")
+        if low == "said" and _n(1) == "to" and _n(2) in (
+                "me", "him", "her", "us", "them",
+                "you") and _n(3) == "to":
+            _span(0, 1, "told",
+                 "told me to go হয়, said to me to go "
+                 "নয়।")
+        if low in ("stressed", "stresses", "stress") \
+                and _n(1) == "on" and _n(2) in (
+                    "the", "this", "that",
+                    "discipline", "honesty",
+                    "punctuality", "quality",
+                    "safety", "education"):
+            _drop(1, "stressed the need হয়, on লাগে "
+                     "না।")
+        if low in ("consists", "consist", "consisted") \
+                and _n(1) == "with":
+            _one(1, "of", "consists of হয়।")
+        if low == "comprised" and _n(1) == "of":
+            _one(0, "composed",
+                 "is composed of হয়।")
+        if low in ("in", "at") and _n(1) in ("a", "the") \
+                and _n(2) == "boarding" and _n(3) not in (
+                    "house", "school", "pass",
+                    "gate", "time"):
+            _one(2, "boarding house",
+                 "boarding house হয়, শুধু boarding "
+                 "নয়।")
+        if low == "failed" and _n(1) == "from" and (
+                _n(2) in ("the", "this", "that")
+                and _n(3) in ("exam", "examination",
+                              "test")
+                or _n(2) in (
+                    "mathematics", "english",
+                    "physics", "chemistry",
+                    "biology", "bangla")):
+            _one(1, "in",
+                 "failed in the exam হয়।")
+        if low == "year" and st >= 5 and text[
+                st - 5:st - 1].isdigit() and text[
+                    st - 5:st - 3] in ("19", "20"):
+            issues[:] = [x for x in issues
+                         if not (x.start == st
+                                 and x.end == en)]
+            _drop(0, "in 2019 হয়, year লাগে না।")
+
     return issues
 
 
