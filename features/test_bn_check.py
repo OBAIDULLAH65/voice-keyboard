@@ -25840,6 +25840,46 @@ def test_round44u_medical_cycle8():
     finally:
         c.set_languages([])
 
+def test_round44v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is dependent to his parents.",
+                "She is reliant to others.",
+                "She is used with noise.",
+                "He is thankful to her help.",
+                "She is grateful to his support.",
+                "He is conscious about his duty.",
+                "He failed in passing the exam.",
+                "She refused in going there.",
+                "They failed in winning the match.",
+                "She confessed to steal the money.",
+                "He is famous for singing song.",
+                "She is known for writing poem.",
+                "He enjoys reading book.",
+                "She likes playing game.",
+                "She started reading story."):
+            assert c.check(bad), bad
+        for good in (
+                "He is dependent on his parents.",
+                "She is used to noise.",
+                "The tool is used with care.",
+                "He is thankful to her.",
+                "She is grateful to him.",
+                "He is conscious of his duty.",
+                "He failed to pass the exam.",
+                "She refused to go.",
+                "She confessed to stealing the money.",
+                "He is famous for singing songs.",
+                "He enjoys reading a book.",
+                "She likes playing games.",
+                "He finished writing the letter.",
+                "সে গান গায়।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

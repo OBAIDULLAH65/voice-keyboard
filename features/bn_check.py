@@ -38154,6 +38154,107 @@ def _teaching_23z_issues(text, tokens):
                         _one44u("", "শেষে একই কথা আবার হয় না।")
                     break
 
+    # --- round 44v SMALL: dependent/reliant to->on,
+    # used with->to (person), thankful to her help->for,
+    # conscious about->of, failed/refused in + -ing ->
+    # to + base, confessed to + base -> -ing, gerund +
+    # bare singular countable (reading book->books).
+    _ger44v = {"passing": "pass", "winning": "win",
+               "doing": "do", "going": "go", "coming": "come",
+               "helping": "help", "working": "work",
+               "playing": "play", "reading": "read",
+               "writing": "write", "speaking": "speak",
+               "learning": "learn", "teaching": "teach",
+               "finishing": "finish", "starting": "start",
+               "reaching": "reach", "arriving": "arrive",
+               "getting": "get", "making": "make",
+               "taking": "take", "giving": "give",
+               "keeping": "keep", "meeting": "meet",
+               "paying": "pay", "sending": "send",
+               "bringing": "bring", "buying": "buy"}
+    _base44v = {v: k for k, v in _ger44v.items()}
+    _base44v.update({"steal": "stealing", "lie": "lying",
+                     "cheat": "cheating", "kill": "killing"})
+    _count44v = {"song", "poem", "book", "game", "letter",
+                 "story", "picture", "photo", "movie",
+                 "film", "essay", "report", "email",
+                 "message", "question", "answer", "problem",
+                 "car", "house", "dog", "cat", "ball"}
+    _abs44v = {"help", "support", "kindness", "generosity",
+               "advice", "guidance", "care", "love"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one44v(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span44v(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lw == "to" and lp in ("dependent", "reliant"):
+            _one44v("on", "dependent/reliant on হয়।")
+        elif lw == "with" and lp == "used" and lp2 in (
+                "is", "am", "are", "was", "were") \
+                and i >= 3 and words[i - 3].lower() in (
+                    "he", "she", "i", "we", "they", "you"):
+            _one44v("to", "অভ্যস্ত অর্থে used to হয়।")
+        elif lw in _abs44v and lp in (
+                "her", "his", "their", "your", "my") \
+                and lp2 == "to" and i >= 3 \
+                and words[i - 3].lower() in (
+                    "thankful", "grateful"):
+            t0 = tokens[i - 2]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t0[2], text[t0[1]:t0[2]],
+                    "grammar", lang, ["for"],
+                    severity="warning",
+                    explanation="সাহায্যের জন্য thankful/"
+                                "grateful for হয়।"))
+        elif lw == "about" and lp in ("conscious",
+                                      "unconscious"):
+            _one44v("of", "conscious of হয়।")
+        elif lw in _ger44v and lp == "in" and lp2 in (
+                "failed", "fail", "fails", "refused",
+                "refuse", "refuses"):
+            _span44v(i - 1, "to " + _ger44v[lw],
+                     "failed/refused to + verb হয়।")
+        elif lw in _base44v and lp == "to" and lp2 in (
+                "confessed", "confess", "confesses",
+                "admitted", "admit", "admits"):
+            _one44v(_base44v[lw],
+                    "confess/admit to + -ing হয়।")
+        elif lw in _count44v and lp.endswith("ing") \
+                and len(lp) > 4 and lp2 not in (
+                    "a", "an", "the", "this", "that",
+                    "his", "her", "my", "their", "your",
+                    "our", "its") and nxt in (
+                    "", "and", "but", "every", "daily",
+                    "today", "yesterday", "now", "well",
+                    "nicely", "beautifully"):
+            _one44v(lw[:-1] + "ies" if lw.endswith("y")
+                    else lw + "s",
+                    "-ing-এর পরে বহুবচন বা a/the বসে।")
+
     return issues
 
 
