@@ -19088,6 +19088,36 @@ def test_round39u_newspaper_media_cycle2():
         c.set_languages([])
 
 
+
+def test_round39v_conjunct_drop_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("উজল", "উজ্জ্বল"), ("উজলতা", "উজ্জ্বলতা"),
+                ("উজলভাবে", "উজ্জ্বলভাবে"),
+                ("সন্দা", "সন্ধ্যা"), ("সন্দায়", "সন্ধ্যায়"),
+                ("সন্দাকাল", "সন্ধ্যাকাল"),
+                ("কৃষন", "কৃষ্ণ"), ("আচর্য", "আশ্চর্য"),
+                ("আচর্যের", "আশ্চর্যের"),
+                ("পচিম", "পশ্চিম"), ("পচিমে", "পশ্চিমে"),
+                ("নিচয়", "নিশ্চয়"), ("নিচয়তা", "নিশ্চয়তা"),
+                ("নিচিত", "নিশ্চিত"), ("পচাত", "পশ্চাৎ"),
+                ("সুয্য", "সূর্য")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "সন্ধ্যায় পশ্চিম আকাশে সূর্য ডুবল, উজ্জ্বল "
+                "আলোয় আশ্চর্য দৃশ্য দেখা গেল। নিশ্চয় "
+                "তিনি নিশ্চিত খবর পেয়েছেন। ভিটা ও মাটি "
+                "নিয়ে কথা হলো।",
+                "It occurred necessarily, according to "
+                "the government environment report."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
