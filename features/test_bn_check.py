@@ -20182,6 +20182,56 @@ def test_round40z_small_joined_words():
         c.set_languages([])
 
 
+def test_round41a_personal_bigwriting_cycle3():
+    # Round 41a BIG-WRITING personal cycle3: original
+    # invitation/greeting letter + CV; planted errors
+    # mostly caught top1 pre, joined greeting phrases
+    # taught; correct docs + fresh holdout FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (("দোয়াকরি", "দোয়া করি"),
+                          ("প্রার্থনাকরি", "প্রার্থনা করি"),
+                          ("ঈদমোবারক", "ঈদ মোবারক"),
+                          ("bestwishes", "best wishes"),
+                          ("withlove", "with love"),
+                          ("yoursfaithfully",
+                           "yours faithfully"),
+                          ("yourssincerely",
+                           "yours sincerely"),
+                          ("takecare", "take care"),
+                          ("seeyousoon", "see you soon"),
+                          ("missyou", "miss you"),
+                          ("loveyou", "love you"),
+                          ("babyshower", "baby shower"),
+                          ("getwellsoon", "get well soon"),
+                          ("thankyouverymuch",
+                           "thank you very much")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("প্রিয় বন্ধু, আশা করি তুমি ভালো আছো। "
+                     "আগামী শুক্রবার আমার ছেলের জন্মদিন। "
+                     "তোমাকে সপরিবারে নিমন্ত্রণ জানাচ্ছি। "
+                     "তোমার উপস্থিতি আমাদের আনন্দিত করবে। "
+                     "অনেক দিন তোমার সাথে দেখা হয়নি। "
+                     "চিঠির উত্তর দিও। তোমার জন্য দোয়া করি, "
+                     "ঈদ মোবারক। ইতি, তোমার বন্ধু।",
+                     "স্নেহের বোন, তোমার সাফল্যের খবরে খুব "
+                     "খুশি হলাম। তোমার পরিশ্রম সার্থক "
+                     "হয়েছে। আগামী মাসে বাড়ি এলে দেখা "
+                     "হবে। মা তোমার জন্য দোয়া করেন। "
+                     "ভালো থেকো।",
+                     "Dear friend, I hope you are well. "
+                     "Your presence will make us very "
+                     "happy. Please reply soon. With best "
+                     "wishes and with love, take care. "
+                     "See you soon, thank you very much."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
