@@ -26065,6 +26065,45 @@ def test_round44z_small():
         c.set_languages([])
 
 
+
+def test_round45a_factory_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "The workers must to punch their card.",
+                "No worker will allow to enter without a card.",
+                "Visitors will permit to enter after checking.",
+                "Please keep your working place clean.",
+                "Workers are not allowed to smoking inside.",
+                "Operators are not allowed to using phones.",
+                "If any worker absent for three days, warn him.",
+                "The wages will increase from next month onwards.",
+                "Production will start from tomorrow.",
+                "You are warned for coming late repeatedly.",
+                "No sleeping in duty hour.",
+                "The authority will not responsible for lost items.",
+                "The leave application should submit early.",
+                "The report must send by email today."):
+            assert c.check(bad), bad
+        for good in (
+                "The workers must punch their card.",
+                "No worker will be allowed to enter without a card.",
+                "We will allow him to enter.",
+                "Please keep your workplace clean.",
+                "Workers are not allowed to smoke inside.",
+                "If any worker is absent, warn him.",
+                "The wages will increase from next month.",
+                "Production will start tomorrow.",
+                "You are warned against coming late.",
+                "No sleeping during duty hours.",
+                "The authority will not be responsible for items.",
+                "The leave application should be submitted early.",
+                "All workers are hereby informed that it is closed.",
+                "সকল শ্রমিককে জানানো যাচ্ছে যে কারখানা বন্ধ থাকবে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
