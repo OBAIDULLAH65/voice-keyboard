@@ -22804,6 +22804,99 @@ def test_round43b_small():
         c.set_languages([])
 
 
+
+def test_round43c_book_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Author of this book is a young poet.",
+                 "The author"),
+                ("Writer of this novel is very young.",
+                 "The writer"),
+                ("He was born on 1899.", "in"),
+                ("In his life time he wrote fifty books.",
+                 "lifetime"),
+                ("This is a children book.",
+                 "children's"),
+                ("This is a childrens book.",
+                 "children's"),
+                ("She reads a story book every night.",
+                 "storybook"),
+                ("The story is about of a poor boy.", ""),
+                ("The novel deals about village life.",
+                 "with"),
+                ("The book contains of ten chapters.", ""),
+                ("He wrote a biography of the poet life.",
+                 "poet's"),
+                ("At his early age he lost his father.",
+                 "At an"),
+                ("From his early age he loved poetry.",
+                 "From an"),
+                ("From early age she loved books.",
+                 "From an"),
+                ("She wrote her first novel in the age "
+                 "of twenty.", "at"),
+                ("At the age of seventy years he died.",
+                 ""),
+                ("He died at seventy years old.", ""),
+                ("He dedicated the book for his mother.",
+                 "to"),
+                ("This poem is dedicated for my mother.",
+                 "to"),
+                ("His poems are famous in all over the "
+                 "world.", ""),
+                ("He played as a king in the drama.", ""),
+                ("The play was performed in the stage.",
+                 "on"),
+                ("The book was published in the year of "
+                 "1971.", ""),
+                ("It was translated in many languages.",
+                 "into"),
+                ("একদা এক দেশে এক রাজা ছিলো।", "ছিল"),
+                ("তিনি জীবনী গ্রন্থ লিখেছেন।",
+                 "জীবনীগ্রন্থ"),
+                ("তাঁর স্কুল জীবন খুব কষ্টের ছিল।",
+                 "স্কুলজীবন"),
+                ("ছাত্র জীবনে তিনি মেধাবী ছিলেন।",
+                 "ছাত্রজীবনে"),
+                ("লেখক বইটি তাঁর মা কে উৎসর্গ করেছেন।",
+                 "মাকে")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "The author of this book is a young poet.",
+                "He was born in 1899.",
+                "In his lifetime he wrote fifty books.",
+                "This is a children's book.",
+                "She reads a storybook every night.",
+                "The story is about a poor boy.",
+                "The book deals with village life.",
+                "The book contains ten chapters.",
+                "He wrote a biography of the poet's life.",
+                "At an early age he lost his father.",
+                "From an early age he loved poetry.",
+                "At the age of seventy he died.",
+                "He dedicated the book to his mother.",
+                "Readers all over the world love his "
+                "poems.",
+                "He played a king in the drama.",
+                "He played as a goalkeeper in the match.",
+                "The play was performed on the stage.",
+                "The book was published in 1971.",
+                "It was translated into many languages.",
+                "একদা এক দেশে এক রাজা ছিল।",
+                "তিনি জীবনীগ্রন্থ লিখেছেন।",
+                "তাঁর স্কুলজীবন খুব কষ্টের ছিল।",
+                "তিনি ছোটবেলা থেকে গান গান।",
+                "লেখক বইটি তাঁর মাকে উৎসর্গ করেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
