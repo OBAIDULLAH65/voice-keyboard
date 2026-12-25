@@ -4666,6 +4666,11 @@ BN_KNOWN_MISSPELLINGS = {
     "মনেহচ্ছে": "মনে হচ্ছে",
     "বুঝতেপারছি": "বুঝতে পারছি", "হয়নাই": "হয় নাই",
     "করেনাই": "করে নাই", "পারতোনা": "পারত না",
+    # Round 41a personal big-writing cycle3: joined
+    # letter phrases, wrong top1 pre (দোয়াকরি→দোয়ারকি,
+    # ঈদমোবারক→মোবারক).
+    "দোয়াকরি": "দোয়া করি", "প্রার্থনাকরি": "প্রার্থনা করি",
+    "ঈদমোবারক": "ঈদ মোবারক",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -8596,6 +8601,16 @@ EN_JOINED_WORDS = {
     "atleast": "at least", "infront": "in front",
     "ofcourse": "of course", "thankyou": "thank you",
     "inspite": "in spite", "inspiteof": "in spite of",
+    # Round 41a personal big-writing cycle3: joined
+    # greeting/letter phrases, no/wrong sugg. pre.
+    "bestwishes": "best wishes", "withlove": "with love",
+    "yoursfaithfully": "yours faithfully",
+    "yourssincerely": "yours sincerely",
+    "takecare": "take care", "seeyousoon": "see you soon",
+    "missyou": "miss you", "loveyou": "love you",
+    "babyshower": "baby shower",
+    "getwellsoon": "get well soon",
+    "thankyouverymuch": "thank you very much",
 }
 
 
