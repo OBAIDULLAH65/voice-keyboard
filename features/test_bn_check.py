@@ -20514,6 +20514,32 @@ def test_round41i_newspaper_big_writing_cycle4():
         c.set_languages([])
 
 
+def test_round41j_small_ya_ja():
+    # Round 41j small: য/জ + en common misspellings probe
+    # mostly top1/clean; joined জোরকরে unflagged, জুক্তিজুক্ত
+    # no sugg., জৌন/restraunt/shedul wrong top1 pre.
+    c = get_checker()
+    try:
+        for bad, good in (("জোরকরে", "জোর করে"),
+                          ("জুক্তিজুক্ত", "যুক্তিযুক্ত"),
+                          ("জৌন", "যৌন"),
+                          ("restraunt", "restaurant"),
+                          ("shedul", "schedule")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("যাত্রীরা যত্নশীলভাবে যৌথ উদ্যোগে "
+                     "যোগাযোগ করেছেন। এক জোরা জুতা "
+                     "জরুরি কাজে লাগবে।",
+                     "The committee schedule is "
+                     "necessary and the restaurant "
+                     "address is separate."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
