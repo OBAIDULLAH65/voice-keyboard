@@ -26757,3 +26757,53 @@ def test_round45o_medical():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He wears a black pant.",
+                "She bought a blue trouser.",
+                "I do not know where does he live.",
+                "I wonder when does the train leave.",
+                "Please tell me how did he do it.",
+                "I am 20 years.",
+                "My daughter is seven years.",
+                "He born in 1990.",
+                "I am very interesting in music.",
+                "Look the picture carefully.",
+                "I am searching my key.",
+                "I am searching a job.",
+                "রহিম এবং ও করিম দুজনেই এসেছে।",
+                "যিনি এসেছেন, সে আমার শিক্ষক।",
+                "যাঁর বই হারিয়েছে, তার নাম বলো।",
+                "কোন ছাত্র আসেনি।",
+                "যদি সে আসে, আমি যেতাম।",
+                "যদি সে আসত, আমি যাব।",
+                "যদি তুমি বলো, আমি করতাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "Where does he live?",
+                "The pant leg is torn.",
+                "She bought blue trousers.",
+                "He has 20 years of experience.",
+                "He was born in 1990.",
+                "He is a born leader.",
+                "The book is interesting in parts.",
+                "It is interesting to note this.",
+                "Look the other way please.",
+                "Search the room carefully.",
+                "রহিম ও করিম এসেছে।",
+                "যিনি এসেছেন, তিনি আমার শিক্ষক।",
+                "যিনি বলেছেন, সে কথা ঠিক।",
+                "কোন ছাত্র আসেনি?",
+                "কোনো ছাত্র আসেনি।",
+                "একখানা বই টেবিলে আছে।",
+                "A trouser press is useful.",
+                "যদি সে আসে, আমি যাব।",
+                "যদি সে আসত, আমি যেতাম।",
+                "আমি মাঠে যেতাম প্রতিদিন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
