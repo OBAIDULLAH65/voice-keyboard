@@ -4632,6 +4632,13 @@ BN_KNOWN_MISSPELLINGS = {
     "ছাত্রএর": "ছাত্রের", "কবিএর": "কবির",
     "নদীএর": "নদীর", "আরাল": "আড়াল", "চরুই": "চড়ুই",
     "ষোরশ": "ষোড়শ", "দৃরতা": "দৃঢ়তা",
+    # Round 40w legal big-writing cycle3: -পুর্বক for -পূর্বক
+    # and -গন/-গণ with short ি (correct জোরপূর্বক/শপথপূর্বক
+    # were FP, now bn_extra; বিবাদিগণ was known/wrong).
+    "জোরপুর্বক": "জোরপূর্বক", "শপথপুর্বক": "শপথপূর্বক",
+    "নিম্নসাক্ষরকারী": "নিম্নস্বাক্ষরকারী",
+    "বিবাদিগণ": "বিবাদীগণ", "বিবাদিগন": "বিবাদীগণ",
+    "বাদিগণ": "বাদীগণ", "বাদিগন": "বাদীগণ",
     # Round 40o newspaper big-writing cycle3: wrong top1 pre.
     "সম্পন্ন্ন": "সম্পন্ন", "আশাবাদি": "আশাবাদী",
     "সম্পাদকিয়তে": "সম্পাদকীয়তে",
@@ -19283,6 +19290,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _ellip24 = _i24 == 0 and _nw2_24 in {
                     _norm_bn(x) for x in ("সঙ্গে", "সাথে")} \
                     and _nw3_24 in _VERB_FORMS24
+                # demonstrative এ/সে + বিষয়ে/কারণে/জন্য/ফলে
+                # is correct (এ বিষয়ে, সে কারণে), not possessive.
+                if _nw24 in {_norm_bn(x) for x in ("এ", "সে")} \
+                        and _nw2_24 in {_norm_bn(x) for x in (
+                            "বিষয়ে", "কারণে", "জন্য", "ফলে")}:
+                    _ellip24 = True
                 # সঙ্গে সঙ্গে / সাথে সাথে = immediately.
                 if _nw3_24 == _nw2_24:
                     _ellip24 = True

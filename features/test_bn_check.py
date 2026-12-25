@@ -19983,6 +19983,63 @@ def test_round40v_small_ya_drop_and_en():
         c.set_languages([])
 
 
+
+def test_round40w_legal_bigwriting_cycle3():
+    # Round 40w legal big-writing cycle3: original থানায়
+    # অভিযোগ/হলফনামা + en complaint. Correct জোরপূর্বক/
+    # শপথপূর্বক were FP and এ বিষয়ে grammar-flagged;
+    # বিবাদিগণ known-wrong. Correct docs FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (("জোরপুর্বক", "জোরপূর্বক"),
+                          ("শপথপুর্বক", "শপথপূর্বক"),
+                          ("নিম্নসাক্ষরকারী", "নিম্নস্বাক্ষরকারী"),
+                          ("বিবাদিগণ", "বিবাদীগণ"),
+                          ("বিবাদিগন", "বিবাদীগণ"),
+                          ("বাদিগণ", "বাদীগণ"),
+                          ("বাদিগন", "বাদীগণ")):
+            iss = c.check(bad)
+            assert iss and iss[0].suggestions[0] == good, (bad, iss)
+        for good in ("বরাবর, ভারপ্রাপ্ত কর্মকর্তা, মিরপুর থানা। "
+                     "বিষয়: জমি দখলের অভিযোগ। মহোদয়, বিনীত "
+                     "নিবেদন এই যে, আমার পৈতৃক সম্পত্তির দলিলে "
+                     "স্পষ্ট উল্লেখ থাকা সত্ত্বেও বিবাদীগণ "
+                     "জোরপূর্বক জমি দখল করেছেন। এ বিষয়ে আমি "
+                     "আদালতে মামলা দায়ের করেছি। হলফনামায় আমি "
+                     "শপথপূর্বক ঘোষণা করছি যে, উপরোক্ত বক্তব্য "
+                     "সত্য। সাক্ষীগণ উপস্থিত ছিলেন। অতএব, "
+                     "আইনানুগ ব্যবস্থা গ্রহণের জন্য অনুরোধ "
+                     "জানাচ্ছি। এ জন্য আমি ব্যবস্থা চাই।",
+                     "আমি নিম্নস্বাক্ষরকারী শপথপূর্বক ঘোষণা "
+                     "করছি যে, আমার জাতীয় পরিচয়পত্রের তথ্য "
+                     "সঠিক। মিথ্যা তথ্য দিলে আইন অনুযায়ী "
+                     "শাস্তিযোগ্য হব।",
+                     "To the Officer-in-Charge. Subject: "
+                     "Complaint regarding encroachment. Sir, I "
+                     "respectfully submit that the defendants "
+                     "have forcibly occupied my ancestral land "
+                     "despite a registered deed. I have filed a "
+                     "case before the court and submit this "
+                     "affidavit in support. Witnesses were "
+                     "present at the spot. I therefore request "
+                     "lawful action."):
+            assert not c.check(good), (good, c.check(good))
+        # planted errors still caught top1
+        iss = c.check("বিনিত নিবেদন, বিবাদিগন জোরপুর্বক দখল "
+                      "করেছেন, ঘোষনা করছি।")
+        tops = {i.word: i.suggestions[0] for i in iss
+                if i.suggestions}
+        assert tops.get("বিনিত") == "বিনীত", iss
+        assert tops.get("বিবাদিগন") == "বিবাদীগণ", iss
+        assert tops.get("জোরপুর্বক") == "জোরপূর্বক", iss
+        assert tops.get("ঘোষনা") == "ঘোষণা", iss
+        # real possessive error still flags
+        iss = c.check("আমি জন্য যাব।")
+        assert iss and iss[0].suggestions[0] == "আমার", iss
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
