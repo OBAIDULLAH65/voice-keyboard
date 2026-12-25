@@ -17813,6 +17813,22 @@ def test_teaching_2026_12_38m_bn_kkha_simplified_dropped_bya():
     finally:
         c.set_languages([])
 
+
+def test_teaching_2026_12_38n_bn_ri_for_ri_vowel():
+    """Round 38n: ঋ/ৃ written রি; correct forms + রীতি clean."""
+    c = get_checker()
+    try:
+        c.set_languages(["bn"])
+        for t_, want in (("রিতু বদলায়।", "ঋতু"), ("রিন শোধ।", "ঋণ"), ("ক্রিশি কাজ।", "কৃষি"), ("দ্রিষ্টি ভালো।", "দৃষ্টি"), ("স্রিষ্টি রহস্য।", "সৃষ্টি"), ("প্রিথিবী গোল।", "পৃথিবী"), ("রিষি ধ্যান।", "ঋষি"), ("ব্রিষ্টি পড়ে।", "বৃষ্টি"), ("ম্রিত্যু সত্য।", "মৃত্যু"), ("ক্রিপা করুন।", "কৃপা"), ("ত্রিন ঘাস।", "তৃণ"), ("হ্রিদয় বড়।", "হৃদয়")):
+            iss = c.check(t_)
+            assert iss and iss[0].suggestions and \
+                _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(want), (t_, iss)
+        for t_ in ("ঋতু বদলায়।", "ঋণ শোধ।", "কৃষি কাজ।", "দৃষ্টি ভালো।", "সৃষ্টি রহস্য।", "পৃথিবী গোল।", "ঋষি ধ্যান।", "বৃষ্টি পড়ে।", "মৃত্যু সত্য।", "কৃপা করুন।", "তৃণ ঘাস।", "হৃদয় বড়।", "রীতি মানুন।"):
+            assert not c.check(t_), (t_, c.check(t_))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
