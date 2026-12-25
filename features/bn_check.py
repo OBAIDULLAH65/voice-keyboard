@@ -1559,6 +1559,7 @@ class SpellChecker:
                 c for c, _ in sorted(chars.items(),
                                      key=lambda kv: -kv[1])[:90])
         self._known_cache: dict[str, bool] = {}
+        self._known_active: set[str] = set()
         self._suggest_cache: dict[str, list[str]] = {}
         self._phonetic_index: _PackedIndex | None = None
         self._deletion_index: _PackedIndex | None = None
@@ -1654,7 +1655,17 @@ class SpellChecker:
             w = _norm_bn(w)
         if w in self._known_cache:
             return self._known_cache[w]
-        result = self._known_uncached(w)
+        if w in self._known_active:
+            # Re-entrant probe (quarreling -> repair quarrelling
+            # -> British double-l -> quarreling): not evidence
+            # the word is known; break the cycle instead of
+            # recursing until RecursionError (round 40h).
+            return False
+        self._known_active.add(w)
+        try:
+            result = self._known_uncached(w)
+        finally:
+            self._known_active.discard(w)
         if len(self._known_cache) < 20000:
             self._known_cache[w] = result
         return result
@@ -4565,6 +4576,12 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged, কাসি wrong top1 pre; variants বেশী/
     # ঔষধ/চিকিত্সা never mapped.
     "রোগির": "রোগীর", "কাসি": "কাশি",
+    # Round 40h small: ণ written ন in গুণ family inflected
+    # (গুনের/গুনসম্পন্ন unflagged, গুনবতী wrong top1 pre);
+    # bare গুন is a verb stem, never mapped. Correct
+    # করণ/করণের/করণে were FP, now bn_extra.
+    "গুনের": "গুণের", "গুনসম্পন্ন": "গুণসম্পন্ন",
+    "গুনবতী": "গুণবতী",
     # Round 40g personal big-writing cycle2: possessive+ই
     # written ি (আমারি unflagged, আপনারি/তোমারি wrong
     # top1), দুঃখী written দুঃখি/দুখি wrong top1,
@@ -8245,6 +8262,9 @@ _EN_PATTERN_EXCEPT = {
     "bingeing", "canoeing", "shoeing", "hoeing", "toeing",
     "flyer", "dryer", "shyer", "slyly", "dryly", "wryly",
     "collectable", "sailer", "dependant", "discussable",
+    # US single-l -el verbs (round 40h): quarreling/
+    # groveling are correct US, double-l is British.
+    "quarreling", "quarreled", "groveling", "groveled",
     "likeable", "judgement", "acknowledgement", "overfull",
     "anomaly", "italy", "family", "apply", "reply", "supply",
     "really", "finally", "usually", "actually", "generally",
