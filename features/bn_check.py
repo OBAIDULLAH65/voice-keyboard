@@ -11567,6 +11567,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                 if tw in BN_PAST_VERBS or tw in BN_FUTURE_VERBS \
                         or tw in _BN_VERB_FORM_SET:
                     break
+                # Round 41z: a finite -লাম/-লেন verb between
+                # pronoun and this verb ends that clause
+                # (যখন আমি বাড়ি পৌঁছলাম তখন বৃষ্টি শুরু হলো
+                # was হলো->হলাম); সালাম/কলাম-type nouns exempt.
+                # তখন likewise opens the correlative clause
+                # (আমি তখন হলো still flags: t is prev there).
+                if tw.endswith(tuple(_norm_bn(x) for x in (
+                        "লাম", "লেন"))) and tw not in {
+                        _norm_bn(x) for x in (
+                            "সালাম", "কলাম", "গোলাম", "ইসলাম",
+                            "আলাম", "কালাম")}:
+                    break
+                if tw == _norm_bn("তখন") and t is not prev:
+                    break
                 # Round 41v: conjunction + a new subject
                 # starts a new clause (তিনি আসেননি কিন্তু কাজ
                 # হলো clean); verb right after the
@@ -18161,6 +18175,63 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "explaining") and nlow in (
                 "me", "him", "her", "us", "them", "you"):
             _r22("to " + nxt[0], s0=nxt[1], e0=nxt[2])
+        # Round 41z: describe/suggest + pronoun + determiner
+        # (describe me the picture, suggest me a book) ->
+        # to + pronoun; say + object pronoun -> tell (say you
+        # = suppose stays unless "to" follows: said you to go);
+        # (in|with) regards to -> regard (give my regards to
+        # him stays); took/taken admission in|at|to -> was/
+        # been admitted to (took the admission test stays).
+        if low in ("describe", "describes", "described",
+                   "describing", "suggest", "suggests",
+                   "suggested", "suggesting") and nlow in (
+                "me", "him", "her", "us", "them", "you") \
+                and _alow in ("a", "an", "the", "this",
+                              "that", "these", "those", "his",
+                              "her", "their", "my", "your",
+                              "our", "some", "any"):
+            _r22("to " + nxt[0], s0=nxt[1], e0=nxt[2])
+        if low in ("say", "says", "said", "saying") and (
+                nlow in ("me", "him", "her", "us", "them")
+                or (nlow == "you" and _alow == "to")):
+            _r22({"say": "tell", "says": "tells",
+                  "said": "told", "saying": "telling"}[low],
+                 kind="grammar")
+        if low == "regards" and _plow in ("in", "with") \
+                and nlow == "to":
+            _r22("regard", kind="grammar")
+        if low in ("took", "taken") and nlow == "admission" \
+                and _alow in ("in", "at", "to"):
+            _r22(("was" if low == "took" else "been")
+                 + " admitted to", kind="grammar",
+                 s0=start, e0=tokens[idx + 2][2])
+        # Round 41z sentence-frame doubles: Because ... so
+        # (drop so), No sooner had/did ... then -> than,
+        # Hardly/Scarcely had/did ... then -> when. Only the
+        # sentence-opening frame counts; mid-sentence because
+        # and plain "then" sequencing stay clean.
+        if low in ("so", "then") and idx >= 3:
+            _si41z = idx
+            while _si41z > 0 and not re.search(
+                    r"[.!?।]", text[tokens[_si41z - 1][2]:
+                                    tokens[_si41z][1]]):
+                _si41z -= 1
+            _open41z = [t[0].lower()
+                        for t in tokens[_si41z:_si41z + 3]]
+            if low == "so" and _open41z[:1] == ["because"] \
+                    and nlow in ("i", "we", "you", "he", "she",
+                                 "they", "it", "the", "this",
+                                 "that"):
+                _r22("", kind="grammar",
+                     s0=prev_end(text, (w, start, end, lang)),
+                     e0=end)
+            if low == "then" and len(_open41z) == 3:
+                if _open41z[:2] == ["no", "sooner"] \
+                        and _open41z[2] in ("had", "did"):
+                    _r22("than", kind="grammar")
+                elif _open41z[0] in ("hardly", "scarcely") \
+                        and _open41z[1] in ("had", "did"):
+                    _r22("when", kind="grammar")
         if low == "to" and _plow in ("tell", "tells", "told",
                                      "telling") and nlow in (
                 "me", "him", "her", "us", "them", "you"):
@@ -18354,7 +18425,14 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low in ("open", "opens", "opened", "opening",
                    "close", "closes", "closed", "closing") \
                 and nlow in ("the", "a", "an") \
-                and _alow in _dev22:
+                and _alow in _dev22 and not (
+                    idx + 3 < len(tokens) and tokens[idx + 3][0]
+                    .lower() in ("switch", "cover", "bulb",
+                                 "fixture", "panel", "box",
+                                 "shade", "stand", "holder",
+                                 "cord", "socket", "blade",
+                                 "guard", "motor", "button",
+                                 "remote", "screen", "door")):
             _r22("turn on" if low.startswith("open")
                  else "turn off", kind="grammar")
         if low in ("put", "puts", "putting") and nlow == "off" \
