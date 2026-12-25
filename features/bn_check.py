@@ -4543,6 +4543,12 @@ BN_KNOWN_MISSPELLINGS = {
     # Round 39y education: সাক্ষরসহ wrong top1 pre
     # (সমাক্ষরসহ); সাক্ষর alone = literate, never mapped.
     "সাক্ষরসহ": "স্বাক্ষরসহ",
+    # Round 39z (small): -ত্ব/-ত্য য়-drop + ঋ-written-ই in
+    # নেতৃত্ব/পিতৃত্ব, wrong/unflagged pre; valid দাসত্ব/সত্ত্ব/
+    # স্বত্ব/সত্তা never mapped.
+    "দাইত্ব": "দায়িত্ব", "দাইত্বের": "দায়িত্বের",
+    "সাইত্ব": "সাহিত্য", "সাইত্বের": "সাহিত্যের",
+    "নেতিত্ব": "নেতৃত্ব", "পিতিত্ব": "পিতৃত্ব",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
@@ -6784,6 +6790,10 @@ EN_KNOWN_MISSPELLINGS = {
     "recieve": "receive", "seperate": "separate",
     "goverment": "government", "enviroment": "environment",
     "studing": "studying",
+    # Round 39z: -ible for -able after -fer (unflagged pre).
+    "preferible": "preferable", "referible": "referable",
+    "inferible": "inferable", "conferible": "conferable",
+    "transferible": "transferable", "differible": "differable",
     "neccessary": "necessary", "adress": "address",
     "calender": "calendar", "definately": "definitely",
     "experiance": "experience", "freind": "friend",
