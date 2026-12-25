@@ -26807,3 +26807,49 @@ def test_round45p_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45q_personal_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "I have five years working experience.",
+                "Send me those photos what you took.",
+                "Take care yourself.",
+                "Do not worry for me.",
+                "I can speak English fluently "
+                "and write also.",
+                "Reference will be given if required.",
+                "My strengths are hardworking "
+                "and honesty.",
+                "I am writing this letter to you "
+                "for informing about my new job.",
+                "আমার পাঁচ বছর কাজের অভিজ্ঞতা আছে।",
+                "শুভ জন্মদিনের শুভেচ্ছা জানাই তোমাকে।",
+                "তুমি সপরিবারে আমন্ত্রিত আছো।",
+                "আমি আগামীকাল ঢাকা যাইবো।",
+                "আমাকে সুযোগ দিলে কৃতজ্ঞ থাকিবো।"):
+            assert c.check(bad), bad
+        for good in (
+                "I have five years of work experience.",
+                "Send me the photos that you took.",
+                "Take care of yourself.",
+                "Do not worry about me.",
+                "References will be provided "
+                "on request.",
+                "My strengths are honesty "
+                "and hard work.",
+                "I am writing this letter "
+                "to inform you.",
+                "আমার পাঁচ বছরের কাজের অভিজ্ঞতা আছে।",
+                "জন্মদিনের শুভেচ্ছা জানাই।",
+                "তুমি সপরিবারে আমন্ত্রিত।",
+                "মাকে সালাম দিও আর বাবাকে প্রণাম দিও।",
+                "মাকে প্রণাম দিও আর বাবাকে সালাম দিও।",
+                "তুমি সুস্থ থাকো এই কামনা করি।",
+                "I wish you all the best.",
+                "জন্মদিনের অনেক শুভেচ্ছা রইলো।",
+                "তারা তাদেরকে ডাকল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
