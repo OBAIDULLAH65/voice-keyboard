@@ -10851,6 +10851,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             # when the র-form itself is unattested/rare.
             if nw.endswith("র") and len(nw) >= 3 \
                     and bn_checker is not None \
+                    and nw not in bn_checker.extra \
                     and bn_checker.freq_rank.get(nw, 99999) \
                     >= 10000 \
                     and nw not in {_norm_bn(x) for x in (
@@ -38513,6 +38514,74 @@ def _teaching_23z_issues(text, tokens):
                 "commanded", "command", "commands"):
             _span44x(i - 2, "gave the command to",
                      "command-এর পরে object লাগে।")
+
+    # --- round 44y RELIGIOUS cycle8 big-writing:
+    # mosque notice/waz/essay errors from probe misses.
+    _num44y = {"two", "three", "four", "five", "six",
+               "seven", "eight", "nine", "ten"}
+    _part44y = {"collected", "distributed", "announced",
+                "offered", "served", "arranged",
+                "organised", "organized", "conducted",
+                "observed", "celebrated", "recited",
+                "performed", "completed", "started"}
+    _pron44y = {"he", "she", "they", "we", "i", "you"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one44y(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        def _span44y(j, sug, expl, i=i):
+            t0, t1 = tokens[j], tokens[i]
+            if not any(x.start == t0[1] for x in issues):
+                issues.append(_issue(
+                    t0[1], t1[2], text[t0[1]:t1[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lw in ("morning", "evening", "night", "day") \
+                and lp == "every" and lp2 == "in":
+            _span44y(i - 2, "every " + lw,
+                     "every morning হয়, in লাগে না।")
+        elif lw == "time" and lp in _num44y and nxt in (
+                "in", "a", "per", "daily", ""):
+            _one44y("times", "five times হয়।")
+        elif lw == "a" and lp == "in" and lp2 == "times":
+            _span44y(i - 1, "a",
+                     "five times a day হয়।")
+        elif lw in _part44y and lp == "will" \
+                and lp2 not in _pron44y:
+            _span44y(i - 1, "will be " + lw,
+                     "will be + past participle হয়।")
+        elif lw == "peoples" and lp in (
+                "poor", "sick", "needy", "helpless"):
+            _one44y("people", "poor people হয়।")
+        elif lw == "daily" and lp == "day" \
+                and lp2 == "every":
+            _one44y("", "every day-এর পরে daily লাগে না।")
+        elif lw == "day" and lp == "every" \
+                and lp2 == "daily":
+            _span44y(i - 2, "every day",
+                     "every day হয়, daily লাগে না।")
+        elif lw in ("all", "everyone", "everybody") \
+                and lp == "to" and lp2 in (
+                    "requests", "request"):
+            _span44y(i - 1, lw,
+                     "requests all হয়, to লাগে না।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.

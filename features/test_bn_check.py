@@ -25984,6 +25984,44 @@ def test_round44x_small():
         c.set_languages([])
 
 
+def test_round44y_religious_cycle8():
+    c = get_checker()
+    try:
+        for bad in (
+                "He recites the Quran in every morning.",
+                "She prays in every evening.",
+                "We should pray five time in a day.",
+                "He reads three times in a day.",
+                "Donation will collected for the mosque fund.",
+                "Food will distributed after the mahfil.",
+                "A special dua will announced tomorrow.",
+                "He gave zakat to the poor peoples.",
+                "Help the sick peoples of the village.",
+                "He reads the Quran every day daily.",
+                "She prays daily every day.",
+                "The committee requests to all musallis.",
+                "সবাইকে মাহফিলে উপস্থিত থাকার জন্য অনুরোধ করা হলো হলো।",
+                "খুতবার সময় সবাই নীরবতা পালন করুন নীরবতা।"):
+            assert c.check(bad), bad
+        for good in (
+                "He recites the Quran every morning.",
+                "We should pray five times a day.",
+                "Donations will be collected for the mosque fund.",
+                "Food will be distributed after the mahfil.",
+                "He gave zakat to the poor people.",
+                "The indigenous peoples of the region gathered.",
+                "He reads the Quran every day.",
+                "All musallis are requested to perform wudu.",
+                "The committee requests all musallis to attend.",
+                "All are requested to attend the mahfil.",
+                "খুতবার সময় সবাই নীরবতা পালন করুন।",
+                "মসজিদের উন্নয়নের জন্য দান করুন।",
+                "আল্লাহ আমাদের সবাইকে ক্ষমা করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
