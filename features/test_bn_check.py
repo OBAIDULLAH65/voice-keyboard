@@ -25784,6 +25784,62 @@ def test_round44t_small():
         c.set_languages([])
 
 
+
+def test_round44u_medical_cycle8():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is suffering from by malaria.",
+                "She was admitted into hospital.",
+                "He was admitted into the ward.",
+                "The patient was discharged from in hospital.",
+                "He has pain on his chest.",
+                "She has pain on her back.",
+                "She has sugar disease.",
+                "Wash your hands with soap water.",
+                "The nurse gave injection to him.",
+                "She is pregnant by three months.",
+                "She recovered from her illness sickness.",
+                "The wound is healing heal.",
+                "He is feeling weak weakness.",
+                "Drink water plenty.",
+                "He should avoid smoking cigarette.",
+                "Patients are requested to maintain silence quiet.",
+                "Keep the hospital clean cleanliness.",
+                "She underwent a surgery operation.",
+                "The operation was successful success.",
+                "Call the doctor immediately urgent.",
+                "Donate blood save life lives.",
+                "He has high temperature fever.",
+                "রোগী জ্বরে ভুগছে জ্বর।",
+                "ধূমপান করা থেকে বিরত থাকুন ধূমপান।",
+                "রোগীর অবস্থা স্থিতিশীল অবস্থা।",
+                "হাসপাতাল পরিষ্কার রাখুন হাসপাতাল।",
+                "নীরবতা বজায় রাখুন নীরবতা।"):
+            assert c.check(bad), bad
+        for good in (
+                "The patient is suffering from fever.",
+                "He was admitted to hospital.",
+                "The evidence was admitted into the record.",
+                "She was discharged from hospital.",
+                "Wash your hands with soap and water.",
+                "Drink plenty of water.",
+                "He underwent surgery yesterday.",
+                "The operation was successful.",
+                "His condition is stable.",
+                "She is pregnant by her husband.",
+                "Save lives by donating blood.",
+                "She has diabetes.",
+                "The nurse gave him an injection.",
+                "রোগী জ্বরে ভুগছেন।",
+                "রোগীর অবস্থা স্থিতিশীল।",
+                "হাসপাতাল পরিষ্কার রাখুন।",
+                "নীরবতা বজায় রাখুন।",
+                "ধূমপান থেকে বিরত থাকুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
