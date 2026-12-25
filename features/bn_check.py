@@ -30552,7 +30552,14 @@ def _bn_en_extra_issues(text, tokens):
                 _span(1, 2, "on foot",
                       "On foot বসে, by walk নয়।")
         elif lang == "bn":
-            if w == "থেকে" and _n(1) in (
+            # 45g FP: গতকাল থেকে ভারী বৃষ্টি — temporal
+            # থেকে + adjective + noun is not comparative.
+            if w == "থেকে" and _p(1) not in (
+                    "গতকাল", "আজ", "সকাল", "রাত",
+                    "দুপুর", "বিকেল", "সন্ধ্যা", "ভোর",
+                    "গতরাত", "গতসপ্তাহ", "গতমাস",
+                    "গতবছর", "তখন", "এখন", "কখন") \
+                    and _n(1) in (
                     "বড়", "ছোট", "ভালো", "খারাপ",
                     "বেশি", "কম", "লম্বা", "খাটো",
                     "শক্তিশালী", "ধনী", "গরিব",
@@ -39349,6 +39356,61 @@ def _teaching_23z_issues(text, tokens):
                 and nxt not in ("longer", "more"):
             _span45f(i - 1, "no",
                      "no হয়, no/not any নয়।")
+
+    # --- round 45g NEWSPAPER cycle9: danger level
+    # mark, elected as a chairman, collapsed down,
+    # rising up; bn নিহত হয়েছে মারা গেছে, trailing
+    # জানান/বলেন dup.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = w.lower()
+        lp = words[i - 1].lower() if i else ""
+        lp2 = words[i - 2].lower() if i >= 2 else ""
+        nxt = words[i + 1].lower() \
+            if i + 1 < len(tokens) else ""
+        if i and any(ch in text[tokens[i - 1][2]:st]
+                     for ch in ",;"):
+            continue
+
+        def _one45g(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]], "grammar",
+                    t[3], [sug], severity="warning",
+                    explanation=expl))
+
+        if lang == "bn":
+            if w in ("গেছে", "গেছেন") and lp == "মারা" \
+                    and "নিহত" in words[:i]:
+                _one45g("", "নিহত হয়েছে যথেষ্ট, "
+                        "মারা গেছে আবার নয়।")
+            elif i == len(tokens) - 1 and w in (
+                    "জানান", "বলেন", "জানিয়েছেন",
+                    "বলেছেন") and w in words[:i]:
+                _one45g("", "একই কথা দুবার নয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "mark" and lp == "level" and lp2 in (
+                "danger", "flood", "warning"):
+            _one45g("", "danger level যথেষ্ট।")
+        elif lw in ("a", "an") and lp == "as" \
+                and lp2 in ("elected", "chosen") \
+                and nxt in ("chairman", "president",
+                            "secretary", "member",
+                            "leader", "captain",
+                            "chairperson", "treasurer"):
+            _one45g("", "elected chairman হয়, "
+                    "as a নয়।")
+        elif lw == "down" and lp in (
+                "collapsed", "crumbled", "caved"):
+            _one45g("", "collapsed যথেষ্ট, "
+                    "down নয়।")
+        elif lw == "up" and lp == "rising" \
+                and lp2 in ("is", "are", "was", "were") \
+                and nxt in ("rapidly", "quickly",
+                            "steadily", "sharply", ""):
+            _one45g("", "rising যথেষ্ট, up নয়।")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.

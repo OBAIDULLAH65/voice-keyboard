@@ -26380,3 +26380,35 @@ def test_round45f_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45g_newspaper_cycle9():
+    c = get_checker()
+    try:
+        for bad in (
+                "The river is flowing above the flood level mark.",
+                "She was elected as a president of the club.",
+                "They were chosen as a secretary for the team.",
+                "The old wall crumbled down in the storm.",
+                "Prices are rising up sharply this week.",
+                "The water is rising up steadily.",
+                "দুর্ঘটনায় তিনজন নিহত হয়েছেন মারা গেছেন।",
+                "স্থানীয়রা বলেন যে রাস্তাটি ভাঙা বলেন।",
+                "কর্তৃপক্ষ জানিয়েছেন যে সভা হবে জানিয়েছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The river is flowing above the danger level.",
+                "She was elected president of the club.",
+                "He was elected as chairman of the board.",
+                "The old wall collapsed in the storm.",
+                "He fell down on the road.",
+                "Prices are rising sharply this week.",
+                "Smoke is rising up from the chimney.",
+                "গতকাল থেকে ভারী বৃষ্টি হচ্ছে।",
+                "সকাল থেকে ভারী বাতাস বইছে।",
+                "দুর্ঘটনায় তিনজন নিহত হয়েছেন।",
+                "তিনি মারা গেছেন গতকাল।",
+                "স্থানীয়রা বলেন, রাস্তাটি ভাঙা।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
