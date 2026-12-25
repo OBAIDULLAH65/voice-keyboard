@@ -37635,6 +37635,112 @@ def _teaching_23z_issues(text, tokens):
             _one(0, "", "tomorrow-এর সঙ্গে yesterday "
                         "হয় না।")
 
+    # --- round 44q BIG-WRITING book/literature cycle8:
+    # en writer author, named as, in the end of,
+    # hero of the novel he (resumptive pronoun),
+    # ending end, deals with about, chapter five
+    # chapter, has written wrote; bn book-noun stem
+    # dup (লেখক লেখকের, উপন্যাস উপন্যাসটি, অধ্যায়
+    # অধ্যায়, ভাষায় ভাষায়) + trailing গল্প/চরিত্র.
+    _bn44q = {"লেখক", "উপন্যাস", "গল্প", "অধ্যায়",
+              "পাঠক", "ভাষা", "মঞ্চ", "কবিতা",
+              "বই", "নাটক", "চরিত্র", "নায়ক", "নায়িকা",
+              "কবি", "শেষ", "জীবনী", "গ্রন্থ", "পৃষ্ঠা",
+              "খণ্ড", "পর্ব", "দৃশ্য", "সংলাপ", "ছন্দ",
+              "উপসংহার", "ভূমিকা", "প্রচ্ছদ", "সূচিপত্র"}
+    _suf44q = ("গুলো", "টির", "টিকে", "টিতে", "দের",
+               "টি", "টা", "রা", "কে", "এর", "তে",
+               "ের", "য়", "ে", "র")
+    def _stem44q(x):
+        if x in _bn44q:
+            return x
+        for s in _suf44q:
+            if x.endswith(s) and len(x) > len(s) + 1:
+                return x[:-len(s)]
+        return x
+    _pp44q = {"written": "wrote", "gone": "went",
+              "done": "did", "seen": "saw",
+              "taken": "took", "given": "gave",
+              "sung": "sang", "begun": "began",
+              "spoken": "spoke", "chosen": "chose",
+              "forgotten": "forgot", "eaten": "ate",
+              "drunk": "drank", "known": "knew"}
+    _num44q = {"one", "two", "three", "four", "five",
+               "six", "seven", "eight", "nine", "ten",
+               "eleven", "twelve", "first", "second",
+               "third", "fourth", "fifth"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            prev = words[i-1] if i else ""
+            comma = i and any(
+                ch in text[tokens[i-1][2]:st]
+                for ch in ",;।")
+            if prev and not comma:
+                ps, ws = _stem44q(prev), _stem44q(w)
+                if ps == ws and ps in _bn44q:
+                    _one(0, "", "একই শব্দ দুইবার হয় না।")
+                elif prev in _bn44q and w.startswith(prev) \
+                        and w[len(prev):] in _suf44q:
+                    _one(0, "", "একই শব্দ দুইবার হয় না।")
+                elif w in _bn44q and prev.startswith(w) \
+                        and prev[len(w):] in _suf44q:
+                    _one(0, "", "একই শব্দ দুইবার হয় না।")
+            if w in _bn44q and i == len(tokens) - 1 \
+                    and i >= 3 and any(
+                        words[j].startswith(w)
+                        and words[j][len(w):] in _suf44q
+                        for j in range(i)):
+                _one(0, "", "শেষে একই শব্দ আবার হয় না।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        prev = _n(-1)
+        if (prev, low) in (("writer", "author"),
+                           ("author", "writer")):
+            _one(0, "", "writer/author একটাই হয়।")
+        if low == "as" and prev in (
+                "named", "called", "titled", "entitled"):
+            _one(0, "", "named/called-এর পর as হয় না।")
+        if low == "in" and _n(1) == "the" \
+                and _n(2) == "end" and _n(3) == "of":
+            _one(0, "At" if w[:1].isupper() else "at",
+                 "at the end of হয়।")
+        if low in ("he", "she") and _n(-3) == "of" \
+                and _n(-2) == "the" and _n(-4) in (
+                    "hero", "heroine", "king", "queen",
+                    "boy", "girl", "man", "woman",
+                    "author", "poet", "writer") \
+                and not any(ch in text[tokens[i-1][2]:st]
+                            for ch in ",;"):
+            _one(0, "", "কর্তা দুইবার হয় না।")
+        if low == "end" and prev == "ending":
+            _one(0, "", "ending-এর পর end হয় না।")
+        if low == "about" and prev == "with" \
+                and _n(-2) in ("deals", "deal", "dealt",
+                               "dealing"):
+            _one(0, "", "deals with হয়, about হয় না।")
+        if low in ("chapter", "page", "part", "act",
+                   "scene") and _n(-2) == low and (
+                prev in _num44q or prev.isdigit()):
+            _one(0, "", "একই শব্দ দুইবার হয় না।")
+        if prev in _pp44q and _pp44q[prev] == low \
+                and _n(-2) in ("has", "have", "had"):
+            _one(0, "", "has written হয়, wrote হয় না।")
+
     return issues
 
 
