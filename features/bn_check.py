@@ -32439,6 +32439,97 @@ def _bn_en_extra_issues(text, tokens):
             _drop(0, "very enjoyable হয়, very much "
                      "enjoyable নয়।")
 
+    # --- round 43j SMALL: probe misses taught famous of
+    # -> for, differ(s) to -> from, suffering by -> from,
+    # am/pm o'clock -> drop o'clock, saw a dream -> had,
+    # speaks lie -> tells lies, speaks/told truth -> the
+    # truth, bn চেয়ে বড় বেশি -> বেশি বড়, সবচেয়ে বেশি
+    # + adjective -> drop বেশি. FP fix had a dream last
+    # night (last -> lasted). Guards: famous for, differ
+    # from/with, suffering from, 5 o'clock, 3 pm, had a
+    # dream, tells lies, speaks the truth, stopped to
+    # smoke (purpose), stopped me from smoking, চেয়ে
+    # বেশি বড়, সবচেয়ে বেশি টাকা, সবচেয়ে ভালো.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if w == "চেয়ে" and _n(1) in (
+                    "বড়", "ছোট", "ভালো", "খারাপ", "বেশি",
+                    "কম", "লম্বা", "খাটো", "ধনী", "গরিব",
+                    "শক্তিশালী", "দুর্বল", "সুন্দর",
+                    "কঠিন", "সহজ") and words[i+2:i+3] \
+                    == ["বেশি"] and _n(1) != "বেশি":
+                _span(1, 2, "বেশি " + words[i+1],
+                      "চেয়ে বেশি বড় হয়, চেয়ে বড় "
+                      "বেশি নয়।")
+            if w == "সবচেয়ে" and words[i+1:i+2] == \
+                    ["বেশি"] and words[i+2:i+3] and \
+                    words[i+2] in (
+                    "ভালো", "সুন্দর", "বড়", "ছোট",
+                    "খারাপ", "কঠিন", "সহজ", "লম্বা",
+                    "ধনী", "গরিব", "শক্তিশালী",
+                    "দুর্বল", "গুরুত্বপূর্ণ"):
+                _drop(1, "সবচেয়ে ভালো হয়, সবচেয়ে "
+                         "বেশি ভালো নয়।")
+            continue
+        if lang != "en":
+            continue
+        if low == "famous" and _n(1) == "of":
+            _one(1, "for",
+                 "famous for his songs হয়।")
+        if low in ("differ", "differs", "differed") \
+                and _n(1) == "to":
+            _one(1, "from",
+                 "differ from you হয়।")
+        if low == "suffering" and _n(1) == "by":
+            _one(1, "from",
+                 "suffering from fever হয়।")
+        if low in ("am", "pm") and _n(1) == "o'clock":
+            _drop(1, "5 pm হয়, 5 pm o'clock নয়।")
+        if low in ("saw", "see", "sees") and _n(1) in (
+                "a", "an") and _n(2) in (
+                "dream", "bad", "strange", "nice") \
+                and any(_n(k) == "dream"
+                        for k in (2, 3)):
+            _one(0, "had" if low == "saw" else "have",
+                 "had a dream হয়, saw a dream নয়।")
+        if low in ("speaks", "speak", "spoke") \
+                and _n(1) in ("lie", "lies"):
+            _span(0, 1, "tells lies" if low == "speaks"
+                  else "tell lies" if low == "speak"
+                  else "told lies",
+                  "tells lies হয়, speaks lie নয়।")
+        if low in ("speaks", "speak", "spoke", "told",
+                   "tell", "tells") and _n(1) == "truth":
+            _one(1, "the truth",
+                 "told the truth হয়।")
+
     return issues
 
 
@@ -32961,6 +33052,19 @@ class BnEnChecker:
                                  "double-space", "bn", [" "],
                                  severity="warning"))
         issues = self._generic_issues(text, issues)
+        # Round 43j FP fix: had a dream last night is
+        # correct; a tense pass read last as a verb.
+        _lw = [t[0].lower() for t in tokens]
+        _dream_last = {tokens[k + 1][1]
+                       for k in range(len(tokens) - 2)
+                       if _lw[k] == "dream"
+                       and _lw[k + 1] == "last"
+                       and _lw[k + 2] in ("night", "week")}
+        if _dream_last:
+            issues = [i for i in issues
+                      if not (i.start in _dream_last
+                              and i.suggestions
+                              == ["lasted"])]
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).

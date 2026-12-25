@@ -23293,6 +23293,57 @@ def test_round43i_personal_cycle6():
         c.set_languages([])
 
 
+def test_round43j_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He is famous of his honesty.", "for"),
+                ("The town is famous of its sweets.",
+                 "for"),
+                ("I differ to you on this point.", "from"),
+                ("She differs to her sister in opinion.",
+                 "from"),
+                ("He is suffering by malaria.", "from"),
+                ("They are suffering by hunger.", "from"),
+                ("It is 10 am o'clock now.", ""),
+                ("The meeting is at 3 pm o'clock.", ""),
+                ("I saw a bad dream last night.", "had"),
+                ("She saw a dream about home.", "had"),
+                ("He speaks lie to everyone.",
+                 "tells lies"),
+                ("She always speaks truth.", "the truth"),
+                ("He told truth to the teacher.",
+                 "the truth"),
+                ("সে আমার চেয়ে বড় বেশি।", "বেশি বড়"),
+                ("এই বইটা ওটার চেয়ে ছোট বেশি।",
+                 "বেশি ছোট"),
+                ("এটা সবচেয়ে বেশি সুন্দর।", ""),
+                ("এই কাজটা সবচেয়ে বেশি কঠিন।", "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "He is famous for his songs.",
+                "I differ from you on this.",
+                "I differ with you on this.",
+                "He is suffering from fever.",
+                "It is 5 o'clock now.",
+                "The meeting is at 3 pm.",
+                "I had a dream last night.",
+                "He tells lies.",
+                "She speaks the truth always.",
+                "He stopped to smoke outside.",
+                "She stopped me from smoking.",
+                "সে আমার চেয়ে বেশি বড়।",
+                "তার সবচেয়ে বেশি টাকা আছে।",
+                "এটা সবচেয়ে ভালো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
