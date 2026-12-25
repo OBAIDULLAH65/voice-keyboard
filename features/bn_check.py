@@ -4357,6 +4357,14 @@ BN_KNOWN_MISSPELLINGS = {
     "সুক্ষ": "সূক্ষ্ম",   "মহত্ত": "মহত্ত্ব",   "তত্ত": "তত্ত্ব",
     "চিন্ন": "চিহ্ন",   "ক্ষুন্ন": "ক্ষুণ্ণ",   "অক্ষুন্ন": "অক্ষুণ্ণ",
     "লখী": "লক্ষ্মী",   "আষার": "আষাঢ়",     "আরি": "আড়ি",
+    # Round 39a (newspaper report): dropped য-ফলা সন্ধা,
+    # -বাসি for -বাসী, ভাঙ্গা for ভাঙা (unflagged/wrong
+    # top1 pre; correct forms clean).
+    "সন্ধা": "সন্ধ্যা",   "সন্ধায়": "সন্ধ্যায়",
+    "এলাকাবাসি": "এলাকাবাসী", "গ্রামবাসি": "গ্রামবাসী",
+    "শহরবাসি": "শহরবাসী", "দেশবাসি": "দেশবাসী",
+    "প্রবাসি": "প্রবাসী", "অধিবাসি": "অধিবাসী",
+    "ভাঙ্গা": "ভাঙা",     "ভাঙ্গল": "ভাঙল",
     # Round 32k: colloquial habitual past -তো -> standard
     # -ত (unflagged pre-teach; মতো correct, never mapped).
     "করতো": "করত", "যেতো": "যেত",
@@ -10531,6 +10539,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "মধ্যে", "মাঝে", "ধারে", "কিনারে",
                         "আগে", "পরে", "ধীরে", "আস্তে",
                         "সঙ্গে সঙ্গে")} \
+                        and not (_nw2 in {_norm_bn(x) for x in (
+                                "আগে", "পরে")}
+                            and nw.endswith(_norm_bn("ে"))) \
                         and not nw.endswith(tuple(
                             _norm_bn(x) for x in (
                                 "ের", "এর", "ার", "ির", "ীর",
@@ -10695,7 +10706,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _prev_stem in {_norm_bn(x) for x in (
                         "নামাজ", "বই", "কোরআন", "পত্রিকা", "খবর",
                         "গল্প", "কবিতা", "চিঠি", "উপন্যাস",
-                        "প্রবন্ধ", "নাটক", "পাঠ")}
+                        "প্রবন্ধ", "নাটক", "পাঠ",
+                        # Round 39a: falling participles
+                        # ঢুকে/ভেঙে/ঝরে/খসে/লাফিয়ে/ছিঁড়ে
+                        # পরে = পড়ে (falls), not later.
+                        "ঢুকে", "ভেঙে", "ঝরে", "খসে",
+                        "লাফিয়ে", "ছিঁড়ে")}
                     # মাটিতে/নিচে পরে গেল = fell (পড়ে), not later
                     or (nxt is not None and _norm_bn(nxt[0]) in
                         {_norm_bn(x) for x in (
@@ -19934,6 +19950,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                             # (factory-notice সাধু slip).
                             "বাহিরে")}) and (
                     not _sadhu_collision(_norm_bn(w))
+                    # Round 39a: নৌকা ডুবিতে = noun ডুবি
+                    # + locative -তে (boat-sinking news),
+                    # not সাধু infinitive ডুবিতে->ডুবতে.
+                    and _norm_bn(w) != _norm_bn("ডুবিতে")
                     and _bn_sadhu_fix(_norm_bn(w))):
                 fix = _bn_sadhu_fix(_norm_bn(w))
                 # সাধু ভবিষ্যৎ (যাইবে/আসিবে) follows the subject:
@@ -25368,20 +25388,33 @@ def _bn_en_extra_issues(text, tokens):
             _offhead5 = {_norm_bn(y) for y in (
                 "শ্রমিক", "কর্মচারী", "কর্মী", "সদস্য",
                 "ছাত্র", "ছাত্রী", "শিক্ষার্থী", "নাগরিক",
-                "যাত্রী", "রোগী", "কৃষক", "ব্যবসায়ী")}
+                "যাত্রী", "রোগী", "কৃষক", "ব্যবসায়ী",
+                # Round 39a (newspaper register): জেলেরা
+                # and -বাসী groups too; respectful
+                # PERFECT -েছেন (নিয়েছেন/জানিয়েছেন/
+                # করেছেন) is standard reporting, while
+                # present পড়ছেন still flags (23e).
+                "জেল", "মাঝি")}
             if any(_norm_bn(x).endswith(_norm_bn("রা"))
                    and (_norm_bn(x)[:-3]
                         if _norm_bn(x).endswith(
                             _norm_bn("েরা"))
                         else _norm_bn(x)[:-2])
                    not in _honhead5
-                   and not ((_norm_bn(x)[:-3]
+                   and not (((_norm_bn(x)[:-3]
                              if _norm_bn(x).endswith(
                                  _norm_bn("েরা"))
                              else _norm_bn(x)[:-2])
                             in _offhead5
-                            and _nw5.endswith(
-                                _norm_bn("বেন")))
+                            or (_norm_bn(x)[:-3]
+                                if _norm_bn(x).endswith(
+                                    _norm_bn("েরা"))
+                                else _norm_bn(x)[:-2])
+                            .endswith(_norm_bn("বাসী")))
+                            and (_nw5.endswith(
+                                _norm_bn("বেন"))
+                                or _nw5.endswith(
+                                    _norm_bn("েছেন"))))
                    and _norm_bn(x) not in {
                        _norm_bn(y) for y in (
                            "তাঁরা", "যাঁরা", "এঁরা", "ওঁরা",
