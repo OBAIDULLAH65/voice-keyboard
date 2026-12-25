@@ -36899,6 +36899,112 @@ def _teaching_23z_issues(text, tokens):
                 "investigates", "investigated"):
             _one(0, "", "investigating হয়।")
 
+    # --- round 44l SMALL: probe missed let..and I,
+    # combine/merge/attach together, beforehand in
+    # advance, future plan, adj in size/shape/colour;
+    # bn intensifier stacking, possessive/pronoun
+    # নিজের/নিজে dup, প্রতিদিন+গতকাল conflict.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if not any(_iss.start == t[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k1 and i+k2 < len(tokens):
+                a, b = tokens[i+k1], tokens[i+k2]
+                if not any(_iss.start == a[1]
+                           for _iss in issues):
+                    issues.append(_issue(
+                        a[1], b[2], text[a[1]:b[2]],
+                        "grammar", a[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if w in ("খুব", "খুবই") and _n(-1) in (
+                    "অত্যন্ত", "ভীষণ", "অনেক"):
+                _one(0, "", "একটি জোরের শব্দই হয়।")
+            if w in ("অত্যন্ত", "ভীষণ") and _n(-1) in (
+                    "অত্যন্ত", "ভীষণ", "অনেক") or \
+                    (w == "ভীষণ" and _n(-1) == "খুব"):
+                _one(0, "", "একটি জোরের শব্দই হয়।")
+            if w == "অনেক" and _n(-1) == "বেশি" and \
+                    _n(-2) in ("খুব", "অনেক"):
+                _one(0, "", "খুব বেশি হয়।")
+            if w == "খুব" and _n(-1) == "বেশি" and \
+                    _n(-2) == "অনেক":
+                _one(0, "", "অনেক বেশি হয়।")
+            if _n(-1) == "নিজের" and w == _n(-2) and \
+                    w in ("আমার", "তোমার", "তার",
+                          "আপনার", "আমাদের",
+                          "তাদের", "তোদের"):
+                _one(0, "", "নিজের পর আবার নয়।")
+            if _n(-1) == "নিজে" and w == _n(-2) and \
+                    w in ("আমি", "তুমি", "সে",
+                          "আপনি", "আমরা", "তারা",
+                          "তুই"):
+                _one(0, "", "নিজের পর আবার নয়।")
+            if w in ("গতকাল", "আগামীকাল") and \
+                    _n(-1) in ("প্রতিদিন", "রোজ",
+                               "প্রত্যহ"):
+                _one(0, "", "প্রতিদিনের সঙ্গে নয়।")
+            if w in ("প্রতিদিন", "রোজ", "প্রত্যহ") \
+                    and _n(-1) in ("গতকাল",
+                                   "আগামীকাল"):
+                _one(-1, "", "প্রতিদিনের সঙ্গে নয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "i" and _n(-1) == "and" and \
+                _n(-3) == "let":
+            _one(0, "me", "let ... and me হয়।")
+        if low in ("he", "she", "they", "we") and \
+                _n(-1) == "let" and _n(1) == "and":
+            _one(0, {"he": "him", "she": "her",
+                     "they": "them",
+                     "we": "us"}[low],
+                 "let-এর পর object হয়।")
+        if low == "together" and _n(-1) in (
+                "combine", "combines", "combined",
+                "merge", "merges", "merged",
+                "attach", "attaches", "attached"):
+            _one(0, "", "একবারই হয়।")
+        if low == "beforehand" and (
+                (_n(-1) == "advance"
+                 and _n(-2) == "in")
+                or (_n(1) == "in"
+                    and _n(2) == "advance")
+                or "advance" in
+                [x.lower() for x in
+                 words[max(0, i-3):i]]):
+            _one(0, "", "in advance হয়।")
+        if low == "future" and _n(1) in (
+                "plan", "plans", "planning"):
+            _one(0, "", "plan হয়।")
+        if low == "in" and _n(1) in (
+                "size", "shape", "colour", "color",
+                "taste") and _n(-1) in (
+                "small", "big", "large", "round",
+                "square", "oval", "rectangular",
+                "triangular", "red", "blue",
+                "green", "yellow", "black",
+                "white", "sweet", "bitter",
+                "sour", "hard", "soft", "heavy",
+                "light", "long", "short", "tall",
+                "thick", "thin") and _n(-2) in (
+                "is", "are", "was", "were",
+                "seems", "looks", "feels"):
+            _span(0, 1, "", "শুধু বিশেষণই হয়।")
+
     return issues
 
 

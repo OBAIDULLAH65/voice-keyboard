@@ -25218,6 +25218,70 @@ def test_round44k_newspaper_cycle8():
         c.set_languages([])
 
 
+def test_round44l_small():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Let you and I go.", "me"),
+                ("Let he and I go.", "him"),
+                ("Let she and I do it.", "her"),
+                ("Combine together the parts.",
+                 ""),
+                ("Merge together the files.", ""),
+                ("Attach together the pages.", ""),
+                ("Plan in advance beforehand.",
+                 ""),
+                ("He planned beforehand in "
+                 "advance.", ""),
+                ("Advance booking beforehand is "
+                 "open.", ""),
+                ("My future plan is clear.", ""),
+                ("Future planning is needed.",
+                 ""),
+                ("It is small in size.", ""),
+                ("It is round in shape.", ""),
+                ("It is red in colour.", ""),
+                ("It is sweet in taste.", ""),
+                ("খুব বেশি অনেক ভালো।", ""),
+                ("অনেক বেশি খুব ভালো।", ""),
+                ("অত্যন্ত খুব ভালো।", ""),
+                ("ভীষণ খুব ভালো।", ""),
+                ("আমার নিজের আমার বই।", ""),
+                ("তার নিজের তার বাড়ি।", ""),
+                ("তুমি নিজে তুমি করো।", ""),
+                ("আমি নিজে আমি করব।", ""),
+                ("সে প্রতিদিন গতকাল আসে।", ""),
+                ("তারা প্রতিদিন আগামীকাল আসে।",
+                 "")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions
+                       and i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "Let you and me go.",
+                "Let him go.",
+                "Combine the parts.",
+                "Plan in advance.",
+                "He planned beforehand.",
+                "My plan is clear.",
+                "It is small.",
+                "The difference in size is big.",
+                "A change in colour occurred.",
+                "খুব বেশি ভালো।",
+                "অনেক বেশি ভালো।",
+                "খুব ভালো।",
+                "অত্যন্ত ভালো।",
+                "আমার নিজের বই।",
+                "তুমি নিজে করো।",
+                "সে প্রতিদিন আসে।",
+                "সে গতকাল এসেছিল।",
+                "সে প্রত্যহ পড়ে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
