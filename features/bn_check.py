@@ -22357,6 +22357,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                     # + locative -তে (boat-sinking news),
                     # not সাধু infinitive ডুবিতে->ডুবতে.
                     and _norm_bn(w) != _norm_bn("ডুবিতে")
+                    # Round 42k: দাবিতে = noun দাবি +
+                    # locative -তে (ক্ষতিপূরণের দাবিতে
+                    # মামলা), not সাধু infinitive.
+                    and _norm_bn(w) != _norm_bn("দাবিতে")
                     # Round 39e: taught spelling wins over
                     # সাধু parse (দুষিত -> দূষিত, not দুষত).
                     and _norm_bn(w) not in BN_KNOWN_MISSPELLINGS
@@ -29004,6 +29008,174 @@ def _bn_en_extra_issues(text, tokens):
                     explanation="ব্যক্তির কাছে চাইলে ask "
                                 "... for বসে (asked him "
                                 "for leave)।"))
+    # --- round 42k legal big-writing cycle5: legal
+    # collocations (charged with, guilty of, on bail,
+    # breach of contract, entered into an agreement,
+    # appeal against the verdict, liable to pay...).
+    # Guards keep charged for the service / appeal to
+    # the court / entered in the register / liable for
+    # damages clean. Warning only.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        low = w.lower()
+        def _n42k(k):
+            return (words[i + k].lower()
+                    if i + k < len(words) else "")
+        def _tok42k(k):
+            return (tokens[i + k]
+                    if i + k < len(tokens) else None)
+        def _swap42k(k, sug, expl):
+            t = _tok42k(k)
+            if t:
+                issues.append(_issue(
+                    t[1], t[2], t[0], "preposition", "en",
+                    [sug], severity="warning",
+                    explanation=expl))
+        if low in ("lodged", "lodge", "lodges", "lodging",
+                   "filed", "file", "files") and \
+                _n42k(1) in ("a", "an") and \
+                _n42k(2) == "complaint" and \
+                _n42k(3) == "to" and _n42k(4) == "the" and \
+                _n42k(5) == "police":
+            _swap42k(3, "at" if _n42k(6) == "station"
+                     else "with",
+                     "অভিযোগ lodge হয় with the police / "
+                     "at the police station।")
+        if low == "charged" and _n42k(1) == "for" and \
+                _n42k(2) in ("murder", "theft", "robbery",
+                             "fraud", "corruption", "rape",
+                             "kidnapping", "arson", "assault",
+                             "offence", "offense", "crime",
+                             "bribery", "smuggling",
+                             "cheating", "forgery"):
+            _swap42k(1, "with",
+                     "অপরাধে charged with বসে, for নয়।")
+        if low == "guilty" and _n42k(1) == "for" and \
+                _n42k(2) not in ("", "doing", "being",
+                                 "having"):
+            _swap42k(1, "of", "Guilty of বসে, for নয়।")
+        if low == "witness" and _n42k(1) == "of" and \
+                _n42k(2) in ("the", "a", "an") and \
+                _n42k(3) in ("incident", "accident",
+                             "event", "crime", "murder",
+                             "attack", "occurrence"):
+            _swap42k(1, "to",
+                     "ঘটনার witness to বসে, of নয়।")
+        if low == "in" and _n42k(1) == "bail" and \
+                (words[i - 1].lower() if i else "") in (
+                    "released", "granted", "free", "is",
+                    "was", "are", "were", "out"):
+            _swap42k(0, "on", "জামিনে on bail বসে।")
+        if low == "sentenced" and _n42k(1) == "for" and \
+                (_n42k(2) == "life" or
+                 "imprisonment" in
+                 [words[j].lower() for j in
+                  range(i + 2, min(i + 7, len(words)))]):
+            _swap42k(1, "to",
+                     "শাস্তি sentenced to ... imprisonment।")
+        if low == "fined" and _n42k(1) == "with" and \
+                _tok42k(1) and any(
+                    ch.isdigit() for ch in
+                    text[_tok42k(1)[2]:_tok42k(1)[2] + 12]) \
+                or (low == "fined" and _n42k(1) == "with"
+                    and _n42k(2) in ("five", "ten",
+                                     "twenty", "fifty",
+                                     "hundred", "thousand")):
+            t = _tok42k(1)
+            issues.append(_issue(
+                t[1] - 1 if t[1] and text[t[1] - 1] == " "
+                else t[1], t[2], text[t[1] - 1:t[2]],
+                "preposition", "en", [""],
+                severity="warning",
+                explanation="জরিমানায় fined-এর পরে with "
+                            "বসে না (fined 5000 taka)।"))
+        if low == "appeal" and _n42k(1) == "to" and \
+                _n42k(2) in ("the", "a", "an", "this",
+                             "that") and _n42k(3) in (
+                    "verdict", "judgment", "judgement",
+                    "order", "decision", "conviction",
+                    "sentence"):
+            _swap42k(1, "against",
+                     "রায়ের বিরুদ্ধে appeal against বসে।")
+        if low == "according" and _n42k(1) in (
+                "section", "rule", "article", "clause",
+                "law", "the"):
+            _swap42k(0, "According to" if w[:1].isupper()
+                     else "according to",
+                     "According to বসে, to বাদ যায় না।")
+        if low == "per" and _n42k(1) == "the" and \
+                _n42k(2) in ("section", "rule", "article",
+                             "clause") and _tok42k(2) and \
+                any(ch.isdigit() for ch in
+                    text[_tok42k(2)[2]:_tok42k(2)[2] + 8]):
+            t = _tok42k(1)
+            issues.append(_issue(
+                t[1] - 1 if t[1] and text[t[1] - 1] == " "
+                else t[1], t[2], text[t[1] - 1:t[2]],
+                "article", "en", [""],
+                severity="warning",
+                explanation="নম্বরসহ as per section 5, "
+                            "the বসে না।"))
+        if low == "liable" and _n42k(1) == "for" and \
+                _n42k(2) in ("pay", "compensate", "refund",
+                             "replace", "repair", "return",
+                             "deliver", "provide"):
+            _swap42k(1, "to",
+                     "কাজের দায়ে liable to + verb বসে।")
+        if low == "breach" and _n42k(1) == "in" and \
+                _n42k(2) in ("the", "a", "an", "this",
+                             "that") and _n42k(3) in (
+                    "contract", "agreement", "terms",
+                    "condition", "conditions"):
+            _swap42k(1, "of",
+                     "চুক্তিভঙ্গে breach of contract বসে।")
+        if low in ("entered", "enter", "enters",
+                   "entering") and _n42k(1) == "in" and \
+                _n42k(2) in ("a", "an", "the", "this") \
+                and _n42k(3) in ("agreement", "contract",
+                                  "partnership", "deal"):
+            _swap42k(1, "into",
+                     "চুক্তিতে entered into an agreement।")
+        if low == "in" and _n42k(1) == "presence" and \
+                _n42k(2) == "of":
+            t = _tok42k(1)
+            issues.append(_issue(
+                st, t[2], text[st:t[2]], "article", "en",
+                ["in the presence"], severity="warning",
+                explanation="In the presence of বসে।"))
+        if low == "hereby" and _n42k(1) == "declared" \
+                and _n42k(2) == "that" and _n42k(3) in (
+                    "i", "we"):
+            _swap42k(1, "declare",
+                     "নিজে ঘোষণায় I hereby declare বসে।")
+        if low in ("gave", "give", "gives", "given") \
+                and _n42k(1) == "order":
+            t = _tok42k(1)
+            issues.append(_issue(
+                t[1], t[2], t[0], "article", "en",
+                ["an order"], severity="warning",
+                explanation="Gave an order বসে, a/an "
+                            "বাদ যায় না।"))
+        if low == "under" and _n42k(1) == "trail" and (
+                (words[i - 1].lower() if i else "") in (
+                    "is", "was", "are", "were", "case",
+                    "still", "now") or _n42k(2) in (
+                    "now", "still", "in", "at")):
+            _swap42k(1, "trial",
+                     "বিচারাধীন under trial, trail নয়।")
+        if low == "jail" and _n42k(1) == "custody":
+            _swap42k(0, "judicial",
+                     "Jail custody নয়, judicial custody।")
+        if low in ("submitted", "filed", "submit",
+                   "file") and _n42k(1) == "charge" and \
+                _n42k(2) == "sheet":
+            t = _tok42k(1)
+            issues.append(_issue(
+                t[1], t[2], t[0], "article", "en",
+                ["a charge"], severity="warning",
+                explanation="Submitted a charge sheet "
+                            "বসে।"))
     return issues
 
 

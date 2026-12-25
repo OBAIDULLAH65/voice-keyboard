@@ -21632,6 +21632,88 @@ def test_round42j_small():
     finally:
         c.set_languages([])
 
+def test_round42k_legal_cycle5():
+    # Round 42k legal big-writing cycle5: charged with,
+    # guilty of, witness to, on bail, sentenced to,
+    # fined (no with), appeal against, according to,
+    # as per section N, liable to pay, breach of,
+    # entered into, in the presence of, hereby declare,
+    # gave an order, under trial, judicial custody,
+    # a charge sheet; FP দাবিতে noun+locative.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("He lodged a complaint to the police "
+                 "station.", "at"),
+                ("He lodged a complaint to the police.",
+                 "with"),
+                ("He was charged for murder.", "with"),
+                ("He was found guilty for the offence.",
+                 "of"),
+                ("He is a witness of the incident.", "to"),
+                ("He was released in bail yesterday.",
+                 "on"),
+                ("He was sentenced for five years "
+                 "imprisonment.", "to"),
+                ("He was fined with 5000 taka.", ""),
+                ("He filed an appeal to the verdict.",
+                 "against"),
+                ("This is done according section five.",
+                 "according to"),
+                ("As per the section 5 of the Act, it "
+                 "is punishable.", ""),
+                ("He is liable for pay the damages.",
+                 "to"),
+                ("It is a breach in the contract.", "of"),
+                ("They entered in an agreement last "
+                 "year.", "into"),
+                ("It was signed in presence of "
+                 "witnesses.", "in the presence"),
+                ("I hereby declared that I am the "
+                 "owner.", "declare"),
+                ("The court gave order to arrest him.",
+                 "an order"),
+                ("The case is under trail now.", "trial"),
+                ("He was sent to jail custody.",
+                 "judicial"),
+                ("Police submitted charge sheet "
+                 "against him.", "a charge")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert iss[0].suggestions[0] == good, \
+                (bad, iss)
+        for good in (
+                "ক্ষতিপূরণের দাবিতে মামলা করা হয়েছে।",
+                "দাবিদারের দাবির ভিত্তি দুর্বল।",
+                "He lodged a complaint with the police.",
+                "He was charged with murder.",
+                "He was charged for the service.",
+                "He was found guilty of the offence.",
+                "He is a witness to the incident.",
+                "He was released on bail yesterday.",
+                "He was sentenced for murder.",
+                "He was fined five thousand taka.",
+                "He filed an appeal to the court.",
+                "According to section five, it is "
+                "punishable.",
+                "As per section 5 of the Act, it is "
+                "punishable.",
+                "He is liable for the damages.",
+                "It is a breach of the contract.",
+                "His name was entered in the register.",
+                "It was signed in the presence of "
+                "witnesses.",
+                "I hereby declare that I am the owner.",
+                "The court gave an order to arrest him.",
+                "The case is under trial now.",
+                "We walked under trail signs.",
+                "He was sent to judicial custody.",
+                "Police submitted a charge sheet "
+                "against him."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
