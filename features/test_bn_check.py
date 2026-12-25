@@ -20540,6 +20540,39 @@ def test_round41j_small_ya_ja():
         c.set_languages([])
 
 
+def test_round41k_business_big_writing_cycle4():
+    # Round 41k BIG-WRITING business cycle4: original bn
+    # কোটেশন চিঠি + en quotation letter planted errors caught
+    # top1 pre; বিনিয়োগকারি/profitablity unflagged pre, taught.
+    # FP fix: correct ডিলারশিপ/রসিদবই were flagged (bn_extra).
+    c = get_checker()
+    try:
+        for bad, good in (("বিনিয়োগকারি", "বিনিয়োগকারী"),
+                          ("বিনিয়োগকারিরা", "বিনিয়োগকারীরা"),
+                          ("profitablity", "profitability"),
+                          ("আগামি", "আগামী"),
+                          ("কোটেসনে", "কোটেশনে"),
+                          ("পন্যের", "পণ্যের"),
+                          ("qoutation", "quotation"),
+                          ("invioce", "invoice"),
+                          ("waranty", "warranty")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(
+                iss[0].suggestions[0]) == _norm_bn(good), \
+                (bad, iss)
+        for good in ("আমাদের প্রতিষ্ঠান আগামী সপ্তাহে নতুন "
+                     "পণ্য সরবরাহ করবে। ডিলারশিপের শর্ত "
+                     "অনুযায়ী রসিদবইতে এন্ট্রি দিতে হবে। "
+                     "বিনিয়োগকারীরা মুনাফা পেয়েছেন।",
+                     "Dear Sir, please find the quotation "
+                     "attached. The invoice total includes "
+                     "delivery charges and profitability "
+                     "has improved."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
