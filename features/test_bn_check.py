@@ -19153,6 +19153,31 @@ def test_round39w_business_cycle2():
         c.set_languages([])
 
 
+
+def test_round39x_chandrabindu_drop_small():
+    # Small round: ঁ dropped (ফাক/পাঠা/গুড়া/আটি/দাতে) and
+    # ং-for-ঙ কাংখিত, wrong/unflagged pre; valid ধোয়া/কাদা/
+    # খাটি (verb)/সংঘ/অহংকার never mapped, FP 0.
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("ফাক", "ফাঁক"), ("ফাকিবাজ", "ফাঁকিবাজ"),
+                ("পাঠা", "পাঁঠা"), ("গুড়া", "গুঁড়া"),
+                ("আটি", "আঁটি"), ("দাতে", "দাঁতে"),
+                ("কাংখিত", "কাঙ্ক্ষিত")):
+            iss = c.check(bad)
+            assert iss and _norm_bn(iss[0].suggestions[0]) == \
+                _norm_bn(good), (bad, iss)
+        for good in (
+                "ফাঁকিবাজ লোকটি পাঁঠা ও গুঁড়া মসলা কিনল। "
+                "আঁটি বেঁধে দাঁতে ব্যথা নিয়ে কাঙ্ক্ষিত "
+                "ফল পেল। ধোয়া কাপড়ে কাদা লাগল। "
+                "আমি খাটি, সংঘ ও অহংকার নিয়ে কথা হলো।",):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

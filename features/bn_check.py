@@ -4533,6 +4533,13 @@ BN_KNOWN_MISSPELLINGS = {
     # unflagged pre; valid ছার (ashes) never mapped alone.
     "মূল্যছার": "মূল্যছাড়", "মুল্যছার": "মূল্যছাড়",
     "ব্যবসায়ি": "ব্যবসায়ী", "সরবরাহকারি": "সরবরাহকারী",
+    # Round 39x (small): chandrabindu (ঁ) dropped / ং for ঙ in
+    # কাঙ্ক্ষিত, wrong/unflagged pre; valid ধোয়া/কাদা/খাটি
+    # (verb)/সংঘ/অহংকার never mapped.
+    "ফাক": "ফাঁক", "ফাকিবাজ": "ফাঁকিবাজ",
+    "পাঠা": "পাঁঠা", "গুড়া": "গুঁড়া",
+    "আটি": "আঁটি", "দাতে": "দাঁতে",
+    "কাংখিত": "কাঙ্ক্ষিত",
     # Round 38z: dropped conjunct half (ক্ষ্ম/ত্ত্ব/হ্ন/ণ্ণ) + ড়/ঢ়
     # written র where the র-form is nonsense (9 wrong/unflagged pre;
     # গারো/চুরি/পারা valid words, never mapped).
