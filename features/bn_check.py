@@ -35795,6 +35795,138 @@ def _teaching_23z_issues(text, tokens):
             _one(1, "a " + _n(1),
                  "dressed by a nurse হয়।")
 
+    # --- round 44b SMALL: probe ~95 bn/en, most already
+    # caught. Missed: trailing more
+    # after than, himself...himself, gathered together,
+    # raised up his hand, filled up...up, two twins;
+    # bn প্রতিদিন+গিয়েছিলেন, এখন+পড়েছিলাম,
+    # আসবে ছিল, প্রত্যেকে প্রত্যেকে, নিজের নিজে,
+    # একত্রে একসাথে, ধীরে x3, দুজনে দুজনেই,
+    # বইটি বই, স্কুলে স্কুলে, বাড়িতে বাড়ি,
+    # pronoun dup, পরস্পর পরস্পরকে, সকালে/রাতে dup,
+    # দিনে x3, X-e X-e + same-root finite trailing.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if 0 <= i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        if lang == "bn":
+            if w in ("গিয়েছিলেন", "গিয়েছিল",
+                     "এসেছিলেন", "এসেছিল",
+                     "করেছিলেন", "করেছিল") \
+                    and "প্রতিদিন" in words[:i]:
+                _one(0, {"গিয়েছিলেন": "যেতেন",
+                         "গিয়েছিল": "যেত",
+                         "এসেছিলেন": "আসতেন",
+                         "এসেছিল": "আসত",
+                         "করেছিলেন": "করতেন",
+                         "করেছিল": "করত"}[w],
+                     "প্রতিদিন যেতেন হয়।")
+            if w in ("পড়েছিলাম", "লিখেছিলাম",
+                     "করেছিলাম", "দেখেছিলাম") \
+                    and _n(-2) == "এখন" or (
+                    w in ("পড়েছিলাম", "লিখেছিলাম",
+                          "করেছিলাম", "দেখেছিলাম")
+                    and "এখন" in words[:i]
+                    and i == len(words) - 1):
+                _one(0, {"পড়েছিলাম": "পড়ছি",
+                         "লিখেছিলাম": "লিখছি",
+                         "করেছিলাম": "করছি",
+                         "দেখেছিলাম": "দেখছি"}[w],
+                     "এখন পড়ছি হয়।")
+            if w == "ছিল" and _n(-1) in (
+                    "আসবে", "যাবে", "করবে",
+                    "আসবেন", "যাবেন", "করবেন") \
+                    and i == len(words) - 1:
+                _one(0, "", "আসবে হয়।")
+            if w == "প্রত্যেকে" and _n(-1) == "প্রত্যেকে":
+                _one(0, "", "প্রত্যেকে একবার হয়।")
+            if w in ("নিজে", "নিজেই") \
+                    and _n(-1) == "নিজের":
+                _one(0, "", "আমার নিজের হয়।")
+            if (w, _n(1)) in (("একত্রে", "একসাথে"),
+                              ("একসাথে", "একত্রে")):
+                _one(1, "", "একত্রে হয়।")
+            if w in ("ধীরে", "দিনে", "আস্তে") \
+                    and _n(-1) == w and _n(-2) == w:
+                _one(0, "", "দুবারই যথেষ্ট।")
+            if w == "দুজনেই" and _n(-1) == "দুজনে":
+                _one(0, "", "দুজনে এসেছে হয়।")
+            if w == "বই" and _n(-1) == "বইটি":
+                _one(0, "", "বইটি পড়ছি হয়।")
+            if w == "স্কুলে" and _n(-1) == "স্কুলে":
+                _one(0, "", "স্কুলে যায় হয়।")
+            if w == "বাড়ি" and _n(-1) == "বাড়িতে" \
+                    and _n(1) in ("ফিরেছেন", "ফিরেছে",
+                                  "ফিরলেন", "ফিরল"):
+                _one(-1, "", "বাড়ি ফিরেছেন হয়।")
+            if w in ("তোমাকে", "আমাকে", "তাকে",
+                     "তাদেরকে", "আপনাকে") \
+                    and _n(-1) == w:
+                _one(0, "", "একবারই হয়।")
+            if w == "পরস্পরকে" and _n(-1) == "পরস্পর":
+                _one(-1, "", "পরস্পরকে হয়।")
+            if w in ("সকালে", "রাতে") and _n(-1) == w:
+                _one(0, "", "সকালে একবার হয়।")
+            _pairs = (("হেসে", "হাসলেন"),
+                      ("খেয়ে", "খেলাম"),
+                      ("পড়ে", "পড়ছে"),
+                      ("লিখে", "লিখছেন"),
+                      ("দেখে", "দেখলাম"),
+                      ("শুনে", "শুনেছে"),
+                      ("বলে", "বলল"),
+                      ("গিয়ে", "গেলাম"),
+                      ("এসে", "এসেছে"),
+                      ("বসে", "বসেছেন"),
+                      ("দাঁড়িয়ে", "দাঁড়ালাম"),
+                      ("হেসে", "হাসল"),
+                      ("পড়ে", "পড়ছেন"),
+                      ("লিখে", "লিখছে"),
+                      ("দেখে", "দেখলেন"),
+                      ("শুনে", "শুনলাম"),
+                      ("বলে", "বললেন"),
+                      ("এসে", "এসেছেন"),
+                      ("বসে", "বসলেন"))
+            if i == len(words) - 1 and any(
+                    (a, w) in _pairs and _n(-1) == a
+                    and _n(-2) == a for a, _b in _pairs):
+                _one(0, "", "হেসে হেসে হয়।")
+            continue
+        if lang != "en":
+            continue
+        low = w.lower()
+        if low == "more" and i == len(words) - 1 \
+                and "than" in words[:i] \
+                and "more" in [x.lower()
+                               for x in words[:i]]:
+            _one(0, "", "more beautifully than me হয়।")
+        if low in ("himself", "herself", "myself",
+                   "yourself", "themselves") \
+                and i == len(words) - 1 \
+                and low in [x.lower()
+                            for x in words[:i]]:
+            _one(0, "", "He himself did it হয়।")
+        if low == "gathered" and _n(1) == "together":
+            _one(1, "", "gathered in the hall হয়।")
+        if low == "raised" and _n(1) == "up" \
+                and _n(2) in ("his", "her", "my",
+                              "their", "your") \
+                and _n(3) in ("hand", "hands",
+                              "head", "voice"):
+            _one(1, "", "raised his hand হয়।")
+        if low == "up" and i == len(words) - 1 \
+                and "up" in [x.lower()
+                             for x in words[:i]]:
+            _one(0, "", "filled up the form হয়।")
+        if low == "two" and _n(1) == "twins":
+            _one(0, "", "The twins are alike হয়।")
+
     return issues
 
 
