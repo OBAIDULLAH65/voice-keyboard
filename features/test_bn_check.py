@@ -23210,6 +23210,89 @@ def test_round43h_small():
         c.set_languages([])
 
 
+def test_round43i_personal_cycle6():
+    c = get_checker()
+    try:
+        for bad, good in (
+                ("Seeing you after long time made me "
+                 "happy.", "a long"),
+                ("We met after long time.", "a long"),
+                ("I miss her very muchly.", "much"),
+                ("They are shifted to a new flat.",
+                 "have"),
+                ("He is retired from the bank last "
+                 "month.", ""),
+                ("She is elder than her cousin.",
+                 "older"),
+                ("He is my elder brother than me.", ""),
+                ("Come home in Christmas day.", "on"),
+                ("You are invited in the reception.",
+                 "to"),
+                ("Please join with us at the dinner.",
+                 ""),
+                ("She presented him a watch.",
+                 "him with"),
+                ("Many many happy returns to you.",
+                 "Many"),
+                ("May he live long life.", "a long"),
+                ("She has done her masters recently.",
+                 "master's"),
+                ("He holds a masters degree.",
+                 "master's"),
+                ("She has ten years experience.",
+                 "years'"),
+                ("I am interested to apply for it.",
+                 "in applying"),
+                ("My CV is attached with this email.",
+                 "to"),
+                ("I have enclosed the photo herewith.",
+                 ""),
+                ("His address is given bellow.",
+                 "below"),
+                ("We shall meet in near future.",
+                 "the near"),
+                ("We enjoyed a lot in the party.",
+                 "at"),
+                ("The day was very much memorable.",
+                 ""),
+                ("তোমাকে দেখে ভাল লাগছে।", "ভালো")):
+            iss = c.check(bad)
+            assert iss, bad
+            assert any(i.suggestions and
+                       i.suggestions[0] == good
+                       for i in iss), (bad, iss)
+        for good in (
+                "I am writing after a long time.",
+                "After long deliberation, we agreed.",
+                "By the grace of God, we are well.",
+                "Please convey my salam to them.",
+                "The boxes are shifted by crane.",
+                "My father is retired now.",
+                "She is my elder sister.",
+                "He is older than me.",
+                "Come home on Eid day.",
+                "You are invited to the ceremony.",
+                "He was invited in June.",
+                "Please join us at the party.",
+                "Join with us in demanding justice.",
+                "She presented a gift to me.",
+                "May you live long.",
+                "May you live a long life.",
+                "They are masters of the house.",
+                "She has five years of experience.",
+                "I am interested to know the result.",
+                "I am interested in joining.",
+                "The cows bellow in the field.",
+                "My address is given below.",
+                "We shall meet in the near future.",
+                "We enjoyed a lot at the picnic.",
+                "The picnic was very enjoyable.",
+                "তোমাকে দেখে ভালো লাগছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
