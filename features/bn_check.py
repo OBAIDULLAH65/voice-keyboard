@@ -16994,7 +16994,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                 and _plow not in ("accustomed", "used",
                                   "adapted", "immune",
                                   "sensitive", "resistant",
-                                  "allergic", "prone") \
+                                  "allergic", "prone",
+                                  "due") \
                 and not (prev is not None
                          and prev[0][:1].isupper()):
             issues.append(_issue(start, end, w, "homophone", "en",
@@ -32077,6 +32078,140 @@ def _bn_en_extra_issues(text, tokens):
                          if not (x.start == st
                                  and x.end == en)]
             _drop(0, "in 2019 হয়, year লাগে না।")
+
+    # --- round 43g BIG-WRITING medical cycle6: original bn
+    # হাসপাতাল নোটিশ/পরামর্শ + en report/prescription planted
+    # errors mostly missed pre; taught complained for + symptom
+    # -> of, blood pressures -> pressure, plenty of waters ->
+    # water, pain in his back side -> back, in/on daily basis
+    # -> on a daily basis, given/takes (insulin) injection ->
+    # an injection, born with 3 kg weight -> weighing 3 kg,
+    # before/after of + gerund -> drop of, gave birth of -> to,
+    # is allergy to -> allergic, patient condition ->
+    # patient's, in every six hours -> drop in, in morning and
+    # -> in the morning, bn দুই বার join, নিতে পরামর্শ ->
+    # নেওয়ার, সকালে হাটতে -> হাঁটতে. FP fix: due to
+    # low/high ... no longer flagged to -> too.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        low = w.lower()
+        def _n(k, i=i):
+            return (words[i+k].lower()
+                    if i+k < len(words) else "")
+        def _one(k, sug, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+        def _span(k1, k2, sug, expl, i=i):
+            if 0 <= i+k2 < len(tokens):
+                t1, t2 = tokens[i+k1], tokens[i+k2]
+                issues.append(_issue(
+                    t1[1], t2[2], text[t1[1]:t2[2]],
+                    "grammar", t1[3], [sug],
+                    severity="warning", explanation=expl))
+        def _drop(k, expl, i=i):
+            if 0 <= i+k < len(tokens):
+                t = tokens[i+k]
+                if t[1] > 0:
+                    issues.append(_issue(
+                        t[1]-1, t[2], text[t[1]-1:t[2]],
+                        "grammar", t[3], [""],
+                        severity="warning",
+                        explanation=expl))
+        if lang == "bn":
+            if w in ("দুই", "তিন", "চার", "পাঁচ", "ছয়",
+                     "সাত", "আট", "নয়", "দশ",
+                     "প্রথম") and _n(1) == "বার":
+                _span(0, 1, w + "বার",
+                      "দুইবার একসঙ্গে হয়।")
+            if w == "নিতে" and _n(1) == "পরামর্শ":
+                _one(0, "নেওয়ার",
+                     "বিশ্রাম নেওয়ার পরামর্শ হয়।")
+            if w == "হাটতে" and (
+                    _n(-1) in ("সকালে", "বিকেলে",
+                               "প্রতিদিন", "রোজ")
+                    or _n(1) in ("যান", "যাই", "যায়",
+                                 "যাবেন", "গেলেন")):
+                _one(0, "হাঁটতে",
+                     "হাঁটা মানে walk — হাঁটতে হয়।")
+            continue
+        if lang != "en":
+            continue
+        if low in ("complained", "complains",
+                   "complaining") and _n(1) == "for" \
+                and _n(2) in (
+                    "chest", "head", "back", "stomach",
+                    "fever", "pain", "headache",
+                    "weakness", "dizziness"):
+            _one(1, "of",
+                 "complained of chest pain হয়।")
+        if low == "blood" and _n(1) == "pressures":
+            _one(1, "pressure",
+                 "blood pressure হয়।")
+        if low == "plenty" and _n(1) == "of" \
+                and _n(2) == "waters":
+            _one(2, "water", "plenty of water হয়।")
+        if low == "pain" and _n(1) == "in" and _n(2) in (
+                "his", "her", "my", "your") \
+                and _n(3) == "back" and _n(4) == "side":
+            _span(3, 4, "back",
+                 "pain in his back হয়।")
+        if low in ("in", "on") and _n(1) == "daily" \
+                and _n(2) == "basis":
+            _span(0, 2, "on a daily basis",
+                 "on a daily basis হয়।")
+        if low in ("given", "takes", "take", "received",
+                   "receive") and _n(1) == "injection":
+            _one(1, "an injection",
+                 "given an injection হয়।")
+        if low in ("takes", "take", "given") \
+                and _n(1) == "insulin" \
+                and _n(2) == "injection":
+            _span(1, 2, "an insulin injection",
+                  "takes an insulin injection হয়।")
+        if low == "born" and _n(1) == "with" \
+                and _n(2) == "kg" and _n(3) == "weight":
+            _num = "".join(
+                ch for ch in text[
+                    tokens[i+1][2]:tokens[i+2][1]]
+                if ch.isdigit() or ch == ".")
+            _span(1, 3,
+                  "weighing " + _num + " kg",
+                  "born weighing 3 kg হয়।")
+        if low in ("before", "after") and _n(1) == "of" \
+                and _n(2).endswith("ing"):
+            _drop(1, "after eating হয়, of লাগে না।")
+        if low in ("gave", "given", "gives") \
+                and _n(1) == "birth" and _n(2) == "of":
+            _one(2, "to", "gave birth to হয়।")
+        if low == "allergy" and _n(-1) in (
+                "is", "are", "am", "was", "were") \
+                and _n(1) == "to":
+            _one(0, "allergic",
+                 "allergic to penicillin হয়।")
+        if low == "patient" and _n(1) in (
+                "condition", "state") and _n(2) in (
+                "is", "was", "has", "improved"):
+            _one(0, "patient's",
+                 "patient's condition হয়।")
+        if low == "in" and _n(1) == "every" \
+                and _n(2) in (
+                    "two", "three", "four", "six",
+                    "eight", "twelve") \
+                and _n(3) == "hours":
+            _drop(0, "every six hours হয়, in লাগে না।")
+        if low == "in" and _n(1) == "morning" \
+                and _n(2) in ("and", ""):
+            _one(1, "the morning",
+                 "in the morning হয়।")
+        if low == "to" and _n(-1) == "due" \
+                and _n(1) in ("low", "high", "heavy",
+                              "lack", "shortage"):
+            issues[:] = [x for x in issues
+                         if not (x.start == st
+                                 and x.end == en)]
 
     return issues
 
