@@ -30514,3 +30514,68 @@ def test_round48n_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48o_legal_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "He appeared in the court "
+                "yesterday.",
+                "He was summoned in the court.",
+                "The accused was produced in "
+                "the court on Monday.",
+                "He acted in compliance to "
+                "the order.",
+                "Pursuant of the order, he "
+                "left.",
+                "By virtue to this deed, he "
+                "owns the land.",
+                "He signed on behalf the "
+                "company.",
+                "This were a mistake.",
+                "These was the documents.",
+                "দলিল ডকুমেন্ট জমা দেওয়া "
+                "হয়েছে।",
+                "শাস্তি পানিশমেন্ট দেওয়া "
+                "হয়েছে।",
+                "অভিযোগ কমপ্লেইন দায়ের "
+                "হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He appeared in court "
+                "yesterday.",
+                "She appeared in the court "
+                "of law.",
+                "The accused was produced in "
+                "the court premises.",
+                "He acted in compliance with "
+                "the order.",
+                "Pursuant to the order, he "
+                "left.",
+                "By virtue of this deed, he "
+                "owns the land.",
+                "He signed on behalf of the "
+                "company.",
+                "This was done in accordance "
+                "with law.",
+                "That was a mistake.",
+                "These were the documents.",
+                "দলিল জমা দেওয়া হয়েছে।",
+                "ডকুমেন্ট জমা দেওয়া হয়েছে।",
+                "অভিযুক্তকে আদালতে হাজির করা "
+                "হয়। তিনি জামিনের আবেদন "
+                "করেন। বিচারক শুনানি শেষে "
+                "জামিন মঞ্জুর করেন।",
+                "Dear Sir, We hereby serve "
+                "notice upon you to vacate "
+                "the premises within thirty "
+                "days. Failing this, legal "
+                "action will be taken against "
+                "you without further notice. "
+                "Yours faithfully, Rahman and "
+                "Associates."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

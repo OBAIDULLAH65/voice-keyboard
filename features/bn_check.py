@@ -20175,6 +20175,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and not _nl23.endswith("'s") \
                     and _nl23 not in EN_VERB_3SG:
                 if _low23 in ("this", "that") \
+                        and _nl23 not in _R23_BE \
                         and _r23_plural(_nl23):
                     _r23(_t23, "these" if _low23 == "this"
                          else "those", "grammar")
@@ -48248,6 +48249,78 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48o legal cycle13 big-writing: en
+    # appeared/summoned in the court->in court
+    # (in the court premises/of law stays),
+    # compliance to->with, pursuant of->to,
+    # virtue to->of, on behalf the->behalf of,
+    # this/that are/were->is/was, these/those
+    # is/was->are/were; bn legal dup pairs.
+    _bn_pairs48o = set()
+    for _a, _b in (
+            ("দলিল", "ডকুমেন্ট"),
+            ("শাস্তি", "পানিশমেন্ট"),
+            ("অভিযোগ", "কমপ্লেইন")):
+        _bn_pairs48o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48o.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "the" and nx == "court" \
+                    and pv == "in" and i > 1 \
+                    and _lw[i-2] in (
+                        "appeared", "appear", "appears",
+                        "summoned", "produced",
+                        "presented", "surrendered") \
+                    and (i+2 >= len(words)
+                         or _lw[i+2] in (
+                             "yesterday", "today",
+                             "tomorrow", "on", "at",
+                             "for", "to", "and", "but",
+                             "with", "as", "in")):
+                _flag46t(i, "",
+                         "Appeared in court হয়; "
+                         "the বাড়তি।")
+            elif lw == "to" and pv == "compliance":
+                _flag46t(i, "with",
+                         "In compliance with হয়; "
+                         "to নয়।")
+            elif lw == "of" and pv == "pursuant":
+                _flag46t(i, "to",
+                         "Pursuant to হয়; of নয়।")
+            elif lw == "to" and pv == "virtue":
+                _flag46t(i, "of",
+                         "By virtue of হয়; to নয়।")
+            elif lw == "behalf" and pv == "on" \
+                    and nx in ("the", "a", "an",
+                               "this", "that", "my",
+                               "his", "her", "their",
+                               "our", "your"):
+                _flag46t(i, "behalf of",
+                         "On behalf of হয়; of "
+                         "বাদ পড়েছে।")
+            elif lw in ("are", "were") and pv in (
+                    "this", "that"):
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "This/that was হয়; "
+                         "একবচন।")
+            elif lw in ("is", "was") and pv in (
+                    "these", "those"):
+                _flag46t(i, "are" if lw == "is"
+                         else "were",
+                         "These/those were হয়; "
+                         "বহুবচন।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48o
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
