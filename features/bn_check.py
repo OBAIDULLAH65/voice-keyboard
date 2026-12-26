@@ -17688,6 +17688,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                     [EN_VERB_3SG[nlow]]))
             elif not _plural and low not in _COLLECTIVE \
                     and low not in EN_UNCOUNTABLE_BASE \
+                    and low not in (
+                        # round 49h: in the meantime,
+                        # sit/wait here is imperative,
+                        # meantime is not the subject
+                        "meantime", "meanwhile") \
                     and nlow in EN_VERBS and not _past_time \
                     and not any(ch in text[end:nxt[1]]
                                 for ch in ".!?") \
@@ -50117,6 +50122,81 @@ def _teaching_23z_issues(text, tokens):
                          "লাগবে না।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49h SMALL: in (sick) leave -> on
+    # leave, with (a) hurry -> in a hurry, as
+    # regards/regard to -> drop to (as regard +
+    # noun -> regards), last but not the least
+    # -> drop the, in the meanwhile -> meantime,
+    # in meanwhile -> meanwhile; bn dup pairs
+    # morning/night/evening loans. FP fix in
+    # older rule: in the meantime, sit/wait here
+    # (imperative) no longer subject-verb flagged.
+    _bn_pairs49h = set()
+    for _a, _b in (("সকাল", "মর্নিং"),
+                   ("রাত", "নাইট"),
+                   ("বিকেল", "ইভনিং"),
+                   ("সন্ধ্যা", "ইভনিং")):
+        _bn_pairs49h.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49h.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and (
+                    (nx == "leave" and nx2 not in (
+                        "application", "form",
+                        "request"))
+                    or (nx in ("sick", "casual",
+                               "maternity", "annual",
+                               "earned", "medical")
+                        and nx2 == "leave")):
+                _flag46t(i, "on",
+                         "On leave হয়; in leave "
+                         "নয়।")
+            elif lw == "with" and (
+                    nx == "hurry"
+                    or (nx == "a" and nx2 == "hurry")):
+                _flag46t(i, "in",
+                         "In a hurry হয়; with a "
+                         "hurry নয়।")
+            elif lw == "to" and pv in (
+                    "regards", "regard") \
+                    and pv2 == "as":
+                _flag46t(i, "",
+                         "As regards হয়; to "
+                         "লাগবে না।")
+            elif lw == "regard" and pv == "as" \
+                    and nx != "to":
+                _flag46t(i, "regards",
+                         "As regards হয়।")
+            elif lw == "the" and pv == "not" \
+                    and pv2 == "but" \
+                    and pv3 == "last" \
+                    and nx == "least":
+                _flag46t(i, "",
+                         "Last but not least হয়; "
+                         "the লাগবে না।")
+            elif lw == "meanwhile" and pv == "the" \
+                    and pv2 == "in":
+                _flag46t(i, "meantime",
+                         "In the meantime হয়; "
+                         "meanwhile একা বসে।")
+            elif lw == "in" and nx == "meanwhile":
+                _flag46t(i, "",
+                         "Meanwhile একা বসে; in "
+                         "লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49h
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

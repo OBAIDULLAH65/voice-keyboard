@@ -31541,3 +31541,53 @@ def test_round49g_book_literature_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is in leave today.",
+                "He is in sick leave.",
+                "They went in casual leave.",
+                "She is in maternity leave.",
+                "The clerk is in annual leave.",
+                "He came with a hurry.",
+                "She left with hurry.",
+                "As regards to price, it is high.",
+                "As regard to the matter, wait.",
+                "As regard the price, it is high.",
+                "Last but not the least, thank you.",
+                "In the meanwhile, wait here.",
+                "In meanwhile, sit here.",
+                "সকাল-মর্নিং বেলা হাঁটলাম।",
+                "রাত-নাইট জেগে ছিলাম।",
+                "বিকেল-ইভনিং বেড়াতে গেলাম।",
+                "সন্ধ্যা-ইভনিং নামল।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is on leave today.",
+                "He is on sick leave.",
+                "He will leave in the morning.",
+                "Leave in peace.",
+                "He put in leave application "
+                "yesterday.",
+                "He came in a hurry.",
+                "He came with a hurried step.",
+                "As regards the price, it is high.",
+                "With regard to your letter, "
+                "I reply.",
+                "Last but not least, thank you.",
+                "Meanwhile, wait here.",
+                "In the meantime, wait here.",
+                "In the meantime, sit here.",
+                "In the meantime, come here.",
+                "সকালে হাঁটলাম।",
+                "রাতে জেগে ছিলাম।",
+                "বিকেলে বেড়াতে গেলাম।",
+                "সন্ধ্যা নামল।",
+                "মর্নিং ওয়াক ভালো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
