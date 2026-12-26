@@ -27209,3 +27209,39 @@ def test_round45x_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45y_business_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "We quote our best prices for the followings items.",
+                "Please make payment in advance basis.",
+                "The order quantity should minimum one hundred pieces.",
+                "Delivery charges will charge separately.",
+                "This offer is valid for till 31 December.",
+                "We will give discount five percent on bulk orders.",
+                "Stock is available at present moment in our warehouse.",
+                "আমরা পণ্যটি যথাসময়ে সরবরাহ প্রদান করব।",
+                "অর্ডারকৃত পণ্য সমূহ আগামী সপ্তাহে পাঠানো হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "We quote our best prices for the following items.",
+                "Please make payment in advance.",
+                "The minimum order quantity is one hundred pieces.",
+                "Delivery charges will be charged separately.",
+                "This offer is valid till 31 December.",
+                "This offer is valid for thirty days.",
+                "We will give a discount of five percent.",
+                "Stock is available at present in our warehouse.",
+                "Stock is available at the present moment.",
+                "Goods will be delivered within seven days after order confirmation.",
+                "আমরা পণ্যটি যথাসময়ে সরবরাহ করব।",
+                "অর্ডারকৃত পণ্যসমূহ আগামী সপ্তাহে পাঠানো হবে।",
+                "সরবরাহকৃত পণ্যে ত্রুটি পাওয়া গেলে পরিবর্তন করা হবে।",
+                "আমরা সর্বোত্তম সেবা প্রদান করতে প্রতিশ্রুতিবদ্ধ।",
+                "অর্ডার নিশ্চিত করার সাত দিনের মধ্যে পণ্য সরবরাহ করা হবে।",
+                "ভ্যাট মূল্যের সঙ্গে অন্তর্ভুক্ত আছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
