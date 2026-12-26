@@ -44572,6 +44572,69 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 46w NEWSPAPER cycle11 big-writing ---
+    _bn_pairs46w = set()
+    for _a, _b in (
+            ("খবর", "সংবাদ"), ("সাংবাদিক", "প্রতিবেদক"),
+            ("নিহত", "মৃত"), ("তদন্ত", "অনুসন্ধান")):
+        _bn_pairs46w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs46w.add((_norm_bn(_b), _norm_bn(_a)))
+    _police46w = {_norm_bn(x): y for x, y in (
+        ("করেছেন", "করেছে"), ("জানিয়েছেন", "জানিয়েছে"),
+        ("বলেছেন", "বলেছে"), ("গ্রেপ্তার", "গ্রেপ্তার"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "from" and pv in (
+                    "died", "dies") and nx in (
+                    "the", "a", "an") and i+2 < len(words) \
+                    and _lw[i+2] in (
+                    "accident", "crash", "fire", "flood",
+                    "blast", "collapse"):
+                _flag46t(i, "in",
+                         "Died in an accident / fire.")
+            elif lw == "broadcasted":
+                _flag46t(i, "broadcast",
+                         "Broadcast is the past form.")
+            elif lw == "with" and pv in (
+                    "suffering", "suffer", "suffers",
+                    "suffered") and nx not in (
+                    "his", "her", "their", "my", "your",
+                    "our", "him", "them", "me", "us",
+                    "you", "family", "children",
+                    "parents", "wife", "husband"):
+                _flag46t(i, "from",
+                         "Suffering from a shortage.")
+        elif lang == "bn":
+            bw = _bnw[i]
+            if i and (_bnw[i-1], bw) in _bn_pairs46w:
+                _flag46t(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif bw == _norm_bn("গত") and i and \
+                    _bnw[i-1] == _norm_bn("গতকাল"):
+                _flag46t(i-1, "",
+                         "গতকাল গত রাতে নয়; "
+                         "গত রাতে।")
+            elif bw in (_norm_bn("আজ"),
+                        _norm_bn("গতকাল"),
+                        _norm_bn("আগামীকাল")) and \
+                    bw in _bnw[max(0, i-3):i]:
+                _flag46t(i, "",
+                         "একই দিন আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif bw in (_norm_bn("করেছেন"),
+                        _norm_bn("জানিয়েছেন"),
+                        _norm_bn("বলেছেন")) and \
+                    _norm_bn("পুলিশ") in \
+                    _bnw[max(0, i-5):i] and not any(
+                    x.endswith(_norm_bn("রা"))
+                    for x in _bnw[max(0, i-5):i]):
+                _flag46t(i, _police46w[bw],
+                         "পুলিশ করেছে/জানিয়েছে; "
+                         "করেছেন নয়।")
     return issues
 
 
