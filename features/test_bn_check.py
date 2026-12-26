@@ -28942,3 +28942,37 @@ def test_round47g_religious():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please request for leave.",
+                "I requested for a refund.",
+                "He attended to the meeting.",
+                "She attends to the class daily.",
+                "রাজা নৃপতি এসেছেন।",
+                "সৈন্য সেনা যুদ্ধে গেল।",
+                "যুদ্ধ সমর শুরু হলো।",
+                "বিদ্যালয় পাঠশালা খোলা।",
+                "কলম লেখনী হাতে নিলাম।",
+                "সেতু পুল পার হলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please request leave.",
+                "A request for leave was sent.",
+                "The formal request for funds arrived.",
+                "Donations are requested for the children.",
+                "He attended the meeting.",
+                "She attended to the patient.",
+                "Please attend to your needs.",
+                "রাজা এসেছেন।",
+                "নৃপতি এসেছেন।",
+                "সমর শুরু হলো।",
+                "শিক্ষার্থী পড়ছে।",
+                "পাঠশালা খোলা।",
+                "সেতু পার হলাম।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

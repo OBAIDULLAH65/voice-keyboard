@@ -45349,6 +45349,59 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47h small: en verb request for->request
+    # (noun a/the request for stays), attended to the
+    # meeting->attended the meeting (attend to the
+    # patient/needs stays); bn synonym dup pairs,
+    # সমর in bn_extra (was spelling FP).
+    _bn_pairs47h = set()
+    for _a, _b in (
+            ("রাজা", "নৃপতি"), ("সৈন্য", "সেনা"),
+            ("যুদ্ধ", "সমর"),
+            ("বিদ্যালয়", "পাঠশালা"),
+            ("কলম", "লেখনী"), ("সেতু", "পুল")):
+        _bn_pairs47h.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47h.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "for" and pv in (
+                    "request", "requests", "requested",
+                    "requesting") and pv2 not in (
+                    "a", "an", "the", "this", "that",
+                    "his", "her", "their", "my", "our",
+                    "your", "its", "each", "every",
+                    "any", "no", "one", "formal",
+                    "written", "special", "are", "is",
+                    "was", "were", "be", "been",
+                    "being"):
+                _flag46t(i, "",
+                         "Request leave হয়; "
+                         "request for নয়।")
+            elif lw == "to" and pv in (
+                    "attend", "attends", "attended",
+                    "attending") and nx in (
+                    "the", "a", "an", "this", "that") \
+                    and nx2 in (
+                    "meeting", "class", "lecture",
+                    "seminar", "conference", "session",
+                    "workshop", "ceremony", "function",
+                    "school", "college", "university"):
+                _flag46t(i, "",
+                         "Attended the meeting হয়; "
+                         "attended to নয়।")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47h:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
