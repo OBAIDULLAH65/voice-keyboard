@@ -36744,10 +36744,8 @@ def _teaching_23z_issues(text, tokens):
             _one(0, "Tonight" if w[:1].isupper()
                  else "tonight", "tonight হয়।")
             _one(1, "", "tonight হয়।")
-        if low == "market" and _n(-1) == "to" \
-                and _n(-2) in ("going", "go", "goes",
-                               "went", "come", "came"):
-            _one(0, "the market", "to the market হয়।")
+        # 48x FP fix: go/went to market is correct
+        # English; the old to-the-market rule removed.
         if low == "of" and _n(-1) == "teacher" \
                 and _n(1) in ("this", "the", "our") \
                 and _n(2) in ("school", "college",
@@ -49046,6 +49044,140 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i - 2, "",
                      "Those who come late হয়; "
                      "will বাড়তি।")
+
+    # --- round 48x small: en collocations do/did
+    # + (adj) mistake(s)/error(s) -> make (do a
+    # mistake already taught), drink cigarette
+    # -> smoke, say (the) truth / talk lie ->
+    # tell, make a favour -> do, do a favour to
+    # -> for, do noise/complaint -> make,
+    # make research/business -> do (make a
+    # business decision / do business with
+    # stay); bn dup pairs
+    # bari-basa, nodi-sorit, desh-rashtro,
+    # rupa-roumpo. FP fix above: go to market
+    # is correct, old rule removed.
+    _bn_pairs48x = set()
+    for _a, _b in (
+            ("বাড়ি", "বাসা"),
+            ("নদী", "সরিৎ"), ("দেশ", "রাষ্ট্র"),
+            ("রূপা", "রৌপ্য")):
+        _bn_pairs48x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48x.add((_norm_bn(_b), _norm_bn(_a)))
+    _make48x = {"do": "make", "does": "makes",
+                "did": "made", "doing": "making"}
+    _do48x = {"make": "do", "makes": "does",
+              "made": "did", "making": "doing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in _make48x and (
+                    nx in ("mistake", "error",
+                           "mistakes", "errors")
+                    or (nx in ("a", "an", "the",
+                               "this", "that",
+                               "big", "small",
+                               "serious", "silly",
+                               "stupid", "same")
+                        and nx2 in ("mistake",
+                                    "error",
+                                    "mistakes",
+                                    "errors"))
+                    or (nx in ("a", "an")
+                        and nx2 in ("big", "small",
+                                    "serious",
+                                    "silly", "stupid")
+                        and nx3 in ("mistake",
+                                    "error"))):
+                _flag46t(i, _make48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _make48x[lw],
+                         "Make a mistake হয়; "
+                         "do নয়।")
+            elif lw in ("drink", "drinks", "drank",
+                        "drinking") and (
+                    nx in ("cigarette", "cigarettes")
+                    or (nx in ("a", "an", "the",
+                               "his", "her")
+                        and nx2 in ("cigarette",
+                                    "cigarettes"))):
+                _flag46t(i, {"drink": "smoke",
+                             "drinks": "smokes",
+                             "drank": "smoked",
+                             "drinking":
+                             "smoking"}[lw],
+                         "Smoke a cigarette হয়; "
+                         "drink নয়।")
+            elif lw in ("say", "says", "said",
+                        "saying") and (
+                    nx == "truth"
+                    or (nx == "the"
+                        and nx2 == "truth")):
+                _flag46t(i, {"say": "tell",
+                             "says": "tells",
+                             "said": "told",
+                             "saying":
+                             "telling"}[lw],
+                         "Tell the truth হয়; "
+                         "say নয়।")
+            elif lw in ("talk", "talks", "talked",
+                        "talking") and nx in (
+                    "lie", "lies"):
+                _flag46t(i, {"talk": "tell",
+                             "talks": "tells",
+                             "talked": "told",
+                             "talking":
+                             "telling"}[lw],
+                         "Tell lies হয়; "
+                         "talk lie নয়।")
+            elif lw in _do48x and nx in ("a", "an") \
+                    and nx2 in ("favour", "favor"):
+                _flag46t(i, _do48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _do48x[lw],
+                         "Do a favour হয়; "
+                         "make নয়।")
+            elif lw == "to" and pv in (
+                    "favour", "favor") and any(
+                    _lw[j] in ("do", "does", "did")
+                    for j in range(max(0, i - 3), i)):
+                _flag46t(i, "for",
+                         "Do a favour for me হয়; "
+                         "to নয়।")
+            elif lw in _make48x and (
+                    nx in ("noise",)
+                    or (nx in ("a", "an", "the")
+                        and nx2 == "complaint")):
+                _flag46t(i, _make48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _make48x[lw],
+                         "Make noise / a "
+                         "complaint হয়; do নয়।")
+            elif lw in _do48x and (
+                    nx == "research"
+                    or (nx == "business"
+                        and nx2 not in (
+                            "decision", "decisions",
+                            "plan", "plans",
+                            "deal", "deals",
+                            "card", "cards",
+                            "proposal"))):
+                _flag46t(i, _do48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _do48x[lw],
+                         "Do research / business "
+                         "হয়; make নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
 
     return issues
 

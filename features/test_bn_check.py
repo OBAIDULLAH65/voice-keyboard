@@ -24782,10 +24782,6 @@ def test_round44f_small():
                  "Tonight"),
                 ("We will meet today night.",
                  "tonight"),
-                ("I am going to market.",
-                 "the market"),
-                ("She goes to market every Friday.",
-                 "the market"),
                 ("My father is a teacher of this "
                  "school.", "at"),
                 ("He is a teacher of our college.",
@@ -24806,6 +24802,8 @@ def test_round44f_small():
                            and i.suggestions[0] == good
                            for i in iss), (bad, iss)
         for good in (
+                "I am going to market.",
+                "She goes to market every Friday.",
                 "The ATM is nearby.",
                 "Enter your PIN.",
                 "The shop is in proximity to "
@@ -30990,6 +30988,55 @@ def test_round48w_office_cycle14():
                 "থেকে অফিসের সময়সূচি পরিবর্তন "
                 "করা হলো। প্রত্যেককে সকাল "
                 "নয়টার মধ্যে উপস্থিত হতে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Do not do mistake again.",
+                "He does mistakes often.",
+                "She did a big mistake.",
+                "He drinks cigarettes.",
+                "She drank a cigarette.",
+                "Always say the truth.",
+                "He said truth yesterday.",
+                "He talks lie.",
+                "Make a favour for me.",
+                "Do a favour to me.",
+                "Do noise in class.",
+                "She did a complaint.",
+                "She made research on it.",
+                "Make business honestly.",
+                "বাড়ি বাসা দূরে।",
+                "নদী সরিৎ বইছে।",
+                "দেশ রাষ্ট্র বড়।",
+                "রূপা রৌপ্য সাদা।"):
+            assert c.check(bad), bad
+        for good in (
+                "Do not make a mistake.",
+                "He makes mistakes often.",
+                "She smokes cigarettes.",
+                "Always tell the truth.",
+                "Do a favour for me.",
+                "Do not make noise in class.",
+                "She made a complaint.",
+                "She did research on it.",
+                "Do business honestly.",
+                "Make a business decision "
+                "carefully.",
+                "Make business cards for "
+                "the shop.",
+                "I went to market yesterday.",
+                "She goes to market every "
+                "Friday.",
+                "Say the word again.",
+                "শিলা শক্ত।",
+                "রাষ্ট্র বড়।"):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
