@@ -45216,6 +45216,37 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47e PERSONAL cycle11 big-writing:
+    # en best/warm/kind/heartfelt regard->regards
+    # (with regard to / in this regard stays);
+    # bn personal synonym dup pairs, সখা in bn_extra.
+    _bn_pairs47e = set()
+    for _a, _b in (
+            ("মা", "জননী"), ("দাওয়াত", "নিমন্ত্রণ"),
+            ("উপহার", "উপঢৌকন"), ("ক্ষমা", "মার্জনা"),
+            ("বন্ধু", "সখা")):
+        _bn_pairs47e.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47e.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "regard" and pv in (
+                    "best", "warm", "kind",
+                    "heartfelt") and nx in (
+                    "", "to", "for", "and"):
+                _flag46t(i, "regards",
+                         "Best regards হয়; best "
+                         "regard নয়।")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47e:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
