@@ -27372,3 +27372,53 @@ def test_round46a_education_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I listen music every day.",
+                "She listens songs at night.",
+                "He listened radio yesterday.",
+                "He works hardly.",
+                "They study hardly before exams.",
+                "She hardly works never.",
+                "She can't hardly wait.",
+                "সর্বদা সবসময় সত্য বলো।",
+                "সবসময় সর্বদা হাসো।",
+                "এখনই এই মুহূর্তে চলো।",
+                "তৎক্ষণাৎ সঙ্গে সঙ্গে উত্তর দাও।",
+                "আমি একদম সম্পূর্ণ শেষ করেছি।",
+                "পুরোপুরি সম্পূর্ণভাবে শেষ।",
+                "আংশিকভাবে কিছুটা ঠিক।",
+                "মোটামুটি প্রায় ঠিক আছে।",
+                "কদাচিৎ কখনো কখনো দেখি।",
+                "সে চুপ করে নীরবে বসে ছিল।",
+                "হঠাৎ করে আকস্মিকভাবে বৃষ্টি এলো।",
+                "তাড়াতাড়ি দ্রুত চলো।",
+                "দ্রুত তাড়াতাড়ি এসো।"):
+            assert c.check(bad), bad
+        for good in (
+                "I listen to music every day.",
+                "Listen carefully please.",
+                "He works hard.",
+                "He hardly works.",
+                "She can hardly wait.",
+                "I hardly ever see him.",
+                "সর্বদা সত্য বলো।",
+                "সবসময় হাসো।",
+                "এখনই চলো।",
+                "এই মুহূর্তে চলো।",
+                "সঙ্গে সঙ্গে উত্তর দাও।",
+                "আমি সম্পূর্ণ শেষ করেছি।",
+                "মোটামুটি ঠিক আছে।",
+                "প্রায় ঠিক আছে।",
+                "কদাচিৎ দেখি।",
+                "সে চুপ করে বসে ছিল।",
+                "হঠাৎ করে বৃষ্টি এলো।",
+                "তাড়াতাড়ি চলো।",
+                "দ্রুত চলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

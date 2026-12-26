@@ -42416,6 +42416,85 @@ def _teaching_23z_issues(text, tokens):
                     "Say preparing for the exam, "
                     "with the.")
 
+    # --- round 46b SMALL: en listen music -> to,
+    # works hardly -> hard, hardly...never / can't
+    # hardly double negative; bn synonym-adverb dup
+    # pairs (সর্বদা সবসময়, তৎক্ষণাৎ সঙ্গে সঙ্গে,
+    # এখনই এই মুহূর্তে, একদম সম্পূর্ণ, পুরোপুরি
+    # সম্পূর্ণভাবে, আংশিকভাবে কিছুটা, মোটামুটি
+    # প্রায়, কদাচিৎ কখনো কখনো, চুপ করে নীরবে,
+    # হঠাৎ করে আকস্মিকভাবে, তাড়াতাড়ি দ্রুত).
+    _lw46b = [x.lower() for x in words]
+    _bnw46b = [_norm_bn(x) for x in words]
+
+    def _w46b(k, i):
+        j = i + k
+        return _lw46b[j] if 0 <= j < len(words) else ""
+
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one46b(k, sug, expl, i=i):
+            if 0 <= i + k < len(tokens):
+                t = tokens[i + k]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+
+        lw = _lw46b[i]
+        if lang == "en":
+            if lw in ("listen", "listens", "listened",
+                      "listening") and _w46b(1, i) in (
+                    "music", "songs", "song", "radio",
+                    "news", "him", "her", "them",
+                    "it"):
+                _one46b(0, lw + " to",
+                        "Say listen to music, "
+                        "with to.")
+            elif lw == "hardly" and _w46b(-1, i) in (
+                    "works", "work", "worked",
+                    "working", "tries", "try", "tried",
+                    "studies", "study", "studied"):
+                _one46b(0, "hard",
+                        "Say works hard; hardly "
+                        "means almost not.")
+            elif lw == "hardly" and (
+                    _w46b(-1, i) in ("can't", "cannot",
+                                     "can\u2019t")
+                    or _w46b(1, i) == "never"
+                    or _w46b(2, i) == "never"):
+                _one46b(0, "",
+                        "Hardly is already negative; "
+                        "drop it or never.")
+        elif lang == "bn" and i:
+            _pairs46b = [tuple(_norm_bn(x) for x in p)
+                         for p in (
+                    ("সর্বদা", "সবসময়"),
+                    ("একদম", "সম্পূর্ণ"),
+                    ("পুরোপুরি", "সম্পূর্ণভাবে"),
+                    ("আংশিকভাবে", "কিছুটা"),
+                    ("মোটামুটি", "প্রায়"),
+                    ("তাড়াতাড়ি", "দ্রুত"))]
+            bp, bw = _bnw46b[i - 1], _bnw46b[i]
+            if any((bp, bw) in ((a, b), (b, a))
+                   for a, b in _pairs46b):
+                _one46b(0, "",
+                        "একই অর্থের দুটি শব্দ একসঙ্গে "
+                        "বাড়তি; একটি রাখুন।")
+            elif i >= 2 and tuple(_bnw46b[i - 2:i + 1]) \
+                    in [tuple(_norm_bn(x) for x in p)
+                        for p in (
+                    ("তৎক্ষণাৎ", "সঙ্গে", "সঙ্গে"),
+                    ("এখনই", "এই", "মুহূর্তে"),
+                    ("কদাচিৎ", "কখনো", "কখনো"),
+                    ("চুপ", "করে", "নীরবে"),
+                    ("হঠাৎ", "করে", "আকস্মিকভাবে"))]:
+                _one46b(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
