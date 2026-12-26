@@ -44794,6 +44794,92 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 46z SMALL: en depend from->on, suffer
+    # of->from, agree to+person->with (agree to the
+    # plan/help stays), apologize to+mistake->for
+    # (apologize to him stays), complained for->about
+    # (complained for hours/of pain stays); bn synonym
+    # dup light/sound/feeling pairs.
+    _bn_pairs46z = set()
+    for _a, _b in (
+            ("আলো", "আলোক"), ("শব্দ", "ধ্বনি"),
+            ("কান্না", "ক্রন্দন"), ("ঘুম", "নিদ্রা"),
+            ("স্বপ্ন", "স্বপন"), ("ভয়", "ভীতি"),
+            ("রাগ", "ক্রোধ"), ("সুখ", "আনন্দ"),
+            ("দুঃখ", "বিষাদ"), ("শান্তি", "প্রশান্তি")):
+        _bn_pairs46z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs46z.add((_norm_bn(_b), _norm_bn(_a)))
+    def _strip46z(w):
+        w = _strip46y(w)
+        for _s in ("তে", "কে", "য়ে", "ে", "য়"):
+            _ns = _norm_bn(_s)
+            if w.endswith(_ns) and len(w) > len(_ns) + 1:
+                return w[:-len(_ns)]
+        return w
+    _person46z = ("him", "her", "me", "us", "them",
+                  "you", "teacher", "manager", "boss",
+                  "father", "mother", "friend", "doctor",
+                  "officer", "principal", "sir", "madam")
+    _fault46z = ("mistake", "delay", "error", "noise",
+                 "behaviour", "behavior", "absence",
+                 "inconvenience", "trouble", "damage",
+                 "loss", "late", "rudeness")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "from" and pv in (
+                    "depend", "depends", "depended",
+                    "depending"):
+                _flag46t(i, "on",
+                         "Depend on your parents.")
+            elif lw == "of" and pv in (
+                    "suffer", "suffers", "suffered",
+                    "suffering"):
+                _flag46t(i, "from",
+                         "He suffers from fever.")
+            elif lw == "to" and pv in (
+                    "agree", "agrees", "agreed") and (
+                    nx in _person46z or (
+                        nx in ("the", "my", "his",
+                               "her", "our", "their",
+                               "your")
+                        and nx2 in _person46z)):
+                _flag46t(i, "with",
+                         "I agree with him.")
+            elif lw == "to" and pv in (
+                    "apologize", "apologizes",
+                    "apologized", "apologizing",
+                    "apologise", "apologises",
+                    "apologised", "apologising") and (
+                    nx in _fault46z or (
+                        nx in ("the", "my", "his",
+                               "her", "our", "their",
+                               "this", "that")
+                        and nx2 in _fault46z)):
+                _flag46t(i, "for",
+                         "Apologize for the mistake.")
+            elif lw == "for" and pv in (
+                    "complain", "complains",
+                    "complained", "complaining") and nx \
+                    not in ("hours", "days", "weeks",
+                            "months", "years", "long",
+                            "a", "an", "two", "three",
+                            "four", "five", "six",
+                            "seven", "eight", "nine",
+                            "ten", "many", "several") \
+                    and not nx.isdigit():
+                _flag46t(i, "about",
+                         "She complained about "
+                         "the noise.")
+        elif lang == "bn" and i and (
+                _strip46z(_bnw[i-1]),
+                _strip46z(_bnw[i])) in _bn_pairs46z:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
