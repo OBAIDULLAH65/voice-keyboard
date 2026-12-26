@@ -15923,7 +15923,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _plow == "married" and low == "with" and not (
                     idx >= 2 and tokens[idx - 2][0].lower() in (
                         "is", "was", "are", "were", "get",
-                        "gets", "got", "be", "been"))):
+                        "gets", "got", "be", "been"))) and not (
+                # round 46x: married with two children
+                _plow == "married" and low == "with" and (
+                    nlow in ("children", "kids", "twins",
+                             "child", "son", "daughter",
+                             "baby", "family")
+                    or (nlow in ("a", "an", "no", "one",
+                                 "two", "three", "four",
+                                 "five") and _n2 in (
+                        "children", "kids", "twins",
+                        "child", "son", "daughter",
+                        "baby", "family")))):
             _r18(_PREP18[(_plow, low)], "preposition")
         # ordered for + a/the -> ordered a/the
         if low == "for" and _plow in (
@@ -18368,6 +18379,23 @@ def _rule_issues(text: str, tokens, strict: bool,
             if nlow == "for" and _alow in (
                     "example", "instance"):
                 right = None
+            # Round 46x: married with two children / a son
+            # is correct (having children), not married to.
+            if low == "married" and nlow == "with" and \
+                    idx + 2 < len(tokens) and (
+                    tokens[idx + 2][0].lower() in (
+                        "children", "kids", "twins",
+                        "child", "son", "daughter",
+                        "baby", "family")
+                    or (tokens[idx + 2][0].lower() in (
+                        "a", "an", "no", "one", "two",
+                        "three", "four", "five")
+                        and idx + 3 < len(tokens) and
+                        tokens[idx + 3][0].lower() in (
+                            "children", "kids", "twins",
+                            "child", "son", "daughter",
+                            "baby", "family"))):
+                right = None
             if low.startswith("discuss") and nlow in (
                     "about", "on") and (
                     # about + quantity = approximately
@@ -18420,7 +18448,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and (_alow in ("a", "an")
                          or not _alow.isalpha()):
                 right = None  # an increase of 10% is correct
-            if right is None and _sev == "warning":
+            if right is None:  # 46x: guarded correct use
                 pass
             elif right:
                 issues.append(_issue(nxt[1], nxt[2], nxt[0],
@@ -27710,7 +27738,12 @@ def _bn_en_extra_issues(text, tokens):
             # Preposition collocations (narrow left slot).
             _coll = None
             if _low == "with" and _pl == "married" and \
-                    _nl not in ("a", "an"):
+                    _nl not in ("a", "an", "children",
+                                "kids", "twins", "child",
+                                "son", "daughter", "baby",
+                                "family", "no", "one",
+                                "two", "three", "four",
+                                "five"):
                 # married with a doctor: the deletion rule
                 # already covers it; married with my sister
                 # takes to.
@@ -44635,6 +44668,72 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _police46w[bw],
                          "পুলিশ করেছে/জানিয়েছে; "
                          "করেছেন নয়।")
+    # --- round 46x SMALL ---
+    _bn_pairs46x = set()
+    for _a, _b in (
+            ("বাড়ি", "গৃহ"), ("হাত", "হস্ত"),
+            ("মাথা", "মস্তক"), ("রাস্তা", "পথ"),
+            ("ছেলে", "পুত্র"), ("মেয়ে", "কন্যা"),
+            ("বাবা", "পিতা"), ("মা", "মাতা"),
+            ("ভাই", "ভ্রাতা"), ("বোন", "ভগিনী"),
+            ("স্ত্রী", "পত্নী"), ("স্বামী", "পতি"),
+            ("সোনা", "স্বর্ণ"), ("বন", "অরণ্য"),
+            ("গ্রাম", "পল্লি"), ("লোহা", "লৌহ"),
+            ("কাঠ", "কাষ্ঠ"), ("পাথর", "প্রস্তর"),
+            ("ধান", "ধান্য"),  # ঘাস/তৃণ apposition stays
+            ("চোখ", "নয়ন"), ("পা", "চরণ"),
+            ("কান", "কর্ণ"), ("নাক", "নাসিকা"),
+            ("মুখ", "বদন"), ("বুক", "বক্ষ"),
+            ("পেট", "উদর"), ("গলা", "কণ্ঠ"),
+            ("চুল", "কেশ"), ("দাঁত", "দন্ত"),
+            ("জিভ", "জিহ্বা"), ("আঙুল", "অঙ্গুলি")):
+        _bn_pairs46x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs46x.add((_norm_bn(_b), _norm_bn(_a)))
+    _verbs46x = (
+        "buy", "go", "sell", "build", "open", "close",
+        "start", "hire", "move", "change", "take",
+        "make", "do", "use", "send", "pay", "visit",
+        "meet", "join", "leave", "bring", "give",
+        "write", "read", "teach", "learn", "form",
+        "launch", "expand", "reduce", "increase",
+        "approve", "cancel", "postpone", "set",
+        "arrange", "hold", "organise", "organize")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "to" and pv in (
+                    "discuss", "discussed", "discusses",
+                    "discussing") and nx in _verbs46x:
+                t, t2 = tokens[i], tokens[i+1]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t2[2],
+                        text[t[1]:t2[2]], "grammar",
+                        t[3], [_ing46v(nx)],
+                        severity="warning",
+                        explanation=(
+                            "Discuss buying/doing, "
+                            "not discuss to buy.")))
+            elif lw == "to" and pv == "interested" \
+                    and nx in (
+                    "music", "sports", "sport", "science",
+                    "history", "politics", "art", "books",
+                    "football", "cricket", "business",
+                    "technology", "medicine", "law",
+                    "teaching", "farming", "cooking",
+                    "travel", "photography", "computers",
+                    "the", "a", "an", "his", "her", "my",
+                    "your", "their", "this", "that"):
+                _flag46t(i, "in",
+                         "Interested in music.")
+        elif lang == "bn" and i and (
+                _bnw[i-1], _bnw[i]) in _bn_pairs46x:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
