@@ -47682,6 +47682,104 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48h SMALL: en be+disagree, pay
+    # attention on, take care/advantage + about/from,
+    # make use from, due to of, so+adj+to, made a
+    # picnic, did best effort; bn transport/clothing
+    # synonym dup pairs.
+    _bn_pairs48h = set()
+    for _a, _b in (
+            ("ট্রেন", "রেলগাড়ি"),
+            ("বিমান", "উড়োজাহাজ"),
+            ("সাইকেল", "বাইসাইকেল"),
+            ("টুপি", "ক্যাপ"), ("জুতা", "জুতো"),
+            ("ঘড়ি", "ওয়াচ"), ("ছাতা", "আমব্রেলা"),
+            ("ব্যাগ", "থলে")):
+        _bn_pairs48h.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48h.add((_norm_bn(_b), _norm_bn(_a)))
+    _so_adj48h = ("tired", "weak", "ill", "sick",
+                  "busy", "heavy", "hot", "cold",
+                  "old", "young", "poor", "late",
+                  "early", "far", "hungry", "thirsty")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "disagree" and pv in (
+                    "am", "are", "were"):
+                _flag46t(i-1, "",
+                         "I disagree হয়; I am "
+                         "disagree নয়।")
+            elif lw == "disagree" and pv == "is":
+                _flag46t(i, "disagrees",
+                         "He disagrees হয়; is "
+                         "disagree নয়।")
+            elif lw == "disagree" and pv == "was":
+                _flag46t(i, "disagreed",
+                         "He disagreed হয়; was "
+                         "disagree নয়।")
+            elif lw == "on" and pv == "attention" \
+                    and pv2 in ("pay", "pays", "paid",
+                                "paying"):
+                _flag46t(i, "to",
+                         "Pay attention to হয়; "
+                         "on নয়।")
+            elif lw == "about" and pv == "care" \
+                    and pv2 in ("take", "takes",
+                                "took", "taking"):
+                _flag46t(i, "of",
+                         "Take care of হয়; about "
+                         "নয়।")
+            elif lw == "from" and pv == "advantage" \
+                    and pv2 in ("take", "takes",
+                                "took", "taking"):
+                _flag46t(i, "of",
+                         "Take advantage of হয়; "
+                         "from নয়।")
+            elif lw == "from" and pv == "use" \
+                    and pv2 in ("make", "makes",
+                                "made", "making"):
+                _flag46t(i, "of",
+                         "Make use of হয়; from "
+                         "নয়।")
+            elif lw == "of" and pv == "to" \
+                    and pv2 == "due":
+                _flag46t(i, "",
+                         "Due to rain হয়; due to "
+                         "of নয়।")
+            elif lw == "so" and nx in _so_adj48h \
+                    and nx2 == "to":
+                _flag46t(i, "too",
+                         "Too tired to work হয়; "
+                         "so tired to নয়।")
+            elif lw == "picnic" and pv in ("a", "an") \
+                    and pv2 in ("made", "make",
+                                "makes"):
+                _flag46t(i-2, "went on"
+                         if pv2 == "made" else "go on",
+                         "Went on a picnic হয়; "
+                         "made a picnic নয়।")
+            elif lw == "effort" and pv == "best" \
+                    and pv2 in ("his", "her", "my",
+                                "their", "your",
+                                "our") and pv3 in (
+                        "did", "do", "does"):
+                _flag46t(i-3, "made" if pv3 == "did"
+                         else "make" if pv3 == "do"
+                         else "makes",
+                         "Made his best effort হয়; "
+                         "did নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48h
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
