@@ -49091,7 +49091,20 @@ def _teaching_23z_issues(text, tokens):
                     "the", "this", "that") and pv in (
                     "please", "you", "can", "could",
                     "may", "to", ""):
-                _flag46t(i, "avail yourself of",
+                _r48r = "yourself"
+                for _x in _lw[max(0, i-3):i]:
+                    _r48r = {"we": "ourselves",
+                             "i": "myself",
+                             "he": "himself",
+                             "she": "herself",
+                             "they": "themselves",
+                             "customers": "themselves",
+                             "members": "themselves",
+                             "students": "themselves",
+                             "workers": "themselves",
+                             "buyers": "themselves",
+                             }.get(_x, _r48r)
+                _flag46t(i, "avail " + _r48r + " of",
                          "Avail yourself of the "
                          "offer হয়।")
         elif lang == "bn" and i and any(
@@ -52694,6 +52707,156 @@ def _teaching_23z_issues(text, tokens):
                          "sweet)।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50n
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50o business cycle16 big-writing:
+    # en price/cost expensive->high, cheap->low;
+    # thing will dispatch/send/issue/make->
+    # will be dispatched/sent/issued/made (we
+    # will send, sample will send a signal,
+    # goods will ship stay); give/offer pronoun
+    # discount->a discount; avail a/an discount/
+    # offer/loan->avail <reflexive> of (avail
+    # leave stays); excluding/including of drop
+    # of (inclusive of stays); are as follow->
+    # follows; has/have been reached the port
+    # drop been (agreement has been reached
+    # stays); assure him safety->of safety;
+    # made of/from by drop by (made from cotton
+    # stays); price per piece are->is; most of
+    # the stock are->is (goods are stays);
+    # bn dup business pairs.
+    _bn_pairs50o = set()
+    for _a, _b in (("ব্যবসা", "বিজনেস"),
+                   ("চুক্তি", "কন্ট্রাক্ট"),
+                   ("গ্রাহক", "কাস্টমার"),
+                   ("বিক্রয়", "সেল")):
+        _bn_pairs50o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50o.add((_norm_bn(_b), _norm_bn(_a)))
+    _pass50o = {"dispatch": "be dispatched",
+                "send": "be sent",
+                "issue": "be issued",
+                "make": "be made",
+                "deliver": "be delivered",
+                "prepare": "be prepared",
+                "process": "be processed",
+                "confirm": "be confirmed"}
+    _thing50o = ("goods", "sample", "samples",
+                 "invoice", "payment", "letter",
+                 "order", "orders", "shipment",
+                 "cheque", "check", "document",
+                 "documents", "parcel", "delivery",
+                 "quotation", "certificate")
+    _refl50o = {"we": "ourselves", "i": "myself",
+                "he": "himself", "she": "herself",
+                "they": "themselves",
+                "customers": "themselves",
+                "members": "themselves",
+                "students": "themselves",
+                "workers": "themselves",
+                "buyers": "themselves"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("price", "prices", "cost",
+                      "costs", "rate", "rates") \
+                    and nx in ("is", "are", "was",
+                               "were", "seems") \
+                    and nx2 in ("expensive", "cheap"):
+                _flag46t(i+2, "high" if nx2 ==
+                         "expensive" else "low",
+                         "Price/cost high/low হয়; "
+                         "expensive/cheap নয়।")
+            elif lw in _thing50o and nx in (
+                    "will", "shall") \
+                    and nx2 in _pass50o and nx3 in (
+                        "", "tomorrow", "today",
+                        "soon", "within", "by", "on",
+                        "after", "this", "next",
+                        "immediately", "and"):
+                _flag46t(i+2, _pass50o[nx2],
+                         "The goods will be "
+                         "dispatched হয় (passive)।")
+            elif lw in ("give", "gives", "gave",
+                        "offer", "offers", "offered",
+                        "allow", "allows") and nx in (
+                        "us", "me", "you", "him",
+                        "her", "them", "customers",
+                        "buyers", "clients") \
+                    and nx2 == "discount":
+                _flag46t(i+2, "a discount",
+                         "Give us a discount হয়।")
+            elif lw == "avail" and nx in ("a", "an") \
+                    and nx2 in ("discount", "offer",
+                                "loan", "facility",
+                                "opportunity",
+                                "service"):
+                _r50o = "yourself"
+                for _x in _lw[max(0, i-3):i]:
+                    if _x in _refl50o:
+                        _r50o = _refl50o[_x]
+                _flag46t(i, "avail " + _r50o + " of",
+                         "Avail yourself of a "
+                         "discount হয়।")
+            elif lw in ("excluding", "including") \
+                    and nx == "of":
+                _flag46t(i+1, "",
+                         "Excluding VAT হয়; of নয়।")
+            elif lw == "as" and nx == "follow" \
+                    and pv in ("are", "is", "was",
+                               "were") and nx2 in (
+                        "", "the", "a"):
+                _flag46t(i+1, "follows",
+                         "As follows হয়।")
+            elif lw in ("has", "have") \
+                    and nx == "been" \
+                    and nx2 == "reached" and nx3 in (
+                        "the", "this", "that", "our",
+                        "your", "its"):
+                _flag46t(i+1, "",
+                         "Has reached the port হয়; "
+                         "been নয়।")
+            elif lw in ("assure", "assures") \
+                    and nx in ("him", "her", "me",
+                               "us", "them", "you") \
+                    and nx2 in ("quality", "safety",
+                                "success", "support",
+                                "service", "delivery",
+                                "cooperation",
+                                "privacy"):
+                _flag46t(i+2, "of " + nx2,
+                         "Assure him of safety হয়।")
+            elif lw == "made" and nx in ("of",
+                                         "from") \
+                    and nx2 == "by":
+                _flag46t(i+2, "",
+                         "Made of cotton হয়; by নয়।")
+            elif lw in ("price", "rate", "cost") \
+                    and nx == "per" and nx3 in (
+                        "are", "were"):
+                _flag46t(i+3, "is" if nx3 == "are"
+                         else "was",
+                         "Price per piece is হয়।")
+            elif lw == "most" and nx == "of" \
+                    and nx2 == "the" and nx3 in (
+                        "stock", "time", "water") \
+                    and i+4 < len(words) and _lw[
+                        i+4] in ("are", "were",
+                                 "have"):
+                _flag46t(i+4, {"are": "is",
+                               "were": "was",
+                               "have": "has"}[
+                                   _lw[i+4]],
+                         "Most of the stock is হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50o
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

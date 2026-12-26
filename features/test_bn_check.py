@@ -33062,3 +33062,66 @@ def test_round50n_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50o_business_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "The cost is expensive.",
+                "The price is expensive.",
+                "The cost is cheap.",
+                "The goods will dispatch tomorrow.",
+                "The sample will send tomorrow.",
+                "The invoice will issue today.",
+                "Payment will make within seven days.",
+                "The order will process tomorrow.",
+                "The cheque will issue on Monday.",
+                "Give us discount on this order.",
+                "Offer them discount today.",
+                "We can avail a discount of five percent.",
+                "Customers can avail this facility.",
+                "He can avail a loan.",
+                "The price is excluding of VAT.",
+                "The rates are as follow.",
+                "The shipment has been reached the port.",
+                "I assure him safety.",
+                "We assure you quality.",
+                "The fabric is made of by polyester.",
+                "Price per piece are two dollars.",
+                "Most of the stock are sold.",
+                "ব্যবসা-বিজনেস ভালো চলছে।",
+                "চুক্তি-কন্ট্রাক্ট সই করুন।",
+                "গ্রাহক-কাস্টমার এসেছেন।",
+                "বিক্রয়-সেল বাড়ছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "The price is low.",
+                "The product is cheap.",
+                "Rent is expensive.",
+                "The goods will be dispatched tomorrow.",
+                "We will dispatch the goods tomorrow.",
+                "The sample will send a signal.",
+                "The goods will ship tomorrow.",
+                "Give us a discount on this order.",
+                "We can avail ourselves of a discount.",
+                "Customers can avail themselves of "
+                "this facility.",
+                "Please avail leave tomorrow.",
+                "The price is inclusive of VAT.",
+                "The rates are as follows.",
+                "An agreement has been reached.",
+                "The shipment has reached the port.",
+                "I assure him of safety.",
+                "We assure quality.",
+                "This product is made from cotton.",
+                "Price per piece is two dollars.",
+                "Most of the stock is sold.",
+                "Most of the goods are sold.",
+                "ব্যবসা ভালো চলছে।",
+                "বিজনেস ভালো চলছে।",
+                "কাস্টমার এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
