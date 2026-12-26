@@ -31645,3 +31645,41 @@ def test_round49i_legal_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He walked besides her.",
+                "The shop is besides the bank.",
+                "She runs besides him every day.",
+                "He brought me to home.",
+                "Welcome to home.",
+                "Eventhough it rained, we went.",
+                "We pray for forgive us.",
+                "কম্পিউটার-পিসি কিনল।",
+                "টিভি-টেলিভিশন দেখল।",
+                "মেয়েটা-কন্যা এল।",
+                "ছেলেটা-পুত্র এল।"):
+            assert c.check(bad), bad
+        for good in (
+                "He walked beside her.",
+                "Besides English, he knows Arabic.",
+                "Besides her, three others came.",
+                "It is besides the point.",
+                "She prayed to God for help.",
+                "He prayed for help.",
+                "We pray for forgiveness.",
+                "They prayed to Allah for rain.",
+                "Welcome home.",
+                "Welcome to Home Depot.",
+                "He brought me home.",
+                "Even though it rained, we went.",
+                "মোবাইলটা দাও।",
+                "চালক মোবাইল ফোনে কথা বলছিলেন।",
+                "মেয়েটা এল।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

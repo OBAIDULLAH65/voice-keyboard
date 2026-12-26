@@ -8867,6 +8867,7 @@ EN_JOINED_WORDS = {
     "atleast": "at least", "infront": "in front",
     "ofcourse": "of course", "thankyou": "thank you",
     "inspite": "in spite", "inspiteof": "in spite of",
+    "eventhough": "even though",  # round 49j
     # Round 41a personal big-writing cycle3: joined
     # greeting/letter phrases, no/wrong sugg. pre.
     "bestwishes": "best wishes", "withlove": "with love",
@@ -33124,7 +33125,9 @@ def _bn_en_extra_issues(text, tokens):
             continue
         if low == "for" and _n(1) in (
                 "forgive", "help", "guide", "protect",
-                "bless", "heal", "save", "grant") and any(
+                "bless", "heal", "save", "grant") and _n(2) in (
+                "us", "me", "him", "her", "them", "you",
+                "our", "my", "his", "their", "the") and any(
                 _n(-k) in ("pray", "prays", "prayed",
                            "praying") for k in (1, 2, 3, 4)):
             _one(0, "to",
@@ -50277,6 +50280,59 @@ def _teaching_23z_issues(text, tokens):
                         "the day of লাগবে না।"))
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49i
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49j SMALL: besides->beside after
+    # walk/run/be/located (besides the point and
+    # sentence-initial Besides X, stay), brought/
+    # taken me to home + welcome to home -> drop
+    # to (welcome to Home Depot capital stays);
+    # bn dup pairs phone/computer/TV/daughter/son.
+    # FP fix above: pray for help (noun) clean,
+    # pray for forgive us still -> to.
+    _bn_pairs49j = set()
+    # মোবাইল ফোন is correct standard bn, not a dup.
+    for _a, _b in (("কম্পিউটার", "পিসি"),
+                   ("টিভি", "টেলিভিশন"),
+                   ("মেয়ে", "কন্যা"),
+                   ("ছেলে", "পুত্র")):
+        _bn_pairs49j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49j.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "besides" and pv in (
+                    "walk", "walks", "walked", "walking",
+                    "run", "runs", "ran", "running",
+                    "is", "are", "was", "were",
+                    "located", "situated") and nx in (
+                    "the", "a", "an", "me", "him", "her",
+                    "us", "them", "you") \
+                    and nx2 != "point":
+                _flag46t(i, "beside",
+                         "পাশে অর্থে beside হয়; "
+                         "besides মানে এছাড়া।")
+            elif lw == "to" and nx == "home" \
+                    and words[i+1] == "home" and (
+                    pv == "welcome" or (
+                        pv in ("me", "him", "her", "us",
+                               "them", "you")
+                        and pv2 in ("brought", "bring",
+                                    "brings", "taken",
+                                    "take", "takes",
+                                    "took"))):
+                _flag46t(i, "",
+                         "Home-এর আগে to লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49j
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
