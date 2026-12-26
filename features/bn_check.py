@@ -52107,6 +52107,59 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 50i religious cycle15 big-writing:
+    # five time prayer -> five times (five time zones
+    # stays); in mosque/madrasa -> in the mosque
+    # (in church idiom, mosque committee stay);
+    # for religious/personal purpose -> purposes
+    # (for this/a good purpose stay); bn dup pairs
+    # prayer/mosque/fasting loans.
+    _bn_pairs50i = set()
+    for _a, _b in (("নামাজ", "প্রেয়ার"),
+                   ("মসজিদ", "মস্ক"),
+                   ("রোজা", "ফাস্টিং")):
+        _bn_pairs50i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50i.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw == "time" and pv in (
+                    "two", "three", "four", "five",
+                    "six", "seven", "2", "3", "4",
+                    "5", "6", "7") and nx in (
+                    "prayer", "prayers", "namaz"):
+                _flag46t(i, "times",
+                         "Five times prayer হয়; "
+                         "time নয়, times।")
+            elif lw in ("mosque", "madrasa",
+                        "masjid") and pv == "in" \
+                    and nx in ("", "every", "on",
+                               "at", "and", "with",
+                               "daily", "today",
+                               "tomorrow"):
+                _flag46t(i, "the " + lw,
+                         "In the mosque হয়; "
+                         "the লাগবে।")
+            elif lw == "purpose" and pv in (
+                    "religious", "personal",
+                    "official", "political",
+                    "business", "educational",
+                    "medical", "charitable") \
+                    and pv2 == "for":
+                _flag46t(i, "purposes",
+                         "For religious purposes হয়; "
+                         "purpose নয়, purposes।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50i
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

@@ -912,3 +912,6 @@ waterlogging
 # 50a book cycle15 (correct axe FP)
 axe
 axes
+jumu'ah
+masjid
+madrasa
