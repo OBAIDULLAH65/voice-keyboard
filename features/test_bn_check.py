@@ -28355,3 +28355,45 @@ def test_round46q_office_cycle11():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Peek my interest.", "It peeked her curiosity.",
+                "Statue of limitations expired.",
+                "Deep-seeded problem.", "Extract revenge on him.",
+                "Wreck havoc on the town.", "Chalk-full of errors.",
+                "Hone in on the problem.", "Mute point now.",
+                "Shoe-in for the job.", "With baited breath.",
+                "Free reign given.", "Loose my keys again.",
+                "Do not loose your temper.",
+                "রাতে রাত্রে ঘুমাই।", "বাড়িতে গৃহে থাকি।",
+                "পথে রাস্তায় হাঁটি।", "চোখে নয়নে দেখি।",
+                "হাতে হস্তে ধরি।", "মনে হৃদয়ে রাখি।",
+                "কথা বাক্য বলল।", "আগুন অগ্নি জ্বলছে।",
+                "বাতাস বায়ু বইছে।", "আকাশ গগন নীল।",
+                "কম অল্প খাও।", "আগে পূর্বে বলেছি।",
+                # fresh variants
+                "Peeking their interest.", "Wreck havoc everywhere.",
+                "Loose the way home.", "রাত্রে রাতে জাগি।",
+                "গগন আকাশ দেখি।"):
+            assert c.check(bad), bad
+        for good in (
+                "Peek at my keys.", "Pique my interest.",
+                "Statue of Liberty stands.", "Deep-seated problem.",
+                "Extract the tooth.", "Wreck the car.",
+                "Chalk on the board.", "Hone the knife.",
+                "Mute button here.", "Shoe in the box.",
+                "Free rein given.", "Bated breath.",
+                "Loose shirt.", "Lose my keys.",
+                "রাতে ঘুমাই।", "বাড়িতে থাকি।", "পথে হাঁটি।",
+                "চোখে দেখি।", "হাতে ধরি।", "মনে রাখি।",
+                "আগুন জ্বলছে।", "বাতাস বইছে।", "আকাশ নীল।",
+                "কম খাও।", "আগে বলেছি।",
+                "রাত ও দিন।", "আকাশ ও বাতাস।",
+                "অনেক বেশি খেল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
