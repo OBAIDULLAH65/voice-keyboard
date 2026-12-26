@@ -17716,7 +17716,12 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low in ("am", "is", "are", "was", "were") \
                 and _plow in ("i", "he", "she", "it", "we",
                               "they", "you") and nlow in EN_VERBS \
-                and nlow not in ("open", "close", "fit"):
+                and nlow not in ("open", "close", "fit",
+                                 "put", "set", "cut", "hit",
+                                 "shut", "cast", "split",
+                                 "spread", "broadcast",
+                                 "forecast", "hurt", "let",
+                                 "bet", "cost", "read"):
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "tense", "en",
                 [_en_ing(nlow)], severity="warning"))
@@ -20394,7 +20399,11 @@ def _rule_issues(text: str, tokens, strict: bool,
             if _low23 in ("am", "is", "are", "was", "were") \
                     and _nl23 in _R23_VERBS \
                     and _nl23 not in ("be", "have", "do", "work",
-                                      "put",
+                                      "put", "set", "cut", "hit",
+                                      "shut", "cast", "split",
+                                      "spread", "broadcast",
+                                      "forecast", "hurt", "let",
+                                      "bet", "cost", "read",
                                       "love", "hope", "help",
                                       "change", "rest", "play",
                                       "open", "close", "free",
@@ -45934,6 +45943,47 @@ def _teaching_23z_issues(text, tokens):
     for i, (w, st, en, lang) in enumerate(tokens):
         if lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs47r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47s book cycle12: en dedicated
+    # for + person -> to (dedicated for use
+    # stays), staged/performed on the
+    # theatre/hall -> at (on stage stays);
+    # bn book synonym dup pairs.
+    _bn_pairs47s = set()
+    for _a, _b in (
+            ("লেখক", "রাইটার"), ("অধ্যায়", "চ্যাপ্টার"),
+            ("প্রকাশক", "পাবলিশার"), ("কবি", "পোয়েট"),
+            ("নাটক", "ড্রামা"), ("উপন্যাস", "নভেল"),
+            ("গল্প", "স্টোরি"), ("কবিতা", "পোয়েম")):
+        _bn_pairs47s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "for" and pv == "dedicated" \
+                    and nx in ("children", "him", "her",
+                               "them", "us", "me", "you",
+                               "mother", "father",
+                               "students", "readers"):
+                _flag46t(i, "to",
+                         "Dedicated to children হয়; "
+                         "dedicated for নয়।")
+            elif lw == "on" and pv in (
+                    "staged", "performed") \
+                    and nx == "the" and nx2 in (
+                    "theatre", "theater", "hall"):
+                _flag46t(i, "at",
+                         "Staged at the theatre হয়; "
+                         "on the theatre নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47s
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

@@ -29392,3 +29392,40 @@ def test_round47r_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47s_book_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "This edition is dedicated for children.",
+                "The book is dedicated for her.",
+                "The play was staged on the theatre.",
+                "It was performed on the hall.",
+                "লেখক রাইটার বইটি লিখেছেন।",
+                "অধ্যায় চ্যাপ্টার শেষ হয়েছে।",
+                "প্রকাশক পাবলিশার বই ছেপেছেন।",
+                "কবি পোয়েট কবিতা লিখেছেন।",
+                "নাটক ড্রামাটি মঞ্চস্থ হয়েছে।",
+                "উপন্যাস নভেলটি বিখ্যাত।",
+                "গল্প স্টোরিটি ছোট।",
+                "কবিতা পোয়েমটি সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "This edition is dedicated to children.",
+                "A room dedicated for prayer.",
+                "The play was staged at the theatre.",
+                "It was performed on stage.",
+                "The story is set in a small village.",
+                "It was set in 1990.",
+                "She is put in charge.",
+                "The book is read widely.",
+                "লেখক বইটি লিখেছেন।",
+                "অধ্যায় শেষ হয়েছে।",
+                "প্রকাশক বই ছেপেছেন।",
+                "কবি কবিতা লিখেছেন।",
+                "নাটকটি মঞ্চস্থ হয়েছে।",
+                "উপন্যাসটি বিখ্যাত।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
