@@ -49002,6 +49002,51 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i + 2, "",
                      "Cricket player হয়।")
 
+    # --- round 48w office/govt cycle14 big-writing:
+    # en office timing->office hours, reach office
+    # ->reach the office, leave must be applied
+    # ->applied for, Those who will come late,
+    # ->who come late; bn সূচী->সূচি (সময়সূচী etc).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "bn":
+            if lw in ("সময়সূচী", "কর্মসূচী",
+                      "অনুষ্ঠানসূচী", "মূল্যসূচী"):
+                _flag46t(i, lw[:-1] + "ি",
+                         "সূচি বানানে ি হয়; "
+                         "সূচী নয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "timing" and pv == "office":
+            _flag46t(i, "hours",
+                     "Office hours হয়; office "
+                     "timing নয়।")
+        elif lw == "office" and pv in (
+                "reach", "reaches", "reached",
+                "reaching"):
+            _flag46t(i, "the office",
+                     "Reach the office হয়; "
+                     "the বাদ পড়েছে।")
+        elif lw == "applied" and pv in (
+                "be", "is", "are", "was", "were") \
+                and nx != "for" and any(
+                    _lw[j] == "leave"
+                    for j in range(max(0, i - 4), i)):
+            _flag46t(i, "applied for",
+                     "Leave applied for হয়; "
+                     "for বাদ পড়েছে।")
+        elif lw == "late" and pv in (
+                "come", "arrive") and i > 2 \
+                and _lw[i-2] == "will" \
+                and _lw[i-3] == "who" \
+                and text[en:en+1] == ",":
+            _flag46t(i - 2, "",
+                     "Those who come late হয়; "
+                     "will বাড়তি।")
+
     return issues
 
 

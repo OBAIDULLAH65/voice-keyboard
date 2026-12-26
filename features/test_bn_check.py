@@ -30945,3 +30945,52 @@ def test_round48v_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48w_office_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "The office timing will change "
+                "from Sunday.",
+                "Everyone must reach office by "
+                "9 a.m.",
+                "She reached office late today.",
+                "Leave must be applied in "
+                "advance.",
+                "Casual leave should be applied "
+                "before Friday.",
+                "Those who will come late, action "
+                "will be taken against them.",
+                "Those who will arrive late, they "
+                "will be marked absent.",
+                "আগামী রবিবার থেকে অফিসের "
+                "সময়সূচী পরিবর্তন করা হলো।",
+                "কর্মসূচী অনুযায়ী সভা অনুষ্ঠিত "
+                "হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Office hours will change from "
+                "Sunday.",
+                "Everyone must reach the office "
+                "by 9 a.m.",
+                "She reached home late today.",
+                "Leave must be applied for in "
+                "advance.",
+                "The rule must be applied "
+                "strictly.",
+                "Those who come late will face "
+                "action.",
+                "Those who will come late "
+                "tomorrow should inform us.",
+                "আগামী রবিবার থেকে অফিসের "
+                "সময়সূচি পরিবর্তন করা হলো।",
+                "সকল কর্মকর্তা ও কর্মচারীকে "
+                "জানানো যাচ্ছে যে আগামী রবিবার "
+                "থেকে অফিসের সময়সূচি পরিবর্তন "
+                "করা হলো। প্রত্যেককে সকাল "
+                "নয়টার মধ্যে উপস্থিত হতে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
