@@ -18442,6 +18442,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             "dark": "darkly", "warm": "warmly",
             "cool": "coolly", "deep": "deeply",
             "strong": "strongly", "weak": "weakly",
+            "sweet": "sweetly", "rude": "rudely",
+            "brief": "briefly", "strange": "strangely",
+            "sound": "soundly",
             "fast": "fast", "hard": "hard",
         }
         if low in ("speak", "speaks", "spoke", "speaking",
@@ -18458,12 +18461,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "listen", "listens", "listened",
                    "answer", "answers", "answered",
                    "explain", "explains", "explained",
-                   "behave", "behaves", "behaved") and \
+                   "behave", "behaves", "behaved",
+                   "smile", "smiles", "smiled", "smiling",
+                   "sleep", "sleeps", "slept", "sleeping",
+                   "act", "acts", "acted", "acting") and \
                 nlow in _EN_ADV_ADJ and \
                 _EN_ADV_ADJ[nlow] != nlow and not (
                     nlow == "deep" and _alow in (
                         "underground", "inside", "down",
-                        "below", "in", "into", "under")):
+                        "below", "in", "into", "under")) \
+                and not (low in ("act", "acts", "acted",
+                                 "acting")
+                         and nlow not in ("strange",
+                                          "rude")) \
+                and not (low in ("sleep", "sleeps",
+                                 "slept", "sleeping")
+                         and nlow not in ("sound",
+                                          "deep",
+                                          "quiet")) \
+                and not (nlow == "loud" and _alow == "and"
+                         and idx + 3 < len(tokens)
+                         and tokens[idx + 3][0].lower()
+                         == "clear"):
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "grammar", "en",
                 [_EN_ADV_ADJ[nlow]], severity="warning",
@@ -20746,13 +20765,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                                        "cost", "question",
                                        "answer", "change",
                                        "love", "hope", "need",
-                                       "risk")
+                                       "risk", "rain", "sleep",
+                                       "study", "travel")
                              and _n2l23 not in (
                                  "the", "a", "an", "my",
                                  "his", "her", "their",
                                  "our", "your", "me",
                                  "him", "them", "us",
-                                 "you", "it")):
+                                 "you", "it", "english",
+                                 "bangla", "bengali",
+                                 "math", "science",
+                                 "history", "arabic",
+                                 "hindi", "urdu")):
                 _r23(_n23, _en_ing(_nl23), "grammar")
             if _low23 in ("for", "of", "in", "on", "about",
                           "by", "at") and _nl23 in _R23_VERBS \
@@ -46417,7 +46441,14 @@ def _teaching_23z_issues(text, tokens):
         pv3 = _lw[i-3] if i >= 3 else ""
         pv4 = _lw[i-4] if i >= 4 else ""
         nx = _lw[i+1] if i+1 < len(words) else ""
-        if lang == "en" and (
+        if lang == "en" and not (
+                lw == "rain"
+                and nx not in (
+                    "the", "a", "an", "my", "his",
+                    "her", "their", "our", "your",
+                    "me", "him", "them", "us",
+                    "you", "it", "english", "bangla",
+                    "bengali", "math", "science")) and (
                 lw in _verbs47t
                 or (lw == "help" and pv == "to")
                 or (lw in ("work", "play", "travel",
@@ -51065,6 +51096,44 @@ def _teaching_23z_issues(text, tokens):
                          "Charged at + হার হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49v small: look at + pronoun +
+    # angry -> angrily (looked angry stays);
+    # adverb map above gains sweet/rude/brief/
+    # strange/sound + smile/sleep/act verbs
+    # (act happy, sleep warm stay); bn dup pairs
+    # shirt/light/fan (মোবাইল ফোন compound
+    # stays clean, not a dup pair). FP fixes
+    # above: prep + rain/sleep/study/travel noun
+    # use no longer flagged -ing (after study
+    # English still caught), loud and clear idiom
+    # no longer flagged.
+    _bn_pairs49v = set()
+    for _a, _b in (("জামা", "শার্ট"),
+                   ("আলো", "লাইট"),
+                   ("পাখা", "ফ্যান")):
+        _bn_pairs49v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49v.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("look", "looks", "looked",
+                      "looking") and nx == "at" \
+                    and nx2 in ("me", "him", "her",
+                                "us", "them", "you") \
+                    and nx3 == "angry":
+                _flag46t(i+3, "angrily",
+                         "Looked at me angrily হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49v
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

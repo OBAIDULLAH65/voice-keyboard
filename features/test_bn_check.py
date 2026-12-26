@@ -32132,3 +32132,40 @@ def test_round49u_business_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She sings sweet.",
+                "He behaved rude with guests.",
+                "Explain brief please.",
+                "She smiled happy.",
+                "He slept sound.",
+                "He acted strange yesterday.",
+                "She looked at him angry.",
+                "After study English, he rested.",
+                "জামা-শার্ট পরেছি।",
+                "আলো-লাইট জ্বলছে।",
+                "পাখা-ফ্যান ঘুরছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "In spite of rain, we went.",
+                "After rain, we went home.",
+                "Without sleep, he worked.",
+                "After study, he rested.",
+                "Before travel, pack bags.",
+                "He talks loud and clear.",
+                "She sings sweetly.",
+                "She looked angry.",
+                "Act happy for the photo.",
+                "Sleep warm tonight.",
+                "চালক মোবাইল ফোনে কথা বলছিলেন।",
+                "শার্ট পরেছি।",
+                "লাইট জ্বলছে।",
+                "ফ্যান ঘুরছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
