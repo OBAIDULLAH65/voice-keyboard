@@ -44084,6 +44084,101 @@ def _teaching_23z_issues(text, tokens):
                 _f(i, "আগামীকাল", "আগামীকালের সভায় নয়, আগামীকাল সভায়।")
             elif bw == _norm_bn("অনুরোধ") and any(_bnw[j] == _norm_bn("অনুগ্রহ") or _bnw[j] == _norm_bn("দয়া") for j in range(i)):
                 _f(i, "", "অনুগ্রহ করে থাকলে আবার অনুরোধ বাড়তি।")
+    # --- round 46r SMALL: en eggcorns (peek->pique,
+    # statue->statute of limitations, deep-seeded,
+    # extract/wreck/chalk/hone/mute/shoe/free reign/
+    # loose->lose, baited breath); bn synonym pairs.
+    _lw46r = [x.lower() for x in words]
+    _bnw46r = [_norm_bn(x) for x in words]
+    _pairs46r = set()
+    for _a, _b in (
+            ("রাতে", "রাত্রে"), ("বাড়িতে", "গৃহে"),
+            ("পথে", "রাস্তায়"), ("চোখে", "নয়নে"),
+            ("হাতে", "হস্তে"), ("মনে", "হৃদয়ে"),
+            ("কথা", "বাক্য"), ("আগুন", "অগ্নি"),
+            ("বাতাস", "বায়ু"), ("আকাশ", "গগন"),
+            ("কম", "অল্প"), ("আগে", "পূর্বে")):
+        _pairs46r.add((_norm_bn(_a), _norm_bn(_b)))
+        _pairs46r.add((_norm_bn(_b), _norm_bn(_a)))
+    def _flag46r(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw46r[i]
+        nx = _lw46r[i+1] if i+1 < len(words) else ""
+        pv = _lw46r[i-1] if i else ""
+        if lang == "en":
+            if lw in ("peek", "peeks", "peeked",
+                      "peeking") and (
+                    nx in ("interest", "curiosity")
+                    or nx in ("my", "his", "her",
+                              "their", "your", "our")
+                    and i+2 < len(words) and
+                    _lw46r[i+2] in ("interest",
+                                     "curiosity")):
+                _flag46r(i, "pique",
+                         "Interest is piqued, not peeked.")
+            elif lw == "statue" and nx == "of" and \
+                    i+2 < len(words) and \
+                    _lw46r[i+2] == "limitations":
+                _flag46r(i, "statute",
+                         "It is the statute of "
+                         "limitations.")
+            elif lw == "seeded" and pv == "deep":
+                _flag46r(i, "seated",
+                         "Say deep-seated.")
+            elif lw == "extract" and nx == "revenge":
+                _flag46r(i, "exact",
+                         "Revenge is exacted, not "
+                         "extracted.")
+            elif lw == "wreck" and nx == "havoc":
+                _flag46r(i, "wreak",
+                         "Havoc is wreaked, not wrecked.")
+            elif lw == "chalk" and nx == "full":
+                _flag46r(i, "chock",
+                         "Say chock-full.")
+            elif lw == "hone" and nx == "in":
+                _flag46r(i, "home",
+                         "Say home in on.")
+            elif lw == "mute" and nx == "point":
+                _flag46r(i, "moot",
+                         "Say a moot point.")
+            elif lw == "shoe" and nx == "in" and \
+                    (pv in ("a", "the") or
+                     i+2 < len(words) and
+                     _lw46r[i+2] == "for"):
+                _flag46r(i, "shoo",
+                         "Say a shoo-in.")
+            elif lw == "reign" and pv == "free":
+                _flag46r(i, "rein",
+                         "Say free rein.")
+            elif lw == "baited" and nx == "breath":
+                _flag46r(i, "bated",
+                         "Say bated breath.")
+            elif lw == "loose" and nx in (
+                    "my", "your", "his", "her",
+                    "their", "our", "the") and \
+                    i+2 < len(words) and \
+                    _lw46r[i+2] in (
+                        "keys", "key", "wallet",
+                        "phone", "job", "money",
+                        "way", "temper", "patience",
+                        "control", "hope", "faith",
+                        "interest", "weight", "time",
+                        "sleep", "track", "sight",
+                        "heart", "mind", "voice"):
+                _flag46r(i, "lose",
+                         "Lose means হারানো; loose "
+                         "means ঢিলা।")
+        elif lang == "bn" and i and \
+                (_bnw46r[i-1], _bnw46r[i]) in _pairs46r:
+            _flag46r(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
