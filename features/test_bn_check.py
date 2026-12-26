@@ -29243,3 +29243,33 @@ def test_round47n_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47o_education_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was promoted in class six.",
+                "She was promoted into grade seven.",
+                "বিদ্যালয় স্কুল বন্ধ থাকবে।",
+                "মহাবিদ্যালয় কলেজে ভর্তি চলছে।",
+                "অধ্যক্ষ প্রিন্সিপাল সভায় ছিলেন।",
+                "সনদ সার্টিফিকেট দেওয়া হবে।",
+                "পাঠ্যক্রম সিলেবাস শেষ হয়েছে।",
+                "বৃত্তি স্কলারশিপ পেয়েছে।",
+                "অধ্যাপক প্রফেসর ক্লাস নিলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She was promoted to class six.",
+                "He was promoted in January.",
+                "He was promoted in rank.",
+                "বিদ্যালয় বন্ধ থাকবে।",
+                "স্কুল বন্ধ থাকবে।",
+                "অধ্যক্ষ সভায় ছিলেন।",
+                "সনদ দেওয়া হবে।",
+                "পাঠ্যক্রম শেষ হয়েছে।",
+                "বৃত্তি পেয়েছে।",
+                "অধ্যাপক ক্লাস নিলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -45737,6 +45737,39 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47o education cycle12 big-writing:
+    # en promoted in/into class/grade -> to
+    # (promoted in January / in rank stays);
+    # bn education synonym dup pairs.
+    _bn_pairs47o = set()
+    for _a, _b in (
+            ("বিদ্যালয়", "স্কুল"),
+            ("মহাবিদ্যালয়", "কলেজ"),
+            ("অধ্যক্ষ", "প্রিন্সিপাল"),
+            ("সনদ", "সার্টিফিকেট"),
+            ("পাঠ্যক্রম", "সিলেবাস"),
+            ("বৃত্তি", "স্কলারশিপ"),
+            ("অধ্যাপক", "প্রফেসর")):
+        _bn_pairs47o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47o.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if pv == "promoted" and lw in (
+                    "in", "into") and nx in (
+                    "class", "grade", "standard"):
+                _flag46t(i, "to",
+                         "Promoted in/into class নয়; "
+                         "promoted to class হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47o
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
