@@ -28420,7 +28420,16 @@ def _bn_en_extra_issues(text, tokens):
                             and (_nw5.endswith(
                                 _norm_bn("বেন"))
                                 or _nw5.endswith(
-                                    _norm_bn("েছেন"))))
+                                    _norm_bn("েছেন"))
+                                # 48y factory: respectful
+                                # past -লেন with official
+                                # group plural is notice/
+                                # newspaper standard
+                                # (শ্রমিকেরা যোগ দিলেন /
+                                # উপস্থিত ছিলেন); present
+                                # -ছেন still flags.
+                                or _nw5.endswith(
+                                    _norm_bn("লেন"))))
                    and _norm_bn(x) not in {
                        _norm_bn(y) for y in (
                            "তাঁরা", "যাঁরা", "এঁরা", "ওঁরা",
@@ -49178,6 +49187,59 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 48y factory/textile cycle14: en
+    # as per/according to ... law's/rule's/act's
+    # -> drop 's (company's policy stays),
+    # workers demands -> workers' demands,
+    # on/by 7th of -> on the 7th of, running by
+    # diesel/generator -> on (run by the manager
+    # stays), in every week -> every week.
+    # bn FP fix above: শ্রমিকেরা দিলেন/ছিলেন clean.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lw.endswith("'s") and lw[:-2] in (
+                "law", "rule", "act", "policy",
+                "regulation", "order", "notice") \
+                and any(x in ("per", "according")
+                        for x in _lw[max(0, i-4):i]):
+            _flag46t(i, lw[:-2],
+                     "As per the law/rule হয়; "
+                     "'s নয়।")
+        elif lw in ("workers", "employees",
+                    "students", "teachers",
+                    "members", "officers") \
+                and text[en:en+1] != "'" and nx in (
+                "demands", "rights", "salaries",
+                "wages", "benefits", "duties"):
+            _flag46t(i, lw + "'",
+                     "Workers' demands হয়; "
+                     "apostrophe লাগবে।")
+        elif pv in ("on", "by", "before", "from") \
+                and lw in ("st", "nd", "rd", "th") \
+                and st and text[st-1].isdigit() \
+                and nx == "of":
+            # token is just "th"; the digit is
+            # not tokenised (on 7th of -> on the)
+            _flag46t(i-1, pv + " the",
+                     "On the 7th of হয়।")
+        elif lw == "by" and pv in (
+                "running", "runs", "run") and nx in (
+                "diesel", "electricity", "gas",
+                "generator", "solar", "battery",
+                "petrol"):
+            _flag46t(i, "on",
+                     "Runs on diesel হয়; by নয়।")
+        elif lw == "in" and nx == "every" \
+                and i+2 < len(words) and \
+                _lw[i+2] in ("week", "month",
+                              "day", "year"):
+            _flag46t(i, "",
+                     "Every week হয়; in বাড়তি।")
 
     return issues
 

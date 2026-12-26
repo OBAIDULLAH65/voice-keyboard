@@ -31041,3 +31041,58 @@ def test_round48x_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48y_factory_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Overtime will be paid as per "
+                "labour law's.",
+                "As per the company rule's, late "
+                "attendance will be deducted.",
+                "According to factory act's, "
+                "overtime is voluntary.",
+                "The workers demands have been "
+                "accepted by the management.",
+                "Workers will get salary on 7th "
+                "of every month.",
+                "The factory is running by diesel "
+                "generator.",
+                "The safety officer will inspect "
+                "the floor in every week.",
+                "ছেলেরা মাঠে খেলছিলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Overtime will be paid as per "
+                "labour law.",
+                "As per the company's policy, "
+                "late attendance will be deducted.",
+                "Workers' demands have been "
+                "accepted by the management.",
+                "Workers demand higher wages.",
+                "Workers will get salary on the "
+                "7th of every month.",
+                "The factory is run by the "
+                "manager.",
+                "The factory runs on diesel.",
+                "The safety officer will inspect "
+                "the floor every week.",
+                "শ্রমিকেরা কাজে যোগ দিলেন।",
+                "শ্রমিকেরা উপস্থিত ছিলেন।",
+                "মালিকেরা সিদ্ধান্ত নিলেন।",
+                "সকল শ্রমিককে জানানো যাচ্ছে যে "
+                "আগামী শুক্রবার কারখানা বন্ধ "
+                "থাকবে। প্রত্যেক শ্রমিককে "
+                "নিরাপত্তা সরঞ্জাম পরিধান করতে "
+                "হবে। সকলকে সকাল আটটার মধ্যে "
+                "উপস্থিত থাকতে হবে।",
+                "All workers are requested to "
+                "wear their safety equipment. "
+                "The factory will remain closed "
+                "on Friday. Workers must report "
+                "for duty at 8 am sharp."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
