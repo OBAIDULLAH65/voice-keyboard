@@ -28841,3 +28841,30 @@ def test_round47d_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47e_personal():
+    c = get_checker()
+    try:
+        for bad in (
+                "Give my best regard to your parents.",
+                "Send my kind regard to your sister.",
+                "With warm regard to all of you.",
+                "মা জননী বাড়িতে আছেন।",
+                "দাওয়াত নিমন্ত্রণ পেয়েছি।",
+                "উপহার উপঢৌকন দিয়েছি।",
+                "ক্ষমা মার্জনা করবেন।",
+                "বন্ধু সখা এসেছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "With regard to your letter, I agree.",
+                "In this regard, please write soon.",
+                "Give my best regards to your parents.",
+                "He has no regard for the rules.",
+                "মা বাড়িতে আছেন।",
+                "সখা এসেছে।",
+                "দাওয়াত পেয়েছি।",
+                "ক্ষমা করবেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
