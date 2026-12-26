@@ -28071,3 +28071,70 @@ def test_round46l_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46m_religious_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please keep your mobile phone silent mode during prayer.",
+                "Switch off your mobile phone off before entering.",
+                "We pray to Allah that may He forgive us.",
+                "May Allah bless you with His blessings.",
+                "The sermon speech will be delivered by the imam.",
+                "Please maintain silence silent in the mosque.",
+                "Donate generously for the mosque fund donation.",
+                "He performs his five times prayers daily.",
+                "She recites the Quran reading every morning.",
+                "The deceased dead body will be buried after Asr.",
+                "Janaza funeral prayer will be held after Zuhr.",
+                "All are requested to come with ablution wudu.",
+                "Children are not allowed to play playing inside.",
+                "Please do not talk talking during the khutbah.",
+                "Jummah prayer will start from 1:30 pm.",
+                "সকল মুসল্লি ভাইদের অনুরোধ করা যাচ্ছে উপস্থিত থাকার জন্য অনুরোধ।",
+                "মসজিদে প্রবেশের পূর্বে মোবাইল ফোন বন্ধ করে বন্ধ করুন।",
+                "জুমার নামাজ দুপুর দেড়টায় শুরু হবে থেকে।",
+                "ওয়াজ মাহফিলের বক্তৃতা বয়ান পেশ করবেন মাওলানা সাহেব।",
+                "মৃত লাশের জানাজা আসরের পর অনুষ্ঠিত হবে।",
+                "তিনি পাঁচ ওয়াক্ত নামাজ আদায় করেন প্রতিদিন নিয়মিত।",
+                "কুরআন তিলাওয়াত পাঠ করা হবে ফজরের পর।",
+                "মসজিদের তহবিলে দান অনুদান দিন।",
+                "নীরবতা বজায় রাখুন চুপ করে।",
+                "অজু ওজু করে আসুন।",
+                "ইফতার মাহফিলের অনুষ্ঠান সূর্যাস্তের সময় হবে।",
+                "সবাইকে দাওয়াত আমন্ত্রণ জানানো হচ্ছে।",
+                # fresh variants
+                "Turn off the fan off before leaving.",
+                "The speech sermon was very moving.",
+                "He offers five times prayer every day.",
+                "ইফতারের দাওয়াত আমন্ত্রণ রইল।",
+                "নিয়মিত প্রতিদিন ফজরে উঠুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please keep your mobile phone on silent during prayer.",
+                "Switch off your mobile phone before entering.",
+                "We pray that Allah may forgive us.",
+                "May Allah bless you.",
+                "The sermon will be delivered by the imam.",
+                "Please maintain silence in the mosque.",
+                "Donate generously to the mosque fund.",
+                "He performs his five daily prayers.",
+                "He prays five times a day.",
+                "She recites the Quran every morning.",
+                "The janaza prayer will be held after Zuhr.",
+                "May his soul rest in peace in Jannah.",
+                "Jummah prayer will start at 1:30 pm.",
+                "মাগরিবের নামাজের সময় আজান দেওয়া হবে।",
+                "জুমার নামাজ দুপুর দেড়টায় শুরু হবে।",
+                "রোজা আগামীকাল থেকে শুরু হবে।",
+                "মৃতের জানাজা আসরের পর অনুষ্ঠিত হবে।",
+                "তিনি পাঁচ ওয়াক্ত নামাজ আদায় করেন।",
+                "কুরআন তিলাওয়াত করা হবে ফজরের পর।",
+                "মসজিদের তহবিলে দান দিন।",
+                "নীরবতা বজায় রাখুন।",
+                "অজু করে আসুন।",
+                "সবাইকে আমন্ত্রণ জানানো হচ্ছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
