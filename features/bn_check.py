@@ -7307,6 +7307,37 @@ EN_VERBS = {
     "allow": "allows", "pray": "prays",
     "punch": "punches", "warn": "warns",
     "obey": "obeys", "avoid": "avoids",
+    # Round 48r small: common verbs missing from
+    # 3rd-person agreement (he walk/push/clean).
+    "walk": "walks", "push": "pushes",
+    "pull": "pulls", "climb": "climbs",
+    "jump": "jumps", "kick": "kicks",
+    "clean": "cleans", "wash": "washes",
+    "brush": "brushes", "carry": "carries",
+    "fix": "fixes", "miss": "misses",
+    "bake": "bakes", "boil": "boils",
+    "fry": "fries", "cut": "cuts",
+    "dig": "digs", "sew": "sews",
+    "iron": "irons", "sweep": "sweeps",
+    "lock": "locks", "unlock": "unlocks",
+    "knock": "knocks", "ring": "rings",
+    "shout": "shouts", "whisper": "whispers",
+    "nod": "nods", "wave": "waves",
+    "point": "points", "count": "counts",
+    "spell": "spells", "translate": "translates",
+    "copy": "copies", "print": "prints",
+    "type": "types", "click": "clicks",
+    "download": "downloads", "upload": "uploads",
+    "charge": "charges", "repair": "repairs",
+    "polish": "polishes", "pack": "packs",
+    "deliver": "delivers", "collect": "collects",
+    "earn": "earns", "spend": "spends",
+    "save": "saves", "borrow": "borrows",
+    "lend": "lends", "rent": "rents",
+    "hire": "hires", "retire": "retires",
+    "resign": "resigns", "promote": "promotes",
+    "transfer": "transfers", "admit": "admits",
+    "dress": "dresses", "comb": "combs",
 }
 # Drop the disambiguation keys above (buy/learn/... already exist).
 EN_VERBS = {k.rstrip("2"): v for k, v in EN_VERBS.items()}
@@ -17255,7 +17286,38 @@ def _rule_issues(text: str, tokens, strict: bool,
                     # is not a verb subject (round 14 FP).
                     "new", "old", "big", "small", "good", "first",
                     "last", "next", "same", "whole", "main",
-                    "great", "important") and not any(
+                    "great", "important",
+                    # Round 48r FP: adjective + noun
+                    # (the green dress yesterday).
+                    "green", "red", "blue", "black",
+                    "white", "yellow", "pink", "brown",
+                    "grey", "gray", "purple", "orange",
+                    "golden", "silver", "pretty",
+                    "lovely", "beautiful", "simple",
+                    "traditional", "wedding", "long",
+                    "short", "clean", "dirty", "hot",
+                    "cold", "warm", "cool", "bright",
+                    "dark", "heavy", "light", "thick",
+                    "thin", "wide", "narrow", "deep",
+                    "high", "low", "soft", "hard",
+                    "strong", "weak", "rich", "poor",
+                    "happy", "sad", "young", "busy",
+                    "free", "ready", "safe", "easy",
+                    "difficult", "different",
+                    "special", "local", "national",
+                    "public", "private", "personal",
+                    "official", "formal", "regular",
+                    "daily", "weekly", "monthly",
+                    "annual", "final", "total",
+                    "full", "empty", "open", "closed",
+                    "available", "possible",
+                    "necessary", "certain", "sure",
+                    "true", "false", "right", "wrong",
+                    "real", "actual", "current",
+                    "recent", "early", "late", "soon",
+                    "other", "another", "each",
+                    "every", "any", "no", "own",
+                    "single", "double") and not any(
                 t[0].lower() in ("did", "do", "does")
                 for t in tokens[max(0, idx - 3):idx]) and (
                 prev[0].lower() in ("i", "he", "she", "we", "they",
@@ -17564,6 +17626,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and low not in EN_UNCOUNTABLE_BASE \
                     and nlow in EN_VERBS and not _past_time \
                     and not _pprev.endswith("ed") \
+                    and not (nlow in (
+                        # Round 48r FP: adjective
+                        # complement (keep your workplace
+                        # clean / keep the door open).
+                        "clean", "open", "dry", "free",
+                        "safe", "ready", "closed")
+                        and idx >= 2 and tokens[idx - 2][0]
+                        .lower() in (
+                            "keep", "keeps", "kept",
+                            "make", "makes", "made",
+                            "leave", "leaves", "left",
+                            "get", "gets", "got",
+                            "hold", "holds", "held",
+                            "find", "finds", "found")) \
                     and not (nlow == "break" and low in (
                         # Round 41m education: modifier+break
                         # is a noun compound (the lunch/winter
@@ -48588,6 +48664,35 @@ def _teaching_23z_issues(text, tokens):
                          "in নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48r small: avail the/this ->
+    # avail yourself of (please/you/can context);
+    # bn nature/body dup pairs. 3rd-person verb
+    # agreement taught via EN_VERBS additions.
+    _bn_pairs48r = set()
+    for _a, _b in (
+            ("বন", "জঙ্গল"), ("প্রকৃতি", "নিসর্গ"),
+            ("পা", "পদ")):
+        _bn_pairs48r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "avail" and nx in (
+                    "the", "this", "that") and pv in (
+                    "please", "you", "can", "could",
+                    "may", "to", ""):
+                _flag46t(i, "avail yourself of",
+                         "Avail yourself of the "
+                         "offer হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48r
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

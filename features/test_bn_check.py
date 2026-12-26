@@ -30705,3 +30705,63 @@ def test_round48q_medical_cycle13():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He walk fast.",
+                "She carry a bag.",
+                "He wash his hands.",
+                "She fix the car.",
+                "He miss the bus.",
+                "The boy walk to school.",
+                "He push the door.",
+                "She clean the room.",
+                "She download the file.",
+                "He earn money.",
+                "She lend me a pen.",
+                "He climb the tree.",
+                "She jump high.",
+                "Please avail the offer today.",
+                "Please avail this facility.",
+                "You can avail the discount.",
+                "বন জঙ্গল ঘন।",
+                "প্রকৃতি নিসর্গ সুন্দর।",
+                "পা পদ ব্যথা করছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He walks fast.",
+                "She carries a bag.",
+                "He washes his hands.",
+                "She fixes the car.",
+                "He misses the bus.",
+                "The boy walks to school.",
+                "He pushes the door.",
+                "She cleans the room.",
+                "He cut the paper yesterday.",
+                "The cut is deep.",
+                "A miss is rare.",
+                "The walk was long.",
+                "His fix worked.",
+                "Please avail yourself of "
+                "the offer.",
+                "He availed himself of the "
+                "offer.",
+                "বন ঘন।", "জঙ্গল ঘন।",
+                "প্রকৃতি সুন্দর।",
+                "পা ব্যথা করছে।",
+                "They walk fast.",
+                "He can walk fast.",
+                "Does he walk fast?",
+                "Please keep your workplace "
+                "clean.",
+                "Keep the door open.",
+                "Leave the room clean.",
+                "She chose the green dress "
+                "yesterday."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
