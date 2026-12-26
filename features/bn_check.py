@@ -29752,7 +29752,16 @@ def _bn_en_extra_issues(text, tokens):
                 _n42m(1) == "good":
             _swap42m(1, "well",
                      "Healing/recovering well বসে।")
-        if low == "operated" and _n42m(1) == "for":
+        if low == "operated" and _n42m(1) == "for" and \
+                _n42m(2) not in (
+                    "hour", "hours", "minute", "minutes",
+                    "day", "days", "week", "weeks",
+                    "month", "months", "year", "years") \
+                and _n42m(3) not in (
+                    "hour", "hours", "minute", "minutes",
+                    "day", "days", "week", "weeks",
+                    "month", "months", "year", "years"):
+            # duration stays: machine operated for two hours
             _swap42m(0, "operated on",
                      "অস্ত্রোপচারে operated on for "
                      "বসে।")
@@ -45011,6 +45020,89 @@ def _teaching_23z_issues(text, tokens):
         elif lang == "bn" and i and (
                 _strip47b(_bnw[i-1]),
                 _strip47b(_bnw[i])) in _bn_pairs47b:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47c MEDICAL cycle11 big-writing: en
+    # operated his leg/him/the patient->operated on
+    # (operated the machine stays), injected medicine
+    # to person->into (injected funds to stays),
+    # once/twice/times in day->a day; operated-for
+    # duration FP fixed above; bn medical synonym dup
+    # pairs (idiomatic চিকিৎসা সেবা excluded).
+    def _strip47c(w):
+        w = _strip47b(w)
+        for _ in range(2):
+            for _s in ("দের", "ের", "কে", "তে",
+                       "র", "ে"):
+                _ns = _norm_bn(_s)
+                if w.endswith(_ns) and \
+                        len(w) > len(_ns) + 1:
+                    w = w[:-len(_ns)]
+                    break
+            else:
+                break
+        return w
+    _bn_pairs47c = set()
+    for _a, _b in (
+            ("রোগ", "ব্যাধি"), ("ব্যথা", "বেদনা"),
+            ("রক্ত", "শোণিত"), ("হাসপাতাল", "চিকিৎসালয়"),
+            ("ক্ষত", "ঘা"), ("ওষুধ", "ঔষধ"),
+            ("শরীর", "দেহ")):
+        _bn_pairs47c.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47c.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    _body47c = ("leg", "arm", "hand", "foot", "feet",
+                "head", "eye", "ear", "knee", "shoulder",
+                "heart", "liver", "kidney", "back",
+                "neck", "chest", "stomach", "brain",
+                "finger", "toe", "hip", "elbow", "wrist",
+                "ankle", "throat", "nose", "mouth",
+                "tongue", "skin", "bone", "joint",
+                "spine", "lung", "lungs", "abdomen",
+                "patient", "man", "woman", "child",
+                "boy", "girl", "baby", "patients",
+                "men", "women", "children")
+    _med47c = ("medicine", "drug", "drugs", "vaccine",
+               "insulin", "dose", "injection",
+               "antibiotic", "sedative", "morphine",
+               "fluid", "fluids")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        _prev47c = _lw[max(0, i-6):i]
+        _pers47c = nx in _person47b or (
+            nx in _det47b and nx2 in _person47b
+            + _body47c)
+        if lang == "en":
+            if lw in ("operated", "operates") and (
+                    nx in ("him", "her", "me", "us",
+                           "them", "you")
+                    or nx in _body47c
+                    or (nx in _det47b
+                        and nx2 in _body47c)):
+                _flag46t(i, lw + " on",
+                         "The doctor operated on "
+                         "his leg.")
+            elif lw == "to" and _pers47c and any(
+                    x in ("inject", "injects",
+                          "injected", "injecting")
+                    for x in _prev47c) and any(
+                    x in _med47c for x in _prev47c):
+                _flag46t(i, "into",
+                         "He injected the medicine "
+                         "into the patient.")
+            elif lw == "in" and nx == "day" and pv in (
+                    "once", "twice", "thrice", "times"):
+                _flag46t(i, "a",
+                         "Take one tablet twice "
+                         "a day.")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47c:
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")

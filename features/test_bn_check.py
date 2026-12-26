@@ -28745,3 +28745,41 @@ def test_round47b_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47c_medical_cycle11():
+    c = get_checker()
+    try:
+        for bad in (
+                "The doctor operated his leg last night.",
+                "The surgeon operated her knee.",
+                "They operated the child at dawn.",
+                "He operates patients daily.",
+                "He injected the medicine to the patient.",
+                "Nurse injected the vaccine to the baby.",
+                "He was operated for a tumor.",
+                "Apply the ointment twice in day.",
+                "Take it once in day.",
+                "রোগ ব্যাধি ছড়িয়ে পড়েছে।",
+                "ব্যথা বেদনা কমেছে।",
+                "রক্ত শোণিত ঝরছে।",
+                "হাসপাতাল চিকিৎসালয় খোলা আছে।",
+                "ক্ষত ঘা শুকিয়েছে।",
+                "ওষুধ ঔষধ খেতে হবে।",
+                "শরীরের দেহ দুর্বল।"):
+            assert c.check(bad), bad
+        for good in (
+                "The doctor operated on his leg.",
+                "He operated the machine.",
+                "She operates a clinic.",
+                "The pump operated for three hours.",
+                "They injected funds to the project.",
+                "He injected the patient with insulin.",
+                "Take it twice a day.",
+                "চিকিৎসা সেবা পেয়েছেন তিনি।",
+                "রোগের চিকিৎসা চলছে।",
+                "হাসপাতালে ভিড় বেশি।",
+                "শরীর ক্লান্ত লাগছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
