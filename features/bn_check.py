@@ -43404,6 +43404,118 @@ def _teaching_23z_issues(text, tokens):
                 _flag46j(i, "",
                          "বিনা খরচে মানেই ফ্রি; "
                          "ফ্রি বাদ দিন।")
+    # --- round 46k PERSONAL cycle10 big-writing:
+    # letter/email/invitation/CV/greeting. EN doing
+    # good->well, do the needful, RSVP please reply,
+    # date of birth is on, language names + languages,
+    # best efforts->effort, Thanking you->Thank you,
+    # very much a lot, parents family->parents and
+    # family; bn রহমতে দয়ায়, প্রিয়তম সবচেয়ে প্রিয়,
+    # কাম্য কামনা, খুবই অনেক, সকলের জন্য সবাইকে,
+    # ধন্যবাদ জানাচ্ছি কৃতজ্ঞতা, পরিবারকে..সপরিবারে.
+    _lw46k = [x.lower() for x in words]
+    _bnw46k = [_norm_bn(x) for x in words]
+    def _flag46k(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    _langs46k = ("english", "bengali", "bangla",
+                 "hindi", "urdu", "arabic", "french",
+                 "german", "spanish")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        if lang == "en":
+            pv, lw = _lw46k[i-1], _lw46k[i]
+            nxt = _lw46k[i+1] if i + 1 < len(words) \
+                else ""
+            if lw == "good" and pv == "doing" and (
+                    not nxt or nxt in (
+                        "and", "at", "now",
+                        "today")) and i >= 2 and \
+                    _lw46k[i-2] in ("are", "is", "am",
+                                     "was", "were"):
+                _flag46k(i, "well",
+                         "For health/state use "
+                         "doing well.")
+            elif lw == "reply" and "rsvp" in \
+                    _lw46k[max(0, i-2):i]:
+                _flag46k(i, "",
+                         "RSVP already means please "
+                         "reply; drop reply.")
+            elif lw == "on" and i >= 4 and \
+                    _lw46k[i-4:i] == ["date", "of",
+                                       "birth", "is"]:
+                _flag46k(i, "",
+                         "Date of birth is 5 May, "
+                         "without on.")
+            elif lw == "languages" and any(
+                    x in _langs46k
+                    for x in _lw46k[max(0, i-4):i]):
+                _flag46k(i, "",
+                         "The language names already "
+                         "say it; drop languages.")
+            elif (pv, lw) == ("best", "efforts"):
+                _flag46k(i, "effort",
+                         "The set phrase is best "
+                         "effort (singular).")
+            elif (pv, lw) == ("thanking", "you") \
+                    and nxt in ("", "in", "very"):
+                _flag46k(i - 1, "Thank",
+                         "Close a letter with Thank "
+                         "you, not Thanking you.")
+            elif (pv, lw) == ("a", "lot") and i >= 3 \
+                    and _lw46k[i-3:i-1] == ["very",
+                                             "much"]:
+                _flag46k(i - 1, "",
+                         "Very much already says it; "
+                         "drop a lot.")
+                _flag46k(i, "",
+                         "Very much already says it; "
+                         "drop a lot.")
+            elif (pv, lw) in (("parents", "family"),
+                              ("parent", "family")):
+                _flag46k(i, "and family",
+                         "Say parents and family.")
+        elif lang == "bn":
+            _pairs46k = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("রহমতে", "দয়ায়"),
+                    ("দয়ায়", "রহমতে"),
+                    ("প্রিয়তম", "সবচেয়ে"),
+                    ("কাম্য", "কামনা"),
+                    ("খুবই", "অনেক"),
+                    ("অনেক", "খুবই")) ]
+            if (_bnw46k[i-1], _bnw46k[i]) in _pairs46k:
+                _flag46k(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif _bnw46k[i] == _norm_bn("সবাইকে") \
+                    and i >= 2 and _bnw46k[i-2:i] == [
+                        _norm_bn("সকলের"),
+                        _norm_bn("জন্য")]:
+                _flag46k(i, "",
+                         "সকলের জন্য মানেই সবাইকে; "
+                         "সবাইকে বাদ দিন।")
+            elif _bnw46k[i] == _norm_bn("কৃতজ্ঞতা") \
+                    and _bnw46k[i-1] in (
+                        _norm_bn("জানাচ্ছি"),
+                        _norm_bn("জানাই")) \
+                    and _norm_bn("ধন্যবাদ") in \
+                    _bnw46k[max(0, i-4):i]:
+                _flag46k(i, "",
+                         "ধন্যবাদ জানানো মানেই "
+                         "কৃতজ্ঞতা; একটি রাখুন।")
+            elif _bnw46k[i] == _norm_bn("সপরিবারে") \
+                    and any(x.startswith(
+                        _norm_bn("পরিবার"))
+                        for x in _bnw46k[max(0, i-4):i]):
+                _flag46k(i, "",
+                         "পরিবারকে বললেই সপরিবারে "
+                         "হয়ে যায়; একটি রাখুন।")
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
