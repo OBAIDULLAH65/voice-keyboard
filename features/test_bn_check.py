@@ -29471,3 +29471,49 @@ def test_round47t_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47u_legal_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was released on the bail.",
+                "She is out on the bail.",
+                "He sued against his partner.",
+                "They will sue against the company.",
+                "The court ordered for his release.",
+                "The judge ordered for the payment of compensation.",
+                "A complaint was lodged to the police.",
+                "He lodged a complaint to the police.",
+                "আদালত কোর্টে মামলা চলছে।",
+                "উকিল অ্যাডভোকেট এসেছেন।",
+                "মামলা কেসটি চলছে।",
+                "সাক্ষী উইটনেস এসেছেন।",
+                "চুক্তি অ্যাগ্রিমেন্ট হয়েছে।",
+                "হলফনামা অ্যাফিডেভিট দিয়েছেন।",
+                "জামিন বেইল পেয়েছেন।",
+                "অপরাধ ক্রাইম করেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was released on bail.",
+                "He signed on the bail bond.",
+                "He sued his partner for damages.",
+                "A case was filed against his partner.",
+                "The court ordered his release.",
+                "He ordered for lunch.",
+                "He ordered food for his family.",
+                "A complaint was lodged with the police.",
+                "He lodged a complaint with the police.",
+                "আদালতে মামলা চলছে।",
+                "কোর্টে মামলা চলছে।",
+                "উকিল এসেছেন।",
+                "অ্যাডভোকেট এসেছেন।",
+                "মামলাটি চলছে।",
+                "সাক্ষী এসেছেন।",
+                "চুক্তি হয়েছে।",
+                "হলফনামা দিয়েছেন।",
+                "জামিন পেয়েছেন।",
+                "অপরাধ করেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

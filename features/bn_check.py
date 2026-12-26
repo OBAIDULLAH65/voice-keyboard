@@ -46052,6 +46052,69 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47u legal cycle12: en released
+    # on the bail -> on bail (bail bond stays),
+    # sued against person -> sued person,
+    # court ordered for his release -> ordered
+    # his release (ordered for lunch stays),
+    # complaint lodged to the police -> with;
+    # bn legal synonym dup pairs.
+    _bn_pairs47u = set()
+    for _a, _b in (
+            ("আদালত", "কোর্ট"), ("উকিল", "অ্যাডভোকেট"),
+            ("মামলা", "কেস"), ("সাক্ষী", "উইটনেস"),
+            ("চুক্তি", "অ্যাগ্রিমেন্ট"),
+            ("হলফনামা", "অ্যাফিডেভিট"),
+            ("জামিন", "বেইল"), ("অপরাধ", "ক্রাইম")):
+        _bn_pairs47u.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47u.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "the" and pv == "on" \
+                    and nx == "bail" and nx2 not in (
+                    "bond", "amount", "money"):
+                _flag46t(i, "",
+                         "Released on bail হয়; "
+                         "on the bail নয়।")
+            elif lw == "against" and pv in (
+                    "sue", "sued", "sues", "suing") and nx:
+                _flag46t(i, "",
+                         "Sued his partner হয়; "
+                         "sued against নয়।")
+            elif lw == "for" and pv == "ordered" \
+                    and nx in ("his", "her", "their",
+                               "the") and nx2 in (
+                    "release", "compensation",
+                    "payment", "arrest", "removal",
+                    "restoration"):
+                _flag46t(i, "",
+                         "Ordered his release হয়; "
+                         "ordered for নয়।")
+            elif lw == "to" and nx in (
+                    "the", "police") and (
+                    pv == "lodged"
+                    or (pv == "complaint"
+                        and pv3 == "lodged")):
+                _flag46t(i, "at" if (nx2 == "police"
+                         and nx3 == "station") or (
+                         nx == "police" and nx2
+                         == "station") else "with",
+                         "Complaint lodged with the "
+                         "police হয়; to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
