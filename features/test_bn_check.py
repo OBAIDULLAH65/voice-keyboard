@@ -31205,3 +31205,40 @@ def test_round49a_business_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Anyways, we left early.",
+                "It happened on accident.",
+                "Descend down the stairs.",
+                "They ascended up the hill.",
+                "Please respond back soon.",
+                "Proceed forward please.",
+                "Repeat once again please.",
+                "Give a short summary.",
+                "The vote was completely "
+                "unanimous."):
+            assert c.check(bad), bad
+        for good in (
+                "Anyway, we left early.",
+                "It happened by accident.",
+                "Descend the stairs.",
+                "They ascended the hill.",
+                "Please respond soon.",
+                "Please refer back to page "
+                "five.",
+                "Continue on with the work.",
+                "He fell down.",
+                "It is the exact same book.",
+                "Each and every student came.",
+                "Give a summary.",
+                "The vote was unanimous.",
+                "বদন সুন্দর।",
+                "উদর ব্যথা করে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

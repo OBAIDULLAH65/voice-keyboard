@@ -8331,6 +8331,22 @@ WORDINESS = {
     "assures to": "promises to",
     "assured to": "promised to",
     "repeat again": "repeat",
+    # 49b small: informal/redundant forms (warning only;
+    # refer back / continue on / fell down are correct
+    # idioms and stay clean).
+    "anyways": "anyway",
+    "on accident": "by accident",
+    "descend down": "descend",
+    "descended down": "descended",
+    "ascend up": "ascend",
+    "ascended up": "ascended",
+    "respond back": "respond",
+    "responded back": "responded",
+    "proceed forward": "proceed",
+    "advance forward": "advance",
+    "repeat once again": "repeat",
+    "short summary": "summary",
+    "completely unanimous": "unanimous",
     "free gift": "gift",
     "past history": "history",
     "end result": "result",
