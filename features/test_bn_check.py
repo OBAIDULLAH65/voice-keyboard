@@ -28643,3 +28643,37 @@ def test_round46y_book_cycle11():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I depend from my parents.",
+                "He suffers of fever.",
+                "She is suffering of fever.",
+                "I agree to him.",
+                "We agreed to the teacher.",
+                "She apologized to the delay.",
+                "He apologised to his mistake.",
+                "She complained for the noise.",
+                "আলো আলোক ছড়িয়ে পড়ল।",
+                "শব্দ ধ্বনি শোনা যায়।",
+                "সুখ আনন্দে ভরে গেল মন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I depend on my parents.",
+                "He suffers from fever.",
+                "I agree with him.",
+                "We agreed to the plan.",
+                "I agree to help.",
+                "She apologized to him.",
+                "He apologised for his mistake.",
+                "She complained about the noise.",
+                "He complained of pain.",
+                "He complained for two hours.",
+                "আলোক ছড়িয়ে পড়ল।",
+                "গভীর নিদ্রা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
