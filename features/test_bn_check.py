@@ -28138,3 +28138,62 @@ def test_round46m_religious_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "But however, he refused to go.",
+                "So therefore, we left early.",
+                "If in case it rains, stay home.",
+                "The whole entire village came.",
+                "প্রথমে শুরুতে তিনি বললেন।",
+                "নতুন করে আবার শুরু করুন।",
+                "ধীরে ধীরে আস্তে হাঁটুন।",
+                "কেবল মাত্র দুজন বাকি।",
+                "হঠাৎ করে আচমকা বৃষ্টি এল।",
+                "সকালবেলা ভোরে উঠুন।",
+                "বিগত গত বছর তিনি এসেছিলেন।",
+                "আসন্ন আগামী সপ্তাহে পরীক্ষা।",
+                "নিচে নিম্নে নাম লিখুন।",
+                "ভিতরে অভ্যন্তরে প্রবেশ করুন।",
+                "পাশে পার্শ্বে বসুন।",
+                "মাঝে মধ্যখানে দাঁড়ান।",
+                "মনোযোগ সহকারে মন দিয়ে শুনুন।",
+                "আনন্দের সাথে আনন্দিত হয়ে জানাচ্ছি।",
+                # fresh variants
+                "The entire whole team agreed.",
+                "শুরুতে প্রথমে নাম বলুন।",
+                "মাত্র কেবল একজন বাকি।",
+                "গত বিগত দিনের কথা মনে পড়ে।",
+                "মধ্যে মাঝখানে বসুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "However, he refused to go.",
+                "Therefore, we left early.",
+                "In case it rains, stay home.",
+                "If it rains, stay home.",
+                "The whole village came.",
+                "The entire village came.",
+                "This is an advance warning.",
+                "Each and every student must come.",
+                "প্রথমে তিনি বললেন।",
+                "নতুন করে শুরু করুন।",
+                "আবার শুরু করুন।",
+                "ধীরে ধীরে হাঁটুন।",
+                "কেবল দুজন বাকি।",
+                "হঠাৎ করে বৃষ্টি এল।",
+                "সকালবেলা উঠুন।",
+                "গত বছর তিনি এসেছিলেন।",
+                "আগামী সপ্তাহে পরীক্ষা।",
+                "নিচে নাম লিখুন।",
+                "ভিতরে প্রবেশ করুন।",
+                "পাশে বসুন।",
+                "মাঝে দাঁড়ান।",
+                "মন দিয়ে শুনুন।",
+                "আনন্দের সাথে জানাচ্ছি।",
+                "আজকের দিনে সভা হবে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

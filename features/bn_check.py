@@ -43790,6 +43790,106 @@ def _teaching_23z_issues(text, tokens):
             _keep44w.append(_iss)
     issues = _keep44w
 
+    # --- round 46n SMALL: en but however / so
+    # therefore / if in case / whole entire double
+    # connectors; bn prothome shurute, notun kore
+    # abar, dhire dhire aste, kebol matro, hothat
+    # kore achomka, sokalbela bhore, bigoto goto,
+    # asonno agami, niche nimne, bhitore
+    # obhyontore, pashe parshwe, majhe modhyokhane,
+    # monojog sohokare mon diye, anonder sathe
+    # anondito hoye redundancy.
+    _lw46n = [x.lower() for x in words]
+    _bnw46n = [_norm_bn(x) for x in words]
+    def _flag46n(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        if lang == "en":
+            pv, lw = _lw46n[i-1], _lw46n[i]
+            if (pv, lw) in (("but", "however"),
+                            ("so", "therefore"),
+                            ("whole", "entire"),
+                            ("entire", "whole")):
+                _flag46n(i, "",
+                         "One connector is enough; "
+                         "drop the second.")
+            elif (pv, lw) == ("in", "case") and \
+                    _lw46n[i-2] == "if" if i >= 2 else False:
+                _flag46n(i - 1, "",
+                         "Say if it rains, or in case "
+                         "it rains; not both.")
+                _flag46n(i, "",
+                         "Say if it rains, or in case "
+                         "it rains; not both.")
+        elif lang == "bn":
+            _pv46n, _lw46nbn = _bnw46n[i-1], _bnw46n[i]
+            _pairs46n = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("প্রথমে", "শুরুতে"),
+                    ("শুরুতে", "প্রথমে"),
+                    ("কেবল", "মাত্র"),
+                    ("মাত্র", "কেবল"),
+                    ("সকালবেলা", "ভোরে"),
+                    ("ভোরবেলা", "সকালে"),
+                    ("বিগত", "গত"),
+                    ("গত", "বিগত"),
+                    ("আসন্ন", "আগামী"),
+                    ("আগামী", "আসন্ন"),
+                    ("নিচে", "নিম্নে"),
+                    ("ভিতরে", "অভ্যন্তরে"),
+                    ("পাশে", "পার্শ্বে"),
+                    ("মাঝে", "মধ্যখানে"),
+                    ("মধ্যে", "মাঝখানে")) ]
+            _seq46n = _bnw46n[max(0, i-3):i+1]
+            def _has46n(*seq):
+                q = [_norm_bn(x) for x in seq]
+                return any(_seq46n[k:k+len(q)] == q
+                           for k in range(
+                               len(_seq46n)-len(q)+1))
+            if (_pv46n, _lw46nbn) in _pairs46n:
+                _flag46n(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif _lw46nbn == _norm_bn("আবার") and \
+                    _has46n("নতুন", "করে"):
+                _flag46n(i, "",
+                         "নতুন করে মানেই আবার; "
+                         "একটি রাখুন।")
+            elif _lw46nbn == _norm_bn("আস্তে") and \
+                    _has46n("ধীরে", "ধীরে"):
+                _flag46n(i, "",
+                         "ধীরে ধীরে মানেই আস্তে; "
+                         "একটি রাখুন।")
+            elif _lw46nbn == _norm_bn("আচমকা") and \
+                    _has46n("হঠাৎ", "করে"):
+                _flag46n(i, "",
+                         "হঠাৎ করে মানেই আচমকা; "
+                         "একটি রাখুন।")
+            elif _lw46nbn == _norm_bn("দিয়ে") and \
+                    _pv46n == _norm_bn("মন") and \
+                    _has46n("মনোযোগ", "সহকারে"):
+                _flag46n(i - 1, "",
+                         "মনোযোগ সহকারে মানেই মন "
+                         "দিয়ে; একটি রাখুন।")
+                _flag46n(i, "",
+                         "মনোযোগ সহকারে মানেই মন "
+                         "দিয়ে; একটি রাখুন।")
+            elif _lw46nbn == _norm_bn("হয়ে") and \
+                    _pv46n == _norm_bn("আনন্দিত") and \
+                    _has46n("আনন্দের", "সাথে"):
+                _flag46n(i - 1, "",
+                         "আনন্দের সাথে মানেই আনন্দিত "
+                         "হয়ে; একটি রাখুন।")
+                _flag46n(i, "",
+                         "আনন্দের সাথে মানেই আনন্দিত "
+                         "হয়ে; একটি রাখুন।")
     return issues
 
 
