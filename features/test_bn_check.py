@@ -31591,3 +31591,57 @@ def test_round49h_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49i_legal_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "The court passed order against "
+                "the accused.",
+                "The court issued notice to him.",
+                "He filed suit for damages.",
+                "He filed petition before the "
+                "court.",
+                "The agreement was made between "
+                "both the parties.",
+                "He was released on bail bond.",
+                "This deed is made on the day of "
+                "5 May 2026.",
+                "সাজা-শাস্তি পেল।",
+                "জেলখানা-কারাগারে গেল।"):
+            assert c.check(bad), bad
+        for good in (
+                "The court passed an order "
+                "against the accused.",
+                "The court issued a notice to him.",
+                "He filed a suit for damages.",
+                "He filed case papers yesterday.",
+                "He passed the order form to him.",
+                "Both the parties agreed.",
+                "The agreement was made between "
+                "both parties.",
+                "He was released on bail.",
+                "He was released on a bail bond.",
+                "He signed on the bail bond.",
+                "This deed is made on 5 May 2026.",
+                "On the day of the hearing, he "
+                "came.",
+                "সাজা পেল।",
+                "কারাগারে গেল।",
+                "আইন-কানুন মানতে হবে।",
+                "The plaintiff filed a suit "
+                "against the defendant. The court "
+                "issued a notice to both parties. "
+                "On the day of the hearing, the "
+                "witness gave evidence in court. "
+                "The judge passed an order and "
+                "the accused was released on bail.",
+                "বাদী আদালতে মামলা দায়ের করলেন। "
+                "আদালত উভয় পক্ষকে নোটিশ দিলেন। "
+                "শুনানির দিন সাক্ষী আদালতে হাজির "
+                "হলেন। বিচারক রায় দিলেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -50203,6 +50203,86 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 49i LEGAL cycle14 big-writing:
+    # court passed/issued order/notice -> an/a,
+    # filed suit/case/petition/appeal -> a,
+    # between both the parties -> drop the,
+    # released on bail bond -> on bail,
+    # on the day of 5 May -> on 5 May;
+    # bn dup pairs judge/crime/punishment/
+    # sentence/prison loans+synonyms.
+    _bn_pairs49i = set()
+    for _a, _b in (("বিচারক", "জজ"),
+                   ("অপরাধ", "ক্রাইম"),
+                   ("শাস্তি", "পানিশমেন্ট"),
+                   ("সাজা", "শাস্তি"),
+                   ("জেলখানা", "কারাগার")):
+        _bn_pairs49i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49i.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("order", "notice", "decree") \
+                    and pv in ("passed", "issued") \
+                    and nx not in ("form", "sheet",
+                                   "copy", "book",
+                                   "papers"):
+                _flag46t(i, ("an " if lw == "order"
+                             else "a ") + lw,
+                         "Passed/issued a/an " +
+                         lw + " হয়।")
+            elif lw in ("suit", "case", "petition",
+                        "appeal") and pv == "filed" \
+                    and nx in ("against", "for",
+                               "in", "to", "before",
+                               "under", ""):
+                _flag46t(i, "a " + lw,
+                         "Filed a " + lw + " হয়।")
+            elif lw == "the" and pv == "both" \
+                    and pv2 == "between" \
+                    and nx in ("parties", "sides"):
+                _flag46t(i, "",
+                         "Between both parties "
+                         "হয়; the লাগবে না।")
+            elif lw == "bond" and pv == "bail" \
+                    and pv2 == "on":
+                _flag46t(i, "",
+                         "On bail হয়; bond "
+                         "লাগবে না।")
+            elif lw == "on" and nx == "the" \
+                    and nx2 == "day" \
+                    and i + 4 < len(words) \
+                    and _lw[i+3] == "of" \
+                    and (_lw[i+4][:1].isdigit()
+                         or _lw[i+4] in (
+                             "january", "february",
+                             "march", "april", "may",
+                             "june", "july", "august",
+                             "september", "october",
+                             "november",
+                             "december")):
+                _t2 = tokens[i+3]
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en", ["on"],
+                        severity="warning",
+                        explanation="On 5 May হয়; "
+                        "the day of লাগবে না।"))
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49i
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
