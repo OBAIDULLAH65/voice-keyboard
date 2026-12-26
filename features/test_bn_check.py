@@ -28677,3 +28677,36 @@ def test_round46z_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47a_legal_cycle11():
+    c = get_checker()
+    try:
+        for bad in (
+                "The court sentenced him for death.",
+                "She was sentenced for life imprisonment.",
+                "He signed on the agreement.",
+                "Please sign on this form.",
+                "আসামি অভিযুক্ত ব্যক্তি হাজির হলো।",
+                "বিচারক জজ রায় দিলেন।",
+                "উকিল আইনজীবী যুক্তি দিলেন।",
+                "শাস্তি দণ্ড দেওয়া হলো।",
+                "হলফ শপথ করে বললেন।",
+                "অভিযোগ নালিশ দায়ের করা হলো।",
+                "রায় ফয়সালা ঘোষণা করা হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "The court sentenced him to death.",
+                "He was sentenced for five years.",
+                "He signed the agreement.",
+                "He signed on behalf of the company.",
+                "Sign on the dotted line.",
+                "আইন কানুন মেনে চলুন।",
+                "মামলা মোকদ্দমা চলছে।",
+                "সাক্ষী সাবুদ হাজির করা হলো।",
+                "আদালতে বিচারক রায় দিলেন।",
+                "আসামিকে জামিনে মুক্তি দেওয়া হলো।",
+                "উকিল সাহেব যুক্তি দিলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
