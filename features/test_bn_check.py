@@ -27739,3 +27739,50 @@ def test_round46g_legal_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Write a brief summary of it.",
+                "Mix together the flour and water.",
+                "During the period of time he waited.",
+                "অতীত ইতিহাস তিনি জানেন না।",
+                "এটি বিনামূল্যে ফ্রি উপহার।",
+                "সংক্ষেপে সারসংক্ষেপ লিখুন।",
+                "সারসংক্ষেপ সংক্ষেপে লিখুন।",
+                "চূড়ান্ত শেষ সিদ্ধান্ত জানান।",
+                "শেষ চূড়ান্ত সিদ্ধান্ত জানান।",
+                "হঠাৎ আকস্মিক বৃষ্টি নামল।",
+                "নিয়মিত রোজ ব্যায়াম করুন।",
+                # fresh variants
+                "Give brief summaries of both reports.",
+                "Blend together the two colours.",
+                "She mixed together the spices.",
+                "A short period of time passed.",
+                "ফ্রি বিনামূল্যে টিকিট পাবেন।",
+                "আকস্মিক হঠাৎ শব্দ হলো।",
+                "রোজ নিয়মিত হাঁটুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Write a summary of it.",
+                "Write a brief report on it.",
+                "Mix the flour and water.",
+                "Together we mixed the flour.",
+                "During that period he waited.",
+                "Give me some time.",
+                "ইতিহাস তিনি জানেন।",
+                "অতীত কথা মনে পড়ে।",
+                "বিনামূল্যে উপহার দেওয়া হবে।",
+                "সংক্ষেপে লিখুন।",
+                "সারসংক্ষেপ লিখুন।",
+                "চূড়ান্ত সিদ্ধান্ত জানান।",
+                "শেষ সিদ্ধান্ত জানান।",
+                "হঠাৎ বৃষ্টি নামল।",
+                "আকস্মিক বৃষ্টি নামল।",
+                "নিয়মিত ব্যায়াম করুন।",
+                "রোজ ব্যায়াম করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
