@@ -7465,6 +7465,20 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("access", "of"): "to", ("impact", "to"): "on",
     ("influence", "to"): "on",
     ("increase", "of"): "in", ("decrease", "of"): "in",
+    # Round 50d small: satisfied/pleased/happy/
+    # dissatisfied/annoyed/angry of -> with (proud/
+    # tired/afraid of stay; glad of is idiomatic,
+    # content of is a noun phrase, both excluded);
+    # doubtful/certain/sure for -> of.
+    ("satisfied", "of"): "with",
+    ("pleased", "of"): "with",
+    ("dissatisfied", "of"): "with",
+    ("happy", "of"): "with",
+    ("annoyed", "of"): "with",
+    ("angry", "of"): "with",
+    ("doubtful", "for"): "of",
+    ("certain", "for"): "of",
+    # sure for excluded: make sure for tomorrow.
 }
 # --- English homophone / tense / ESL rules (deep probe v2) -------
 # All guarded: only fire in contexts where the correction is safe.
@@ -50965,7 +50979,7 @@ def _teaching_23z_issues(text, tokens):
                       "swimming", "hunting",
                       "camping", "hiking",
                       "jogging", "sightseeing") \
-                    and pv == "to" and pv2 in (
+                    and pv in ("to", "for") and pv2 in (
                         "go", "goes", "going", "went",
                         "gone", "come", "comes",
                         "coming", "came") \
@@ -50973,10 +50987,13 @@ def _teaching_23z_issues(text, tokens):
                         "pool", "mall", "centre",
                         "center", "trip", "tour",
                         "area", "zone", "street",
-                        "district", "complex"):
+                        "district", "complex",
+                        "lesson", "lessons", "class",
+                        "classes", "competition",
+                        "gear", "equipment"):
                 _flag46t(i-1, "",
                          "Go shopping হয়; "
-                         "to নয়।")
+                         "to/for নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49r
                 for _x in _forms47q(_bnw[i-1])
@@ -51736,6 +51753,22 @@ def _teaching_23z_issues(text, tokens):
                          "witness ব্যক্তি।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50c
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50d small: bn dup ডাক্তার-ডক্টর
+    # (en satisfied of / doubtful for / go for
+    # shopping taught in map + 49r extension).
+    _bn_pairs50d = set()
+    for _a, _b in (("ডাক্তার", "ডক্টর"),):
+        _bn_pairs50d.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50d.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50d
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

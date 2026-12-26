@@ -32531,3 +32531,46 @@ def test_round50c_legal_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am satisfied of the result.",
+                "She is pleased of the gift.",
+                "We are happy of the news.",
+                "He is dissatisfied of the service.",
+                "She is annoyed of the noise.",
+                "He is angry of his brother.",
+                "I am doubtful for his honesty.",
+                "She is certain for the result.",
+                "I am going for shopping.",
+                "They went for swimming.",
+                "She goes for jogging daily.",
+                "We went for fishing yesterday.",
+                "ডাক্তার-ডক্টর এলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I am satisfied with the result.",
+                "She is pleased with the gift.",
+                "We are happy with the news.",
+                "He is proud of his son.",
+                "I am tired of work.",
+                "She is afraid of dogs.",
+                "He was glad of the chance.",
+                "The content of the book is good.",
+                "Make sure for tomorrow.",
+                "I am certain of the result.",
+                "She is sure of success.",
+                "I am going shopping.",
+                "She is going for a walk.",
+                "They went for a swim.",
+                "He is going to swimming lessons.",
+                "Thank you for shopping with us.",
+                "ডাক্তার এলেন।",
+                "ডক্টর এলেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
