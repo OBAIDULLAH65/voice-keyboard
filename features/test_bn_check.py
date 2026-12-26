@@ -30422,3 +30422,51 @@ def test_round48l_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48m_book_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "The author narrates about the story.",
+                "She described about the village.",
+                "On page number five, it begins.",
+                "He read the novel by one sitting.",
+                "The story is based on a true "
+                "incident happened in 1971.",
+                "He wrote a poetry.",
+                "পৃষ্ঠা পেজ নম্বর পাঁচ।",
+                "সংস্করণ এডিশন নতুন।",
+                "প্রচ্ছদ কভার সুন্দর।",
+                "চরিত্র ক্যারেক্টারটি ভালো।",
+                "ভূমিকা প্রিফেস লিখেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The author narrates the story.",
+                "She described the village.",
+                "On page five, it begins.",
+                "The page number is five.",
+                "He read the novel in one sitting.",
+                "The incident happened in 1971.",
+                "The story is based on a true "
+                "incident that happened in 1971.",
+                "He wrote a poem.",
+                "She wrote a poetry book.",
+                "The old man sat by the river and "
+                "watched the boats go by. He had "
+                "lived in the village all his life, "
+                "and every morning he walked to "
+                "the ghat with his grandson.",
+                "পৃষ্ঠা পাঁচ।", "পেজ পাঁচ।",
+                "সংস্করণ নতুন।", "এডিশন নতুন।",
+                "প্রচ্ছদ সুন্দর।", "কভার সুন্দর।",
+                "গল্পের কাহিনি সুন্দর।",
+                "চরিত্রটি ভালো।",
+                "ক্যারেক্টারটি ভালো।",
+                "ভূমিকা লিখেছেন।",
+                "বুড়ো মানুষটি নদীর ধারে বসে নৌকা "
+                "দেখতেন। তিনি সারাজীবন এই গ্রামে "
+                "ছিলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

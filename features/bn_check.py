@@ -48089,6 +48089,72 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48m book cycle13 big-writing: en
+    # narrate/describe about->drop about, page
+    # number five->page five (page number is five
+    # stays), by one sitting->in, based on a true
+    # incident happened->that happened (the
+    # incident happened stays), a poetry at end->
+    # a poem (a poetry book stays); bn book dups.
+    _bn_pairs48m = set()
+    for _a, _b in (
+            ("পৃষ্ঠা", "পেজ"), ("সংস্করণ", "এডিশন"),
+            ("প্রচ্ছদ", "কভার"),
+            ("চরিত্র", "ক্যারেক্টার"),
+            ("ভূমিকা", "প্রিফেস")):
+        _bn_pairs48m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48m.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "about" and pv in (
+                    "narrate", "narrates", "narrated",
+                    "narrating", "describe",
+                    "describes", "described",
+                    "describing"):
+                _flag46t(i, "",
+                         "Narrate/describe the story "
+                         "হয়; about বাড়তি।")
+            elif lw == "number" and pv == "page" \
+                    and nx in (
+                        "one", "two", "three", "four",
+                        "five", "six", "seven",
+                        "eight", "nine", "ten",
+                        "eleven", "twelve", "twenty",
+                        "thirty", "forty", "fifty",
+                        "hundred"):
+                _flag46t(i, "",
+                         "On page five হয়; number "
+                         "বাড়তি।")
+            elif lw == "by" and nx == "one" \
+                    and i+2 < len(words) \
+                    and _lw[i+2] == "sitting":
+                _flag46t(i, "in",
+                         "In one sitting হয়; by নয়।")
+            elif lw == "happened" and pv in (
+                    "incident", "event") and any(
+                    _lw[j] == "based"
+                    for j in range(max(0, i-6), i)):
+                _flag46t(i, "that happened",
+                         "Based on an incident that "
+                         "happened হয়।")
+            elif lw == "poetry" and pv in (
+                    "a", "an") and (
+                    i+1 >= len(words)
+                    or text[en:tokens[i+1][1]]
+                    .strip() not in ("",)):
+                _flag46t(i, "poem",
+                         "A poem হয়; a poetry নয় "
+                         "(poetry book ঠিক)।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48m
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
