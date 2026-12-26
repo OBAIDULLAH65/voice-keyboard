@@ -45770,6 +45770,96 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47p small: en until-unless,
+    # half/most of + uncountable + are/were,
+    # numeral first/last order, man-of-word
+    # idioms, picture in the wall, at present
+    # time, in nowadays; bn synonym dup pairs
+    # (idiomatic sohoj-sorol/bhul-truti stay).
+    _bn_pairs47p = set()
+    for _a, _b in (
+            ("সঠিক", "ঠিক"), ("সব", "সকল"),
+            ("অনেক", "প্রচুর"), ("বেশি", "অধিক"),
+            ("নতুন", "নবীন"), ("পুরনো", "প্রাচীন"),
+            ("বড়", "বিশাল")):
+        _bn_pairs47p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47p.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc47p = {"work", "water", "money", "time",
+               "information", "food", "land", "rice",
+               "milk", "sugar", "traffic", "furniture",
+               "equipment", "knowledge", "progress"}
+    _num47p = {"two", "three", "four", "five",
+               "six", "seven", "eight", "nine", "ten"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "until" and (nx == "unless"
+                                  or pv == "unless"):
+                _flag46t(i, "",
+                         "Until unless নয়; "
+                         "শুধু unless হয়।")
+            elif lw in ("half", "most") and nx == "of" \
+                    and nx2 == "the" and nx3 in _unc47p \
+                    and i+4 < len(words) and \
+                    _lw[i+4] in ("are", "were"):
+                _flag46t(i+4,
+                         "is" if _lw[i+4] == "are"
+                         else "was",
+                         "Half/most of the + "
+                         "uncountable-এ is/was হয়।")
+            elif lw in _num47p and nx in (
+                    "first", "last"):
+                _flag46t(i, nx + " " + lw,
+                         "Two first নয়; "
+                         "first two হয়।")
+            elif lw == "words" and (
+                    (pv in ("his", "her", "my",
+                            "your", "their")
+                     and pv2 in ("kept", "keep",
+                                 "keeps", "broke",
+                                 "break", "breaks"))
+                    or (pv in ("his", "her", "my",
+                               "your", "their")
+                        and pv2 == "to")):
+                _flag46t(i, "word",
+                         "Kept/true to his word হয়; "
+                         "words নয়।")
+            elif lw == "a" and pv == "of" and \
+                    pv2 == "man" and nx == "word":
+                _flag46t(i, "his",
+                         "Man of his word হয়; "
+                         "of a word নয়।")
+            elif lw == "in" and nx == "the" and \
+                    nx2 == "wall" and pv in (
+                    "is", "are", "was", "were",
+                    "hangs", "hanging") and pv2 in (
+                    "picture", "photo", "photograph",
+                    "painting", "poster", "clock",
+                    "mirror", "portrait"):
+                _flag46t(i, "on",
+                         "Picture on the wall হয়; "
+                         "in নয়।")
+            elif lw == "time" and pv == "present" \
+                    and pv2 == "at":
+                _flag46t(i, "",
+                         "At present হয়; "
+                         "at present time নয়।")
+            elif lw == "in" and nx == "nowadays":
+                _flag46t(i, "",
+                         "Nowadays হয়; "
+                         "in nowadays নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47p
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
