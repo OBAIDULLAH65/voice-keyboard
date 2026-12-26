@@ -27947,3 +27947,64 @@ def test_round46j_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46k_personal_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "I hope you are doing good.",
+                "He is doing good now.",
+                "RSVP please reply to confirm.",
+                "RSVP reply by Friday.",
+                "My date of birth is on 5 May 1998.",
+                "I know English, Bengali languages.",
+                "She speaks Hindi and Urdu languages.",
+                "I will give my best efforts.",
+                "Thanking you in anticipation.",
+                "I miss you very much a lot.",
+                "Give my regards to your parents family.",
+                "আমি ভালো আছি আল্লাহর রহমতে দয়ায়।",
+                "তুমি আমার প্রিয়তম সবচেয়ে প্রিয় বন্ধু।",
+                "আপনার উপস্থিতি কাম্য কামনা করি।",
+                "আমি তোমাকে খুবই অনেক মিস করি।",
+                "শুভেচ্ছা রইল সকলের জন্য সবাইকে।",
+                "আন্তরিক ধন্যবাদ জানাচ্ছি কৃতজ্ঞতা সহ।",
+                "ঈদের শুভেচ্ছা তোমার পরিবারকে সপরিবারে।",
+                # fresh variants
+                "We are doing good today.",
+                "Her date of birth is on 2 June 2000.",
+                "He reads Arabic, French languages.",
+                "She did her best efforts.",
+                "আল্লাহর দয়ায় রহমতে ভালো আছি।",
+                "অনেক খুবই ভালো লাগল।"):
+            assert c.check(bad), bad
+        for good in (
+                "I hope you are doing well.",
+                "He is doing good work.",
+                "She is doing good in the world.",
+                "Please do what is necessary.",
+                "Please do the needful.",
+                "Please reply to confirm.",
+                "RSVP by Friday.",
+                "My date of birth is 5 May 1998.",
+                "My birthday is on 5 May.",
+                "I know English and Bengali.",
+                "I know three languages.",
+                "I will give my best effort.",
+                "Thank you in anticipation.",
+                "Thanking you for the gift, she smiled.",
+                "I miss you very much.",
+                "I miss you a lot.",
+                "Give my regards to your parents and family.",
+                "আমি ভালো আছি আল্লাহর রহমতে।",
+                "তুমি আমার সবচেয়ে প্রিয় বন্ধু।",
+                "আপনার উপস্থিতি একান্ত কাম্য।",
+                "আমি তোমাকে খুবই মিস করি।",
+                "শুভেচ্ছা রইল সকলের জন্য।",
+                "আন্তরিক ধন্যবাদ জানাচ্ছি।",
+                "ঈদের শুভেচ্ছা তোমাকে ও তোমার পরিবারকে।",
+                "সপরিবারে আমন্ত্রণ জানাচ্ছি।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
