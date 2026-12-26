@@ -28461,3 +28461,49 @@ def test_round46s_business_cycle11():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The result is are good.",
+                "He is was present.",
+                "They are were absent.",
+                "I am is a student.",
+                "Three peoples came to office.",
+                "Five peoples were hurt.",
+                "Who did you give it to whom?",
+                "সে সদা সর্বদা হাসে।",
+                "তিনি সর্বদা সদা সত্য বলেন।",
+                "আমি কখনই কখনো ভুলবো না।",
+                "বইটা কাছে নিকটে আছে।",
+                "সে বাইরে বহির্ভাগে দাঁড়িয়ে আছে।",
+                "তিনি প্রায় কাছাকাছি এসে গেছেন।",
+                "সে প্রায়ই প্রায়শই আসে।",
+                "সে তখন সেই সময়ে ছিল না।",
+                "সেই সময়ে তখন বৃষ্টি হচ্ছিল।",
+                "আমি মাঝেমধ্যে মাঝে মাঝে যাই।"):
+            assert c.check(bad), bad
+        for good in (
+                "The result is good.",
+                "He was present.",
+                "They were absent.",
+                "I am a student.",
+                "The peoples of the world united.",
+                "Three people came to office.",
+                "Who did you give it to?",
+                "Whom did you give it to?",
+                "সে সর্বদা হাসে।",
+                "আমি কখনই ভুলবো না।",
+                "বইটা কাছে আছে।",
+                "নিকটে একটি দোকান আছে।",
+                "তিনি প্রায় এসে গেছেন।",
+                "সে প্রায়ই আসে।",
+                "প্রায়শই সে দেরি করে।",
+                "সেই সময়ে বৃষ্টি হচ্ছিল।",
+                "আমি মাঝেমধ্যে যাই।",
+                "আমি মাঝে মাঝে যাই।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

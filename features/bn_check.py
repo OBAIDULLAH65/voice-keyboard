@@ -44336,6 +44336,71 @@ def _teaching_23z_issues(text, tokens):
                     for j in range(max(0, i-3), i)):
                 _flag46s(i, "",
                          "সংযুক্ত দুবার বলা হয়েছে।")
+    # --- round 46t SMALL: en double be-verb, numeral+
+    # peoples, who...to whom; bn synonym pairs.
+    _lw = [x.lower() for x in words]
+    _bnw = [_norm_bn(x) for x in words]
+    def _flag46t(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    _bn_pairs46t = set()
+    for _a, _b in (
+            ("সদা", "সর্বদা"), ("সদাই", "সর্বদাই"),
+            ("কখনো", "কখনই"), ("কাছে", "নিকটে"),
+            ("বাইরে", "বহির্ভাগে"),
+            ("প্রায়", "কাছাকাছি"),
+            ("প্রায়", "প্রায়শই"),
+            ("প্রায়ই", "প্রায়শই")):
+        _bn_pairs46t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs46t.add((_norm_bn(_b), _norm_bn(_a)))
+    _be46t = ("am", "is", "are", "was", "were")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in _be46t and pv in _be46t \
+                    and lw != pv and nx != "and":
+                _flag46t(i, "",
+                         "Two be-verbs together; "
+                         "keep one.")
+            elif lw == "peoples" and pv in (
+                    "two", "three", "four", "five",
+                    "six", "seven", "eight", "nine",
+                    "ten", "many", "few", "several"):
+                _flag46t(i, "people",
+                         "Two people, not peoples "
+                         "(peoples = nations).")
+            elif lw in ("who", "whom") and pv == "to" \
+                    and _lw[0] in ("who", "whom") and i > 2:
+                _flag46t(i, "",
+                         "Who did you give it to? "
+                         "Second who/whom is extra.")
+        elif lang == "bn":
+            bw = _bnw[i]
+            pb = _bnw[i-1] if i else ""
+            nb = _bnw[i+1] if i+1 < len(words) else ""
+            if i and (pb, bw) in _bn_pairs46t:
+                _flag46t(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif bw == _norm_bn("তখন") and (
+                    (nb == _norm_bn("সেই") and i+2 < len(words)
+                     and _bnw[i+2] == _norm_bn("সময়ে"))
+                    or (i >= 2 and pb == _norm_bn("সময়ে")
+                        and _bnw[i-2] == _norm_bn("সেই"))):
+                _flag46t(i, "",
+                         "তখন আর সেই সময়ে একই "
+                         "অর্থ; একটি রাখুন।")
+            elif bw == _norm_bn("মাঝেমধ্যে") and \
+                    nb == _norm_bn("মাঝে"):
+                _flag46t(i, "",
+                         "মাঝেমধ্যে আর মাঝে মাঝে "
+                         "একই অর্থ; একটি রাখুন।")
     return issues
 
 
