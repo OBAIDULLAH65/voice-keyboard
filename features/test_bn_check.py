@@ -27874,3 +27874,76 @@ def test_round46i_medical_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "It was a sudden surprise for us.",
+                "Past experience helps a lot.",
+                "She returned the book back.",
+                "He whispered softly to her.",
+                "She shouted loudly at him.",
+                "He is the sole only owner.",
+                "She exited out of the hall.",
+                "The plane landed down safely.",
+                "সকল সবাই এসেছে।",
+                "প্রত্যেক সব ছাত্র এসেছে।",
+                "শেষ পরিণতি ভালো হলো।",
+                "তিনি বিনা খরচে ফ্রি পেলেন।",
+                "সকালে ভোরে উঠুন।",
+                "একমাত্র শুধু তিনিই জানেন।",
+                "তারা দুজন উভয়েই এলো।",
+                "প্রায় আনুমানিক দশজন এলো।",
+                "রাতে নিশীথে ঘুম ভাঙল।",
+                # fresh variants
+                "Sudden surprises awaited them.",
+                "Please return my pen back.",
+                "She is whispering softly now.",
+                "The only sole heir came.",
+                "সবাই সকল উপস্থিত ছিল।",
+                "ভোরে সকালে হাঁটুন।",
+                "শুধু একমাত্র আপনিই পারবেন।",
+                "আনুমানিক প্রায় বিশজন এলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Each and every student came.",
+                "Every student came.",
+                "Each student came.",
+                "It was a surprise for us.",
+                "A sudden change came.",
+                "Experience helps a lot.",
+                "Past events help us learn.",
+                "She returned the book.",
+                "She gave the book back.",
+                "Plan ahead for tomorrow.",
+                "We must plan for tomorrow.",
+                "Look ahead carefully.",
+                "He whispered to her.",
+                "She spoke softly to him.",
+                "She shouted at him.",
+                "He spoke loudly to them.",
+                "He is the sole owner.",
+                "He is the only owner.",
+                "She exited the hall.",
+                "She went out of the hall.",
+                "The plane landed safely.",
+                "সবাই এসেছে।",
+                "সকল ছাত্র এসেছে।",
+                "প্রত্যেক ছাত্র এসেছে।",
+                "পরিণতি ভালো হলো।",
+                "শেষ ফল ভালো হলো।",
+                "তিনি ফ্রি পেলেন।",
+                "বিনা খরচে পেলেন।",
+                "সকালে উঠুন।",
+                "ভোরে উঠুন।",
+                "শুধু তিনিই জানেন।",
+                "একমাত্র তিনিই জানেন।",
+                "তারা দুজনেই এলো।",
+                "প্রায় দশজন এলো।",
+                "আনুমানিক দশজন এলো।",
+                "রাতে ঘুম ভাঙল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
