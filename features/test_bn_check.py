@@ -29636,3 +29636,65 @@ def test_round47w_medical_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She joined in the meeting.",
+                "He joined in the training.",
+                "Please on the fan.",
+                "Please off the light.",
+                "Kindly on the television.",
+                "Please make my photo.",
+                "He made her picture.",
+                "He did suicide.",
+                "She committed a mistake.",
+                "She gave a visit to our house.",
+                "I have a doubt in this sum.",
+                "He is suffer from fever.",
+                "The patient cured quickly.",
+                "হাতি হস্তী বড়।",
+                "ময়ূর শিখী নাচে।",
+                "কোকিল পিক ডাকে।",
+                "সাপ সর্প বিষধর।",
+                "ব্যাঙ মণ্ডূক লাফায়।",
+                "কচ্ছপ কূর্ম ধীর।",
+                "কুমির মকর জলে থাকে।",
+                "খরগোশ শশক লাফায়।",
+                "শিয়াল শৃগাল ডাকে।",
+                "কুকুর সারমেয় পোষা।",
+                "ছাগল অজ ঘাস খায়।",
+                "ভেড়া মেষ চরে।",
+                "শত্রু অরি দূরে।",
+                "নদী তটিনী বয়ে যায়।"):
+            assert c.check(bad), bad
+        for good in (
+                "He passed in English.",
+                "He passed in January.",
+                "She joined the meeting.",
+                "Join in the singing.",
+                "Turn on the fan.",
+                "Put on the light.",
+                "Please turn off the light.",
+                "He works on the computer.",
+                "Please take my photo.",
+                "He committed suicide.",
+                "She made a mistake.",
+                "He committed a crime.",
+                "She paid a visit to our house.",
+                "No doubt in my mind.",
+                "I have a doubt about this sum.",
+                "He is suffering from fever.",
+                "The patient recovered quickly.",
+                "The doctor cured the patient.",
+                "The patient was cured.",
+                "ভ্রমর গুঞ্জন করে।",
+                "গাভী ঘাস খায়।",
+                "হস্তী বড়।",
+                "সর্প বিষধর।",
+                "তটিনী বয়ে যায়।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

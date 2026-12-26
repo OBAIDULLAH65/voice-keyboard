@@ -46403,6 +46403,130 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47x small: en joined in meeting, please on/off the fan,
+    # make my photo, did suicide / committed a
+    # mistake, gave a visit, doubt in this sum,
+    # is suffer, patient cured; bn animal
+    # synonym dup pairs. Correct text stays
+    # clean (passed in January, join in the
+    # singing, turn/put on, no doubt in my
+    # mind, committed a crime, doctor cured).
+    _bn_pairs47x = set()
+    for _a, _b in (
+            ("হাতি", "হস্তী"), ("ময়ূর", "শিখী"),
+            ("কোকিল", "পিক"), ("সাপ", "সর্প"),
+            ("ব্যাঙ", "মণ্ডূক"), ("কচ্ছপ", "কূর্ম"),
+            ("কুমির", "মকর"), ("খরগোশ", "শশক"),
+            ("শিয়াল", "শৃগাল"),
+            ("কুকুর", "সারমেয়"), ("ছাগল", "অজ"),
+            ("ভেড়া", "মেষ"), ("শত্রু", "অরি"),
+            ("নদী", "তটিনী")):
+        _bn_pairs47x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47x.add((_norm_bn(_b), _norm_bn(_a)))
+    _events47x = (
+        "meeting", "class", "session", "discussion",
+        "conference", "seminar", "workshop",
+        "training", "programme", "program",
+        "assembly", "ceremony", "function")
+    _appliances47x = (
+        "fan", "light", "lights", "tv", "television",
+        "computer", "heater", "motor", "pump",
+        "machine", "radio", "ac")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and pv in (
+                    "joined", "join", "joins",
+                    "joining") and (
+                    nx in _events47x
+                    or (nx in ("the", "a", "an",
+                               "this", "that")
+                        and nx2 in _events47x)):
+                _flag46t(i, "",
+                         "Joined the meeting হয়; "
+                         "in নয়।")
+            elif lw in ("on", "off") and pv in (
+                    "please", "kindly") and (
+                    nx in _appliances47x
+                    or (nx in ("the", "a", "an",
+                               "this", "that")
+                        and nx2 in _appliances47x)):
+                _flag46t(i, "turn " + lw,
+                         "Turn on/off the fan হয়; "
+                         "শুধু on/off নয়।")
+            elif lw in ("make", "made", "makes",
+                        "making") and nx in (
+                    "my", "his", "her", "their",
+                    "our", "your") and nx2 in (
+                    "photo", "picture", "photograph"):
+                _flag46t(i, {"make": "take",
+                             "made": "took",
+                             "makes": "takes",
+                             "making": "taking"}[lw],
+                         "Take my photo হয়; "
+                         "make নয়।")
+            elif lw in ("did", "do", "does",
+                        "doing") and nx == "suicide":
+                _flag46t(i, {"did": "committed",
+                             "do": "commit",
+                             "does": "commits",
+                             "doing": "committing"}[lw],
+                         "Committed suicide হয়; "
+                         "did নয়।")
+            elif lw in ("committed", "commit",
+                        "commits", "committing") \
+                    and ((nx in ("a", "an", "the",
+                                 "this", "that")
+                          and nx2 in ("mistake",
+                                      "error"))
+                         or nx in ("mistake",
+                                   "error",
+                                   "mistakes",
+                                   "errors")):
+                _flag46t(i, {"committed": "made",
+                             "commit": "make",
+                             "commits": "makes",
+                             "committing": "making"}[lw],
+                         "Made a mistake হয়; "
+                         "committed নয়।")
+            elif lw in ("gave", "give", "gives",
+                        "giving") and nx in (
+                    "a", "an") and nx2 == "visit":
+                _flag46t(i, {"gave": "paid",
+                             "give": "pay",
+                             "gives": "pays",
+                             "giving": "paying"}[lw],
+                         "Paid a visit হয়; "
+                         "gave নয়।")
+            elif lw == "in" and pv in (
+                    "doubt", "doubts") and nx not in (
+                    "my", "his", "her", "their",
+                    "your", "our"):
+                _flag46t(i, "about",
+                         "Doubt about this হয়; "
+                         "in নয়।")
+            elif lw == "suffer" and pv in (
+                    "am", "is", "are", "was",
+                    "were"):
+                _flag46t(i, "suffering",
+                         "Is suffering from হয়; "
+                         "is suffer নয়।")
+            elif lw == "cured" and pv in (
+                    "patient", "man", "woman",
+                    "boy", "girl", "he", "she"):
+                _flag46t(i, "recovered",
+                         "Patient recovered হয়; "
+                         "cured মানে সারানো হয়েছে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
