@@ -27610,3 +27610,41 @@ def test_round46e_book_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Advance planning helps.",
+                "The final outcome surprised us.",
+                "Various different colours were shown.",
+                "Water is absolutely essential.",
+                "Different various items were listed.",
+                "অতীতে পূর্বে এমন হয়নি।",
+                "কাজটি সম্পূর্ণ পুরোপুরি শেষ।",
+                "সবাই একসঙ্গে একত্রে বসল।",
+                "নানা বিভিন্ন রঙ আছে।",
+                "বিভিন্ন নানা মত আছে।",
+                "প্রথমত সর্বপ্রথম ধন্যবাদ।",
+                # fresh variants
+                "Advance planning saved time.",
+                "পুরোপুরি সম্পূর্ণ প্রস্তুত।",
+                "একত্রে একসঙ্গে চলল।",
+                "সর্বপ্রথম প্রথমত বলি।"):
+            assert c.check(bad), bad
+        for good in (
+                "Planning helps.",
+                "The outcome surprised us.",
+                "Various colours were shown.",
+                "Water is essential.",
+                "The final result surprised us.",
+                "অতীতে এমন হয়নি।",
+                "কাজটি সম্পূর্ণ শেষ।",
+                "সবাই একসঙ্গে বসল।",
+                "নানা রঙ আছে।",
+                "বিভিন্ন মত আছে।",
+                "প্রথমত ধন্যবাদ।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
