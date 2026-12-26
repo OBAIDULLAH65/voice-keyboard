@@ -45860,6 +45860,60 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47q newspaper cycle12: en death
+    # toll raised->rose, critically injured
+    # condition->critical condition, produced
+    # to the court->before; bn newspaper
+    # synonym dup pairs.
+    _bn_pairs47q = set()
+    for _a, _b in (
+            ("সাংবাদিক", "সংবাদদাতা"),
+            ("সম্পাদক", "এডিটর"),
+            ("শিরোনাম", "হেডলাইন"),
+            ("সাক্ষাৎকার", "ইন্টারভিউ"),
+            ("দুর্ঘটনা", "অ্যাক্সিডেন্ট"),
+            ("আহত", "জখম"),
+            ("পাঠক", "পড়ুয়া")):
+        _bn_pairs47q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47q.add((_norm_bn(_b), _norm_bn(_a)))
+    def _forms47q(w):
+        _out = _forms47i(w)
+        for _s in ("টি", "টা", "খানা", "গুলো", "গুলি"):
+            _ns = _norm_bn(_s)
+            if w.endswith(_ns) and len(w) > len(_ns) + 1:
+                _out |= _forms47i(w[:-len(_ns)])
+        return _out
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "raised" and pv == "toll":
+                _flag46t(i, "rose",
+                         "Death toll rose হয়; "
+                         "raised নয়।")
+            elif lw == "critically" and nx == "injured" \
+                    and nx2 == "condition":
+                _flag46t(i, "critical",
+                         "Critical condition হয়।")
+                _flag46t(i+1, "",
+                         "Critical condition হয়; "
+                         "injured লাগে না।")
+            elif lw == "to" and pv == "produced" \
+                    and nx == "the" and nx2 in (
+                    "court", "magistrate"):
+                _flag46t(i, "before",
+                         "Produced before the court "
+                         "হয়; to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

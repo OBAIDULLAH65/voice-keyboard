@@ -29322,3 +29322,37 @@ def test_round47p_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47q_newspaper_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "The death toll raised to five.",
+                "He is in critically injured condition.",
+                "The accused was produced to the court.",
+                "সাংবাদিক সংবাদদাতা ঘটনাস্থলে গেছেন।",
+                "সম্পাদক এডিটর সভা ডেকেছেন।",
+                "শিরোনাম হেডলাইন বড় করে দেওয়া হয়েছে।",
+                "সাক্ষাৎকার ইন্টারভিউ ছাপা হয়েছে।",
+                "দুর্ঘটনা অ্যাক্সিডেন্টে তিনজন আহত হয়েছেন।",
+                "আহত জখম ব্যক্তিকে হাসপাতালে নেওয়া হয়েছে।",
+                "পাঠক পড়ুয়া চিঠি লিখেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The death toll rose to five.",
+                "Officials raised the toll to five.",
+                "He raised his hand.",
+                "He is in a critical condition.",
+                "He was critically injured in the crash.",
+                "The accused was produced before the court.",
+                "The film was produced to great acclaim.",
+                "সাংবাদিক ঘটনাস্থলে গেছেন।",
+                "সম্পাদক সভা ডেকেছেন।",
+                "শিরোনাম বড় করে দেওয়া হয়েছে।",
+                "সাক্ষাৎকার ছাপা হয়েছে।",
+                "তিনজন আহত হয়েছেন।",
+                "পাঠক চিঠি লিখেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
