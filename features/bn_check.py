@@ -20420,7 +20420,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and _nl23 not in ("work", "play", "help",
                                       "school", "lunch", "dinner",
                                       "breakfast", "class",
-                                      "exam", "meeting"):
+                                      "exam", "meeting", "order"):
                 _r23(_n23, _en_ing(_nl23), "grammar")
             if _low23 in ("for", "of", "in", "on", "about",
                           "by", "at") and _nl23 in _R23_VERBS \
@@ -42009,6 +42009,92 @@ def _teaching_23z_issues(text, tokens):
                 _one45x("",
                         "Say conclusion, not final "
                         "conclusion.")
+
+    # --- round 45y BUSINESS cycle10 big-writing: en
+    # followings items, in advance basis, should
+    # minimum, charges will charge, valid for till,
+    # give discount five, at present moment; bn
+    # সরবরাহ প্রদান, পণ্য সমূহ. FP fix above: after
+    # order confirmation (order = noun) stays clean.
+    _low45y = [x.lower() for x in words]
+    _bnw45y = [_norm_bn(x) for x in words]
+    _num45y = {"one", "two", "three", "four", "five",
+        "six", "seven", "eight", "nine", "ten",
+        "fifteen", "twenty", "thirty", "fifty"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45y[i]
+        lp = _low45y[i - 1] if i else ""
+        lp2 = _low45y[i - 2] if i > 1 else ""
+        nxt = _low45y[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45y(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45y[i]
+            bp = _bnw45y[i - 1] if i else ""
+            if bw == _norm_bn("প্রদান") and bp == \
+                    _norm_bn("সরবরাহ"):
+                _one45y("",
+                        "সরবরাহ করব হয়, সরবরাহ "
+                        "প্রদান লাগে না।")
+            elif bw == _norm_bn("সমূহ") and bp in \
+                    {_norm_bn(x) for x in (
+                        "পণ্য", "ছাত্র", "শিক্ষক",
+                        "কর্মকর্তা", "কর্মচারী", "বই",
+                        "নথি", "দলিল", "সদস্য")}:
+                _one45y("",
+                        "সমূহ আগের শব্দের সঙ্গে "
+                        "একসাথে লিখুন।")
+        elif lang == "en":
+            if lw == "followings" and nxt in (
+                    "items", "item", "goods",
+                    "products", "documents", "points",
+                    "terms", "conditions", "rates"):
+                _one45y("following",
+                        "Say the following items.")
+            elif lw == "basis" and lp == "advance" \
+                    and lp2 == "in":
+                _one45y("",
+                        "Say in advance, not in "
+                        "advance basis.")
+            elif lw in ("minimum", "maximum") and \
+                    lp in ("should", "must", "shall"):
+                _one45y("be at " + (
+                        "least" if lw == "minimum"
+                        else "most"),
+                        "Say should be at " + (
+                        "least" if lw == "minimum"
+                        else "most") + ".")
+            elif lw == "charge" and lp == "will" \
+                    and lp2 in ("charges", "fees",
+                                "costs"):
+                _one45y("be charged",
+                        "Say will be charged.")
+            elif lw == "for" and nxt in (
+                    "till", "until") and lp in (
+                    "valid", "effective", "open"):
+                _one45y("",
+                        "Say valid till/until, "
+                        "not valid for till.")
+            elif lw == "discount" and lp in (
+                    "give", "offer", "allow",
+                    "gives", "offers") and (
+                    nxt in _num45y or nxt.isdigit()):
+                _one45y("a discount of",
+                        "Say give a discount of "
+                        "five percent.")
+            elif lw == "moment" and lp == "present" \
+                    and lp2 == "at":
+                _one45y("",
+                        "Say at present, or at the "
+                        "present moment.")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
