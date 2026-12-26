@@ -28903,3 +28903,42 @@ def test_round47f_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47g_religious():
+    c = get_checker()
+    try:
+        for bad in (
+                "We worship to God every day.",
+                "They worshipped to Allah in the mosque.",
+                "We pray to the God for mercy.",
+                "The sermon was about on patience.",
+                "আল্লাহ খোদা আমাদের রক্ষা করুন।",
+                "নামাজ সালাত আদায় করুন।",
+                "রোজা সিয়াম রাখুন।",
+                "দোয়া প্রার্থনা করুন।",
+                "গুনাহ পাপ থেকে দূরে থাকুন।",
+                "জান্নাত বেহেশত লাভ করুন।",
+                "জাহান্নাম দোজখ থেকে বাঁচুন।",
+                "ইবাদত উপাসনা করুন।",
+                "নবী পয়গম্বর এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "We worship God every day.",
+                "We pray to God for mercy.",
+                "He spoke of the God of Abraham.",
+                "The sermon was about patience.",
+                "আল্লাহ আমাদের রক্ষা করুন।",
+                "নামাজ আদায় করুন।",
+                "সালাত আদায় করুন।",
+                "রোজা রাখুন।",
+                "দোয়া করুন।",
+                "গুনাহ থেকে দূরে থাকুন।",
+                "জান্নাত লাভ করুন।",
+                "মসজিদে জুমার নামাজ হবে।",
+                "আগামী শুক্রবার মসজিদে ওয়াজ মাহফিল "
+                "অনুষ্ঠিত হবে। সকল মুসল্লিকে উপস্থিত "
+                "থাকার অনুরোধ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
