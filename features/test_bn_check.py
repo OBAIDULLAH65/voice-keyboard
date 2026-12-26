@@ -31096,3 +31096,37 @@ def test_round48y_factory_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I have a doubt on this.",
+                "There is no doubt on it.",
+                "Thank for your help.",
+                "He did not went there.",
+                "চাঁদ শশী উঠেছে।",
+                "পৃথিবী ধরিত্রী সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is weak in English.",
+                "He is weak at English.",
+                "His legs feel weak in the "
+                "knees.",
+                "I have a doubt about this.",
+                "Do not cast doubt on his "
+                "honesty.",
+                "Do not cut the rope.",
+                "Do not put it here.",
+                "Thank you for your help.",
+                "Thank God for His mercy.",
+                "I thank him for his help.",
+                "চাঁদ উঠেছে।",
+                "পৃথিবী সুন্দর।",
+                "সমীর বইছে।",
+                "অনল জ্বলছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

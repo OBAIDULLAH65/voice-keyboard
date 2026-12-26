@@ -17466,10 +17466,14 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en",
                                  [EN_VERB_3SG[nlow]]))
-        # did not went -> go (did already carries past tense)
+        # did not went -> go (did already carries past tense).
+        # Round 48z FP fix: past==base verbs (cast/cut/put/set/
+        # hit/shut) after do not are correct base forms; the
+        # old rule flagged them with themselves as suggestion.
         if low == "not" and prev is not None \
                 and prev[0].lower() in ("did", "do", "does") \
-                and nlow in EN_PAST.values():
+                and nlow in EN_PAST.values() \
+                and EN_PAST.get(nlow) != nlow:
             base = [k for k, v in EN_PAST.items() if v == nlow]
             if base:
                 issues.append(_issue(nxt[1], nxt[2], nxt[0],
@@ -49240,6 +49244,47 @@ def _teaching_23z_issues(text, tokens):
                               "day", "year"):
             _flag46t(i, "",
                      "Every week হয়; in বাড়তি।")
+
+    # --- round 48z small: en doubt(s) on
+    # -> about (cast doubt on stays),
+    # sentence-initial Thank for -> Thank
+    # you for (thank God/him for stays);
+    # bn dup pairs chand-shoshi,
+    # prithibi-dhoritri. FP fixes: do not
+    # + cast/cut/put clean (above), correct
+    # literary সমীর/অনল in bn_extra.
+    _bn_pairs48z = set()
+    for _a, _b in (("চাঁদ", "শশী"),
+                   ("পৃথিবী", "ধরিত্রী")):
+        _bn_pairs48z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48z.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "on" and pv in (
+                    "doubt", "doubts") and not any(
+                    x in ("cast", "casts", "casting",
+                          "throw", "throws", "thrown")
+                    for x in _lw[max(0, i-5):i]):
+                _flag46t(i, "about",
+                         "Doubt about হয়; on নয়।")
+            elif lw == "thank" and nx == "for" and (
+                    i == 0 or text[:st].rstrip()
+                    .endswith((".", "!", "?"))):
+                _flag46t(i, "Thank you"
+                         if w[:1].isupper()
+                         else "thank you",
+                         "Thank you for হয়; "
+                         "you বাদ পড়েছে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
 
     return issues
 
