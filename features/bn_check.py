@@ -47995,6 +47995,100 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48l small: en sentence-initial
+    # by/with this/that way->in (he came by this
+    # road stays), finally at last / at last
+    # finally dup, attack(ed) on + the + place
+    # (attacked on two fronts / the left flank
+    # stay), as+adj+like->as (works as a teacher
+    # like stays), at the morning/afternoon/
+    # evening + pronoun->in (at the morning
+    # meeting stays), in noon->at; bn colour
+    # synonym dups.
+    _bn_pairs48l = set()
+    for _a, _b in (
+            ("সাদা", "শুভ্র"), ("হলুদ", "পীত"),
+            ("সবুজ", "শ্যামল"), ("লাল", "রক্তিম")):
+        _bn_pairs48l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48l.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "way" and pv in ("this", "that") \
+                    and i > 1 and _lw[i-2] in (
+                        "by", "with") and (
+                        i == 2 or text[
+                            :tokens[i-2][1]].rstrip(
+                            ).endswith((".", "!", "?"))) \
+                    and "," not in text[en:
+                        tokens[i+1][1]
+                        if i+1 < len(tokens)
+                        else len(text)]:
+                _flag46t(i-2, "In",
+                         "In this way হয়; by/with "
+                         "this way নয়।")
+            elif lw == "finally" and pv == "last" \
+                    and i > 1 and _lw[i-2] == "at" \
+                    and "," not in text[
+                        tokens[i-1][2]:st]:
+                _flag46t(i, "",
+                         "At last অথবা finally, "
+                         "একটি রাখুন।")
+            elif lw == "last" and pv == "at" \
+                    and i > 1 and _lw[i-2] == "finally" \
+                    and "," not in text[
+                        tokens[i-2][2]:tokens[i-1][1]]:
+                _flag46t(i-1, "",
+                         "Finally অথবা at last, "
+                         "একটি রাখুন।")
+                _flag46t(i, "",
+                         "Finally অথবা at last, "
+                         "একটি রাখুন।")
+            elif lw == "on" and pv in (
+                    "attack", "attacks", "attacked",
+                    "attacking") and nx in (
+                    "the", "a", "an", "this",
+                    "that") and i+2 < len(words) \
+                    and _lw[i+2] in (
+                        "village", "town", "city",
+                        "district", "area", "camp",
+                        "base", "building", "office",
+                        "station", "convoy", "patrol",
+                        "position", "post", "school",
+                        "hospital", "market"):
+                _flag46t(i, "",
+                         "Attacked the village হয়; "
+                         "on বাড়তি।")
+            elif lw == "like" and i > 1 \
+                    and _lw[i-2] == "as":
+                _flag46t(i, "as",
+                         "As tall as হয়; like নয়।")
+            elif lw == "at" and nx == "the" \
+                    and i+2 < len(words) \
+                    and _lw[i+2] in (
+                        "morning", "afternoon",
+                        "evening") and (
+                        i+3 >= len(words)
+                        or _lw[i+3] in (
+                            "he", "she", "it", "we",
+                            "they", "i", "you",
+                            "there")):
+                _flag46t(i, "in",
+                         "In the morning/evening হয়; "
+                         "at নয়।")
+            elif lw == "in" and nx == "noon" \
+                    and not words[i+1][:1].isupper():
+                _flag46t(i, "at",
+                         "At noon হয়; in noon নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48l
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

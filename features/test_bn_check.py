@@ -30374,3 +30374,51 @@ def test_round48k_newspaper_cycle13():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "By this way we can win.",
+                "With that way he solved it.",
+                "Finally at last he came.",
+                "At last finally we won.",
+                "They attacked on the village.",
+                "Soldiers attacked on the convoy.",
+                "He is as tall like his father.",
+                "She is as brave like her mother.",
+                "At the morning he came.",
+                "At the evening she left.",
+                "In noon he slept.",
+                "সাদা শুভ্র কাপড়।",
+                "হলুদ পীত ফুল।",
+                "সবুজ শ্যামল মাঠ।",
+                "লাল রক্তিম আকাশ।"):
+            assert c.check(bad), bad
+        for good in (
+                "In this way we can win.",
+                "He came by this road.",
+                "By the way, he came.",
+                "At last he came.",
+                "Finally he came.",
+                "They attacked the village.",
+                "He attacked on two fronts.",
+                "Attacked on the left flank, "
+                "they retreated.",
+                "He is as tall as his father.",
+                "He works as a teacher like "
+                "his father.",
+                "As soon as he came, we left.",
+                "In the morning he came.",
+                "At the morning meeting he spoke.",
+                "In the evening she left.",
+                "At noon he slept.",
+                "সাদা কাপড়।",
+                "শুভ্র কাপড়।",
+                "হলুদ ফুল।",
+                "সবুজ মাঠ।",
+                "লাল আকাশ।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
