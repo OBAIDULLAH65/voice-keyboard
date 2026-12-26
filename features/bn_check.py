@@ -34810,6 +34810,33 @@ class BnEnChecker:
                               and _norm_bn(
                                   i.suggestions[0])
                               != _norm_bn(i.word))]
+        # Round 50g FP fix: compound person/plural subject
+        # (I and my friend are, fish and chips are) is
+        # correct; drop are->is / were->was there. Each/
+        # every and abstract collectives (truth and
+        # honesty are -> is) still flag.
+        _kept50g = []
+        for x in issues:
+            _prev50g = [t for t in tokens
+                        if t[2] <= x.start][-4:]
+            _pl50g = [t[0].lower() for t in _prev50g]
+            if x.word.lower() in ("are", "were") \
+                    and x.suggestions in (["is"], ["was"]) \
+                    and "and" in _pl50g \
+                    and not {"each", "every"} & set(_pl50g) \
+                    and (set(_pl50g) & {
+                        "i", "you", "we", "they", "brother",
+                        "sister", "friend", "mother",
+                        "father", "husband", "wife", "son",
+                        "daughter", "man", "woman", "boy",
+                        "girl", "teacher", "student"}
+                        or (_pl50g
+                            and _pl50g[-1].endswith("s"))
+                        or any(t[0][:1].isupper()
+                               for t in _prev50g[1:])):
+                continue
+            _kept50g.append(x)
+        issues = _kept50g
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -51928,6 +51955,64 @@ def _teaching_23z_issues(text, tokens):
                          "done homework ঠিক।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50f
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50g personal cycle15: wish you happy
+    # birthday -> a happy; father/mother/brother/
+    # school name is -> father's name; take(s) care
+    # his/the baby -> of (take care, not/when stays);
+    # friend and me went -> and I (invited ... and me
+    # stays); bn dup invitation pairs. FP fix:
+    # compound subject are/were no longer -> is/was.
+    _bn_pairs50g = set()
+    for _a, _b in (("দাওয়াত", "ইনভাইটেশন"),
+                   ("আমন্ত্রণ", "ইনভাইটেশন"),
+                   ("বিয়ে", "ম্যারেজ")):
+        _bn_pairs50g.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50g.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("wish", "wishes", "wishing") \
+                    and nx == "you" and nx2 == "happy":
+                _flag46t(i+2, "a happy",
+                         "Wish you a happy birthday "
+                         "হয়।")
+            elif lw in ("father", "mother", "brother",
+                        "sister", "husband", "wife",
+                        "school", "college") \
+                    and nx == "name" and nx2 == "is":
+                _flag46t(i, w + "'s",
+                         "Father's name is হয়; "
+                         "'s লাগবে।")
+            elif lw == "care" and pv in (
+                    "take", "takes", "took", "taking") \
+                    and nx in ("the", "his", "her",
+                               "my", "your", "their",
+                               "our", "this", "that",
+                               "him", "them", "me", "us") \
+                    and "," not in text[en:tokens[i+1][1]]:
+                _flag46t(i+1, "of " + words[i+1],
+                         "Take care of him হয়; "
+                         "of লাগবে।")
+            elif lw == "me" and pv == "and" and nx in (
+                    "went", "are", "is", "were", "was",
+                    "has", "have", "will", "can",
+                    "should", "want", "wants", "live",
+                    "lives", "work", "works", "study",
+                    "studies", "play", "plays"):
+                _flag46t(i, "I",
+                         "My friend and I went হয়; "
+                         "subject-এ I।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50g
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

@@ -32665,3 +32665,60 @@ def test_round50f_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50g_personal_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "Wishing you happy birthday.",
+                "I wish you happy birthday.",
+                "Wish you happy anniversary.",
+                "She wishes you happy new year.",
+                "My father name is Abdul Karim.",
+                "My mother name is Fatema Begum.",
+                "My elder brother name is Hasan.",
+                "My school name is Dhaka College.",
+                "He takes care his mother.",
+                "Take care the baby.",
+                "She takes care her children.",
+                "My friend and me went there.",
+                "Rahim and me are friends.",
+                "My sister and me live here.",
+                "দাওয়াত-ইনভাইটেশন দিলাম।",
+                "আমন্ত্রণ-ইনভাইটেশন পেলাম।",
+                "বিয়ে-ম্যারেজ হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Wishing you a happy birthday.",
+                "Happy birthday to you.",
+                "I wish you happiness.",
+                "My father's name is Abdul Karim.",
+                "The school's name is written here.",
+                "Please take care of yourself.",
+                "Take care, his mother is ill.",
+                "Take care not to fall.",
+                "Take care when you cross the road.",
+                "He invited my friend and me.",
+                "This gift is for you and me.",
+                "Between you and me, it is secret.",
+                "My friend and I went there.",
+                "Fish and chips are ready.",
+                "My brother and sister are here.",
+                "Dear friend, I hope you are well. "
+                "I am fine here. Please write to me "
+                "soon. Give my regards to your "
+                "parents. Yours sincerely, Rahman.",
+                "You are cordially invited to the "
+                "wedding ceremony of my daughter. "
+                "Your presence will make us happy.",
+                "প্রিয় বন্ধু, কেমন আছো? আশা করি "
+                "ভালো আছো। আমি ভালো আছি। তোমার "
+                "চিঠি পেয়ে খুশি হলাম। শীঘ্রই দেখা "
+                "হবে। ইতি, তোমার বন্ধু।",
+                "ইনভাইটেশন পেলাম।",
+                "বিয়ে হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
