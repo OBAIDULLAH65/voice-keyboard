@@ -45697,6 +45697,46 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47n small: en redundant pairs
+    # sufficient enough / enough sufficient,
+    # same alike / alike same, equally same /
+    # equally as..as, many numerous, less fewer,
+    # more additional (idiomatic each-and-every,
+    # first-and-foremost, null-and-void stay);
+    # bn synonym dup pairs.
+    _bn_pairs47n = set()
+    for _a, _b in (
+            ("ঘর", "গৃহ"), ("গন্ধ", "সুবাস"),
+            ("স্বাদ", "আস্বাদ"), ("রঙ", "বর্ণ"),
+            ("আকার", "আকৃতি"), ("শক্তি", "বল")):
+        _bn_pairs47n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47n.add((_norm_bn(_b), _norm_bn(_a)))
+    _dup47n = {
+        ("sufficient", "enough"), ("enough", "sufficient"),
+        ("same", "alike"), ("alike", "same"),
+        ("many", "numerous"), ("numerous", "many"),
+        ("less", "fewer"), ("more", "additional")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if (pv, lw) in _dup47n:
+                _flag46t(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif lw == "equally" and nx in (
+                    "same", "as"):
+                _flag46t(i, "",
+                         "Equally same/as নয়; "
+                         "the same / as..as হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47n
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

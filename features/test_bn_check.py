@@ -29199,3 +29199,47 @@ def test_round47m_business_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "It is sufficient enough.",
+                "The amount is enough sufficient for us.",
+                "They look same alike.",
+                "The twins are alike same.",
+                "It is equally same.",
+                "He is equally as good as me.",
+                "Many numerous people came.",
+                "Less fewer people came.",
+                "More additional time is needed.",
+                "ঘর গৃহ পরিষ্কার করো।",
+                "গন্ধ সুবাস আসছে।",
+                "স্বাদ আস্বাদ ভালো।",
+                "রঙ বর্ণ সুন্দর।",
+                "আকার আকৃতি বড়।",
+                "শক্তি বল বেশি।"):
+            assert c.check(bad), bad
+        for good in (
+                "It is sufficient.",
+                "It is enough.",
+                "They look alike.",
+                "It is the same.",
+                "He is as good as me.",
+                "Many people came.",
+                "Fewer people came.",
+                "More time is needed.",
+                "Additional time is needed.",
+                "Each and every student came.",
+                "First and foremost, listen.",
+                "It is a null and void contract.",
+                "ঘর পরিষ্কার করো।",
+                "গৃহ পরিষ্কার করো।",
+                "সুবাস আসছে।",
+                "রঙ সুন্দর।",
+                "শক্তি বেশি।",
+                "শক্তি ও বল নিয়ে আলোচনা।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
