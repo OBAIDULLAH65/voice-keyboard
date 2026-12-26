@@ -31159,12 +31159,20 @@ def _bn_en_extra_issues(text, tokens):
                 "minutes", "weeks", "seconds", "miles",
                 "kilometres", "kilometers", "litres",
                 "liters", "grams", "kilograms")
-            if (low.endswith("s")
+            _oneof42w = any(
+                _k <= i and
+                _n(-_k) in ("one", "each", "either",
+                            "neither")
+                and "of" in [_n(-_j) for _j in
+                             range(1, _k)]
+                for _k in (2, 3, 4, 5))
+            if not _oneof42w and (
+                    (low.endswith("s")
                     and not low.endswith(("ss", "us", "is"))
                     and low not in _notpl42w
                     and len(low) > 3) or low in (
                     "people", "men", "women", "children",
-                    "feet", "teeth", "geese", "mice"):
+                    "feet", "teeth", "geese", "mice")):
                 if _n(1) == "of":
                     for _k in (2, 3, 4, 5):
                         _wk = _n(_k)
@@ -48920,6 +48928,79 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "with " + lw,
                      "Bless you with a long "
                      "life হয়; with বাদ পড়েছে।")
+
+    # --- round 48v small: at+today/yesterday/
+    # tomorrow drop at, at abroad drop at,
+    # be+not+having+possession -> do/does/did
+    # not have (meal/event/problem uses stay),
+    # player of+sport -> sport player.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lw in ("today", "yesterday",
+                  "tomorrow") and pv == "at":
+            _flag46t(i - 1, "",
+                     "At today/yesterday/tomorrow "
+                     "হয় না; শুধু today/yesterday/"
+                     "tomorrow হয়।")
+        elif lw == "abroad" and pv == "at":
+            _flag46t(i - 1, "",
+                     "Works abroad হয়; at "
+                     "abroad নয়।")
+        elif lw == "having" and pv == "not" \
+                and i > 1 and _lw[i-2] in (
+                    "am", "is", "are",
+                    "was", "were") \
+                and nx not in (
+                    "lunch", "dinner", "breakfast",
+                    "fun", "trouble") \
+                and not (nx in ("a", "an") and nx2
+                         in ("party", "meeting",
+                             "baby", "shower", "good",
+                             "bad", "great", "hard",
+                             "wonderful", "nice")) \
+                and not (nx in ("any", "no")
+                         and nx2 in (
+                             "problem", "problems",
+                             "trouble", "issue",
+                             "issues", "difficulty",
+                             "difficulties")):
+            _aux = {"am": "do", "are": "do",
+                    "is": "does", "was": "did",
+                    "were": "did"}[_lw[i-2]]
+            if words[i-2][:1].isupper():
+                _aux = _aux.capitalize()
+            _flag46t(i - 2, _aux + " not have",
+                     "Possession বোঝালে do/does "
+                     "not have হয়; is not having "
+                     "নয়।")
+            _flag46t(i - 1, "",
+                     "Possession বোঝালে do/does "
+                     "not have হয়।")
+            _flag46t(i, "",
+                     "Possession বোঝালে do/does "
+                     "not have হয়।")
+        elif lw == "player" and nx == "of" \
+                and nx2 in (
+                    "cricket", "football", "chess",
+                    "basketball", "volleyball",
+                    "tennis", "badminton", "hockey",
+                    "baseball", "golf", "rugby",
+                    "kabaddi", "carrom"):
+            _sug = nx2 + " player"
+            if w[:1].isupper():
+                _sug = _sug.capitalize()
+            _flag46t(i, _sug,
+                     "Cricket player হয়; player "
+                     "of cricket নয়।")
+            _flag46t(i + 1, "",
+                     "Cricket player হয়।")
+            _flag46t(i + 2, "",
+                     "Cricket player হয়।")
 
     return issues
 

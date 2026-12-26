@@ -30900,3 +30900,48 @@ def test_round48u_religious_cycle13():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He left at yesterday.",
+                "We go at today.",
+                "The train leaves at tomorrow.",
+                "She works at abroad.",
+                "She is not having a pen.",
+                "They are not having money.",
+                "I am not having time.",
+                "He was not having a car.",
+                "She is a good player of "
+                "football.",
+                "He is a player of tennis.",
+                "Two brothers is ill."):
+            assert c.check(bad), bad
+        for good in (
+                "He left yesterday.",
+                "At tomorrow's meeting we will "
+                "decide.",
+                "In today's newspaper there "
+                "is news.",
+                "He works abroad.",
+                "She is not having lunch now.",
+                "They are not having a party "
+                "today.",
+                "He is not having a good time.",
+                "He is not having any problem.",
+                "We are having dinner.",
+                "She is a football player.",
+                "He is a player of the team.",
+                "Player of the match was Rahim.",
+                "I do not have time.",
+                "She does not have a pen.",
+                "One of the two brothers is "
+                "ill.",
+                "Each of the two brothers is "
+                "ill."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
