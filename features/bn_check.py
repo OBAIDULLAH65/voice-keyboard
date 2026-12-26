@@ -37106,7 +37106,8 @@ def _teaching_23z_issues(text, tokens):
             _one(0, "", "lost control হয়।")
         if low == "up" and _n(-1) in (
                 "increased", "increase", "rose",
-                "risen", "grew") and _n(1) != "to":
+                "risen") and _n(1) != "to":
+            # grew up is correct (round 46y FP fix)
             _one(0, "", "increased হয়, up নয়।")
         if low == "loss" and _n(-1) in (
                 "facing", "face", "faced",
@@ -44731,6 +44732,65 @@ def _teaching_23z_issues(text, tokens):
                          "Interested in music.")
         elif lang == "bn" and i and (
                 _bnw[i-1], _bnw[i]) in _bn_pairs46x:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 46y BOOK cycle11 big-writing ---
+    _bn_pairs46y = set()
+    for _a, _b in (
+            ("গল্প", "কাহিনী"), ("কবিতা", "পদ্য"),
+            ("লেখক", "সাহিত্যিক"), ("বই", "গ্রন্থ"),
+            ("অধ্যায়", "পরিচ্ছেদ"), ("পৃষ্ঠা", "পাতা"),
+            ("উপন্যাস", "নভেল"), ("চরিত্র", "পাত্র"),
+            ("কবি", "পদ্যকার")):
+        _bn_pairs46y.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs46y.add((_norm_bn(_b), _norm_bn(_a)))
+    def _strip46y(w):
+        for _s in ("গুলো", "গুলি", "দের", "টি", "টা",
+                   "খানা", "খানি"):
+            _ns = _norm_bn(_s)
+            if w.endswith(_ns) and len(w) > len(_ns) + 1:
+                return w[:-len(_ns)]
+        return w
+    _sing46y = ("king", "queen", "boy", "girl", "man",
+                "woman", "author", "writer", "poet",
+                "character", "hero", "heroine", "prince",
+                "princess", "farmer", "teacher", "child",
+                "novelist", "singer", "actor", "actress")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "about" and pv in (
+                    "tells", "tell") and i >= 2 and \
+                    _lw[i-2] in ("novel", "book", "story",
+                                 "film", "movie", "play",
+                                 "poem", "biography"):
+                t, t2 = tokens[i-1], tokens[i]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t2[2], text[t[1]:t2[2]],
+                        "grammar", t[3], ["is about"],
+                        severity="warning",
+                        explanation=(
+                            "The novel is about a boy.")))
+            elif lw == "of" and pv == "based":
+                _flag46t(i, "on",
+                         "Based on a true story.")
+            elif lw == "have" and pv == "who" and \
+                    i >= 2 and _lw[i-2] in _sing46y:
+                _flag46t(i, "has",
+                         "A king who has three sons.")
+            elif lw in ("grows", "grow") and nx == "up" \
+                    and "born" in _lw[max(0, i-7):i]:
+                _flag46t(i, "grew",
+                         "He was born in 1950 and "
+                         "grew up in Dhaka.")
+        elif lang == "bn" and i and (
+                _strip46y(_bnw[i-1]),
+                _strip46y(_bnw[i])) in _bn_pairs46y:
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
