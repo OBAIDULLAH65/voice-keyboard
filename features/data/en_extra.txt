@@ -887,3 +887,5 @@ jannah
 # 47w medical cycle12 (correct word FP)
 caesarean
 covid
+# 48a religious cycle12 (correct word FP)
+namaz

@@ -29816,3 +29816,57 @@ def test_round47z_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48a_religious_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He does prayer five times a day.",
+                "She did her prayer at home.",
+                "We do namaz in the mosque.",
+                "He will do hajj next year.",
+                "She did umrah with her father.",
+                "This is a worship place for everyone.",
+                "Our prayer place was renovated.",
+                "The pilgrimage of Mecca is obligatory.",
+                "Please listen the sermon carefully.",
+                "Fear from God keeps us honest.",
+                "In name of God, we begin.",
+                "By grace of God we succeeded.",
+                "Submit yourself to will of God.",
+                "She memorised holy Quran.",
+                "God is mercyful.",
+                "The sermon was given by imam.",
+                "কবর সমাধি জিয়ারত করুন।",
+                "মৃত্যু ইন্তেকাল হয়েছে।",
+                "ঈমান বিশ্বাস রাখুন।",
+                "হালাল জায়েজ খাবার খান।",
+                "সওয়াব নেকি অর্জন করুন।",
+                "তাকওয়া পরহেজগারি অর্জন করুন।",
+                "ফেরেশতা মালাইকা এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He offers prayer five times a day.",
+                "We offer namaz in the mosque.",
+                "He will perform hajj next year.",
+                "This is a place of worship for everyone.",
+                "The pilgrimage to Mecca is obligatory.",
+                "It was the pilgrimage of a lifetime.",
+                "Please listen to the sermon carefully.",
+                "Fear of God keeps us honest.",
+                "In the name of God, we begin.",
+                "By the grace of God we succeeded.",
+                "She memorised the Holy Quran.",
+                "God is merciful.",
+                "The sermon was given by the imam.",
+                "নাজায়েজ কাজ করবেন না।",
+                "ইস্তেগফার করুন।",
+                "মোনাজাত করুন।",
+                "ওয়াজ নসিহত শুনুন।",
+                "দোয়া মোনাজাত করুন।",
+                "আসসালামু আলাইকুম। আগামী শুক্রবার জুমার নামাজের পর মসজিদে ওয়াজ মাহফিল অনুষ্ঠিত হবে। সকল মুসল্লিকে যথাসময়ে উপস্থিত থাকার অনুরোধ করা হলো। আল্লাহ আমাদের সবাইকে কবুল করুন।",
+                "Assalamu alaikum. A religious gathering will be held at the mosque after Jummah prayer next Friday. All worshippers are requested to attend on time. May God bless us all."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

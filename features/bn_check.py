@@ -46724,6 +46724,109 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48a religious cycle12 big-writing:
+    # en do prayer/namaz/hajj/umrah -> offer/
+    # perform, worship/prayer place -> place of
+    # worship/prayer, pilgrimage of + Place -> to
+    # (pilgrimage of a lifetime stays), listen the
+    # sermon -> listen to, fear/afraid from God ->
+    # of, in name/by grace/to will of God -> the,
+    # holy Quran without the, mercyful, by imam ->
+    # by the imam; bn religious synonym dup pairs
+    # (common compounds waz-nasihat/dua-munajat/
+    # shaytan-iblis excluded). FP fix: namaz,
+    # najayej/istegfar/malaika in extra.
+    _bn_pairs48a = set()
+    for _a, _b in (
+            ("কবর", "সমাধি"), ("মৃত্যু", "ইন্তেকাল"),
+            ("ঈমান", "বিশ্বাস"), ("হালাল", "জায়েজ"),
+            ("সওয়াব", "নেকি"),
+            ("তাকওয়া", "পরহেজগারি"),
+            ("ফেরেশতা", "মালাইকা")):
+        _bn_pairs48a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48a.add((_norm_bn(_b), _norm_bn(_a)))
+    _do48a = {"do": "offer", "does": "offers",
+              "did": "offered", "doing": "offering"}
+    _do48b = {"do": "perform", "does": "performs",
+              "did": "performed", "doing": "performing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in _do48a and (
+                    nx in ("prayer", "prayers", "namaz")
+                    or (nx in ("his", "her", "my",
+                               "their", "our", "your")
+                        and nx2 in ("prayer",
+                                    "prayers"))):
+                _flag46t(i, _do48a[lw],
+                         "Offer prayer/namaz হয়; "
+                         "do নয়।")
+            elif lw in _do48b and nx in (
+                    "hajj", "umrah"):
+                _flag46t(i, _do48b[lw],
+                         "Perform hajj/umrah হয়; "
+                         "do নয়।")
+            elif lw in ("worship", "prayer") \
+                    and nx == "place":
+                _flag46t(i, "place of " + lw,
+                         "Place of worship/prayer "
+                         "হয়।")
+            elif lw == "place" and pv in (
+                    "worship", "prayer"):
+                _flag46t(i, "",
+                         "Place of worship/prayer "
+                         "হয়।")
+            elif lw == "of" and pv == "pilgrimage" \
+                    and i+1 < len(words) and \
+                    words[i+1][:1].isupper():
+                _flag46t(i, "to",
+                         "Pilgrimage to Mecca হয়; "
+                         "of নয়।")
+            elif lw == "listen" and nx in (
+                    "the", "a", "an", "this",
+                    "that") and nx2 in (
+                    "sermon", "waz", "recitation"):
+                _flag46t(i, "listen to",
+                         "Listen to the sermon হয়; "
+                         "to লাগবে।")
+            elif lw == "from" and pv in (
+                    "fear", "afraid") and nx in (
+                    "god", "allah"):
+                _flag46t(i, "of",
+                         "Fear of God হয়; "
+                         "from নয়।")
+            elif lw in ("name", "grace", "will") \
+                    and pv in ("in", "by", "to") \
+                    and nx == "of" and nx2 in (
+                    "god", "allah"):
+                _flag46t(i, "the " + lw,
+                         "In the name/by the grace "
+                         "of God হয়; the লাগবে।")
+            elif lw == "holy" and nx == "quran" \
+                    and pv != "the":
+                _flag46t(i, "the holy",
+                         "The Holy Quran হয়; "
+                         "the লাগবে।")
+            elif lw == "mercyful":
+                _flag46t(i, "merciful",
+                         "Merciful হয়; "
+                         "mercyful নয়।")
+            elif lw == "imam" and pv == "by" and (
+                    i+1 >= len(words) or not
+                    words[i+1][:1].isupper()):
+                _flag46t(i, "the imam",
+                         "By the imam হয়; "
+                         "the লাগবে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
