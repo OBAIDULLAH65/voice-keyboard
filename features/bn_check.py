@@ -7062,6 +7062,8 @@ EN_KNOWN_MISSPELLINGS = {
     "studing": "studying",
     # Round 40a book/literature: playwrite flagged, no sugg. pre.
     "playwrite": "playwright",
+    # Round 49g book/literature cycle14.
+    "playwriter": "playwright",
     # Round 40b: mishevious flagged, no suggestion pre.
     "mishevious": "mischievous",
     # Round 40e medical: stomache wrong top1 pre.
@@ -18326,6 +18328,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "makes", "wrote", "write", "writes", "read",
                    "reads", "like", "likes", "love", "loves") \
                 and nlow in _EN_COUNTABLE and not (
+                    # round 49g: a must-read book is a
+                    # noun phrase, not read + object
+                    low == "read" and _plow == "must"
+                    and idx >= 2 and tokens[idx - 2][0]
+                    .lower() in ("a", "an", "the",
+                                 "this", "that")) and not (
                     # round 42i: love picture books /
                     # read story books compound plural
                     _alow.endswith("s") and not _alow.endswith(
@@ -28208,7 +28216,12 @@ def _bn_en_extra_issues(text, tokens):
                          "easiest", "hardest", "longest",
                          "shortest", "highest", "lowest",
                          "greatest", "finest", "brightest") \
-                    and _pl2 in ("a", "an"):
+                    and _pl2 in ("a", "an") and not (
+                        # round 49g: a best seller /
+                        # best-selling book is correct
+                        _low2 == "best" and _nl2 in (
+                            "seller", "sellers",
+                            "selling")):
                 issues.append(_issue(
                     tokens[i - 1][1], en, prev + " " + w,
                     "article", "en", ["the " + _low2],
@@ -32190,7 +32203,19 @@ def _bn_en_extra_issues(text, tokens):
                  if i == 0 else low + " an",
                  low + " an early age হয়।")
         if low == "in" and _n(1) == "the" \
-                and _n(2) == "age" and _n(3) == "of":
+                and _n(2) == "age" and _n(3) == "of" \
+                and (_n(4).isdigit() or _n(4) in (
+                    # round 49g: in the age of steam/
+                    # the internet (era) stays clean
+                    "one", "two", "three", "four",
+                    "five", "six", "seven", "eight",
+                    "nine", "ten", "eleven", "twelve",
+                    "thirteen", "fourteen", "fifteen",
+                    "sixteen", "seventeen", "eighteen",
+                    "nineteen", "twenty", "thirty",
+                    "forty", "fifty", "sixty",
+                    "seventy", "eighty", "ninety",
+                    "hundred")):
             _one(0, "at", "at the age of হয়।")
         if low == "age" and _n(1) == "of" \
                 and _n(3) == "years":
@@ -38827,7 +38852,11 @@ def _teaching_23z_issues(text, tokens):
             _one44v(_base44v[lw],
                     "confess/admit to + -ing হয়।")
         elif lw in _count44v and lp.endswith("ing") \
-                and len(lp) > 4 and lp2 not in (
+                and len(lp) > 4 and not (
+                    # round 49g: a best-selling book
+                    i >= 2 and "-" in text[
+                        tokens[i - 2][2]:
+                        tokens[i - 1][1]]) and lp2 not in (
                     "a", "an", "the", "this", "that",
                     "his", "her", "my", "their", "your",
                     "our", "its") and nxt in (
@@ -49986,6 +50015,108 @@ def _teaching_23z_issues(text, tokens):
                          lw + "।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49f
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49g BOOK/LITERATURE cycle14:
+    # one-word compounds book worm/story teller/
+    # song writer/screen writer/
+    # bed time story, fairy tale story -> fairy
+    # tale, a must read book -> must-read,
+    # based on true incident -> a true incident,
+    # known as for -> known for; bn dup pairs
+    # rhythm/character/publisher/editor loans.
+    # FP fixes in older rules above: a must-read
+    # book, a best seller/best-selling, in the
+    # age of steam (era) now clean; playwriter
+    # now suggests playwright; কলসটি in bn_extra.
+    _bn_pairs49g = set()
+    for _a, _b in (("ছন্দ", "রিদম"),
+                   ("চরিত্র", "ক্যারেক্টার"),
+                   ("প্রকাশক", "পাবলিশার"),
+                   ("সম্পাদক", "এডিটর")):
+        _bn_pairs49g.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49g.add((_norm_bn(_b), _norm_bn(_a)))
+    _join49g = {("book", "worm"): "bookworm",
+                ("story", "teller"): "storyteller",
+                ("song", "writer"): "songwriter",
+                ("screen", "writer"): "screenwriter"}
+    # best seller two words stays clean (round 44m
+    # taught it correct; FP 0 wins).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if (lw, nx) in _join49g:
+                _t2 = tokens[i+1]
+                if "-" not in text[st:_t2[2]] and \
+                        not any(x.start == st
+                                for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        [_join49g[(lw, nx)]],
+                        severity="warning",
+                        explanation="এক শব্দে " +
+                        _join49g[(lw, nx)] +
+                        " লেখা হয়।"))
+            elif lw == "bed" and nx == "time" \
+                    and nx2 in ("story", "stories"):
+                _t2 = tokens[i+1]
+                if "-" not in text[st:_t2[2]] and \
+                        not any(x.start == st
+                                for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        ["bedtime"],
+                        severity="warning",
+                        explanation="এক শব্দে "
+                        "bedtime story লেখা হয়।"))
+            elif lw == "story" and pv == "tale" \
+                    and pv2 == "fairy":
+                _flag46t(i, "",
+                         "Fairy tale হয়; story "
+                         "লাগবে না।")
+            elif lw == "must" and nx == "read" \
+                    and nx2 in ("book", "novel",
+                                "story") and pv in (
+                        "a", "an", "the", "this",
+                        "that"):
+                _t2 = tokens[i+1]
+                if "-" not in text[st:_t2[2]] and \
+                        not any(x.start == st
+                                for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        ["must-read"],
+                        severity="warning",
+                        explanation="Must-read "
+                        "book হয়; hyphen লাগবে।"))
+            elif lw in ("true", "real") \
+                    and pv == "on" and pv2 == "based" \
+                    and nx in ("incident", "story",
+                               "event", "account"):
+                _flag46t(i, "a " + lw,
+                         "Based on a " + lw + " " +
+                         nx + " হয়।")
+            elif lw == "as" and pv == "known" \
+                    and nx == "for":
+                _flag46t(i, "",
+                         "Known for হয়; as "
+                         "লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49g
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

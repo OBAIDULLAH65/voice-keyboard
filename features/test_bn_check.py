@@ -31474,3 +31474,70 @@ def test_round49f_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49g_book_literature_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is a book worm.",
+                "The story teller sat under the tree.",
+                "He is a famous playwriter.",
+                "She is a song writer.",
+                "He is a screen writer.",
+                "The fairy tale story is famous.",
+                "She reads a bed time story every "
+                "night.",
+                "This is a must read book.",
+                "The novel is based on true "
+                "incident.",
+                "He is known as for his poems.",
+                "ছন্দ-রিদম মিলেছে।",
+                "চরিত্র-ক্যারেক্টার ফুটে উঠেছে।",
+                "প্রকাশক-পাবলিশার বইটি ছাপলেন।",
+                "সম্পাদক-এডিটর পত্রিকাটি দেখলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "It is a bestseller.",
+                "This is our best seller.",
+                "It is a best-selling book.",
+                "He is a bookworm.",
+                "The storyteller sat under the tree.",
+                "He is a famous playwright.",
+                "She is a songwriter.",
+                "He is a screenwriter.",
+                "The fairy tale is famous.",
+                "She reads a bedtime story every "
+                "night.",
+                "This is a must-read book.",
+                "You must read this book.",
+                "The novel is based on a true "
+                "incident.",
+                "He is known for his poems.",
+                "He is known as a poet.",
+                "He lived in the age of steam.",
+                "The poet died at the age of "
+                "eighty.",
+                "ছন্দ মিলেছে।",
+                "চরিত্র ফুটে উঠেছে।",
+                "প্রকাশক বইটি ছাপলেন।",
+                "সম্পাদক পত্রিকাটি দেখলেন।",
+                "তিনি কলসটি পেলেন।",
+                "In a small village beside the "
+                "river lived an old storyteller. "
+                "Every evening the children "
+                "gathered under the banyan tree. "
+                "He told them tales of kings and "
+                "farmers. The children listened "
+                "with wide eyes and went home "
+                "happy.",
+                "নদীর ধারে ছোট্ট একটি গ্রাম ছিল। "
+                "গ্রামের পাশে ছিল বিশাল একটি "
+                "বটগাছ। সন্ধ্যা হলেই শিশুরা গাছের "
+                "নিচে জড়ো হত। বুড়ো দাদু তাদের "
+                "গল্প শোনাতেন। গল্প শেষ হলে "
+                "শিশুরা হাসিমুখে বাড়ি ফিরত।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
