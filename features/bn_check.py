@@ -44509,6 +44509,69 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          "পাঠ্যবইয়ের বইটি নয়; "
                          "পাঠ্যবইটি।")
+    # --- round 46v SMALL ---
+    _bn_pairs46v = set()
+    for _a, _b in (
+            ("রাত", "রজনী"), ("শহর", "নগর"),
+            ("পাখি", "পক্ষী"), ("ফুল", "পুষ্প"),
+            ("গাছ", "বৃক্ষ"), ("পাতা", "পত্র"),
+            ("মাটি", "মৃত্তিকা"), ("খাবার", "খাদ্য"),
+            ("কাপড়", "বস্ত্র"), ("বিকেল", "অপরাহ্ণ"),
+            ("বিকেল", "অপরাহ্ণে"), ("নদী", "নদ"),
+            ("সমুদ্র", "সাগর"), ("পাহাড়", "পর্বত"),
+            ("চাঁদ", "চন্দ্র"), ("সূর্য", "রবি"),
+            ("বন্ধু", "মিত্র")):
+        _bn_pairs46v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs46v.add((_norm_bn(_b), _norm_bn(_a)))
+    def _ing46v(v):
+        if v.endswith("ie"):
+            return v[:-2] + "ying"
+        if v.endswith("e") and not v.endswith(
+                ("ee", "ye", "oe")) and len(v) > 2:
+            return v[:-1] + "ing"
+        return v + "ing"
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "to" and nx and nx.isalpha() and (
+                    pv in ("refrain", "refrains",
+                           "refrained")
+                    or (i >= 2 and _lw[i-2] in (
+                        "prevent", "prevents",
+                        "prevented", "stop", "stops",
+                        "stopped") and pv in (
+                        "me", "him", "her", "us",
+                        "them", "you"))):
+                t, t2 = tokens[i], tokens[i+1]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t2[2],
+                        text[t[1]:t2[2]], "grammar",
+                        t[3],
+                        ["from " + _ing46v(nx)],
+                        severity="warning",
+                        explanation=(
+                            "Refrain from / prevent "
+                            "someone from doing.")))
+            elif lw in ("make", "do") and \
+                    nx == "silence":
+                t, t2 = tokens[i], tokens[i+1]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t2[2],
+                        text[t[1]:t2[2]], "grammar",
+                        t[3], ["keep silent"],
+                        severity="warning",
+                        explanation="Keep silent."))
+        elif lang == "bn" and i and (
+                _bnw[i-1], _bnw[i]) in _bn_pairs46v:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
