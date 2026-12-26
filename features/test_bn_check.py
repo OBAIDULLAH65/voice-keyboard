@@ -27492,3 +27492,56 @@ def test_round46c_newspaper_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "True facts are here.",
+                "It was an unexpected surprise.",
+                "My own personal opinion is this.",
+                "They cooperated together.",
+                "Collaborate together on it.",
+                "Both of them alike came.",
+                "Where are you at?",
+                "I could care less.",
+                "For all intensive purposes, it works.",
+                "Supposably it rained.",
+                "A whole nother thing happened.",
+                "ফের আবার এলো।",
+                "আমার নিজের ব্যক্তিগত মত এটি।",
+                "কেবল একমাত্র আমিই জানি।",
+                "প্রথমে সবার আগে সে এলো।",
+                "শেষে সর্বশেষে তিনি বললেন।",
+                "প্রতিদিন রোজ সে আসে।",
+                "রোজ প্রতিদিন পড়ি।",
+                "প্রায়শই মাঝে মাঝে হয়।",
+                "আস্তে আস্তে ধীরে ধীরে বলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Each and every student came.",
+                "First and foremost, thank you.",
+                "Plan ahead for tomorrow.",
+                "The facts are here.",
+                "It was a surprise.",
+                "My personal opinion is this.",
+                "They cooperated.",
+                "Where are you?",
+                "I couldn't care less.",
+                "For all intents and purposes, it works.",
+                "Supposedly it rained.",
+                "A whole other thing happened.",
+                "আবার এলো।",
+                "আমার ব্যক্তিগত মত এটি।",
+                "একমাত্র আমিই জানি।",
+                "সবার আগে সে এলো।",
+                "প্রতিদিন সে আসে।",
+                "প্রায়শই হয়।",
+                "মাঝে মাঝে হয়।",
+                "আস্তে আস্তে বলো।",
+                "মাঝে মধ্যে যাই।",
+                "সে মাঝে মধ্যে আসে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -12361,7 +12361,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                                     "মূল শব্দ বসে।"))
             # Locative + postposition: টেবিলে উপরে -> টেবিলের
             # উপরে; স্কুলে দিকে, মাঠে মধ্যে, নদীতে পাশে/ধারে.
-            if _nxt_bn in {_norm_bn(x) for x in (
+            # 46d FP: মাঝে মধ্যে is a correct adverbial.
+            if nw != _norm_bn("মাঝে") and \
+                    _nxt_bn in {_norm_bn(x) for x in (
                     "উপরে", "উপর", "দিকে", "মধ্যে", "পাশে",
                     "ভিতরে", "বাইরে", "নিচে", "সামনে",
                     "পেছনে", "ধারে", "কাছে", "আশেপাশে")} and \
@@ -42614,6 +42616,121 @@ def _teaching_23z_issues(text, tokens):
                         "গতকাল", "রাতে", "গত", "রাতে")]:
                 _one46c(0, "",
                         "গতকাল রাতে আর গত রাতে একই; "
+                        "একটি রাখুন।")
+
+    # --- round 46d SMALL: redundant pairs (each and
+    # every, first and foremost, true fact, unexpected
+    # surprise, own personal, cooperated/collaborate
+    # together, both alike), wrong phrases (intensive
+    # purposes->intents and purposes, supposably->
+    # supposedly, whole nother->another whole, where
+    # are you at drop at, could care less->couldn't);
+    # bn ফের আবার, নিজের ব্যক্তিগত, কেবল একমাত্র,
+    # প্রথমে সবার আগে, শেষে সর্বশেষে, প্রতিদিন রোজ /
+    # রোজ প্রতিদিন, প্রায়শই মাঝে মাঝে, আস্তে আস্তে
+    # ধীরে ধীরে. FP fix above: মাঝে মধ্যে clean.
+    _lw46d = [x.lower() for x in words]
+    _bnw46d = [_norm_bn(x) for x in words]
+
+    def _w46d(k, i):
+        j = i + k
+        return _lw46d[j] if 0 <= j < len(words) else ""
+
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one46d(k, sug, expl, i=i):
+            if 0 <= i + k < len(tokens):
+                t = tokens[i + k]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+
+        lw = _lw46d[i]
+        if lang == "en":
+            if False:
+                pass
+            elif lw in ("fact", "facts") \
+                    and _w46d(-1, i) == "true":
+                _one46d(-1, "",
+                        "A fact is already true; "
+                        "drop true.")
+            elif lw == "surprise" \
+                    and _w46d(-1, i) == "unexpected":
+                _one46d(-1, "",
+                        "A surprise is already "
+                        "unexpected; drop unexpected.")
+            elif lw == "personal" and _w46d(-1, i) == "own":
+                _one46d(-1, "",
+                        "Own personal says it twice; "
+                        "keep one.")
+            elif lw == "together" and _w46d(-1, i) in (
+                    "cooperated", "cooperate",
+                    "collaborated", "collaborate",
+                    "cooperating", "collaborating"):
+                _one46d(0, "",
+                        "Cooperate already means "
+                        "together; drop together.")
+            elif lw == "alike" and "both" in \
+                    _lw46d[max(0, i - 4):i]:
+                _one46d(0, "",
+                        "Both already says alike; "
+                        "drop alike.")
+            elif lw == "purposes" and _w46d(-1, i) == \
+                    "intensive" and _w46d(-2, i) == "all" \
+                    and _w46d(-3, i) == "for":
+                _one46d(-1, "intents and",
+                        "The phrase is for all intents "
+                        "and purposes.")
+            elif lw == "supposably":
+                _one46d(0, "supposedly",
+                        "The word is supposedly.")
+            elif lw == "nother" and _w46d(-1, i) == "whole":
+                _one46d(0, "other",
+                        "Say a whole other, not a "
+                        "whole nother.")
+            elif lw == "at" and _w46d(-1, i) in (
+                    "you", "he", "she", "it", "they",
+                    "we") and _w46d(-2, i) in (
+                    "are", "is", "was", "were") \
+                    and _w46d(-3, i) == "where":
+                _one46d(0, "",
+                        "Where already asks the place; "
+                        "drop at.")
+            elif lw == "less" and _w46d(-1, i) == "care" \
+                    and _w46d(-2, i) == "could":
+                _one46d(-2, "couldn't",
+                        "Say couldn't care less.")
+        elif lang == "bn" and i:
+            _bpairs46d = [tuple(_norm_bn(x) for x in p)
+                          for p in (
+                    ("ফের", "আবার"),
+                    ("নিজের", "ব্যক্তিগত"),
+                    ("কেবল", "একমাত্র"),
+                    ("শেষে", "সর্বশেষে"),
+                    ("প্রতিদিন", "রোজ"),
+                    ("রোজ", "প্রতিদিন"))]
+            bp, bw = _bnw46d[i - 1], _bnw46d[i]
+            if (bp, bw) in _bpairs46d:
+                _one46d(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")
+            elif i >= 2 and tuple(_bnw46d[i - 2:i + 1]) \
+                    in [tuple(_norm_bn(x) for x in p)
+                        for p in (
+                    ("প্রথমে", "সবার", "আগে"),
+                    ("প্রায়শই", "মাঝে", "মাঝে"))]:
+                _one46d(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")
+            elif i >= 3 and _bnw46d[i - 3:i + 1] == \
+                    [_norm_bn(x) for x in (
+                        "আস্তে", "আস্তে",
+                        "ধীরে", "ধীরে")]:
+                _one46d(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
                         "একটি রাখুন।")
 
     # bn trailing-dup FP guard: a repeated final word
