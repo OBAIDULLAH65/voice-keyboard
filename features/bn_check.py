@@ -42856,6 +42856,53 @@ def _teaching_23z_issues(text, tokens):
                         "একই অর্থ আবার বলা হয়েছে; "
                         "একটি রাখুন।")
 
+    # --- round 46f SMALL: redundant pairs advance
+    # planning, final outcome, various different,
+    # absolutely essential; bn অতীতে পূর্বে, সম্পূর্ণ
+    # পুরোপুরি, একসঙ্গে একত্রে, নানা বিভিন্ন,
+    # প্রথমত সর্বপ্রথম (both orders).
+    _lw46f = [x.lower() for x in words]
+    _bnw46f = [_norm_bn(x) for x in words]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        def _one46f(sug="", i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning",
+                    explanation=(
+                        "This says the same thing "
+                        "twice; keep one."
+                        if t[3] == "en" else
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")))
+        if lang == "en":
+            if (_lw46f[i-1], _lw46f[i]) in (
+                    ("advance", "planning"),
+                    ("final", "outcome"),
+                    ("various", "different"),
+                    ("different", "various"),
+                    ("absolutely", "essential")):
+                _one46f()
+        elif lang == "bn":
+            _bp46f = [tuple(_norm_bn(x) for x in p)
+                      for p in (
+                    ("অতীতে", "পূর্বে"),
+                    ("পূর্বে", "অতীতে"),
+                    ("সম্পূর্ণ", "পুরোপুরি"),
+                    ("পুরোপুরি", "সম্পূর্ণ"),
+                    ("একসঙ্গে", "একত্রে"),
+                    ("একত্রে", "একসঙ্গে"),
+                    ("নানা", "বিভিন্ন"),
+                    ("বিভিন্ন", "নানা"),
+                    ("প্রথমত", "সর্বপ্রথম"),
+                    ("সর্বপ্রথম", "প্রথমত"))]
+            if (_bnw46f[i-1], _bnw46f[i]) in _bp46f:
+                _one46f()
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
