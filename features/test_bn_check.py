@@ -27075,3 +27075,48 @@ def test_round45u_factory_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I read in class ten.",
+                "She reads in class five.",
+                "He is having a doubt about it.",
+                "They are having doubts.",
+                "The more you read, more you learn.",
+                "The bigger the house, bigger the cost.",
+                "শুধুমাত্র কেবল তুমি আসবে।",
+                "কেবল শুধুমাত্র একজন যাবে।",
+                "লোকজনরা মাঠে জড়ো হয়েছে।",
+                "মানুষজনরা রাস্তায় নেমেছে।",
+                "সকল ছাত্রসমূহ উপস্থিত।",
+                "সব শিক্ষকসমূহ উপস্থিত ছিলেন।",
+                "একটা বইটা দাও।",
+                "একটি মেয়েটি এসেছে।",
+                "সবাই সকলে উপস্থিত ছিল।",
+                "প্রত্যেকে সবাই এসেছে।",
+                "কিছু সংখ্যক লোকজন এসেছিল।"):
+            assert c.check(bad), bad
+        for good in (
+                "Turn off the light please.",
+                "He got down from the bus.",
+                "I read in class yesterday.",
+                "She is having a party today.",
+                "The more you read, the more you learn.",
+                "I am in class ten.",
+                "He studies in class ten.",
+                "একটা ঘণ্টা অপেক্ষা করো।",
+                "একটা চেষ্টা করো।",
+                "বইটা দাও।",
+                "সকল ছাত্র উপস্থিত।",
+                "ছাত্রসমূহ উপস্থিত।",
+                "লোকজন জড়ো হয়েছে।",
+                "শুধুমাত্র তুমি আসবে।",
+                "কেবল তুমি আসবে।",
+                "সবাই উপস্থিত ছিল।",
+                "কিছু লোক এসেছিল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

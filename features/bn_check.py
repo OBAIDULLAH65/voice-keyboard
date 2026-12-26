@@ -41669,6 +41669,110 @@ def _teaching_23z_issues(text, tokens):
             _one45u(lw + "'",
                     "Possessive: " + lw + "' " + nxt + ".")
 
+    # --- round 45v SMALL: en read in class ten,
+    # having a doubt, the more..., more (missing
+    # second the); bn শুধুমাত্র কেবল, লোকজনরা,
+    # সকল ছাত্রসমূহ, একটা বইটা, সবাই সকলে,
+    # কিছু সংখ্যক. (Turn off the light / got down
+    # from the bus are correct, left clean.)
+    _low45v = [x.lower() for x in words]
+    _bnw45v = [_norm_bn(x) for x in words]
+    _num45v = {"one", "two", "three", "four", "five",
+        "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve"}
+    _comp45v = {"more", "less", "bigger", "smaller",
+        "better", "worse", "higher", "lower",
+        "faster", "slower", "harder", "earlier"}
+    _jon45v = {_norm_bn(k): v for k, v in {
+        "লোকজনরা": "লোকজন",
+        "লোকজনদের": "লোকজন",
+        "মানুষজনরা": "মানুষজন",
+        "মানুষজনদের": "মানুষজন"}.items()}
+    _noun45v = ["বই", "ছেলে", "মেয়ে", "কলম", "খাতা",
+        "গাড়ি", "বাড়ি", "টেবিল", "চেয়ার", "দরজা",
+        "জানালা", "মানুষ", "লোক", "কাগজ", "চিঠি",
+        "ছবি", "গল্প", "কাজ", "কথা", "ঘর", "রুম",
+        "স্কুল", "ব্যাগ", "ফোন", "ঘড়ি", "কাপড়"]
+    _def45v = {_norm_bn(n + s): n
+               for n in _noun45v for s in ("টা", "টি")}
+    _pair45v = {(_norm_bn(a), _norm_bn(b)) for a, b in (
+        ("শুধুমাত্র", "কেবল"), ("কেবল", "শুধুমাত্র"),
+        ("শুধু", "কেবল"), ("কেবল", "শুধু"),
+        ("সবাই", "সকলে"), ("সকলে", "সবাই"),
+        ("প্রত্যেকে", "সবাই"), ("সবাই", "প্রত্যেকে"),
+        ("সকলেই", "সবাই"), ("সবাই", "সকলেই"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45v[i]
+        lp = _low45v[i - 1] if i else ""
+        nxt = _low45v[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45v(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45v[i]
+            bp = _bnw45v[i - 1] if i else ""
+            if bw in _jon45v:
+                _one45v(_jon45v[bw],
+                        "লোকজন নিজেই বহুবচন, রা লাগে না।")
+            elif bp in (_norm_bn("সকল"),
+                        _norm_bn("সব"),
+                        _norm_bn("সমস্ত"),
+                        _norm_bn("সমুদয়")) \
+                    and bw.endswith(_norm_bn("সমূহ")) \
+                    and len(w) > 4:
+                _one45v(w[:-4],
+                        "সকল থাকলে সমূহ লাগে না।")
+            elif bp in (_norm_bn("একটা"),
+                        _norm_bn("একটি"),
+                        _norm_bn("একখানা")) \
+                    and bw in _def45v:
+                _one45v(_def45v[bw],
+                        "একটা থাকলে টা/টি লাগে না: একটা "
+                        + _def45v[bw] + "।")
+            elif (bp, bw) in _pair45v:
+                _one45v("",
+                        "একই অর্থের দুটি শব্দ একসঙ্গে "
+                        "লাগে না।")
+            elif bw == _norm_bn("সংখ্যক") \
+                    and bp == _norm_bn("কিছু"):
+                _one45v("",
+                        "কিছু লোক হয়, কিছু সংখ্যক লোকজন "
+                        "নয়।")
+        elif lang == "en":
+            if lw in ("read", "reads") \
+                    and nxt == "in" \
+                    and i + 3 < len(tokens) \
+                    and _low45v[i + 2] == "class" \
+                    and _low45v[i + 3] in _num45v:
+                _one45v("study" if lw == "read"
+                        else "studies",
+                        "Say study in class "
+                        + _low45v[i + 3] + ".")
+            elif lw == "having" \
+                    and lp in ("am", "is", "are") \
+                    and (nxt == "doubts"
+                         or (nxt in ("a", "an")
+                             and i + 2 < len(tokens)
+                             and _low45v[i + 2] in (
+                                 "doubt", "doubts"))):
+                _one45v("has" if lp == "is" else "have",
+                        "Say have a doubt.")
+            elif lw in _comp45v and i > 1 \
+                    and lp != "the" \
+                    and len(_low45v) > 1 \
+                    and _low45v[0] == "the" \
+                    and _low45v[1] in _comp45v \
+                    and "," in text[tokens[i - 1][2]:st]:
+                _one45v("the " + lw,
+                        "Say the " + lw + " here too.")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
