@@ -29053,3 +29053,59 @@ def test_round47j_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47k_office_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was transferred at the Dhaka office.",
+                "He was transferred in the Dhaka office.",
+                "She was transferred at Chattogram.",
+                "I am writing in reference with your letter.",
+                "With reference with your letter, we agree.",
+                "The meeting was chaired under the director.",
+                "The meeting was presided under the director.",
+                "Leave has been sanctioned to him.",
+                "Leave was sanctioned to the officer.",
+                "অফিস কার্যালয় বন্ধ থাকবে।",
+                "দরখাস্ত আবেদন জমা দিন।",
+                "নোটিশ বিজ্ঞপ্তি প্রকাশ করা হলো।",
+                "চিঠি পত্র পাঠানো হলো।",
+                "প্রতিবেদন রিপোর্ট জমা দিন।",
+                "সভা মিটিং অনুষ্ঠিত হবে।",
+                "বদলি স্থানান্তর আদেশ হলো।",
+                "টেন্ডার দরপত্র আহ্বান করা হলো।",
+                "কর্মকর্তা অফিসার উপস্থিত ছিলেন।",
+                "নথি ফাইল উপস্থাপন করুন।",
+                "তারিখ দিনাঙ্ক লিখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was posted at the Dhaka office.",
+                "He was transferred to the Dhaka office.",
+                "He was transferred at his own request.",
+                "He was transferred in January.",
+                "In reference to your letter, we agree.",
+                "With reference to your letter, we agree.",
+                "The meeting was chaired by the director.",
+                "The meeting was presided over by the director.",
+                "The meeting was held under the chairmanship "
+                "of the director.",
+                "Leave has been sanctioned for him.",
+                "The amount was sanctioned to be paid in June.",
+                "অফিস বন্ধ থাকবে।",
+                "দরখাস্ত জমা দিন।",
+                "নোটিশ প্রকাশ করা হলো।",
+                "চিঠি পাঠানো হলো।",
+                "প্রতিবেদন জমা দিন।",
+                "সভা অনুষ্ঠিত হবে।",
+                "বদলির আদেশ হলো।",
+                "টেন্ডার আহ্বান করা হলো।",
+                "আদেশ-নির্দেশ জারি করা হলো।",
+                "দায়িত্ব-কর্তব্য পালন করুন।",
+                "স্মারক নম্বর: ১২৩। তারিখ: ২৬ ডিসেম্বর। "
+                "সকল কর্মকর্তাকে সভায় উপস্থিত থাকার "
+                "অনুরোধ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

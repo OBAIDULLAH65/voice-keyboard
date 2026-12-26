@@ -45503,6 +45503,91 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47k office cycle12 big-writing: en
+    # transferred at/in the office->to (posted at,
+    # transferred at his request stays), in/with
+    # reference with->to, chaired/presided under->
+    # by / over by (held under chairmanship stays),
+    # leave sanctioned to person->for (sanctioned
+    # to be paid stays); bn office synonym dup
+    # pairs (idiomatic আদেশ-নির্দেশ, দায়িত্ব-কর্তব্য
+    # excluded).
+    _bn_pairs47k = set()
+    for _a, _b in (
+            ("অফিস", "কার্যালয়"),
+            ("দরখাস্ত", "আবেদন"),
+            ("নোটিশ", "বিজ্ঞপ্তি"),
+            ("চিঠি", "পত্র"),
+            ("প্রতিবেদন", "রিপোর্ট"),
+            ("সভা", "মিটিং"),
+            ("বদলি", "স্থানান্তর"),
+            ("টেন্ডার", "দরপত্র"),
+            ("কর্মকর্তা", "অফিসার"),
+            ("কর্মচারী", "স্টাফ"),
+            ("নথি", "ফাইল"),
+            ("তারিখ", "দিনাঙ্ক")):
+        _bn_pairs47k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47k.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw in ("at", "in") and pv in (
+                    "transferred", "transfer") and (
+                    (nx in ("the", "this", "that") and any(
+                        x in ("office", "branch",
+                              "department", "section",
+                              "division", "unit",
+                              "headquarters")
+                        for x in _lw[i+1:i+5]))
+                    or (i+1 < len(words)
+                        and words[i+1][:1].isupper()
+                        and nx not in (
+                            "january", "february",
+                            "march", "april", "may",
+                            "june", "july", "august",
+                            "september", "october",
+                            "november", "december",
+                            "monday", "tuesday",
+                            "wednesday", "thursday",
+                            "friday", "saturday",
+                            "sunday"))):
+                _flag46t(i, "to",
+                         "Transferred to the office "
+                         "হয়; at/in নয়।")
+            elif lw == "with" and pv == "reference" \
+                    and pv2 in ("in", "with"):
+                _flag46t(i, "to",
+                         "In reference to হয়; "
+                         "reference with নয়।")
+            elif lw == "under" and pv == "chaired":
+                _flag46t(i, "by",
+                         "Chaired by হয়; "
+                         "chaired under নয়।")
+            elif lw == "under" and pv == "presided":
+                _flag46t(i, "over by",
+                         "Presided over by হয়; "
+                         "presided under নয়।")
+            elif lw == "to" and pv == "sanctioned" \
+                    and (nx in ("him", "her", "them",
+                                "me", "us", "you")
+                         or (nx == "the" and nx2 in (
+                             "officer", "employee",
+                             "applicant", "staff",
+                             "clerk", "teacher"))):
+                _flag46t(i, "for",
+                         "Leave sanctioned for him "
+                         "হয়; sanctioned to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47k
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
