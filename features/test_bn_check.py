@@ -27313,3 +27313,62 @@ def test_round45z_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46a_education_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "She gave her final examination last week.",
+                "He gives his exam tomorrow.",
+                "I want to get admission in your college.",
+                "Write the answer in details.",
+                "I studied whole night before the exam.",
+                "She did researches on climate change.",
+                "Classes will resume from Sunday.",
+                "Answer any five questions from following.",
+                "Write your name on the top of the answer script.",
+                "Do not write anything on question paper.",
+                "He got scholarship last year.",
+                "He appeared the SSC exam this year.",
+                "He passed from Dhaka University in 2020.",
+                "She is preparing for exam.",
+                "পরীক্ষার ফলাফল প্রকাশ হবে আগামীকাল।",
+                "আমি হোমওয়ার্কের কাজ শেষ করেছি।"):
+            assert c.check(bad), bad
+        for good in (
+                "She sat her final examination last week.",
+                "He gave a presentation on the topic.",
+                "I want to be admitted to your college.",
+                "Write the answer in detail.",
+                "Fill in details on the form.",
+                "I studied the whole night before the exam.",
+                "I studied all night before the exam.",
+                "He researches climate change.",
+                "He did research on climate change.",
+                "Classes will resume on Sunday.",
+                "Classes run from Sunday to Thursday.",
+                "Answer any five questions from the following.",
+                "Write your name at the top of the answer script.",
+                "Do not write anything on the question paper.",
+                "He got a scholarship last year.",
+                "Admission is open at our college.",
+                "Admission is going on.",
+                "The train starts from Monday.",
+                "He appeared for the SSC exam this year.",
+                "He appeared in court yesterday.",
+                "He graduated from Dhaka University in 2020.",
+                "She is preparing for the exam.",
+                "This form is for examination purposes.",
+                # FP fixes: each + singular + 3sg verb,
+                # last year time phrase
+                "Each question carries five marks.",
+                "Each student has a book.",
+                "পরীক্ষার ফলাফল প্রকাশিত হবে আগামীকাল।",
+                "ফলাফল প্রকাশ করা হবে রবিবার।",
+                "আমি হোমওয়ার্ক শেষ করেছি।",
+                "সে অঙ্ক পরীক্ষায় ফেল করেছে।",
+                "ভর্তি চলছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
