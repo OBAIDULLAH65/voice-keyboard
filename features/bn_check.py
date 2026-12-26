@@ -41773,6 +41773,71 @@ def _teaching_23z_issues(text, tokens):
                 _one45v("the " + lw,
                         "Say the " + lw + " here too.")
 
+    # --- round 45w OFFICE cycle10 big-writing: en
+    # three days leave, on priority basis, completed
+    # timely, until further order; bn প্রেক্ষিতে,
+    # সাধু ভুগিতেছি/পাঠাইবেন in চলিত office writing.
+    # (উপরোক্ত/দিব/avail leave are accepted in older
+    # correct sets, left clean.)
+    _low45w = [x.lower() for x in words]
+    _bn45w = {_norm_bn(k): v for k, v in {
+        "প্রেক্ষিতে": "পরিপ্রেক্ষিতে",
+        "ভুগিতেছি": "ভুগছি",
+        "ভুগিতেছেন": "ভুগছেন",
+        "ভুগিতেছে": "ভুগছে",
+        "পাঠাইবেন": "পাঠাবেন",
+        "জানাইবেন": "জানাবেন",
+        "আসিবেন": "আসবেন",
+        "থাকিবেন": "থাকবেন",
+        "হইবেন": "হবেন"}.items()}
+    _num45w = {"two", "three", "four", "five", "six",
+        "seven", "eight", "ten", "fifteen", "thirty"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45w[i]
+        lp = _low45w[i - 1] if i else ""
+        nxt = _low45w[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45w(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _norm_bn(w)
+            if bw in _bn45w:
+                _one45w(_bn45w[bw],
+                        "অফিসের চলিত লেখায়: "
+                        + _bn45w[bw] + "।")
+        elif lang == "en":
+            if lw in ("days", "weeks", "months") \
+                    and text[en:en + 1] != "'" \
+                    and lp in _num45w \
+                    and nxt in ("leave", "holiday",
+                                "notice", "pay", "salary"):
+                _one45w(lw + "'",
+                        "Say " + lp + " " + lw
+                        + "' " + nxt + ".")
+            elif lw in ("priority", "urgent",
+                        "emergency", "regular",
+                        "temporary", "permanent") \
+                    and lp == "on" and nxt == "basis":
+                _one45w("a " + lw,
+                        "Say on a " + lw + " basis.")
+            elif lw == "timely" and lp in (
+                    "completed", "submitted", "done",
+                    "finished", "sent", "paid",
+                    "report", "work", "it", "this"):
+                _one45w("on time",
+                        "Say on time, not timely, "
+                        "after a verb.")
+            elif lw == "order" and lp == "further":
+                _one45w("orders",
+                        "Say until further orders.")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
@@ -41788,6 +41853,25 @@ def _teaching_23z_issues(text, tokens):
                         for ch in ".?!।"):
                     _drop44w = True
                     break
+        # 45w: office phrases are not trailing dups:
+        # with immediate effect (clean), until further
+        # order -> orders (not delete).
+        if _iss.lang == "en" \
+                and _iss.suggestions == [""] \
+                and "আবার" in (_iss.explanation or ""):
+            _prev45w = ""
+            for _t in tokens:
+                if _t[1] >= _iss.start:
+                    break
+                _prev45w = _t[0].lower()
+            if _iss.word.lower() == "effect" \
+                    and _prev45w == "immediate":
+                _drop44w = True
+            elif _iss.word.lower() == "order" \
+                    and _prev45w == "further":
+                _iss.suggestions = ["orders"]
+                _iss.explanation = (
+                    "Say until further orders.")
         if not _drop44w:
             _keep44w.append(_iss)
     issues = _keep44w

@@ -27120,3 +27120,39 @@ def test_round45v_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45w_office_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "He applied for three days leave.",
+                "She took two weeks leave.",
+                "The work should be completed on priority basis.",
+                "Please reply on urgent basis.",
+                "Please ensure the work is completed timely.",
+                "Submit the report timely.",
+                "He took three months salary as advance.",
+                "This order will remain in force until further order.",
+                "আপনার চিঠির প্রেক্ষিতে জানানো যাচ্ছে যে সভা হবে।",
+                                "গতকাল থেকে আমি জ্বরে ভুগিতেছি।",
+                "আপনারা আগামী সভায় আসিবেন।",
+                "তিনি আবেদনপত্র পাঠাইবেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He applied for three days' leave.",
+                "Three days later he returned to office.",
+                "The work should be completed on a priority basis.",
+                "Please take timely action in this regard.",
+                "He is allowed to avail leave from 10 June.",
+                "This order will take effect with immediate effect.",
+                "This order remains in force until further orders.",
+                "আপনার চিঠির পরিপ্রেক্ষিতে জানানো যাচ্ছে।",
+                "উপরোক্ত বক্তব্য সত্য।",
+                "গতকাল থেকে আমি জ্বরে ভুগছি।",
+                "আপনি আগামী সাত দিনের মধ্যে জবাব দেবেন।",
+                "আমাকে তিন দিনের ছুটি মঞ্জুর করতে আজ্ঞা হয়।",
+                "সদয় অবগতির জন্য প্রেরণ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
