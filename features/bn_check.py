@@ -28876,7 +28876,8 @@ def _bn_en_extra_issues(text, tokens):
                     _n26 in ("morning", "afternoon",
                              "evening") and not (
                         i + 3 < len(lows)
-                        and lows[i + 3] == "shift"):
+                        and lows[i + 3] in ("shift",
+                                            "of")):
                 issues.append(_issue(
                     st, en, w, "grammar", "en", ["in"],
                     severity="warning",
@@ -50389,6 +50390,62 @@ def _teaching_23z_issues(text, tokens):
                          "The report is normal হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49k
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49l SMALL: in morning/evening/
+    # afternoon (missing the; in evening dress /
+    # morning shift stay), in midnight -> at
+    # midnight (midnight blue stays), sentence-
+    # initial peoples + verb -> people (the
+    # peoples of Asia stays), at night time ->
+    # at night; bn dup pairs sky/air. FP fix
+    # above: on the morning/evening of Eid/
+    # Friday is correct, now clean.
+    _bn_pairs49l = set()
+    for _a, _b in (("আকাশ", "স্কাই"),
+                   ("বাতাস", "এয়ার")):
+        _bn_pairs49l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49l.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("morning", "evening",
+                      "afternoon") and pv == "in" \
+                    and nx in ("", "we", "he", "she",
+                               "they", "it", "i", "you",
+                               "and", "but", "then",
+                               "today", "yesterday",
+                               "tomorrow"):
+                _flag46t(i, "the " + lw,
+                         "In the morning/evening হয়।")
+            elif lw == "midnight" and pv == "in" \
+                    and nx not in ("blue", "black",
+                                   "sun"):
+                _flag46t(i - 1, "at",
+                         "At midnight হয়।")
+            elif lw == "peoples" and pv not in (
+                    "the", "of", "many", "indigenous",
+                    "native") and nx in (
+                    "are", "were", "have", "had",
+                    "gathered", "waiting", "came",
+                    "live", "lived"):
+                _flag46t(i, "people",
+                         "People হয়; peoples মানে "
+                         "বিভিন্ন জাতি।")
+            elif lw == "time" and pv == "night" \
+                    and pv2 == "at":
+                _flag46t(i, "",
+                         "At night হয়; time লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49l
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

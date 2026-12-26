@@ -31723,3 +31723,39 @@ def test_round49k_medical_cycle14():
                     (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "In morning, we left.",
+                "In evening, we walked.",
+                "In afternoon, he slept.",
+                "In midnight, it rained.",
+                "Peoples were waiting outside.",
+                "Peoples have gathered here.",
+                "At night time, we slept.",
+                "On the morning, he came.",
+                "আকাশ-স্কাই নীল।",
+                "বাতাস-এয়ার ঠান্ডা।"):
+            assert c.check(bad), bad
+        for good in (
+                "In the morning, we left.",
+                "In the evening, we walked.",
+                "At midnight, it rained.",
+                "People were waiting outside.",
+                "The peoples of Asia united.",
+                "At night, we slept.",
+                "Night time is quiet.",
+                "She wore an evening dress.",
+                "He works the morning shift.",
+                "The cloth is midnight blue.",
+                "On the morning of Eid, we met.",
+                "On the evening of Friday, we met.",
+                "আকাশ নীল।",
+                "বাতাস ঠান্ডা।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
