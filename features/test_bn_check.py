@@ -32623,3 +32623,45 @@ def test_round50e_medical_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is afraid to spiders.",
+                "He is scared to dogs.",
+                "I am frightened to snakes.",
+                "I am afraid to him.",
+                "She is afraid to darkness.",
+                "He is afraid to the dark.",
+                "He is terrified to ghosts.",
+                "She has done a mistake again.",
+                "She has done an error.",
+                "They have done a big mistake.",
+                "মা-মাদার এলেন।",
+                "বাবা-ফাদার গেলেন।",
+                "ভাই-ব্রাদার আসবে।",
+                "বোন-সিস্টার পড়ে।",
+                "ছেলে-সন এলো।",
+                "মেয়ে-ডটার পড়ে।",
+                "স্ত্রী-ওয়াইফ এলেন।",
+                "স্বামী-হাজব্যান্ড গেলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is afraid of spiders.",
+                "He is afraid to go out.",
+                "She is scared to speak.",
+                "I am afraid to lose you.",
+                "He is afraid to miss the bus.",
+                "He made a mistake.",
+                "He has done his homework.",
+                "She did her homework.",
+                "মা এলেন।",
+                "মাদার এলেন।",
+                "হাজব্যান্ড গেলেন।",
+                "স্বামী গেলেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

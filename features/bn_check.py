@@ -51883,6 +51883,56 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 50f small: afraid/scared/frightened/
+    # terrified to + noun/pronoun/determiner -> of
+    # (afraid to go/speak verb stays); has/have/had
+    # done a mistake/error -> made (done homework
+    # stays); bn family dup pairs, হাজব্যান্ড bn_extra.
+    _bn_pairs50f = set()
+    for _a, _b in (("মা", "মাদার"), ("বাবা", "ফাদার"),
+                   ("ভাই", "ব্রাদার"), ("বোন", "সিস্টার"),
+                   ("ছেলে", "সন"), ("মেয়ে", "ডটার"),
+                   ("স্ত্রী", "ওয়াইফ"),
+                   ("স্বামী", "হাজব্যান্ড")):
+        _bn_pairs50f.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50f.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("afraid", "scared",
+                      "frightened", "terrified") \
+                    and nx == "to" and (
+                    nx2 in ("him", "her", "them",
+                            "me", "us", "you", "it",
+                            "the", "this", "that",
+                            "my", "his", "their",
+                            "darkness", "dark", "fire",
+                            "water", "death", "height",
+                            "heights", "blood", "pain",
+                            "failure", "success")
+                    or (len(nx2) > 3
+                        and nx2.endswith("s")
+                        and not nx2.endswith("ss"))):
+                _flag46t(i+1, "of",
+                         "Afraid of spiders হয়; "
+                         "afraid to go ঠিক।")
+            elif lw == "done" and any(
+                    x in ("mistake", "mistakes",
+                          "error", "errors")
+                    for x in _lw[i+1:i+4]):
+                _flag46t(i, "made",
+                         "Made a mistake হয়; "
+                         "done homework ঠিক।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50f
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
