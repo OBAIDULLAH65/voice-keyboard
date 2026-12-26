@@ -32848,3 +32848,56 @@ def test_round50j_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50k_office_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please find attach the report.",
+                "Please find enclose the form.",
+                "All staff must abide the rules.",
+                "Staff must adhere the policy.",
+                "In absence of the officer, he signed.",
+                "Minutes of meeting were circulated.",
+                "Agenda of meeting is ready.",
+                "The salary will disburse tomorrow.",
+                "The pension will disburse next week.",
+                "আবেদন-অ্যাপ্লিকেশন দিলাম।",
+                "স্মারক-মেমো পাঠালাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is allowed to avail leave "
+                "from 10 June.",
+                "Avail yourself of the facility.",
+                "Please find attached the report.",
+                "Find enclosed the form.",
+                "All staff must abide by the rules.",
+                "Staff must adhere to the policy.",
+                "In the absence of the officer, "
+                "he signed.",
+                "He showed presence of mind.",
+                "Minutes of the meeting were "
+                "circulated.",
+                "Agenda of the meeting is ready.",
+                "The salary will be disbursed "
+                "tomorrow.",
+                "The committee will disburse "
+                "the fund.",
+                "We will disburse the salary "
+                "tomorrow.",
+                "আবেদন দিলাম।",
+                "মেমো পাঠালাম।",
+                "বিষয়ঃ ছুটির আবেদন। সবিনয় নিবেদন "
+                "এই যে, আমি অসুস্থ। অতএব, আমাকে "
+                "তিন দিনের ছুটি মঞ্জুর করতে আজ্ঞা "
+                "হয়।",
+                "Subject: Application for leave. "
+                "With due respect, I beg to state "
+                "that I am ill. I therefore pray "
+                "that you would kindly grant me "
+                "leave for three days."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

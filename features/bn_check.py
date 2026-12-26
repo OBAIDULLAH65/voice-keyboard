@@ -52213,6 +52213,78 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 50k office/govt cycle16: find
+    # attach/enclose -> attached/
+    # enclosed; abide/adhere + the -> by/to;
+    # in absence of -> in the absence of;
+    # minutes/agenda of meeting -> of the
+    # meeting; salary/pension will disburse ->
+    # be disbursed (committee/we will disburse
+    # stays); bn dup application/memo pairs.
+    _bn_pairs50k = set()
+    for _a, _b in (("আবেদন", "অ্যাপ্লিকেশন"),
+                   ("স্মারক", "মেমো")):
+        _bn_pairs50k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50k.add((_norm_bn(_b), _norm_bn(_a)))
+    # avail leave tried then REMOVED: older
+    # rounds keep it correct (BD office usage).
+    _abide50k = {"abide": "abide by",
+                 "abides": "abides by",
+                 "abided": "abided by",
+                 "adhere": "adhere to",
+                 "adheres": "adheres to",
+                 "adhered": "adhered to"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "find" and nx in (
+                    "attach", "enclose"):
+                _flag46t(i+1, nx + "d",
+                         "Find attached/enclosed "
+                         "হয়; attach নয়।")
+            elif lw in _abide50k and nx in (
+                    "the", "this", "that", "these",
+                    "those", "all", "his", "her",
+                    "their", "my", "your", "our"):
+                _flag46t(i, _abide50k[lw].capitalize()
+                         if w[:1].isupper()
+                         else _abide50k[lw],
+                         "Abide by / adhere to "
+                         "হয়।")
+            elif lw == "absence" and pv == "in" \
+                    and nx == "of":
+                _flag46t(i, "the absence",
+                         "In the absence of হয়; "
+                         "the লাগবে।")
+            elif lw in ("minutes", "agenda") \
+                    and nx == "of" and nx2 in (
+                        "meeting", "seminar",
+                        "conference", "session"):
+                _flag46t(i+2, "the " + nx2,
+                         "Minutes/agenda of the "
+                         "meeting হয়; the লাগবে।")
+            elif lw == "disburse" and pv in (
+                    "will", "shall") and any(
+                        _x in ("salary", "payment",
+                               "amount", "fund",
+                               "funds", "bill",
+                               "allowance", "pension",
+                               "grant", "bonus")
+                        for _x in _lw[max(0, i-4):i]):
+                _flag46t(i, "be disbursed",
+                         "Salary will be disbursed "
+                         "হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50k
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
