@@ -47780,6 +47780,96 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48i education cycle13 big-writing:
+    # en in spite of/as/since ... but/so -> drop
+    # but/so, verb + quick/correct/easy -> adverb,
+    # wrote + exam/examination ->
+    # took (wrote an essay stays), memorized ...
+    # by heart -> drop by heart (learned by heart
+    # stays), rote memory -> rote, gave attendance
+    # -> marked; bn education synonym dups.
+    _bn_pairs48i = set()
+    for _a, _b in (
+            ("শিক্ষক", "অধ্যাপক"), ("পরীক্ষা", "এক্সাম"),
+            ("খাতা", "নোটবুক"), ("কলম", "পেন"),
+            ("মাস্টার", "শিক্ষক"), ("ছাত্রী", "শিক্ষার্থিনী")):
+        _bn_pairs48i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48i.add((_norm_bn(_b), _norm_bn(_a)))
+    _adv48i = {"quick": "quickly",
+               "correct": "correctly",
+               "easy": "easily", "careful": "carefully",
+               "neat": "neatly", "slow": "slowly"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "but" and any(
+                    _lw[j:j+3] == ["in", "spite",
+                                   "of"]
+                    for j in range(max(0, i-8), i)):
+                _flag46t(i, "",
+                         "In spite of... হয়; but "
+                         "বাড়তি।")
+            elif lw == "so" and _lw[0] in (
+                    "as", "since") and i > 2:
+                _flag46t(i, "",
+                         "As he was ill, he stayed "
+                         "হয়; so বাড়তি।")
+            elif lw in _adv48i and (
+                    pv in ("did", "does", "answered",
+                           "answers", "solved",
+                           "solves", "wrote",
+                           "writes", "finished",
+                           "completed", "read",
+                           "reads")
+                    or (pv in ("it", "this", "that")
+                        and i > 1 and _lw[i-2] in (
+                            "solved", "did", "wrote",
+                            "finished", "completed",
+                            "answered"))):
+                _flag46t(i, _adv48i[lw],
+                         "Answered correctly হয়; "
+                         "correct নয়।")
+            elif lw in ("exam", "examination") and any(
+                    _lw[j] == "wrote"
+                    for j in range(max(0, i-3), i)):
+                _j = max(j for j in range(
+                    max(0, i-3), i)
+                    if _lw[j] == "wrote")
+                _flag46t(_j, "took",
+                         "Took the exam হয়; wrote "
+                         "the exam নয়।")
+            elif lw == "by" and nx == "heart" and any(
+                    _lw[j] in ("memorized",
+                               "memorised",
+                               "memorize", "memorise",
+                               "memorizing")
+                    for j in range(max(0, i-4), i)):
+                _flag46t(i, "",
+                         "Memorized the poem হয়; "
+                         "by heart বাড়তি।")
+                _flag46t(i+1, "",
+                         "Memorized the poem হয়; "
+                         "by heart বাড়তি।")
+            elif lw == "memory" and pv == "rote":
+                _flag46t(i, "",
+                         "By rote হয়; rote memory "
+                         "নয়।")
+            elif lw == "attendance" and pv in (
+                    "gave", "give", "gives"):
+                _flag46t(i-1, "marked"
+                         if pv == "gave" else "mark",
+                         "Marked attendance হয়; "
+                         "gave নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48i
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

@@ -30232,3 +30232,48 @@ def test_round48h_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48i_education_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "In spite of studying hard, but he "
+                "failed.",
+                "As he was ill, so he stayed home.",
+                "She did the sum quick.",
+                "He answered the question correct.",
+                "He wrote the examination yesterday.",
+                "She wrote her final exam.",
+                "He memorized the poem by heart.",
+                "She learned by rote memory.",
+                "He gave attendance in class.",
+                "শিক্ষক অধ্যাপক পড়ান।",
+                "পরীক্ষা এক্সাম কাল।",
+                "খাতা নোটবুক নাও।",
+                "কলম পেন দিয়ে লেখো।",
+                "মাস্টার শিক্ষক আসেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "In spite of studying hard, he failed.",
+                "As he was ill, he stayed home.",
+                "He is weak in English.",
+                "She did the sum quickly.",
+                "She wrote an essay.",
+                "He took the examination yesterday.",
+                "He learned the poem by heart.",
+                "She memorized the poem.",
+                "She learned it by rote.",
+                "He marked attendance in class.",
+                "Dear Headmaster, I beg to state that "
+                "I could not attend school yesterday "
+                "due to illness. I therefore pray that "
+                "you would kindly grant me leave for "
+                "two days. Yours obediently, Rahim",
+                "শিক্ষক পড়ান।",
+                "পরীক্ষা কাল।",
+                "খাতা নাও।",
+                "শিক্ষার্থিনী পড়ে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
