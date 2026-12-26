@@ -32815,3 +32815,36 @@ def test_round50i_religious_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He applied a job yesterday.",
+                "She applies a post today.",
+                "They applied the vacancy.",
+                "She talks English well.",
+                "He talked Bengali at home.",
+                "They talk Hindi at home.",
+                "He got pass marks in English.",
+                "Pass marks are forty.",
+                "চাকরি-জব করি।",
+                "ভাষা-ল্যাঙ্গুয়েজ শিখি।"):
+            assert c.check(bad), bad
+        for good in (
+                "He applied for a job yesterday.",
+                "She applied the cream gently.",
+                "He applied the rule strictly.",
+                "She talks in English.",
+                "He talks about English grammar.",
+                "She speaks English well.",
+                "Passing marks are forty.",
+                "He passed with good marks.",
+                "চাকরি করি।",
+                "জব করি।",
+                "ভাষা শিখি।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

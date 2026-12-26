@@ -52160,6 +52160,59 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 50j small: applied a job -> applied
+    # for a job (applied the cream/rule stay);
+    # talks English -> speaks English (talks in/
+    # about English stay); pass marks -> passing
+    # marks; bn dup pairs job/language loans.
+    _bn_pairs50j = set()
+    for _a, _b in (("চাকরি", "জব"),
+                   ("ভাষা", "ল্যাঙ্গুয়েজ")):
+        _bn_pairs50j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50j.add((_norm_bn(_b), _norm_bn(_a)))
+    _talk50j = {"talk": "speak", "talks": "speaks",
+                "talked": "spoke",
+                "talking": "speaking"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("apply", "applies", "applied",
+                      "applying") and nx in (
+                    "a", "an", "the", "this",
+                    "that") and nx2 in (
+                    "job", "post", "position",
+                    "vacancy", "opening"):
+                _flag46t(i+1, "for " + words[i+1],
+                         "Applied for a job হয়; "
+                         "for লাগবে।")
+            elif lw in _talk50j and nx in (
+                    "english", "bengali", "bangla",
+                    "hindi", "urdu", "arabic",
+                    "french", "german", "spanish",
+                    "chinese", "japanese",
+                    "korean", "russian"):
+                _flag46t(i, _talk50j[lw].capitalize()
+                         if w[:1].isupper()
+                         else _talk50j[lw],
+                         "Speaks English হয়; "
+                         "talks English নয়।")
+            elif lw == "pass" and nx == "marks" \
+                    and pv not in ("needs", "need",
+                                   "wants", "want"):
+                _flag46t(i, "passing",
+                         "Passing marks হয়; "
+                         "pass marks নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
