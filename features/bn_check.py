@@ -52285,6 +52285,134 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 50l small: object/objected +
+    # pronoun -> object to (objected to the
+    # plan, objected that... stay); resumptive
+    # pronoun which/whom/that + subj + verb +
+    # it/him/her/them + is/was/end -> drop;
+    # sentence-initial Why/How/Where/When +
+    # pronoun + past verb -> did + base;
+    # at this present moment -> drop present;
+    # bn dup window/door pairs.
+    _bn_pairs50l = set()
+    for _a, _b in (("জানালা", "উইন্ডো"),
+                   ("দরজা", "ডোর")):
+        _bn_pairs50l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50l.add((_norm_bn(_b), _norm_bn(_a)))
+    _past50l = {
+        "went": "go", "came": "come", "did": "do",
+        "said": "say", "saw": "see", "took": "take",
+        "gave": "give", "made": "make",
+        "told": "tell", "left": "leave",
+        "met": "meet", "bought": "buy",
+        "brought": "bring", "thought": "think",
+        "knew": "know", "spoke": "speak",
+        "wrote": "write", "ate": "eat",
+        "drank": "drink", "slept": "sleep",
+        "woke": "wake", "ran": "run", "sat": "sit",
+        "stood": "stand", "fell": "fall",
+        "got": "get", "found": "find",
+        "lost": "lose", "won": "win", "paid": "pay",
+        "sent": "send", "kept": "keep",
+        "felt": "feel", "began": "begin",
+        "chose": "choose", "drove": "drive",
+        "forgot": "forget", "grew": "grow",
+        "heard": "hear", "held": "hold",
+        "read": "read", "rode": "ride",
+        "sang": "sing", "sold": "sell",
+        "spent": "spend", "taught": "teach",
+        "understood": "understand", "wore": "wear",
+        "became": "become", "broke": "break",
+        "caught": "catch", "drew": "draw",
+        "flew": "fly", "hid": "hide", "led": "lead",
+        "lent": "lend", "meant": "mean",
+        "rose": "rise", "shook": "shake",
+        "stole": "steal", "swam": "swim",
+        "threw": "throw", "arrived": "arrive",
+        "called": "call", "cried": "cry",
+        "happened": "happen", "laughed": "laugh",
+        "lived": "live", "looked": "look",
+        "played": "play", "started": "start",
+        "stopped": "stop", "stayed": "stay",
+        "visited": "visit", "walked": "walk",
+        "worked": "work", "died": "die"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("object", "objects",
+                      "objected", "objecting") \
+                    and nx in ("him", "her", "me",
+                               "us", "them", "you",
+                               "it", "his", "their",
+                               "my", "your", "our") \
+                    and pv not in ("the", "a", "an",
+                                   "this", "that"):
+                _flag46t(i, lw + " to",
+                         "Object to হয়; object him "
+                         "নয়।")
+            elif lw in ("which", "whom", "that") \
+                    and nx in ("i", "you", "he",
+                               "she", "we", "they") \
+                    and nx3 in ("it", "him", "her",
+                                "them") \
+                    and tokens[i+3][0][:1].islower() \
+                    and (nx3 == "it" or nx2 not in (
+                        "gave", "give", "told", "tell",
+                        "showed", "show", "sent",
+                        "send", "taught", "teach",
+                        "offered", "offer", "lent",
+                        "lend", "handed", "hand",
+                        "passed", "pass", "bought",
+                        "buy", "made", "make", "got",
+                        "get", "cooked", "cook",
+                        "found", "find", "wrote",
+                        "write", "read", "brought",
+                        "bring", "paid", "pay")) \
+                    and (
+                        i+4 >= len(words)
+                        or _lw[i+4] in (
+                            "is", "was", "are",
+                            "were")):
+                _flag46t(i+3, "",
+                         "Which/whom থাকলে আবার "
+                         "it/him বসে না।")
+            elif lw in ("why", "how", "where",
+                        "when") and i == 0 \
+                    and nx in ("you", "he", "she",
+                               "they", "we") \
+                    and nx2 in _past50l \
+                    and "?" in text:
+                _t1, _t2 = tokens[i+1], tokens[i+2]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en",
+                        ["did " + nx + " "
+                         + _past50l[nx2]],
+                        severity="warning",
+                        explanation="প্রশ্নে did + "
+                        "subject + base verb হয় "
+                        "(Why did you come?)।"))
+            elif lw == "present" and pv == "this" \
+                    and i >= 2 and _lw[i-2] == "at" \
+                    and nx == "moment":
+                _flag46t(i, "",
+                         "At this moment হয়; "
+                         "present বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50l
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

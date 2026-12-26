@@ -32901,3 +32901,47 @@ def test_round50k_office_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I objected him.",
+                "She objects me.",
+                "He objected her proposal.",
+                "The book which I bought it is new.",
+                "The man whom I saw him is my uncle.",
+                "The pen that I bought it is red.",
+                "This is the book which I bought it.",
+                "Why you came late?",
+                "Why he went home?",
+                "How she did it?",
+                "Where they went yesterday?",
+                "When you arrived?",
+                "At this present moment, I am busy.",
+                "জানালা-উইন্ডো বন্ধ করলাম।",
+                "দরজা-ডোর খুললাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "He objected to the plan.",
+                "She objected that it was unfair.",
+                "The object is heavy.",
+                "I object to this.",
+                "The book which I bought is new.",
+                "The man whom I saw is my uncle.",
+                "The book which I gave her is new.",
+                "Why did you come late?",
+                "How did she do it?",
+                "Where did they go?",
+                "Why he went home is unknown.",
+                "At present, I am busy.",
+                "At this moment, I am busy.",
+                "At the present moment, I am busy.",
+                "জানালা বন্ধ করলাম।",
+                "ডোর খুললাম।",
+                "দরজা খুললাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
