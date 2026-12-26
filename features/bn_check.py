@@ -44011,6 +44011,46 @@ def _teaching_23z_issues(text, tokens):
                             "করা নিষেধ-এর আগে কর্তায় "
                             "দের বসে।")
                         break
+    # --- round 46p SMALL: en for all intensive
+    # purpose (singular) -> intents and purposes;
+    # bn synonym-duplicate adjacent pairs.
+    _lw46p = [x.lower() for x in words]
+    _bnw46p = [_norm_bn(x) for x in words]
+    _pairs46p = set()
+    for _a, _b in (
+            ("প্রতিদিন", "প্রত্যহ"), ("রোজ", "প্রত্যহ"),
+            ("সম্পন্ন", "শেষ"), ("সম্পর্কে", "সম্বন্ধে"),
+            ("সাহায্য", "সহায়তা"),
+            ("সাহায্য", "সহযোগিতা"),
+            ("শেষ", "সমাপ্তি"), ("বড়", "বৃহৎ"),
+            ("ছোট", "ক্ষুদ্র"), ("চেষ্টা", "প্রচেষ্টা"),
+            ("ঘটেছে", "সংঘটিত"), ("গেছেন", "মৃত"),
+            ("মৃত", "মারা")):
+        _pairs46p.add((_norm_bn(_a), _norm_bn(_b)))
+        _pairs46p.add((_norm_bn(_b), _norm_bn(_a)))
+    def _flag46p(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and _lw46p[i] == "purpose" \
+                and i >= 3 and _lw46p[i-1] == \
+                "intensive" and _lw46p[i-2] == "all" \
+                and _lw46p[i-3] == "for":
+            _flag46p(i - 1, "intents and",
+                     "The phrase is for all intents "
+                     "and purposes.")
+            _flag46p(i, "purposes",
+                     "The phrase is for all intents "
+                     "and purposes.")
+        elif lang == "bn" and i and \
+                (_bnw46p[i-1], _bnw46p[i]) in _pairs46p:
+            _flag46p(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
