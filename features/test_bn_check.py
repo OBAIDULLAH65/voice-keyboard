@@ -28569,3 +28569,38 @@ def test_round46u_education_cycle11():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "We discussed to buy a car.",
+                "They discussed to sell the land.",
+                "He is interested to music.",
+                "She is interested to history.",
+                "She is married with a teacher.",
+                "বাড়ি গৃহ বড়।",
+                "হাত হস্ত লম্বা।",
+                "ছেলে পুত্র এসেছে।",
+                "বাবা পিতা বাড়িতে।",
+                "সোনা স্বর্ণ দামি।",
+                "বন অরণ্য ঘন।",
+                "চোখ নয়ন সুন্দর।",
+                "স্বামী পতি এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is married with two children.",
+                "He is married with a son.",
+                "They are married with children.",
+                "He is interested to know the result.",
+                "I am interested in music.",
+                "We discussed the plan.",
+                "He is married to a teacher.",
+                "নয়ন সুন্দর।",
+                "পতি এসেছেন।",
+                "বাড়ি বড়।",
+                "চোখ সুন্দর।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
