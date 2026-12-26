@@ -49584,6 +49584,118 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 49d SMALL: be+belonged to -> belongs
+    # to, both the + singular noun -> plural (both
+    # the father and son stays), lest ... may ->
+    # should, asked that if/whether -> drop that
+    # (asked that he be given leave stays), where
+    # is the office at -> drop at, join/joined back
+    # -> join/joined (join back up stays), be
+    # hearing a noise/sound -> hears (court hearing
+    # the case / hearing voices stay), present
+    # continuous + for + years -> has/have been
+    # (staying for five days / working for two
+    # weeks planned stays); bn dup pairs
+    # khoma-maf, shahajjo-modod.
+    _bn_pairs49d = set()
+    for _a, _b in (("ক্ষমা", "মাফ"),
+                   ("সাহায্য", "মদদ")):
+        _bn_pairs49d.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49d.add((_norm_bn(_b), _norm_bn(_a)))
+    _both49d = {"boy": "boys", "girl": "girls",
+                "student": "students",
+                "teacher": "teachers",
+                "book": "books", "road": "roads",
+                "house": "houses", "room": "rooms",
+                "car": "cars", "child": "children",
+                "brother": "brothers",
+                "sister": "sisters",
+                "friend": "friends",
+                "worker": "workers",
+                "player": "players", "team": "teams",
+                "class": "classes",
+                "school": "schools",
+                "office": "offices", "man": "men",
+                "woman": "women", "day": "days",
+                "hand": "hands", "eye": "eyes",
+                "son": "sons", "daughter": "daughters"}
+    _ving49d = ("living", "working", "studying",
+                "teaching", "serving", "running")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "belonged" and nx == "to" \
+                    and pv in ("am", "is", "are",
+                               "was", "were"):
+                if pv in ("was", "were"):
+                    _flag46t(i-1, "",
+                             "Belonged to হয়; was "
+                             "লাগবে না।")
+                else:
+                    _flag46t(i, "belongs",
+                             "Belongs to হয়; is "
+                             "belonged নয়।")
+            elif lw in _both49d and pv == "the" \
+                    and pv2 == "both" and nx != "and":
+                _flag46t(i, _both49d[lw],
+                         "Both the-এর পরে বহুবচন "
+                         "বসে।")
+            elif lw == "may" and pv in (
+                    "he", "she", "you", "we", "they",
+                    "i", "it") and "lest" in _lw[max(
+                        0, i-3):i]:
+                _flag46t(i, "should",
+                         "Lest-এর পরে should বসে, "
+                         "may নয়।")
+            elif lw == "that" and pv in (
+                    "asked", "inquired", "enquired",
+                    "wondered") and nx in (
+                    "if", "whether"):
+                _flag46t(i, "",
+                         "Asked if/whether হয়; "
+                         "that লাগবে না।")
+            elif lw == "at" and nx == "" and pv \
+                    not in ("you", "he", "she", "we",
+                            "they", "i", "it") \
+                    and "where" in _lw[:i]:
+                _flag46t(i, "",
+                         "Where is the office হয়; "
+                         "শেষে at লাগবে না।")
+            elif lw == "back" and pv in (
+                    "join", "joined", "joining") \
+                    and nx != "up":
+                _flag46t(i, "",
+                         "Join হয়; back লাগবে না।")
+            elif lw == "hearing" and pv in (
+                    "am", "is", "are") and nx in (
+                    "a", "the") and nx2 in (
+                    "noise", "sound"):
+                _flag46t(i, "hear" if pv in (
+                    "am", "are") else "hears",
+                    "Hears a noise হয়; is "
+                    "hearing নয়।")
+            elif lw in ("am", "is", "are") \
+                    and nx in _ving49d and any(
+                        _lw[j] == "for" and _lw[j+2]
+                        == "years" for j in range(
+                            i+2, min(i+7,
+                                     len(words)-2))):
+                _flag46t(i, "have been" if lw in (
+                    "am", "are") else "has been",
+                    "For years থাকলে has/have "
+                    "been + verb-ing হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 

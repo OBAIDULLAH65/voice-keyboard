@@ -31316,3 +31316,53 @@ def test_round49c_education_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The book is belonged to me.",
+                "The land was belonged to him.",
+                "Both the student came.",
+                "Both the girl passed.",
+                "Lest he may fail, he studied.",
+                "Walk carefully lest you may fall.",
+                "He asked that whether I was ready.",
+                "She inquired that if it was open.",
+                "Where is the office at?",
+                "Join back the office tomorrow.",
+                "He joined back yesterday.",
+                "She is hearing a noise.",
+                "I am hearing a sound.",
+                "He is working here for ten years.",
+                "I am living in Dhaka for five "
+                "years.",
+                "ক্ষমা-মাফ করে দিন।",
+                "সাহায্য-মদদ করুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The book belongs to me.",
+                "The land belonged to him.",
+                "Both the students came.",
+                "Both the father and son came.",
+                "Lest he should fail, he studied.",
+                "He asked whether I was ready.",
+                "He asked that he be given leave.",
+                "Where is the office?",
+                "What are you looking at?",
+                "Join the office tomorrow.",
+                "Join back up with us later.",
+                "She hears a noise.",
+                "The court is hearing the case.",
+                "He is hearing voices.",
+                "He has been working here for ten "
+                "years.",
+                "He is staying here for five days.",
+                "She is working here for two weeks.",
+                "ক্ষমা করে দিন।",
+                "সাহায্য করুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
