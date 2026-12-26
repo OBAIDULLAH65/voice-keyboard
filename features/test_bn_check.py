@@ -29429,3 +29429,45 @@ def test_round47s_book_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He came with a view to help us.",
+                "Instead of go, he stayed.",
+                "In spite of work hard, he failed.",
+                "She is on the point of leave.",
+                "He is in the habit of smoke.",
+                "She has no objection to go.",
+                "He is averse to take risks.",
+                "He is addicted to smoke.",
+                "He is resigned to lose.",
+                "Instead of study, he played.",
+                "I have no objection to stay.",
+                "নদী রিভার বড়।",
+                "পাহাড় মাউন্টেনটি উঁচু।",
+                "চাঁদ মুন উঠেছে।",
+                "বৃষ্টি রেইন হচ্ছে।",
+                "পানি ওয়াটার খাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "He came with a view to helping us.",
+                "Instead of going, he stayed.",
+                "Instead of work, he chose rest.",
+                "Instead of help, he gave advice.",
+                "In spite of working hard, he failed.",
+                "In spite of the rain, he came.",
+                "She is on the point of leaving.",
+                "He is in the habit of smoking.",
+                "She has no objection to the plan.",
+                "He is averse to risk.",
+                "He is addicted to drugs.",
+                "He is resigned to his fate.",
+                "নদী বড়।",
+                "চাঁদ উঠেছে।",
+                "পানি খাও।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

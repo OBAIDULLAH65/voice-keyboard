@@ -45989,6 +45989,69 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47t small: en gerund after
+    # prepositional phrases (instead of go,
+    # in spite of work hard, on the point of
+    # leave, in the habit of smoke, with a
+    # view to help, objection/averse/addicted/
+    # resigned to + base -> -ing; noun objects
+    # stay); bn nature synonym dup pairs.
+    _bn_pairs47t = set()
+    for _a, _b in (
+            ("নদী", "রিভার"), ("পাহাড়", "মাউন্টেন"),
+            ("চাঁদ", "মুন"), ("সূর্য", "সান"),
+            ("বৃষ্টি", "রেইন"), ("হাওয়া", "উইন্ড"),
+            ("আগুন", "ফায়ার"), ("পানি", "ওয়াটার")):
+        _bn_pairs47t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47t.add((_norm_bn(_b), _norm_bn(_a)))
+    _verbs47t = (set(EN_VERBS) | {
+        "smoke", "drink", "sleep", "study", "talk",
+        "meet", "steal", "reply", "act", "die",
+        "lie", "tie", "stay", "spend", "cry",
+        "wait", "pay", "say", "buy", "bring"}) - {
+        "work", "change", "rest", "play", "help",
+        "love", "hope", "answer", "call", "visit",
+        "travel", "use", "need", "want", "like",
+        "open", "close", "free", "clean", "dry",
+        "warm", "cool", "right", "wrong", "present",
+        "absent", "ready", "sorry", "sure", "able"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        pv4 = _lw[i-4] if i >= 4 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en" and (
+                lw in _verbs47t
+                or (lw == "help" and pv == "to")
+                or (lw in ("work", "play", "travel",
+                           "rest")
+                    and nx in ("hard", "early", "late",
+                               "fast", "well", "alone",
+                               "together", "outside"))):
+            _prep47t = (
+                (pv == "of" and pv2 in (
+                    "instead", "point", "habit"))
+                or (pv == "of" and pv2 == "spite"
+                    and pv3 == "in")
+                or (pv == "to" and pv2 == "view"
+                    and pv3 == "a" and pv4 == "with")
+                or (pv == "to" and pv2 in (
+                    "objection", "averse", "addicted",
+                    "resigned")))
+            if _prep47t:
+                _flag46t(i, _en_ing(lw),
+                         "Preposition-এর পর verb-এর "
+                         "-ing রূপ হয়; যেমন instead "
+                         "of going।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
