@@ -41838,6 +41838,178 @@ def _teaching_23z_issues(text, tokens):
                 _one45w("orders",
                         "Say until further orders.")
 
+    # --- round 45x SMALL: en able to can, despite/
+    # in spite of + clause, demanded me to, Everyday he..., you and me
+    # are, himself alone, together jointly, final
+    # conclusion; bn দয়া করে অনুগ্রহ করে double
+    # polite, যৌথভাবে একসাথে, শেষ পর্যন্ত অবশেষে,
+    # আমার মতে আমি মনে করি. (strong/excellent in,
+    # said to me that, so...that, everyday matter,
+    # আমি এবং তুমি are correct, left clean.)
+    _low45x = [x.lower() for x in words]
+    _bnw45x = [_norm_bn(x) for x in words]
+    _subj45x = {"english", "maths", "math",
+        "mathematics", "science", "history",
+        "geography", "physics", "chemistry",
+        "biology", "bangla", "bengali", "grammar",
+        "spelling", "reading", "writing"}
+    _pron45x = {"he", "she", "i", "we", "they",
+        "you", "it"}
+    _pol45x = {_norm_bn(x) for x in
+               ("দয়া", "অনুগ্রহ", "কৃপা")}
+    _polp45x = {_norm_bn(x) for x in
+                ("দয়াপূর্বক", "অনুগ্রহপূর্বক",
+                 "কৃপাপূর্বক")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45x[i]
+        lp = _low45x[i - 1] if i else ""
+        nxt = _low45x[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45x(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45x[i]
+            bp = _bnw45x[i - 1] if i else ""
+            bp2 = _bnw45x[i - 2] if i > 1 else ""
+            bp3 = _bnw45x[i - 3] if i > 2 else ""
+            bp4 = _bnw45x[i - 4] if i > 3 else ""
+            kore = _norm_bn("করে")
+            if bw in _pol45x and nxt and \
+                    _bnw45x[i + 1] == kore and (
+                    (bp == kore and bp2 in _pol45x)
+                    or bp in _polp45x):
+                _one45x("",
+                        "দয়া করে/অনুগ্রহ করে একটি "
+                        "বললেই হয়।")
+            elif bw == kore and bp in _pol45x and (
+                    (bp2 == kore and bp3 in _pol45x)
+                    or bp2 in _polp45x):
+                _one45x("",
+                        "দয়া করে/অনুগ্রহ করে একটি "
+                        "বললেই হয়।")
+            elif bw in (_norm_bn("একসাথে"),
+                        _norm_bn("একসঙ্গে")) \
+                    and bp == _norm_bn("যৌথভাবে"):
+                _one45x("",
+                        "যৌথভাবে বললেই হয়, একসাথে "
+                        "লাগে না।")
+            elif bw == _norm_bn("যৌথভাবে") \
+                    and bp in (_norm_bn("একসাথে"),
+                               _norm_bn("একসঙ্গে")):
+                _one45x("",
+                        "একসাথে বললেই হয়, যৌথভাবে "
+                        "লাগে না।")
+            elif bw == _norm_bn("অবশেষে") \
+                    and bp == _norm_bn("পর্যন্ত") \
+                    and bp2 == _norm_bn("শেষ"):
+                _one45x("",
+                        "শেষ পর্যন্ত/অবশেষে একটি "
+                        "বললেই হয়।")
+            elif bw == _norm_bn("শেষ") \
+                    and bp == _norm_bn("অবশেষে"):
+                _one45x("",
+                        "শেষ পর্যন্ত/অবশেষে একটি "
+                        "বললেই হয়।")
+            elif bw == _norm_bn("পর্যন্ত") \
+                    and bp == _norm_bn("শেষ") \
+                    and bp2 == _norm_bn("অবশেষে"):
+                _one45x("",
+                        "শেষ পর্যন্ত/অবশেষে একটি "
+                        "বললেই হয়।")
+            elif bw in (_norm_bn("মনে"),
+                        _norm_bn("করি")) \
+                    and _norm_bn("মতে") in \
+                    _bnw45x[max(0, i - 4):i]:
+                _one45x("",
+                        "আমার মতে/আমি মনে করি একটি "
+                        "বললেই হয়।")
+        elif lang == "en":
+            if lw in ("can", "could", "may",
+                      "might") and lp == "to" \
+                    and i > 1 \
+                    and _low45x[i - 2] == "able":
+                _one45x("",
+                        "Say able to + verb, not "
+                        "able to " + lw + ".")
+            elif lw == "despite" \
+                    and nxt in _pron45x:
+                _one45x("Although",
+                        "Say Although + clause, or "
+                        "despite + noun.")
+            elif lw == "of" and lp == "spite" \
+                    and i > 1 \
+                    and _low45x[i - 2] == "in" \
+                    and nxt in _pron45x:
+                _one45x("of the fact that",
+                        "Say in spite of the fact "
+                        "that + clause.")
+            elif lw == "demanded" \
+                    and nxt in ("me", "him", "her",
+                                "us", "them") \
+                    and i + 2 < len(tokens) \
+                    and _low45x[i + 2] == "to":
+                _one45x("asked",
+                        "Say asked " + nxt + " to, "
+                        "not demanded.")
+            elif lw == "everyday" and i == 0 \
+                    and nxt in _pron45x:
+                _one45x("Every day",
+                        "Say every day (two words) "
+                        "for each day.")
+            elif lw == "me" and lp == "and" \
+                    and i > 1 \
+                    and _low45x[i - 2] == "you" \
+                    and nxt in ("are", "were",
+                                "is", "was"):
+                _one45x("I",
+                        "Say you and I as subject.")
+            elif lw == "personally" and (
+                    lp in ("himself", "herself",
+                           "myself", "themselves",
+                           "yourself")
+                    or nxt in ("himself", "herself",
+                               "myself", "themselves",
+                               "yourself")):
+                _one45x("",
+                        "One emphasis word is "
+                        "enough.")
+            elif lw == "alone" and (
+                    lp in ("himself", "herself",
+                           "myself", "themselves",
+                           "ourselves")
+                    or (lp == "by" and i > 1
+                        and _low45x[i - 2] in (
+                            "himself", "herself",
+                            "myself", "themselves",
+                            "ourselves"))
+                    or (nxt == "by"
+                        and i + 2 < len(tokens)
+                        and _low45x[i + 2] in (
+                            "himself", "herself",
+                            "myself", "themselves",
+                            "ourselves"))):
+                _one45x("",
+                        "By himself/herself already "
+                        "means alone.")
+            elif lw in ("jointly", "together") \
+                    and lp in ("jointly", "together") \
+                    and lw != lp:
+                _one45x("",
+                        "Together/jointly: one is "
+                        "enough.")
+            elif lw == "final" \
+                    and nxt == "conclusion":
+                _one45x("",
+                        "Say conclusion, not final "
+                        "conclusion.")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
