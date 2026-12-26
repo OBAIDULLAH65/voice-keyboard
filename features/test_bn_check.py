@@ -28299,3 +28299,59 @@ def test_round46p_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46q_office_cycle11():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please do the same at the earliest possible.",
+                "He was appointed as a clerk in this office since 2020.",
+                "She joined this section since 2019.",
+                "In continuation to our earlier letter, we inform you.",
+                "The report should be submitted latest by Friday.",
+                "Kindly look into the matter and do needful.",
+                "The decision will be taken in the meeting of tomorrow.",
+                "Hope this letter finds you in good health and spirits.",
+                "Your good self is requested to attend.",
+                "ছুটি মঞ্জুর করার জন্য আবেদন করছি।",
+                "উক্ত বিষয়ে ব্যবস্থা গ্রহণ করার জন্য বলা হলো।",
+                "পত্রটির প্রাপ্তি স্বীকার করার জন্য অনুরোধ রইল।",
+                "সকল কর্মচারীগণ উপস্থিত থাকবেন।",
+                "প্রত্যেক কর্মকর্তাগণ সভায় আসবেন।",
+                "আগামীকালের সভায় সিদ্ধান্ত নেওয়া হবে।",
+                "অনুগ্রহ করে রিপোর্টটি জমা দেওয়ার জন্য অনুরোধ করছি।",
+                # fresh variants
+                "Submit it at the earliest possible.",
+                "In continuation to the notice, all are informed.",
+                "Please finish latest by Monday.",
+                "সব ছাত্রগণ উপস্থিত থাকবে।",
+                "অনুমতি প্রদান করার জন্য আবেদন করছি।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please do the same at the earliest.",
+                "As soon as possible, please reply.",
+                "He was appointed as a clerk in 2020.",
+                "He has been working here since 2020.",
+                "In continuation of our earlier letter, we inform you.",
+                "The report should be submitted by Friday at the latest.",
+                "Kindly do the needful.",
+                "The decision will be taken in tomorrow's meeting.",
+                "Hope this letter finds you in good health and spirit.",
+                "You are requested to attend.",
+                "আপনাকে উপস্থিত থাকার অনুরোধ করা যাচ্ছে।",
+                "আপনাকে উপস্থিত থাকার জন্য অনুরোধ করা যাচ্ছে।",
+                "ছুটি মঞ্জুরের জন্য আবেদন করছি।",
+                "ব্যবস্থা গ্রহণের জন্য বলা হলো।",
+                "সকল কর্মচারী উপস্থিত থাকবেন।",
+                "কর্মচারীগণ উপস্থিত থাকবেন।",
+                "আগামীকাল সভায় সিদ্ধান্ত নেওয়া হবে।",
+                "আগামীকালের সভা গুরুত্বপূর্ণ।",
+                "অনুগ্রহ করে রিপোর্টটি জমা দিন।",
+                "সকল কর্মকর্তা-কর্মচারীকে উপস্থিত থাকতে হবে।",
+                "তাদের উপস্থিত থাকতে হবে।",
+                "সকল কর্মকর্তা-কর্মচারীদের উপস্থিত থাকতে হবে।",
+                "মহোদয়ের সদয় অবগতির জন্য পেশ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

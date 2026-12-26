@@ -44051,6 +44051,39 @@ def _teaching_23z_issues(text, tokens):
             _flag46p(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 46q OFFICE cycle11 big-writing ---
+    _lw = _lw46p; _bnw = _bnw46p
+    def _f(idx, sug, expl):
+        _flag46p(idx, sug, expl)
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en":
+            lw = _lw[i]
+            if lw == "possible" and i >= 3 and _lw[i-1] == "earliest" and _lw[i-2] == "the" and _lw[i-3] == "at":
+                _f(i, "", "Say at the earliest, or as soon as possible.")
+            elif lw == "since" and any(x in _lw[:i] for x in ("appointed","joined","posted","transferred")) and not any(x in _lw[:i] for x in ("been","working","serving")):
+                _f(i, "in", "A past appointment takes in + year; since needs has been.")
+            elif lw == "to" and i >= 2 and _lw[i-1] == "continuation" and _lw[i-2] == "in":
+                _f(i, "of", "The phrase is in continuation of.")
+            elif lw == "by" and i and _lw[i-1] == "latest" and not (i >= 2 and _lw[i-2] == "at"):
+                _f(i-1, "", "Say by Friday at the latest, not latest by.")
+            elif lw == "needful" and i and _lw[i-1] == "do":
+                _f(i, "the needful", "Say do the needful.")
+            elif lw == "tomorrow" and i >= 2 and _lw[i-1] == "of" and _lw[i-2] in ("meeting","notice","programme","program"):
+                _f(i-1, "", "Say tomorrow's meeting, not the meeting of tomorrow.")
+            elif lw == "spirits" and i >= 3 and _lw[i-1] == "and" and _lw[i-2] == "health":
+                _f(i, "spirit", "The phrase is in good health and spirit.")
+            elif lw == "self" and i >= 2 and _lw[i-1] == "good" and _lw[i-2] == "your":
+                _f(i-2, "you", "Your good self is archaic; say you.")
+        elif lang == "bn":
+            bw = _bnw[i]
+            if bw == _norm_bn("জন্য") and i >= 2 and _bnw[i-1] == _norm_bn("করার") and _bnw[i-2] in {_norm_bn(x) for x in ("মঞ্জুর","গ্রহণ","স্বীকার","প্রদান","সম্পন্ন")}:
+                _f(i-1, "এর", "মঞ্জুর/গ্রহণ করার জন্য নয়, মঞ্জুরের/গ্রহণের জন্য।")
+            elif w.endswith("গণ") and i and _bnw[i-1] in {_norm_bn(x) for x in ("সকল","প্রত্যেক","সব","সমস্ত")}:
+                _f(i, w[:-2], "সকল/প্রত্যেকের পর গণ আবার লাগে না।")
+            elif bw == _norm_bn("আগামীকালের") and i+1 < len(words) and words[i+1].endswith("য়"):
+                _f(i, "আগামীকাল", "আগামীকালের সভায় নয়, আগামীকাল সভায়।")
+            elif bw == _norm_bn("অনুরোধ") and any(_bnw[j] == _norm_bn("অনুগ্রহ") or _bnw[j] == _norm_bn("দয়া") for j in range(i)):
+                _f(i, "", "অনুগ্রহ করে থাকলে আবার অনুরোধ বাড়তি।")
     return issues
 
 
