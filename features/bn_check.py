@@ -18710,6 +18710,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "concentrated") and nlow == "in" and \
                     _alow == "on":
                 right = None  # focus in on = phrasal, correct
+            if low == "fond" and nlow == "in" and \
+                    _alow in ("the", "a", "an",
+                              "this", "that"):
+                right = None  # 49w: fond in the garden
             if low in ("increase", "decrease") and nlow == "of" \
                     and (_alow in ("a", "an")
                          or not _alow.isalpha()):
@@ -22678,7 +22682,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _r23(_t24, "to", "grammar")
             if _low24 == "for" and _pl24 == "interested":
                 _r23(_t24, "in", "grammar")
-            if _low24 == "in" and _pl24 == "keen":
+            if _low24 == "in" and _pl24 == "keen" and \
+                    _nl24 not in ("the", "a", "an",
+                                  "this", "that"):
+                # 49w: keen in the morning is correct
+                # time use; keen in sports -> on.
                 _r23(_t24, "on", "grammar")
 
             # transitive drop-prep: discuss about,
@@ -51134,6 +51142,72 @@ def _teaching_23z_issues(text, tokens):
                          "Looked at me angrily হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49v
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49w education cycle15: adjective +
+    # in -> with/at/of/about (satisfied in his
+    # result, surprised in the news, ashamed in
+    # her mistake, worried in her future);
+    # dependent/reliant in + pronoun -> on;
+    # tired/bored/sick in + -ing -> of. Guards:
+    # det/possessive required and time/place/
+    # company nouns stay (delighted in the
+    # morning, delighted in her company, tired
+    # in the morning, bored in class). FP fixes
+    # above: keen/fond in the morning/garden.
+    # bn dup pairs lesson/subject/marks/admission.
+    _adj_in49w = {
+        "satisfied": "with", "pleased": "with",
+        "disappointed": "with", "delighted": "with",
+        "surprised": "at", "shocked": "at",
+        "astonished": "at", "amazed": "at",
+        "ashamed": "of",
+        "anxious": "about", "worried": "about",
+    }
+    _det49w = ("the", "this", "that", "my", "his",
+               "her", "their", "our", "your")
+    _place49w = ("morning", "evening", "afternoon",
+                 "night", "class", "school",
+                 "garden", "bed", "company",
+                 "presence", "public", "general",
+                 "particular", "fact", "short")
+    _bn_pairs49w = set()
+    for _a, _b in (("পাঠ", "লেসন"),
+                   ("বিষয়", "সাবজেক্ট"),
+                   ("নম্বর", "মার্কস"),
+                   ("ভর্তি", "অ্যাডমিশন")):
+        _bn_pairs49w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49w.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in _adj_in49w and nx == "in" \
+                    and nx2 in _det49w \
+                    and nx3 not in _place49w:
+                _flag46t(i+1, _adj_in49w[lw],
+                         f"{lw} {_adj_in49w[lw]} হয়।")
+            elif lw in ("dependent", "reliant") \
+                    and nx == "in" and nx2 in (
+                        "me", "him", "her", "us",
+                        "them", "you", "my", "his",
+                        "their", "our", "your"):
+                _flag46t(i+1, "on",
+                         f"{lw} on হয়।")
+            elif lw in ("tired", "bored", "sick") \
+                    and nx == "in" \
+                    and nx2.endswith("ing") \
+                    and len(nx2) > 4:
+                _flag46t(i+1, "of",
+                         f"{lw} of হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49w
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

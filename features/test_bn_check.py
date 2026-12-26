@@ -32169,3 +32169,57 @@ def test_round49v_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49w_education_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is satisfied in his result.",
+                "She is pleased in her marks.",
+                "He is disappointed in his result.",
+                "She is delighted in the result.",
+                "He is surprised in the news.",
+                "She is shocked in the result.",
+                "He is astonished in the news.",
+                "She is amazed in his skill.",
+                "She is ashamed in her mistake.",
+                "He is anxious in the exam.",
+                "She is worried in her future.",
+                "She is reliant in them.",
+                "He is dependent in his parents.",
+                "He is tired in waiting.",
+                "She is bored in listening.",
+                "He is sick in waiting.",
+                "She is keen in sports.",
+                "He is fond in music.",
+                "পাঠ-লেসন পড়েছি।",
+                "বিষয়-সাবজেক্ট কঠিন।",
+                "নম্বর-মার্কস পেয়েছি।",
+                "ভর্তি-অ্যাডমিশন চলছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is satisfied with his result.",
+                "She is pleased with her marks.",
+                "He is surprised at the news.",
+                "She is ashamed of her mistake.",
+                "He is anxious about the exam.",
+                "She is worried about her future.",
+                "He is dependent on his parents.",
+                "She is tired of waiting.",
+                "She is keen in the morning.",
+                "He is fond in the garden.",
+                "She is delighted in the morning.",
+                "He is delighted in her company.",
+                "She is tired in the morning.",
+                "He is bored in class.",
+                "She is worried in class.",
+                "He is ashamed in public.",
+                "লেসন পড়েছি।",
+                "সাবজেক্ট কঠিন।",
+                "মার্কস পেয়েছি।",
+                "অ্যাডমিশন চলছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
