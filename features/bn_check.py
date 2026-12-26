@@ -34157,6 +34157,36 @@ class BnEnChecker:
                       if not (i.start in _dream_last
                               and i.suggestions
                               == ["lasted"])]
+        # Round 46a FP fixes: last year/month/week is
+        # a time phrase, not the verb last (got a
+        # scholarship last year); each/every + singular
+        # noun + 3sg verb is correct (each question
+        # carries five marks), not a plural subject.
+        _last_time46a = {tokens[k][1]
+                         for k in range(len(tokens) - 1)
+                         if _lw[k] == "last"
+                         and _lw[k + 1] in (
+                             "year", "month", "week",
+                             "night", "sunday", "monday",
+                             "tuesday", "wednesday",
+                             "thursday", "friday",
+                             "saturday", "time")}
+        if _last_time46a:
+            issues = [i for i in issues
+                      if not (i.start in _last_time46a
+                              and i.suggestions
+                              == ["lasted"])]
+        _each_sing46a = {tokens[k + 1][1]
+                         for k in range(len(tokens) - 2)
+                         if _lw[k] in ("each", "every")
+                         and not _lw[k + 1].endswith("s")
+                         and _lw[k + 2].endswith("s")}
+        if _each_sing46a:
+            issues = [i for i in issues
+                      if not (i.start in _each_sing46a
+                              and i.suggestions
+                              and i.suggestions[0]
+                              == i.word.lower() + "s")]
         # Round 43k FP fix: নামাজ পরে = after the prayer
         # (নামাজ পড়ে, having prayed, is also correct), so
         # পরে after নামাজ must never be flagged.
@@ -42206,6 +42236,185 @@ def _teaching_23z_issues(text, tokens):
                         severity="warning",
                         explanation="Say he has fever, "
                         "not is having fever."))
+
+    # --- round 46a EDUCATION cycle10 big-writing:
+    # original bn/en essay/exam-notice/assignment/
+    # application planted errors. Taught en gave her
+    # final examination -> took, get admission in ->
+    # to, write in details -> in detail, studied whole
+    # night -> the whole night, did researches ->
+    # research, classes resume from Sunday -> on,
+    # from following -> from the following, on the top
+    # of the answer script -> at, on question paper ->
+    # on the, got scholarship -> a scholarship,
+    # appeared the
+    # SSC exam -> appeared for, passed from Dhaka
+    # University -> graduated, preparing for exam ->
+    # for the exam; bn ফলাফল প্রকাশ হবে -> প্রকাশিত
+    # হবে, হোমওয়ার্কের কাজ -> হোমওয়ার্ক. Acceptable
+    # forms left clean: in short, secured first
+    # position, maintain silence, total marks is,
+    # ফেল করেছে, বৃত্তি পেয়েছে, ভর্তি চলছে.
+    _lw46a = [x.lower() for x in words]
+    _bnw46a = [_norm_bn(x) for x in words]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one46a(k, sug, expl, i=i):
+            if 0 <= i + k < len(tokens):
+                t = tokens[i + k]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+
+        def _span46a(k1, k2, sug, expl, i=i):
+            if 0 <= i + k2 < len(tokens):
+                t1, t2 = tokens[i + k1], tokens[i + k2]
+                if not any(x.start == t1[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t1[1], t2[2],
+                        text[t1[1]:t2[2]], "grammar",
+                        t1[3], [sug], severity="warning",
+                        explanation=expl))
+
+        def _w46a(k, i=i):
+            return (_lw46a[i + k]
+                    if 0 <= i + k < len(words) else "")
+
+        if lang == "bn":
+            if _bnw46a[i] == _norm_bn("প্রকাশ") and \
+                    i + 1 < len(words) and \
+                    _bnw46a[i + 1] == _norm_bn("হবে"):
+                _one46a(0, "প্রকাশিত",
+                        "ফলাফল প্রকাশিত হবে হয়, "
+                        "প্রকাশ হবে নয়।")
+            elif _bnw46a[i] == _norm_bn("হোমওয়ার্কের") \
+                    and i + 1 < len(words) and \
+                    _bnw46a[i + 1] == _norm_bn("কাজ"):
+                _span46a(0, 1, "হোমওয়ার্ক",
+                         "হোমওয়ার্ক মানেই বাড়ির কাজ, "
+                         "কাজ আবার লাগে না।")
+            continue
+        if lang != "en":
+            continue
+        lw = _lw46a[i]
+        if lw in ("gave", "give", "gives", "giving") \
+                and _w46a(1) in ("my", "his", "her",
+                                 "their", "our", "your") \
+                and (_w46a(2) in ("exam", "examination",
+                                  "test")
+                     or (_w46a(2) in ("final", "annual",
+                                      "half-yearly",
+                                      "model", "board")
+                         and _w46a(3) in (
+                             "exam", "examination",
+                             "test"))):
+            _one46a(0, {"gave": "took", "give": "take",
+                        "gives": "takes",
+                        "giving": "taking"}[lw],
+                    "Say took the exam, not gave "
+                    "the exam.")
+        elif lw == "admission" and _w46a(-1) in (
+                "get", "got", "gets", "getting") \
+                and _w46a(1) in ("in", "at"):
+            _one46a(1, "to",
+                    "Say get admission to a college.")
+        elif lw == "in" and _w46a(1) == "details" \
+                and _w46a(-1) not in ("fill", "filled",
+                                      "filling", "go",
+                                      "goes", "went"):
+            _one46a(1, "detail",
+                    "Say write in detail, not in "
+                    "details.")
+        elif lw == "whole" and _w46a(1) in (
+                "night", "day", "morning", "evening") \
+                and _w46a(-1) not in ("the", "a", "an",
+                                      "one", "this",
+                                      "that"):
+            _one46a(0, "the whole",
+                    "Say the whole night, with the.")
+        elif lw == "researches" and _w46a(-1) in (
+                "did", "do", "does", "doing", "many",
+                "several", "much"):
+            _one46a(0, "research",
+                    "Research is uncountable: did "
+                    "research.")
+        elif lw in ("resume", "resumes", "resumed",
+                    "reopen", "reopens", "reopened") \
+                and _w46a(1) == "from" \
+                and _w46a(2) in (
+                    "sunday", "monday", "tuesday",
+                    "wednesday", "thursday", "friday",
+                    "saturday") \
+                and _w46a(3) not in ("onwards", "to"):
+            _one46a(1, "on",
+                    "Classes resume on Sunday, not "
+                    "from Sunday.")
+        elif lw == "from" and _w46a(1) == "following" \
+                and _w46a(2) in ("", "questions",
+                                 "options", "items",
+                                 "topics"):
+            _one46a(1, "the following",
+                    "Say from the following, with "
+                    "the.")
+        elif lw == "on" and _w46a(1) == "the" \
+                and _w46a(2) == "top" \
+                and _w46a(3) == "of" \
+                and any(_w46a(k) in (
+                        "script", "page", "paper",
+                        "sheet", "list")
+                        for k in (4, 5, 6)):
+            _one46a(0, "at",
+                    "Say at the top of the answer "
+                    "script.")
+        elif lw in ("on", "in") and (
+                (_w46a(1), _w46a(2)) in (
+                    ("question", "paper"),
+                    ("answer", "script"),
+                    ("exam", "hall"),
+                    ("examination", "hall"))):
+            _one46a(1, "the " + _w46a(1),
+                    "Say on the question paper, "
+                    "with the.")
+        elif lw == "scholarship" and _w46a(-1) in (
+                "got", "get", "gets", "received",
+                "receive", "receives", "won", "win",
+                "wins") and _w46a(1) not in (
+                    "money", "fund", "exam",
+                    "programme", "program"):
+            _one46a(0, "a scholarship",
+                    "Say got a scholarship, with a.")
+        elif lw == "appeared" and _w46a(1) not in (
+                "in", "at", "for", "before", "on",
+                "to") and any(
+                    _w46a(k) in ("exam", "examination",
+                                 "test")
+                    for k in (1, 2, 3)):
+            _one46a(0, "appeared for",
+                    "Say appeared for the exam.")
+        elif lw == "passed" and _w46a(1) == "from" \
+                and any(_w46a(k) in (
+                        "university", "college",
+                        "institute", "school")
+                        for k in (2, 3, 4, 5)) \
+                and "to" not in [_w46a(k)
+                                 for k in range(2, 7)]:
+            _one46a(0, "graduated",
+                    "Say graduated from the "
+                    "university.")
+        elif lw == "for" and _w46a(1) in (
+                "exam", "examination") \
+                and _w46a(2) not in (
+                    "purposes", "paper", "hall",
+                    "fee", "fees", "centre", "center",
+                    "room", "date", "routine",
+                    "schedule", "preparation"):
+            _one46a(1, "the " + _w46a(1),
+                    "Say preparing for the exam, "
+                    "with the.")
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
