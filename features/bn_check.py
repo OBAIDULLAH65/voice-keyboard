@@ -43614,6 +43614,144 @@ def _teaching_23z_issues(text, tokens):
                 _flag46l(i, "",
                          "কারণ হলো বলার পর আবার "
                          "কারণ নয়।")
+    # --- round 46m RELIGIOUS cycle10 big-writing:
+    # mosque notice / waz / janaza / iftar planted
+    # errors. en silent mode, switch..off..off, pray
+    # that may, bless with blessings, sermon speech,
+    # silence silent, fund donation, five times
+    # prayers, recite..reading, deceased dead, janaza
+    # funeral, ablution wudu, play playing, start
+    # from + clock time; bn onurodh..jonno onurodh,
+    # bondho kore bondho, hobe theke trailing,
+    # boktrita boyan, mrito lash, protidin niyomito,
+    # tilawat path, dan onudan, nirobota..chup kore,
+    # oju wudu, mahfil onushthan, dawat amontron.
+    _lw46m = [x.lower() for x in words]
+    _bnw46m = [_norm_bn(x) for x in words]
+    def _flag46m(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        if lang == "en":
+            pv, lw = _lw46m[i-1], _lw46m[i]
+            nxt = _lw46m[i+1] if i + 1 < len(words) \
+                else ""
+            if (pv, lw) == ("silent", "mode") and \
+                    "phone" in _lw46m[max(0, i-3):i]:
+                _flag46m(i - 1, "on silent",
+                         "Keep the phone on silent.")
+                _flag46m(i, "",
+                         "Keep the phone on silent.")
+            elif lw == "off" and "off" in \
+                    _lw46m[max(0, i-5):i] and any(
+                        v in _lw46m[max(0, i-6):i]
+                        for v in ("switch", "turn")):
+                _flag46m(i, "",
+                         "Off is said once: switch "
+                         "the phone off.")
+            elif (pv, lw) == ("that", "may") and \
+                    "pray" in _lw46m[max(0, i-4):i]:
+                _flag46m(i, "",
+                         "We pray that He forgive "
+                         "us; drop may.")
+            elif lw == "blessings" and \
+                    "bless" in _lw46m[max(0, i-5):i]:
+                for k in range(max(1, i-2), i + 1):
+                    _flag46m(k, "",
+                             "May Allah bless you "
+                             "already says it.")
+            elif (pv, lw) in (("sermon", "speech"),
+                              ("speech", "sermon"),
+                              ("silence", "silent"),
+                              ("fund", "donation"),
+                              ("deceased", "dead"),
+                              ("janaza", "funeral"),
+                              ("ablution", "wudu")):
+                _flag46m(i, "",
+                         "The same thing is said "
+                         "twice; keep one word.")
+            elif pv == "times" and lw in (
+                    "prayers", "prayer") and \
+                    _lw46m[i-2] in ("five", "5"):
+                _flag46m(i - 1, "daily",
+                         "Say five daily prayers.")
+            elif lw == "reading" and any(
+                    v.startswith("recit")
+                    for v in _lw46m[max(0, i-4):i]):
+                _flag46m(i, "",
+                         "Reciting already means "
+                         "reading aloud.")
+            elif lw.endswith("ing") and \
+                    lw[:-3] == pv:
+                _flag46m(i, "",
+                         "Say play/talk, not play "
+                         "playing.")
+            elif (pv, lw) in (("start", "from"),
+                              ("starts", "from"),
+                              ("begin", "from"),
+                              ("begins", "from")) and \
+                    text[en:].lstrip()[:1].isdigit():
+                _flag46m(i, "at",
+                         "A clock time takes at: "
+                         "starts at 1:30.")
+        elif lang == "bn":
+            _pv46m, _lw46mbn = _bnw46m[i-1], _bnw46m[i]
+            _pairs46m = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("বক্তৃতা", "বয়ান"),
+                    ("প্রতিদিন", "নিয়মিত"),
+                    ("নিয়মিত", "প্রতিদিন"),
+                    ("তিলাওয়াত", "পাঠ"),
+                    ("দান", "অনুদান"),
+                    ("অনুদান", "দান"),
+                    ("অজু", "ওজু"),
+                    ("দাওয়াত", "আমন্ত্রণ"),
+                    ("আমন্ত্রণ", "দাওয়াত")) ]
+            if (_pv46m, _lw46mbn) in _pairs46m or (
+                    _pv46m == _norm_bn("মাহফিলের")
+                    and _lw46mbn == _norm_bn(
+                        "অনুষ্ঠান")) or (
+                    _pv46m == _norm_bn("মৃত")
+                    and _lw46mbn.startswith(
+                        _norm_bn("লাশ"))):
+                _flag46m(i, "",
+                         "একই কথা দুইবার বলা "
+                         "হয়েছে; একটি রাখুন।")
+            elif _lw46mbn == _norm_bn("অনুরোধ") \
+                    and _pv46m == _norm_bn("জন্য") \
+                    and _norm_bn("অনুরোধ") in \
+                    _bnw46m[:i-1]:
+                _flag46m(i, "",
+                         "অনুরোধ একবারই বলুন।")
+            elif _lw46mbn == _norm_bn("বন্ধ") \
+                    and _norm_bn("বন্ধ") in \
+                    _bnw46m[max(0, i-3):i]:
+                _flag46m(i, "",
+                         "বন্ধ একবারই বলুন: বন্ধ "
+                         "করে রাখুন।")
+            elif _lw46mbn == _norm_bn("থেকে") \
+                    and _pv46m == _norm_bn("হবে") \
+                    and i == len(words) - 1:
+                _flag46m(i, "",
+                         "শেষে থেকে নয়: শুরু হবে।")
+            elif _lw46mbn == _norm_bn("চুপ") \
+                    and _norm_bn("নীরবতা") in \
+                    _bnw46m[max(0, i-4):i]:
+                _flag46m(i, "",
+                         "নীরবতা মানেই চুপ; একটি "
+                         "রাখুন।")
+                if nxt_bn := (i + 1 < len(words)
+                              and _bnw46m[i+1]
+                              == _norm_bn("করে")):
+                    _flag46m(i + 1, "",
+                             "নীরবতা মানেই চুপ; "
+                             "একটি রাখুন।")
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
