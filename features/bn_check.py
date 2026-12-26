@@ -46945,6 +46945,119 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48c office cycle13 big-writing:
+    # en joined in/to (his) duty -> joined duty
+    # (join in the singing / joined in January /
+    # joined in the office already caught/stays),
+    # minute of the meeting -> minutes (minute of
+    # silence stays), incharge -> in charge,
+    # leave of three days -> leave for (leave of
+    # absence stays), suffering in / attacked
+    # with + disease -> suffering from (attacked
+    # with a knife stays), could/can not able to
+    # -> was/is not able to, will not able ->
+    # will not be able (approval/action please
+    # tried, removed: old test treats it correct);
+    # bn office synonym dup pairs (adesh-nirdesh/
+    # dayitto-kortobbo idiomatic excluded,
+    # onumoti-ijajot excluded: ijajot already
+    # spelling-flagged).
+    _bn_pairs48c = set()
+    for _a, _b in (
+            ("সভা", "বৈঠক"), ("সিদ্ধান্ত", "ফয়সালা"),
+            ("নির্দেশ", "হুকুম"), ("নিয়োগ", "নিযুক্তি"),
+            ("পদোন্নতি", "প্রমোশন"), ("সিল", "মোহর"),
+            ("খসড়া", "ড্রাফট"), ("তালিকা", "লিস্ট"),
+            ("সময়সূচি", "শিডিউল"), ("ব্যয়", "খরচ"),
+            ("ক্ষমতা", "এখতিয়ার"), ("বেতন", "মাইনে")):
+        _bn_pairs48c.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48c.add((_norm_bn(_b), _norm_bn(_a)))
+    _diseases48c = (
+        "fever", "malaria", "dengue", "typhoid",
+        "jaundice", "asthma", "diabetes", "cancer",
+        "pneumonia", "diarrhoea", "diarrhea",
+        "cholera", "tuberculosis", "influenza")
+    _nums48c = (
+        "one", "two", "three", "four", "five",
+        "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "fifteen", "twenty",
+        "thirty")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("in", "to") and pv in (
+                    "join", "joins", "joined",
+                    "joining") and (
+                    nx == "duty" or (nx in (
+                        "his", "her", "my", "their",
+                        "the") and nx2 == "duty")):
+                _flag46t(i, "",
+                         "Joined duty হয়; "
+                         "in/to নয়।")
+            elif lw == "minute" and nx == "of" \
+                    and nx2 in ("the", "this", "that") \
+                    and nx3 == "meeting":
+                _flag46t(i, "minutes",
+                         "Minutes of the meeting হয়; "
+                         "minute নয়।")
+            elif lw == "incharge":
+                _flag46t(i, "in charge",
+                         "In charge হয়; "
+                         "incharge নয়।")
+            elif lw == "of" and pv == "leave" and (
+                    ((nx.isdigit() or nx in _nums48c)
+                     and nx2 in ("days", "day", "weeks",
+                                 "week", "months",
+                                 "month"))
+                    or nx in ("days", "weeks",
+                              "months")):
+                _flag46t(i, "for",
+                         "Leave for three days হয়; "
+                         "of নয় (leave of absence "
+                         "ঠিক)।")
+            elif lw == "in" and pv in (
+                    "suffering", "suffered",
+                    "suffers", "suffer") \
+                    and nx in _diseases48c:
+                _flag46t(i, "from",
+                         "Suffering from fever হয়; "
+                         "in নয়।")
+            elif lw == "attacked" and nx == "with" \
+                    and nx2 in _diseases48c:
+                _flag46t(i, "suffering",
+                         "Suffering from fever হয়; "
+                         "attacked with নয়।")
+                _flag46t(i+1, "from",
+                         "Suffering from fever হয়; "
+                         "with নয়।")
+            elif lw in ("could", "can") and nx == "not" \
+                    and nx2 == "able" and nx3 == "to":
+                _flag46t(i, "was" if lw == "could"
+                         else "is",
+                         "Was/is not able to হয়; "
+                         "could/can not able নয়।")
+            elif lw == "cannot" and nx == "able" \
+                    and nx2 == "to":
+                _flag46t(i, "is not",
+                         "Is not able to হয়; "
+                         "cannot able নয়।")
+            elif lw == "able" and pv == "not" \
+                    and pv2 == "will" and nx == "to":
+                _flag46t(i, "be able",
+                         "Will not be able to হয়; "
+                         "be লাগবে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48c
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

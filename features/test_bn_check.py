@@ -29917,3 +29917,58 @@ def test_round48b_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48c_office_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "He joined in his duty yesterday.",
+                "He joined to duty yesterday.",
+                "The minute of the meeting was circulated.",
+                "He is the incharge of this section.",
+                "He applied for leave of three days.",
+                "He is suffering in fever.",
+                "He was attacked with fever last night.",
+                "I could not able to attend office yesterday.",
+                "She cannot able to come today.",
+                "He will not able to attend the meeting.",
+                "সভা বৈঠক আগামীকাল হবে।",
+                "সিদ্ধান্ত ফয়সালা জানানো হলো।",
+                "নির্দেশ হুকুম দেওয়া হলো।",
+                "নিয়োগ নিযুক্তি দেওয়া হলো।",
+                "পদোন্নতি প্রমোশন পেয়েছেন।",
+                "সিল মোহর দিন।",
+                "খসড়া ড্রাফট তৈরি করুন।",
+                "তালিকা লিস্ট পাঠান।",
+                "সময়সূচি শিডিউল দেখুন।",
+                "ব্যয় খরচ হিসাব করুন।",
+                "ক্ষমতা এখতিয়ার নেই।",
+                "বেতন মাইনে পেয়েছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He joined duty yesterday.",
+                "Join in the singing please.",
+                "He joined in January.",
+                "The minutes of the meeting were circulated.",
+                "We observed a minute of silence.",
+                "He is in charge of this section.",
+                "He applied for three days' leave.",
+                "Leave of absence was granted.",
+                "I have been suffering from fever since yesterday.",
+                "Attacked with a knife, he ran away.",
+                "I could not attend office yesterday.",
+                "He was not able to attend office.",
+                "He will not be able to attend the meeting.",
+                "The file is put up for your kind approval.",
+                "Forwarded for necessary action please.",
+                "Please approve the proposal.",
+                "সভা আগামীকাল হবে।",
+                "সিদ্ধান্ত জানানো হলো।",
+                "তালিকা পাঠান।",
+                "ব্যয় হিসাব করুন।",
+                "আদেশ নির্দেশ মানুন।",
+                "দায়িত্ব কর্তব্য পালন করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
