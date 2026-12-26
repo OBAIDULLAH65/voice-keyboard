@@ -28397,3 +28397,67 @@ def test_round46r_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46s_business_cycle11():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please send the quotation of the products.",
+                "Payment by cash on delivery basis.",
+                "Delivered in their doorstep.",
+                "Please confirm us by email.",
+                "Price exclusive of VAT and tax included.",
+                "We guarantee for service.",
+                "Warranty for one months.",
+                "Pay within due date.",
+                "We quoted above.",
+                "All types of all goods.",
+                "Discount on bulk quantity purchase.",
+                "Cost will be bear by seller.",
+                "Charges on seller account.",
+                "Effective from signing date of signing.",
+                "Neither parties agreed.",
+                "Both signed signature below.",
+                "Item available in stock available today.",
+                "অর্ডার করতে ফোন করুন ফোনে।",
+                "পেমেন্ট পরিশোধ করুন।",
+                "মূল্য ভ্যাট ছাড়া ভ্যাটসহ।",
+                "উভয় পক্ষ পক্ষকে জানানো হলো।",
+                "প্রতিষ্ঠান কোম্পানি একটি।",
+                "কোটেশন পাঠিয়ে পাঠান।",
+                "চালান সংযুক্ত করা সংযুক্ত হলো।",
+                "উত্তরের অপেক্ষায় অপেক্ষমাণ।",
+                "সাশ্রয়ী দামে মূল্যে পণ্য।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please send a quotation for the products.",
+                "Payment on a cash-on-delivery basis.",
+                "Delivered to their doorstep.",
+                "Please confirm by email.",
+                "Confirm me as manager.",
+                "Price exclusive of VAT.",
+                "We guarantee service.",
+                "Warranty for one month.",
+                "Pay within the due date.",
+                "As quoted below.",
+                "All types of goods.",
+                "Discount on bulk purchase.",
+                "Cost will be borne by the seller.",
+                "Charges on the seller's account.",
+                "Effective from the signing date.",
+                "Neither party agreed.",
+                "Both signed below.",
+                "Item available in stock today.",
+                "অর্ডার করতে ফোন করুন।",
+                "মূল্য পরিশোধ করুন।",
+                "মূল্য ভ্যাটসহ।",
+                "উভয় পক্ষকে জানানো হলো।",
+                "কোম্পানি একটি প্রতিষ্ঠান।",
+                "কোটেশন পাঠান।",
+                "চালান সংযুক্ত করা হলো।",
+                "উত্তরের অপেক্ষায় আছি।",
+                "সাশ্রয়ী মূল্যে পণ্য।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

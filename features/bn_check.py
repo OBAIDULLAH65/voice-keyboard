@@ -44179,6 +44179,163 @@ def _teaching_23z_issues(text, tokens):
             _flag46r(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 46s BUSINESS cycle11 big-writing:
+    # quotation/invoice/contract/ad collocations en+bn.
+    _lw = [x.lower() for x in words]
+    _bnw = [_norm_bn(x) for x in words]
+    def _flag46s(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    _bn_pairs46s = set()
+    for _a, _b in (
+            ("পেমেন্ট", "পরিশোধ"),
+            ("কোম্পানি", "প্রতিষ্ঠান"),
+            ("প্রতিষ্ঠান", "কোম্পানি"),
+            ("পাঠান", "পাঠিয়ে"),
+            ("পাঠিয়ে", "পাঠান"),
+            ("অপেক্ষায়", "অপেক্ষমাণ"),
+            ("মূল্যে", "দামে"), ("দামে", "মূল্যে")):
+        _bn_pairs46s.add((_norm_bn(_a), _norm_bn(_b)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        n2 = _lw[i+2] if i+2 < len(words) else ""
+        n3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("quotation", "quote") and nx == "of" \
+                    and n2 in ("the", "these", "those") \
+                    and n3 in ("items", "products",
+                               "goods", "materials"):
+                _flag46s(i+1, "for",
+                         "A quotation for the items.")
+            elif lw == "by" and nx == "cash" and \
+                    n2 == "on" and n3 == "delivery":
+                _flag46s(i, "on a",
+                         "On a cash-on-delivery basis.")
+            elif lw == "in" and pv in ("delivered",
+                                       "deliver") and \
+                    nx in ("your", "our", "their",
+                           "his", "her") and \
+                    n2 == "doorstep":
+                _flag46s(i, "to",
+                         "Delivered to your doorstep.")
+            elif lw == "confirm" and nx in (
+                    "me", "us", "him", "her", "them") \
+                    and n2 in ("by", "in", "via"):
+                _flag46s(i+1, "",
+                         "Confirm by email, not "
+                         "confirm me by email.")
+            elif lw in ("excluded", "included") and any(
+                    _lw[j] == ("inclusive" if
+                               lw == "excluded"
+                               else "exclusive")
+                    for j in range(max(0, i-5), i)):
+                _flag46s(i, "",
+                         "Inclusive and excluded "
+                         "contradict each other.")
+            elif lw == "guarantee" and nx == "for" and \
+                    n2 in ("quality", "service",
+                           "product", "products",
+                           "performance"):
+                _flag46s(i+1, "",
+                         "Guarantee quality, not "
+                         "guarantee for quality.")
+            elif lw == "one" and nx in (
+                    "years", "months", "weeks",
+                    "days"):
+                _flag46s(i+1, nx[:-1],
+                         "One year, not one years.")
+            elif lw == "within" and nx == "due":
+                _flag46s(i+1, "the due",
+                         "Within the due date.")
+            elif lw == "quoted" and pv in ("we", "i") \
+                    and nx in ("below", "above"):
+                _flag46s(i, "quote",
+                         "We quote below (present).")
+            elif lw in ("kinds", "types") and \
+                    nx == "of" and n2 == "all":
+                _flag46s(i+2, "",
+                         "All kinds of products; "
+                         "second all is extra.")
+            elif lw == "bulk" and nx == "quantity" \
+                    and n2 in ("order", "orders",
+                               "purchase"):
+                _flag46s(i+1, "",
+                         "A bulk order.")
+            elif lw == "bear" and pv == "be" and \
+                    nx == "by":
+                _flag46s(i, "borne",
+                         "Will be borne by the buyer.")
+            elif lw == "on" and nx in (
+                    "buyer", "seller", "customer",
+                    "supplier") and n2 == "account":
+                _flag46s(i+1, nx + "'s",
+                         "On the buyer's account.")
+            elif lw == "signing" and pv == "of" and \
+                    i >= 3 and _lw[i-2] == "date" and \
+                    _lw[i-3] == "signing":
+                _flag46s(i, "",
+                         "Signing date; of signing "
+                         "is repeated.")
+            elif lw in ("either", "neither") and \
+                    nx == "parties":
+                _flag46s(i+1, "party",
+                         "Either party (singular).")
+            elif lw in ("signed", "sign") and nx in (
+                    "signature", "signatures"):
+                _flag46s(i+1, "",
+                         "Both signed; signature "
+                         "is extra.")
+            elif lw == "available" and any(
+                    _lw[j] == "available"
+                    for j in range(max(0, i-4), i)) \
+                    and nx in ("now", "today", "in"):
+                _flag46s(i, "",
+                         "Available is repeated.")
+        elif lang == "bn":
+            bw = _bnw[i]
+            pb = _bnw[i-1] if i else ""
+            if i and (pb, bw) in _bn_pairs46s:
+                _flag46s(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif bw == _norm_bn("ফোনে") and \
+                    pb in (_norm_bn("করুন"),
+                           _norm_bn("করো")) and i >= 2 \
+                    and _bnw[i-2] in (
+                        _norm_bn("কল"),
+                        _norm_bn("ফোন")):
+                _flag46s(i, "",
+                         "কল করুন বললেই ফোনে "
+                         "বাড়তি।")
+            elif bw == _norm_bn("ছাড়া") and any(
+                    _bnw[j] == _norm_bn("ভ্যাটসহ")
+                    for j in range(max(0, i-3), i)):
+                _flag46s(i, "",
+                         "ভ্যাটসহ আর ভ্যাট ছাড়া "
+                         "একসঙ্গে হয় না।")
+            elif bw == _norm_bn("ভ্যাটসহ") and any(
+                    _bnw[j] == _norm_bn("ছাড়া")
+                    for j in range(max(0, i-3), i)):
+                _flag46s(i, "",
+                         "ভ্যাট ছাড়া আর ভ্যাটসহ "
+                         "একসঙ্গে হয় না।")
+            elif bw in (_norm_bn("পক্ষের"),
+                        _norm_bn("পক্ষকে")) and \
+                    pb == _norm_bn("পক্ষ"):
+                _flag46s(i-1, "",
+                         "উভয় পক্ষের; পক্ষ "
+                         "দুবার নয়।")
+            elif bw == _norm_bn("সংযুক্ত") and any(
+                    _bnw[j] == _norm_bn("সংযুক্ত")
+                    for j in range(max(0, i-3), i)):
+                _flag46s(i, "",
+                         "সংযুক্ত দুবার বলা হয়েছে।")
     return issues
 
 
