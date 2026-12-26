@@ -43875,7 +43875,7 @@ def _teaching_23z_issues(text, tokens):
                          "cleanliness; keep one.")
             elif pv in ("use", "using", "wear",
                         "wearing", "wears", "uses") \
-                    and lw in ("mask", "masks"):
+                    and lw == "mask":
                 _flag46i(i, "a " + lw,
                          "use/wear a mask.")
             elif pv == "outside" and lw == "home":
@@ -48771,7 +48771,14 @@ def _teaching_23z_issues(text, tokens):
                          "On behalf of হয়; of "
                          "বাদ পড়েছে।")
             elif lw in ("are", "were") and pv in (
-                    "this", "that"):
+                    "this", "that") and not (
+                    pv == "that" and i >= 2
+                    and _lw[i-2].endswith("s")
+                    and _lw[i-2] not in (
+                        "was", "is", "has", "this",
+                        "news", "business", "class",
+                        "process", "success", "access",
+                        "progress", "analysis")):
                 _flag46t(i, "is" if lw == "are"
                          else "was",
                          "This/that was হয়; "
@@ -52408,6 +52415,147 @@ def _teaching_23z_issues(text, tokens):
                          "present বাড়তি।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50l
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50m factory/textile cycle16:
+    # resume to duty/work drop to; in (the)
+    # (factory/office) premises -> on the
+    # premises; defect/reject + plural goods
+    # -> defective/rejected; working/duty
+    # hour -> hours; off day -> day off;
+    # work place -> workplace; hereby warn/
+    # direct/instruct -> warned/directed/
+    # instructed; discipline/safety in the
+    # floor -> on; bn dup safety pair. FP
+    # fixes: wear masks clean (46i mask only),
+    # plural antecedent + that are/were clean.
+    _bn_pairs50m = set()
+    for _a, _b in (("নিরাপত্তা", "সেফটি"),):
+        _bn_pairs50m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50m.add((_norm_bn(_b), _norm_bn(_a)))
+    _hereby50m = {"warn": "warned",
+                  "direct": "directed",
+                  "instruct": "instructed",
+                  "request": "requested",
+                  "order": "ordered",
+                  "notify": "notified",
+                  "inform": "informed"}
+    _goods50m = ("pieces", "garments", "products",
+                 "items", "units", "shirts",
+                 "dresses", "boxes", "cartons",
+                 "samples")
+    _end50m = ("", "is", "are", "was", "were",
+               "will", "must", "shall", "without",
+               "during", "at", "on", "in", "and",
+               "or", "today", "tomorrow")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("resume", "resumes", "resumed",
+                      "resuming") and nx == "to" \
+                    and nx2 in ("duty", "work",
+                                "office", "service"):
+                _flag46t(i+1, "",
+                         "Resume duty/work হয়; "
+                         "to বসে না।")
+            elif lw == "in" and (
+                    (nx == "premises"
+                     and nx2 in _end50m)
+                    or (nx == "the"
+                        and nx2 == "premises"
+                        and nx3 in _end50m)
+                    or (nx in ("factory", "office",
+                               "school", "hospital",
+                               "company")
+                        and nx2 == "premises"
+                        and nx3 in _end50m)):
+                _flag46t(i, "on" if nx == "the"
+                         else "on the",
+                         "On the premises হয়; "
+                         "in নয়।")
+            elif lw == "defect" and nx in _goods50m:
+                _flag46t(i, "defective",
+                         "Defective pieces হয়; "
+                         "defect নয়।")
+            elif lw == "reject" and nx in _goods50m \
+                    and pv in ("the", "these",
+                               "those", "all", "any",
+                               "such"):
+                _flag46t(i, "rejected",
+                         "Rejected pieces হয়; "
+                         "reject নয়।")
+            elif lw in ("working", "duty") \
+                    and nx == "hour" and pv not in (
+                        "one", "a", "an", "the",
+                        "first", "last", "each",
+                        "every", "per", "half"):
+                _flag46t(i+1, "hours",
+                         "Working/duty hours হয়।")
+            elif lw == "off" and nx == "day" \
+                    and pv not in ("cut", "send",
+                                   "kick", "take"):
+                _s50m = i-1 if pv in ("a", "an") \
+                    else i
+                _t1, _t2 = tokens[_s50m], tokens[i+1]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    _sug = ("a day off"
+                            if pv in ("a", "an")
+                            else "day off")
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en",
+                        [_sug.capitalize()
+                         if _t1[0][:1].isupper()
+                         else _sug],
+                        severity="warning",
+                        explanation="Day off হয়; "
+                        "off day নয়।"))
+            elif lw == "work" and nx == "place" \
+                    and pv in ("your", "my", "his",
+                               "her", "their", "our",
+                               "the", "this", "that",
+                               "a", "an"):
+                _t1, _t2 = tokens[i], tokens[i+1]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en",
+                        ["Workplace"
+                         if w[:1].isupper()
+                         else "workplace"],
+                        severity="warning",
+                        explanation="Workplace "
+                        "এক শব্দে হয়।"))
+            elif lw == "hereby" and nx in _hereby50m:
+                _flag46t(i+1, _hereby50m[nx],
+                         "Hereby warned/directed "
+                         "হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "floor" and any(
+                        _x in ("discipline", "safety",
+                               "rules", "rule",
+                               "maintain", "follow",
+                               "followed", "working",
+                               "production", "smoking",
+                               "prohibited", "allowed")
+                        for _x in _lw[max(0, i-5):i]):
+                _flag46t(i, "on",
+                         "On the floor হয়; "
+                         "in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50m
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

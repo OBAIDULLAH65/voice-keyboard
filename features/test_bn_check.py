@@ -32945,3 +32945,54 @@ def test_round50l_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50m_factory_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "He resumed to duty yesterday.",
+                "She will resume to work tomorrow.",
+                "Smoking is prohibited in factory premises.",
+                "Visitors are not allowed in the premises.",
+                "No smoking in office premises.",
+                "The defect pieces must be separated.",
+                "Keep the defect garments aside.",
+                "The reject garments are kept separately.",
+                "Working hour is from 8 am to 5 pm.",
+                "Duty hour will be extended today.",
+                "Tomorrow is his off day.",
+                "He took an off day yesterday.",
+                "Keep your work place clean.",
+                "You are hereby warn for late attendance.",
+                "You are hereby direct to report at once.",
+                "Maintain discipline in the floor.",
+                "নিরাপত্তা-সেফটি নিশ্চিত করুন।",
+                "সেফটি-নিরাপত্তা বজায় রাখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He resumed duty yesterday.",
+                "She will resume work tomorrow.",
+                "Smoking is prohibited on the factory premises.",
+                "Smoking is prohibited in the factory.",
+                "The defective pieces must be separated.",
+                "The defect was found in the garment.",
+                "Reject the pieces that are damaged.",
+                "The pieces that are damaged will be rejected.",
+                "Working hours are from 8 am to 5 pm.",
+                "One working hour was lost yesterday.",
+                "The rate is fifty taka per working hour.",
+                "Tomorrow is his day off.",
+                "He took a day off yesterday.",
+                "Keep your workplace clean.",
+                "You are hereby warned for late attendance.",
+                "You are hereby directed to report at once.",
+                "Maintain discipline on the floor.",
+                "Workers must wear masks in the factory.",
+                "Workers wear masks and gloves.",
+                "নিরাপত্তা নিশ্চিত করুন।",
+                "সেফটি নিশ্চিত করুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
