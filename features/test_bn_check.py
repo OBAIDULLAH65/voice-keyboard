@@ -28783,3 +28783,61 @@ def test_round47c_medical_cycle11():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please answer to me quickly.",
+                "She answered to him politely.",
+                "He answers to the manager daily.",
+                "I walk in morning daily.",
+                "We play in evening.",
+                "He studies in afternoon every day.",
+                "Let to go now.",
+                "Let him to go now.",
+                "She ordered me go out.",
+                "He requested me go there.",
+                "She told me go home.",
+                "He asked her wait outside.",
+                "They invited us join the meeting.",
+                "He warned them stay away.",
+                "She reminded me call him.",
+                "He forced me sign the paper.",
+                "She allowed him enter the room.",
+                "He told the boy go home.",
+                "ভাত অন্ন খেয়েছি।",
+                "চাল তণ্ডুল কিনেছি।",
+                "দুধ ক্ষীর পান করেছি।",
+                "গরু ধেনু চরছে।",
+                "ঘোড়া অশ্ব দৌড়াচ্ছে।",
+                "হাতি গজ এসেছে।",
+                "সিংহ কেশরী গর্জন করছে।",
+                "সাপ নাগ দেখেছি।",
+                "বাঘ ব্যাঘ্র এসেছে।",
+                "কুকুর শ্বান ডাকছে।",
+                "বিড়াল মার্জার ঘুমাচ্ছে।",
+                "হরিণ মৃগ দৌড়াচ্ছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please answer me quickly.",
+                "He answered the question.",
+                "I walk in the morning daily.",
+                "In morning light the field glowed.",
+                "Let us go now.",
+                "Let us pray to God.",
+                "Let him go now.",
+                "She ordered me a pizza.",
+                "He told me stories.",
+                "She asked me questions.",
+                "He invited us to join the meeting.",
+                "She told me to go home.",
+                "He allowed him to enter the room.",
+                "ভাত খেয়েছি।",
+                "গরু চরছে।",
+                "হাতি এসেছে।",
+                "সাপ দেখেছি।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
