@@ -30061,3 +30061,75 @@ def test_round48e_factory_cycle13():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Cattle is grazing in the field.",
+                "Bacteria is harmful.",
+                "These phenomena is strange.",
+                "Larvae is in water.",
+                "The strata is visible.",
+                "He is able of doing it.",
+                "He stayed in home all day.",
+                "He was sitting in bus.",
+                "She sat in car.",
+                "Sometime I visit my village.",
+                "He sometime goes there.",
+                "Which is your name?",
+                "I do not know where is the station.",
+                "Ask him when is the meeting.",
+                "The teacher with his students are in class.",
+                "Rahim as well as his friends are coming.",
+                "The students with their teacher is in class.",
+                "Books with pictures is on the table.",
+                "Try to opening the door.",
+                "Forget to locking it.",
+                "Start to reading now.",
+                "I have difficulty to understand this.",
+                "He has problem to understand English.",
+                "ডিম অণ্ড খাই।",
+                "চিনি শর্করা মিষ্টি।",
+                "লবণ নুন দাও।",
+                "তেল তৈল দাও।",
+                "ঘি ঘৃত দাও।",
+                "মরিচ লঙ্কা ঝাল।"):
+            assert c.check(bad), bad
+        for good in (
+                "Cattle are grazing in the field.",
+                "Bacteria are harmful.",
+                "These phenomena are strange.",
+                "Larvae are in water.",
+                "The strata are visible.",
+                "He stayed at home all day.",
+                "He was sitting on the bus.",
+                "She sat in a car.",
+                "Sometimes I visit my village.",
+                "Come sometime next week.",
+                "Which is your book?",
+                "What is your name?",
+                "I do not know where the station is.",
+                "Where is the station?",
+                "The teacher with his students is in class.",
+                "The principal together with teachers "
+                "was present.",
+                "The students with their teacher are "
+                "in class.",
+                "Books with pictures are on the table.",
+                "Try to open the door.",
+                "I look forward to meeting you.",
+                "He is used to working hard.",
+                "I have difficulty understanding this.",
+                "It is difficult to understand.",
+                "In home economics she scored well.",
+                "In bus station many people wait.",
+                "The memoranda are ready.",
+                "The foci are marked.",
+                "ডিম খাই।",
+                "ফলমূল খাই।",
+                "শাকসবজি খাই।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

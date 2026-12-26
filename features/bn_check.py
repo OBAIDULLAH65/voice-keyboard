@@ -17157,7 +17157,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                     or (idx >= 4 and tokens[idx - 3][0].lower()
                         in ("for", "in", "on", "with",
                             "about") and not tokens[idx - 4]
-                        [0].lower().endswith("s"))) \
+                        [0].lower().endswith("s"))
+                    # Round 48f: singular head + (together/
+                    # along) with + bare plural + was.
+                    or (_plow == "with" and idx >= 2 and not
+                        tokens[idx - 2][0].lower().endswith(
+                            "s"))
+                    or (_plow == "with" and idx >= 3
+                        and tokens[idx - 2][0].lower() in (
+                            "together", "along")
+                        and not tokens[idx - 3][0].lower(
+                        ).endswith("s"))) \
                 and nlow == "was" and len(low) > 3 \
                 and not any(
                     tokens[j][0].lower() == "as"
@@ -17452,7 +17462,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                          "fungi", "nuclei", "foci", "indices",
                          "cattle", "police", "people",
                          "matrices", "vertices", "analyses",
-                         "appendices", "syllabi", "cacti"}
+                         "appendices", "syllabi", "cacti",
+                         # round 48f plural-only nouns
+                         "larvae", "strata", "errata",
+                         "antennae", "vertebrae", "formulae",
+                         "amoebae", "memoranda", "oases",
+                         "diagnoses", "hypotheses",
+                         "parentheses", "synopses",
+                         "ellipses", "prognoses", "neuroses",
+                         "metamorphoses"}
         _COLLECTIVE = {"team", "family", "government", "police",
                        "committee", "class", "group", "company",
                        "public", "staff", "audience"}
@@ -17506,7 +17524,35 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 and not _back42i[_k42i].endswith(
                                     ("ss", "us", "is")))):
                         _prep_plural42i = True
-            if _plural and nlow in ("is", "has"):
+            # Round 48f FP fix: singular head + with-phrase
+            # (The teacher with his students is correct;
+            # verb follows the head, not the with-noun).
+            _with_sg48f = False
+            if nlow in ("is", "has") and idx >= 2:
+                _bk48f = [t[0].lower() for t in
+                          tokens[max(0, idx - 6):idx]]
+                for _k48f in range(len(_bk48f)):
+                    _head48f = ""
+                    if _bk48f[_k48f] == "with" and _k48f:
+                        _head48f = _bk48f[_k48f - 1]
+                        if _head48f in ("along", "together") \
+                                and _k48f >= 2:
+                            _head48f = _bk48f[_k48f - 2]
+                    elif _bk48f[_k48f] == "as" \
+                            and _k48f >= 3 \
+                            and _bk48f[_k48f - 1] == "well" \
+                            and _bk48f[_k48f - 2] == "as":
+                        _head48f = _bk48f[_k48f - 3]
+                    if _head48f and not _head48f.endswith(
+                            ("s",)) and _head48f not in (
+                            "the", "a", "an", "is", "are",
+                            "was", "were", "he", "she", "it",
+                            "they", "we", "you", "i", "who",
+                            "that", "and", "but", "with",
+                            "along", "together", "well"):
+                        _with_sg48f = True
+            if _plural and nlow in ("is", "has") \
+                    and not _with_sg48f:
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
                     [{"is": "are", "has": "have"}[nlow]]))
@@ -36873,6 +36919,8 @@ def _teaching_23z_issues(text, tokens):
                     "neither", "none") \
                 and "of" not in _lows44i[
                     max(0, i - 5):i - 1] \
+                and "with" not in _lows44i[
+                    max(0, i - 5):i - 1] \
                 and "well" not in _lows44i[
                     max(0, i - 5):i - 1]:
             _one(0, {"is": "are", "was": "were",
@@ -41756,6 +41804,14 @@ def _teaching_23z_issues(text, tokens):
                     "Passive: be " + _part45u[lw] + ".")
         elif lw in ("is", "was") and lp in _plur45u \
                 and lp2 != "of" \
+                and not any(
+                    _low45u[_j45u] == "with" and _j45u
+                    and not _low45u[
+                        _j45u - 2 if _low45u[_j45u - 1] in (
+                            "along", "together")
+                        and _j45u >= 2 else _j45u - 1
+                    ].endswith("s")
+                    for _j45u in range(max(0, i - 4), i)) \
                 and not (lp2 == "the" and i > 2
                          and _low45u[i - 3] == "of"):
             _one45u("are" if lw == "is" else "were",
@@ -47228,6 +47284,304 @@ def _teaching_23z_issues(text, tokens):
                          "enter in নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48e
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48f SMALL: plural-only noun + is/was/has
+    # bare subject (Cattle is / Bacteria is; with the,
+    # old rule covers most), with-phrase agreement
+    # (teacher with students are -> is; students with
+    # teacher is -> are; FP guard above for is), sometime
+    # + pronoun -> sometimes (sometime next week stays),
+    # which is your name -> what (which is your book
+    # stays), embedded wh-inversion with the+noun
+    # (know where is the station -> where the station
+    # is; direct question stays), in home -> at home,
+    # in bus/car (no article) -> on the bus / in a car,
+    # able of doing -> able to do, try/forget/start/
+    # remember + to + gerund -> to + base (look forward
+    # to / used to + gerund stay), difficulty/problem
+    # + to + verb -> verb-ing (difficult to stays);
+    # bn food synonym dups.
+    _bn_pairs48f = set()
+    for _a, _b in (
+            ("ডিম", "অণ্ড"), ("চিনি", "শর্করা"),
+            ("লবণ", "নুন"), ("তেল", "তৈল"),
+            ("ঘি", "ঘৃত"), ("মরিচ", "লঙ্কা")):
+        _bn_pairs48f.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48f.add((_norm_bn(_b), _norm_bn(_a)))
+    _plural_only48f = (
+        "cattle", "bacteria", "phenomena", "fungi",
+        "alumni", "oases", "nuclei", "foci", "indices",
+        "matrices", "vertices", "appendices", "syllabi",
+        "cacti", "diagnoses", "hypotheses", "parentheses",
+        "synopses", "ellipses", "prognoses", "neuroses",
+        "metamorphoses", "analyses")
+    _plural_new48f = (
+        "larvae", "strata", "errata", "antennae",
+        "vertebrae", "formulae", "amoebae", "memoranda")
+    _be_plural48f = {"is": "are", "was": "were",
+                     "has": "have"}
+    _be_singular48f = {"are": "is", "were": "was",
+                       "have": "has"}
+    _gerund48f = {
+        "doing": "do", "going": "go", "working": "work",
+        "coming": "come", "leaving": "leave",
+        "meeting": "meet", "reading": "read",
+        "writing": "write", "speaking": "speak",
+        "listening": "listen", "opening": "open",
+        "closing": "close", "locking": "lock",
+        "answering": "answer", "asking": "ask",
+        "helping": "help", "playing": "play",
+        "studying": "study", "learning": "learn",
+        "teaching": "teach", "sleeping": "sleep",
+        "eating": "eat", "drinking": "drink",
+        "running": "run", "walking": "walk",
+        "sitting": "sit", "standing": "stand",
+        "waiting": "wait", "watching": "watch",
+        "looking": "look", "trying": "try",
+        "starting": "start", "finishing": "finish",
+        "solving": "solve", "understanding": "understand",
+        "remembering": "remember",
+        "forgetting": "forget", "swimming": "swim",
+        "singing": "sing", "dancing": "dance",
+        "cooking": "cook", "driving": "drive",
+        "travelling": "travel", "traveling": "travel",
+        "visiting": "visit", "buying": "buy",
+        "selling": "sell", "paying": "pay",
+        "sending": "send", "receiving": "receive",
+        "giving": "give", "taking": "take",
+        "making": "make", "getting": "get",
+        "putting": "put", "setting": "set",
+        "cutting": "cut", "stopping": "stop",
+        "planning": "plan", "hoping": "hope",
+        "living": "live", "moving": "move",
+        "changing": "change", "using": "use",
+        "joining": "join", "attending": "attend",
+        "passing": "pass", "failing": "fail",
+        "winning": "win", "losing": "lose",
+        "crying": "cry", "laughing": "laugh",
+        "smiling": "smile", "talking": "talk",
+        "calling": "call", "reaching": "reach",
+        "arriving": "arrive", "returning": "return",
+        "staying": "stay", "keeping": "keep",
+        "bringing": "bring", "finding": "find",
+        "thinking": "think", "feeling": "feel",
+        "seeing": "see", "hearing": "hear",
+        "knowing": "know", "growing": "grow",
+        "building": "build", "drawing": "draw",
+        "wearing": "wear", "carrying": "carry",
+        "worrying": "worry", "hurrying": "hurry",
+        "applying": "apply", "replying": "reply",
+        "lying": "lie", "dying": "die", "tying": "tie",
+        "beginning": "begin", "choosing": "choose",
+        "breaking": "break", "concentrating":
+        "concentrate", "focusing": "focus",
+        "relaxing": "relax", "climbing": "climb",
+        "lifting": "lift", "waking": "wake",
+        "falling": "fall", "swallowing": "swallow",
+        "chewing": "chew", "breathing": "breathe"}
+    _to_ing48f = {
+        "understand": "understanding",
+        "concentrate": "concentrating",
+        "focus": "focusing", "remember": "remembering",
+        "hear": "hearing", "climb": "climbing",
+        "swallow": "swallowing", "chew": "chewing",
+        "wake": "waking", "relax": "relaxing",
+        "find": "finding", "reach": "reaching",
+        "keep": "keeping", "stay": "staying",
+        "get": "getting", "fall": "falling",
+        "carry": "carrying", "lift": "lifting"}
+    _to_gerund_verbs48f = (
+        "try", "tries", "tried", "forget", "forgets",
+        "forgot", "start", "starts", "started", "begin",
+        "begins", "began", "remember", "remembers",
+        "remembered", "continue", "continues",
+        "continued", "agree", "agreed", "promise",
+        "promised", "offer", "offered", "plan",
+        "planned", "prepare", "prepared", "manage",
+        "managed", "fail", "failed", "afford",
+        "arrange", "arranged", "ask", "asked", "teach",
+        "taught", "invite", "invited", "allow",
+        "allowed", "force", "forced", "expect",
+        "expected")
+    _pron48f = ("i", "he", "she", "we", "they", "you")
+    _matrix48f = (
+        "know", "knows", "knew", "tell", "tells", "told",
+        "ask", "asks", "asked", "remember", "remembers",
+        "wonder", "wonders", "wondering", "see", "check",
+        "explain", "understand", "forgot", "forget")
+    _not_noun48f = (
+        "the", "a", "an", "is", "are", "was", "were",
+        "has", "have", "had", "will", "would", "can",
+        "could", "do", "does", "did", "who", "that",
+        "which", "and", "but", "with", "along",
+        "together", "well", "as", "his", "her", "their",
+        "my", "our", "your", "its", "this", "that",
+        "these", "those", "he", "she", "it", "they",
+        "we", "you", "i", "me", "him", "them", "us",
+        "very", "also", "now", "then", "here", "there",
+        "not", "only", "even", "just", "came", "come",
+        "went", "goes", "said", "says")
+    def _is_plural48f(x):
+        return x in _plural_only48f or x in (
+            "children", "men", "women", "people",
+            "police", "feet", "teeth", "mice", "geese",
+            "scissors", "trousers", "glasses", "pants",
+            "clothes", "goods", "stairs") or (
+            x.endswith("s") and not x.endswith(
+                ("ss", "us", "is")))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if nx in _be_plural48f and (
+                    lw in _plural_new48f or (
+                        lw in _plural_only48f and pv not in (
+                            "the", "this", "that", "my",
+                            "his", "her",
+                            "their", "our", "your", "a",
+                            "an"))):
+                _flag46t(i+1, _be_plural48f[nx],
+                         "এই শব্দটি বহুবচন; are/were/"
+                         "have হবে।")
+            elif lw in _be_plural48f or lw in (
+                    _be_singular48f):
+                # with-phrase agreement
+                _head48f = ""
+                for _j48f in range(i-1, max(-1, i-7), -1):
+                    if _lw[_j48f] == "with" and _j48f \
+                            and i - _j48f <= 3:
+                        _h48f = _j48f - 1
+                        if _lw[_h48f] in ("along",
+                                          "together") \
+                                and _h48f:
+                            _h48f -= 1
+                        _head48f = _lw[_h48f]
+                        break
+                    if _lw[_j48f] == "as" and _j48f >= 3 \
+                            and _lw[_j48f-1] == "well" \
+                            and _lw[_j48f-2] == "as" \
+                            and i - _j48f <= 3:
+                        _head48f = _lw[_j48f-3]
+                        break
+                if _head48f and _head48f not in (
+                        _not_noun48f) and not _head48f.endswith(
+                        ("ed", "ing")) and pv not in (
+                        _not_noun48f) and not pv.endswith(
+                        ("ed", "ing")):
+                    if lw in _be_singular48f and not (
+                            _is_plural48f(_head48f)):
+                        _flag46t(i, _be_singular48f[lw],
+                                 "Verb মূল subject অনুযায়ী "
+                                 "হবে (teacher with "
+                                 "students is)।")
+                    elif lw in _be_plural48f and (
+                            _is_plural48f(_head48f)):
+                        _flag46t(i, _be_plural48f[lw],
+                                 "Verb মূল subject অনুযায়ী "
+                                 "হবে (students with "
+                                 "teacher are)।")
+            elif lw == "sometime" and (
+                    (i == 0 and nx in _pron48f) or (
+                        pv in _pron48f and nx not in (
+                            "", "next", "last", "soon",
+                            "later", "tomorrow", "in",
+                            "during", "after", "before"))):
+                _flag46t(i, "Sometimes" if w[:1].isupper()
+                         else "sometimes",
+                         "মাঝে মাঝে বোঝালে sometimes "
+                         "হয়।")
+            elif lw == "which" and nx in ("is", "are",
+                                          "was") and nx2 in (
+                    "your", "his", "her", "their", "my",
+                    "our") and nx3 in ("name", "address"):
+                _flag46t(i, "What" if w[:1].isupper()
+                         else "what",
+                         "নাম/ঠিকানা জানতে what হয়; "
+                         "which নয়।")
+            elif lw in ("where", "when", "what", "which",
+                        "who", "how", "why") and nx in (
+                    "is", "are", "was", "were") and nx2 in (
+                    "the", "a", "an", "this", "that") \
+                    and nx3 and nx3 not in (
+                    "time", "day", "date", "matter",
+                    "problem") and nx4 in (
+                    "", "in", "on", "at", "from", "near",
+                    "for", "with", "now", "today",
+                    "there", "here") and any(
+                    _lw[_j48f] in _matrix48f and not any(
+                        _c48f in ".?!"
+                        for _c48f in text[
+                            tokens[_j48f][2]:st])
+                    for _j48f in range(max(0, i-4), i)):
+                _flag46t(i+1, "",
+                         "ভেতরের প্রশ্নে subject আগে "
+                         "বসে (where the station is)।")
+                _flag46t(i+3, words[i+3] + " " + nx,
+                         "ভেতরের প্রশ্নে subject আগে "
+                         "বসে (where the station is)।")
+            elif lw == "in" and nx == "home" and pv in (
+                    "stay", "stays", "stayed", "live",
+                    "lives", "lived", "remain", "remains",
+                    "remained", "sit", "sits", "sat",
+                    "sitting", "rest", "resting") and nx2 in (
+                    "", "all", "today", "now", "tonight",
+                    "yesterday", "tomorrow", "alone"):
+                _flag46t(i, "at",
+                         "বাড়িতে থাকা at home হয়; "
+                         "in home নয়।")
+            elif lw == "in" and nx in (
+                    "bus", "train", "plane", "ship",
+                    "boat", "tram", "ferry", "car", "taxi",
+                    "cab") and pv in (
+                    "sitting", "sat", "standing", "stood",
+                    "sleeping", "slept", "was", "were",
+                    "is", "are", "got", "get", "gets",
+                    "waiting", "remained", "remain") \
+                    and nx2 in (
+                    "", "yesterday", "today", "now",
+                    "quickly", "when", "and", "then",
+                    "comfortably", "alone", "together",
+                    "early", "late"):
+                _flag46t(i, "in a" if nx in (
+                    "car", "taxi", "cab") else "on the",
+                         "যানবাহনে on the bus / in a "
+                         "car হয়।")
+            elif lw == "of" and pv == "able" and nx in (
+                    _gerund48f):
+                _flag46t(i, "",
+                         "Able to do হয়; able of "
+                         "doing নয়।")
+                _flag46t(i+1, "to " + _gerund48f[nx],
+                         "Able to do হয়; able of "
+                         "doing নয়।")
+            elif lw in _gerund48f and pv == "to" and (
+                    pv2 in _to_gerund_verbs48f or (
+                        pv2 == "like" and pv3 == "would")):
+                _flag46t(i, _gerund48f[lw],
+                         "To-এর পরে মূল verb বসে "
+                         "(try to open)।")
+            elif lw == "to" and nx in _to_ing48f and (
+                    pv == "difficulty" or (
+                        pv == "problem" and pv2 in (
+                            "have", "has", "had"))):
+                _flag46t(i, "",
+                         "Difficulty/problem-এর পরে "
+                         "verb-ing বসে।")
+                _flag46t(i+1, _to_ing48f[nx],
+                         "Difficulty/problem-এর পরে "
+                         "verb-ing বসে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48f
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

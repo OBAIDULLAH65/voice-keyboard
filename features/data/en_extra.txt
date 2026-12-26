@@ -889,3 +889,6 @@ caesarean
 covid
 # 48a religious cycle12 (correct word FP)
 namaz
+# 48f small (correct plural FP)
+memoranda
+foci
