@@ -135,6 +135,16 @@ BN_REDUPLICATION = {
     # 45h FP: distributive interrogatives কার কার /
     # কী কী / কোন কোন / কারা কারা / কত কত are correct.
     "কার", "কী", "কোন", "কারা", "কত", "কোথায়",
+    # 45z FP: distributive adjective reduplication
+    # (বড় বড় বাড়ি / ছোট ছোট ছেলে / গরম গরম ভাত)
+    # is correct Bengali, not a repeated-word typo.
+    "বড়", "ছোট", "ভালো", "খারাপ", "নতুন", "পুরোনো",
+    "পুরনো", "লাল", "সাদা", "কালো", "নীল", "সবুজ",
+    "হলুদ", "মোটা", "চিকন", "পাতলা", "লম্বা", "খাটো",
+    "ভারী", "হালকা", "গরম", "ঠান্ডা", "মিষ্টি", "টক",
+    "ঝাল", "তিতা", "কাঁচা", "পাকা", "শুকনো", "ভেজা",
+    "শক্ত", "নরম", "উঁচু", "নিচু", "গভীর", "চওড়া",
+    "সরু", "সুন্দর", "পরিষ্কার", "উজ্জ্বল",
     # Round 13: animal-sound reduplication (ঘেউ ঘেউ).
     "ঘেউ", "মিউ", "কুহু", "হাম্বা", "কিচির", "টিপ", "ঝম",
     "ঝাঁক", "জোড়া", "গুচ্ছ", "থোকা", "রাশি", "স্তূপ", "পাল", "দল",
@@ -30796,18 +30806,11 @@ def _bn_en_extra_issues(text, tokens):
                       if w[:1].isupper() else _sug42v,
                       "এক বাক্যে একটাই modal বসে।")
         elif lang == "bn":
-            if w == "যেহেতু" and (
-                    i == 0 or text[:st].rstrip()
-                    .endswith(("।", ".", "!", "?"))):
-                for _k in range(1, 10):
-                    if _n(_k) == "তাই" and \
-                            _n(_k+1) not in (
-                            "না", "বলে", "নাকি"):
-                        _drop(_k, "যেহেতু থাকলে তাই "
-                                  "বাড়তি।")
-                        break
-                    if _n(_k) in ("।", ""):
-                        break
+            # 45z FP fix: যেহেতু ... তাই is the correct
+            # correlative pair (যেহেতু সে অসুস্থ, তাই
+            # সে আসেনি) — the old drop-তাই rule flagged
+            # correct text, so it is removed.
+            pass
 
     # --- round 42w newspaper cycle6: awarded a prize
     # (not awarded with a prize), succumbed to, out of
@@ -34244,10 +34247,30 @@ class BnEnChecker:
         # correct; বইয়ে/গাড়িতে suggestion is wrong).
         _exist45t = {tokens[k][1]
                      for k in range(1, len(tokens) - 1)
-                     if _norm_bn(tokens[k - 1][0])
+                     if (_norm_bn(tokens[k - 1][0])
                      .endswith(_norm_bn("ের"))
                      and not _norm_bn(tokens[k - 1][0])
                      .endswith(_norm_bn("দের"))
+                     # 45z: locative existential is also
+                     # correct (টেবিলে বই আছে / আলমারিতে
+                     # বই আছে / টেবিলের উপরে বই আছে);
+                     # pronoun subjects (সে বই আছে) do
+                     # not end in -ে/-তে/-য়, still flag.
+                     or (_norm_bn(tokens[k - 1][0])
+                     .endswith(tuple(_norm_bn(x) for x in
+                                     ("ে", "তে", "য়")))
+                     and _norm_bn(tokens[k - 1][0])
+                     not in {_norm_bn(x) for x in (
+                         "সে", "যে", "কে", "এ", "ও",
+                         "তিনি", "আমি", "তুমি", "আপনি")}
+                     # adjective + noun existential
+                     # (মোটা মোটা বই আছে) is correct too
+                     or _norm_bn(tokens[k - 1][0])
+                     in {_norm_bn(x) for x in (
+                         "বড়", "ছোট", "ভালো", "নতুন",
+                         "পুরোনো", "মোটা", "পাতলা",
+                         "লম্বা", "গরম", "ঠান্ডা",
+                         "মিষ্টি", "কাঁচা", "পাকা")}))
                      and _norm_bn(tokens[k + 1][0]) in {
                          _norm_bn(x) for x in (
                              "আছে", "ছিল", "নেই")}}
@@ -42095,6 +42118,94 @@ def _teaching_23z_issues(text, tokens):
                 _one45y("",
                         "Say at present, or at the "
                         "present moment.")
+
+    # --- round 45z SMALL: bn synonym-adverb dup pairs
+    # (মূলত প্রধানত, বিশেষত বিশেষভাবে, সাধারণত
+    # সাধারণভাবে, প্রথমত প্রথমে, শেষমেশ অবশেষে /
+    # শেষ পর্যন্ত, উভয়ে দুজনে, যৌথভাবে/একত্রে/
+    # একযোগে/সম্মিলিতভাবে মিলে); en say a lie ->
+    # tell, is having fever -> has. FP fixes above:
+    # adjective reduplication (বড় বড় বাড়ি),
+    # যেহেতু...তাই correlative, locative existential
+    # (টেবিলে বই আছে) all stay clean.
+    _bnw45z = [_norm_bn(x) for x in words]
+    _pairs45z = [tuple(_norm_bn(x) for x in p)
+                 for p in (("মূলত", "প্রধানত"),
+                           ("বিশেষত", "বিশেষভাবে"),
+                           ("সাধারণত", "সাধারণভাবে"),
+                           ("প্রথমত", "প্রথমে"),
+                           ("শেষমেশ", "অবশেষে"))]
+    _both45z = {_norm_bn(x) for x in ("উভয়ে", "উভয়েই")}
+    _two45z = {_norm_bn(x) for x in ("দুজনে", "দুজনেই")}
+    _joint45z = {_norm_bn(x) for x in (
+        "যৌথভাবে", "একত্রে", "একযোগে",
+        "সম্মিলিতভাবে", "একসাথে", "একসঙ্গে")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one45z(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn" and i:
+            bw, bp = _bnw45z[i], _bnw45z[i - 1]
+            if any((bp, bw) in ((a, b), (b, a))
+                   for a, b in _pairs45z):
+                _one45z("", "একই অর্থের দুটি শব্দ "
+                        "পরপর লাগে না, একটা রাখুন।")
+            elif (bp in _both45z and bw in _two45z) or \
+                    (bp in _two45z and bw in _both45z):
+                _one45z("", "উভয়ে আর দুজনে একসাথে "
+                        "লাগে না, একটা রাখুন।")
+            elif bw == _norm_bn("মিলে") and \
+                    bp in _joint45z:
+                _one45z("", "যৌথভাবে/একত্রে থাকলে "
+                        "মিলে বাড়তি।")
+            elif bw == _norm_bn("শেষমেশ") and \
+                    bp == _norm_bn("পর্যন্ত"):
+                _one45z("", "শেষ পর্যন্ত আর শেষমেশ "
+                        "একসাথে লাগে না।")
+            elif bw == _norm_bn("শেষ") and \
+                    bp == _norm_bn("শেষমেশ"):
+                # flag শেষমেশ (previous token), keep
+                # শেষ পর্যন্ত
+                t = tokens[i - 1]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", "bn", [""],
+                        severity="warning",
+                        explanation="শেষমেশ আর শেষ "
+                        "পর্যন্ত একসাথে লাগে না।"))
+        elif lang == "en":
+            lw = w.lower()
+            nxt = words[i + 1].lower() \
+                if i + 1 < len(words) else ""
+            nxt2 = words[i + 2].lower() \
+                if i + 2 < len(words) else ""
+            if lw in ("say", "says", "said") and \
+                    nxt in ("a", "the") and \
+                    nxt2 in ("lie", "lies"):
+                _one45z({"say": "tell", "says": "tells",
+                         "said": "told"}[lw],
+                        "Say tell a lie, not say a lie.")
+            elif lw in ("am", "is", "are", "was",
+                        "were") and nxt == "having" \
+                    and nxt2 == "fever":
+                t2 = tokens[i + 1]
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, t2[2], text[st:t2[2]],
+                        "grammar", "en",
+                        ["has" if lw in ("is", "was")
+                         else "have"],
+                        severity="warning",
+                        explanation="Say he has fever, "
+                        "not is having fever."))
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
