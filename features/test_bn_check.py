@@ -27786,3 +27786,91 @@ def test_round46h_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46i_medical_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "Take the medicine thrice in a day.",
+                "She is suffering from with a cold.",
+                "Doctor advised him for complete bed rest.",
+                "He has high blood pressure problem.",
+                "She gave birth to a baby child.",
+                "He died due to heart attack disease.",
+                "Dosage: one spoon full three times.",
+                "Take syrup after every meal daily.",
+                "Visit to the doctor tomorrow.",
+                "Blood pressure is 120 by 80.",
+                "Take the tablet in the morning and night.",
+                "Do not take medicine without doctor advice.",
+                "Without doctor's advise do not stop.",
+                "This medicine should be taken after "
+                "eating food.",
+                "Keep out of reach from children.",
+                "Keep away from the reach of children.",
+                "The patient recovered back quickly.",
+                "He was cured from the disease.",
+                "She is pregnant with child.",
+                "Please maintain hygiene cleanliness.",
+                "Use mask while going outside home.",
+                "তিনি জ্বরে ভুগছেন জ্বর নিয়ে।",
+                "রক্ত পরীক্ষা করা হবে রক্তের।",
+                "তিনি ডায়াবেটিস রোগে আক্রান্ত রোগী।",
+                "উচ্চ রক্তচাপের সমস্যা রয়েছে চাপ।",
+                "ঔষধ সেবনের আগে খাবার খেয়ে নিন খাবার।",
+                "শিশুদের নাগালের বাইরে রাখুন শিশুদের।",
+                "অপারেশন সার্জারি সফল হয়েছে।",
+                "হাত ধুয়ে নিন সাবান দিয়ে হাত।",
+                # fresh variants
+                "Take it twice in a day after meals.",
+                "He is suffering from with fever.",
+                "She advised her for bed rest.",
+                "A baby child was born yesterday.",
+                "Two spoon full of syrup daily.",
+                "Visited to the hospital yesterday.",
+                "His pressure was 130 by 90 today.",
+                "Keep medicines out of reach from kids.",
+                "She recovered back within a week.",
+                "He was cured from malaria.",
+                "Wear mask in the ward.",
+                "সার্জারি অপারেশন আগামীকাল হবে।",
+                "ডাক্তার চিকিৎসক পরামর্শ দিয়েছেন।",
+                "ঔষধ সেবন গ্রহণ করুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Take the medicine thrice a day.",
+                "She is suffering from a cold.",
+                "The doctor advised complete bed rest.",
+                "He has high blood pressure.",
+                "She gave birth to a baby.",
+                "She gave birth to a baby girl.",
+                "He died of a heart attack.",
+                "One spoonful of syrup three times.",
+                "Take syrup after every meal.",
+                "Visit the doctor tomorrow.",
+                "A visit to the doctor is needed.",
+                "Blood pressure is 120 over 80.",
+                "Take it in the morning and at night.",
+                "Do not stop without doctor's advice.",
+                "Take this after eating.",
+                "Keep out of reach of children.",
+                "Keep away from children.",
+                "The patient recovered quickly.",
+                "He was cured of the disease.",
+                "She is pregnant with twins.",
+                "Please maintain hygiene.",
+                "Use a mask outside.",
+                "তিনি জ্বরে ভুগছেন।",
+                "রক্ত পরীক্ষা করা হবে।",
+                "তিনি ডায়াবেটিসে আক্রান্ত।",
+                "উচ্চ রক্তচাপের সমস্যা রয়েছে।",
+                "খাবার খেয়ে নিন।",
+                "শিশুদের নাগালের বাইরে রাখুন।",
+                "অপারেশন সফল হয়েছে।",
+                "হাত ধুয়ে নিন।",
+                "ডাক্তার পরামর্শ দিয়েছেন।",
+                "ঔষধ সেবন করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
