@@ -31683,3 +31683,43 @@ def test_round49j_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49k_medical_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "He suffers headache every morning.",
+                "They suffer backache often.",
+                "He is suffering headache.",
+                "The doctor advised me bed rest.",
+                "She advised him rest for a week.",
+                "The report shows normal.",
+                "স্বাস্থ্য-হেলথ ভালো।",
+                "শরীর-বডি দুর্বল।",
+                "হৃদয়-হার্ট দুর্বল।"):
+            assert c.check(bad), bad
+        for good in (
+                "He suffers from headache.",
+                "They suffered heavy losses.",
+                "The firm suffered damage.",
+                "He is suffering pain.",
+                "The doctor advised bed rest.",
+                "The doctor advised him to rest.",
+                "The report is normal.",
+                "The report shows normal results.",
+                "Patient must stay in bed for three days.",
+                "She will stay in bed for three days.",
+                "Stay in bed for three days.",
+                "Please stay here for three days.",
+                "He works here for ten years.",
+                "রোগীটি জ্বরে ভুগছে।",
+                "স্বাস্থ্য ভালো আছে।",
+                "হৃদয় দুর্বল।"):
+            if good == "He works here for ten years.":
+                assert c.check(good), good
+            else:
+                assert not c.check(good), \
+                    (good, c.check(good))
+    finally:
+        c.set_languages([])

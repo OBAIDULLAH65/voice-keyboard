@@ -33948,6 +33948,10 @@ def _bn_en_extra_issues(text, tokens):
         if low in ("works", "lives", "teaches", "studies",
                    "serves", "stays", "work", "live",
                    "teach", "study", "serve", "stay") \
+                and _n(-1) not in (
+                    "must", "will", "should", "shall",
+                    "can", "could", "may", "might",
+                    "would", "to", "please", "") \
                 and _n(1) in ("here", "there", "in", "at") \
                 and "for" in words[i+1:i+6]:
             _j = words[i+1:i+6].index("for") + i + 1
@@ -50333,6 +50337,58 @@ def _teaching_23z_issues(text, tokens):
                          "Home-এর আগে to লাগবে না।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49k MEDICAL cycle14 big-writing:
+    # suffer/suffering + headache/backache/... ->
+    # suffer from (suffer loss/damage/pain stay);
+    # advised me/him bed rest -> advised bed rest
+    # (advised him to rest stays); report shows
+    # normal -> report is normal (shows normal
+    # results stays); bn dup pairs health/body/
+    # heart. FP fix above: must/will stay in bed
+    # for three days (modal/imperative) clean.
+    _bn_pairs49k = set()
+    for _a, _b in (("স্বাস্থ্য", "হেলথ"),
+                   ("শরীর", "বডি"),
+                   ("হৃদয়", "হার্ট")):
+        _bn_pairs49k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49k.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("suffer", "suffers", "suffering",
+                      "suffered") and nx in (
+                    "headache", "backache",
+                    "stomachache", "toothache",
+                    "earache", "dizziness",
+                    "vomiting", "breathlessness"):
+                _flag46t(i, lw + " from",
+                         "Suffer from headache হয়।")
+            elif lw in ("me", "him", "her", "us",
+                        "them", "you") and pv in (
+                    "advised", "advise", "advises") \
+                    and nx in ("bed", "rest") and (
+                    nx == "rest" or nx2 == "rest"):
+                _flag46t(i, "",
+                         "Advised bed rest হয়; "
+                         "মাঝে me/him লাগবে না।")
+            elif lw == "shows" and pv == "report" \
+                    and nx == "normal" and nx2 in (
+                    "", "and", "but", "today",
+                    "now"):
+                _flag46t(i, "is",
+                         "The report is normal হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49k
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
