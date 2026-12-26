@@ -50835,6 +50835,48 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 49r SMALL: go/come + to + activity
+    # gerund -> drop to (go shopping; go to school/
+    # market/meet, swimming pool, shopping mall
+    # stay); bn dup pairs money/word/eye/hand/head.
+    _bn_pairs49r = set()
+    for _a, _b in (("টাকা", "মানি"),
+                   ("কথা", "ওয়ার্ড"),
+                   ("চোখ", "আই"),
+                   ("হাত", "হ্যান্ড"),
+                   ("মাথা", "হেড")):
+        _bn_pairs49r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("shopping", "fishing",
+                      "swimming", "hunting",
+                      "camping", "hiking",
+                      "jogging", "sightseeing") \
+                    and pv == "to" and pv2 in (
+                        "go", "goes", "going", "went",
+                        "gone", "come", "comes",
+                        "coming", "came") \
+                    and nx not in (
+                        "pool", "mall", "centre",
+                        "center", "trip", "tour",
+                        "area", "zone", "street",
+                        "district", "complex"):
+                _flag46t(i-1, "",
+                         "Go shopping হয়; "
+                         "to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

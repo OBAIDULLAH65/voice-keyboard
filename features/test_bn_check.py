@@ -31979,3 +31979,39 @@ def test_round49q_office_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "We are going to shopping tomorrow.",
+                "She went to shopping yesterday.",
+                "He is going to fishing.",
+                "They go to swimming daily.",
+                "He is coming to shopping with us.",
+                "আমি টাকা-মানি পাঠিয়েছি।",
+                "কথা-ওয়ার্ড কম বলুন।",
+                "চোখ-আই লাল হয়েছে।",
+                "হাত-হ্যান্ড কাঁপছে।",
+                "মাথা-হেড ঘুরছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "We are going shopping tomorrow.",
+                "She went shopping yesterday.",
+                "I am going to meet him.",
+                "She is going to school now.",
+                "He went to bed early.",
+                "We go to work daily.",
+                "She is going to the market.",
+                "They go to the swimming pool daily.",
+                "We went to the shopping mall.",
+                "টাকা পাঠিয়েছি।",
+                "কথা কম বলুন।",
+                "চোখ লাল হয়েছে।",
+                "হাত কাঁপছে।",
+                "মাথা ঘুরছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
