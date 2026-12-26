@@ -30579,3 +30579,60 @@ def test_round48o_legal_cycle13():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is incapable to walk.",
+                "She is capable of to swim.",
+                "He is incapable of to drive.",
+                "She participated to the seminar.",
+                "They participate to this programme.",
+                "A lot of students is absent.",
+                "A lot of money are spent.",
+                "Lots of water are wasted.",
+                "Plenty of people is waiting.",
+                "Plenty of water are left.",
+                "All of the student were present.",
+                "Some of the worker are absent.",
+                "Most of the member were present.",
+                "Criterias are listed here.",
+                "Phenomenas are rare.",
+                "Crockeries are broken.",
+                "Bacterias are harmful.",
+                "দুঃখ কষ্ট সহ্য করলাম।",
+                "ভালোবাসা প্রেম দুটোই ছিল।",
+                "গর্ব অহংকার তাকে শেষ করেছে।",
+                "আশা আকাঙ্ক্ষা নিয়ে বসে আছি।",
+                "ঘৃণা বিদ্বেষ ছড়ানো ঠিক নয়।",
+                "লজ্জা শরম ভুলে গেছে।",
+                "ইচ্ছা বাসনা পূরণ হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is incapable of walking.",
+                "She is capable of swimming.",
+                "She participated in the seminar.",
+                "A lot of students are absent.",
+                "A lot of money is spent.",
+                "Lots of water is wasted.",
+                "Lots of students were absent.",
+                "Plenty of people are waiting.",
+                "Plenty of water is left.",
+                "All of the students were present.",
+                "Some of the cake is left.",
+                "Half of the cake is eaten.",
+                "All of the work is done.",
+                "Criteria are listed here.",
+                "Phenomena are rare.",
+                "Crockery is broken.",
+                "দুঃখ সহ্য করলাম।",
+                "কষ্ট সহ্য করলাম।",
+                "ভালোবাসা ছিল।", "প্রেম ছিল।",
+                "আশা নিয়ে বসে আছি।",
+                "লজ্জা লাগছে।", "ইচ্ছা ছিল।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

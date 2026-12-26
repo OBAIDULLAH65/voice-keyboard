@@ -31051,6 +31051,7 @@ def _bn_en_extra_issues(text, tokens):
                        "was": "were"}[_n(3)],
                       "A total of people were বসে।")
             _notpl42w = (
+                "lots",
                 "news", "series", "species", "means",
                 "politics", "economics", "mathematics",
                 "physics", "measles", "headquarters",
@@ -48315,6 +48316,182 @@ def _teaching_23z_issues(text, tokens):
                          "বহুবচন।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48o
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48p small: en incapable to->of -ing,
+    # capable/incapable of to->-ing, participate
+    # to->in, lot/lots/plenty of agreement, all/
+    # some/most/half of the + singular countable +
+    # plural verb -> plural noun, criterias/
+    # phenomenas/crockeries etc; bn emotion dup
+    # pairs. FP fix: lots of water is (42w guard).
+    _bn_pairs48p = set()
+    for _a, _b in (
+            ("দুঃখ", "কষ্ট"), ("ভালোবাসা", "প্রেম"),
+            ("গর্ব", "অহংকার"), ("আশা", "আকাঙ্ক্ষা"),
+            ("ঘৃণা", "বিদ্বেষ"), ("লজ্জা", "শরম"),
+            ("ইচ্ছা", "বাসনা")):
+        _bn_pairs48p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48p.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc48p = (
+        "money", "water", "work", "rice", "time",
+        "information", "furniture", "equipment",
+        "traffic", "homework", "knowledge",
+        "scenery", "luggage", "baggage", "advice",
+        "sugar", "milk", "oil", "food", "land",
+        "space", "music", "poetry", "machinery",
+        "jewellery", "jewelry", "stationery",
+        "crockery", "cutlery", "bread", "butter",
+        "tea", "coffee", "air", "weather",
+        "progress", "research", "evidence", "fun",
+        "health", "wealth", "luck", "grass",
+        "sand", "dust", "snow", "rain")
+    _sing2pl48p = {
+        "student": "students", "teacher": "teachers",
+        "worker": "workers", "member": "members",
+        "boy": "boys", "girl": "girls", "man": "men",
+        "woman": "women", "child": "children",
+        "person": "people", "employee": "employees",
+        "officer": "officers", "farmer": "farmers",
+        "driver": "drivers", "player": "players",
+        "friend": "friends", "book": "books",
+        "house": "houses", "car": "cars",
+        "village": "villages", "school": "schools",
+        "guest": "guests", "visitor": "visitors",
+        "patient": "patients", "customer": "customers",
+        "passenger": "passengers",
+        "candidate": "candidates",
+        "applicant": "applicants",
+        "resident": "residents", "citizen": "citizens",
+        "voter": "voters", "leader": "leaders",
+        "writer": "writers", "reader": "readers",
+        "singer": "singers", "actor": "actors",
+        "doctor": "doctors", "nurse": "nurses",
+        "engineer": "engineers", "shop": "shops",
+        "room": "rooms", "day": "days",
+        "year": "years", "item": "items",
+        "product": "products", "file": "files",
+        "document": "documents", "letter": "letters"}
+    _badpl48p = {
+        "criterias": "criteria",
+        "phenomenas": "phenomena",
+        "crockeries": "crockery",
+        "cutleries": "cutlery",
+        "bacterias": "bacteria",
+        "stratas": "strata", "alumnis": "alumni"}
+    _notverb48p = (
+        "the", "a", "an", "this", "that", "his",
+        "her", "their", "my", "your", "our", "it",
+        "him", "them", "me", "us", "you", "school",
+        "office", "home", "work", "bed", "class")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "to" and pv == "incapable" \
+                    and nx.isalpha() \
+                    and nx not in _notverb48p \
+                    and i + 1 < len(tokens):
+                t0, t1 = tokens[i], tokens[i + 1]
+                if not any(x.start == t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t0[1], t1[2],
+                        text[t0[1]:t1[2]],
+                        "grammar", "en",
+                        ["of " + _en_ing(nx)],
+                        severity="warning",
+                        explanation="incapable of + "
+                                    "verb-ing হয়।"))
+            elif lw == "to" and pv == "of" and i > 1 \
+                    and _lw[i-2] in (
+                        "capable", "incapable") \
+                    and nx.isalpha() \
+                    and nx not in _notverb48p \
+                    and i + 1 < len(tokens):
+                t0, t1 = tokens[i], tokens[i + 1]
+                if not any(x.start == t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t0[1], t1[2],
+                        text[t0[1]:t1[2]],
+                        "grammar", "en",
+                        [_en_ing(nx)],
+                        severity="warning",
+                        explanation="capable of + "
+                                    "verb-ing হয়।"))
+            elif lw == "to" and pv in (
+                    "participate", "participates",
+                    "participated", "participating") \
+                    and nx in (
+                        "the", "a", "an", "this",
+                        "that", "seminar", "meeting",
+                        "programme", "program",
+                        "competition", "workshop",
+                        "training", "conference",
+                        "event", "game", "match",
+                        "discussion", "ceremony",
+                        "function", "activity",
+                        "activities"):
+                _flag46t(i, "in",
+                         "Participate in হয়; "
+                         "to নয়।")
+            elif lw in _badpl48p:
+                _sug = _badpl48p[lw]
+                if w[:1].isupper():
+                    _sug = _sug.capitalize()
+                _flag46t(i, _sug,
+                         "এই শব্দের এই বহুবচন "
+                         "রূপ হয়।")
+            elif lw in ("is", "was", "has", "are",
+                        "were", "have") and i > 2 \
+                    and _lw[i-2] == "of" \
+                    and _lw[i-3] in (
+                        "lot", "lots", "plenty"):
+                if pv in _unc48p and lw in (
+                        "are", "were", "have"):
+                    _flag46t(i, {"are": "is",
+                                 "were": "was",
+                                 "have": "has"}[lw],
+                             "A lot of water is হয়; "
+                             "uncountable noun।")
+                elif lw in ("is", "was", "has") \
+                        and (pv in (
+                            "people", "men", "women",
+                            "children") or (
+                            pv.endswith("s")
+                            and not pv.endswith(
+                                ("ss", "us", "is"))
+                            and pv not in (
+                                "news", "series",
+                                "species", "means",
+                                "physics",
+                                "mathematics",
+                                "economics",
+                                "politics"))):
+                    _flag46t(i, {"is": "are",
+                                 "was": "were",
+                                 "has": "have"}[lw],
+                             "A lot of students are "
+                             "হয়; বহুবচন noun।")
+            elif lw in _sing2pl48p and i > 2 \
+                    and pv == "the" \
+                    and _lw[i-2] == "of" \
+                    and _lw[i-3] in (
+                        "all", "some", "most",
+                        "half", "many", "few",
+                        "several", "none") \
+                    and nx in ("are", "were",
+                               "have"):
+                _flag46t(i, _sing2pl48p[lw],
+                         "All of the students "
+                         "were হয়; বহুবচন noun।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48p
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
