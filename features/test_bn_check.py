@@ -32443,3 +32443,36 @@ def test_round50a_book_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He divorced with his wife.",
+                "She divorced with him last year.",
+                "He divorces with her.",
+                "I discussed him the matter.",
+                "She discussed me the plan.",
+                "They discussed us the issue.",
+                "We discussed them the proposal.",
+                "মোবাইল-সেলফোন কিনলাম।",
+                "টিভি-টেলিভিশন দেখলাম।",
+                "ফ্রিজ-রেফ্রিজারেটর কিনলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "He divorced his wife.",
+                "Divorce with mutual consent is "
+                "rare.",
+                "We discussed the matter with "
+                "him.",
+                "They discussed the plan.",
+                "Discuss me later.",
+                "মোবাইল কিনলাম।",
+                "সেলফোন কিনলাম।",
+                "টেলিভিশন দেখলাম।",
+                "রেফ্রিজারেটর কিনলাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

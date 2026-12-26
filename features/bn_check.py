@@ -51603,6 +51603,51 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 50b small: divorced/divorces with
+    # + pronoun/possessive -> drop with (divorce
+    # with mutual consent stays), discuss* +
+    # pronoun + the/this/that/my... -> drop the
+    # pronoun (discussed the matter with him;
+    # discussed the plan, discuss me later stay).
+    # bn dup মোবাইল-সেলফোন/টিভি-টেলিভিশন/
+    # ফ্রিজ-রেফ্রিজারেটর.
+    _bn_pairs50b = set()
+    for _a, _b in (("মোবাইল", "সেলফোন"),
+                   ("টিভি", "টেলিভিশন"),
+                   ("ফ্রিজ", "রেফ্রিজারেটর")):
+        _bn_pairs50b.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50b.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("divorced", "divorces") \
+                    and nx == "with" and nx2 in (
+                        "him", "her", "his", "their",
+                        "my", "your", "me", "them"):
+                _flag46t(i+1, "",
+                         "Divorced his wife হয়; "
+                         "with বাড়তি।")
+            elif lw in ("discuss", "discussed",
+                        "discusses", "discussing") \
+                    and nx in ("me", "him", "her",
+                               "us", "them", "you") \
+                    and nx2 in (
+                        "the", "this", "that", "my",
+                        "his", "her", "their", "our",
+                        "your", "it"):
+                _flag46t(i+1, "",
+                         "Discussed the matter "
+                         "with him হয়; ব্যক্তি "
+                         "আগে নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50b
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
