@@ -50783,6 +50783,58 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 49q OFFICE/GOVT cycle15 big-writing:
+    # presence in the meeting -> at (presence in
+    # the office stays), for information of all ->
+    # for the information of (for information only
+    # stays), promoted/appointed in the post/rank
+    # of -> to (promoted in June stays); bn dup
+    # pairs order/leave; বিষয়ঃ heading to bn_extra
+    # (was flagged with wrong suggestion).
+    _bn_pairs49q = set()
+    for _a, _b in (("আদেশ", "অর্ডার"),
+                   ("ছুটি", "লিভ")):
+        _bn_pairs49q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49q.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("meeting", "seminar",
+                      "workshop", "conference",
+                      "ceremony") and pv == "the" \
+                    and pv2 == "in" \
+                    and pv3 == "presence":
+                _flag46t(i-2, "at",
+                         "Presence at the meeting "
+                         "হয়; in নয়।")
+            elif lw == "of" and pv == "information" \
+                    and pv2 == "for" \
+                    and nx in ("all", "the"):
+                _flag46t(i-1, "the information",
+                         "For the information of "
+                         "হয়।")
+            elif lw == "of" and pv in (
+                    "post", "rank", "position",
+                    "grade") and pv2 == "the" \
+                    and pv3 == "in" and i > 3 \
+                    and _lw[i-4] in (
+                        "promoted", "appointed",
+                        "transferred"):
+                _flag46t(i-3, "to",
+                         "Promoted/appointed to "
+                         "the post হয়; in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

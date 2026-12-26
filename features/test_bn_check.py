@@ -31941,3 +31941,41 @@ def test_round49p_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49q_office_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "You are requested to ensure your "
+                "presence in the meeting.",
+                "His presence in the seminar was "
+                "noted.",
+                "The order is issued for "
+                "information of all concerned.",
+                "He was promoted in the rank of "
+                "deputy secretary.",
+                "She was appointed in the post of "
+                "officer.",
+                "আদেশ-অর্ডার জারি করা হয়েছে।",
+                "ছুটি-লিভ মঞ্জুর করা হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "You are requested to ensure your "
+                "presence at the meeting.",
+                "His presence in the office was "
+                "noted.",
+                "The order is issued for the "
+                "information of all concerned.",
+                "This is for information only.",
+                "He was promoted in June this year.",
+                "He was promoted to the post of "
+                "assistant director.",
+                "He works in the post of manager.",
+                "বিষয়ঃ নিয়োগ বিজ্ঞপ্তি।",
+                "আদেশ জারি করা হয়েছে।",
+                "ছুটি মঞ্জুর করা হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
