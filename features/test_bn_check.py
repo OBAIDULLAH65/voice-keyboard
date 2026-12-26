@@ -28604,3 +28604,42 @@ def test_round46x_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46y_book_cycle11():
+    c = get_checker()
+    try:
+        for bad in (
+                "এই উপন্যাসের গল্প কাহিনী খুব সুন্দর।",
+                "কবিতা পদ্য পাঠে মন ভরে যায়।",
+                "লেখক সাহিত্যিক তাঁর জীবনী লিখেছেন।",
+                "বই গ্রন্থটি তাকে সাজানো আছে।",
+                "অধ্যায় পরিচ্ছেদ শেষে প্রশ্ন আছে।",
+                "পৃষ্ঠা পাতা উল্টে তিনি পড়তে লাগলেন।",
+                "The novel tells about a boy.",
+                "This book is based of a true story.",
+                "Once upon a time there was a king "
+                "who have three sons.",
+                "He was born in 1950 and grows up "
+                "in Dhaka."):
+            assert c.check(bad), bad
+        for good in (
+                "এই উপন্যাসের কাহিনী খুব সুন্দর।",
+                "লেখক তাঁর জীবনীতে শৈশবের কথা "
+                "লিখেছেন।",
+                "বইটির শেষ অধ্যায়ে চরিত্রটি ফিরে "
+                "আসে।",
+                "গদ্য ও পদ্য দুটোই পড়ি।",
+                "The novel is about a boy who lives "
+                "in a village.",
+                "Once upon a time there was a king "
+                "who had three sons.",
+                "People who have books read more.",
+                "He was born in 1950 and grew up "
+                "in Dhaka.",
+                "She grew up quickly.",
+                "This book is based on a true story.",
+                "Tell me about the story."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
