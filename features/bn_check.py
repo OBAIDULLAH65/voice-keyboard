@@ -16362,7 +16362,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                              "family", "work", "advice",
                              "information", "furniture",
                              "equipment", "homework",
-                             "money", "kind", "type"):
+                             "money", "kind", "type",
+                             # round 49e: the injured/
+                             # deceased/poor are plural
+                             # collectives, no -s
+                             "injured", "deceased",
+                             "accused", "poor", "rich",
+                             "elderly", "unemployed",
+                             "needy", "homeless"):
             _plur = nlow + ("es" if nlow.endswith(
                 ("s", "x", "z", "ch", "sh")) else "s")
             if nlow.endswith("y") and len(nlow) > 1 and \
@@ -17783,6 +17790,12 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif not _plural and low not in _COLLECTIVE \
                     and nlow in ("are", "have") \
                     and not _prep_plural42i \
+                    and not (_plow == "the" and low in (
+                        # round 49e: the injured are
+                        "injured", "deceased",
+                        "accused", "poor", "rich",
+                        "elderly", "unemployed",
+                        "needy", "homeless")) \
                     and not low.endswith("s"):
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
@@ -20405,7 +20418,6 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "recognise": "recognised",
                 "recognize": "recognized",
                 "publish": "published",
-                "broadcast": "broadcast",
                 "check": "checked", "pack": "packed",
                 "load": "loaded", "unload": "unloaded",
                 "print": "printed", "sign": "signed",
@@ -20459,7 +20471,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "rest", "same", "other", "first",
                             "most", "more", "few",
                             "many", "several", "only",
-                            "last", "best", "worst") \
+                            "last", "best", "worst",
+                            # round 49e collectives
+                            "injured", "deceased",
+                            "accused", "poor", "rich",
+                            "elderly", "unemployed",
+                            "needy", "homeless") \
                         and _nnl23 not in _R23_BE \
                         and not _sent_break(_n2_23, _nn23):
                     _r23(_nn23, _r23_pluralize(_nnl23),
@@ -49690,6 +49707,116 @@ def _teaching_23z_issues(text, tokens):
                     "been + verb-ing হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49e NEWSPAPER/MEDIA cycle14:
+    # eye witness(es) -> eyewitness(es), the
+    # injured was/is/has -> were/are/have (the
+    # injured person was stays), in connection
+    # to -> with, midnight night -> midnight,
+    # telecasted -> telecast, speech in the
+    # press conference -> at, killed dead ->
+    # killed (shot/found dead stay), rushed
+    # into the hospital/clinic -> to (rushed
+    # into the room stays), level/temperature
+    # is raising rapidly -> rising (raising
+    # awareness/prices stay), rainfalls ->
+    # rainfall; bn dup pairs editorial/
+    # advertisement/newspaper loans. FP fix:
+    # correct was broadcast no longer flagged
+    # with itself (_PASS41 self entry removed).
+    _bn_pairs49e = set()
+    for _a, _b in (("সম্পাদকীয়", "এডিটোরিয়াল"),
+                   ("বিজ্ঞাপন", "অ্যাডভার্টাইজমেন্ট"),
+                   ("পত্রিকা", "নিউজপেপার")):
+        _bn_pairs49e.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49e.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "eye" and nx in (
+                    "witness", "witnesses"):
+                _t2 = tokens[i+1]
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        ["eyewitness" if nx ==
+                         "witness" else
+                         "eyewitnesses"],
+                        severity="warning",
+                        explanation="এক শব্দে "
+                        "eyewitness লেখা হয়।"))
+            elif lw in ("was", "is", "has") \
+                    and pv == "injured" \
+                    and pv2 == "the" and (
+                        _lw[i-3] if i > 2 else ""
+                    ) != "of":
+                _flag46t(i, {"was": "were",
+                             "is": "are",
+                             "has": "have"}[lw],
+                         "The injured were হয়; "
+                         "আহতরা বহুবচন।")
+            elif lw == "to" and pv == "connection" \
+                    and pv2 == "in":
+                _flag46t(i, "with",
+                         "In connection with হয়।")
+            elif lw == "night" and pv == "midnight":
+                _flag46t(i, "",
+                         "At midnight হয়; night "
+                         "লাগবে না।")
+            elif lw == "telecasted":
+                _flag46t(i, "telecast",
+                         "Telecast হয়; "
+                         "telecasted নয়।")
+            elif lw == "in" and pv == "speech" \
+                    and nx == "the" and nx2 in (
+                        "press", "conference",
+                        "seminar", "meeting"):
+                _flag46t(i, "at",
+                         "Speech at the press "
+                         "conference হয়।")
+            elif lw == "dead" and pv == "killed":
+                _flag46t(i, "",
+                         "Killed হয়; dead "
+                         "লাগবে না।")
+            elif lw == "into" and pv == "rushed" \
+                    and nx in ("the", "a") and \
+                    nx2 in ("hospital", "clinic"):
+                _flag46t(i, "to",
+                         "Rushed to the hospital "
+                         "হয়।")
+            elif lw == "raising" and pv in (
+                    "is", "are", "was", "were") \
+                    and nx in ("rapidly",
+                               "quickly",
+                               "steadily",
+                               "sharply", "fast") \
+                    and any(x in ("level",
+                                  "temperature",
+                                  "price", "prices",
+                                  "water")
+                            for x in _lw[max(
+                                0, i-4):i]):
+                _flag46t(i, "rising",
+                         "Level is rising হয়; "
+                         "raising নয়।")
+            elif lw == "rainfalls":
+                _flag46t(i, "rainfall",
+                         "Rainfall হয়; s লাগবে "
+                         "না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49e
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

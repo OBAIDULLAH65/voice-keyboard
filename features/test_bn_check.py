@@ -31366,3 +31366,76 @@ def test_round49d_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49e_newspaper_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Eye witnesses said the bus was "
+                "speeding.",
+                "An eye witness saw the car.",
+                "The injured was taken to hospital.",
+                "The injured has been shifted.",
+                "In connection to the incident, "
+                "two men were held.",
+                "The fire broke out at midnight "
+                "night.",
+                "The news was telecasted live.",
+                "He gave a speech in the press "
+                "conference.",
+                "Three people were killed dead in "
+                "the crash.",
+                "The victim was rushed into the "
+                "hospital.",
+                "The water level is raising "
+                "rapidly.",
+                "The city witnessed heavy "
+                "rainfalls yesterday.",
+                "সম্পাদকীয়-এডিটোরিয়াল ছাপা হয়েছে।",
+                "বিজ্ঞাপন-অ্যাডভার্টাইজমেন্ট ছাপা হয়েছে।",
+                "পত্রিকা-নিউজপেপার পড়ি।"):
+            assert c.check(bad), bad
+        for good in (
+                "Eyewitnesses said the bus was "
+                "speeding.",
+                "The injured were taken to "
+                "hospital.",
+                "The injured person was taken to "
+                "hospital.",
+                "In connection with the incident, "
+                "two men were held.",
+                "The fire broke out at midnight.",
+                "The news was telecast live.",
+                "The programme was broadcast "
+                "yesterday.",
+                "He gave a speech at the press "
+                "conference.",
+                "He gave a speech in the hall.",
+                "Three people were killed in the "
+                "crash.",
+                "The man was shot dead.",
+                "He was found dead near the river.",
+                "The victim was rushed to the "
+                "hospital.",
+                "He rushed into the room.",
+                "The water level is rising "
+                "rapidly.",
+                "The campaign is raising "
+                "awareness quickly.",
+                "Heavy rainfall disrupted traffic.",
+                "Police have arrested three men in "
+                "connection with the fire. Five "
+                "people were injured and were "
+                "taken to hospital. Eyewitnesses "
+                "said the fire broke out at "
+                "midnight.",
+                "গতকাল রাতে আগুন লাগে। পাঁচজন আহত "
+                "হয়েছেন। তাঁদের হাসপাতালে নেওয়া "
+                "হয়েছে। পুলিশ তিনজনকে গ্রেপ্তার "
+                "করেছে।",
+                "সম্পাদকীয় ছাপা হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
