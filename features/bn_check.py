@@ -17799,8 +17799,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "preposition", "en", [""], severity="warning"))
         if low in ("order", "orders", "ordered", "ordering") \
                 and nlow == "for" and _alow in (
-                    "tea", "coffee", "food", "rice", "lunch",
-                    "dinner", "breakfast", "biscuits", "cake",
+                    # round 47v FP fix: ordered for
+                    # lunch/dinner/breakfast (meal
+                    # occasion) is correct.
+                    "tea", "coffee", "food", "rice",
+                    "biscuits", "cake",
                     "juice", "water", "milk", "bread", "fish",
                     "meat", "chicken", "soup", "salad", "pizza"):
             issues.append(_issue(
@@ -46110,6 +46113,192 @@ def _teaching_23z_issues(text, tokens):
                          "police হয়; to নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs47u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47v small: en blame/forgive to
+    # person -> drop to, introduce with ->
+    # to, acquainted to -> with, known with
+    # everyone -> to, loyal/faithful for ->
+    # to (duration stays), kind with ->
+    # to, close with place -> to (close
+    # with friend stays), be present to
+    # meeting -> at, abstain to -> from
+    # -ing, insist/persist on to -> on
+    # -ing, be bent/intent to -> on -ing,
+    # comprises from -> drop, composed
+    # with material -> of, associated to
+    # -> with, occupied to -> with,
+    # absorbed to -ing -> in; bn loanword
+    # synonym dup pairs.
+    _bn_pairs47v = set()
+    for _a, _b in (
+            ("সময়", "টাইম"), ("বাজার", "মার্কেট"),
+            ("রাস্তা", "রোড"), ("গাড়ি", "কার"),
+            ("হাসপাতাল", "হসপিটাল"),
+            ("খাবার", "ফুড"), ("বাড়ি", "হোম"),
+            ("দোকান", "শপ")):
+        _bn_pairs47v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47v.add((_norm_bn(_b), _norm_bn(_a)))
+    _verbs47v = set(EN_VERBS) | {
+        "vote", "smoke", "drink", "sleep",
+        "study", "talk", "meet", "reply",
+        "act", "die", "lie", "tie", "stay",
+        "spend", "cry", "wait", "pay", "say",
+        "buy", "bring", "work", "play"}
+    _pron47v = ("him", "her", "them", "me", "us",
+                "you", "his", "their", "my",
+                "your", "our", "the", "himself",
+                "herself", "myself", "themselves",
+                "yourself", "ourselves")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "to" and pv in (
+                    "blame", "blamed", "blames",
+                    "forgive", "forgave", "forgives",
+                    "forgiven") and nx in _pron47v:
+                _flag46t(i, "",
+                         "Blamed him / forgave his "
+                         "brother হয়; to নয়।")
+            elif lw == "with" and pv in _pron47v \
+                    and pv2 in (
+                    "introduce", "introduced",
+                    "introduces", "introducing"):
+                _flag46t(i, "to",
+                         "Introduce me to him হয়; "
+                         "with নয়।")
+            elif lw == "to" and pv == "acquainted":
+                _flag46t(i, "with",
+                         "Acquainted with হয়; "
+                         "to নয়।")
+            elif lw == "with" and pv == "known" \
+                    and nx in (
+                    "everyone", "everybody",
+                    "people", "him", "her", "them",
+                    "us", "me", "you", "all"):
+                _flag46t(i, "to",
+                         "Known to everyone হয়; "
+                         "with নয়।")
+            elif lw == "for" and pv in (
+                    "loyal", "faithful") and (
+                    nx in ("his", "her", "their",
+                           "its", "my", "your",
+                           "our")
+                    or (nx == "the" and nx2 not in (
+                        "rest", "last", "past",
+                        "first", "next", "whole",
+                        "entire", "years", "months",
+                        "days", "life"))):
+                _flag46t(i, "to",
+                         "Loyal/faithful to হয়; "
+                         "for নয়।")
+            elif lw == "with" and pv == "kind" \
+                    and (nx in (
+                        "him", "her", "them", "us",
+                        "me", "you", "animals",
+                        "children", "people",
+                        "everyone", "everybody",
+                        "students", "workers")
+                    or (nx == "the" and nx2 in (
+                        "children", "animals",
+                        "poor", "elderly",
+                        "students", "workers",
+                        "people"))):
+                _flag46t(i, "to",
+                         "Kind to animals হয়; "
+                         "with নয়।")
+            elif lw == "with" and pv == "close" \
+                    and nx in ("the", "this",
+                               "that") and nx2 in (
+                    "school", "office", "market",
+                    "station", "hospital", "road",
+                    "river", "city", "village",
+                    "shop", "bank", "mosque",
+                    "college", "university"):
+                _flag46t(i, "to",
+                         "Close to the school হয়; "
+                         "with নয়।")
+            elif lw == "to" and pv == "present" \
+                    and pv2 in _be46t and nx in (
+                    "the", "this", "that"):
+                _flag46t(i, "at",
+                         "Was present at the "
+                         "meeting হয়; to নয়।")
+            elif lw == "to" and pv in (
+                    "abstain", "abstained",
+                    "abstains") and nx in _verbs47v:
+                _flag46t(i, "from",
+                         "Abstained from voting "
+                         "হয়; to নয়।")
+                _flag46t(i+1, _en_ing(nx),
+                         "Abstained from voting "
+                         "হয়; to নয়।")
+            elif lw == "to" and pv == "on" \
+                    and pv2 in (
+                    "insist", "insisted",
+                    "insists", "persist",
+                    "persisted", "persists") \
+                    and nx in _verbs47v:
+                _flag46t(i, "",
+                         "Insisted on going হয়; "
+                         "on to নয়।")
+                _flag46t(i+1, _en_ing(nx),
+                         "Insisted on going হয়; "
+                         "on to নয়।")
+            elif lw == "to" and pv in (
+                    "bent", "intent") \
+                    and pv2 in _be46t and nx in (
+                    "win", "succeed", "destroy",
+                    "ruin", "finish", "complete",
+                    "prove", "achieve", "harm",
+                    "kill", "escape", "help"):
+                _flag46t(i, "on",
+                         "Bent/intent on winning "
+                         "হয়; to নয়।")
+                _flag46t(i+1, _en_ing(nx),
+                         "Bent/intent on winning "
+                         "হয়; to নয়।")
+            elif lw == "from" and pv in (
+                    "comprises", "comprise",
+                    "comprised"):
+                _flag46t(i, "",
+                         "Comprises three parts "
+                         "হয়; from নয়।")
+            elif lw == "with" and pv == "composed" \
+                    and nx in (
+                    "wood", "metal", "plastic",
+                    "glass", "iron", "steel",
+                    "stone", "paper", "cloth",
+                    "bamboo", "leather", "gold", "brick",
+                    "concrete", "cement", "sand",
+                    "silver"):
+                _flag46t(i, "of",
+                         "Composed of wood হয়; "
+                         "with নয়।")
+            elif lw == "to" and pv == "associated":
+                _flag46t(i, "with",
+                         "Associated with হয়; "
+                         "to নয়।")
+            elif lw == "to" and pv == "occupied" \
+                    and nx not in (
+                    "capacity", "full", "the"):
+                _flag46t(i, "with",
+                         "Occupied with work হয়; "
+                         "to নয়।")
+            elif lw == "to" and pv == "absorbed" \
+                    and nx.endswith("ing"):
+                _flag46t(i, "in",
+                         "Absorbed in reading হয়; "
+                         "to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47v
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

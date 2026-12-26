@@ -29517,3 +29517,74 @@ def test_round47u_legal_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She blamed to him for the loss.",
+                "He forgave to his brother.",
+                "Please introduce me with him.",
+                "He is acquainted to the manager.",
+                "He is known with everyone.",
+                "He is loyal for his country.",
+                "She is faithful for her husband.",
+                "She is kind with animals.",
+                "He lives close with the school.",
+                "She was present to the meeting.",
+                "She abstained to vote.",
+                "He insisted on to go.",
+                "He is bent to win.",
+                "She is intent to finish.",
+                "The report comprises from three parts.",
+                "It is composed with wood.",
+                "He is associated to the company.",
+                "He is occupied to work.",
+                "She is absorbed to reading.",
+                "সময় টাইম নষ্ট করো না।",
+                "বাজার মার্কেটে যাও।",
+                "রাস্তা রোড দিয়ে যাও।",
+                "গাড়ি কারটি নতুন।",
+                "হাসপাতাল হসপিটালে ভর্তি।",
+                "খাবার ফুড তৈরি।",
+                "বাড়ি হোমে যাও।",
+                "দোকান শপে যাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "She blamed him for the loss.",
+                "He forgave his brother.",
+                "Please introduce me to him.",
+                "He is acquainted with the manager.",
+                "He is known to everyone.",
+                "This place is familiar to me.",
+                "He is loyal to his country.",
+                "She was faithful for many years.",
+                "He was loyal for the rest of his life.",
+                "She is kind to animals.",
+                "He lives close to the school.",
+                "He is close with his friend.",
+                "She was present at the meeting.",
+                "He will present to the committee.",
+                "She abstained from voting.",
+                "He insisted on going.",
+                "He is bent on winning.",
+                "He bent to tie his shoes.",
+                "His intent to win was clear.",
+                "The report comprises three parts.",
+                "It is composed of wood.",
+                "He composed with care.",
+                "He is associated with the company.",
+                "He is occupied with work.",
+                "She is absorbed in reading.",
+                "He is honest to everyone.",
+                "She is determined to win.",
+                "সময় নষ্ট করো না।",
+                "মার্কেটে যাও।",
+                "রোড দিয়ে যাও।",
+                "কারটি নতুন।",
+                "হসপিটালে ভর্তি।",
+                "শপে যাও।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
