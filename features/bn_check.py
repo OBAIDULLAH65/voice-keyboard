@@ -44880,6 +44880,67 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47a LEGAL cycle11 big-writing: en
+    # sentenced for death/life->to (for five years
+    # stays), signed on the agreement->signed the
+    # agreement (signed on behalf/at bottom stays);
+    # bn legal synonym dup pairs. Idiomatic আইন কানুন/
+    # মামলা মোকদ্দমা/সাক্ষী সাবুদ excluded.
+    _bn_pairs47a = set()
+    for _a, _b in (
+            ("আসামি", "অভিযুক্ত"), ("বিচারক", "জজ"),
+            ("উকিল", "আইনজীবী"), ("শাস্তি", "দণ্ড"),
+            ("হলফ", "শপথ"), ("প্রমাণ", "সাবুদ"),
+            ("অভিযোগ", "নালিশ"), ("জরিমানা", "অর্থদণ্ড"),
+            ("গ্রেফতার", "আটক"), ("রায়", "ফয়সালা")):
+        _bn_pairs47a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47a.add((_norm_bn(_b), _norm_bn(_a)))
+    def _strip47a(w):
+        # not _strip46z: it strips য় off রায় itself
+        w = _strip46y(w)
+        for _s in ("তে", "কে", "ে"):
+            _ns = _norm_bn(_s)
+            if w.endswith(_ns) and len(w) > len(_ns) + 1:
+                return w[:-len(_ns)]
+        return w
+    _docs47a = ("agreement", "contract", "document",
+                "deed", "form", "paper", "papers",
+                "affidavit", "bond", "notice", "letter")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw == "for" and pv in (
+                    "sentenced", "sentencing") or (
+                    lw == "for" and pv in (
+                        "him", "her", "them", "me",
+                        "us", "you") and pv2 in (
+                        "sentenced", "sentencing")):
+                if nx in ("death", "life"):
+                    _flag46t(i, "to",
+                             "Sentenced to death/life "
+                             "imprisonment.")
+            elif lw == "on" and pv in (
+                    "signed", "sign", "signs",
+                    "signing") and (
+                    nx in _docs47a or (
+                        nx in ("the", "this", "that",
+                               "a", "an", "my", "his",
+                               "her", "our", "their",
+                               "your")
+                        and nx2 in _docs47a)):
+                _flag46t(i, "",
+                         "Sign the agreement, not "
+                         "sign on the agreement.")
+        elif lang == "bn" and i and (
+                _strip47a(_bnw[i-1]),
+                _strip47a(_bnw[i])) in _bn_pairs47a:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
