@@ -26967,3 +26967,48 @@ def test_round45s_religious_cycle9():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I met him in this morning.",
+                "I will call you in this evening.",
+                "He helped me to carrying the box.",
+                "She helped him to opening the door.",
+                "আমার নাম হলো রহিম।",
+                "তার নাম হলো করিম।",
+                "সে একজন ডাক্তার হয়।",
+                "তিনি একজন শিক্ষক হয়।",
+                "অনেক বেশি ছাত্ররা এসেছে।",
+                "খুব বেশি লোকরা জড়ো হয়েছে।",
+                "সে স্কুলেতে যায়।",
+                "সে বাজারেতে গেছে।",
+                "ছেলেরা মাঠেতে খেলে।",
+                "যেকোন ছাত্র আসতে পারে।",
+                "যেকোনভাবে কাজটি করো।"):
+            assert c.check(bad), bad
+        for good in (
+                "I met him this morning.",
+                "In the morning, we pray.",
+                "He helped me carry the box.",
+                "He helped me to carry the box.",
+                "আমার নাম রহিম।",
+                "নাম হলো কী, সেটা বড় কথা নয়।",
+                "তিনি একজন শিক্ষক।",
+                "সে একজন ভালো ছেলে হতে চায়।",
+                "অনেক বেশি ছাত্র এসেছে।",
+                "সে স্কুলে যায়।",
+                "আমি বাড়িতে থাকি।",
+                "আমি খেতে যাচ্ছি।",
+                "যেকোনো ছাত্র আসতে পারে।",
+                "কোনো কোনো ছাত্র এসেছে।",
+                "কোনো কোনো বই ভালো।",
+                "প্রত্যেক ছাত্রের বই আছে।",
+                "ছাত্রের খাতা আছে।",
+                "রহিমের গাড়ি আছে।",
+                "শিক্ষকের বই ছিল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

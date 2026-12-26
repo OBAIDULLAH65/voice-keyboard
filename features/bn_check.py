@@ -121,6 +121,7 @@ BN_REDUPLICATION = {
     # কখনও কখনও / যখন যখন / যেখানে যেখানে ... (measured
     # false-flagged in correct Wikipedia sentences 2026-12-21)
     "গান",  # 43c: গান গান = song (noun) + sing (verb)
+    "কোনো", "কী",  # 45t: কোনো কোনো / কী কী correct
     "কখনও", "কখনো", "যখন", "তখন", "যেখানে", "সেখানে", "যেমন",
     "তেমন", "কিছু", "কেউ", "যে", "সে", "যা", "তা", "যত", "তত",
     # Round 3 (2026-12-21): measured correct reduplications in
@@ -34238,6 +34239,30 @@ class BnEnChecker:
                     continue
             _fix45q.append(_i45q)
         issues = _fix45q
+        # Round 45t: possessive existential FP
+        # (ছাত্রের বই আছে / রহিমের গাড়ি আছে is
+        # correct; বইয়ে/গাড়িতে suggestion is wrong).
+        _exist45t = {tokens[k][1]
+                     for k in range(1, len(tokens) - 1)
+                     if _norm_bn(tokens[k - 1][0])
+                     .endswith(_norm_bn("ের"))
+                     and not _norm_bn(tokens[k - 1][0])
+                     .endswith(_norm_bn("দের"))
+                     and _norm_bn(tokens[k + 1][0]) in {
+                         _norm_bn(x) for x in (
+                             "আছে", "ছিল", "নেই")}}
+        if _exist45t:
+            issues = [i for i in issues
+                      if not (i.start in _exist45t
+                              and i.lang == "bn"
+                              and i.suggestions
+                              and _norm_bn(
+                                  i.suggestions[0])
+                              .startswith(
+                                  _norm_bn(i.word))
+                              and _norm_bn(
+                                  i.suggestions[0])
+                              != _norm_bn(i.word))]
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -41283,6 +41308,232 @@ def _teaching_23z_issues(text, tokens):
         if not _drop45s:
             _keep45s.append(_iss)
     issues = _keep45s
+
+    # --- round 45t SMALL: en in this morning, help
+    # me to carrying; bn নাম হলো, একজন...হয়,
+    # অনেক বেশি ছাত্ররা, স্কুলেতে double locative,
+    # যেকোন; FP কোনো কোনো reduplication and
+    # ছাত্রের বই আছে possessive existential.
+    _low45t = [x.lower() for x in words]
+    _bnw45t = [_norm_bn(x) for x in words]
+    _loc45t = {_norm_bn(k): v for k, v in {
+        "স্কুলেতে": "স্কুলে", "বাজারেতে": "বাজারে",
+        "ঘরেতে": "ঘরে", "মাঠেতে": "মাঠে",
+        "গ্রামেতে": "গ্রামে", "শহরেতে": "শহরে",
+        "ক্লাসেতে": "ক্লাসে", "কলেজেতে": "কলেজে",
+        "অফিসেতে": "অফিসে",
+        "হাসপাতালেতে": "হাসপাতালে",
+        "মসজিদেতে": "মসজিদে",
+        "মন্দিরেতে": "মন্দিরে",
+        "দোকানেতে": "দোকানে", "হাটেতে": "হাটে",
+        "ব্যাংকেতে": "ব্যাংকে",
+        "স্টেশনেতে": "স্টেশনে",
+        "বন্দরেতে": "বন্দরে",
+        "কারখানাতে": "কারখানায়"}.items()}
+    _jekono45t = {_norm_bn(k): v for k, v in {
+        "যেকোন": "যেকোনো",
+        "যেকোনভাবে": "যেকোনোভাবে",
+        "যেকোনটি": "যেকোনোটি",
+        "যেকোনটাই": "যেকোনোটাই"}.items()}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45t[i]
+        lp = _low45t[i - 1] if i else ""
+        lp2 = _low45t[i - 2] if i > 1 else ""
+        nxt = _low45t[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45t(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            bw = _bnw45t[i]
+            bp = _bnw45t[i - 1] if i else ""
+            bnxt = _bnw45t[i + 1] \
+                if i + 1 < len(tokens) else ""
+            if bw in _loc45t:
+                _one45t(_loc45t[bw],
+                        "একবারই সপ্তমী বিভক্তি হয়: "
+                        + _loc45t[bw] + "।")
+            elif bp == _norm_bn("প্রত্যেক") \
+                    and bw.endswith(_norm_bn("দের")) \
+                    and len(w) > 3:
+                _one45t(w[:-3] + w[-2:],
+                        "প্রত্যেক ছাত্রের হয়, "
+                        "ছাত্রদের নয়।")
+            elif bw in _jekono45t:
+                _one45t(_jekono45t[bw],
+                        "শুদ্ধ রূপ " + _jekono45t[bw]
+                        + "।")
+            elif bw == _norm_bn("হলো") \
+                    and bp == _norm_bn("নাম") \
+                    and bnxt and bnxt not in (
+                        _norm_bn("কী"), _norm_bn("কি"),
+                        _norm_bn("যা"), _norm_bn("কেন")):
+                _one45t("",
+                        "আমার নাম রহিম হয়, নাম হলো "
+                        "রহিম নয়।")
+            elif bw == _norm_bn("হয়") \
+                    and i == len(tokens) - 1 \
+                    and _norm_bn("একজন") in _bnw45t[:i] \
+                    and _bnw45t[0] in (
+                        _norm_bn("সে"), _norm_bn("তিনি"),
+                        _norm_bn("তারা")):
+                _one45t("",
+                        "সে একজন শিক্ষক হয়, শেষে হয় "
+                        "লাগে না।")
+            if i > 1 and bp == _norm_bn("বেশি") \
+                    and _bnw45t[i - 2] in (
+                        _norm_bn("অনেক"),
+                        _norm_bn("খুব")) \
+                    and bw.endswith(_norm_bn("রা")) \
+                    and bw not in (
+                        _norm_bn("যারা"), _norm_bn("তারা"),
+                        _norm_bn("কারা"), _norm_bn("এরা"),
+                        _norm_bn("ওরা")) \
+                    and len(bw) > 3:
+                _stem45t = w[:-2] if w.endswith("রা") \
+                    else w
+                if _stem45t.endswith("ে") \
+                        and _norm_bn(_stem45t) not in (
+                            _norm_bn("ছেলে"),
+                            _norm_bn("মেয়ে")):
+                    _stem45t = _stem45t[:-1]
+                _one45t(_stem45t,
+                        "অনেক বেশি ছাত্র হয়, ছাত্ররা "
+                        "নয়।")
+        elif lw == "having" and lp in (
+                "am", "is", "are") and nxt in (
+                    "a", "an") and i + 2 < len(tokens) \
+                and (_low45t[i + 2] in (
+                        "car", "house", "bike",
+                        "bicycle", "motorcycle",
+                        "phone", "laptop",
+                        "computer", "watch", "pen",
+                        "book", "bag", "flat",
+                        "apartment", "shop", "land")
+                     or (_low45t[i + 2] in (
+                            "new", "big", "small",
+                            "red", "blue", "black",
+                            "white", "old", "good",
+                            "nice", "expensive",
+                            "beautiful", "large",
+                            "own")
+                         and i + 3 < len(tokens)
+                         and _low45t[i + 3] in (
+                            "car", "house", "bike",
+                            "bicycle", "motorcycle",
+                            "phone", "laptop",
+                            "computer", "watch",
+                            "pen", "book", "bag",
+                            "flat", "apartment",
+                            "shop", "land"))):
+            _t45t = tokens[i - 1]
+            if not any(x.start == _t45t[1]
+                       for x in issues):
+                issues.append(_issue(
+                    _t45t[1], tokens[i][2],
+                    text[_t45t[1]:tokens[i][2]],
+                    "grammar", "en",
+                    ["has" if lp == "is" else "have"],
+                    severity="warning",
+                    explanation="He has a car হয়, "
+                    "is having নয়।"))
+        elif lw == "in" and nxt == "this" \
+                and i + 2 < len(tokens) \
+                and _low45t[i + 2] in (
+                    "morning", "evening",
+                    "afternoon") \
+                and not (i + 3 < len(tokens)
+                         and _low45t[i + 3] == "s"):
+            _one45t("",
+                    "this morning হয়, in this "
+                    "morning নয়।")
+        elif lw.endswith("ing") and lp == "to" \
+                and lp2 in ("me", "him", "her",
+                            "us", "them", "you") \
+                and i > 2 and _low45t[i - 3] in (
+                    "help", "helped", "helps",
+                    "helping"):
+            _base45t = {
+                "carrying": "carry",
+                "bringing": "bring",
+                "holding": "hold",
+                "lifting": "lift",
+                "studying": "study",
+                "trying": "try"}.get(lw)
+            _stem45t = lw[:-3]
+            for _cand45t in () if _base45t else (
+                    _stem45t, _stem45t + "e",
+                    _stem45t[:-1] + "y"
+                    if _stem45t.endswith("i") else "",
+                    _stem45t[:-1]
+                    if len(_stem45t) > 2
+                    and _stem45t[-1] == _stem45t[-2]
+                    else ""):
+                if _cand45t and _cand45t in EN_VERBS:
+                    _base45t = _cand45t
+                    break
+            if _base45t:
+                _one45t(_base45t,
+                        "helped me to carry হয়, to "
+                        "carrying নয়।")
+    # 45t guards: fix wrong suggestions / FP from
+    # earlier rules (একজন...হয় -> হন, স্কুলেতে
+    # spelling guesses, কোনো কোনো, ছাত্রের বই আছে).
+    _keep45t = []
+    for _iss in issues:
+        _drop45t = False
+        _k45t = next((k for k, t in enumerate(tokens)
+                      if t[1] == _iss.start), -1)
+        if _k45t >= 0 and _iss.lang == "bn":
+            _bw45t = _bnw45t[_k45t]
+            if _bw45t in _loc45t:
+                _iss.suggestions = [_loc45t[_bw45t]]
+            elif _bw45t == _norm_bn("হয়") \
+                    and _k45t == len(tokens) - 1 \
+                    and _norm_bn("একজন") \
+                    in _bnw45t[:_k45t] \
+                    and _bnw45t[0] in (
+                        _norm_bn("সে"),
+                        _norm_bn("তিনি"),
+                        _norm_bn("তারা")):
+                _iss.suggestions = [""]
+                _iss.explanation = (
+                    "সে একজন শিক্ষক হয়, শেষে হয় "
+                    "লাগে না।")
+            elif _bw45t in (_norm_bn("কোনো"),
+                            _norm_bn("কী")) \
+                    and _iss.suggestions \
+                    and _norm_bn(_iss.suggestions[0]) \
+                    == _bw45t \
+                    and ((_k45t + 1 < len(tokens)
+                          and _bnw45t[_k45t + 1]
+                          == _bw45t)
+                         or (_k45t > 0
+                             and _bnw45t[_k45t - 1]
+                             == _bw45t)):
+                _drop45t = True
+            elif _k45t > 0 \
+                    and _bnw45t[_k45t - 1].endswith(
+                        _norm_bn("ের")) \
+                    and _k45t + 1 < len(tokens) \
+                    and _bnw45t[_k45t + 1] in (
+                        _norm_bn("আছে"),
+                        _norm_bn("ছিল"),
+                        _norm_bn("নেই")) \
+                    and _iss.suggestions \
+                    and _norm_bn(
+                        _iss.suggestions[0]).startswith(
+                            _bw45t):
+                _drop45t = True
+        if not _drop45t:
+            _keep45t.append(_iss)
+    issues = _keep45t
 
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
