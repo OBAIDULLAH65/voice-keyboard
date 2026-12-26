@@ -20741,7 +20741,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and _nl23 not in ("work", "play", "help",
                                       "school", "lunch", "dinner",
                                       "breakfast", "class",
-                                      "exam", "meeting", "order"):
+                                      "exam", "meeting", "order") \
+                    and not (_nl23 in ("notice", "charge",
+                                       "cost", "question",
+                                       "answer", "change",
+                                       "love", "hope", "need",
+                                       "risk")
+                             and _n2l23 not in (
+                                 "the", "a", "an", "my",
+                                 "his", "her", "their",
+                                 "our", "your", "me",
+                                 "him", "them", "us",
+                                 "you", "it")):
                 _r23(_n23, _en_ing(_nl23), "grammar")
             if _low23 in ("for", "of", "in", "on", "about",
                           "by", "at") and _nl23 in _R23_VERBS \
@@ -50964,6 +50975,96 @@ def _teaching_23z_issues(text, tokens):
                          "Inform you about বসে।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49u BUSINESS cycle15 big-writing:
+    # free of cost -> free, with reference of ->
+    # to, out of/in stocks -> stock (while stocks
+    # last stays), whole sale price/rate/market
+    # -> wholesale, fix price shop/store/tag ->
+    # fixed, subject for change/availability/
+    # revision/approval -> to (subject for
+    # discussion stays), charged with + percent/
+    # rate -> at (charged with theft stays);
+    # bn dup pairs price/product/profit.
+    # FP fix above: without notice/charge/cost/
+    # question/answer/change/love/hope/need/risk
+    # noun use no longer flagged -ing.
+    _bn_pairs49u = set()
+    for _a, _b in (("দাম", "প্রাইস"),
+                   ("পণ্য", "প্রোডাক্ট"),
+                   ("লাভ", "প্রফিট")):
+        _bn_pairs49u.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49u.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "free" and nx == "of" \
+                    and nx2 == "cost":
+                _flag46t(i+1, "",
+                         "Free হয়; free of cost "
+                         "বাড়তি।")
+                _flag46t(i+2, "",
+                         "Free হয়; free of cost "
+                         "বাড়তি।")
+            elif lw == "reference" and pv == "with" \
+                    and nx == "of":
+                _flag46t(i+1, "to",
+                         "With reference to হয়।")
+            elif lw == "stocks" and pv in ("of", "in") \
+                    and pv2 in ("out", "is", "are",
+                                "was", "were", "now",
+                                "item", "goods",
+                                "product", "products"):
+                _flag46t(i, "stock",
+                         "Out of stock / in stock "
+                         "হয়।")
+            elif lw == "whole" and nx == "sale" \
+                    and nx2 in ("price", "prices",
+                                "rate", "rates",
+                                "market", "shop",
+                                "store", "business"):
+                _flag46t(i, "wholesale",
+                         "Wholesale এক শব্দ।")
+                _flag46t(i+1, "",
+                         "Wholesale এক শব্দ।")
+            elif lw == "fix" and nx == "price" \
+                    and nx2 in ("shop", "store",
+                                "tag", "policy",
+                                "rate"):
+                _flag46t(i, "fixed",
+                         "Fixed price হয়।")
+            elif lw == "subject" and nx == "for" \
+                    and nx2 in ("change",
+                                "availability",
+                                "revision",
+                                "approval",
+                                "confirmation"):
+                _flag46t(i+1, "to",
+                         "Subject to হয়।")
+            elif lw == "charged" and nx == "with" \
+                    and ((nx2 in ("two", "three",
+                                  "four", "five",
+                                  "ten", "one")
+                          and i+3 < len(words)
+                          and _lw[i+3] in (
+                              "percent", "%"))
+                         or (nx2.endswith("%")
+                             and nx2.rstrip("%")
+                             .replace(".", "", 1)
+                             .isdigit())):
+                _flag46t(i+1, "at",
+                         "Charged at + হার হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49u
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

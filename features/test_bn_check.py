@@ -32080,3 +32080,55 @@ def test_round49t_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49u_business_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "Delivery is free of cost for "
+                "bulk orders.",
+                "With reference of your letter, "
+                "we confirm the order.",
+                "The item is out of stocks now.",
+                "The goods are in stocks.",
+                "We sell at whole sale price.",
+                "This is a fix price shop.",
+                "Prices are subject for change "
+                "without notice.",
+                "Interest will be charged with "
+                "two percent per month.",
+                "দাম-প্রাইস কমানো হয়েছে।",
+                "পণ্য-প্রোডাক্ট পৌঁছে গেছে।",
+                "লাভ-প্রফিট ভালো হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Delivery is free for bulk "
+                "orders.",
+                "With reference to your letter, "
+                "we confirm the order.",
+                "The item is out of stock now.",
+                "While stocks last, buy now.",
+                "Invest in stocks carefully.",
+                "We sell at wholesale price.",
+                "Please fix the price of rice.",
+                "A fixed price shop.",
+                "Prices are subject to change "
+                "without notice.",
+                "A subject for discussion is "
+                "pricing.",
+                "Interest is charged at two "
+                "percent per month.",
+                "He was charged with theft.",
+                "He was charged with five "
+                "offences.",
+                "Delivery without charge.",
+                "Without question, he is honest.",
+                "দাম কমানো হয়েছে।",
+                "প্রাইস কমানো হয়েছে।",
+                "পণ্য পৌঁছে গেছে।",
+                "প্রফিট ভালো হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
