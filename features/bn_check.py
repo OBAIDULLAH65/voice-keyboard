@@ -50627,6 +50627,86 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 49o RELIGIOUS cycle14 big-writing
+    # (mosque notice / waz): all is requested ->
+    # are (all is well stays), congratulations
+    # for Eid/Ramadan -> on, peace be upon he ->
+    # him (upon he who stays), open the fast ->
+    # break the fast (opened fast adverb stays),
+    # in/during Ramadan month -> drop month,
+    # five times namaz -> drop namaz slot, make
+    # a dua -> make dua (dua list stays); bn dup
+    # pairs religion/prayer. FP fix: Eid-ul-Adha/
+    # Fitr added to en_extra (ul/adha/fitr).
+    _bn_pairs49o = set()
+    for _a, _b in (("ধর্ম", "রিলিজিয়ন"),
+                   ("দোয়া", "প্রেয়ার")):
+        _bn_pairs49o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49o.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "is" and pv == "all" and nx in (
+                    "requested", "invited", "asked",
+                    "informed"):
+                _flag46t(i, "are",
+                         "All are requested হয়।")
+            elif lw == "for" and pv in (
+                    "congratulations", "congrats") \
+                    and nx in ("eid", "ramadan",
+                               "hajj", "umrah"):
+                _flag46t(i, "on",
+                         "Congratulations on Eid হয়।")
+            elif lw in ("he", "she", "they", "we",
+                        "i") and pv == "upon" \
+                    and pv2 == "be" and nx not in (
+                        "who", "whom"):
+                _flag46t(i, {"he": "him", "she": "her",
+                             "they": "them", "we": "us",
+                             "i": "me"}[lw],
+                         "Peace be upon him হয়।")
+            elif lw == "fast" and pv in (
+                    "the", "my", "his", "her",
+                    "their", "our", "your") \
+                    and pv2 in ("open", "opens",
+                                "opened", "opening") \
+                    and nx in ("", "at", "with", "by",
+                               "and", "then", "after",
+                               "before", "early"):
+                _flag46t(i-2, {"open": "break",
+                               "opens": "breaks",
+                               "opened": "broke",
+                               "opening": "breaking"}[pv2],
+                         "Break the fast হয়; "
+                         "open the fast নয়।")
+            elif lw == "month" and pv == "ramadan" \
+                    and pv2 in ("in", "during"):
+                _flag46t(i, "",
+                         "In Ramadan / in the month "
+                         "of Ramadan হয়।")
+            elif lw in ("namaz", "salah") \
+                    and pv == "times" and pv2 in (
+                        "five", "5", "four", "4",
+                        "three", "3", "two", "2"):
+                _flag46t(i, "",
+                         "Namaz five times / five "
+                         "times a day হয়।")
+            elif lw == "dua" and pv == "a" \
+                    and pv2 == "make" and nx not in (
+                        "list", "book", "card"):
+                _flag46t(i-1, "",
+                         "Make dua হয়; make a dua নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49o
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 

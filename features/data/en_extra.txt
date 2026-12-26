@@ -900,3 +900,8 @@ ccu
 hdu
 nicu
 picu
+# 49o religious cycle14 (Eid-ul-Adha/Fitr correct FP)
+ul
+adha
+fitr
+salah

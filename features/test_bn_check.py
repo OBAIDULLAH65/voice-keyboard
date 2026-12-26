@@ -31856,3 +31856,52 @@ def test_round49n_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49o_religious_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "All is requested to attend the Jummah prayer.",
+                "All is invited to the waz mahfil.",
+                "Congratulations for Eid to you and your family.",
+                "Congratulations for Ramadan.",
+                "Peace be upon he.",
+                "Blessings be upon she.",
+                "We open the fast at sunset.",
+                "They opened their fast with dates.",
+                "In Ramadan month, we fast every day.",
+                "During Ramadan month, the mosque stays open.",
+                "She offers five times namaz daily.",
+                "Please make a dua for my father.",
+                "ধর্ম-রিলিজিয়ন মানুষকে ভালো পথ দেখায়।",
+                "সবার জন্য দোয়া-প্রেয়ার করুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "All are requested to attend the Jummah prayer.",
+                "All is well.",
+                "Congratulations on Eid to you and your family.",
+                "Congratulations for winning the prize.",
+                "Peace be upon him.",
+                "We break the fast at sunset.",
+                "The door opened fast.",
+                "In the month of Ramadan, we fast every day.",
+                "In Ramadan, we fast every day.",
+                "She offers namaz five times daily.",
+                "Please make dua for my father.",
+                "Make a dua list for Ramadan.",
+                "We sacrifice a cow on Eid-ul-Adha.",
+                "Eid-ul-Fitr is coming soon.",
+                "ধর্ম মানুষকে ভালো পথ দেখায়।",
+                "সবার জন্য দোয়া করুন।",
+                "Notice: The Jummah prayer will be held at "
+                "1:30 pm. All are requested to arrive early "
+                "and keep the mosque clean. May Allah bless "
+                "you all.",
+                "বিজ্ঞপ্তি: আগামী শুক্রবার জুমার নামাজ দুপুর "
+                "দেড়টায় অনুষ্ঠিত হবে। সবাইকে সময়মতো উপস্থিত "
+                "থাকার জন্য অনুরোধ করা হলো। মসজিদ পরিষ্কার রাখুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
