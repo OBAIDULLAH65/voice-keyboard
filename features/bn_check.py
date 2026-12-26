@@ -44153,8 +44153,6 @@ def _teaching_23z_issues(text, tokens):
                 _f(i, "the needful", "Say do the needful.")
             elif lw == "tomorrow" and i >= 2 and _lw[i-1] == "of" and _lw[i-2] in ("meeting","notice","programme","program"):
                 _f(i-1, "", "Say tomorrow's meeting, not the meeting of tomorrow.")
-            elif lw == "spirits" and i >= 3 and _lw[i-1] == "and" and _lw[i-2] == "health":
-                _f(i, "spirit", "The phrase is in good health and spirit.")
             elif lw == "self" and i >= 2 and _lw[i-1] == "good" and _lw[i-2] == "your":
                 _f(i-2, "you", "Your good self is archaic; say you.")
         elif lang == "bn":
@@ -45900,7 +45898,8 @@ def _teaching_23z_issues(text, tokens):
         _bn_pairs47q.add((_norm_bn(_b), _norm_bn(_a)))
     def _forms47q(w):
         _out = _forms47i(w)
-        for _s in ("টি", "টা", "খানা", "গুলো", "গুলি"):
+        for _s in ("টি", "টা", "খানা", "গুলো", "গুলি",
+                   "গণ", "দের", "রা"):
             _ns = _norm_bn(_s)
             if w.endswith(_ns) and len(w) > len(_ns) + 1:
                 _out |= _forms47i(w[:-len(_ns)])
@@ -46522,6 +46521,89 @@ def _teaching_23z_issues(text, tokens):
                          "cured মানে সারানো হয়েছে।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs47x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47y personal cycle12 big-writing:
+    # en invite for + event -> to (invite for
+    # dinner/lunch/tea stays), attend(ing) an
+    # invitation -> accept(ing), years old of
+    # age, yours obediently/lovingly + student/
+    # friend; bn relation synonym dup pairs
+    # (idiomatic attyio-shojon excluded).
+    # FP fix: health and spirits is standard,
+    # old rule flagging it removed above.
+    _bn_pairs47y = set()
+    for _a, _b in (
+            ("শিশু", "বাচ্চা"), ("বৃদ্ধ", "বুড়ো"),
+            ("যুবক", "তরুণ"), ("নারী", "মহিলা"),
+            ("মানুষ", "মনুষ্য"), ("অতিথি", "মেহমান"),
+            ("প্রতিবেশী", "পড়শি"),
+            ("দাদা", "পিতামহ"), ("দাদি", "পিতামহী"),
+            ("নানা", "মাতামহ"), ("নানি", "মাতামহী"),
+            ("চাচা", "কাকা"), ("ফুফু", "পিসি")):
+        _bn_pairs47y.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47y.add((_norm_bn(_b), _norm_bn(_a)))
+    _events47y = (
+        "wedding", "birthday", "party", "ceremony",
+        "reception", "celebration", "function",
+        "marriage", "anniversary", "programme",
+        "program", "gathering", "event")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "for" and any(
+                    x in ("invite", "invites", "invited",
+                          "inviting")
+                    for x in _lw[max(0, i-3):i]) and (
+                    nx in _events47y
+                    or (nx in ("the", "a", "an", "my",
+                               "his", "her", "our",
+                               "their", "this", "that")
+                        and nx2 in _events47y)):
+                _flag46t(i, "to",
+                         "Invited to the wedding হয়; "
+                         "for নয় (খাবারে for হয়)।")
+            elif lw in ("attend", "attends",
+                        "attended", "attending") and (
+                    nx == "invitation"
+                    or (nx in ("the", "a", "an", "your",
+                               "his", "her", "their",
+                               "this", "that")
+                        and nx2 == "invitation")):
+                _flag46t(i, {"attend": "accept",
+                             "attends": "accepts",
+                             "attended": "accepted",
+                             "attending": "accepting"}[lw],
+                         "Accept an invitation হয়; "
+                         "attend নয়।")
+            elif lw == "of" and pv == "old" \
+                    and nx == "age":
+                _flag46t(i, "",
+                         "25 years old হয়; "
+                         "of age বাড়তি।")
+            elif lw == "age" and pv == "of" and i >= 2 \
+                    and _lw[i-2] == "old":
+                _flag46t(i, "",
+                         "25 years old হয়; "
+                         "of age বাড়তি।")
+            elif lw in ("student", "friend", "son",
+                        "daughter", "brother",
+                        "sister") and pv in (
+                    "obediently", "lovingly",
+                    "faithfully", "sincerely",
+                    "truly", "affectionately") \
+                    and i >= 2 and _lw[i-2] == "yours":
+                _flag46t(i, "",
+                         "Yours lovingly হয়; "
+                         "পরে student/friend নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47y
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

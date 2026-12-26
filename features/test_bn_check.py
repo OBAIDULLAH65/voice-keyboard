@@ -28312,7 +28312,6 @@ def test_round46q_office_cycle11():
                 "The report should be submitted latest by Friday.",
                 "Kindly look into the matter and do needful.",
                 "The decision will be taken in the meeting of tomorrow.",
-                "Hope this letter finds you in good health and spirits.",
                 "Your good self is requested to attend.",
                 "ছুটি মঞ্জুর করার জন্য আবেদন করছি।",
                 "উক্ত বিষয়ে ব্যবস্থা গ্রহণ করার জন্য বলা হলো।",
@@ -28338,6 +28337,7 @@ def test_round46q_office_cycle11():
                 "Kindly do the needful.",
                 "The decision will be taken in tomorrow's meeting.",
                 "Hope this letter finds you in good health and spirit.",
+                "Hope this letter finds you in good health and spirits.",
                 "You are requested to attend.",
                 "আপনাকে উপস্থিত থাকার অনুরোধ করা যাচ্ছে।",
                 "আপনাকে উপস্থিত থাকার জন্য অনুরোধ করা যাচ্ছে।",
@@ -29695,6 +29695,62 @@ def test_round47x_small():
                 "হস্তী বড়।",
                 "সর্প বিষধর।",
                 "তটিনী বয়ে যায়।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47y_personal_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "I invite you for my birthday party.",
+                "You are cordially invited for the wedding ceremony.",
+                "He invited us for the reception.",
+                "She invited them for her marriage.",
+                "Please excuse me for not attending your invitation.",
+                "I will attend your invitation.",
+                "I am 25 years old of age.",
+                "Yours obediently student, Rahim.",
+                "Yours lovingly friend, Rahim.",
+                "শিশু বাচ্চা খেলে।",
+                "বৃদ্ধ বুড়ো মানুষ।",
+                "যুবক তরুণ এসেছে।",
+                "নারী মহিলা এসেছেন।",
+                "মানুষ মনুষ্য ভালো।",
+                "অতিথি মেহমান এসেছেন।",
+                "প্রতিবেশী পড়শি ভালো।",
+                "দাদা পিতামহ বেঁচে আছেন।",
+                "দাদি পিতামহী বেঁচে আছেন।",
+                "নানা মাতামহ এসেছেন।",
+                "নানি মাতামহী এসেছেন।",
+                "চাচা কাকা এসেছেন।",
+                "ফুফু পিসি এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I invite you for dinner tonight.",
+                "She invited me for lunch.",
+                "You are invited for tea.",
+                "I invite you to my birthday party.",
+                "You are cordially invited to the wedding ceremony.",
+                "Please join us for the celebration.",
+                "Please accept my invitation.",
+                "I will attend the party.",
+                "I am 25 years old.",
+                "Yours lovingly, Rahim.",
+                "Yours obediently, Rahim.",
+                "Hope this letter finds you in good health and spirits.",
+                "Good health and spirits matter.",
+                "শিশু খেলে।",
+                "বাচ্চা খেলে।",
+                "বৃদ্ধ মানুষ।",
+                "অতিথি এসেছেন।",
+                "মেহমান এসেছেন।",
+                "দাদা বেঁচে আছেন।",
+                "চাচা এসেছেন।",
+                "আত্মীয়স্বজন এসেছেন।",
+                "Dear friend, I hope this letter finds you in good health and spirits. We are all well here. You are cordially invited to my birthday party next Friday. Please write to me soon and give my regards to your parents. Yours lovingly, Rahim.",
+                "প্রিয় বন্ধু, আশা করি তুমি ভালো আছো। আমরা সবাই ভালো আছি। আগামী শুক্রবার আমার জন্মদিনের অনুষ্ঠানে তুমি আমন্ত্রিত। বাড়ির সবার প্রতি আমার শুভেচ্ছা রইল। ইতি, তোমার বন্ধু।"):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
