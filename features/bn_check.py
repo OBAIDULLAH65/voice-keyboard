@@ -47058,6 +47058,80 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48d small: en stative progressive
+    # with not (am not knowing -> know; direct
+    # form already taught) + new statives
+    # deserving/envying/fearing (minding the
+    # baby / hoping / expecting / doubting stay:
+    # real progressive), thankful for + person
+    # -> thankful to (thankful for your help
+    # stays), popular/famous between + group
+    # -> among (between the two ... stays);
+    # bn body synonym dup pairs.
+    _bn_pairs48d = set()
+    for _a, _b in (
+            ("চামড়া", "ত্বক"), ("হাড়", "অস্থি"),
+            ("ঘাম", "স্বেদ"), ("বুক", "হৃদয়"),
+            ("কাঁধ", "স্কন্ধ"), ("হাঁটু", "জানু")):
+        _bn_pairs48d.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48d.add((_norm_bn(_b), _norm_bn(_a)))
+    _stative48d = {
+        "deserving": ("deserve", "deserves"),
+        "envying": ("envy", "envies"),
+        "fearing": ("fear", "fears")}
+    _groups48d = (
+        "students", "teachers", "children",
+        "people", "youth", "workers", "farmers",
+        "women", "men", "girls", "boys",
+        "villagers", "readers", "fans", "friends",
+        "classmates", "colleagues", "employees")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in EN_STATIVE_ING and pv == "not" \
+                    and pv2 in ("am", "is", "are",
+                                "was", "were"):
+                _base = EN_STATIVE_ING[lw]
+                _flag46t(i, EN_VERBS.get(_base, _base)
+                         if pv2 in ("is", "was")
+                         else _base,
+                         "Stative verb-এ continuous "
+                         "হয় না (do not know)।")
+            elif lw in _stative48d and (
+                    pv in ("am", "is", "are", "was",
+                           "were")
+                    or (pv == "not" and pv2 in (
+                        "am", "is", "are", "was",
+                        "were"))):
+                _be = pv2 if pv == "not" else pv
+                _flag46t(i, _stative48d[lw][
+                             1 if _be in ("is", "was")
+                             else 0],
+                         "Stative verb-এ continuous "
+                         "হয় না (he deserves)।")
+            elif lw == "for" and pv == "thankful" \
+                    and nx in ("me", "you", "him",
+                               "her", "us", "them"):
+                _flag46t(i, "to",
+                         "Thankful to you হয়; "
+                         "for নয় (thankful for "
+                         "your help ঠিক)।")
+            elif lw == "between" and pv in (
+                    "popular", "famous") \
+                    and nx in _groups48d:
+                _flag46t(i, "among",
+                         "Popular among students "
+                         "হয়; between নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

@@ -29972,3 +29972,46 @@ def test_round48c_office_cycle13():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am not knowing him.",
+                "He is not understanding me.",
+                "She is not believing it.",
+                "She is deserving praise.",
+                "He is envying me.",
+                "She is fearing the dark.",
+                "I am not fearing anyone.",
+                "She is thankful for me.",
+                "He is popular between students.",
+                "She is famous between children.",
+                "চামড়া ত্বক নরম।",
+                "হাড় অস্থি শক্ত।",
+                "ঘাম স্বেদ ঝরছে।",
+                "বুক হৃদয় ব্যথা।",
+                "কাঁধ স্কন্ধ চওড়া।",
+                "হাঁটু জানু ব্যথা।"):
+            assert c.check(bad), bad
+        for good in (
+                "I do not know him.",
+                "He does not understand me.",
+                "She deserves praise.",
+                "He envies me.",
+                "Fearing the worst, he left early.",
+                "He is minding the baby.",
+                "She is hoping for rain.",
+                "I am expecting a call.",
+                "I am thankful for your help.",
+                "She is thankful to me.",
+                "He is popular among students.",
+                "She is famous between the two villages.",
+                "ত্বক নরম।",
+                "হাড় শক্ত।",
+                "হৃদয় ভালো আছে।",
+                "কাঁধ চওড়া।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
