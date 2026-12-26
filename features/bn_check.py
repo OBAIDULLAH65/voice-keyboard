@@ -43516,6 +43516,104 @@ def _teaching_23z_issues(text, tokens):
                 _flag46k(i, "",
                          "পরিবারকে বললেই সপরিবারে "
                          "হয়ে যায়; একটি রাখুন।")
+    # --- round 46l SMALL: en sum total, till/until up
+    # to, unless if, suppose if, as like, many/few
+    # amount; bn কাছাকাছি নিকটে, ঝড় তুফান, বৃষ্টি
+    # বর্ষণ, অন্ধকার আঁধার, বিষয়ে সম্পর্কে, পরে
+    # পরবর্তীতে, উপরে ঊর্ধ্বে, সামনে সম্মুখে, পিছনে
+    # পশ্চাতে, বাতাস হাওয়া, আলো জ্যোতি, কারণ হলো কারণ.
+    # Idiomatic exact same / knelt down / fell down /
+    # thought to myself left clean.
+    _lw46l = [x.lower() for x in words]
+    _bnw46l = [_norm_bn(x) for x in words]
+    def _flag46l(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        if lang == "en":
+            pv, lw = _lw46l[i-1], _lw46l[i]
+            nxt = _lw46l[i+1] if i + 1 < len(words) \
+                else ""
+            if (pv, lw) == ("sum", "total"):
+                _flag46l(i - 1, "",
+                         "Total already says it; "
+                         "drop sum.")
+            elif (pv, lw) in (("till", "up"),
+                              ("until", "up")) \
+                    and nxt == "to":
+                _flag46l(i, "",
+                         "Say till/until five, not "
+                         "till up to five.")
+                _flag46l(i + 1, "",
+                         "Say till/until five, not "
+                         "till up to five.")
+            elif (pv, lw) in (("unless", "if"),
+                              ("suppose", "if"),
+                              ("supposing", "if")):
+                _flag46l(i, "",
+                         "Unless/suppose already "
+                         "carries the condition; "
+                         "drop if.")
+            elif (pv, lw) == ("as", "like"):
+                _flag46l(i - 1, "",
+                         "Say like a deer, not as "
+                         "like a deer.")
+            elif (pv, lw) in (("many", "amount"),
+                              ("few", "amount")):
+                _flag46l(i - 1,
+                         "A large" if pv == "many"
+                         and i == 1 else
+                         "a large" if pv == "many"
+                         else "a small",
+                         "Amount is uncountable: "
+                         "a large/small amount.")
+        elif lang == "bn":
+            _pairs46l = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("বিষয়ে", "সম্পর্কে"),
+                    ("সম্পর্কে", "বিষয়ে"),
+                    ("পরে", "পরবর্তীতে"),
+                    ("পরবর্তীতে", "পরে"),
+                    ("উপরে", "ঊর্ধ্বে"),
+                    ("ঊর্ধ্বে", "উপরে"),
+                    ("সামনে", "সম্মুখে"),
+                    ("সম্মুখে", "সামনে"),
+                    ("পিছনে", "পশ্চাতে"),
+                    ("পশ্চাতে", "পিছনে"),
+                    ("বাতাস", "হাওয়া"),
+                    ("হাওয়া", "বাতাস"),
+                    ("বৃষ্টি", "বর্ষণ"),
+                    ("অন্ধকার", "আঁধার")) ]
+            _pv46l, _lw46lbn = _bnw46l[i-1], _bnw46l[i]
+            if (_pv46l, _lw46lbn) in _pairs46l or (
+                    _pv46l == _norm_bn("কাছাকাছি")
+                    and _lw46lbn.startswith(
+                        _norm_bn("নিকট"))) or (
+                    _pv46l == _norm_bn("ঝড়")
+                    and _lw46lbn.startswith(
+                        _norm_bn("তুফান"))) or (
+                    _pv46l == _norm_bn("অন্ধকার")
+                    and _lw46lbn.startswith(
+                        _norm_bn("আঁধার"))) or (
+                    _pv46l == _norm_bn("আলো")
+                    and _lw46lbn.startswith(
+                        _norm_bn("জ্যোতি"))):
+                _flag46l(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif _lw46lbn == _norm_bn("কারণ") \
+                    and i >= 2 and _bnw46l[i-2:i] == [
+                        _norm_bn("কারণ"),
+                        _norm_bn("হলো")]:
+                _flag46l(i, "",
+                         "কারণ হলো বলার পর আবার "
+                         "কারণ নয়।")
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []

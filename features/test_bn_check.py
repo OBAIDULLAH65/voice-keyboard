@@ -28008,3 +28008,66 @@ def test_round46k_personal_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The sum total is five hundred taka.",
+                "Wait till up to five o'clock.",
+                "Stay until up to noon.",
+                "Unless if you study, you will fail.",
+                "Suppose if it rains, we will stay.",
+                "He runs as like a deer.",
+                "Many amount of money was spent.",
+                "Few amount of water is left.",
+                "বাড়িটা কাছাকাছি নিকটেই আছে।",
+                "ঝড় তুফানে গাছ ভেঙে গেল।",
+                "বৃষ্টি বর্ষণ শুরু হলো।",
+                "অন্ধকার আঁধারে পথ দেখা যায় না।",
+                "এ বিষয়ে সম্পর্কে তিনি বললেন।",
+                "কারণ হলো কারণ সে অসুস্থ ছিল।",
+                "পরে পরবর্তীতে জানানো হবে।",
+                "বাক্সের উপরে ঊর্ধ্বে বই রাখো।",
+                "তার সামনে সম্মুখে দাঁড়াও।",
+                "পিছনে পশ্চাতে তাকাও না।",
+                "বাতাস হাওয়া বইছে।",
+                "আলো জ্যোতিতে ঘর ভরে গেল।",
+                # fresh variants
+                "The sum total of the bill is high.",
+                "Unless if he comes, we will go.",
+                "She sings as like a bird.",
+                "হাওয়া বাতাস থেমে গেছে।",
+                "সম্মুখে সামনে এগিয়ে যাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "The total is five hundred taka.",
+                "Wait till five o'clock.",
+                "Wait up to five hours.",
+                "Unless you study, you will fail.",
+                "Suppose it rains, we will stay.",
+                "If it rains, we will stay.",
+                "He runs like a deer.",
+                "As a deer runs, so does he.",
+                "A large amount of money was spent.",
+                "Many people came.",
+                "It is the exact same book.",
+                "He knelt down to pray.",
+                "He fell down on the road.",
+                "I thought to myself that it was late.",
+                "বাড়িটা কাছাকাছি আছে।",
+                "ঝড়ে গাছ ভেঙে গেল।",
+                "বৃষ্টি শুরু হলো।",
+                "অন্ধকারে পথ দেখা যায় না।",
+                "এ বিষয়ে তিনি বললেন।",
+                "কারণ সে অসুস্থ ছিল।",
+                "পরে জানানো হবে।",
+                "বাক্সের উপরে বই রাখো।",
+                "তার সামনে দাঁড়াও।",
+                "পিছনে তাকাও না।",
+                "বাতাস বইছে।",
+                "আলোতে ঘর ভরে গেল।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
