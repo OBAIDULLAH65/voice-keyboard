@@ -41535,6 +41535,140 @@ def _teaching_23z_issues(text, tokens):
             _keep45t.append(_iss)
     issues = _keep45t
 
+    # --- round 45u FACTORY cycle10 big-writing:
+    # be+base, plural+is, will+adj/participle,
+    # adverb+than, ensure to, mandatory to person,
+    # whom+verb, any+occur, will absent, modal+past,
+    # workers account. (bn তাদেরকে is correct, left.)
+    _low45u = [x.lower() for x in words]
+    _part45u = {"achieve": "achieved",
+        "complete": "completed", "prepare": "prepared",
+        "submit": "submitted", "check": "checked",
+        "follow": "followed", "maintain": "maintained",
+        "inspect": "inspected", "deliver": "delivered",
+        "pay": "paid", "give": "given", "take": "taken",
+        "treat": "treated", "allow": "allowed",
+        "inform": "informed", "collect": "collected"}
+    _past45u = {"treated", "allowed", "informed",
+        "checked", "submitted", "prepared", "completed",
+        "paid", "given", "taken", "collected",
+        "delivered", "inspected", "maintained",
+        "followed", "achieved", "announced", "closed"}
+    _adj45u = {"applicable", "available", "absent",
+        "late", "compulsory", "mandatory", "eligible",
+        "responsible", "ready", "present"}
+    _plur45u = {"gloves", "workers", "employees",
+        "machines", "products", "rules", "instructions",
+        "students", "teachers", "children",
+        "men", "women", "goods", "materials"}
+    _adv45u = {"smoothly", "quickly", "carefully",
+        "efficiently", "slowly", "properly", "regularly",
+        "seriously", "easily", "clearly"}
+    _modalpast45u = {"switched": "switch", "went": "go",
+        "came": "come", "took": "take", "gave": "give",
+        "wrote": "write", "submitted": "submit",
+        "checked": "check", "paid": "pay",
+        "brought": "bring", "sent": "send",
+        "left": "leave", "kept": "keep", "wore": "wear"}
+    _anyverb45u = {"occur": "occurs", "arise": "arises",
+        "happen": "happens", "come": "comes"}
+    _person45u = {"all", "every", "each", "the",
+        "workers", "employees", "students", "staff",
+        "everyone", "everybody", "you", "them", "us"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _low45u[i]
+        lp = _low45u[i - 1] if i else ""
+        lp2 = _low45u[i - 2] if i > 1 else ""
+        nxt = _low45u[i + 1] \
+            if i + 1 < len(tokens) else ""
+
+        def _one45u(sug, expl, i=i):
+            t = tokens[i]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], [sug],
+                    severity="warning", explanation=expl))
+
+        if lang == "bn":
+            continue
+        if lang != "en":
+            continue
+        if lp == "be" and lw in _part45u \
+                and lp2 in ("must", "will", "can",
+                            "should", "shall", "to"):
+            _one45u(_part45u[lw],
+                    "Passive: be " + _part45u[lw] + ".")
+        elif lw in ("is", "was") and lp in _plur45u \
+                and lp2 != "of" \
+                and not (lp2 == "the" and i > 2
+                         and _low45u[i - 3] == "of"):
+            _one45u("are" if lw == "is" else "were",
+                    "Plural subject takes are/were.")
+        elif lp in ("will", "shall") \
+                and lw in _past45u:
+            _one45u("be " + lw,
+                    "Passive: will be " + lw + ".")
+        elif lp == "not" and lp2 in ("will", "shall") \
+                and lw in _adj45u - {"present"}:
+            _one45u("be " + lw,
+                    "Say will not be " + lw + ".")
+        elif lp in ("will", "shall") \
+                and lw in ("absent", "late"):
+            _one45u("be " + lw,
+                    "Say will be " + lw + ".")
+        elif lw == "late" and lp == "not" \
+                and lp2 in ("do", "does"):
+            _one45u("be late", "Say do not be late.")
+        elif lw == "than" and lp in _adv45u \
+                and lp2 not in ("more", "less"):
+            _one45u("than",
+                    "Comparative: more " + lp + " than.")
+            # flag the adverb itself instead
+            issues.pop()
+            t = tokens[i - 1]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], ["more " + lp],
+                    severity="warning",
+                    explanation="Comparative: more "
+                    + lp + " than."))
+        elif lw == "ensure" and nxt == "to":
+            _one45u("make sure",
+                    "Say make sure to, or ensure that.")
+        elif lw in ("mandatory", "compulsory") \
+                and nxt == "to" \
+                and i + 2 < len(tokens) \
+                and _low45u[i + 2] in _person45u:
+            t = tokens[i + 1]
+            if not any(x.start == t[1] for x in issues):
+                issues.append(_issue(
+                    t[1], t[2], text[t[1]:t[2]],
+                    "grammar", t[3], ["for"],
+                    severity="warning",
+                    explanation="Mandatory/compulsory "
+                    "for a person."))
+        elif lw == "whom" and nxt.endswith("s") \
+                and nxt not in ("is", "was", "has"):
+            _one45u("whoever",
+                    "Subject form: whoever " + nxt + ".")
+        elif lw in _anyverb45u and lp2 == "any":
+            _one45u(_anyverb45u[lw],
+                    "Singular: any ... "
+                    + _anyverb45u[lw] + ".")
+        elif lp in ("should", "must", "can", "will",
+                    "shall", "may") \
+                and lw in _modalpast45u:
+            _one45u(_modalpast45u[lw],
+                    "Modal + base verb: "
+                    + _modalpast45u[lw] + ".")
+        elif lw in ("workers", "employees", "students") \
+                and nxt in ("account", "attendance",
+                            "salary", "cards", "card"):
+            _one45u(lw + "'",
+                    "Possessive: " + lw + "' " + nxt + ".")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []

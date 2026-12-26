@@ -27012,3 +27012,66 @@ def test_round45t_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45u_factory_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "The production target must be "
+                "achieve by this week.",
+                "Safety gloves is compulsory for "
+                "machine operators.",
+                "Attendance bonus will not "
+                "applicable for late workers.",
+                "Leave without prior permission "
+                "will treated as absent.",
+                "Production is running smoothly "
+                "than before.",
+                "Please ensure to wear a mask.",
+                "It is mandatory to all workers "
+                "to carry identity cards.",
+                "Action will be taken against whom "
+                "violates the rule.",
+                "Report at once if any accident "
+                "occur.",
+                "Workers who will absent tomorrow "
+                "must inform today.",
+                "Please do not late for the shift.",
+                "The operator should switched off "
+                "the machine.",
+                "Wages will be paid to workers "
+                "account.",
+                "সকল শ্রমিকদেরকে হেলমেট পরতে হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "The production target must be "
+                "achieved by this week.",
+                "Safety gloves are compulsory.",
+                "Attendance bonus will not be "
+                "applicable for late workers.",
+                "Leave will be treated as absence.",
+                "Please make sure to wear a mask.",
+                "Please ensure that masks are worn.",
+                "It is mandatory for all workers "
+                "to carry identity cards.",
+                "It is mandatory to wear a mask.",
+                "It is important to me.",
+                "Report at once if any accident "
+                "occurs.",
+                "Workers who will be absent "
+                "tomorrow must inform today.",
+                "Please do not be late.",
+                "The operator should switch off "
+                "the machine.",
+                "He will present the report "
+                "tomorrow.",
+                "তাদেরকে বেতন দেওয়া হবে।",
+                "One of the students is absent.",
+                "The number of workers is fifty.",
+                "A group of workers was present.",
+                "আগামীকাল কারখানা বন্ধ থাকবে।",
+                "গেটে পরিচয়পত্র দেখাতে হবে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
