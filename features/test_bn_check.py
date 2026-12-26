@@ -27545,3 +27545,68 @@ def test_round46d_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46e_book_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "He read the book fully completely.",
+                "This poem is written in a sad tone of voice.",
+                "He is the main protagonist hero of the play.",
+                "The book consists of ten chapters in total together.",
+                "She recited the poem by heart memorized.",
+                "It is a famous well-known novel.",
+                "The story is based on a true real incident.",
+                "He wrote many books of poems poetry.",
+                "The biography life story of the poet is inspiring.",
+                "The drama was staged on the stage.",
+                "He searched everywhere all places.",
+                "The old man told a story to the children kids.",
+                "গল্পের শেষে তিনি মারা গেলেন মৃত্যুবরণ করলেন।",
+                "বইটি মোট দশটি অধ্যায়ে বিভক্ত ভাগ করা।",
+                "নায়ক চরিত্রটি খুবই বাস্তবসম্মত বাস্তব।",
+                "তিনি অনেক কবিতার বই কাব্যগ্রন্থ লিখেছেন।",
+                "গল্পটি একটি সত্য বাস্তব ঘটনা অবলম্বনে।",
+                "একদা এক সময়ে এক রাজা ছিলেন।",
+                "নাটকটি মঞ্চে মঞ্চস্থ হলো।",
+                "জীবনী জীবনকাহিনি পড়লাম।",
+                "প্রধান নায়ক চরিত্র তিনি।",
+                "কবিতাটি মুখস্থ মনে মনে আবৃত্তি করলেন।",
+                "কবি অনুভূতি আবেগ প্রকাশ করেছেন।",
+                # fresh variants
+                "She finished it completely fully.",
+                "A well-known famous poet came.",
+                "They looked everywhere all over town.",
+                "বাস্তব সত্য ঘটনা এটি।",
+                "আবেগ অনুভূতি প্রকাশ পেল।"):
+            assert c.check(bad), bad
+        for good in (
+                "He read the book fully.",
+                "This poem has a sad tone.",
+                "He is the protagonist of the play.",
+                "The book consists of ten chapters in total.",
+                "She recited the poem by heart.",
+                "It is a famous novel.",
+                "It is a well-known novel.",
+                "The story is based on a true incident.",
+                "He wrote many books of poems.",
+                "The biography of the poet is inspiring.",
+                "The drama was staged.",
+                "The play was performed on the stage.",
+                "He searched everywhere.",
+                "The children listened.",
+                "গল্পের শেষে তিনি মারা গেলেন।",
+                "বইটি দশটি অধ্যায়ে বিভক্ত।",
+                "চরিত্রটি বাস্তবসম্মত।",
+                "তিনি কাব্যগ্রন্থ লিখেছেন।",
+                "গল্পটি সত্য ঘটনা অবলম্বনে।",
+                "একদা এক রাজা ছিলেন।",
+                "নাটকটি মঞ্চস্থ হলো।",
+                "জীবনী পড়লাম।",
+                "তিনি প্রধান চরিত্র।",
+                "কবিতাটি মুখস্থ আবৃত্তি করলেন।",
+                "অনুবাদটি ইংরেজি ভাষা থেকে বাংলা ভাষায় করা।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
