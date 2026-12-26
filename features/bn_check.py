@@ -36510,13 +36510,8 @@ def _teaching_23z_issues(text, tokens):
                               "weakness", "dizziness"):
             _one(0, low + " of",
                  "complained of pain হয়।")
-        if low in ("prescribed", "prescribe", "prescribes") \
-                and _n(1) in ("him", "her", "me", "them",
-                              "us") \
-                and _n(2) in ("some", "a", "an", "the",
-                              "antibiotics", "medicine",
-                              "tablets"):
-            _one(1, "", "prescribed some antibiotics হয়।")
+        # 50e FP fix: prescribed him/me some antibiotics
+        # is correct ditransitive English; do not flag.
         if low == "medicine" \
                 and _n(1) in ("before", "after") \
                 and _n(2) == "food":
@@ -51769,6 +51764,120 @@ def _teaching_23z_issues(text, tokens):
     for i, (w, st, en, lang) in enumerate(tokens):
         if lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50e MEDICAL cycle15 big-writing:
+    # pregnant with five months -> five months
+    # pregnant (with twins stays), suffering from
+    # blood pressure -> high blood pressure (high/
+    # low stays), feels/has pain since -> has felt/
+    # had, got/given discharge -> discharged,
+    # donate bloods -> blood, prescribed medicine
+    # to me -> for me (prescribed me a medicine is
+    # correct, FP fixed above), medicine in time
+    # -> on time, pain in throat -> a sore throat,
+    # born with low weight -> a low birth weight,
+    # needs a blood of -> blood (a blood test
+    # stays); bn dup রোগী-পেশেন্ট/ওষুধ-মেডিসিন/
+    # হাসপাতাল-হসপিটাল (হসপিটাল bn_extra).
+    _bn_pairs50e = set()
+    for _a, _b in (("রোগী", "পেশেন্ট"),
+                   ("ওষুধ", "মেডিসিন"),
+                   ("হাসপাতাল", "হসপিটাল")):
+        _bn_pairs50e.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50e.add((_norm_bn(_b), _norm_bn(_a)))
+    def _span50e(a, b, sug, expl):
+        if not any(x.start == tokens[a][1]
+                   for x in issues):
+            issues.append(_issue(
+                tokens[a][1], tokens[b][2],
+                text[tokens[a][1]:tokens[b][2]],
+                "grammar", "en", [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "pregnant" and nx == "with" \
+                    and nx3 in ("month", "months",
+                                "week", "weeks"):
+                _span50e(i, i+3,
+                         f"{words[i+2]} {nx3} pregnant",
+                         "Five months pregnant হয়; "
+                         "pregnant with twins ঠিক।")
+            elif lw == "blood" and nx == "pressure" \
+                    and pv == "from":
+                _flag46t(i, "high blood",
+                         "Suffering from high blood "
+                         "pressure হয়।")
+            elif lw in ("feels", "feel", "has",
+                        "have") and (
+                    nx == "pain" or (
+                        nx == "a" and nx2 == "pain")) \
+                    and "since" in _lw[i+1:i+8]:
+                _flag46t(i, {"feels": "has felt",
+                             "feel": "have felt",
+                             "has": "has had",
+                             "have": "have had"}[lw],
+                         "Since থাকলে has felt/had "
+                         "pain হয়।")
+            elif lw in ("got", "given") \
+                    and nx == "discharge":
+                if lw == "got":
+                    _flag46t(i+1, "discharged",
+                             "Got discharged হয়।")
+                else:
+                    _span50e(i, i+1, "discharged",
+                             "Was discharged হয়।")
+            elif lw == "bloods" and pv in (
+                    "donate", "give", "gave",
+                    "need", "needs", "collect"):
+                _flag46t(i, "blood",
+                         "Donate blood হয়।")
+            elif lw == "to" and nx in (
+                    "me", "him", "her", "us",
+                    "them", "you") and any(
+                    x in ("medicine", "medicines",
+                          "tablet", "tablets",
+                          "antibiotics", "drug",
+                          "drugs")
+                    for x in _lw[max(0, i-4):i]) \
+                    and "prescribed" in \
+                    _lw[max(0, i-6):i]:
+                _flag46t(i, "for",
+                         "Prescribed medicine for me "
+                         "হয়।")
+            elif lw == "in" and nx == "time" \
+                    and nx2 != "to" and any(
+                    x in ("medicine", "tablet",
+                          "tablets", "dose", "drug")
+                    for x in _lw[max(0, i-5):i]):
+                _flag46t(i, "on",
+                         "Medicine on time হয়।")
+            elif lw == "pain" and nx == "in" \
+                    and nx2 == "throat":
+                _span50e(i, i+2, "a sore throat",
+                         "A sore throat হয়।")
+            elif lw == "low" and nx == "weight" \
+                    and pv == "with":
+                _span50e(i, i+1,
+                         "a low birth weight",
+                         "Born with a low birth "
+                         "weight হয়।")
+            elif lw == "a" and nx == "blood" \
+                    and nx2 == "of":
+                _flag46t(i, "",
+                         "Needs blood of O positive "
+                         "হয়; a blood test ঠিক।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50e
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

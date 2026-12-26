@@ -24357,9 +24357,8 @@ def test_round44a_medical_cycle7():
                  "complained of"),
                 ("He complained headache yesterday.",
                  "complained of"),
-                ("The doctor prescribed him some "
-                 "antibiotics.", ""),
-                ("She prescribed her the medicine.", ""),
+                ("The doctor prescribed some "
+                 "antibiotics to him.", "for"),
                 ("Take medicine before food twice "
                  "daily.", "meals"),
                 ("Take the medicine after food.", "meals"),
@@ -32570,6 +32569,56 @@ def test_round50d_small():
                 "Thank you for shopping with us.",
                 "ডাক্তার এলেন।",
                 "ডক্টর এলেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50e_medical_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is pregnant with five months.",
+                "He is suffering from blood pressure.",
+                "He feels pain in his chest since morning.",
+                "I feel pain since yesterday.",
+                "He got discharge from the hospital.",
+                "She was given discharge yesterday.",
+                "Donate bloods to save lives.",
+                "He prescribed a medicine to me.",
+                "Take the medicine in time every day.",
+                "He has pain in throat.",
+                "The baby was born with low weight.",
+                "He needs a blood of O positive group.",
+                "রোগী-পেশেন্ট ভর্তি হলেন।",
+                "ওষুধ-মেডিসিন খাবেন।",
+                "হাসপাতাল-হসপিটাল খোলা।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is pregnant with twins.",
+                "She is five months pregnant.",
+                "He is suffering from high blood pressure.",
+                "She feels pain when she walks.",
+                "He has felt pain since morning.",
+                "He was discharged from the hospital.",
+                "Donate blood to save lives.",
+                "The doctor prescribed me a medicine.",
+                "The doctor prescribed him some antibiotics.",
+                "He prescribed a medicine for me.",
+                "Take the medicine on time every day.",
+                "He arrived in time to save the patient.",
+                "He has a pain in his throat.",
+                "The baby was born with a low birth weight.",
+                "He needs a blood test today.",
+                "রোগী ভর্তি হলেন।",
+                "হসপিটাল খোলা আছে।",
+                "সকল রোগীকে নির্ধারিত সময়ে ওষুধ খেতে হবে।",
+                "হাসপাতালে ধূমপান সম্পূর্ণ নিষেধ।",
+                "Hospital notice: Visitors must wash "
+                "their hands before entering the ward. "
+                "Patients should take their medicine "
+                "on time."):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
