@@ -43326,6 +43326,84 @@ def _teaching_23z_issues(text, tokens):
                 _flag46i(i, "",
                          "রক্তচাপের কথা আগেই আছে; "
                          "শেষে চাপ আবার নয়।")
+    # --- round 46j SMALL: sudden
+    # surprise, past experience, return..back,
+    # whispered softly, shouted loudly, sole
+    # only, exited out of, landed down; bn সকল সবাই,
+    # প্রত্যেক সব, শেষ পরিণতি, বিনা খরচে ফ্রি,
+    # সকালে ভোরে, একমাত্র শুধু, দুজন উভয়েই,
+    # প্রায় আনুমানিক, রাতে নিশীথে.
+    _lw46j = [x.lower() for x in words]
+    _bnw46j = [_norm_bn(x) for x in words]
+    def _flag46j(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        if lang == "en":
+            pv, lw = _lw46j[i-1], _lw46j[i]
+            if (pv, lw) in (("sudden", "surprise"),
+                              ("sudden", "surprises"),
+                              ("past", "experience"),
+                              ("past", "experiences"),
+                              ("sole", "only"),
+                              ("only", "sole")):
+                _flag46j(i - 1, "",
+                         "Already in the meaning; "
+                         "drop the first word.")
+            elif (pv, lw) in (("whispered", "softly"),
+                              ("whispering", "softly"),
+                              ("shouted", "loudly"),
+                              ("shouting", "loudly"),
+                              ("landed", "down")):
+                _flag46j(i, "",
+                         "Already in the meaning; "
+                         "drop this word.")
+            elif lw == "back" and any(
+                    x in ("return", "returns",
+                          "returned", "returning")
+                    for x in _lw46j[max(0, i-4):i]):
+                _flag46j(i, "",
+                         "return already means go/give "
+                         "back; drop back.")
+            elif lw == "out" and pv in (
+                    "exited", "exit", "exits",
+                    "exiting"):
+                _flag46j(i, "",
+                         "exit already means go out; "
+                         "drop out.")
+        elif lang == "bn":
+            _pairs46j = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("সকল", "সবাই"),
+                    ("সবাই", "সকল"),
+                    ("প্রত্যেক", "সব"),
+                    ("শেষ", "পরিণতি"),
+                    ("সকালে", "ভোরে"),
+                    ("ভোরে", "সকালে"),
+                    ("একমাত্র", "শুধু"),
+                    ("শুধু", "একমাত্র"),
+                    ("দুজন", "উভয়েই"),
+                    ("দুজন", "উভয়ে"),
+                    ("প্রায়", "আনুমানিক"),
+                    ("আনুমানিক", "প্রায়"),
+                    ("রাতে", "নিশীথে"))]
+            if (_bnw46j[i-1], _bnw46j[i]) in _pairs46j:
+                _flag46j(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif _bnw46j[i] == _norm_bn("ফ্রি") \
+                    and i >= 2 and _bnw46j[i-2:i] == [
+                        _norm_bn("বিনা"),
+                        _norm_bn("খরচে")]:
+                _flag46j(i, "",
+                         "বিনা খরচে মানেই ফ্রি; "
+                         "ফ্রি বাদ দিন।")
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
