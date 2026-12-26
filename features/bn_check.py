@@ -30507,7 +30507,13 @@ def _bn_en_extra_issues(text, tokens):
                 "ask","answer","explain","choose",
                 "decide","prepare","improve","build",
                 "create","manage","support","save",
-                "earn","win","pass","graduate"):
+                "earn","win","pass","graduate") and not (
+                _n(2) in ("play","study","sleep",
+                          "travel","change","return")
+                and _n(3) in ("", "today",
+                              "tomorrow","now",
+                              "tonight","here",
+                              "there","soon")):
             _swap(1, "to", "Ready to go বসে, "
                   "ready for go নয়।")
 
@@ -52013,6 +52019,89 @@ def _teaching_23z_issues(text, tokens):
                          "subject-এ I।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50h small: works as teacher -> as a
+    # teacher; is housewife -> a housewife; for buy
+    # fish / for help you -> to (for help, time for
+    # play, for sale, for a walk stay); bn dup pairs
+    # song/dance/game/picture loans.
+    _bn_pairs50h = set()
+    for _a, _b in (("গান", "সং"), ("নাচ", "ড্যান্স"),
+                   ("খেলা", "গেম"),
+                   ("ছবি", "পিকচার")):
+        _bn_pairs50h.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50h.add((_norm_bn(_b), _norm_bn(_a)))
+    _prof50h = ("teacher", "doctor", "nurse",
+                "driver", "farmer", "engineer",
+                "student", "housewife", "homemaker",
+                "clerk", "officer", "manager",
+                "worker", "tailor", "cook",
+                "guard", "policeman", "soldier",
+                "lawyer", "journalist", "writer",
+                "singer", "actor", "actress",
+                "businessman", "shopkeeper",
+                "electrician", "mechanic", "pilot",
+                "professor", "lecturer", "banker",
+                "cashier", "waiter", "barber",
+                "carpenter", "painter", "plumber")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw in _prof50h and (
+                    pv in ("is", "am", "are", "was",
+                           "were", "became", "become")
+                    and lw in ("housewife",
+                               "homemaker")
+                    or pv == "as" and pv2 in (
+                        "work", "works", "worked",
+                        "working")):
+                _art = "an" if lw[0] in "aeiou" \
+                    else "a"
+                _flag46t(i, _art + " " + lw,
+                         "Works as a teacher হয়; "
+                         "a/an লাগবে।")
+            elif lw == "for" and nx in (
+                    "buy", "see", "meet", "help",
+                    "play", "study", "watch",
+                    "visit", "collect", "learn",
+                    "teach", "take", "get", "sell",
+                    "bring", "give", "read",
+                    "write", "eat", "drink") \
+                    and nx2 and nx2 not in (
+                        "purposes", "purpose",
+                        "materials", "today",
+                        "tomorrow", "now", "here",
+                        "there", "and", "or",
+                        "in", "on", "at", "to",
+                        "for", "with", "from",
+                        "sale", "rent", "free",
+                        "came", "arrived", "is",
+                        "was", "are", "were",
+                        "has", "have", "will",
+                        "would", "can", "could",
+                        "should", "starts",
+                        "started", "begins",
+                        "began", "ends", "ended",
+                        "leave", "area", "repair",
+                        "list", "club", "centre",
+                        "center", "room", "group",
+                        "session", "class",
+                        "time") \
+                    and "," not in text[en:tokens[i+1][1]]:
+                _flag46t(i, "to",
+                         "Went to buy fish হয়; "
+                         "for buy নয়, to buy।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50h
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

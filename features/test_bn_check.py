@@ -32722,3 +32722,54 @@ def test_round50g_personal_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She works as teacher.",
+                "He works as driver.",
+                "He worked as clerk.",
+                "She is working as nurse.",
+                "My mother is housewife.",
+                "She is homemaker.",
+                "I went to market for buy vegetables.",
+                "He came for see me.",
+                "She went for buy a dress.",
+                "We came for help you.",
+                "They went there for play football.",
+                "She went to Dhaka for study English.",
+                "He goes to market for buy fish.",
+                "গান-সং শুনলাম।",
+                "নাচ-ড্যান্স দেখলাম।",
+                "খেলা-গেম খেললাম।",
+                "ছবি-পিকচার দেখলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "She works as a teacher.",
+                "He works hard.",
+                "She works as well as him.",
+                "My mother is a housewife.",
+                "He is a teacher.",
+                "I went to the market to buy vegetables.",
+                "I am here for help.",
+                "Thank you for your help.",
+                "It is time for play.",
+                "Ready for play today.",
+                "A gift for you.",
+                "Books for sale.",
+                "Thank you for coming.",
+                "He went for a walk.",
+                "This room is for study purposes.",
+                "A request for help came.",
+                "He applied for study leave.",
+                "A place for play area games.",
+                "গান শুনলাম।",
+                "সং শুনলাম।",
+                "খেলা খেললাম।",
+                "ছবি দেখলাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
