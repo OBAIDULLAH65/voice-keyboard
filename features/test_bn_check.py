@@ -32310,3 +32310,56 @@ def test_round49y_newspaper_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Give me a scissors.",
+                "He bought a spectacles.",
+                "I need a trousers.",
+                "He wore a jeans.",
+                "Pass me a pliers.",
+                "His teeths are white.",
+                "The school is in walking "
+                "distance.",
+                "It is at a walking distance.",
+                "One hour are enough.",
+                "One student have come.",
+                "One class are absent.",
+                "I will come at night 9 pm.",
+                "He arrived at night 10 o'clock.",
+                "It was a heart touching story.",
+                "It was a mind blowing film.",
+                "বাড়ি-হাউস বড়।",
+                "জুতা-শু কিনলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "A pair of scissors is on the "
+                "table.",
+                "The scissors are sharp.",
+                "My spectacles are broken.",
+                "A jeans jacket is costly.",
+                "A glasses case is on the table.",
+                "His teeth are white.",
+                "The market is within walking "
+                "distance.",
+                "The station is a walking "
+                "distance away.",
+                "One hour is enough.",
+                "One of the students is absent.",
+                "One hour and ten minutes are "
+                "left.",
+                "Two hours is a long time.",
+                "She called at night.",
+                "The train leaves at 9 pm.",
+                "It was a heart-touching story.",
+                "It was a touching story.",
+                "He was reading a story.",
+                "বাড়ি বড়।",
+                "জুতা কিনলাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

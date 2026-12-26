@@ -38957,7 +38957,19 @@ def _teaching_23z_issues(text, tokens):
                         tokens[i - 1][1]]) and lp2 not in (
                     "a", "an", "the", "this", "that",
                     "his", "her", "my", "their", "your",
-                    "our", "its") and nxt in (
+                    "our", "its") and not (
+                    # round 49z: a heart touching
+                    # story is a compound adjective,
+                    # not -ing + object.
+                    i >= 3 and words[i - 3].lower() in (
+                        "a", "an", "the", "this",
+                        "that", "his", "her", "my",
+                        "their", "your", "our", "its")
+                    and lp2 in (
+                        "heart", "mind", "eye", "jaw",
+                        "thought", "life", "record",
+                        "ground", "breath", "soul")
+                    ) and nxt in (
                     "", "and", "but", "every", "daily",
                     "today", "yesterday", "now", "well",
                     "nicely", "beautifully"):
@@ -51352,6 +51364,115 @@ def _teaching_23z_issues(text, tokens):
                          "Waterlogging এক শব্দ।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49y
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 49z small: a scissors -> a pair of
+    # scissors (a jeans jacket, a glasses case
+    # stay), teeths -> teeth, in/at walking
+    # distance -> within, One hour are -> is (one
+    # of the students, one hour and ten minutes
+    # stay), at night 9 pm -> at 9 pm (at night
+    # alone stays), heart touching ->
+    # heart-touching. FP fix above: a heart
+    # touching story no longer flagged
+    # story->stories. bn dup বাড়ি-হাউস/জুতা-শু.
+    _bn_pairs49z = set()
+    for _a, _b in (("বাড়ি", "হাউস"),
+                   ("জুতা", "শু")):
+        _bn_pairs49z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49z.add((_norm_bn(_b), _norm_bn(_a)))
+    _plural_only49z = (
+        "scissors", "spectacles", "glasses",
+        "sunglasses", "goggles", "trousers",
+        "jeans", "shorts", "pants", "tongs",
+        "pliers", "tweezers", "shears",
+        "forceps", "binoculars", "pyjamas",
+        "pajamas", "leggings", "tights",
+        "underpants", "headphones", "earphones")
+    _compound49z = {
+        ("heart", "touching"): "heart-touching",
+        ("heart", "breaking"): "heart-breaking",
+        ("heart", "warming"): "heart-warming",
+        ("mind", "blowing"): "mind-blowing",
+        ("mind", "boggling"): "mind-boggling",
+        ("eye", "opening"): "eye-opening",
+        ("eye", "catching"): "eye-catching",
+        ("jaw", "dropping"): "jaw-dropping",
+        ("thought", "provoking"):
+            "thought-provoking",
+        ("life", "changing"): "life-changing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("a", "an") \
+                    and nx in _plural_only49z \
+                    and nx2 not in (
+                        "case", "jacket", "shirt",
+                        "suit", "shop", "store",
+                        "pocket", "factory", "maker",
+                        "size", "stand", "holder",
+                        "cover", "box", "bag", "strap",
+                        "frame", "lens", "cleaner",
+                        "cloth", "chain", "cord",
+                        "industry", "business",
+                        "market"):
+                _flag46t(i, "a pair of",
+                         "A pair of scissors/"
+                         "trousers হয়।")
+            elif lw == "teeths":
+                _flag46t(i, "teeth",
+                         "Teeth নিজেই বহুবচন।")
+            elif lw in ("in", "at") and (
+                    (nx == "walking"
+                     and nx2 == "distance")
+                    or (nx in ("a", "an")
+                        and nx2 == "walking"
+                        and nx3 == "distance")):
+                _flag46t(i, "within",
+                         "Within walking distance "
+                         "হয়।")
+            elif lw == "one" and nx and nx not in (
+                    "of", "or", "more", "another") \
+                    and (not nx.endswith("s")
+                         or nx.endswith(("ss", "us"))) \
+                    and nx2 in ("are", "were", "have"):
+                _flag46t(i+2, {"are": "is",
+                               "were": "was",
+                               "have": "has"}[nx2],
+                         "One hour is/has হয়।")
+            elif lw == "night" and pv == "at" and (
+                    # digit tokens are dropped, so
+                    # at night 9 pm arrives as
+                    # night + pm / o'clock.
+                    nx in ("pm", "am", "o'clock")
+                    or nx[:1].isdigit()
+                    or (nx in ("one", "two", "three",
+                               "four", "five", "six",
+                               "seven", "eight", "nine",
+                               "ten", "eleven", "twelve")
+                        and nx2 in ("o'clock", "pm",
+                                    "am"))):
+                _flag46t(i, "",
+                         "At 9 pm হয়; night "
+                         "বাড়তি।")
+            elif (lw, nx) in _compound49z and "-" \
+                    not in text[tokens[i][2]:
+                                tokens[i+1][1]]:
+                _flag46t(i, _compound49z[(lw, nx)],
+                         "হাইফেন দিয়ে একসঙ্গে "
+                         "লিখুন।")
+                _flag46t(i+1, "",
+                         "হাইফেন দিয়ে একসঙ্গে "
+                         "লিখুন।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49z
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
