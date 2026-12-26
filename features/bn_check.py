@@ -34231,6 +34231,16 @@ class BnEnChecker:
                       if not (i.start in _named45k
                               and i.kind == "spelling"
                               and i.word[:1].isupper())]
+        # Round 46g FP fix: per annum is correct
+        # legal English; annum is not in the en dic.
+        _annum46g = {tokens[k + 1][1]
+                     for k in range(len(tokens) - 1)
+                     if _lw[k] == "per"
+                     and _lw[k + 1] == "annum"}
+        if _annum46g:
+            issues = [i for i in issues
+                      if not (i.start in _annum46g
+                              and i.kind == "spelling")]
         # Round 45q: আর-parallel repeated-verb FP and
         # কামনা/আশা/দোয়া করি FP (তুমি সুস্থ থাকো এই
         # কামনা করি is correct; করি is আমি-form).
@@ -42903,6 +42913,161 @@ def _teaching_23z_issues(text, tokens):
             if (_bnw46f[i-1], _bnw46f[i]) in _bp46f:
                 _one46f()
 
+    # --- round 46g LEGAL cycle10 big-writing: legal
+    # notice/deed/affidavit/complaint register bn+en.
+    # hereby to, pursuant with, break of contract,
+    # failing to which, legal actions, in behalf of,
+    # power of the attorney, refund..back, compensation
+    # of damages, caused damages, trespass into, vacate
+    # from, handover+object, in the rate of, per annual,
+    # case on+pronoun; bn উপরোক্ত উল্লিখিত, পরিশোধ
+    # প্রদান, অন্যথায় হলে, নেওয়া গ্রহণ, ত্যাগ ছেড়ে,
+    # সামনে উপস্থিতিতে, দায়ের করা অভিযোগ/মামলা,
+    # করা দায়ের, বাতিল গণ্য বলে, সুদ সহ, প্রতি মাসে
+    # মাসে, পক্ষ থেকে পক্ষে, স্বাক্ষর করা স্বাক্ষরিত,
+    # দাবি করা দাবি. FP: per annum is correct.
+    _lw46g = [x.lower() for x in words]
+    _bnw46g = [_norm_bn(x) for x in words]
+    def _flag46g(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    _dup46g = "একই অর্থ আবার বলা হয়েছে; একটি রাখুন।"
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en":
+            lw = _lw46g[i]
+            pv = _lw46g[i-1] if i else ""
+            nx = _lw46g[i+1] if i + 1 < len(tokens) else ""
+            nx2 = _lw46g[i+2] if i + 2 < len(tokens) else ""
+            if pv == "hereby" and lw == "to":
+                _flag46g(i, "", "Drop 'to' after hereby.")
+            elif pv == "pursuant" and lw == "with":
+                _flag46g(i, "to", "pursuant to, not with.")
+            elif lw == "break" and nx == "of" and nx2 in (
+                    "contract", "agreement", "promise"):
+                _flag46g(i, "breach",
+                         "breach of contract.")
+            elif pv == "failing" and lw == "to" \
+                    and nx == "which":
+                _flag46g(i, "", "failing which.")
+            elif pv == "legal" and lw == "actions":
+                _flag46g(i, "action",
+                         "legal action (uncountable).")
+            elif pv == "in" and lw == "behalf" \
+                    and nx == "of":
+                _flag46g(i - 1, "on", "on behalf of.")
+            elif lw == "the" and pv == "of" and i >= 2 \
+                    and _lw46g[i-2] == "power" \
+                    and nx == "attorney":
+                _flag46g(i, "", "power of attorney.")
+            elif lw == "back" and any(
+                    _lw46g[j] in ("refund", "refunded",
+                                  "refunding")
+                    for j in range(max(0, i-4), i)):
+                _flag46g(i, "", "refund already means "
+                         "give back; drop back.")
+            elif pv == "compensation" and lw == "of" \
+                    and nx in ("damages", "damage",
+                               "loss"):
+                _flag46g(i, "for",
+                         "compensation for damages.")
+            elif lw == "damages" and pv in (
+                    "caused", "cause", "causing",
+                    "causes"):
+                _flag46g(i, "damage",
+                         "cause damage to.")
+            elif pv.startswith("trespass") \
+                    and lw == "into":
+                _flag46g(i, "on", "trespass on land.")
+            elif pv == "vacate" and lw == "from":
+                _flag46g(i, "", "vacate the premises.")
+            elif lw == "handover" and pv not in (
+                    "the", "a", "an", "this", "that") \
+                    and nx in ("possession", "the",
+                               "keys", "charge",
+                               "documents", "property",
+                               "flat", "house", "land"):
+                _flag46g(i, "hand over",
+                         "hand over (verb, two words).")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "rate":
+                _flag46g(i, "at", "at the rate of.")
+            elif pv == "per" and lw == "annual":
+                _flag46g(i, "annum", "per annum.")
+            elif pv == "case" and lw == "on" and nx in (
+                    "him", "her", "them", "me", "us",
+                    "you"):
+                _flag46g(i, "against",
+                         "a case against a person.")
+            elif pv == "above" and lw == "mentioned" \
+                    and not (st and text[st-1] == "-"):
+                _flag46g(i, "", "Write above-mentioned "
+                         "with a hyphen.")
+            elif pv == "under" and lw == "signed":
+                _flag46g(i, "", "Write undersigned as "
+                         "one word.")
+            elif pv == "herein" and lw == "after":
+                _flag46g(i, "", "Write hereinafter as "
+                         "one word.")
+            elif pv == "public" and lw == "notary":
+                _flag46g(i, "", "notary public, in "
+                         "that order.")
+        elif lang == "bn" and i:
+            bw, bp = _bnw46g[i], _bnw46g[i-1]
+            bp2 = _bnw46g[i-2] if i >= 2 else ""
+            _pairs46g = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("উপরোক্ত", "উল্লিখিত"),
+                    ("উল্লিখিত", "উপরোক্ত"),
+                    ("পরিশোধ", "প্রদান"),
+                    ("প্রদান", "পরিশোধ"),
+                    ("নেওয়া", "গ্রহণ"),
+                    ("গ্রহণ", "নেওয়া"),
+                    ("ত্যাগ", "ছেড়ে"),
+                    ("ছেড়ে", "ত্যাগ"),
+                    ("সামনে", "উপস্থিতিতে"),
+                    ("উপস্থিতিতে", "সামনে"))]
+            if (bp, bw) in _pairs46g:
+                _flag46g(i, "", _dup46g)
+            elif bp == _norm_bn("অন্যথায়") and bw == \
+                    _norm_bn("হলে"):
+                _flag46g(i, "", _dup46g)
+            elif bp == _norm_bn("করা") and bw == \
+                    _norm_bn("দায়ের"):
+                _flag46g(i - 1, "",
+                         "মামলা/অভিযোগ দায়ের করা — "
+                         "এই ক্রমে লিখুন।")
+            elif bw in [_norm_bn(x) for x in (
+                    "অভিযোগ", "মামলা", "দাবি")] \
+                    and bp == _norm_bn("করা") \
+                    and bp2 in [_norm_bn(x) for x in (
+                        "দায়ের", "দাবি")]:
+                _flag46g(i, "", _dup46g)
+            elif bw == _norm_bn("স্বাক্ষরিত") \
+                    and bp == _norm_bn("করা") \
+                    and bp2 == _norm_bn("স্বাক্ষর"):
+                _flag46g(i, "", _dup46g)
+            elif bw == _norm_bn("পক্ষে") \
+                    and bp == _norm_bn("থেকে") \
+                    and bp2 == _norm_bn("পক্ষ"):
+                _flag46g(i, "", _dup46g)
+            elif bw == bp and bp2 == _norm_bn("প্রতি"):
+                _flag46g(i, "", _dup46g)
+            elif bw == _norm_bn("সহ") and bp in [
+                    _norm_bn(x) for x in (
+                        "সুদ", "মূল", "খরচ",
+                        "জরিমানা")]:
+                _flag46g(i, "",
+                         "একসঙ্গে লিখুন: সুদসহ।")
+            elif bw == _norm_bn("বলে") \
+                    and bp == _norm_bn("গণ্য") \
+                    and bp2 == _norm_bn("বাতিল"):
+                _flag46g(i - 1, "",
+                         "বাতিল বলে গণ্য — এই ক্রমে "
+                         "লিখুন।")
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
