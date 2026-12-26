@@ -28868,3 +28868,38 @@ def test_round47e_personal():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She approached to the teacher.",
+                "He entered to the room.",
+                "He followed to the guide.",
+                "She resembles to her mother.",
+                "They entered to the hall.",
+                "দরজা দ্বার খোলা।",
+                "জানালা বাতায়ন খোলা।",
+                "নৌকা তরী চলছে।",
+                "গাড়ি যান চলছে।",
+                "হাত বাহু তুলেছি।",
+                "মাথা শির নত।",
+                "মন হৃদয় ভাঙা।"):
+            assert c.check(bad), bad
+        for good in (
+                "She approached the teacher.",
+                "His approach to the problem worked.",
+                "A new approach to learning helps.",
+                "He entered the room.",
+                "He entered to win the prize.",
+                "He followed the guide.",
+                "She resembles her mother.",
+                "দরজা খোলা।",
+                "তরী চলছে।",
+                "তরীর মাঝি এসেছে।",
+                "গাড়ি চলছে।",
+                "হৃদয় ভাঙা।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

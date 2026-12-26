@@ -45247,6 +45247,57 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47f small: en transitive verb + stray
+    # to (approached/entered/followed/resembles to X
+    # -> drop to; noun approach to / purpose to+verb
+    # stays); bn home/body synonym dup pairs,
+    # তরীর in bn_extra (was spelling FP).
+    _bn_pairs47f = set()
+    for _a, _b in (
+            ("দরজা", "দ্বার"), ("জানালা", "বাতায়ন"),
+            ("নৌকা", "তরী"), ("গাড়ি", "যান"),
+            ("হাত", "বাহু"), ("মাথা", "শির"),
+            ("মন", "হৃদয়")):
+        _bn_pairs47f.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47f.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    _trans47f = {
+        "approach", "approaches", "approached",
+        "approaching", "enter", "enters", "entered",
+        "entering", "follow", "follows", "followed",
+        "following", "resemble", "resembles",
+        "resembled", "resembling"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "to" and pv in _trans47f and not (
+                    pv == "approach" and pv2 in (
+                        "his", "her", "their", "my",
+                        "our", "your", "the", "a",
+                        "an", "this", "that", "new",
+                        "different", "best", "same",
+                        "direct", "fresh", "right",
+                        "wrong", "good", "better")) \
+                    and nx in (
+                    "the", "a", "an", "this", "that",
+                    "these", "those", "my", "his",
+                    "her", "their", "our", "your",
+                    "me", "him", "them", "us", "it",
+                    "its"):
+                _flag46t(i, "",
+                         "Approached the teacher হয়; "
+                         "approached to নয়।")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47f:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
