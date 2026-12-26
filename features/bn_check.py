@@ -28570,7 +28570,9 @@ def _bn_en_extra_issues(text, tokens):
                                 "(on Friday)।"))
             if _low6 == "on" and _nl6 == "the" and \
                     _n26 in ("morning", "afternoon",
-                             "evening"):
+                             "evening") and not (
+                        i + 3 < len(lows)
+                        and lows[i + 3] == "shift"):
                 issues.append(_issue(
                     st, en, w, "grammar", "en", ["in"],
                     severity="warning",
@@ -45399,6 +45401,56 @@ def _teaching_23z_issues(text, tokens):
         elif lang == "bn" and i and (
                 _strip47c(_bnw[i-1]),
                 _strip47c(_bnw[i])) in _bn_pairs47h:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47i factory cycle12 big-writing: en
+    # in the night/day shift->on (in the night shift
+    # pattern stays); bn factory synonym dup pairs.
+    _bn_pairs47i = set()
+    for _a, _b in (
+            ("কারখানা", "ফ্যাক্টরি"), ("বেতন", "মজুরি"),
+            ("হাজিরা", "উপস্থিতি"), ("ছুটি", "অবকাশ"),
+            ("মেশিন", "যন্ত্র"),
+            ("নিরাপত্তা", "সুরক্ষা")):
+        _bn_pairs47i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47i.add((_norm_bn(_b), _norm_bn(_a)))
+
+    def _forms47i(w):
+        _out = {w}
+        _cur = {w}
+        for _ in range(2):
+            _nxt = set()
+            for _x in _cur:
+                for _s in ("দের", "এর", "তে", "কে",
+                           "য়", "র", "ে"):
+                    _ns = _norm_bn(_s)
+                    if _x.endswith(_ns) and \
+                            len(_x) > len(_ns) + 1:
+                        _nxt.add(_x[:-len(_ns)])
+            _out |= _nxt
+            _cur = _nxt
+        return _out
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and nx == "the" and nx2 in (
+                    "night", "day", "morning",
+                    "evening") and nx3 == "shift" and (
+                    i+4 >= len(words) or _lw[i+4] in (
+                        "at", "from", "for", "and",
+                        "but", "today", "tomorrow",
+                        "yesterday")):
+                _flag46t(i, "on",
+                         "On the night shift হয়; "
+                         "in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47i
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")

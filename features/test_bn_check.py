@@ -28976,3 +28976,39 @@ def test_round47h_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47i_factory_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He works in the night shift.",
+                "She is in the day shift today.",
+                "কারখানা ফ্যাক্টরি বন্ধ থাকবে।",
+                "বেতন মজুরি দেওয়া হবে।",
+                "হাজিরা উপস্থিতি নিশ্চিত করুন।",
+                "ছুটি অবকাশ মঞ্জুর হলো।",
+                "মেশিন যন্ত্র চালু রাখুন।",
+                "নিরাপত্তা সুরক্ষা নিশ্চিত করুন।",
+                "অবকাশে ছুটিতে যাবেন না।"):
+            assert c.check(bad), bad
+        for good in (
+                "He works on the night shift.",
+                "They work on the evening shift.",
+                "They work on the morning shift.",
+                "A change in the night shift pattern "
+                "was announced.",
+                "কারখানা বন্ধ থাকবে।",
+                "ফ্যাক্টরি বন্ধ থাকবে।",
+                "বেতন দেওয়া হবে।",
+                "মজুরি দেওয়া হবে।",
+                "হাজিরা নিশ্চিত করুন।",
+                "ছুটি মঞ্জুর হলো।",
+                "মেশিন চালু রাখুন।",
+                "নিরাপত্তা নিশ্চিত করুন।",
+                "আগামীকাল কারখানা বন্ধ থাকবে। সকল "
+                "শ্রমিককে যথাসময়ে উপস্থিত থাকার "
+                "অনুরোধ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
