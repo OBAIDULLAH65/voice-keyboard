@@ -30765,3 +30765,52 @@ def test_round48r_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48s_personal_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "Keep touch with me.",
+                "Please stay touch.",
+                "I am seeking for a job.",
+                "They sought for help.",
+                "My self is Rahim.",
+                "This is to inform you that "
+                "myself will attend.",
+                "I hope this letter finds you "
+                "in good health and spirit.",
+                "I read in Dhaka University.",
+                "She studies in Rajshahi "
+                "College.",
+                "বিয়ে বিবাহ আগামী মাসে।",
+                "আত্মীয় স্বজন এসেছেন।",
+                "জন্মদিন বার্থডে আজ।",
+                "উপহার গিফট পাঠিয়েছি।",
+                "ঠিকানা অ্যাড্রেস লিখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Keep in touch with me.",
+                "Please stay in touch.",
+                "I am seeking a job.",
+                "Searching for a job is hard.",
+                "I am Rahim.",
+                "I did it myself.",
+                "Kindly take the necessary "
+                "action.",
+                "I hope this letter finds you "
+                "in good health and spirits.",
+                "She studies at Dhaka "
+                "University.",
+                "He reads in the school "
+                "library.",
+                "I study in Dhaka.",
+                "বিয়ে আগামী মাসে।",
+                "আত্মীয়স্বজন এসেছেন।",
+                "জন্মদিন আজ।",
+                "উপহার পাঠিয়েছি।",
+                "ঠিকানা লিখুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -48698,6 +48698,91 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48s personal cycle13 big-writing:
+    # en keep/stay touch->in touch, seeking for
+    # +a/the->drop for (searching/looking for
+    # stay), my self is->I am, myself as subject
+    # ->I, do the needful->necessary action,
+    # health and spirit->spirits, read/study in
+    # +University/College/School name->at (read
+    # in the library / study in Dhaka stay);
+    # bn personal dup pairs.
+    _bn_pairs48s = set()
+    for _a, _b in (
+            ("বিয়ে", "বিবাহ"), ("আত্মীয়", "স্বজন"),
+            ("জন্মদিন", "বার্থডে"), ("উপহার", "গিফট"),
+            ("ঠিকানা", "অ্যাড্রেস")):
+        _bn_pairs48s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "touch" and pv in (
+                    "keep", "stay", "keeps", "stays",
+                    "kept", "stayed"):
+                _flag46t(i, "in touch",
+                         "Keep in touch হয়; "
+                         "in বাদ পড়েছে।")
+            elif lw == "for" and pv in (
+                    "seeking", "seek", "seeks",
+                    "sought"):
+                _flag46t(i, "",
+                         "Seeking a job হয়; "
+                         "for বাড়তি।")
+            elif lw == "my" and nx == "self" \
+                    and i + 2 < len(words) \
+                    and _lw[i+2] in ("is", "am"):
+                _flag46t(i, "I",
+                         "I am Rahim হয়; "
+                         "my self is নয়।")
+            elif lw == "self" and pv == "my" \
+                    and nx in ("is", "am"):
+                _flag46t(i, "",
+                         "I am Rahim হয়; "
+                         "my self is নয়।")
+            elif lw == "myself" and pv in (
+                    "that", "and", "but") \
+                    and nx in (
+                        "will", "can", "could",
+                        "shall", "would", "is",
+                        "am", "was"):
+                _flag46t(i, "I",
+                         "Subject হিসেবে I বসে; "
+                         "myself নয়।")
+            elif lw == "spirit" and pv == "and" \
+                    and i > 2 and _lw[i-2] == "health" \
+                    and _lw[i-3] == "good":
+                _flag46t(i, "spirits",
+                         "In good health and "
+                         "spirits হয়।")
+            elif lw == "in" and pv in (
+                    "read", "reads", "study",
+                    "studies", "studied") \
+                    and i > 1 and _lw[i-2] in (
+                        "i", "he", "she", "we",
+                        "they", "you") \
+                    and i + 1 < len(words) \
+                    and words[i+1][:1].isupper() \
+                    and any(
+                        _lw[j] in (
+                            "university", "college",
+                            "school", "institute")
+                        for j in range(
+                            i + 1, min(
+                                i + 5, len(words)))):
+                _flag46t(i, "at",
+                         "Study at Dhaka "
+                         "University হয়; in "
+                         "নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
 
     return issues
 
