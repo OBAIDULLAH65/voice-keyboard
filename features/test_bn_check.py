@@ -28710,3 +28710,38 @@ def test_round47a_legal_cycle11():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Either you nor he is wrong.",
+                "Either Rahim nor Karim will come.",
+                "I borrowed a pen to him.",
+                "She borrowed money to her friend.",
+                "He lent a book from me.",
+                "She searched the missing file.",
+                "He searched the lost pen.",
+                "বিদ্যুৎ তড়িৎ চমকাল।",
+                "তারা নক্ষত্র জ্বলছে।",
+                "বরফ তুষার পড়ছে।",
+                "কুয়াশা কুহেলিকা ঢেকেছে পথ।",
+                "পর্বত শৈল দাঁড়িয়ে আছে।",
+                "মেঘ জলদ ভাসছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Either you or he is wrong.",
+                "Neither Rahim nor Karim came.",
+                "I borrowed a pen from him.",
+                "He borrowed money to buy a car.",
+                "He lent a book to me.",
+                "He lent a book from his collection.",
+                "She searched the room for the file.",
+                "He searched the lost and found office.",
+                "জলদ ভাসছে আকাশে।",
+                "তড়িৎ প্রবাহ চলছে।",
+                "নক্ষত্র জ্বলছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

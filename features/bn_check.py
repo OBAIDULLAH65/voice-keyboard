@@ -44941,6 +44941,79 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47b SMALL: en either...nor->or,
+    # borrow X to person->from (borrow to buy stays),
+    # lend X from person->to (from his collection
+    # stays), searched the missing/lost X->searched
+    # for (lost-and-found stays); bn weather/nature
+    # synonym dup pairs; জলদ in bn_extra (was FP).
+    _bn_pairs47b = set()
+    for _a, _b in (
+            ("বিদ্যুৎ", "তড়িৎ"), ("তারা", "নক্ষত্র"),
+            ("বরফ", "তুষার"), ("কুয়াশা", "কুহেলিকা"),
+            ("পর্বত", "শৈল"), ("ডাল", "শাখা"),
+            ("সাগর", "সিন্ধু"), ("চন্দ্র", "শশী"),
+            ("মেঘ", "জলদ")):
+        _bn_pairs47b.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47b.add((_norm_bn(_b), _norm_bn(_a)))
+    def _strip47b(w):
+        w = _strip47a(w)
+        _ns = _norm_bn("য়")
+        if w.endswith(_ns) and len(w) > len(_ns) + 1:
+            return w[:-len(_ns)]
+        return w
+    _person47b = ("him", "her", "me", "us", "them",
+                  "you", "teacher", "manager", "boss",
+                  "father", "mother", "friend", "doctor",
+                  "officer", "principal", "sir", "madam",
+                  "brother", "sister", "neighbour",
+                  "neighbor", "colleague", "student")
+    _det47b = ("the", "a", "an", "my", "his", "her",
+               "our", "their", "your", "this", "that")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        _prev47b = _lw[max(0, i-6):i]
+        _pers47b = nx in _person47b or (
+            nx in _det47b and nx2 in _person47b)
+        if lang == "en":
+            if lw == "nor" and "either" in _prev47b \
+                    and "neither" not in _prev47b:
+                _flag46t(i, "or",
+                         "Either you or he is wrong.")
+            elif lw == "to" and _pers47b and any(
+                    x in ("borrow", "borrows",
+                          "borrowed", "borrowing")
+                    for x in _prev47b):
+                _flag46t(i, "from",
+                         "I borrowed a pen from him.")
+            elif lw == "from" and _pers47b and any(
+                    x in ("lend", "lends", "lent",
+                          "lending")
+                    for x in _prev47b):
+                _flag46t(i, "to",
+                         "He lent a book to me.")
+            elif lw in ("search", "searches",
+                        "searched", "searching") and (
+                    (nx in _det47b and nx2 in (
+                        "missing", "lost")
+                     and nx3 != "and") or (
+                        nx in ("missing", "lost")
+                        and nx2 != "and")):
+                _sug47b = lw + " for"
+                if w[:1].isupper():
+                    _sug47b = _sug47b.capitalize()
+                _flag46t(i, _sug47b,
+                         "She searched for the "
+                         "missing file.")
+        elif lang == "bn" and i and (
+                _strip47b(_bnw[i-1]),
+                _strip47b(_bnw[i])) in _bn_pairs47b:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
