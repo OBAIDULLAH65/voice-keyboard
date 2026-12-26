@@ -28507,3 +28507,65 @@ def test_round46t_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46u_education_cycle11():
+    c = get_checker()
+    try:
+        for bad in (
+                "Bring your admit card with yourself.",
+                "Students must bring their books with themselves.",
+                "He got admitted into the college.",
+                "Write within a hundred words limit.",
+                "The principal will preside in the meeting.",
+                "Do not talk in the examination hall room.",
+                "The books must return within seven days.",
+                "The assignment should submit by Monday.",
+                "He is in class eight standard.",
+                "The course is completed finished.",
+                "Write short note on trees.",
+                "They played on the school ground field.",
+                "Our college was founded since 1980.",
+                "The headmaster gave a speech lecture.",
+                "Do not bring a phone in exam.",
+                "The test will be taken held in June.",
+                "ছাত্রদের পরীক্ষায় অংশগ্রহণ করতে হবে অংশ নিতে।",
+                "আমি নবম শ্রেণিতে পড়াশোনা করি পড়ি।",
+                "তিনি সভায় সভাপতিত্ব করবেন সভাপতি।",
+                "ছেলেরা মাঠে খেলাধুলা খেলা করে।",
+                "ফলাফল প্রকাশিত হবে প্রকাশ।",
+                "শিক্ষক পাঠ পড়ালেন শেখালেন।",
+                "সে উত্তীর্ণ হয়েছে পাস করেছে।",
+                "বিদ্যালয় প্রতিষ্ঠিত হয়েছে প্রতিষ্ঠা।",
+                "তিনি প্রথম স্থান অধিকার করেছেন পেয়েছেন।",
+                "ক্লাস শুরু হবে আরম্ভ।",
+                "পাঠ্যবইয়ের বইটি আনো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Bring your admit card with you.",
+                "He did the work by himself.",
+                "She was admitted to the college.",
+                "Keep within the word limit.",
+                "The principal will preside over the meeting.",
+                "The examination hall is quiet.",
+                "The books must be returned within seven days.",
+                "You must return the books within seven days.",
+                "He is in class eight.",
+                "The course is completed.",
+                "Write a short note on trees.",
+                "They played on the school ground.",
+                "Our college was founded in 1980.",
+                "It has been established since 1980 as a school.",
+                "The headmaster gave a speech.",
+                "The test will be held in June.",
+                "ছাত্রদের পরীক্ষায় অংশ নিতে হবে।",
+                "আমি নবম শ্রেণিতে পড়ি।",
+                "তিনি সভায় সভাপতিত্ব করবেন।",
+                "ফলাফল প্রকাশিত হবে।",
+                "সে উত্তীর্ণ হয়েছে।",
+                "তিনি ভালো নম্বর পেয়েছেন।",
+                "ক্লাস শুরু হবে।",
+                "পাঠ্যবইটি আনো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
