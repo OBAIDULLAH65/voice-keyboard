@@ -33125,3 +33125,49 @@ def test_round50o_business_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "There was a big rain yesterday.",
+                "A big snow fell last night.",
+                "Drink this medicine twice a day.",
+                "He drinks medicine daily.",
+                "She drank the tablet.",
+                "Take breakfast before leaving.",
+                "We take lunch at one.",
+                "He took dinner early.",
+                "ঘর-কক্ষ বড়।",
+                "সড়ক-রাস্তা বড়।",
+                "He is true to his words.",
+                "He kept his words.",
+                "You are hereby warn for late attendance."):
+            assert c.check(bad), bad
+        for good in (
+                "There was heavy rain yesterday.",
+                "A big problem ahead.",
+                "It was a big day.",
+                "We will have a party tomorrow.",
+                "Make a cake for him.",
+                "Make a decision today.",
+                "Take this medicine twice a day.",
+                "Drink water every day.",
+                "Drink this syrup twice a day.",
+                "Have breakfast before leaving.",
+                "Take lunch to the office.",
+                "Take dinner to him.",
+                "ঘর বড়।",
+                "কক্ষ বড়।",
+                "সড়ক বড়।",
+                "Listen to my words.",
+                "Pay attention to her words.",
+                "He is true to his word.",
+                "I hereby inform you that the rent is due.",
+                "We hereby request you to attend.",
+                "They want to make a party for workers."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

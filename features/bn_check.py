@@ -46373,7 +46373,8 @@ def _teaching_23z_issues(text, tokens):
                                  "break", "breaks"))
                     or (pv in ("his", "her", "my",
                                "your", "their")
-                        and pv2 == "to")):
+                        and pv2 == "to"
+                        and pv3 == "true")):
                 _flag46t(i, "word",
                          "Kept/true to his word হয়; "
                          "words নয়।")
@@ -52555,7 +52556,9 @@ def _teaching_23z_issues(text, tokens):
                         severity="warning",
                         explanation="Workplace "
                         "এক শব্দে হয়।"))
-            elif lw == "hereby" and nx in _hereby50m:
+            elif lw == "hereby" and nx in _hereby50m \
+                    and pv in ("are", "is", "was",
+                               "were", "be"):
                 _flag46t(i+1, _hereby50m[nx],
                          "Hereby warned/directed "
                          "হয়।")
@@ -52857,6 +52860,70 @@ def _teaching_23z_issues(text, tokens):
                          "Most of the stock is হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50o
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50p small: big rain/snow->heavy
+    # (big problem/day stay); drink
+    # medicine/tablet/pill->take (drink water/
+    # syrup stay); take breakfast/lunch/dinner
+    # ->have (take lunch to the office stays);
+    # bn dup pairs ঘর-কক্ষ/সড়ক-রাস্তা. FP fix
+    # above: true to his words only, listen/
+    # pay attention to my words stays clean;
+    # hereby+base only after are/is/was (I
+    # hereby inform/request stays, 46g);
+    # make a party tried then REMOVED (49p
+    # keeps it correct).
+    _bn_pairs50p = set()
+    for _a, _b in (("ঘর", "কক্ষ"),
+                   ("সড়ক", "রাস্তা")):
+        _bn_pairs50p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50p.add((_norm_bn(_b), _norm_bn(_a)))
+    _take50p = {"drink": "take", "drinks": "takes",
+                "drank": "took", "drinking": "taking"}
+    _meal50p = {"take": "have", "takes": "has",
+                "took": "had", "taking": "having"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "big" and nx in ("rain",
+                                      "snow"):
+                _flag46t(i, "heavy",
+                         "Heavy rain/snow হয়; "
+                         "big নয়।")
+            elif lw in _take50p and (
+                    nx in ("medicine", "tablet",
+                           "tablets", "pill",
+                           "pills")
+                    or (nx in ("this", "the",
+                               "your", "his",
+                               "her", "my")
+                        and nx2 in ("medicine",
+                                    "tablet",
+                                    "tablets",
+                                    "pill",
+                                    "pills"))):
+                _flag46t(i, _take50p[lw],
+                         "Take medicine হয়; "
+                         "drink নয়।")
+            elif lw in _meal50p and nx in (
+                    "breakfast", "lunch",
+                    "dinner", "supper") and nx2 in (
+                    "", "before", "after", "at",
+                    "now", "today", "every",
+                    "early", "late", "and",
+                    "then", "together"):
+                _flag46t(i, _meal50p[lw],
+                         "Have breakfast/lunch "
+                         "হয়; take নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50p
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
