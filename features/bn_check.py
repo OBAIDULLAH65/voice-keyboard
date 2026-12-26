@@ -31375,6 +31375,26 @@ def _bn_en_extra_issues(text, tokens):
                             "forty", "fifty", "hundred",
                             "thousand", "many", "several",
                             "few")) and not (
+                        # round 49y: singular head +
+                        # of + number + plural + is
+                        # (the connection of the two
+                        # cases is clear; the price of
+                        # two tickets was high) is
+                        # correct. A number/lot of
+                        # still flags.
+                        any(_n(-_k) == "of"
+                            and _n(-_k - 1)
+                            and not _n(-_k - 1).endswith(
+                                "s")
+                            and _n(-_k - 1) not in (
+                                "people", "men",
+                                "women", "children",
+                                "lot", "total")
+                            and not (
+                                _n(-_k - 1) == "number"
+                                and _n(-_k - 2) in (
+                                    "a", "an"))
+                            for _k in (2, 3, 4, 5))) and not (
                         # round 49f: singular head +
                         # prep + number + plural + was
                         # (the order for two teas was
@@ -51253,6 +51273,85 @@ def _teaching_23z_issues(text, tokens):
                          "prefer ... to হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49y newspaper/media cycle15:
+    # died from a road accident -> in (died from
+    # injuries/burns stays), in connection of ->
+    # with (connection of the cases stays),
+    # gutted in fire -> by, attempted to suicide
+    # -> attempted suicide, mystery death ->
+    # mysterious (mystery novel stays), expressed
+    # condolence -> condolences (condolence
+    # message stays), water logging ->
+    # waterlogging. FP fix: hartal/waterlogging
+    # added en_extra. bn dup সংবাদ-নিউজ.
+    _bn_pairs49y = set()
+    for _a, _b in (("সংবাদ", "নিউজ"),):
+        _bn_pairs49y.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49y.add((_norm_bn(_b), _norm_bn(_a)))
+    _events49y = ("accident", "crash", "collision",
+                  "fire", "explosion", "stampede",
+                  "earthquake", "flood", "landslide")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw in ("died", "dies") and nx == "from" \
+                    and (nx2 in _events49y
+                         or (nx2 in ("a", "an", "the")
+                             and (nx3 in _events49y
+                                  or nx4 in _events49y))
+                         or (nx2 in ("road", "bus",
+                                     "train", "boat",
+                                     "motorcycle")
+                             and nx3 in _events49y)):
+                _flag46t(i+1, "in",
+                         "Died in an accident/fire "
+                         "হয়; died from injuries।")
+            elif lw == "connection" and pv == "in" \
+                    and nx == "of":
+                _flag46t(i+1, "with",
+                         "In connection with হয়।")
+            elif lw == "gutted" and nx == "in" \
+                    and nx2 == "fire":
+                _flag46t(i+1, "by",
+                         "Gutted by fire হয়।")
+            elif lw in ("attempted", "attempts",
+                        "attempting") and nx == "to" \
+                    and nx2 == "suicide":
+                _flag46t(i+1, "",
+                         "Attempted suicide হয়; "
+                         "to বাড়তি।")
+            elif lw == "mystery" and nx == "death":
+                _flag46t(i, "mysterious",
+                         "Mysterious death হয়।")
+            elif lw == "condolence" and nx not in (
+                    "message", "letter", "meeting",
+                    "book", "visit", "call") and (
+                    pv in ("expressed", "conveyed",
+                           "offered", "extended",
+                           "sent", "my", "his", "her",
+                           "their", "deep",
+                           "heartfelt", "sincere")):
+                _flag46t(i, "condolences",
+                         "Expressed condolences "
+                         "হয়।")
+            elif lw == "water" and nx == "logging":
+                _flag46t(i, "waterlogging",
+                         "Waterlogging এক শব্দ।")
+                _flag46t(i+1, "",
+                         "Waterlogging এক শব্দ।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49y
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

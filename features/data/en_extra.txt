@@ -905,3 +905,7 @@ ul
 adha
 fitr
 salah
+
+# 49y newspaper cycle15 (correct hartal/waterlogging FP)
+hartal
+waterlogging

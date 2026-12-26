@@ -32254,3 +32254,59 @@ def test_round49x_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49y_newspaper_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He died from a road accident.",
+                "Three workers died from a fire.",
+                "He was held in connection of "
+                "the robbery.",
+                "The shop was gutted in fire.",
+                "The girl attempted to suicide.",
+                "Police are probing the mystery "
+                "death of a trader.",
+                "He expressed condolence to "
+                "the family.",
+                "Water logging disrupted traffic.",
+                "Two brothers is ill.",
+                "A number of students is absent.",
+                "সংবাদ-নিউজ প্রকাশিত হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He died in a road accident.",
+                "He died from his injuries.",
+                "He died from a serious illness.",
+                "The connection of the two cases "
+                "is clear.",
+                "He was held in connection with "
+                "the robbery.",
+                "The shop was gutted by fire.",
+                "The shop was destroyed in a fire.",
+                "The girl attempted suicide.",
+                "He tried to commit suicide.",
+                "It is a mystery novel.",
+                "He expressed condolences to "
+                "the family.",
+                "He sent a condolence message.",
+                "Waterlogging disrupted traffic.",
+                "The party called a hartal for "
+                "tomorrow.",
+                "The number of students is fifty.",
+                "The price of two tickets was high.",
+                "A trader died in a road accident "
+                "yesterday. Eyewitnesses said a bus "
+                "hit his motorcycle. The police are "
+                "investigating the incident. The "
+                "news shocked local people.",
+                "রাজধানীতে গতকাল সড়ক দুর্ঘটনায় "
+                "একজন ব্যবসায়ী মারা গেছেন। পুলিশ "
+                "ঘটনার তদন্ত করছে। স্থানীয়রা শোক "
+                "প্রকাশ করেছেন।",
+                "সংবাদ প্রকাশিত হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
