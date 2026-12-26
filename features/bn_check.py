@@ -46304,6 +46304,105 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47w medical cycle12 big-writing:
+    # en died by disease/accident -> of/in,
+    # positive of disease -> for, in coma/
+    # ventilation -> in a coma / on a
+    # ventilator, operation of body part ->
+    # on, taking/took treatment -> receiving/
+    # received, patient senseless ->
+    # unconscious; bn medical synonym dup
+    # pairs. Correct medical notices stay
+    # clean (died by drowning/suicide, in
+    # hospital, operation of the hospital).
+    _bn_pairs47w = set()
+    for _a, _b in (
+            ("রোগী", "পেশেন্ট"), ("ওষুধ", "মেডিসিন"),
+            ("জ্বর", "ফিভার"), ("ব্যথা", "পেইন"),
+            ("রক্ত", "ব্লাড"), ("চিকিৎসা", "ট্রিটমেন্ট"),
+            ("সেবিকা", "নার্স"),
+            ("অস্ত্রোপচার", "অপারেশন")):
+        _bn_pairs47w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47w.add((_norm_bn(_b), _norm_bn(_a)))
+    _diseases47w = (
+        "fever", "cancer", "dengue", "malaria",
+        "cholera", "diarrhoea", "diarrhea",
+        "pneumonia", "tuberculosis", "hepatitis",
+        "jaundice", "asthma", "diabetes",
+        "infection", "disease", "illness",
+        "covid", "typhoid", "measles")
+    _bodyparts47w = (
+        "knee", "leg", "arm", "hand", "eye",
+        "heart", "stomach", "abdomen", "back",
+        "shoulder", "hip", "foot", "brain",
+        "liver", "kidney", "chest", "neck")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "by" and pv in (
+                    "died", "dies", "die", "dying") \
+                    and (nx in _diseases47w
+                         or nx == "accident"
+                         or (nx in ("a", "an", "the")
+                             and nx2 in _diseases47w
+                             + ("accident",))):
+                _flag46t(i, "in" if "accident" in
+                         (nx, nx2) else "of",
+                         "Died of fever / died in an "
+                         "accident হয়; by নয়।")
+            elif lw == "of" and pv == "positive" \
+                    and nx in _diseases47w:
+                _flag46t(i, "for",
+                         "Positive for dengue হয়; "
+                         "of নয়।")
+            elif lw == "coma" and pv == "in":
+                _flag46t(i, "a coma",
+                         "In a coma হয়।")
+            elif lw == "ventilation" and pv == "in":
+                _flag46t(i, "a ventilator",
+                         "On a ventilator হয়; in "
+                         "ventilation নয়।")
+            elif lw == "of" and pv == "operation" \
+                    and ((nx in ("his", "her",
+                                 "their", "the",
+                                 "my", "your")
+                          and nx2 in _bodyparts47w)
+                         or nx in _bodyparts47w):
+                _flag46t(i, "on",
+                         "Operation on her knee হয়; "
+                         "of নয়।")
+            elif lw in ("taking", "took", "take",
+                        "takes") and nx == "treatment":
+                _flag46t(i, {"taking": "receiving",
+                             "took": "received",
+                             "take": "receive",
+                             "takes": "receives"}[lw],
+                         "Receiving treatment হয়; "
+                         "taking treatment নয়।")
+            elif lw == "senseless" and pv2 in (
+                    "patient", "man", "woman",
+                    "boy", "girl", "he", "she") \
+                    or (lw == "senseless" and pv in
+                        ("is", "was", "remains",
+                         "remained", "lies", "lay")
+                        and pv2 in ("patient", "he",
+                                    "she", "man",
+                                    "woman")):
+                _flag46t(i, "unconscious",
+                         "রোগী অজ্ঞান বোঝালে "
+                         "unconscious হয়; senseless "
+                         "মানে অর্থহীন।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47w
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

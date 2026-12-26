@@ -29588,3 +29588,51 @@ def test_round47v_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47w_medical_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He died by fever.",
+                "She died by an accident.",
+                "He is positive of dengue.",
+                "She is in coma.",
+                "He is in ventilation.",
+                "She needs an operation of her knee.",
+                "She is taking treatment.",
+                "He took treatment from a doctor.",
+                "The patient is senseless.",
+                "রোগী পেশেন্ট ভর্তি আছেন।",
+                "ওষুধ মেডিসিন খাও।",
+                "জ্বর ফিভার হয়েছে।",
+                "ব্যথা পেইন হচ্ছে।",
+                "রক্ত ব্লাড পরীক্ষা করো।",
+                "চিকিৎসা ট্রিটমেন্ট চলছে।",
+                "সেবিকা নার্স এসেছেন।",
+                "অস্ত্রোপচার অপারেশন হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He died of fever.",
+                "She died in an accident.",
+                "He died by drowning.",
+                "She died by suicide.",
+                "He tested positive for dengue.",
+                "She is in a coma.",
+                "She is on a ventilator.",
+                "She needs an operation on her knee.",
+                "The operation of the hospital is smooth.",
+                "She is receiving treatment.",
+                "The patient is unconscious.",
+                "This plan is senseless.",
+                "Senseless violence must stop.",
+                "She tested positive for Covid.",
+                "The baby was delivered by caesarean section.",
+                "পেশেন্ট ভর্তি আছেন।",
+                "মেডিসিন খাও।",
+                "নার্স এসেছেন।",
+                "সকল রোগীর অবগতির জন্য জানানো যাচ্ছে যে, আগামীকাল সকাল নয়টা থেকে বহির্বিভাগে টিকিট দেওয়া হবে। রোগীদের অনুরোধ করা হচ্ছে, তারা যেন আগের প্রেসক্রিপশন ও পরীক্ষার রিপোর্ট সঙ্গে আনেন। জরুরি বিভাগ চব্বিশ ঘণ্টা খোলা থাকবে।",
+                "All patients are requested to bring their previous prescriptions and test reports. The emergency department will remain open round the clock. Patients suffering from fever should report to the outdoor counter first."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

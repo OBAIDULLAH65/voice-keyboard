@@ -884,3 +884,6 @@ jummah
 asr
 zuhr
 jannah
+# 47w medical cycle12 (correct word FP)
+caesarean
+covid
