@@ -45106,6 +45106,116 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47d SMALL: en answer to+person->answer
+    # person (answer to the question/name stays),
+    # in morning/evening/afternoon (no the, end/adverb
+    # slot)->in the ... (in morning light stays),
+    # let (person) to+verb->drop to (let us pray to God
+    # stays), tell/order/request/ask/invite/warn/
+    # remind/force/allow/permit/encourage/persuade/
+    # instruct/command/beg/urge + person + base verb
+    # missing to (told me stories/ordered me a pizza
+    # stays); bn food/animal synonym dup pairs.
+    _bn_pairs47d = set()
+    for _a, _b in (
+            ("ভাত", "অন্ন"), ("চাল", "তণ্ডুল"),
+            ("দুধ", "ক্ষীর"), ("গরু", "ধেনু"),
+            ("ঘোড়া", "অশ্ব"), ("হাতি", "গজ"),
+            ("সিংহ", "কেশরী"), ("সাপ", "নাগ"),
+            ("বাঘ", "ব্যাঘ্র"), ("কুকুর", "শ্বান"),
+            ("বিড়াল", "মার্জার"), ("হরিণ", "মৃগ")):
+        _bn_pairs47d.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47d.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    _base47d = (
+        "go", "come", "stay", "wait", "sit", "stand",
+        "leave", "return", "stop", "start", "begin",
+        "work", "study", "read", "write", "speak",
+        "listen", "look", "watch", "help", "call",
+        "meet", "visit", "join", "follow", "obey",
+        "pay", "bring", "take", "give", "send",
+        "open", "close", "eat", "drink", "sleep",
+        "wake", "run", "walk", "play", "sing",
+        "dance", "cry", "laugh", "smile", "pray",
+        "rest", "try", "finish", "submit", "attend",
+        "sign", "check", "report", "reply", "answer",
+        "keep", "hold", "move", "turn", "enter",
+        "buy", "sell", "cook", "wash", "clean",
+        "teach", "learn", "prepare", "complete")
+    _pers47d = _person47b + (
+        "guard", "officer", "teacher", "student",
+        "worker", "driver", "clerk", "manager",
+        "leader", "member", "friend", "brother",
+        "sister", "father", "mother", "son",
+        "daughter", "wife", "husband", "guest",
+        "visitor", "servant", "soldier", "policeman",
+        "people", "guards", "officers", "teachers",
+        "students", "workers", "drivers", "clerks",
+        "managers", "leaders", "members", "friends",
+        "brothers", "sisters", "guests", "visitors",
+        "servants", "soldiers")
+    _tell47d = (
+        "tell", "tells", "told", "order", "orders",
+        "ordered", "request", "requests", "requested",
+        "ask", "asks", "asked", "invite", "invites",
+        "invited", "warn", "warns", "warned",
+        "remind", "reminds", "reminded", "force",
+        "forces", "forced", "allow", "allows",
+        "allowed", "permit", "permits", "permitted",
+        "encourage", "encourages", "encouraged",
+        "persuade", "persuades", "persuaded",
+        "instruct", "instructs", "instructed",
+        "command", "commands", "commanded", "beg",
+        "begs", "begged", "urge", "urges", "urged")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "to" and pv in ("answer", "answers",
+                    "answered", "answering") and (
+                    nx in _pers47d or (
+                        nx in _det47b
+                        and nx2 in _pers47d)):
+                _flag46t(i, "",
+                         "Answer me হয়; answer to "
+                         "me নয়।")
+            elif lw == "in" and nx in ("morning",
+                    "evening", "afternoon") and nx2 in (
+                    "", "daily", "every", "today",
+                    "tomorrow", "yesterday", "always",
+                    "usually", "early", "late", "and",
+                    "but", "when", "before", "after"):
+                _flag46t(i, "in the",
+                         "In the morning হয়।")
+            elif lw == "to" and pv == "let" and \
+                    nx in _base47d:
+                _flag46t(i, "",
+                         "Let go হয়; let to go নয়।")
+            elif lw == "to" and pv in _person47b and \
+                    _lw[i-2] == "let" and nx in _base47d:
+                _flag46t(i, "",
+                         "Let him go হয়; let him "
+                         "to go নয়।")
+            elif lw in _tell47d and nx in _pers47d \
+                    and nx2 in _base47d:
+                _flag46t(i+2, "to " + nx2,
+                         "Told me to go হয়; told "
+                         "me go নয়।")
+            elif lw in _tell47d and nx in _det47b \
+                    and nx2 in _pers47d \
+                    and nx3 in _base47d:
+                _flag46t(i+3, "to " + nx3,
+                         "Told the boy to go হয়।")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47d:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
