@@ -50877,6 +50877,64 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 49s FACTORY/TEXTILE cycle15
+    # big-writing: strictly prohibited to smoke
+    # -> from smoking (it is prohibited to smoke
+    # stays), is must -> is a must, on dated 7 May
+    # -> drop dated (letter dated 7 May stays);
+    # bn dup pairs salary/attendance/worker/
+    # factory; অ্যাটেনড্যান্স to bn_extra.
+    _ing49s = {"smoke": "smoking",
+               "drink": "drinking",
+               "eat": "eating", "spit": "spitting",
+               "shout": "shouting",
+               "sleep": "sleeping",
+               "run": "running", "sit": "sitting",
+               "use": "using", "carry": "carrying",
+               "bring": "bringing",
+               "enter": "entering",
+               "leave": "leaving", "go": "going",
+               "park": "parking", "play": "playing"}
+    _bn_pairs49s = set()
+    for _a, _b in (("বেতন", "স্যালারি"),
+                   ("হাজিরা", "অ্যাটেনড্যান্স"),
+                   ("শ্রমিক", "ওয়ার্কার"),
+                   ("কারখানা", "ফ্যাক্টরি")):
+        _bn_pairs49s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        if lang == "en":
+            if lw in _ing49s and pv == "to" \
+                    and pv2 in ("prohibited",
+                                "forbidden") \
+                    and pv3 in ("strictly",
+                                "hereby", "also",
+                                "now", "completely",
+                                "totally"):
+                _flag46t(i-1,
+                         "from " + _ing49s[lw],
+                         "Prohibited from + -ing "
+                         "হয়।")
+            elif lw == "must" and pv in (
+                    "is", "are", "was", "were"):
+                _flag46t(i, "a must",
+                         "Is a must হয়।")
+            elif lw == "dated" and pv == "on":
+                _flag46t(i, "",
+                         "On 7 May অথবা dated "
+                         "7 May; on dated নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

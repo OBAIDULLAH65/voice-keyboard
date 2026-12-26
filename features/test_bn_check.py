@@ -32015,3 +32015,39 @@ def test_round49r_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49s_factory_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "Workers are strictly prohibited "
+                "to smoke inside the factory.",
+                "Visitors are hereby forbidden "
+                "to enter the sewing floor.",
+                "Wearing an ID card is must for "
+                "all workers.",
+                "Salary will be disbursed on "
+                "dated 7 May.",
+                "বেতন-স্যালারি আগামী সপ্তাহে "
+                "দেওয়া হবে।",
+                "হাজিরা-অ্যাটেনড্যান্স ঠিকমতো "
+                "দিতে হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Workers are strictly prohibited "
+                "from smoking inside the factory.",
+                "It is prohibited to smoke here.",
+                "Wearing an ID card is a must "
+                "for all workers.",
+                "You must wear an ID card.",
+                "Salary will be disbursed on "
+                "7 May.",
+                "As per the letter dated 7 May, "
+                "salary will be paid.",
+                "বেতন আগামী সপ্তাহে দেওয়া হবে।",
+                "অ্যাটেনড্যান্স ঠিকমতো দিতে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
