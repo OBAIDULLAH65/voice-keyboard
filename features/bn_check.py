@@ -16008,6 +16008,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                 ["Patience"], severity="warning"))
         # prefer X than Y -> prefer X to Y
         if low == "than" and "prefer" in _en_lows[:idx] and \
+                (idx == 0 or _en_lows[idx - 1] != "rather") and \
                 not any(i.start == start for i in issues):
             issues.append(_issue(
                 start, end, w, "preposition", "en", ["to"],
@@ -17831,7 +17832,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  "en", [_cap("since")],
                                  severity="warning"))
         # prefer X than -> prefer X to
-        if low == "than" and any(
+        if low == "than" and (idx == 0 or
+                tokens[idx - 1][0].lower() != "rather") and any(
                 t[0].lower() in ("prefer", "prefers", "preferred")
                 for t in tokens[max(0, idx - 3):idx]):
             issues.append(_issue(start, end, w, "preposition",
@@ -28059,8 +28061,8 @@ def _bn_en_extra_issues(text, tokens):
                     "senior", "junior", "superior",
                     "inferior", "elder"):
                 _coll2 = "to"
-            elif _low2 == "than" and "prefer" in lows[
-                    max(0, i - 4):i]:
+            elif _low2 == "than" and _pl2 != "rather" \
+                    and "prefer" in lows[max(0, i - 4):i]:
                 _coll2 = "to"
             if _coll2:
                 issues.append(_issue(
@@ -46604,6 +46606,119 @@ def _teaching_23z_issues(text, tokens):
                          "পরে student/friend নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs47y
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47z small: en charged for + gerund
+    # crime -> with (charged for parking/admission
+    # fee stays), took birth -> was born, Thanks
+    # God -> Thank God (Thanks, God, stays), is
+    # native of -> a native of (native to stays),
+    # man/woman of his/her words -> word, now
+    # itself -> now, posterior to -> after, shifted
+    # (do the needful tried, removed: old test
+    # treats it as correct, never flag correct),
+    # house/home/to a new house -> moved (shifted
+    # the table/position stays); bn time synonym
+    # dup pairs. FP fix above: prefer ... rather
+    # than is correct, no longer flagged.
+    _bn_pairs47z = set()
+    for _a, _b in (
+            ("সাঁঝ", "সন্ধ্যা"), ("মাহ", "মাস"),
+            ("হপ্তা", "সপ্তাহ"), ("দুপুর", "মধ্যাহ্ন"),
+            ("ভোর", "ঊষা"), ("বিকাল", "অপরাহ্ণ"),
+            ("কাল", "আগামীকাল")):
+        _bn_pairs47z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47z.add((_norm_bn(_b), _norm_bn(_a)))
+    _crimes47z = (
+        "stealing", "speeding", "trespassing",
+        "shoplifting", "looting", "vandalising",
+        "vandalizing", "bribing", "forging",
+        "blackmailing", "harassing", "stalking",
+        "poaching", "trafficking", "laundering",
+        "robbing", "killing", "cheating",
+        "smuggling", "kidnapping", "murdering")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "for" and nx in _crimes47z and any(
+                    x in ("charge", "charges", "charged",
+                          "charging")
+                    for x in _lw[max(0, i-3):i]):
+                _flag46t(i, "with",
+                         "Charged with stealing হয়; "
+                         "for নয় (ফি-তে for হয়)।")
+            elif lw in ("took", "take", "takes",
+                        "taking") and nx == "birth":
+                _flag46t(i, {"took": "was", "take": "be",
+                             "takes": "is",
+                             "taking": "being"}[lw],
+                         "Was born হয়; "
+                         "took birth নয়।")
+            elif lw == "birth" and pv in (
+                    "took", "take", "takes", "taking"):
+                _flag46t(i, "born",
+                         "Was born হয়; "
+                         "took birth নয়।")
+            elif lw == "god" and pv == "thanks" and \
+                    "," not in text[tokens[i-1][2]:st]:
+                _flag46t(i-1, "thank",
+                         "Thank God হয়; "
+                         "Thanks God নয়।")
+            elif lw == "native" and pv in (
+                    "am", "is", "are", "was", "were") \
+                    and nx == "of":
+                _flag46t(i, "a native",
+                         "He is a native of Dhaka হয়; "
+                         "a লাগবে।")
+            elif lw == "words" and pv in (
+                    "his", "her", "their", "my") \
+                    and pv2 == "of" and i >= 3 \
+                    and _lw[i-3] in ("man", "woman",
+                                     "person"):
+                _flag46t(i, "word",
+                         "Man of his word হয়; "
+                         "words নয়।")
+            elif lw == "itself" and pv == "now":
+                _flag46t(i, "",
+                         "Do it now হয়; "
+                         "now itself নয়।")
+            elif lw == "posterior" and nx == "to":
+                _flag46t(i, "after",
+                         "After the meeting হয়; "
+                         "posterior to নয়।")
+            elif lw == "to" and pv == "posterior":
+                _flag46t(i, "",
+                         "After the meeting হয়; "
+                         "posterior to নয়।")
+            elif lw in ("shifted", "shift", "shifts",
+                        "shifting") and (
+                    (nx in ("my", "our", "his", "her",
+                            "their")
+                     and nx2 in ("house", "home",
+                                 "flat", "office"))
+                    or (nx == "to" and nx2 in (
+                        "a", "an", "the")
+                        and nx3 in ("new", "bigger",
+                                    "better"))
+                    or (nx == "to" and nx2 == "a"
+                        and nx3 in ("house", "home",
+                                    "flat"))):
+                _flag46t(i, {"shifted": "moved",
+                             "shift": "move",
+                             "shifts": "moves",
+                             "shifting": "moving"}[lw],
+                         "Moved to a new house হয়; "
+                         "shifted নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47z
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

@@ -29754,3 +29754,65 @@ def test_round47y_personal_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was charged for stealing.",
+                "He was charged for speeding.",
+                "She was charged for shoplifting.",
+                "They charged him for looting shops.",
+                "The driver was charged for trespassing.",
+                "He took birth in Dhaka.",
+                "Thanks God you came.",
+                "He is native of Dhaka.",
+                "She is a woman of her words.",
+                "He is a man of his words.",
+                "Do it now itself.",
+                "He left posterior to the meeting.",
+                "I shifted my house last week.",
+                "We shifted to a new flat.",
+                "They shifted their home to the town.",
+                "সাঁঝ সন্ধ্যা হলো।",
+                "মাহ মাস শেষ।",
+                "হপ্তা সপ্তাহ শেষ।",
+                "দুপুর মধ্যাহ্ন হলো।",
+                "ভোর ঊষা হলো।",
+                "বিকাল অপরাহ্ণ হলো।",
+                "কাল আগামীকাল যাব।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was charged with stealing.",
+                "Customers were charged for parking.",
+                "He was charged for admission.",
+                "The fee charged for the course is high.",
+                "He was born in Dhaka.",
+                "Thank God you came.",
+                "Thanks, God, for this day.",
+                "He is a native of Dhaka.",
+                "This plant is native to Asia.",
+                "She is a woman of her word.",
+                "Do it now.",
+                "He left after the meeting.",
+                "Please do what is necessary.",
+                "Please do the needful.",
+                "He shifted the table to the corner.",
+                "She shifted her position.",
+                "We shifted the furniture yesterday.",
+                "I prefer to walk rather than ride.",
+                "I would prefer tea rather than coffee.",
+                "She prefers reading rather than watching television.",
+                "Rather than wait, he left.",
+                "I prefer tea to coffee.",
+                "সন্ধ্যা হলো।",
+                "মাস শেষ।",
+                "সপ্তাহ শেষ।",
+                "দুপুর হলো।",
+                "ভোর হলো।",
+                "বিকাল হলো।",
+                "আগামীকাল যাব।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
