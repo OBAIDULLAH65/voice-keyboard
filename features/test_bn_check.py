@@ -23522,7 +23522,6 @@ def test_round43n_small():
         for bad, good in (
                 ("Students will give exams in June.", "take exams"),
                 ("She will give exam tomorrow.", "take an exam"),
-                ("I have a doubt about this matter.", "question"),
                 ("I have doubt about it.", "a question"),
                 ("The train will arrive in 5 pm.", "at"),
                 ("Class starts in 9 am.", "at"),
@@ -29867,6 +29866,54 @@ def test_round48a_religious_cycle12():
                 "দোয়া মোনাজাত করুন।",
                 "আসসালামু আলাইকুম। আগামী শুক্রবার জুমার নামাজের পর মসজিদে ওয়াজ মাহফিল অনুষ্ঠিত হবে। সকল মুসল্লিকে যথাসময়ে উপস্থিত থাকার অনুরোধ করা হলো। আল্লাহ আমাদের সবাইকে কবুল করুন।",
                 "Assalamu alaikum. A religious gathering will be held at the mosque after Jummah prayer next Friday. All worshippers are requested to attend on time. May God bless us all."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is of twenty years old.",
+                "She is of 20 years of age.",
+                "It is five o'clock time now.",
+                "We met last night time.",
+                "She is in good healths.",
+                "I want that you should help me.",
+                "She wants that he should come.",
+                "He felt the ground to shake.",
+                "I felt my heart to beat fast.",
+                "He is doing service in a bank.",
+                "She does service at the hospital.",
+                "He gave reply to my letter.",
+                "গান সঙ্গীত শুনুন।",
+                "খেলা খেলাধুলা করুন।",
+                "বই পুস্তকটি পড়ুন।",
+                "চিঠি পত্রটি লিখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is twenty years old.",
+                "She is 20 years of age.",
+                "It is five o'clock now.",
+                "We met last night.",
+                "She is in good health.",
+                "I want you to help me.",
+                "He felt the ground shake.",
+                "I felt my heart beat fast.",
+                "He is working in a bank.",
+                "She is doing service to the community.",
+                "He replied to my letter.",
+                "She gave a reply to my letter.",
+                "গান শুনুন।",
+                "বইটি পড়ুন।",
+                "কাপড় জামা পরুন।",
+                "ঘর বাড়ি বানান।",
+                "টাকা পয়সা দিন।",
+                "ছেলে মেয়ে খেলছে।",
+                "হাসি কান্না জীবনের অংশ।",
+                "He is of good character.",
+                "A man of twenty years came."):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])

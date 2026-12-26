@@ -33163,12 +33163,9 @@ def _bn_en_extra_issues(text, tokens):
                 "about", "regarding", "on"):
             _one(1, "a question",
                  "have a question হয়।")
-        if low == "doubt" and _n(-1) in ("a", "one") \
-                and _n(1) in ("about", "regarding",
-                               "on") and _n(-2) in (
-                "have", "has", "had"):
-            _one(0, "question",
-                 "have a question হয়।")
+        # have a doubt about X is correct English;
+        # only missing-article have doubt is flagged
+        # above (48b FP fix, was warning on correct).
         if low == "in" and _n(1) in ("am", "pm") \
                 and any(ch.isdigit() for ch in
                         text[en:tokens[i+1][1]]):
@@ -46822,6 +46819,127 @@ def _teaching_23z_issues(text, tokens):
                          "the লাগবে।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48b small: en be of <age> years
+    # old/of age -> drop of, o'clock/last night
+    # time -> drop time, healths -> health,
+    # want that <pron> should -> want <pron> to,
+    # felt <obj> to shake/beat/... -> drop to,
+    # doing service in/at a bank/office/... ->
+    # working, gave reply to -> replied to; bn
+    # dup pairs gan-sangit/khela-kheladhula and
+    # boi-pustok/chithi-potro re-added with
+    # _forms47q so -ti suffix forms are caught
+    # (idiomatic kapor-jama/ghor-bari/taka-poysa/
+    # chhele-meye/hasi-kanna stay clean).
+    _bn_pairs48b = set()
+    for _a, _b in (
+            ("গান", "সঙ্গীত"), ("খেলা", "খেলাধুলা"),
+            ("বই", "পুস্তক"), ("চিঠি", "পত্র")):
+        _bn_pairs48b.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48b.add((_norm_bn(_b), _norm_bn(_a)))
+    _ages48b = (
+        "one", "two", "three", "four", "five",
+        "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen",
+        "fifteen", "sixteen", "seventeen",
+        "eighteen", "nineteen", "twenty", "thirty",
+        "forty", "fifty", "sixty", "seventy",
+        "eighty", "ninety")
+    _felt48b = (
+        "shake", "beat", "tremble", "move", "fall",
+        "rise", "sink", "vibrate", "pound", "race")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "of" and pv in (
+                    "am", "is", "are", "was", "were") \
+                    and (nx.isdigit() or nx in _ages48b) \
+                    and nx2 in ("years", "year") \
+                    and nx3 in ("old", "of") or (
+                    lw == "of" and pv in (
+                        "am", "is", "are", "was",
+                        "were")
+                    and nx in ("years", "year")
+                    and nx2 == "of"
+                    and nx3 == "age"):
+                _flag46t(i, "",
+                         "He is twenty years old হয়; "
+                         "of নয়।")
+            elif lw == "time" and pv in (
+                    "o'clock", "night") and (
+                    pv == "o'clock" or pv2 in (
+                        "last", "yesterday")):
+                _flag46t(i, "",
+                         "Five o'clock / last night "
+                         "হয়; time লাগে না।")
+            elif lw == "healths":
+                _flag46t(i, "health",
+                         "Health হয়; healths নয়।")
+            elif lw == "that" and pv in (
+                    "want", "wants", "wanted") and nx in (
+                    "i", "you", "he", "she", "we",
+                    "they", "it") and nx2 == "should":
+                _flag46t(i, "",
+                         "I want you to come হয়; "
+                         "that ... should নয়।")
+            elif lw == "should" and pv in (
+                    "i", "you", "he", "she", "we",
+                    "they", "it") and pv2 == "that" \
+                    and pv3 in ("want", "wants",
+                                "wanted"):
+                _flag46t(i, "to",
+                         "I want you to come হয়; "
+                         "should নয়।")
+            elif lw == "to" and nx in _felt48b and (
+                    (pv2 in ("felt", "feel", "feels")
+                     and pv not in ("", "felt"))
+                    or (pv3 in ("felt", "feel",
+                                "feels")
+                        and pv2 in ("the", "my",
+                                    "his", "her",
+                                    "their"))):
+                _flag46t(i, "",
+                         "Felt the ground shake হয়; "
+                         "to নয়।")
+            elif lw in ("doing", "does", "did") \
+                    and nx == "service" and nx2 in (
+                        "in", "at") and (
+                        nx3 in ("a", "an", "the")
+                        or (i+3 < len(words) and
+                            words[i+3][:1].isupper())):
+                _flag46t(i, {"doing": "working",
+                             "does": "works",
+                             "did": "worked"}[lw],
+                         "Working in a bank হয়; "
+                         "doing service নয়।")
+                _flag46t(i+1, "",
+                         "Working in a bank হয়; "
+                         "service লাগে না।")
+            elif lw in ("gave", "give", "gives",
+                        "giving") and nx == "reply" \
+                    and nx2 == "to":
+                _flag46t(i, {"gave": "replied",
+                             "give": "reply",
+                             "gives": "replies",
+                             "giving": "replying"}[lw],
+                         "Replied to my letter হয়; "
+                         "gave reply নয়।")
+                _flag46t(i+1, "",
+                         "Replied to my letter হয়; "
+                         "reply লাগে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48b
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
