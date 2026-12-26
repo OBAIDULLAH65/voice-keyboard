@@ -30776,8 +30776,6 @@ def test_round48s_personal_cycle13():
                 "My self is Rahim.",
                 "This is to inform you that "
                 "myself will attend.",
-                "I hope this letter finds you "
-                "in good health and spirit.",
                 "I read in Dhaka University.",
                 "She studies in Rajshahi "
                 "College.",
@@ -31126,6 +31124,83 @@ def test_round48z_small():
                 "পৃথিবী সুন্দর।",
                 "সমীর বইছে।",
                 "অনল জ্বলছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49a_business_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please pay by cash at the counter.",
+                "Delivery will be given within "
+                "seven days.",
+                "We talked over phone yesterday.",
+                "Our company deals with textiles.",
+                "A discount is offered on bulk "
+                "quantity.",
+                "Goods are available in bulk "
+                "quantity.",
+                "Kindly send your quotation "
+                "price by email.",
+                "Full payment along with order "
+                "is requested.",
+                "ক্রেতা খরিদ্দার সবাই সন্তুষ্ট।",
+                "সরবরাহ ডেলিভারি আগামীকাল হবে।",
+                "আমদানি ইমপোর্ট বেড়েছে।",
+                "রপ্তানি এক্সপোর্ট কমেছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please pay in cash at the "
+                "counter.",
+                "Payment by cheque is preferred.",
+                "Delivery will be made within "
+                "seven days.",
+                "We talked over the phone "
+                "yesterday.",
+                "Our company deals in textiles.",
+                "We deal with our customers "
+                "politely.",
+                "A discount is offered on bulk "
+                "orders.",
+                "Goods are available in bulk.",
+                "Kindly send your quoted price "
+                "by email.",
+                "Please send the quotation, "
+                "price list and samples.",
+                "Full payment with the order "
+                "is requested.",
+                "Send the advance along with "
+                "your order.",
+                "A 50% advance with the order "
+                "is required.",
+                "An 8% discount is given.",
+                "We request that you send the "
+                "samples.",
+                "We suggest that he send it "
+                "today.",
+                "The factory is run by the "
+                "manager.",
+                "It is run by volunteers.",
+                "Hope this letter finds you in "
+                "good health and spirit.",
+                "খরিদ্দার সবাই সন্তুষ্ট।",
+                "সরবরাহ আগামীকাল হবে।",
+                "Dear Sir, Thank you for your "
+                "enquiry. We are pleased to "
+                "quote our best price. The "
+                "price includes VAT. Delivery "
+                "will be made within seven "
+                "days. Payment will be made "
+                "in cash or by cheque. We look "
+                "forward to hearing from you.",
+                "সম্মানিত গ্রাহক, পণ্যের দাম "
+                "জানানো হলো। অর্ডার নিশ্চিত হলে "
+                "সাত দিনের মধ্যে সরবরাহ করা "
+                "হবে। ধন্যবাদান্তে, বিক্রয় "
+                "ব্যবস্থাপক।"):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:

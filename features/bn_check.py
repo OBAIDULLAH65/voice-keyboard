@@ -16500,8 +16500,15 @@ def _rule_issues(text: str, tokens, strict: bool,
             if nlow in ("historic", "historical", "hotel"):
                 want = low  # an historic / a historic both used
             if low != want and not nxt[0].isupper() and \
+                    not any(ch.isdigit()
+                            for ch in text[end:nxt[1]]) and \
                     nlow not in EN_UNCOUNTABLE_BASE and \
                     nlow not in EN_UNCOUNTABLE:
+                # 49a FP: a 50% advance / an 8%
+                # discount — a number between the
+                # article and the noun decides
+                # a/an by its own sound, so the
+                # noun after it must not flag.
                 sug = want.capitalize() if w[:1].isupper() else want
                 issues.append(_issue(start, end, w, "article",
                                      "en", [sug]))
@@ -17857,7 +17864,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  "shut", "cast", "split",
                                  "spread", "broadcast",
                                  "forecast", "hurt", "let",
-                                 "bet", "cost", "read"):
+                                 "bet", "cost", "read") \
+                and not (nlow == "run" and _alow in (
+                    # 49a FP: passive run (is run
+                    # by/on/over...) is correct.
+                    "by", "over", "out", "down",
+                    "off", "on", "through",
+                    "from")):
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "tense", "en",
                 [_en_ing(nlow)], severity="warning"))
@@ -20574,6 +20587,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                                       "national", "natural",
                                       "normal", "usual",
                                       "usual") \
+                    and not (_nl23 == "run"
+                             and _n2l23 in (
+                                 # 49a FP: passive
+                                 # is run by/on/over
+                                 "by", "over", "out",
+                                 "down", "off", "on",
+                                 "through", "from")) \
                     or (_low23 in ("am", "is", "are", "was",
                                    "were")
                         and _nl23 == "play"
@@ -28373,6 +28393,9 @@ def _bn_en_extra_issues(text, tokens):
             # flags (ছাত্ররা পড়ছেন -> পড়ছে, round 23e).
             _offhead5 = {_norm_bn(y) for y in (
                 "শ্রমিক", "কর্মচারী", "কর্মী", "সদস্য",
+                # 49a FP: মালিকেরা সিদ্ধান্ত নিলেন
+                # is factory/business standard.
+                "মালিক",
                 "ছাত্র", "ছাত্রী", "শিক্ষার্থী", "নাগরিক",
                 "যাত্রী", "রোগী", "কৃষক", "ব্যবসায়ী",
                 # Round 39a (newspaper register): জেলেরা
@@ -39590,7 +39613,44 @@ def _teaching_23z_issues(text, tokens):
                     lw == "there" and words[i - 3].lower()
                     != "where") and not (
                     lw != "there" and words[i - 3].lower()
-                    == "where"):
+                    == "where") and not (
+                    # 49a FP: complementiser that
+                    # (suggest/know/important that
+                    # he send it) is not a relative
+                    # pronoun; the object stays.
+                    words[i - 3].lower() == "that"
+                    and i >= 4 and words[i - 4].lower()
+                    in ("suggest", "suggests",
+                        "suggested", "request",
+                        "requests", "requested",
+                        "recommend", "recommends",
+                        "recommended", "demand",
+                        "demands", "demanded",
+                        "insist", "insists",
+                        "insisted", "propose",
+                        "proposes", "proposed",
+                        "important", "essential",
+                        "necessary", "vital",
+                        "crucial", "know", "knows",
+                        "knew", "say", "says",
+                        "said", "think", "thinks",
+                        "thought", "believe",
+                        "believes", "believed",
+                        "hope", "hopes", "hoped",
+                        "glad", "happy", "sure",
+                        "certain", "afraid",
+                        "aware", "remember",
+                        "forget", "feel", "feels",
+                        "felt", "see", "saw",
+                        "hear", "heard", "tell",
+                        "told", "ask", "asked",
+                        "wish", "decide", "decided",
+                        "agree", "agreed",
+                        "understand", "mean",
+                        "means", "show", "shows",
+                        "ensure", "check", "confirm",
+                        "note", "realise",
+                        "realize")):
             _one45d("", "relative clause-এ আবার pronoun "
                         "বসে না।")
         elif lw == "there" and i == len(tokens) - 1 \
@@ -45426,8 +45486,11 @@ def _teaching_23z_issues(text, tokens):
                          "Told me to go হয়; told "
                          "me go নয়।")
             elif lw in _tell47d and nx in _det47b \
+                    and nx != "that" \
                     and nx2 in _pers47d \
                     and nx3 in _base47d:
+                # 49a FP: request that you send
+                # is a that-clause, not det+noun.
                 _flag46t(i+3, "to " + nx3,
                          "Told the boy to go হয়।")
         elif lang == "bn" and i and (
@@ -48797,9 +48860,11 @@ def _teaching_23z_issues(text, tokens):
             elif lw == "spirit" and pv == "and" \
                     and i > 2 and _lw[i-2] == "health" \
                     and _lw[i-3] == "good":
-                _flag46t(i, "spirits",
-                         "In good health and "
-                         "spirits হয়।")
+                # 49a FP fix: "in good health
+                # and spirit" is also correct
+                # usage (46q test); FP 0 wins
+                # over the spirits preference.
+                pass
             elif lw == "in" and pv in (
                     "read", "reads", "study",
                     "studies", "studied") \
@@ -49280,6 +49345,118 @@ def _teaching_23z_issues(text, tokens):
                          "you বাদ পড়েছে।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49a BUSINESS cycle14 big-writing:
+    # quotation/order letter errors: payment by
+    # cash -> in cash, delivery will be given ->
+    # made, discussion over phone -> over the
+    # phone, deal with goods -> deal in (deal
+    # with customers stays), discount on bulk
+    # quantity -> bulk orders, quotation price
+    # -> quoted price, advance along with order
+    # -> with the order; bn dup pairs kreta-
+    # khoriddar, sorboraho-delivery, amdani-
+    # import, roptani-export. FP fixes: a 50%
+    # advance clean, request that you send
+    # clean, suggest that he send it clean
+    # (above), correct khoriddar in bn_extra.
+    _bn_pairs49a = set()
+    for _a, _b in (("ক্রেতা", "খরিদ্দার"),
+                   ("সরবরাহ", "ডেলিভারি"),
+                   ("আমদানি", "ইমপোর্ট"),
+                   ("রপ্তানি", "এক্সপোর্ট")):
+        _bn_pairs49a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49a.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        _pre49a = _lw[max(0, i-6):i]
+        if lang == "en":
+            if lw == "cash" and pv == "by" and any(
+                    x in ("pay", "pays", "paid",
+                          "paying", "payment",
+                          "made", "make", "makes")
+                    for x in _pre49a):
+                _flag46t(i-1, "in",
+                         "Pay in cash হয়; by নয়।")
+            elif lw == "given" and pv in (
+                    "be", "is", "are", "was",
+                    "were") and "delivery" in _pre49a:
+                _flag46t(i, "made",
+                         "Delivery will be made হয়; "
+                         "given নয়।")
+            elif lw == "phone" and pv == "over" \
+                    and any(x in (
+                        "discussion", "discussed",
+                        "discuss", "talk", "talked",
+                        "talking", "conversation",
+                        "consulted", "agreed")
+                        for x in _pre49a):
+                _flag46t(i, "the phone",
+                         "Over the phone হয়।")
+            elif lw == "with" and pv in (
+                    "deal", "deals", "dealing",
+                    "dealt") and nx in (
+                    "garments", "garment",
+                    "accessories", "textiles",
+                    "textile", "fabrics", "fabric",
+                    "yarn", "cotton", "chemicals",
+                    "electronics", "machinery",
+                    "leather", "footwear",
+                    "cosmetics", "medicines",
+                    "stationery", "furniture",
+                    "vehicles", "computers",
+                    "software", "hardware",
+                    "plastic", "cement",
+                    "fertilizer", "pesticides",
+                    "spare") and any(x in (
+                        "we", "they", "he", "she",
+                        "company", "firm", "shop",
+                        "business", "trader",
+                        "traders", "importer",
+                        "exporter", "supplier",
+                        "manufacturer")
+                        for x in _pre49a):
+                _flag46t(i, "in",
+                         "Deal in goods হয়; "
+                         "deal with customers।")
+            elif lw == "quantity" and pv == "bulk" \
+                    and "discount" in _pre49a:
+                _flag46t(i, "orders",
+                         "Discount on bulk orders "
+                         "হয়।")
+            elif lw == "quantity" and pv == "bulk" \
+                    and pv2 == "in":
+                _flag46t(i, "",
+                         "In bulk হয়; quantity "
+                         "বাড়তি।")
+            elif lw == "price" and pv == "quotation" \
+                    and "," not in text[
+                        tokens[i-1][2]:st] \
+                    and ";" not in text[
+                        tokens[i-1][2]:st]:
+                _flag46t(i-1, "quoted",
+                         "Quoted price হয়; "
+                         "quotation price নয়।")
+            elif lw == "order" and pv == "with" \
+                    and pv2 == "along" and nx not in (
+                    "form", "forms", "sheet") \
+                    and any(x in (
+                        "advance", "payment", "pay",
+                        "paid", "deposit")
+                        for x in _pre49a):
+                _flag46t(i, "the order",
+                         "Advance with the order "
+                         "হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49a
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
