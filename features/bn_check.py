@@ -22902,7 +22902,13 @@ def _rule_issues(text: str, tokens, strict: bool,
     _person_subj = {_norm_bn(x) for x in (
         "তিনি", "আপনি", "আপনারা", "তাঁরা", "স্যার", "ম্যাডাম",
         "শিক্ষক", "ছাত্র", "ছাত্রী", "কর্মকর্তা", "মন্ত্রী",
-        "সভাপতি", "অতিথি", "বাবা", "মা", "ভাই", "বোন")}
+        "সভাপতি", "অতিথি", "বাবা", "মা", "ভাই", "বোন",
+        # round 48e FP fix: নোটিশ: সকল শ্রমিক হাজির
+        # হবেন was flagged (নোটিশ taken as subject)
+        "শ্রমিক", "কর্মী", "কর্মচারী", "সদস্য",
+        "শিক্ষার্থী", "অভিভাবক", "কৃষক", "চিকিৎসক",
+        "ডাক্তার", "নার্স", "খেলোয়াড়", "দর্শক",
+        "পাঠক", "লেখক", "সবাই", "সকলে")}
     _inanimate = {_norm_bn(x) for x in (
         "সভা", "সভাটি", "কাজ", "কাজটি", "অনুষ্ঠান", "অনুষ্ঠানটি",
         "কার্যক্রম", "প্রকল্প", "প্রকল্পটি", "পরীক্ষা", "পরীক্ষাটি",
@@ -47127,6 +47133,101 @@ def _teaching_23z_issues(text, tokens):
                          "হয়; between নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48e factory cycle13 big-writing:
+    # en come/arrive in time (sentence-final)
+    # -> on time (in time to/for stays), in case
+    # of absent -> absence, abstract noun + must
+    # + maintain/ensure/follow/observe -> be
+    # maintained (must maintain quality / its
+    # standard stay), in + ordinal + instant/
+    # month -> on (in 7th grade stays), enter in
+    # the + adj + place -> drop in (enter in the
+    # register stays); bn factory synonym dups.
+    _bn_pairs48e = set()
+    for _a, _b in (
+            ("শ্রমিক", "কর্মী"),
+            ("উৎপাদন", "প্রোডাকশন"),
+            ("সুপারভাইজার", "তত্ত্বাবধায়ক"),
+            ("ম্যানেজার", "ব্যবস্থাপক"),
+            ("সতর্ক", "সাবধান"),
+            ("পোশাক", "গার্মেন্টস"),
+            ("কাপড়", "ফেব্রিক"),
+            ("সুতা", "থ্রেড")):
+        _bn_pairs48e.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48e.add((_norm_bn(_b), _norm_bn(_a)))
+    _abstract48e = (
+        "quality", "safety", "discipline",
+        "cleanliness", "hygiene", "rules", "rule",
+        "order", "security", "standard",
+        "standards", "procedure", "procedures")
+    _passive48e = {
+        "maintain": "be maintained",
+        "ensure": "be ensured",
+        "follow": "be followed",
+        "observe": "be observed"}
+    _months48e = (
+        "january", "february", "march", "april",
+        "may", "june", "july", "august",
+        "september", "october", "november",
+        "december", "instant")
+    _places48e = (
+        "section", "floor", "room", "factory",
+        "office", "building", "premises", "area",
+        "department", "unit", "hall", "gate",
+        "warehouse", "store", "canteen", "line")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and nx == "time" and pv in (
+                    "come", "arrive", "reach",
+                    "report", "comes", "arrives") \
+                    and nx2 in ("", "every", "daily",
+                                "always"):
+                _flag46t(i, "on",
+                         "সময়ে আসা on time হয়; "
+                         "in time নয়।")
+            elif lw == "absent" and pv == "of" \
+                    and pv2 == "case":
+                _flag46t(i, "absence",
+                         "In case of absence হয়; "
+                         "absent নয়।")
+            elif lw in _passive48e and pv in (
+                    "must", "should", "will", "can",
+                    "shall") and pv2 in _abstract48e \
+                    and nx in ("", "at", "in", "on",
+                               "by", "strictly",
+                               "properly", "always",
+                               "first", "regularly",
+                               "carefully"):
+                _flag46t(i, _passive48e[lw],
+                         "এখানে passive হবে "
+                         "(quality must be "
+                         "maintained)।")
+            elif lw == "in" and nx in (
+                    "st", "nd", "rd", "th") \
+                    and nx2 in _months48e:
+                _flag46t(i, "on",
+                         "তারিখের আগে on হয়; "
+                         "in নয়।")
+            elif lw == "in" and pv == "enter" \
+                    and nx in ("the", "a", "an") \
+                    and (nx2 in _places48e
+                         or nx3 in _places48e):
+                _flag46t(i, "",
+                         "Enter the section হয়; "
+                         "enter in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48e
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
