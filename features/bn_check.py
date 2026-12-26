@@ -22531,7 +22531,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 # Round 41o: noun list
                                 # one of courage, loss and
                                 # hope (hope = noun here).
-                                "and", "or") and "," not in \
+                                # Round 49n: modal/to +
+                                # base verb stays (either
+                                # of the students can go).
+                                "and", "or", "can", "could",
+                                "will", "would", "shall",
+                                "should", "may", "might",
+                                "must", "to") and "," not in \
                             text[tokens[_k24 - 1][2]:
                                  tokens[_k24][1]] and not (
                             # noun slot: one of his work
@@ -50494,6 +50500,127 @@ def _teaching_23z_issues(text, tokens):
                          "the day হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49m
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+
+    # --- round 49n SMALL: there are much water ->
+    # is, either/neither + plural noun -> singular,
+    # some + singular noun + are/were/have ->
+    # plural, in a trouble -> in trouble, by a
+    # bus/train -> by bus (by a bus stop stays),
+    # in television/radio -> on (industry stays),
+    # be in phone -> on the phone (phone book
+    # stays), call me in this number -> on,
+    # at last night -> last night; bn dup pairs
+    # tree/flower/bird/sea. FP fix above: modal/to
+    # after either/one of ... + base verb clean.
+    _bn_pairs49n = set()
+    for _a, _b in (("গাছ", "ট্রি"),
+                   ("ফুল", "ফ্লাওয়ার"),
+                   ("পাখি", "বার্ড"),
+                   ("সমুদ্র", "সি")):
+        _bn_pairs49n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49n.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc49n = ("water", "money", "time", "rice",
+               "oil", "work", "information",
+               "traffic", "rain", "sugar", "salt",
+               "milk", "food", "space")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("are", "were") and pv == "there" \
+                    and nx == "much" and i+2 < len(words) \
+                    and _lw[i+2] in _unc49n:
+                _flag46t(i, "is" if lw == "are" else "was",
+                         "There is much water হয়।")
+            elif pv in ("either", "neither") \
+                    and len(lw) > 3 and lw.endswith("s") \
+                    and not lw.endswith(("ss", "us", "is")) \
+                    and lw.isalpha():
+                if lw.endswith("ies"):
+                    _sg49n = lw[:-3] + "y"
+                elif lw.endswith(("ches", "shes",
+                                  "sses", "xes")):
+                    _sg49n = lw[:-2]
+                else:
+                    _sg49n = lw[:-1]
+                _flag46t(i, _sg49n,
+                         "Either/neither-এর পর "
+                         "singular noun হয়।")
+            elif pv == "some" and lw.isalpha() \
+                    and not lw.endswith("s") \
+                    and lw not in ("one", "thing", "body",
+                                   "day", "time", "way") \
+                    and nx in ("are", "were", "have"):
+                if lw.endswith("y") and len(lw) > 1 \
+                        and lw[-2] not in "aeiou":
+                    _pl49n = lw[:-1] + "ies"
+                elif lw.endswith(("s", "x", "ch", "sh")):
+                    _pl49n = lw + "es"
+                else:
+                    _pl49n = lw + "s"
+                _flag46t(i, _pl49n,
+                         "Some students are হয়; "
+                         "plural noun বসবে।")
+            elif lw == "trouble" and pv == "a" \
+                    and pv2 == "in" and nx in (
+                        "", "with", "for", "because",
+                        "and", "but", "now", "again"):
+                _flag46t(i-1, "",
+                         "In trouble হয়; "
+                         "in a trouble নয়।")
+            elif lw in ("bus", "train", "car",
+                        "rickshaw", "boat", "plane",
+                        "launch", "tram") \
+                    and pv in ("a", "an") and pv2 == "by" \
+                    and not any(
+                        _lw[_j] in (
+                            "stood", "standing", "waited",
+                            "waiting", "sat", "sitting",
+                            "passed", "walked", "walking",
+                            "beside")
+                        for _j in range(max(0, i-5), i-2)) \
+                    and nx in ("", "to", "from", "for",
+                               "yesterday", "today",
+                               "tomorrow", "early",
+                               "late", "quickly",
+                               "slowly", "now", "then"):
+                _flag46t(i-1, "",
+                         "By bus/train হয়; "
+                         "by a bus নয়।")
+            elif lw in ("television", "radio", "tv") \
+                    and pv == "in" and nx not in (
+                        "industry", "business", "world"):
+                _flag46t(i-1, "on",
+                         "On television/radio হয়।")
+            elif lw == "phone" and pv == "in" \
+                    and pv2 in ("am", "is", "are",
+                                "was", "were") \
+                    and nx not in ("book", "directory",
+                                   "number"):
+                _flag46t(i-1, "on the",
+                         "On the phone হয়।")
+            elif lw == "number" and pv in ("this",
+                                           "that") \
+                    and pv2 == "in" and pv3 in (
+                        "me", "us", "him", "her", "them"):
+                _flag46t(i-2, "on",
+                         "Call me on this number হয়।")
+            elif lw == "night" and pv == "last" \
+                    and pv2 == "at" and nx != "s":
+                _flag46t(i-2, "",
+                         "Last night হয়; "
+                         "at last night নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49n
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

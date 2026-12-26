@@ -31797,3 +31797,62 @@ def test_round49m_personal_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "There are much water in the tank.",
+                "There were much money in the box.",
+                "Either students can go.",
+                "Neither teachers came.",
+                "Some student are absent.",
+                "He is in a trouble.",
+                "I go to the office by a bus.",
+                "She travels by a train to Dhaka.",
+                "I saw him in television.",
+                "She heard it in radio.",
+                "She is in phone now.",
+                "Call me in this number.",
+                "She came at last night.",
+                "গাছ-ট্রি বড়।",
+                "ফুল-ফ্লাওয়ার সুন্দর।",
+                "পাখি-বার্ড ডাকে।",
+                "সমুদ্র-সি বড়।"):
+            assert c.check(bad), bad
+        for good in (
+                "There is much water in the tank.",
+                "There are many people here.",
+                "There are much better ways.",
+                "Either student can go.",
+                "Neither student came.",
+                "Either of the students can go.",
+                "One of the students can go.",
+                "Each of the students will come.",
+                "Neither of them must leave.",
+                "Some students are absent.",
+                "Some student is absent.",
+                "He is in trouble.",
+                "He is in a lot of trouble.",
+                "In a trouble spot, call for help.",
+                "I go to the office by bus.",
+                "She travels by train.",
+                "By a bus stop, he waited.",
+                "He stood by a bus.",
+                "I saw him on television.",
+                "She heard it on the radio.",
+                "He works in television industry.",
+                "She is on the phone now.",
+                "She is in phone book.",
+                "Call me on this number.",
+                "She came last night.",
+                "At last, he came.",
+                "গাছ বড়।",
+                "ফুল সুন্দর।",
+                "পাখি ডাকে।",
+                "সমুদ্র বড়।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
