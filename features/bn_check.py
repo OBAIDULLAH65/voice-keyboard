@@ -43068,6 +43068,61 @@ def _teaching_23z_issues(text, tokens):
                 _flag46g(i - 1, "",
                          "বাতিল বলে গণ্য — এই ক্রমে "
                          "লিখুন।")
+    # --- round 46h SMALL: brief summary, mix together,
+    # period of time; bn অতীত ইতিহাস, বিনামূল্যে ফ্রি,
+    # সংক্ষেপে সারসংক্ষেপ, চূড়ান্ত শেষ, হঠাৎ আকস্মিক,
+    # নিয়মিত রোজ (both orders).
+    _lw46h = [x.lower() for x in words]
+    _bnw46h = [_norm_bn(x) for x in words]
+    def _flag46h(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        if lang == "en":
+            pv, lw = _lw46h[i-1], _lw46h[i]
+            if (pv, lw) in (("brief", "summary"),
+                            ("brief", "summaries")):
+                _flag46h(i - 1, "",
+                         "A summary is already brief; "
+                         "drop brief.")
+            elif pv in ("mix", "mixed", "mixing",
+                        "blend", "blended") \
+                    and lw == "together":
+                _flag46h(i, "",
+                         "Mix/blend already means put "
+                         "together; drop together.")
+            elif pv == "of" and lw == "time" and i >= 2 \
+                    and _lw46h[i-2] in ("period",
+                                        "periods"):
+                _flag46h(i, "",
+                         "period of time: drop of time "
+                         "(a period / some time).")
+                _flag46h(i - 1, "",
+                         "period of time: drop of time.")
+        elif lang == "bn":
+            _pairs46h = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("অতীত", "ইতিহাস"),
+                    ("বিনামূল্যে", "ফ্রি"),
+                    ("ফ্রি", "বিনামূল্যে"),
+                    ("সংক্ষেপে", "সারসংক্ষেপ"),
+                    ("সারসংক্ষেপ", "সংক্ষেপে"),
+                    ("চূড়ান্ত", "শেষ"),
+                    ("শেষ", "চূড়ান্ত"),
+                    ("হঠাৎ", "আকস্মিক"),
+                    ("আকস্মিক", "হঠাৎ"),
+                    ("নিয়মিত", "রোজ"),
+                    ("রোজ", "নিয়মিত"))]
+            if (_bnw46h[i-1], _bnw46h[i]) in _pairs46h:
+                _flag46h(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
