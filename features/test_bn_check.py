@@ -27422,3 +27422,73 @@ def test_round46b_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46c_newspaper_cycle10():
+    c = get_checker()
+    try:
+        for bad in (
+                "According to sources said the fire started.",
+                "Five persons were killed died in the crash.",
+                "The incident took place occurred near the market.",
+                "His condition is critical condition now.",
+                "Eyewitnesses said told reporters about it.",
+                "The fire broke out at around about 5 pm.",
+                "Approximately about fifty shops were burnt.",
+                "More than over one hundred people gathered.",
+                "In the meantime meanwhile rescue continued.",
+                "The dead body was found dead near the road.",
+                "Rescue workers recovered rescued three bodies.",
+                "Traffic was stopped halted for two hours.",
+                "A case has been filed lodged against five.",
+                "Fire service reached arrived at the spot.",
+                "People ran away fled from the scene.",
+                "He was taken took to the hospital.",
+                "She gave birth born to a baby girl.",
+                "গতকাল রাতে গত রাতে আগুন লাগে।",
+                "পুলিশ জানায় জানিয়েছে তদন্ত চলছে।",
+                "সূত্রে জানা গেছে জানা যায় আগুন লেগেছে।",
+                "দুপুর দুপুরে সভা হবে।",
+                "আনুমানিক প্রায় একশো লোক জড়ো হয়।",
+                "সকাল সকালে ঘটনাটি ঘটে।",
+                "রাত রাতে আগুন ছড়িয়ে পড়ে।",
+                "মন্ত্রী বলেছেন বলেন সাহায্য আসবে।",
+                "প্রত্যক্ষদর্শীরা জানান জানিয়েছেন আগুন দেখেছেন।",
+                "অবস্থা আশঙ্কাজনক অবস্থা বলে জানা গেছে।",
+                "ফায়ার সার্ভিস পৌঁছে পৌঁছেছে ঘটনাস্থলে।",
+                "ভবনটি ধসে পড়ে ধসে গেছে।",
+                "লোকজন পালিয়ে পালিয়ে যায়।",
+                "শিশুটি জন্ম নিয়েছে জন্মগ্রহণ করেছে।",
+                "বৃষ্টি হচ্ছে হচ্ছে সকাল থেকে।",
+                "নদীর পানি বইছে বয়ে যাচ্ছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "According to sources, the fire started.",
+                "Sources said the fire started at night.",
+                "Five people were killed in the crash.",
+                "The incident took place near the market.",
+                "His condition is critical now.",
+                "The fire broke out at about 5 pm.",
+                "About fifty shops were burnt.",
+                "More than one hundred people gathered.",
+                "Meanwhile, rescue work continued.",
+                "The body was found near the road.",
+                "A case has been filed against five people.",
+                "People fled from the scene.",
+                "She gave birth to a baby girl.",
+                "গত রাতে আগুন লাগে।",
+                "পুলিশ জানিয়েছে তদন্ত চলছে।",
+                "সূত্রে জানা গেছে আগুন লেগেছে।",
+                "প্রায় পঞ্চাশটি দোকান পুড়েছে।",
+                "আনুমানিক একশো লোক জড়ো হয়।",
+                "সকালে ঘটনাটি ঘটে।",
+                "রাতে আগুন ছড়িয়ে পড়ে।",
+                "মন্ত্রী বলেছেন সাহায্য আসবে।",
+                "অবস্থা আশঙ্কাজনক বলে জানা গেছে।",
+                "ফায়ার সার্ভিস পৌঁছেছে ঘটনাস্থলে।",
+                "ভবনটি ধসে পড়েছে।",
+                "লোকজন পালিয়ে যায়।",
+                "বৃষ্টি হচ্ছে সকাল থেকে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

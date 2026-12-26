@@ -42495,6 +42495,127 @@ def _teaching_23z_issues(text, tokens):
                         "একই অর্থ আবার বলা হয়েছে; "
                         "একটি রাখুন।")
 
+    # --- round 46c NEWSPAPER cycle10: news-register
+    # synonym-verb dup (killed died, said told,
+    # recovered rescued, filed lodged, around about,
+    # approximately about, more than over, meantime
+    # meanwhile, dead body found dead, condition is
+    # critical condition, according to sources said,
+    # took place occurred, ran away fled, gave birth
+    # born); bn reporting-verb dup (জানায় জানিয়েছে,
+    # বলেছেন বলেন, জানান জানিয়েছেন), জানা গেছে
+    # জানা যায়, আনুমানিক প্রায়, প্রায় প্রায়,
+    # সকাল সকালে, রাত রাতে, অবস্থা...অবস্থা,
+    # পৌঁছে পৌঁছেছে, ধসে পড়ে ধসে, পালিয়ে পালিয়ে,
+    # হচ্ছে হচ্ছে, জন্ম নিয়েছে জন্মগ্রহণ, বইছে বয়ে,
+    # গতকাল রাতে গত রাতে.
+    _lw46c = [x.lower() for x in words]
+    _bnw46c = [_norm_bn(x) for x in words]
+
+    def _w46c(k, i):
+        j = i + k
+        return _lw46c[j] if 0 <= j < len(words) else ""
+
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one46c(k, sug, expl, i=i):
+            if 0 <= i + k < len(tokens):
+                t = tokens[i + k]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+
+        lw = _lw46c[i]
+        if lang == "en" and i:
+            _pairs46c = (
+                ("killed", "died"), ("died", "killed"),
+                ("said", "told"), ("told", "said"),
+                ("recovered", "rescued"),
+                ("rescued", "recovered"),
+                ("stopped", "halted"),
+                ("halted", "stopped"),
+                ("filed", "lodged"), ("lodged", "filed"),
+                ("reached", "arrived"),
+                ("arrived", "reached"),
+                ("taken", "took"), ("birth", "born"),
+                ("around", "about"), ("about", "around"),
+                ("approximately", "about"),
+                ("approximately", "around"),
+                ("meantime", "meanwhile"),
+                ("meanwhile", "meantime"),
+                ("place", "occurred"),
+                ("away", "fled"), ("fled", "away"))
+            if (_w46c(-1, i), lw) in _pairs46c:
+                _one46c(0, "",
+                        "Two words say the same thing; "
+                        "keep one.")
+            elif lw == "over" and _w46c(-1, i) == "than" \
+                    and _w46c(-2, i) == "more":
+                _one46c(0, "",
+                        "Say more than, without over.")
+            elif lw == "said" and _w46c(-1, i) in (
+                    "sources", "source") \
+                    and _w46c(-2, i) == "to" \
+                    and _w46c(-3, i) == "according":
+                _one46c(0, "",
+                        "According to sources already "
+                        "reports it; drop said.")
+            elif lw == "dead" and "dead" in \
+                    _lw46c[max(0, i - 4):i] \
+                    and "body" in _lw46c[max(0, i - 4):i]:
+                _one46c(0, "",
+                        "Dead body already says it; "
+                        "drop the second dead.")
+            elif lw == "condition" and "condition" in \
+                    _lw46c[max(0, i - 3):i]:
+                _one46c(0, "",
+                        "Condition is repeated; "
+                        "keep one.")
+        elif lang == "bn" and i:
+            _bpairs46c = [tuple(_norm_bn(x) for x in p)
+                          for p in (
+                    ("জানায়", "জানিয়েছে"),
+                    ("জানিয়েছে", "জানায়"),
+                    ("জানান", "জানিয়েছেন"),
+                    ("জানিয়েছেন", "জানান"),
+                    ("বলেছেন", "বলেন"),
+                    ("বলেন", "বলেছেন"),
+                    ("বলেছে", "বলে"),
+                    ("আনুমানিক", "প্রায়"),
+                    ("সকাল", "সকালে"), ("রাত", "রাতে"),
+                    ("দুপুর", "দুপুরে"), ("বিকাল", "বিকালে"),
+                    ("সন্ধ্যা", "সন্ধ্যায়"),
+                    ("পৌঁছে", "পৌঁছেছে"),
+                    ("পৌঁছেছে", "পৌঁছে"),
+                    ("পড়ে", "ধসে"), ("বইছে", "বয়ে"))]
+            bp, bw = _bnw46c[i - 1], _bnw46c[i]
+            if (bp, bw) in _bpairs46c or (
+                    bp == bw and bw in [
+                        _norm_bn(x) for x in (
+                            "পালিয়ে",
+                            "হচ্ছে")]):
+                _one46c(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")
+            elif i >= 2 and tuple(_bnw46c[i - 2:i + 1]) \
+                    in [tuple(_norm_bn(x) for x in p)
+                        for p in (
+                    ("জানা", "গেছে", "জানা"),
+                    ("জন্ম", "নিয়েছে", "জন্মগ্রহণ"),
+                    ("অবস্থা", "আশঙ্কাজনক", "অবস্থা"))]:
+                _one46c(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")
+            elif i >= 3 and _bnw46c[i - 3:i + 1] == \
+                    [_norm_bn(x) for x in (
+                        "গতকাল", "রাতে", "গত", "রাতে")]:
+                _one46c(0, "",
+                        "গতকাল রাতে আর গত রাতে একই; "
+                        "একটি রাখুন।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
