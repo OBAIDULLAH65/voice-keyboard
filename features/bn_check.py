@@ -17661,6 +17661,10 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif not _plural and low not in _COLLECTIVE \
                     and low not in EN_UNCOUNTABLE_BASE \
                     and nlow in EN_VERBS and not _past_time \
+                    and not any(ch in text[end:nxt[1]]
+                                for ch in ".!?") \
+                    and not (nlow == "work"
+                             and low == "home") \
                     and not _pprev.endswith("ed") \
                     and not (nlow in (
                         # Round 48r FP: adjective
@@ -49473,6 +49477,107 @@ def _teaching_23z_issues(text, tokens):
                          "হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49c EDUCATION cycle14 big-writing:
+    # school/college notice + exam errors: modal
+    # present in/at -> be present (present your
+    # paper stays), Write essay/paragraph/
+    # application/letter -> a/an + noun, class
+    # room/text book/note book -> one word,
+    # exam/test held yesterday -> was held,
+    # result published yesterday -> was
+    # published (reduced-relative ...held
+    # yesterday was difficult stays); bn dup
+    # pairs shikkharthi-chhatro/chhatri,
+    # bishwabidyaloy-varsity, routine-somoy-
+    # suchi.
+    _bn_pairs49c = set()
+    for _a, _b in (("শিক্ষার্থী", "ছাত্র"),
+                   ("শিক্ষার্থী", "ছাত্রী"),
+                   ("বিশ্ববিদ্যালয়", "ভার্সিটি"),
+                   ("রুটিন", "সময়সূচি")):
+        _bn_pairs49c.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49c.add((_norm_bn(_b), _norm_bn(_a)))
+    _compound49c = {("class", "room"): "classroom",
+                    ("class", "rooms"): "classrooms",
+                    ("text", "book"): "textbook",
+                    ("text", "books"): "textbooks",
+                    ("note", "book"): "notebook",
+                    ("note", "books"): "notebooks"}
+    _write49c = {"essay": "an essay",
+                 "paragraph": "a paragraph",
+                 "application": "an application",
+                 "letter": "a letter",
+                 "story": "a story",
+                 "composition": "a composition",
+                 "summary": "a summary",
+                 "dialogue": "a dialogue"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "present" and pv in (
+                    "must", "should", "shall",
+                    "will", "can", "could", "may",
+                    "might") and nx in ("in", "at"):
+                _flag46t(i, "be present",
+                         "Must be present হয়; "
+                         "be বাদ পড়েছে।")
+            elif lw in _write49c and pv == "write" \
+                    and nx in ("of", "on", "about",
+                               "to", "for", ""):
+                _flag46t(i, _write49c[lw],
+                         "Write an essay / a "
+                         "paragraph হয়; article "
+                         "লাগবে।")
+            elif (lw, nx) in _compound49c:
+                _t2 = tokens[i+1]
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        [_compound49c[(lw, nx)]],
+                        severity="warning",
+                        explanation="এক শব্দে লেখা "
+                        "হয়: " +
+                        _compound49c[(lw, nx)] +
+                        "।"))
+            elif lw in ("held", "published",
+                        "issued", "released",
+                        "announced") and pv in (
+                    "exam", "examination", "test",
+                    "class", "meeting", "seminar",
+                    "workshop", "programme",
+                    "program", "interview",
+                    "result", "results", "notice",
+                    "list", "routine",
+                    "schedule") and nx in (
+                    "yesterday", "last") and (
+                    # sentence must end after the
+                    # time phrase, else it may be
+                    # a correct reduced relative
+                    # (the test held last Monday
+                    # was difficult)
+                    text[tokens[i+1 if nx ==
+                         "yesterday" else
+                         min(i+2, len(tokens)-1)][2]:]
+                    .lstrip()[:1] in (".", "!", "?", "")):
+                _flag46t(i, ("were " if pv in (
+                    "results",) else "was ") + lw,
+                    "The exam was held / result "
+                    "was published হয়; was "
+                    "বাদ পড়েছে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49c
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

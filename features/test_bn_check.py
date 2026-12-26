@@ -31242,3 +31242,77 @@ def test_round49b_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49c_education_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "All students must present in "
+                "class.",
+                "Candidates must present at "
+                "the centre.",
+                "Write essay of two hundred "
+                "words.",
+                "Write paragraph on your "
+                "school.",
+                "Write application to the "
+                "headmaster.",
+                "Write summary of the passage.",
+                "He entered the class room.",
+                "He bought a text book and two "
+                "note books.",
+                "The admission test held "
+                "yesterday.",
+                "The result published "
+                "yesterday.",
+                "The notice issued last week.",
+                "শিক্ষার্থী ছাত্ররা মাঠে আছে।",
+                "বিশ্ববিদ্যালয় ভার্সিটিতে ভর্তি "
+                "চলছে।",
+                "পরীক্ষার রুটিন সময়সূচি "
+                "প্রকাশিত হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "All students must be present "
+                "in class.",
+                "You should present your paper "
+                "tomorrow.",
+                "Please present your findings "
+                "in class.",
+                "Write an essay of two hundred "
+                "words.",
+                "Write a paragraph on your "
+                "school.",
+                "Write essay writing tips for "
+                "students.",
+                "He entered the classroom.",
+                "He bought a textbook and two "
+                "notebooks.",
+                "The admission test was held "
+                "yesterday.",
+                "The test held last Monday was "
+                "difficult.",
+                "The result published "
+                "yesterday shows improvement.",
+                "Do your homework.",
+                "Write an essay. Bring your "
+                "notebook.",
+                "Notice: All students must be "
+                "present in class by nine. The "
+                "examination will be held "
+                "tomorrow. Write an essay of "
+                "two hundred words in your "
+                "notebook. Bring your textbook "
+                "to the classroom.",
+                "শিক্ষার্থীরা মাঠে আছে।",
+                "বিশ্ববিদ্যালয়ে ভর্তি চলছে।",
+                "বিজ্ঞপ্তি: সকল শিক্ষার্থীকে "
+                "সকাল নয়টার মধ্যে উপস্থিত "
+                "থাকতে হবে। আগামীকাল পরীক্ষা "
+                "অনুষ্ঠিত হবে। পরীক্ষার "
+                "সময়সূচি প্রকাশিত হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
