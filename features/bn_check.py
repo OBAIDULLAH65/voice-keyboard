@@ -45643,6 +45643,60 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47m business cycle12: en reply
+    # back->reply, comprising of->comprising
+    # (comprised of stays), inclusive/exclusive
+    # with->of, placed an order to person->with
+    # (gave an order to him stays); bn business
+    # synonym dup pairs (idiomatic byabsa-banijjo
+    # excluded).
+    _bn_pairs47m = set()
+    for _a, _b in (
+            ("পণ্য", "মালামাল"), ("লাভ", "মুনাফা"),
+            ("ক্ষতি", "লোকসান"), ("ক্রয়", "কেনা"),
+            ("বিক্রয়", "বেচা"), ("ক্রেতা", "খরিদদার"),
+            ("দোকান", "বিপণি"), ("সরবরাহ", "যোগান")):
+        _bn_pairs47m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47m.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        if lang == "en":
+            if lw == "back" and pv in (
+                    "reply", "replied", "replies",
+                    "replying"):
+                _flag46t(i, "",
+                         "Reply মানেই উত্তর ফেরত; "
+                         "reply back নয়।")
+            elif lw == "of" and pv == "comprising":
+                _flag46t(i, "",
+                         "Comprising VAT হয়; "
+                         "comprising of নয় "
+                         "(comprised of ঠিক)।")
+            elif lw == "with" and pv in (
+                    "inclusive", "exclusive"):
+                _flag46t(i, "of",
+                         "Inclusive/exclusive of "
+                         "হয়; with নয়।")
+            elif lw == "to" and pv == "order" \
+                    and pv2 in ("an", "the", "a") \
+                    and pv3 in ("placed", "place",
+                                "places", "placing") \
+                    and nx in ("you", "him", "her",
+                               "them", "us", "me"):
+                _flag46t(i, "with",
+                         "Placed an order with "
+                         "you হয়; order to you নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47m
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

@@ -29156,3 +29156,46 @@ def test_round47l_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47m_business_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please reply back soon.",
+                "He replied back yesterday.",
+                "The price is comprising of VAT.",
+                "The quotation comprising of delivery charges.",
+                "Price is inclusive with VAT.",
+                "Price is exclusive with tax.",
+                "We placed an order to you yesterday.",
+                "They placed the order to him.",
+                "পণ্য মালামাল পাঠানো হলো।",
+                "লাভ মুনাফা হয়েছে।",
+                "ক্ষতি লোকসান হয়েছে।",
+                "ক্রয় কেনা শেষ।",
+                "বিক্রয় বেচা শেষ।",
+                "ক্রেতা খরিদদার এসেছে।",
+                "দোকান বিপণি খোলা আছে।",
+                "সরবরাহ যোগান ঠিক আছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please reply soon.",
+                "He replied yesterday.",
+                "The price comprises VAT.",
+                "A committee comprising five members met.",
+                "Price is inclusive of VAT.",
+                "Price is exclusive of tax.",
+                "We placed an order with you yesterday.",
+                "He gave an order to him.",
+                "He came to buy goods.",
+                "পণ্য পাঠানো হলো।",
+                "লাভ হয়েছে।",
+                "ক্ষতি হয়েছে।",
+                "ক্রেতা এসেছে।",
+                "দোকান খোলা আছে।",
+                "ব্যবসা বাণিজ্য ভালো চলছে।",
+                "আমদানি রপ্তানি বেড়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
