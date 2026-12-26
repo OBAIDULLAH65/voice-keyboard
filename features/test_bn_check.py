@@ -29012,3 +29012,44 @@ def test_round47i_factory_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please avail of the offer.",
+                "He availed of the leave.",
+                "She is good in English.",
+                "He is bad in mathematics.",
+                "Each of the boys are present.",
+                "One of my friends are here.",
+                "বাতাস সমীরণ বইছে।",
+                "চোখ লোচন জ্বলছে।",
+                "শত্রু রিপু দমন করো।",
+                "পথ সড়ক ধরে চলো।",
+                "নদী সরিতা বয়ে যায়।",
+                "পাহাড় গিরি উঁচু।",
+                "পাখি বিহগ উড়ে যায়।",
+                "সমীরণে বাতাসে ঠান্ডা।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please avail yourself of the offer.",
+                "He availed himself of the chance.",
+                "She is good in bed.",
+                "He is good in health now.",
+                "They acted in good faith.",
+                "He is one of those who are honest.",
+                "Those who are honest win.",
+                "One of those who were present left.",
+                "Each of the boys is present.",
+                "বাতাস বইছে।",
+                "সমীরণ বইছে।",
+                "আনন সুন্দর।",
+                "বক্ষ প্রশস্ত।",
+                "আলয় শান্ত।",
+                "চোখ জ্বলছে।",
+                "সড়ক ধরে চলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

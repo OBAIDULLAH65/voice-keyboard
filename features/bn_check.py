@@ -15919,7 +15919,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # token too far and let the FP through.
                 _plow in ("good", "bad") and low == "in"
                 and nlow in (
-                    "the", "a", "an", "this", "that")) and not (
+                    # round 47j: good/bad in bed/health/
+                    # faith/shape/spirits are idioms.
+                    "the", "a", "an", "this", "that",
+                    "bed", "health", "faith", "shape",
+                    "spirits")) and not (
                 _plow == "married" and low == "with" and not (
                     idx >= 2 and tokens[idx - 2][0].lower() in (
                         "is", "was", "are", "were", "get",
@@ -17171,9 +17175,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 and nlow in ("the", "these", "those", "my",
                              "your", "his", "her", "their"):
             # each of the boys have -> has (verb after the noun)
+            # round 47j: one of those who are -- the verb
+            # belongs to the relative clause (those), skip.
             after = tokens[idx + 3] if idx + 3 < len(tokens) else None
             if after is not None and after[0].lower() in (
-                    "have", "are", "were"):
+                    "have", "are", "were") and tokens[
+                    idx + 2][0].lower() not in (
+                    "who", "that", "which"):
                 fix = {"have": "has", "are": "is",
                        "were": "was"}[after[0].lower()]
                 issues.append(_issue(after[1], after[2], after[0],
@@ -17641,7 +17649,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "quantity", "one", "each", "either", "neither",
                 "result", "effect", "cause", "part") and not (
                 _plow == "number" and idx >= 2
-                and tokens[idx - 2][0].lower() == "a"):
+                and tokens[idx - 2][0].lower() == "a") and not (
+                # round 47j: one of those who are -- relative
+                # clause verb agrees with those, not one.
+                idx + 2 < len(tokens) and tokens[
+                    idx + 2][0].lower() in (
+                    "who", "that", "which")):
             # verb sits after the of-noun (of the boys are /
             # of items are / of my friends are)
             for _j in (idx + 2, idx + 3):
@@ -20088,7 +20101,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and _nl23 not in (
                         "morning", "evening", "afternoon", "night",
                         "week", "month", "year", "time", "day",
-                        "one", "way") \
+                        "one", "way",
+                        # round 47j: those who/that are is a
+                        # relative clause, not a determiner.
+                        "who", "that", "which") \
                     and _nl23 not in EN_UNCOUNTABLE_BASE \
                     and not _nl23.endswith("'s") \
                     and _nl23 not in EN_VERB_3SG:
@@ -45449,6 +45465,39 @@ def _teaching_23z_issues(text, tokens):
                          "in নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs47i
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47j small: en avail of->avail yourself
+    # of (reflexive needed; avail yourself/himself of
+    # stays); bn synonym dup pairs; আনন/বক্ষ/আলয় in
+    # bn_extra (were spelling FP). FP fixes above:
+    # good/bad in bed/health/faith, those who are.
+    _bn_pairs47j = set()
+    for _a, _b in (
+            ("বাতাস", "সমীরণ"), ("চোখ", "লোচন"),
+            ("শত্রু", "রিপু"), ("পথ", "সড়ক"),
+            ("নদী", "সরিতা"), ("পাহাড়", "গিরি"),
+            ("পাখি", "বিহগ")):
+        _bn_pairs47j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47j.add((_norm_bn(_b), _norm_bn(_a)))
+    _avail47j = {"avail": "avail yourself",
+                 "avails": "avails himself",
+                 "availed": "availed himself",
+                 "availing": "availing himself"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in _avail47j and nx == "of" and pv != "no":
+                _flag46t(i, _avail47j[lw],
+                         "Avail yourself of হয়; "
+                         "শুধু avail of নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47j
                 for _x in _forms47i(_bnw[i-1])
                 for _y in _forms47i(_bnw[i])):
             _flag46t(i, "",
