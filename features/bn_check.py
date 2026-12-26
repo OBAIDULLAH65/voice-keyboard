@@ -48858,6 +48858,69 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 48u religious cycle13 big-writing:
+    # en pray namaz->offer, do dua->make dua,
+    # zakat to poor->the poor (sentence-final),
+    # god fearing/religious minded hyphen,
+    # pray in mosque->in the mosque,
+    # bless you a->bless you with a.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lw in ("namaz", "salat", "salah") and pv in (
+                "pray", "prays", "prayed", "praying"):
+            _flag46t(i - 1, {
+                "pray": "offer", "prays": "offers",
+                "prayed": "offered",
+                "praying": "offering"}[pv],
+                "Offer namaz হয়; pray namaz নয়।")
+        elif lw == "dua" and pv in (
+                "do", "does", "did", "doing"):
+            _flag46t(i - 1, {
+                "do": "make", "does": "makes",
+                "did": "made", "doing": "making"}[pv],
+                "Make dua হয়; do dua নয়।")
+        elif lw == "poor" and pv == "to" \
+                and not nx and any(
+                    _lw[j] in ("zakat", "zakah")
+                    for j in range(max(0, i - 4), i)):
+            _flag46t(i, "the poor",
+                     "Zakat to the poor হয়।")
+        elif lw == "god" and nx == "fearing" \
+                and "-" not in text[en:tokens[i+1][1]]:
+            _flag46t(i, "God-fearing",
+                     "God-fearing hyphen দিয়ে হয়।")
+        elif lw == "fearing" and pv == "god" \
+                and "-" not in text[tokens[i-1][2]:st]:
+            _flag46t(i, "",
+                     "God-fearing hyphen দিয়ে হয়।")
+        elif lw == "religious" and nx == "minded" \
+                and "-" not in text[en:tokens[i+1][1]]:
+            _flag46t(i, "religious-minded",
+                     "Religious-minded hyphen "
+                     "দিয়ে হয়।")
+        elif lw == "minded" and pv == "religious" \
+                and "-" not in text[tokens[i-1][2]:st]:
+            _flag46t(i, "",
+                     "Religious-minded hyphen "
+                     "দিয়ে হয়।")
+        elif lw == "mosque" and pv == "in" \
+                and i > 1 and _lw[i-2] in (
+                    "pray", "prays", "prayed",
+                    "praying", "go", "goes", "went"):
+            _flag46t(i, "the mosque",
+                     "Pray in the mosque হয়।")
+        elif lw in ("a", "an") and pv in (
+                "you", "him", "her", "them",
+                "us", "me") and i > 1 and _lw[i-2] in (
+                    "bless", "blesses", "blessed"):
+            _flag46t(i, "with " + lw,
+                     "Bless you with a long "
+                     "life হয়; with বাদ পড়েছে।")
+
     return issues
 
 

@@ -30857,3 +30857,46 @@ def test_round48t_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48u_religious_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "We pray namaz five times a day.",
+                "He prayed salat at dawn.",
+                "Please do dua for my mother.",
+                "She did dua for us.",
+                "Give zakat to poor.",
+                "He is a god fearing man.",
+                "She is religious minded.",
+                "We pray in mosque every Friday.",
+                "May Allah bless you a long life.",
+                "May Allah bless him a healthy "
+                "life."):
+            assert c.check(bad), bad
+        for good in (
+                "We offer namaz five times a day.",
+                "Please make dua for my mother.",
+                "Give zakat to the poor.",
+                "Give zakat to poor people.",
+                "He is a God-fearing man.",
+                "She is religious-minded.",
+                "We pray in the mosque every "
+                "Friday.",
+                "May Allah bless you with a "
+                "long life.",
+                "May Allah bless you and your "
+                "family with good health and "
+                "peace. Please keep us in your "
+                "prayers during this holy month.",
+                "আসসালামু আলাইকুম, আগামী "
+                "শুক্রবার জুমার নামাজের পর "
+                "মসজিদে ওয়াজ মাহফিল অনুষ্ঠিত "
+                "হবে। সকল মুসল্লিকে যথাসময়ে "
+                "উপস্থিত থাকার জন্য অনুরোধ "
+                "করা হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
