@@ -47813,7 +47813,10 @@ def _teaching_23z_issues(text, tokens):
                          "In spite of... হয়; but "
                          "বাড়তি।")
             elif lw == "so" and _lw[0] in (
-                    "as", "since") and i > 2:
+                    "as", "since") and i > 2 and nx not in (
+                    "does", "did", "is", "are", "was",
+                    "were", "has", "have", "can",
+                    "could", "will", "would", "do"):
                 _flag46t(i, "",
                          "As he was ill, he stayed "
                          "হয়; so বাড়তি।")
@@ -47828,7 +47831,13 @@ def _teaching_23z_issues(text, tokens):
                         and i > 1 and _lw[i-2] in (
                             "solved", "did", "wrote",
                             "finished", "completed",
-                            "answered"))):
+                            "answered"))
+                    or (not nx and any(
+                        _lw[j] in ("did", "answered",
+                                   "solved", "wrote",
+                                   "finished",
+                                   "completed", "read")
+                        for j in range(max(0, i-3), i)))):
                 _flag46t(i, _adv48i[lw],
                          "Answered correctly হয়; "
                          "correct নয়।")
@@ -47919,6 +47928,68 @@ def _teaching_23z_issues(text, tokens):
                          "Subject to tax হয়; of নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48k newspaper cycle13 big-writing:
+    # en succumbed of->to, sent to morgue->the
+    # morgue, said/spoke/announced in a press
+    # conference/briefing->at (said in a statement
+    # stays), declared brought dead->brought in,
+    # fire fighters->firefighters, set fire on->to
+    # (set the bus on fire stays); bn newspaper
+    # synonym dups.
+    _bn_pairs48k = set()
+    for _a, _b in (
+            ("সাংবাদিক", "রিপোর্টার"),
+            ("দুর্ঘটনা", "অ্যাকসিডেন্ট"),
+            ("ঘটনা", "ইনসিডেন্ট"),
+            ("তথ্য", "ইনফরমেশন"),
+            ("খবর", "নিউজ"), ("পাঠক", "রিডার"),
+            ("ছবি", "ফটো")):
+        _bn_pairs48k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48k.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "of" and pv in (
+                    "succumbed", "succumb",
+                    "succumbs", "succumbing"):
+                _flag46t(i, "to",
+                         "Succumbed to injuries হয়; "
+                         "of নয়।")
+            elif lw == "morgue" and pv == "to":
+                _flag46t(i, "the morgue",
+                         "Sent to the morgue হয়।")
+            elif lw == "in" and nx in ("a", "the") \
+                    and i+2 < len(words) and \
+                    _lw[i+2] in ("press", "briefing") \
+                    and any(_lw[j] in (
+                        "said", "spoke", "announced",
+                        "declared", "told")
+                        for j in range(max(0, i-4), i)):
+                _flag46t(i, "at",
+                         "Said at a press conference "
+                         "হয়; in নয়।")
+            elif lw == "dead" and pv == "brought":
+                _flag46t(i-1, "brought in",
+                         "Brought in dead হয়।")
+            elif lw == "fighters" and pv == "fire":
+                _flag46t(i-1, "firefighters",
+                         "Firefighters এক শব্দ।")
+                _flag46t(i, "",
+                         "Firefighters এক শব্দ।")
+            elif lw == "on" and pv == "fire" and i > 1 \
+                    and _lw[i-2] == "set":
+                _flag46t(i, "to",
+                         "Set fire to the bus হয়; "
+                         "on নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48k
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

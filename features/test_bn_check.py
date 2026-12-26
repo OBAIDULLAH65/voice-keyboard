@@ -30322,3 +30322,55 @@ def test_round48j_small_adj_prep():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48k_newspaper_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "She succumbed of her injuries.",
+                "The body was sent to morgue for "
+                "autopsy.",
+                "The minister said in a press "
+                "conference that prices would fall.",
+                "Doctors declared him brought dead.",
+                "Fire fighters doused the fire.",
+                "Miscreants set fire on the bus.",
+                "সাংবাদিক রিপোর্টার এসেছেন।",
+                "দুর্ঘটনা অ্যাকসিডেন্ট ঘটেছে।",
+                "ঘটনা ইনসিডেন্ট ঘটেছে।",
+                "তথ্য ইনফরমেশন পাওয়া গেছে।",
+                "খবর নিউজ প্রকাশিত হয়েছে।",
+                "পাঠক রিডার পড়েন।",
+                "ছবি ফটো ছাপা হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "She succumbed to her injuries.",
+                "The body was sent to the morgue for "
+                "autopsy.",
+                "The minister said at a press "
+                "conference that prices would fall.",
+                "He said in a statement that prices "
+                "would fall.",
+                "Doctors declared him brought in "
+                "dead.",
+                "Firefighters doused the fire.",
+                "They set the bus on fire.",
+                "They set fire to the bus.",
+                "Two people were killed and five "
+                "injured when a bus collided with a "
+                "truck on the highway early today, "
+                "police said. The injured were taken "
+                "to hospital, where doctors said "
+                "their condition was stable.",
+                "সাংবাদিক এসেছেন।",
+                "দুর্ঘটনা ঘটেছে।",
+                "খবর প্রকাশিত হয়েছে।",
+                "ছবি ছাপা হয়েছে।",
+                "ঢাকায় আজ সকালে সড়ক দুর্ঘটনায় দুজন "
+                "নিহত ও পাঁচজন আহত হয়েছেন বলে পুলিশ "
+                "জানিয়েছে। আহতদের হাসপাতালে নেওয়া "
+                "হয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
