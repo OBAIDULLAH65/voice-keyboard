@@ -33498,8 +33498,10 @@ def _bn_en_extra_issues(text, tokens):
             _span(0, 1, "of the morning",
                   "early hours of the morning হয়।")
         if low in ("rushed", "shifted", "taken") \
-                and _n(1) == "in" and _n(2) in (
-                "hospital", "the"):
+                and _n(1) == "in" and (
+                _n(2) == "hospital" or (
+                    _n(2) == "the" and
+                    _n(3) == "hospital")):
             _one(1, "to", "rushed to hospital হয়।")
         if low == "case" and i == 0 and _n(1) == "was" \
                 and _n(2) == "filed":
@@ -43890,6 +43892,125 @@ def _teaching_23z_issues(text, tokens):
                 _flag46n(i, "",
                          "আনন্দের সাথে মানেই আনন্দিত "
                          "হয়ে; একটি রাখুন।")
+    # --- round 46o FACTORY cycle11 big-writing:
+    # en wear gloves in both hands -> on, as per
+    # as, prior permission beforehand, supervise/
+    # monitor/oversee over, today/yesterday itself;
+    # bn somoy moto jothasomoye, badhyotamulok
+    # abosshok, agam purbei, gonno bibechito,
+    # shakkhor soi, sotorkota sabdhane, nij nij
+    # ... nije, janano jachchhe janano hochchhe,
+    # kora hobe dewa trailing, ra-subject + kora
+    # nishedh -> der form.
+    _lw46o = [x.lower() for x in words]
+    _bnw46o = [_norm_bn(x) for x in words]
+    def _flag46o(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en":
+            lw = _lw46o[i]
+            pv = _lw46o[i-1] if i else ""
+            nx = _lw46o[i+1] if i+1 < len(words) else ""
+            if lw == "in" and pv in (
+                    "gloves", "glove") and nx in (
+                    "both", "each"):
+                _flag46o(i, "on",
+                         "Wear gloves on both hands.")
+            elif lw == "as" and pv == "per" and \
+                    i >= 2 and _lw46o[i-2] == "as":
+                _flag46o(i, "",
+                         "As per policy; drop the "
+                         "second as.")
+            elif lw == "beforehand" and \
+                    "prior" in _lw46o[max(0, i-3):i]:
+                _flag46o(i, "",
+                         "Prior permission already "
+                         "means beforehand; drop one.")
+            elif lw == "over" and pv in (
+                    "supervise", "supervises",
+                    "monitor", "monitors",
+                    "oversee", "oversees"):
+                _flag46o(i, "",
+                         "Supervise the workers; "
+                         "over is extra.")
+            elif lw == "itself" and pv in (
+                    "today", "yesterday",
+                    "tomorrow"):
+                _flag46o(i, "",
+                         "Today is enough; drop "
+                         "itself.")
+        elif lang == "bn" and i:
+            _pv46o, _cur46o = _bnw46o[i-1], _bnw46o[i]
+            _pairs46o = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("সময়মতো", "যথাসময়ে"),
+                    ("যথাসময়ে", "সময়মতো"),
+                    ("বাধ্যতামূলক", "আবশ্যক"),
+                    ("আবশ্যক", "বাধ্যতামূলক"),
+                    ("আগাম", "পূর্বেই"),
+                    ("আগাম", "পূর্বে"),
+                    ("গণ্য", "বিবেচিত"),
+                    ("বিবেচিত", "গণ্য"))]
+            _sent46o = _bnw46o[max(0, i-11):i+1]
+            def _has46o(*seq):
+                q = [_norm_bn(x) for x in seq]
+                return any(_sent46o[k:k+len(q)] == q
+                           for k in range(
+                               len(_sent46o)-len(q)+1))
+            if (_pv46o, _cur46o) in _pairs46o:
+                _flag46o(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif _cur46o == _norm_bn("বিবেচিত") and \
+                    _has46o("গণ্য"):
+                _flag46o(i, "",
+                         "গণ্য হবে বললেই শেষ; বিবেচিত "
+                         "বাড়তি।")
+            elif _cur46o == _norm_bn("সই") and \
+                    _has46o("স্বাক্ষর"):
+                _flag46o(i, "",
+                         "স্বাক্ষর মানেই সই; একটি রাখুন।")
+            elif _cur46o == _norm_bn("সাবধানে") and \
+                    _has46o("সতর্কতা"):
+                _flag46o(i, "",
+                         "সতর্কতা অবলম্বন মানেই সাবধানে; "
+                         "একটি রাখুন।")
+            elif _cur46o == _norm_bn("নিজে") and \
+                    _has46o("নিজ", "নিজ"):
+                _flag46o(i, "",
+                         "নিজ নিজ থাকলে শেষে নিজে "
+                         "বাড়তি।")
+            elif _cur46o == _norm_bn("হচ্ছে") and \
+                    _pv46o == _norm_bn("জানানো") and \
+                    _has46o("জানানো", "যাচ্ছে"):
+                _flag46o(i - 1, "",
+                         "জানানো যাচ্ছে একবারই বলুন।")
+                _flag46o(i, "",
+                         "জানানো যাচ্ছে একবারই বলুন।")
+            elif _cur46o in (_norm_bn("দেওয়া"),
+                             _norm_bn("প্রদান")) and \
+                    _pv46o == _norm_bn("হবে") and \
+                    _has46o("করা", "হবে"):
+                _flag46o(i, "",
+                         "করা হবে বললেই শেষ; বাড়তি "
+                         "শব্দ বাদ দিন।")
+            elif _cur46o == _norm_bn("নিষেধ") and \
+                    _pv46o == _norm_bn("করা"):
+                for j in range(i - 1):
+                    _wj = words[j]
+                    if _wj.endswith("রা") and \
+                            len(_wj) > 3 and _wj not in ("সারা","ধারা","চারা","হারা") and \
+                            tokens[j][3] == "bn":
+                        _flag46o(
+                            j, _wj[:-2] + "দের",
+                            "করা নিষেধ-এর আগে কর্তায় "
+                            "দের বসে।")
+                        break
     return issues
 
 

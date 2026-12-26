@@ -28197,3 +28197,52 @@ def test_round46n_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round46o_factory_cycle11():
+    c = get_checker()
+    try:
+        for bad in (
+                "All workers must wear gloves in both hands.",
+                "Overtime will be paid as per as the policy.",
+                "Do not leave without prior permission beforehand.",
+                "Supervisors will supervise over the workers.",
+                "Send the report today itself.",
+                "সবাইকে সময়মতো যথাসময়ে উপস্থিত থাকতে হবে।",
+                "হেলমেট পরা বাধ্যতামূলক আবশ্যক।",
+                "ছুটির জন্য আগাম পূর্বেই আবেদন করুন।",
+                "সিদ্ধান্ত চূড়ান্ত বলে গণ্য হবে বিবেচিত।",
+                "হাজিরা খাতায় স্বাক্ষর করে সই করুন।",
+                "সতর্কতা অবলম্বন করে সাবধানে কাজ করুন।",
+                "প্রত্যেকে নিজ নিজ কার্ড আনুন নিজে।",
+                "জানানো যাচ্ছে যে জানানো হচ্ছে সভা রবিবার।",
+                "বেতন প্রদান করা হবে দেওয়া।",
+                "শ্রমিকরা এখানে ধূমপান করা নিষেধ।",
+                # fresh variants
+                "Wages are paid as per as the agreement.",
+                "Guards will monitor over the gate.",
+                "যথাসময়ে সময়মতো হাজির হোন।",
+                "আবশ্যক বাধ্যতামূলক মাস্ক পরুন।",
+                "ছাত্ররা এখানে খেলা করা নিষেধ।"):
+            assert c.check(bad), bad
+        for good in (
+                "All workers must wear gloves on both hands.",
+                "Overtime will be paid as per the policy.",
+                "Do not leave without prior permission.",
+                "Supervisors will supervise the workers.",
+                "Send the report today.",
+                "Attendance will be taken in the morning.",
+                "He was taken to the hospital.",
+                "সবাইকে সময়মতো উপস্থিত থাকতে হবে।",
+                "হেলমেট পরা বাধ্যতামূলক।",
+                "ছুটির জন্য আগাম আবেদন করুন।",
+                "হাজিরা খাতায় স্বাক্ষর করুন।",
+                "সাবধানে কাজ করুন।",
+                "প্রত্যেকে নিজ নিজ কার্ড আনুন।",
+                "জানানো যাচ্ছে যে সভা রবিবার।",
+                "বেতন প্রদান করা হবে।",
+                "শ্রমিকদের এখানে ধূমপান করা নিষেধ।",
+                "সারা কারখানায় ধূমপান করা নিষেধ।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
