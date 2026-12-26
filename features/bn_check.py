@@ -43123,6 +43123,209 @@ def _teaching_23z_issues(text, tokens):
                 _flag46h(i, "",
                          "একই অর্থ আবার বলা হয়েছে; "
                          "একটি রাখুন।")
+    # --- round 46i MEDICAL cycle10 big-writing:
+    # prescription/hospital notice/health-awareness
+    # register bn+en. thrice in a day, suffering from
+    # with, advised him for rest, blood pressure
+    # problem, baby child, heart attack disease, spoon
+    # full, after every meal daily, visit to the doctor,
+    # 120 by 80, morning and night, doctor advice /
+    # doctor's advise, after eating food, out of reach
+    # from, away from the reach of, recovered back,
+    # cured from, pregnant with child, hygiene
+    # cleanliness, use/wear mask, outside home; bn
+    # অপারেশন সার্জারি, ডাক্তার চিকিৎসক, সেবন গ্রহণ,
+    # trailing জ্বর নিয়ে / রক্তের / আক্রান্ত রোগী /
+    # চাপ / খাবার / শিশুদের / হাত dups.
+    _lw46i = [x.lower() for x in words]
+    _bnw46i = [_norm_bn(x) for x in words]
+    def _flag46i(idx, sug, expl):
+        t = tokens[idx]
+        if not any(x.start == t[1] for x in issues):
+            issues.append(_issue(
+                t[1], t[2], text[t[1]:t[2]],
+                "grammar", t[3], [sug],
+                severity="warning", explanation=expl))
+    for _m46i in re.finditer(
+            r"\b\d{2,3}\s+(by)\s+\d{2,3}\b", text):
+        if not any(x.start == _m46i.start(1)
+                   for x in issues):
+            issues.append(_issue(
+                _m46i.start(1), _m46i.end(1), "by",
+                "grammar", "en", ["over"],
+                severity="warning",
+                explanation="blood pressure 120 "
+                            "over 80."))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if not i:
+            continue
+        if lang == "en":
+            pv, lw = _lw46i[i-1], _lw46i[i]
+            nx = _lw46i[i+1] if i + 1 < len(tokens) else ""
+            if pv in ("once", "twice", "thrice") \
+                    and lw == "in" and nx == "a":
+                _flag46i(i, "", "twice/thrice a day.")
+            elif pv == "from" and lw == "with" and i >= 2 \
+                    and _lw46i[i-2].startswith("suffer"):
+                _flag46i(i, "",
+                         "suffering from a cold.")
+            elif pv == "for" and lw in (
+                    "complete", "bed", "rest") \
+                    and i >= 3 and _lw46i[i-3] in (
+                    "advised", "advise", "advises") \
+                    and _lw46i[i-2] in (
+                    "him", "her", "them", "me", "us",
+                    "you", "patient"):
+                _flag46i(i - 1, "",
+                         "advised him complete rest.")
+            elif pv == "pressure" and lw == "problem" \
+                    and i >= 2 and _lw46i[i-2] == "blood":
+                _flag46i(i, "",
+                         "high blood pressure; drop "
+                         "problem.")
+            elif pv == "baby" and lw == "child":
+                _flag46i(i, "", "a baby; drop child.")
+            elif pv == "attack" and lw == "disease" \
+                    and i >= 2 and _lw46i[i-2] in (
+                    "heart", "asthma", "panic"):
+                _flag46i(i, "",
+                         "heart attack; drop disease.")
+            elif pv == "spoon" and lw == "full":
+                _flag46i(i - 1, "spoonful",
+                         "one spoonful.")
+                _flag46i(i, "", "one spoonful.")
+            elif lw == "daily" and any(
+                    _lw46i[j] == "every"
+                    and _lw46i[j+1] == "meal"
+                    for j in range(max(0, i-4), i-1)):
+                _flag46i(i, "",
+                         "after every meal already "
+                         "says daily.")
+            elif pv in ("visit", "visited", "visiting",
+                        "visits") and lw == "to" \
+                    and not (i >= 2 and _lw46i[i-2] in
+                             ("a", "an", "the", "this",
+                              "that", "his", "her",
+                              "my", "your", "their")) \
+                    and nx in ("the", "a", "an", "his",
+                               "her", "my"):
+                _flag46i(i, "",
+                         "visit the doctor (no to).")
+            elif lw == "by" and pv.isdigit() \
+                    and nx.isdigit():
+                _flag46i(i, "over",
+                         "blood pressure 120 over 80.")
+            elif pv == "and" and lw == "night" \
+                    and i >= 4 and _lw46i[i-4] == "in" \
+                    and _lw46i[i-3] == "the" \
+                    and _lw46i[i-2] == "morning" \
+                    and any(_lw46i[j] == "morning"
+                            for j in range(
+                                max(0, i-6), i)):
+                _flag46i(i, "at night",
+                         "in the morning and at night.")
+            elif pv == "doctor" and lw == "advice":
+                _flag46i(i - 1, "doctor's",
+                         "doctor's advice.")
+            elif pv in ("doctor's", "doctors") \
+                    and lw == "advise":
+                _flag46i(i, "advice",
+                         "doctor's advice (noun).")
+            elif pv == "eating" and lw == "food" \
+                    and i >= 2 and _lw46i[i-2] in (
+                    "after", "before"):
+                _flag46i(i, "",
+                         "after eating; drop food.")
+            elif pv == "reach" and lw == "from":
+                _flag46i(i, "of",
+                         "out of reach of children.")
+            elif pv == "the" and lw == "reach" \
+                    and nx == "of" and i >= 3 \
+                    and _lw46i[i-3] == "away" \
+                    and _lw46i[i-2] == "from":
+                _flag46i(i - 1, "",
+                         "keep away from children.")
+                _flag46i(i, "",
+                         "keep away from children.")
+            elif pv in ("recovered", "recover",
+                        "recovering", "recovers") \
+                    and lw == "back":
+                _flag46i(i, "",
+                         "recovered; drop back.")
+            elif pv == "cured" and lw == "from":
+                _flag46i(i, "of", "cured of a disease.")
+            elif pv == "with" and lw in ("child",
+                                         "baby") \
+                    and i >= 2 and _lw46i[i-2] == \
+                    "pregnant":
+                _flag46i(i - 1, "", "pregnant.")
+                _flag46i(i, "", "pregnant.")
+            elif (pv, lw) in (("hygiene",
+                                "cleanliness"),
+                               ("cleanliness",
+                                "hygiene")):
+                _flag46i(i, "",
+                         "hygiene already means "
+                         "cleanliness; keep one.")
+            elif pv in ("use", "using", "wear",
+                        "wearing", "wears", "uses") \
+                    and lw in ("mask", "masks"):
+                _flag46i(i, "a " + lw,
+                         "use/wear a mask.")
+            elif pv == "outside" and lw == "home":
+                _flag46i(i, "",
+                         "going outside; drop home.")
+        elif lang == "bn":
+            _pairs46i = [tuple(_norm_bn(x) for x in q)
+                         for q in (
+                    ("অপারেশন", "সার্জারি"),
+                    ("সার্জারি", "অপারেশন"),
+                    ("ডাক্তার", "চিকিৎসক"),
+                    ("চিকিৎসক", "ডাক্তার"),
+                    ("সেবন", "গ্রহণ"))]
+            if (_bnw46i[i-1], _bnw46i[i]) in _pairs46i:
+                _flag46i(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            _last46i = i == len(tokens) - 1
+            _bn46i = _bnw46i[i]
+            _earlier46i = set(_bnw46i[:i])
+            if _last46i and _bn46i == _norm_bn("নিয়ে") \
+                    and _bnw46i[i-1] == _norm_bn("জ্বর") \
+                    and _norm_bn("জ্বরে") in _earlier46i:
+                _flag46i(i - 1, "",
+                         "জ্বরে ভুগছেন; শেষে জ্বর নিয়ে "
+                         "আবার নয়।")
+                _flag46i(i, "",
+                         "জ্বরে ভুগছেন; শেষে জ্বর নিয়ে "
+                         "আবার নয়।")
+            elif _last46i and _bn46i in (
+                    _norm_bn("রক্তের"),
+                    _norm_bn("খাবার"),
+                    _norm_bn("শিশুদের"),
+                    _norm_bn("হাত")) \
+                    and _bn46i.rstrip("ের") in \
+                    _earlier46i or (_last46i and _bn46i
+                    in (_norm_bn("খাবার"),
+                        _norm_bn("শিশুদের"),
+                        _norm_bn("হাত"))
+                    and _bn46i in _earlier46i):
+                _flag46i(i, "",
+                         "একই শব্দ শেষে আবার বলা "
+                         "হয়েছে; একটি রাখুন।")
+            elif _last46i and _bn46i == _norm_bn(
+                    "রোগী") and _bnw46i[i-1] == \
+                    _norm_bn("আক্রান্ত") and \
+                    _norm_bn("রোগে") in _earlier46i:
+                _flag46i(i, "",
+                         "রোগে আক্রান্ত; শেষে রোগী "
+                         "আবার নয়।")
+            elif _last46i and _bn46i == _norm_bn(
+                    "চাপ") and _norm_bn(
+                    "রক্তচাপের") in _earlier46i:
+                _flag46i(i, "",
+                         "রক্তচাপের কথা আগেই আছে; "
+                         "শেষে চাপ আবার নয়।")
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
