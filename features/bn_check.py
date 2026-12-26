@@ -48155,6 +48155,99 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48n small: en agreement — more
+    # than one + plural noun->singular (more than
+    # one of the students stays), pair of X
+    # are/were->is/was (pairs of shoes are
+    # stays), half/most/some/all/none of the +
+    # plural + is/was->are/were and + uncountable
+    # + are/were->is/was, either...or the/a +
+    # singular + were/are->was/is; bn dup pairs
+    # kaj-kormo/bhoy-dor/shatru-boiri.
+    _bn_pairs48n = set()
+    for _a, _b in (
+            ("কাজ", "কর্ম"), ("ভয়", "ডর"),
+            ("শত্রু", "বৈরী")):
+        _bn_pairs48n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48n.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc48n = ("money", "work", "water", "rice",
+               "information", "advice", "furniture",
+               "food", "time", "land", "traffic",
+               "equipment", "luggage", "homework",
+               "knowledge", "music", "bread",
+               "sugar", "salt", "milk", "oil")
+    def _plural48n(x):
+        return (len(x) > 3 and x.endswith("s")
+                and not x.endswith(("ss", "us", "is"))
+                and x not in ("species", "series",
+                              "means", "news",
+                              "physics", "mathematics",
+                              "economics", "politics"))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        if lang == "en":
+            if _plural48n(lw) and i > 2 \
+                    and _lw[i-1] == "one" \
+                    and _lw[i-2] == "than" \
+                    and _lw[i-3] == "more":
+                _sing = lw[:-3] + "y" \
+                    if lw.endswith("ies") else \
+                    lw[:-2] if lw.endswith(
+                        ("ses", "xes", "zes",
+                         "ches", "shes")) else lw[:-1]
+                _flag46t(i, _sing,
+                         "More than one student হয়; "
+                         "one-এর পরে একবচন।")
+            elif lw in ("are", "were") and i > 2 \
+                    and _lw[i-2] == "of" \
+                    and _lw[i-3] == "pair":
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "A pair of shoes is হয়; "
+                         "pair একবচন।")
+            elif lw in ("is", "was") and i > 3 \
+                    and _lw[i-3] == "of" \
+                    and _lw[i-4] in (
+                        "half", "most", "some",
+                        "all") and (
+                        _plural48n(_lw[i-1])
+                        or _lw[i-1] == "them"):
+                _flag46t(i, "are" if lw == "is"
+                         else "were",
+                         "Half/most of the students "
+                         "are হয়।")
+            elif lw in ("are", "were") and i > 3 \
+                    and _lw[i-3] == "of" \
+                    and _lw[i-4] in (
+                        "half", "most", "some",
+                        "all", "none") \
+                    and _lw[i-1] in _unc48n:
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "Half/most of the money is "
+                         "হয়।")
+            elif lw in ("are", "were") and i > 2 \
+                    and _lw[i-2] in ("the", "a", "an") \
+                    and not _plural48n(_lw[i-1]) \
+                    and _lw[i-1] not in _unc48n \
+                    and any(_lw[j] == "either"
+                            for j in range(
+                                max(0, i-8), i)) \
+                    and any(_lw[j] == "or"
+                            for j in range(
+                                max(0, i-4), i)):
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "Either the students or the "
+                         "teacher was হয়; কাছের "
+                         "noun অনুযায়ী verb।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48n
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

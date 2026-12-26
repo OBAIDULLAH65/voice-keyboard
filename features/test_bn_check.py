@@ -30470,3 +30470,47 @@ def test_round48m_book_cycle13():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "More than one students came.",
+                "More than one teachers agreed.",
+                "This pair of shoes are new.",
+                "A pair of glasses were on the "
+                "table.",
+                "Half of the students is absent.",
+                "Most of the students is present.",
+                "Some of the boys was late.",
+                "All of the money are spent.",
+                "None of the work are done.",
+                "Half of the rice were cooked.",
+                "Either the students or the "
+                "teacher were present.",
+                "Either the boys or the girl are "
+                "late.",
+                "কাজ কর্ম শেষ।", "ভয় ডর পেয়ো না।",
+                "শত্রু বৈরী দূরে।"):
+            assert c.check(bad), bad
+        for good in (
+                "More than one student came.",
+                "More than one of the students "
+                "came.",
+                "This pair of shoes is new.",
+                "Pairs of shoes are sold here.",
+                "Half of the students are absent.",
+                "Most of the work is done.",
+                "All of the money is spent.",
+                "None of the students was absent.",
+                "Either the students or the "
+                "teacher was present.",
+                "Either the teacher or the "
+                "students are present.",
+                "কাজ শেষ।", "কর্ম শেষ।",
+                "কাজকর্ম শেষ।", "ভয় পেয়ো না।",
+                "শত্রু দূরে।", "বৈরী দূরে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
