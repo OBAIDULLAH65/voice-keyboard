@@ -44401,6 +44401,114 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          "মাঝেমধ্যে আর মাঝে মাঝে "
                          "একই অর্থ; একটি রাখুন।")
+    # --- round 46u EDUCATION cycle11 big-writing ---
+    _refl46u = {"themselves": "them",
+                "himself": "him", "herself": "her",
+                "yourself": "you",
+                "yourselves": "you",
+                "myself": "me", "ourselves": "us"}
+    _bn_tail46u = {
+        _norm_bn(x) for x in (
+            "অংশ", "পড়ি", "সভাপতি", "খেলা",
+            "প্রকাশ", "শেখালেন", "পাস",
+            "প্রতিষ্ঠা", "পেয়েছেন", "আরম্ভ")}
+    _bn_stem46u = {
+        _norm_bn(x) for x in (
+            "অংশগ্রহণ", "পড়াশোনা",
+            "সভাপতিত্ব", "খেলাধুলা",
+            "প্রকাশিত", "পড়ালেন",
+            "উত্তীর্ণ", "প্রতিষ্ঠিত",
+            "অধিকার", "শুরু")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in _refl46u and pv == "with" and any(
+                    x in ("bring", "take", "carry")
+                    for x in _lw[:i]):
+                _flag46t(i, _refl46u[lw],
+                         "Bring it with you/them, "
+                         "not with yourself/themselves.")
+            elif lw == "into" and pv in (
+                    "admitted", "admission") and \
+                    (nx in ("class", "college",
+                            "university", "school")
+                     or (nx == "the" and i+2 < len(words)
+                         and _lw[i+2] in (
+                             "college", "university",
+                             "school", "institute"))):
+                _flag46t(i, "to",
+                         "Admitted to a college.")
+            elif lw == "words" and nx == "limit":
+                _flag46t(i, "word",
+                         "Word limit, not words limit.")
+            elif lw == "in" and pv == "preside":
+                _flag46t(i, "over",
+                         "Preside over a meeting.")
+            elif lw == "room" and pv == "hall":
+                _flag46t(i, "",
+                         "Examination hall; room is "
+                         "extra.")
+            elif lw in ("return", "submit") and pv in (
+                    "must", "should", "shall",
+                    "will", "can") and nx in (
+                    "within", "by", "before"):
+                _flag46t(i, "be " + lw + "ed"
+                         if lw == "return"
+                         else "be submitted",
+                         "Books must be returned / "
+                         "assignment be submitted.")
+            elif lw == "standard" and i >= 2 and \
+                    _lw[i-2] == "class":
+                _flag46t(i, "",
+                         "Class ten; standard is "
+                         "extra.")
+            elif (lw, pv) in (("finished",
+                               "completed"),
+                              ("completed",
+                               "finished"),
+                              ("lecture", "speech"),
+                              ("speech", "lecture"),
+                              ("field", "ground"),
+                              ("ground", "field"),
+                              ("held", "taken"),
+                              ("taken", "held")):
+                _flag46t(i, "",
+                         "Same thing said twice; "
+                         "keep one word.")
+            elif lw in ("short", "brief", "long") \
+                    and pv == "write" and nx in (
+                    "note", "essay", "paragraph",
+                    "composition"):
+                _flag46t(i, "a " + lw,
+                         "Write a short note.")
+            elif lw == "since" and pv in (
+                    "established", "founded") and \
+                    i >= 2 and _lw[i-2] in (
+                        "was", "were", "is", "are"):
+                _flag46t(i, "in",
+                         "Established in 1990.")
+            elif lw == "in" and nx in (
+                    "exam", "examination") and any(
+                    x == "bring" for x in _lw[:i]):
+                _flag46t(i, "into the",
+                         "Bring phones into the "
+                         "exam hall (better: do "
+                         "not bring them).")
+        elif lang == "bn":
+            bw = _bnw[i]
+            if bw in _bn_tail46u and any(
+                    x in _bn_stem46u
+                    for x in _bnw[max(0, i-4):i]):
+                _flag46t(i, "",
+                         "একই কথা দুবার; শেষের "
+                         "অংশটি বাদ দিন।")
+            elif bw == _norm_bn("বইটি") and i and \
+                    _bnw[i-1] == _norm_bn("পাঠ্যবইয়ের"):
+                _flag46t(i, "",
+                         "পাঠ্যবইয়ের বইটি নয়; "
+                         "পাঠ্যবইটি।")
     return issues
 
 
