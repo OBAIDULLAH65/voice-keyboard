@@ -32476,3 +32476,58 @@ def test_round50b_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50c_legal_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is suspected for theft.",
+                "She was suspected for the murder.",
+                "He was involved with the murder.",
+                "They were involved with a robbery.",
+                "The court fined him of five "
+                "thousand taka.",
+                "He paid fine to the court.",
+                "He claimed compensation from of "
+                "the company.",
+                "He filed a complain at the "
+                "police station.",
+                "The police took the complain.",
+                "The case will be hear tomorrow.",
+                "He was under the custody of "
+                "police.",
+                "He gave his witness yesterday.",
+                "রায়-জাজমেন্ট ঘোষণা হলো।",
+                "হলফনামা-এফিডেভিট জমা দিলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is suspected of theft.",
+                "He was suspected for years.",
+                "He was involved in the murder.",
+                "He is involved with a charity.",
+                "The court fined him five "
+                "thousand taka.",
+                "He paid a fine to the court.",
+                "He filed a complaint at the "
+                "police station.",
+                "He will complain to the police.",
+                "The case will be heard tomorrow.",
+                "He is in police custody.",
+                "He gave his evidence yesterday.",
+                "He gave his witness statement.",
+                "রায় ঘোষণা হলো।",
+                "হলফনামা জমা দিলেন।",
+                "Legal notice: You are hereby "
+                "requested to pay the dues within "
+                "fifteen days. Failing this, legal "
+                "action will be taken against you "
+                "without further notice.",
+                "আইনি নোটিশ: আপনাকে পনেরো দিনের "
+                "মধ্যে বকেয়া পরিশোধ করতে অনুরোধ "
+                "করা হলো। অন্যথায় আপনার বিরুদ্ধে "
+                "আইনি ব্যবস্থা নেওয়া হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
