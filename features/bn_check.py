@@ -16437,7 +16437,11 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low == "by" and nlow in (
                 "my", "your", "his", "her", "our", "their") \
                 and idx + 2 < len(tokens) and tokens[
-                    idx + 2][0].lower() == "own":
+                    idx + 2][0].lower() == "own" and (
+                    idx + 3 >= len(tokens) or tokens[
+                        idx + 3][0].lower() in (
+                        "yesterday", "today", "tomorrow",
+                        "now", "then", "and", "but")):
             issues.append(_issue(
                 start, end, w, "preposition", "en", ["on"],
                 severity="warning"))
@@ -52561,6 +52565,141 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 50n small: lest + do/does not /
+    # will; in the board -> on; sat in the
+    # chair / on the armchair; object in the
+    # table -> on (values in the table stays);
+    # go to somewhere/everywhere drop to;
+    # superlative + noun + of the class/school
+    # -> in; comparative of the two -> the
+    # comparative; linking verb + adverb at
+    # end (feel badly, smells sweetly) -> adj
+    # (feel badly about, looked badly injured
+    # stay); bn dup ground pair. FP fix:
+    # by her own car clean (by-own end only).
+    _bn_pairs50n = set()
+    for _a, _b in (("মাটি", "গ্রাউন্ড"),):
+        _bn_pairs50n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50n.add((_norm_bn(_b), _norm_bn(_a)))
+    _super50n = ("best", "tallest", "smartest",
+                 "brightest", "strongest", "fastest",
+                 "youngest", "oldest", "richest",
+                 "poorest", "happiest", "busiest",
+                 "weakest", "cleverest", "greatest")
+    _comp50n = ("taller", "shorter", "older",
+                "younger", "better", "worse",
+                "bigger", "smaller", "faster",
+                "slower", "stronger", "weaker",
+                "richer", "poorer", "happier",
+                "smarter", "brighter", "cleverer")
+    _link50n = ("feel", "feels", "felt", "look",
+                "looks", "looked", "smell", "smells",
+                "smelled", "taste", "tastes",
+                "tasted", "appear", "appears",
+                "appeared", "seem", "seems",
+                "seemed", "sound", "sounds",
+                "sounded")
+    _adv50n = {"badly": "bad", "sadly": "sad",
+               "sweetly": "sweet",
+               "deliciously": "delicious",
+               "happily": "happy", "nicely": "nice",
+               "beautifully": "beautiful",
+               "tiredly": "tired", "hungrily": "hungry"}
+    _obj50n = ("book", "cup", "glass", "plate",
+               "pen", "key", "keys", "phone",
+               "bag", "file", "box", "bottle",
+               "notebook", "register")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "lest" and nx in (
+                    "you", "he", "she", "we", "they",
+                    "i", "it") and nx2 in (
+                    "do", "does") and nx3 == "not":
+                _t1, _t2 = tokens[i+2], tokens[i+3]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en", [""],
+                        severity="warning",
+                        explanation="Lest you fall "
+                        "হয়; do not বসে না।"))
+            elif lw == "lest" and nx in (
+                    "you", "he", "she", "we", "they",
+                    "i", "it") and nx2 == "will":
+                _flag46t(i+2, "should",
+                         "Lest he should fall হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "board" and nx3 in (
+                        "", "of", "and", "but"):
+                _flag46t(i, "on",
+                         "On the board হয়; in নয়।")
+            elif lw in ("sat", "sits", "sitting",
+                        "sit") and nx == "in" \
+                    and nx2 in ("the", "a", "an") \
+                    and nx3 == "chair":
+                _flag46t(i+1, "on",
+                         "Sat on the chair হয়।")
+            elif lw in ("sat", "sits", "sitting",
+                        "sit") and nx == "on" \
+                    and nx2 in ("the", "a", "an") \
+                    and nx3 == "armchair":
+                _flag46t(i+1, "in",
+                         "Sat in the armchair হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "table" and nx3 in (
+                        "", "and", "but", "today") \
+                    and any(_x in _obj50n for _x in
+                            _lw[max(0, i-4):i]):
+                _flag46t(i, "on",
+                         "On the table হয়; in নয়।")
+            elif lw in ("go", "goes", "went", "going",
+                        "come", "comes", "came") \
+                    and nx == "to" and nx2 in (
+                        "somewhere", "anywhere",
+                        "everywhere", "nowhere") \
+                    and nx3 in ("", "today",
+                                "tomorrow", "now",
+                                "and", "but"):
+                _flag46t(i+1, "",
+                         "Go somewhere হয়; to নয়।")
+            elif lw in _super50n and nx not in (
+                    "", "of") and nx2 == "of" \
+                    and nx3 == "the" and nx4 in (
+                        "class", "school", "college",
+                        "university"):
+                _flag46t(i+2, "in",
+                         "Best student in the class "
+                         "হয়; of নয়।")
+            elif lw in _comp50n and nx == "of" \
+                    and nx2 == "the" and nx3 == "two" \
+                    and pv in ("is", "are", "was",
+                               "were"):
+                _flag46t(i, "the " + lw,
+                         "The taller of the two হয়।")
+            elif lw in _link50n and nx in _adv50n \
+                    and nx2 in ("", "today", "now",
+                                "and", "but", "in",
+                                "on", "at", "when"):
+                _flag46t(i+1, _adv50n[nx],
+                         "Feel/look/smell + adjective "
+                         "হয় (feel bad, smells "
+                         "sweet)।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50n
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 

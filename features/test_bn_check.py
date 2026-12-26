@@ -32996,3 +32996,69 @@ def test_round50m_factory_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Lest you do not fall, hold tight.",
+                "Lest he does not miss the train, hurry.",
+                "Lest she will fall, hold her hand.",
+                "She is in the board.",
+                "He was appointed in the board of directors.",
+                "He sat in the chair.",
+                "They sat in a chair near the door.",
+                "She sat on the armchair.",
+                "The book is in the table.",
+                "Put the cup in the table.",
+                "She is going to somewhere.",
+                "He went to everywhere.",
+                "He is the best student of the class.",
+                "She is the tallest girl of the school.",
+                "She is taller of the two.",
+                "He is older of the two.",
+                "I feel badly today.",
+                "She smells sweetly.",
+                "The soup tastes deliciously.",
+                "He seems happily.",
+                "মাটি-গ্রাউন্ড খুঁড়ুন।",
+                "গ্রাউন্ড-মাটি খুঁড়ুন।",
+                "Do it by your own."):
+            assert c.check(bad), bad
+        for good in (
+                "Lest he should fall, hold him.",
+                "Take care lest you fall.",
+                "He is on the board.",
+                "She wrote it on the board.",
+                "He is in the board room.",
+                "The names are in the board list.",
+                "He sat on the chair.",
+                "He is in the chair at the meeting.",
+                "She sat in the armchair.",
+                "The book is on the table.",
+                "The values are in the table.",
+                "Keep the keys in the table drawer.",
+                "She is going somewhere.",
+                "He went everywhere.",
+                "He is the best student in the class.",
+                "He is top of the class.",
+                "She is the best of the group.",
+                "She is the taller of the two.",
+                "He is taller than his brother.",
+                "I feel bad today.",
+                "I feel badly about it.",
+                "He looked badly injured.",
+                "She smells sweet.",
+                "The soup tastes delicious.",
+                "She appeared sad.",
+                "He feels strongly about it.",
+                "She came by her own car.",
+                "He paid by his own money.",
+                "Do it on your own.",
+                "He did it by himself.",
+                "মাটি খুঁড়ুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
