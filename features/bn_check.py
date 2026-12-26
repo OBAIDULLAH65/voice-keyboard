@@ -42733,6 +42733,129 @@ def _teaching_23z_issues(text, tokens):
                         "একই অর্থ আবার বলা হয়েছে; "
                         "একটি রাখুন।")
 
+    # --- round 46e BOOK cycle10: literary redundant
+    # pairs fully completely, sad tone of voice, main
+    # protagonist hero, in total together, by heart
+    # memorized, famous well-known, true real, books of
+    # poems poetry, biography life story, staged on the
+    # stage, everywhere all places, children kids; bn
+    # মারা গেলেন মৃত্যুবরণ, বিভক্ত ভাগ করা, বাস্তবসম্মত
+    # বাস্তব, সত্য বাস্তব, একদা এক সময়ে, মঞ্চে মঞ্চস্থ,
+    # জীবনী জীবনকাহিনি, প্রধান নায়ক চরিত্র, মুখস্থ মনে
+    # মনে, অনুভূতি আবেগ, কবিতার বই কাব্যগ্রন্থ.
+    _lw46e = [x.lower() for x in words]
+    _bnw46e = [_norm_bn(x) for x in words]
+
+    def _w46e(k, i):
+        j = i + k
+        return _lw46e[j] if 0 <= j < len(words) else ""
+
+    for i, (w, st, en, lang) in enumerate(tokens):
+        def _one46e(k, sug, expl, i=i):
+            if 0 <= i + k < len(tokens):
+                t = tokens[i + k]
+                if not any(x.start == t[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t[1], t[2], text[t[1]:t[2]],
+                        "grammar", t[3], [sug],
+                        severity="warning",
+                        explanation=expl))
+
+        lw = _lw46e[i]
+        if lang == "en":
+            _epairs46e = (
+                ("fully", "completely"),
+                ("completely", "fully"),
+                ("famous", "well-known"),
+                ("well-known", "famous"),
+                ("true", "real"), ("real", "true"),
+                ("children", "kids"),
+                ("kids", "children"),
+                ("everywhere", "all"))
+            if i and (_w46e(-1, i), lw) in _epairs46e:
+                _one46e(0, "",
+                        "This says the same thing "
+                        "twice; keep one.")
+            elif lw == "well" and _w46e(-1, i) == \
+                    "famous":
+                _one46e(0, "",
+                        "Famous already means "
+                        "well-known; keep one.")
+            elif lw == "famous" and _w46e(-1, i) == \
+                    "known" and _w46e(-2, i) == "well":
+                _one46e(0, "",
+                        "Well-known already means "
+                        "famous; keep one.")
+            elif lw == "voice" and _w46e(-1, i) == "of" \
+                    and _w46e(-2, i) == "tone":
+                _one46e(-1, "",
+                        "Tone already means tone of "
+                        "voice here; drop of voice.")
+                _one46e(0, "", "Drop of voice.")
+            elif lw == "hero" and _w46e(-1, i) == \
+                    "protagonist":
+                _one46e(0, "",
+                        "The protagonist is already "
+                        "the hero; drop hero.")
+            elif lw == "together" and _w46e(-1, i) == \
+                    "total" and _w46e(-2, i) == "in":
+                _one46e(0, "",
+                        "In total already says it; "
+                        "drop together.")
+            elif lw == "memorized" and _w46e(-1, i) == \
+                    "heart" and _w46e(-2, i) == "by":
+                _one46e(0, "",
+                        "By heart already means "
+                        "memorized; drop memorized.")
+            elif lw == "poetry" and _w46e(-1, i) in \
+                    ("poems", "poem"):
+                _one46e(0, "",
+                        "Poems already means poetry; "
+                        "keep one.")
+            elif lw == "story" and _w46e(-1, i) == \
+                    "life" and _w46e(-2, i) == \
+                    "biography":
+                _one46e(-1, "",
+                        "A biography is already a "
+                        "life story; drop life story.")
+                _one46e(0, "", "Drop life story.")
+            elif lw == "stage" and _w46e(-1, i) == \
+                    "the" and _w46e(-2, i) == "on" \
+                    and _w46e(-3, i) == "staged":
+                _one46e(-2, "",
+                        "Staged already means on "
+                        "the stage; drop on the stage.")
+                _one46e(-1, "", "Drop on the stage.")
+                _one46e(0, "", "Drop on the stage.")
+        elif lang == "bn" and i:
+            _bpairs46e = [tuple(_norm_bn(x) for x in p)
+                          for p in (
+                    ("বাস্তবসম্মত", "বাস্তব"),
+                    ("সত্য", "বাস্তব"), ("বাস্তব", "সত্য"),
+                    ("মঞ্চে", "মঞ্চস্থ"),
+                    ("জীবনী", "জীবনকাহিনি"),
+                    ("জীবনকাহিনি", "জীবনী"),
+                    ("অনুভূতি", "আবেগ"),
+                    ("আবেগ", "অনুভূতি"))]
+            bp, bw = _bnw46e[i - 1], _bnw46e[i]
+            if (bp, bw) in _bpairs46e:
+                _one46e(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")
+            elif i >= 2 and tuple(_bnw46e[i - 2:i + 1]) \
+                    in [tuple(_norm_bn(x) for x in p)
+                        for p in (
+                    ("মারা", "গেলেন", "মৃত্যুবরণ"),
+                    ("বিভক্ত", "ভাগ", "করা"),
+                    ("একদা", "এক", "সময়ে"),
+                    ("প্রধান", "নায়ক", "চরিত্র"),
+                    ("মুখস্থ", "মনে", "মনে"),
+                    ("কবিতার", "বই", "কাব্যগ্রন্থ"))]:
+                _one46e(0, "",
+                        "একই অর্থ আবার বলা হয়েছে; "
+                        "একটি রাখুন।")
+
     # bn trailing-dup FP guard: a repeated final word
     # after . ? ! । is a new sentence, not a dup.
     _keep44w = []
