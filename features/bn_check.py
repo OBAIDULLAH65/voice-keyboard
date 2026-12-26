@@ -51478,6 +51478,131 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 50a book/literature cycle15: died
+    # in a young age -> at, at young age -> at a,
+    # in the beginning of the story/novel/book/
+    # chapter/film/play/poem/tale -> at (in the
+    # beginning alone / of the year stay), in a
+    # rainy/dark/cold... morning/afternoon/
+    # evening/night -> on (in a single night, in
+    # the morning stay), fell/is in love to ->
+    # with (a letter in love to her stays), said
+    # with low voice -> in a low voice (with a
+    # trembling voice stays), there was lived ->
+    # there lived, lived happy ever after ->
+    # happily, moral from the story -> of,
+    # inspired from -> by, famous by -> for,
+    # considered as -> drop as (regarded as
+    # stays). bn dup ছন্দ-রিদম/চরিত্র-ক্যারেক্টার/
+    # অধ্যায়-চ্যাপ্টার/প্রচ্ছদ-কভার.
+    _bn_pairs50a = set()
+    for _a, _b in (("ছন্দ", "রিদম"),
+                   ("চরিত্র", "ক্যারেক্টার"),
+                   ("অধ্যায়", "চ্যাপ্টার"),
+                   ("প্রচ্ছদ", "কভার")):
+        _bn_pairs50a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50a.add((_norm_bn(_b), _norm_bn(_a)))
+    _daypart50a = ("morning", "afternoon",
+                   "evening", "night")
+    _dayadj50a = (
+        "rainy", "dark", "cold", "hot", "warm",
+        "sunny", "bright", "stormy", "foggy",
+        "snowy", "windy", "beautiful", "lovely",
+        "quiet", "silent", "moonlit", "winter",
+        "summer", "spring", "autumn", "cloudy",
+        "clear", "cool", "frosty", "misty")
+    _voiceadj50a = (
+        "low", "soft", "loud", "gentle", "quiet",
+        "trembling", "calm", "firm", "weak",
+        "deep", "sweet", "harsh", "slow")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        cap = w[:1].isupper()
+        if lang == "en":
+            if lw == "in" and nx in ("a", "an") \
+                    and nx2 in ("young", "tender",
+                                "early") \
+                    and nx3 == "age":
+                _flag46t(i, "At" if cap else "at",
+                         "At a young age হয়।")
+            elif lw == "at" and nx in (
+                    "young", "tender", "early") \
+                    and nx2 == "age":
+                _flag46t(i+1, "a " + nx,
+                         "At a young age হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "beginning" \
+                    and nx3 == "of" and nx4 == "the":
+                _n5 = _lw[i+5] if i+5 < len(words) \
+                    else ""
+                if _n5 in ("story", "novel", "book",
+                           "chapter", "film", "play",
+                           "poem", "tale"):
+                    _flag46t(i, "At" if cap else "at",
+                             "At the beginning of "
+                             "the story হয়।")
+            elif lw == "in" and nx in ("a", "an") \
+                    and nx2 in _dayadj50a and (
+                        nx3 in _daypart50a
+                        or (nx3 in _dayadj50a
+                            and nx4 in _daypart50a)):
+                _flag46t(i, "On" if cap else "on",
+                         "On a rainy night হয়।")
+            elif lw == "love" and pv == "in" \
+                    and nx == "to" and i >= 2 \
+                    and _lw[i-2] in (
+                        "fall", "fell", "falls",
+                        "falling", "is", "was", "are",
+                        "were", "be", "been", "am"):
+                _flag46t(i+1, "with",
+                         "In love with হয়।")
+            elif lw == "with" and nx in _voiceadj50a \
+                    and nx2 == "voice" and pv in (
+                        "said", "spoke", "whispered",
+                        "cried", "replied", "asked",
+                        "answered", "murmured"):
+                _flag46t(i, "in a",
+                         "In a low voice হয়।")
+            elif lw == "was" and pv == "there" \
+                    and nx in ("lived", "stood",
+                               "sat", "lay", "came"):
+                _flag46t(i, "",
+                         "There lived a king হয়; "
+                         "was বাড়তি।")
+            elif lw == "happy" and pv == "lived" \
+                    and nx == "ever" \
+                    and nx2 == "after":
+                _flag46t(i, "happily",
+                         "Lived happily ever "
+                         "after হয়।")
+            elif lw == "moral" and nx == "from" \
+                    and nx2 in ("the", "this",
+                                "that"):
+                _flag46t(i+1, "of",
+                         "The moral of the story "
+                         "হয়।")
+            elif lw == "from" and pv == "inspired":
+                _flag46t(i, "by",
+                         "Inspired by হয়।")
+            elif lw == "by" and pv == "famous":
+                _flag46t(i, "for",
+                         "Famous for হয়।")
+            elif lw == "as" and pv == "considered":
+                _flag46t(i, "",
+                         "Considered a poet হয়; "
+                         "as বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

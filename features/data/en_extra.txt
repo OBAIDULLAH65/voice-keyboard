@@ -909,3 +909,6 @@ salah
 # 49y newspaper cycle15 (correct hartal/waterlogging FP)
 hartal
 waterlogging
+# 50a book cycle15 (correct axe FP)
+axe
+axes

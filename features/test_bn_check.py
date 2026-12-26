@@ -32363,3 +32363,83 @@ def test_round49z_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50a_book_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He died in a young age.",
+                "She passed away in an early age.",
+                "He died at young age.",
+                "In the beginning of the story, "
+                "a king lived in a village.",
+                "In a rainy night, she left home.",
+                "In a cold winter morning, "
+                "he set out.",
+                "He fell in love to her.",
+                "He is in love to her.",
+                "She whispered with soft voice.",
+                "Once upon a time, there was "
+                "lived a king.",
+                "They lived happy ever after.",
+                "The moral from the story is "
+                "clear.",
+                "The novel was inspired from a "
+                "folk tale.",
+                "He is famous by his novels.",
+                "He is considered as a great "
+                "poet.",
+                "ছন্দ-রিদম মিলেছে।",
+                "অধ্যায়-চ্যাপ্টার শেষ।",
+                "প্রচ্ছদ-কভার সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "He died at a young age.",
+                "At the beginning of the story, "
+                "a king lived in a village.",
+                "In the beginning, there was "
+                "silence.",
+                "In the beginning of the year, "
+                "prices rose.",
+                "On a rainy night, she left "
+                "home.",
+                "In a single night, everything "
+                "changed.",
+                "In the morning, she left.",
+                "He fell in love with her.",
+                "A letter in love to her was "
+                "found.",
+                "She whispered in a soft voice.",
+                "He spoke with a trembling "
+                "voice.",
+                "Once upon a time, there lived "
+                "a king.",
+                "There was a tall tree by the "
+                "river.",
+                "They lived happily ever after.",
+                "The moral of the story is "
+                "clear.",
+                "The novel was inspired by a "
+                "folk tale.",
+                "He is famous for his novels.",
+                "He is considered a great poet.",
+                "He is regarded as a great poet.",
+                "ছন্দ মিলেছে।",
+                "অধ্যায় শেষ।",
+                "Once upon a time, there lived "
+                "a poor woodcutter in a small "
+                "village. On a cold winter "
+                "morning, he went to the forest. "
+                "In the end, his honesty brings "
+                "him happiness, and he lives "
+                "happily ever after.",
+                "উপন্যাসটির শুরুতে নায়ক গ্রামে "
+                "ফিরে আসে। এক বর্ষার রাতে সে "
+                "পুরোনো বাড়িতে আশ্রয় নেয়। "
+                "গল্পের শেষে সে সত্য জানতে "
+                "পারে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
