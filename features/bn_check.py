@@ -47587,6 +47587,101 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48g business cycle13 big-writing:
+    # en regarding to -> drop to, made/paid/
+    # delivered by + number + days/weeks -> within
+    # (by 30 June / by 30 workers stay), after +
+    # base verb (confirm/receive/approve...) ->
+    # noun (after confirmation; after confirming
+    # your order stays), bulk order sentence-final
+    # -> orders (bulk order discount stays),
+    # quotation of + number -> for (quotation of
+    # the company stays), sentence-initial Hope
+    # you -> We hope (Hope springs / Hope to hear
+    # stay); bn business synonym dups.
+    _bn_pairs48g = set()
+    for _a, _b in (
+            ("বিক্রেতা", "বিক্রয়কারী"),
+            ("পণ্য", "দ্রব্য"), ("ক্রেতা", "খরিদদার"),
+            ("চুক্তি", "এগ্রিমেন্ট"),
+            ("আমদানি", "ইমপোর্ট"),
+            ("রপ্তানি", "এক্সপোর্ট"),
+            ("গুদাম", "ওয়্যারহাউস"),
+            ("চালান", "ইনভয়েস")):
+        _bn_pairs48g.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48g.add((_norm_bn(_b), _norm_bn(_a)))
+    _numwords48g = (
+        "two", "three", "four", "five", "six",
+        "seven", "eight", "nine", "ten", "fifteen",
+        "twenty", "thirty", "forty", "fifty",
+        "sixty", "ninety")
+    _after_noun48g = {
+        "confirm": "confirmation",
+        "receive": "receipt", "approve": "approval",
+        "complete": "completion",
+        "deliver": "delivery", "pay": "payment",
+        "ship": "shipment", "sign": "signing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "to" and pv == "regarding":
+                _flag46t(i, "",
+                         "Regarding the price হয়; "
+                         "regarding to নয়।")
+            elif lw == "by" and pv in (
+                    "made", "paid", "delivered",
+                    "completed", "settled", "shipped",
+                    "payment") and (
+                    (nx in ("days", "weeks", "months",
+                            "hours") and i + 1
+                     < len(tokens) and any(
+                         ch.isdigit() for ch in
+                         text[en:tokens[i+1][1]]))
+                    or (nx in _numwords48g and nx2
+                        in ("days", "weeks",
+                            "months", "hours"))):
+                _flag46t(i, "within",
+                         "সময়ের মধ্যে within 30 "
+                         "days হয়; by নয়।")
+            elif lw in _after_noun48g \
+                    and pv == "after" \
+                    and nx in ("", "of"):
+                _flag46t(i, _after_noun48g[lw],
+                         "After confirmation হয়; "
+                         "after confirm নয়।")
+            elif lw == "order" and pv == "bulk" \
+                    and nx in ("", "is", "was",
+                               "will", "only"):
+                _flag46t(i, "orders",
+                         "Bulk orders হয়; bulk "
+                         "order নয়।")
+            elif lw == "of" and pv == "quotation" \
+                    and i + 1 < len(tokens) and any(
+                        ch.isdigit() for ch in
+                        text[en:tokens[i+1][1]]):
+                _flag46t(i, "for",
+                         "Quotation for 500 shirts "
+                         "হয়; of নয়।")
+            elif lw == "hope" and nx in (
+                    "you", "he", "she", "they",
+                    "we", "it") and (
+                    i == 0 or text[:st].rstrip()
+                    .endswith((".", "!", "?"))):
+                _flag46t(i, "We hope"
+                         if w[:1].isupper()
+                         else "we hope",
+                         "ব্যবসায়িক চিঠিতে We hope "
+                         "you... হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

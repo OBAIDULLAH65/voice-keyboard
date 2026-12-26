@@ -892,3 +892,5 @@ namaz
 # 48f small (correct plural FP)
 memoranda
 foci
+# 48g business cycle13 (correct abbreviation FP)
+pcs

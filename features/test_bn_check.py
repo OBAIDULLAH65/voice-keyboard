@@ -30133,3 +30133,54 @@ def test_round48f_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48g_business_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "Regarding to your proposal, we agree.",
+                "Payment will be made by 30 days.",
+                "Delivery will be completed by ten days.",
+                "We will start after approve of the sample.",
+                "After receive of payment we ship.",
+                "Price is lower for bulk order.",
+                "Send quotation of 2000 pieces.",
+                "Hope you will accept our offer.",
+                "আমদানি ইমপোর্ট বেড়েছে।",
+                "রপ্তানি এক্সপোর্ট কমেছে।",
+                "গুদাম ওয়্যারহাউস বড়।",
+                "চালান ইনভয়েস পাঠান।",
+                "Dear Sir, Regarding to your enquiry, "
+                "please send quotation of 1000 shirts. "
+                "Payment will be made by 15 days after "
+                "confirm. Hope you will consider bulk "
+                "order. Yours faithfully, Manager"):
+            assert c.check(bad), bad
+        for good in (
+                "Regarding your proposal, we agree.",
+                "Payment will be made by 30 June.",
+                "Made by 30 workers.",
+                "After confirming your order, we ship.",
+                "After confirmation of the order, "
+                "we ship.",
+                "Bulk order discount is available.",
+                "Quotation of the company is ready.",
+                "Hope springs eternal.",
+                "Hope to hear from you soon.",
+                "We need 1000 pcs.",
+                "এগ্রিমেন্ট সই করুন।",
+                "ইনভয়েস পাঠান।",
+                "খরিদদার এসেছেন।",
+                "Dear Sir, Regarding your enquiry, we "
+                "submit our quotation for 1000 shirts. "
+                "Payment shall be made within 15 days "
+                "after confirmation. We hope you will "
+                "consider our offer. Yours faithfully, "
+                "Manager",
+                "প্রিয় মহোদয়, পণ্যের দাম জানানো হলো। "
+                "চালান পাঠানো হয়েছে। আশা করি বিবেচনা "
+                "করবেন। ধন্যবাদান্তে, ব্যবস্থাপক।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
