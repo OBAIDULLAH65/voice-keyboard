@@ -48497,6 +48497,102 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48q medical cycle13 big-writing: en
+    # on empty stomach->on an, operation was
+    # success->a success, in treatment at hospital
+    # ->under (in treatment for alcoholism stays),
+    # stitches were cut / cast-plaster-bandage was
+    # opened->removed, patient is serious->
+    # seriously ill (serious about stays), advised
+    # for admission/bed rest->drop for, admitted
+    # in ICU/CCU->to; bn medical dup pairs.
+    _bn_pairs48q = set()
+    for _a, _b in (
+            ("রোগ", "অসুখ"), ("ব্যথা", "যন্ত্রণা"),
+            ("ক্ষুধা", "খিদে"), ("তৃষ্ণা", "পিপাসা"),
+            ("শ্বাস", "নিঃশ্বাস")):
+        _bn_pairs48q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48q.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "empty" and pv == "on" \
+                    and nx == "stomach":
+                _flag46t(i, "an empty",
+                         "On an empty stomach হয়; "
+                         "an বাদ পড়েছে।")
+            elif lw == "success" and pv in (
+                    "was", "is") and i > 1 \
+                    and _lw[i-2] in (
+                        "operation", "surgery",
+                        "procedure", "treatment",
+                        "transplant"):
+                _flag46t(i, "a success",
+                         "The operation was a "
+                         "success হয়; a লাগবে।")
+            elif lw == "in" and nx == "treatment" \
+                    and i + 3 < len(words) \
+                    and _lw[i+2] in ("at", "in") \
+                    and (_lw[i+3] in (
+                        "hospital", "clinic",
+                        "ward") or (
+                        _lw[i+3] == "the"
+                        and i + 4 < len(words)
+                        and _lw[i+4] in (
+                            "hospital", "clinic",
+                            "ward"))):
+                _flag46t(i, "under",
+                         "Under treatment হয়; "
+                         "in treatment নয়।")
+            elif lw == "cut" and pv in (
+                    "was", "were") and i > 1 \
+                    and _lw[i-2] == "stitches":
+                _flag46t(i, "removed",
+                         "Stitches were removed "
+                         "হয়।")
+            elif lw == "opened" and pv in (
+                    "was", "were") and i > 1 \
+                    and _lw[i-2] in (
+                        "cast", "plaster",
+                        "bandage"):
+                _flag46t(i, "removed",
+                         "The cast was removed "
+                         "হয়; opened নয়।")
+            elif lw == "serious" and pv in (
+                    "is", "was") and i > 1 \
+                    and _lw[i-2] == "patient" \
+                    and nx in (
+                        "", "and", "but", "now",
+                        "today", "yesterday",
+                        "still"):
+                _flag46t(i, "seriously ill",
+                         "The patient is seriously "
+                         "ill হয়।")
+            elif lw == "for" and pv in (
+                    "advised", "advises") \
+                    and nx in (
+                        "admission", "bed",
+                        "surgery", "operation"):
+                _flag46t(i, "",
+                         "Advised admission হয়; "
+                         "for বাড়তি।")
+            elif lw == "in" and pv == "admitted" \
+                    and nx in (
+                        "icu", "ccu", "hdu",
+                        "nicu", "picu",
+                        "intensive"):
+                _flag46t(i, "to",
+                         "Admitted to ICU হয়; "
+                         "in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
 
     return issues
 

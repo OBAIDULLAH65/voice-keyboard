@@ -30636,3 +30636,72 @@ def test_round48p_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48q_medical_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "Take the medicine on empty "
+                "stomach.",
+                "The operation was success.",
+                "The surgery was success.",
+                "He is in treatment at the "
+                "hospital.",
+                "She remains in treatment at "
+                "the clinic.",
+                "The stitches were cut today.",
+                "The cast was opened today.",
+                "The plaster was opened today.",
+                "The patient is serious.",
+                "The patient is serious and "
+                "stable.",
+                "The doctor advised for "
+                "admission.",
+                "The doctor advised for bed "
+                "rest.",
+                "She was admitted in ICU.",
+                "He was admitted in CCU.",
+                "রোগ অসুখ সেরে গেছে।",
+                "ব্যথা যন্ত্রণা কমেছে।",
+                "ক্ষুধা খিদে পেয়েছে।",
+                "তৃষ্ণা পিপাসা পেয়েছে।",
+                "শ্বাস নিঃশ্বাস কষ্ট হচ্ছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Take the medicine on an empty "
+                "stomach.",
+                "The operation was a success.",
+                "He is under treatment at the "
+                "hospital.",
+                "He is in treatment for "
+                "alcoholism.",
+                "The stitches were removed "
+                "today.",
+                "The cast was removed today.",
+                "The patient is seriously ill.",
+                "The patient is serious about "
+                "treatment.",
+                "The doctor advised admission.",
+                "The doctor advised for the "
+                "patient.",
+                "She was admitted to ICU.",
+                "She is in the ICU.",
+                "রোগ সেরে গেছে।",
+                "ব্যথা কমেছে।", "ক্ষুধা পেয়েছে।",
+                "তৃষ্ণা পেয়েছে।",
+                "শ্বাসকষ্ট হচ্ছে।",
+                "রোগীকে হাসপাতালে ভর্তি করা "
+                "হয়েছে। চিকিৎসক তার অবস্থা "
+                "পর্যবেক্ষণ করছেন। ওষুধ নিয়মিত "
+                "খেতে হবে।",
+                "Notice: The patient was "
+                "admitted to the hospital. He "
+                "is under treatment and his "
+                "condition is stable. Visitors "
+                "may meet him during visiting "
+                "hours."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -894,3 +894,9 @@ memoranda
 foci
 # 48g business cycle13 (correct abbreviation FP)
 pcs
+# 48q medical cycle13 (correct unit abbreviation FP)
+icu
+ccu
+hdu
+nicu
+picu
