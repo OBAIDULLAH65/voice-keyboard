@@ -32223,3 +32223,34 @@ def test_round49w_education_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I prefer tea then coffee.",
+                "She prefers rice then bread.",
+                "He is absent in class.",
+                "She was absent in the meeting.",
+                "চশমা-গ্লাস পরেছি।",
+                "তোয়ালে-টাওয়েল দাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "I prefer tea to coffee.",
+                "I prefer then to now.",
+                "He told me that he was ill.",
+                "He said to me that he was ill.",
+                "He said that he was ill.",
+                "He said to me, \"Go.\"",
+                "He is absent in the morning.",
+                "She is absent in spirit.",
+                "He was absent in his childhood.",
+                "She is absent from class.",
+                "চশমা পরেছি।",
+                "গ্লাসে পানি আছে।",
+                "তোয়ালে দাও।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

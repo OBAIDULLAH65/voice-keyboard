@@ -18714,6 +18714,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                     _alow in ("the", "a", "an",
                               "this", "that"):
                 right = None  # 49w: fond in the garden
+            if low == "absent" and nlow == "in" and (
+                    _alow in ("spirit", "mind", "heart",
+                              "body")
+                    or (_alow in ("the", "his", "her",
+                                  "my", "their", "our",
+                                  "your")
+                        and idx + 3 < len(tokens)
+                        and tokens[idx + 3][0].lower()
+                        in ("morning", "evening",
+                            "afternoon", "night",
+                            "childhood", "youth",
+                            "past", "days", "life"))):
+                # 49x: absent in the morning / his
+                # childhood / spirit is correct;
+                # absent in class/meeting -> from.
+                right = None
             if low in ("increase", "decrease") and nlow == "of" \
                     and (_alow in ("a", "an")
                          or not _alow.isalpha()):
@@ -51208,6 +51224,35 @@ def _teaching_23z_issues(text, tokens):
                          f"{lw} of হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49w
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49x small: prefer X then -> to
+    # (prefer tea then coffee; prefer then to now
+    # stays). said to me that tried then REMOVED
+    # (old test 43f keeps it correct). bn dup
+    # glasses/towel. FP fix above: absent in
+    # the morning/childhood/spirit clean.
+    _bn_pairs49x = set()
+    for _a, _b in (("চশমা", "গ্লাস"),
+                   ("তোয়ালে", "টাওয়েল")):
+        _bn_pairs49x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49x.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("prefer", "prefers",
+                      "preferred") and nx \
+                    and nx != "then" and nx2 == "then":
+                _flag46t(i+2, "to",
+                         "prefer ... to হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49x
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
