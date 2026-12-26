@@ -16331,6 +16331,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                 tokens[idx - 2][0].lower() == "one" and \
                 _plow == "of" and nxt is not None and \
                 not nlow.endswith("s") and \
+                not (idx + 2 < len(tokens) and tokens[
+                    idx + 2][0].lower().endswith("s")
+                    and tokens[idx + 2][0].lower()
+                    not in ("was", "is", "has", "does",
+                            "are", "were")
+                    and tokens[idx + 2][0].lower()
+                    not in EN_VERB_3SG
+                    and not tokens[idx + 2][0].lower()
+                    .endswith(("ss", "us", "is"))) and \
                 not nxt[0][:1].isupper() and \
                 nlow not in ("best", "first", "same",
                              "only", "most", "last",
@@ -20394,10 +20403,25 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _nn23 = tokens[_i23 + 3]
                 _nnl23 = _nn23[0].lower()
                 if not _r23_plural(_nnl23) \
+                        and not (_i23 + 4 < len(tokens)
+                                 and _r23_plural(
+                                     tokens[_i23 + 4][0]
+                                     .lower())
+                                 and tokens[_i23 + 4][0]
+                                 .lower() not in _R23_BE
+                                 and tokens[_i23 + 4][0]
+                                 .lower() not in (
+                                     "has", "does", "was",
+                                     "is")
+                                 and tokens[_i23 + 4][0]
+                                 .lower()
+                                 not in EN_VERB_3SG) \
                         and _nnl23 not in EN_UNCOUNTABLE_BASE \
                         and _nnl23 not in (
                             "time", "way", "day", "side", "end",
                             "rest", "same", "other", "first",
+                            "most", "more", "few",
+                            "many", "several", "only",
                             "last", "best", "worst") \
                         and _nnl23 not in _R23_BE \
                         and not _sent_break(_n2_23, _nn23):
@@ -48778,6 +48802,56 @@ def _teaching_23z_issues(text, tokens):
                          "নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs48s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 48t small: pronoun + am/is born
+    # +in/at/on -> was born (a star is born /
+    # born again stay); the one of the +
+    # superlative -> drop the (the one of the
+    # boys who... stays); bn body dup pairs.
+    _bn_pairs48t = set()
+    for _a, _b in (
+            ("ঘাড়", "গ্রীবা"), ("পিঠ", "পৃষ্ঠ"),
+            ("কপাল", "ললাট"), ("গাল", "কপোল"),
+            ("ঠোঁট", "ওষ্ঠ")):
+        _bn_pairs48t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48t.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("am", "is") and nx == "born" \
+                    and pv in ("i", "he", "she") \
+                    and i + 2 < len(words) \
+                    and _lw[i+2] in ("in", "at", "on"):
+                _flag46t(i, "was",
+                         "I was born in Dhaka "
+                         "হয়; am/is born নয়।")
+            elif lw == "the" and nx == "one" \
+                    and i + 4 < len(words) \
+                    and _lw[i+2] == "of" \
+                    and _lw[i+3] == "the" \
+                    and _lw[i+4] in (
+                        "best", "worst", "finest",
+                        "greatest", "oldest",
+                        "youngest", "biggest",
+                        "smallest", "richest",
+                        "poorest", "first",
+                        "tallest", "brightest",
+                        "strongest", "fastest",
+                        "largest", "highest",
+                        "lowest", "earliest",
+                        "latest", "most"):
+                _flag46t(i, "",
+                         "One of the best হয়; "
+                         "আগে the বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48t
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

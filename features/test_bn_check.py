@@ -30814,3 +30814,46 @@ def test_round48s_personal_cycle13():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am born in Dhaka.",
+                "He is born in 1990.",
+                "She is born at night.",
+                "He is the one of the best "
+                "students.",
+                "She is the one of the finest "
+                "singers.",
+                "ঘাড় গ্রীবা ব্যথা।",
+                "পিঠ পৃষ্ঠ ব্যথা।",
+                "কপাল ললাট বড়।",
+                "গাল কপোল লাল।",
+                "ঠোঁট ওষ্ঠ লাল।"):
+            assert c.check(bad), bad
+        for good in (
+                "I was born in Dhaka.",
+                "A star is born.",
+                "He is born again.",
+                "Babies are born in hospitals.",
+                "He is one of the best "
+                "students.",
+                "He is the one of the boys who "
+                "came first.",
+                "It is one of the largest "
+                "cities.",
+                "One of the big cities is "
+                "Dhaka.",
+                "One of the two brothers is "
+                "ill.",
+                "ঘাড় ব্যথা।",
+                "পিঠ ব্যথা।",
+                "কপাল বড়।",
+                "গাল লাল।",
+                "ঠোঁট লাল।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
