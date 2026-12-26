@@ -50707,6 +50707,82 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+
+    # --- round 49p SMALL: make hurry -> hurry
+    # (make haste stays), welcome to you ->
+    # welcome (welcome to our school stays),
+    # do rest now -> rest now (do rest assured
+    # stays), make a party for birthday ->
+    # throw (make a party for workers stays),
+    # is having long hair -> has long hair
+    # (having a baby/lunch stays); bn dup pairs
+    # day/work/home. (do the needful kept: 42y.)
+    _bn_pairs49p = set()
+    for _a, _b in (("দিন", "ডে"),
+                   ("কাজ", "ওয়ার্ক"),
+                   ("ঘর", "হোম")):
+        _bn_pairs49p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49p.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "hurry" and pv == "make":
+                _flag46t(i-1, "",
+                         "Hurry / hurry up হয়; "
+                         "make hurry নয়।")
+            elif lw == "you" and pv == "to" \
+                    and pv2 == "welcome":
+                _flag46t(i-1, "",
+                         "Welcome হয়; welcome "
+                         "to you নয়।")
+                _flag46t(i, "",
+                         "Welcome হয়; welcome "
+                         "to you নয়।")
+            elif lw == "rest" and pv == "do" \
+                    and nx in ("", "now", "today",
+                               "please"):
+                _flag46t(i-1, "",
+                         "Rest / take a rest হয়; "
+                         "do rest নয়।")
+            elif lw == "party" and pv == "a" \
+                    and pv2 in ("make", "makes",
+                                "made", "making") \
+                    and nx == "for" \
+                    and any(_x in ("birthday",
+                                   "anniversary",
+                                   "celebration")
+                            for _x in _lw[i+2:i+6]):
+                _flag46t(i-2, {"make": "throw",
+                               "makes": "throws",
+                               "made": "threw",
+                               "making": "throwing"}[pv2],
+                         "Throw a party হয়; "
+                         "make a party নয়।")
+            elif lw in ("hair", "eyes", "skin") \
+                    and pv in ("long", "black",
+                               "brown", "blue",
+                               "green", "fair",
+                               "dark", "curly",
+                               "straight") \
+                    and pv2 == "having" \
+                    and pv3 in ("is", "are", "am"):
+                _flag46t(i-3, "",
+                         "She has long hair হয়।")
+                _flag46t(i-2, "has" if pv3 == "is"
+                         else "have",
+                         "She has long hair হয়; "
+                         "is having নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49p
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

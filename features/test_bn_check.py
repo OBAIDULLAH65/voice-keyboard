@@ -31905,3 +31905,39 @@ def test_round49o_religious_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Make hurry, we are late.",
+                "Welcome to you in our school.",
+                "Do rest now.",
+                "Make a party for his birthday.",
+                "She is having long hair.",
+                "দিন-ডে শুভ হোক।",
+                "কাজ-ওয়ার্ক বাকি আছে।",
+                "ঘর-হোমে ফিরব।"):
+            assert c.check(bad), bad
+        for good in (
+                "Hurry up, we are late.",
+                "Make haste, we are late.",
+                "Welcome to our school.",
+                "Please do what is necessary soon.",
+                "Please do the needful.",
+                "Do rest assured that we will help.",
+                "Rest now.",
+                "Take a rest now.",
+                "Throw a party for his birthday.",
+                "They want to make a party for workers.",
+                "She has long hair.",
+                "She is having a baby.",
+                "We are having lunch now.",
+                "দিন শুভ হোক।",
+                "কাজ বাকি আছে।",
+                "ঘরে ফিরব।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
