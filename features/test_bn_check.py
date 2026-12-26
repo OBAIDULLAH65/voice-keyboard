@@ -32051,3 +32051,32 @@ def test_round49s_factory_cycle15():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I will intimate you about "
+                "the result.",
+                "Please intimate you of the "
+                "change in schedule.",
+                "ছাত্র-স্টুডেন্ট সবাই উপস্থিত।",
+                "ছাত্রী-স্টুডেন্ট এসেছে।",
+                "শিক্ষক-টিচার ক্লাসে এসেছেন।",
+                "শিক্ষিকা-টিচার এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I will inform you about "
+                "the result.",
+                "They share intimate details.",
+                "It was an intimate gathering.",
+                "ছাত্র সবাই উপস্থিত।",
+                "স্টুডেন্ট এসেছে।",
+                "টিচার এসেছেন।",
+                "ছাত্র-ছাত্রী সবাই এসেছে।",
+                "শিক্ষক-শিক্ষিকা সবাই এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

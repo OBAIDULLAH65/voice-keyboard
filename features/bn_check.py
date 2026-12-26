@@ -50935,6 +50935,40 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+
+    # --- round 49t SMALL: intimate you about/of
+    # -> inform (us/me/him/her/them already taught
+    # earlier, you was the gap; intimate details/
+    # gathering adjective stays); bn dup pairs
+    # student/teacher (ছাত্র-ছাত্রী, শিক্ষক-শিক্ষিকা
+    # gender pairs stay clean).
+    _bn_pairs49t = set()
+    for _a, _b in (("ছাত্র", "স্টুডেন্ট"),
+                   ("ছাত্রী", "স্টুডেন্ট"),
+                   ("শিক্ষক", "টিচার"),
+                   ("শিক্ষিকা", "টিচার")):
+        _bn_pairs49t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49t.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("intimate", "intimates",
+                      "intimated") and nx == "you" \
+                    and nx2 in ("about", "of"):
+                _flag46t(i, "inform" if lw ==
+                         "intimate" else
+                         "informed" if lw ==
+                         "intimated" else "informs",
+                         "Inform you about বসে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
