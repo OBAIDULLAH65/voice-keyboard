@@ -16001,7 +16001,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                     # (on behalf of) is correct.
                     _n2 in ("group", "table", "family",
                             "team", "party", "office",
-                            "whole", "entire")):
+                            "whole", "entire")) and not (
+                    # round 49f: noun use (the request
+                    # for the files / the order for
+                    # the books) is correct.
+                    _plow in ("request", "order")
+                    and idx >= 2 and tokens[idx - 2][0]
+                    .lower() in (
+                        "the", "a", "an", "this",
+                        "that", "my", "his", "her",
+                        "their", "our", "your",
+                        "formal", "written")):
             _r18("", "preposition")
         # gerund verbs + to + verb -> -ing (past forms too)
         if low == "to" and _plow in (
@@ -17237,7 +17247,16 @@ def _rule_issues(text: str, tokens, strict: bool,
                         and tokens[idx - 2][0].lower() in (
                             "together", "along")
                         and not tokens[idx - 3][0].lower(
-                        ).endswith("s"))) \
+                        ).endswith("s"))
+                    # Round 49f: singular head + prep +
+                    # bare plural + was (the order for
+                    # teas was placed; verb follows the
+                    # head, not the prep-phrase noun).
+                    or (_plow in ("for", "in", "on",
+                                  "about")
+                        and idx >= 2 and not tokens[
+                            idx - 2][0].lower().endswith(
+                            "s"))) \
                 and nlow == "was" and len(low) > 3 \
                 and not any(
                     tokens[j][0].lower() == "as"
@@ -31270,7 +31289,15 @@ def _bn_en_extra_issues(text, tokens):
                             "twelve", "twenty", "thirty",
                             "forty", "fifty", "hundred",
                             "thousand", "many", "several",
-                            "few")):
+                            "few")) and not (
+                        # round 49f: singular head +
+                        # prep + number + plural + was
+                        # (the order for two teas was
+                        # placed) is correct.
+                        i >= 3 and _n(-2) in (
+                            "for", "in", "on", "about",
+                            "of", "with") and _n(-3)
+                        and not _n(-3).endswith("s")):
                     _span(1, 1, _sg42w[_n(1)],
                           "Plural subject-এর সঙ্গে "
                           "have/are/were বসে।")
@@ -37103,7 +37130,16 @@ def _teaching_23z_issues(text, tokens):
                 and "with" not in _lows44i[
                     max(0, i - 5):i - 1] \
                 and "well" not in _lows44i[
-                    max(0, i - 5):i - 1]:
+                    max(0, i - 5):i - 1] \
+                and not (
+                    # round 49f: singular head + prep
+                    # + the + plural + was/is (the
+                    # bill for the books was paid)
+                    # is correct; verb follows head.
+                    _n(-3) in ("for", "in", "on",
+                               "about")
+                    and _n(-4) and not _n(
+                        -4).endswith("s")):
             _one(0, {"is": "are", "was": "were",
                      "has": "have"}[low],
                  "বহুবচন কর্তার সঙ্গে are/were/have হয়।")
@@ -42031,7 +42067,23 @@ def _teaching_23z_issues(text, tokens):
                     ].endswith("s")
                     for _j45u in range(max(0, i - 4), i)) \
                 and not (lp2 == "the" and i > 2
-                         and _low45u[i - 3] == "of"):
+                         and _low45u[i - 3] == "of") \
+                and not (
+                    # round 49f: singular head + prep
+                    # + plural + is/was (the demand
+                    # for workers is high) is correct.
+                    lp2 in ("for", "in", "on", "about")
+                    and i >= 3 and not _low45u[
+                        i - 3].endswith("s")) \
+                and not (
+                    # round 49f: head + prep + the +
+                    # plural + is/was (a gift for the
+                    # children was bought) is correct.
+                    lp2 == "the" and i >= 4
+                    and _low45u[i - 3] in (
+                        "for", "in", "on", "about")
+                    and not _low45u[
+                        i - 4].endswith("s")):
             _one45u("are" if lw == "is" else "were",
                     "Plural subject takes are/were.")
         elif lp in ("will", "shall") \
@@ -49817,6 +49869,123 @@ def _teaching_23z_issues(text, tokens):
                          "না।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs49e
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49f SMALL: agreement follows the
+    # head noun across a prep phrase, reverse
+    # direction (the bill for the books were ->
+    # was, the order for two teas were -> was,
+    # the demand for workers are -> is; plural
+    # head the orders for two teas were stays,
+    # a number/lot of students were stays);
+    # inanimate subject + feeling -ed -> -ing
+    # (the film was bored -> boring, the book
+    # is interested -> interesting; I was bored
+    # stays); bn dup pairs letter/book loans.
+    # (do the needful stays clean: regional
+    # office English, kept by earlier rounds.)
+    # FP fixes in older rules above: singular
+    # head + prep + (the/number) + plural +
+    # was/is no longer flagged to were/are, and
+    # noun the request/order for the ... clean.
+    _bn_pairs49f = set()
+    for _a, _b in (("চিঠি", "লেটার"),
+                   ("বই", "বুক")):
+        _bn_pairs49f.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49f.add((_norm_bn(_b), _norm_bn(_a)))
+    _feel49f = {
+        "bored": "boring", "interested": "interesting",
+        "excited": "exciting", "surprised": "surprising",
+        "tired": "tiring", "worried": "worrying",
+        "annoyed": "annoying", "confused": "confusing",
+        "amazed": "amazing",
+        "disappointed": "disappointing",
+        "frightened": "frightening",
+        "shocked": "shocking",
+        "satisfied": "satisfying",
+        "pleased": "pleasing"}
+    _inan49f = ("film", "movie", "book", "lesson",
+                "story", "novel", "play", "song",
+                "journey", "trip", "lecture", "class",
+                "result", "news", "work", "job")
+    _num49f = ("two", "three", "four", "five", "six",
+               "seven", "eight", "nine", "ten",
+               "eleven", "twelve", "twenty",
+               "thirty", "forty", "fifty")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        pv4 = _lw[i-4] if i > 3 else ""
+        if lang == "en":
+            if lw in ("were", "are", "have") \
+                    and (pv in ("children", "men",
+                                "women", "people",
+                                "feet", "teeth")
+                         or (pv.endswith("s")
+                             and not pv.endswith(
+                                 ("ss", "us", "is")))) \
+                    and pv not in (
+                        "news", "series", "species",
+                        "means", "physics",
+                        "mathematics", "economics",
+                        "politics") and (
+                        # head + prep + plural
+                        (pv2 in ("for", "in", "on",
+                                 "about")
+                         and pv3 and not pv3.endswith(
+                             "s") and pv3 not in (
+                             "the", "a", "an", "lot",
+                             "number", "total",
+                             "majority", "rest",
+                             "half", "part"))
+                        # head + prep + the/number
+                        # + plural
+                        or (pv2 in ("the", "these",
+                                    "those")
+                            or pv2 in _num49f
+                            or pv2.isdigit())
+                        and pv3 in ("for", "in", "on",
+                                    "about")
+                        and pv4 and not pv4.endswith(
+                            "s") and pv4 not in (
+                            "the", "a", "an", "lot",
+                            "number", "total",
+                            "majority", "rest",
+                            "half", "part")) \
+                    and not any(
+                        ch in text[tokens[max(
+                            0, i-4)][1]:st]
+                        for ch in ".!?।"):
+                _flag46t(i, {"were": "was",
+                             "are": "is",
+                             "have": "has"}[lw],
+                         "Verb মূল noun অনুযায়ী হয়; "
+                         "prep-এর পরের noun অনুযায়ী "
+                         "নয়।")
+            elif lw in _feel49f and pv in (
+                    "is", "was", "are", "were",
+                    "very", "so", "really") \
+                    and any(x in _inan49f
+                            for x in _lw[max(
+                                0, i-4):i]) \
+                    and not any(
+                        x in ("i", "he", "she", "we",
+                              "they", "you", "students",
+                              "children", "people")
+                        for x in _lw[max(0, i-4):i]):
+                _flag46t(i, _feel49f[lw],
+                         "জিনিসের ক্ষেত্রে " +
+                         _feel49f[lw] +
+                         " হয়; মানুষের ক্ষেত্রে " +
+                         lw + "।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49f
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

@@ -31439,3 +31439,38 @@ def test_round49e_newspaper_cycle14():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The bill for the books were paid.",
+                "The order for two teas were placed.",
+                "The demand for workers are high.",
+                "A gift for the children were bought.",
+                "The train for passengers were late.",
+                "The film was very bored.",
+                "The book is very interested.",
+                "চিঠি-লেটার পাঠিয়েছি।",
+                "বই-বুক পড়েছি।"):
+            assert c.check(bad), bad
+        for good in (
+                "The bill for the books was paid.",
+                "The order for two teas was placed.",
+                "The demand for workers is high.",
+                "A gift for the children was bought.",
+                "The orders for two teas were placed.",
+                "The books for the students were given.",
+                "A number of students were absent.",
+                "The request for the files was sent.",
+                "The film was boring.",
+                "I was bored by the film.",
+                "She was interested in the book.",
+                "Please do the needful.",
+                "চিঠি পাঠিয়েছি।",
+                "বই পড়েছি।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
