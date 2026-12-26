@@ -45588,6 +45588,61 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47l small: en each/every + singular
+    # noun + have/are/were->has/is/was (each other,
+    # plural noun stays), asked that + wh-word->
+    # drop that (asked that the door be closed
+    # stays), annoyed against + person->with,
+    # envious from->of; bn education synonym dup
+    # pairs.
+    _bn_pairs47l = set()
+    for _a, _b in (
+            ("বিদ্যা", "জ্ঞান"), ("পরীক্ষা", "টেস্ট"),
+            ("ফলাফল", "রেজাল্ট"), ("শ্রেণি", "ক্লাস"),
+            ("প্রশ্ন", "জিজ্ঞাসা"), ("উত্তর", "জবাব"),
+            ("ছাত্র", "শিক্ষার্থী"), ("বই", "পুস্তক")):
+        _bn_pairs47l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47l.add((_norm_bn(_b), _norm_bn(_a)))
+    _each47l = {"have": "has", "are": "is",
+                "were": "was"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw in _each47l and pv2 in (
+                    "each", "every") and pv not in (
+                    "other", "of") and pv.isalpha() \
+                    and not pv.endswith("s"):
+                _flag46t(i, _each47l[lw],
+                         "Each/every-এর পর singular "
+                         "verb হয়; has/is/was বসবে।")
+            elif lw == "that" and pv in (
+                    "asked", "ask", "asks") and nx in (
+                    "where", "when", "why", "how",
+                    "who", "what", "which", "whose",
+                    "whom"):
+                _flag46t(i, "",
+                         "Asked where হয়; "
+                         "asked that where নয়।")
+            elif lw == "against" and pv == "annoyed" \
+                    and nx in ("him", "her", "me",
+                               "us", "them", "you"):
+                _flag46t(i, "with",
+                         "Annoyed with him হয়; "
+                         "annoyed against নয়।")
+            elif lw == "from" and pv == "envious":
+                _flag46t(i, "of",
+                         "Envious of হয়; "
+                         "envious from নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47l
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 

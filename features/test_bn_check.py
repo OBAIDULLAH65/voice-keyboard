@@ -29109,3 +29109,50 @@ def test_round47k_office_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Each student have a book.",
+                "Every boy have a pen.",
+                "Each girl were present.",
+                "Every teacher are present.",
+                "He asked that where I live.",
+                "She asked that when he came.",
+                "He asked that why she left.",
+                "She is annoyed against him.",
+                "He is annoyed against me.",
+                "She is envious from her sister.",
+                "He is envious from his friend.",
+                "বিদ্যা জ্ঞান অর্জন করো।",
+                "পরীক্ষা টেস্ট হবে।",
+                "ফলাফল রেজাল্ট প্রকাশিত হলো।",
+                "শ্রেণি ক্লাস শুরু হলো।",
+                "প্রশ্ন জিজ্ঞাসা করো।",
+                "উত্তর জবাব দাও।",
+                "বই পুস্তক পড়ো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Each student has a book.",
+                "Every boy has a pen.",
+                "Each girl was present.",
+                "They help each other have a book.",
+                "He asked where I live.",
+                "She asked when he came.",
+                "He asked that the door be closed.",
+                "She said that she was ill.",
+                "She is annoyed with him.",
+                "He is annoyed at the noise.",
+                "She is envious of her sister.",
+                "He is jealous of his brother.",
+                "বিদ্যা অর্জন করো।",
+                "পরীক্ষা হবে।",
+                "ফলাফল প্রকাশিত হলো।",
+                "প্রশ্ন করো।",
+                "উত্তর দাও।",
+                "বই পড়ো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
