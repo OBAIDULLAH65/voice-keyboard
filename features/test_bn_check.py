@@ -30277,3 +30277,48 @@ def test_round48i_education_cycle13():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round48j_small_adj_prep():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am familiar about this place.",
+                "She is dedicated in her work.",
+                "He is devoted in music.",
+                "She is committed in excellence.",
+                "He is grateful with you.",
+                "I am indebted of you.",
+                "She is indifferent about results.",
+                "He is liable of damage.",
+                "I am obsessed by games.",
+                "She is prone for mistakes.",
+                "I am resistant from change.",
+                "She is exposed with danger.",
+                "She is apt in maths.",
+                "He is bound in duty.",
+                "He is answerable of his actions.",
+                "He is subject of tax.",
+                "আকাশ আসমান নীল।",
+                "মাটি জমি শক্ত।",
+                "মানুষ মানব ভালো।",
+                "দিন দিবস ভালো।",
+                "রাত রজনী গভীর।"):
+            assert c.check(bad), bad
+        for good in (
+                "I am familiar with this place.",
+                "She is dedicated to her work.",
+                "He is grateful to you.",
+                "He is liable for damage.",
+                "She is prone to mistakes.",
+                "He is subject to tax.",
+                "The subject of the book is history.",
+                "He blamed me for the mistake.",
+                "She is excited for you.",
+                "ঘরবাড়ি ছেড়ে গেল।",
+                "বনজঙ্গল ঘুরে এল।",
+                "আকাশ নীল।",
+                "মানুষ ভালো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

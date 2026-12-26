@@ -47870,6 +47870,60 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 48j small: en adjective + wrong
+    # preposition (familiar about->with, dedicated/
+    # devoted/committed/accustomed in->to, grateful/
+    # indebted with/of->to, indifferent about->to,
+    # liable of->for, obsessed by->with, prone
+    # for->to, resistant from->to, exposed with->to,
+    # apt in->at, bound in->by, answerable of->for,
+    # be subject of->to; subject of the book stays),
+    # bn nature/home synonym dups.
+    _adjprep48j = {
+        ("familiar", "about"): "with",
+        ("dedicated", "in"): "to",
+        ("devoted", "in"): "to",
+        ("committed", "in"): "to",
+        ("accustomed", "in"): "to",
+        ("grateful", "with"): "to",
+        ("indebted", "of"): "to",
+        ("indifferent", "about"): "to",
+        ("liable", "of"): "for",
+        ("obsessed", "by"): "with",
+        ("prone", "for"): "to",
+        ("resistant", "from"): "to",
+        ("exposed", "with"): "to",
+        ("apt", "in"): "at",
+        ("bound", "in"): "by",
+        ("answerable", "of"): "for"}
+    _bn_pairs48j = set()
+    for _a, _b in (
+            ("আকাশ", "আসমান"), ("মাটি", "জমি"),
+            ("মানুষ", "মানব"), ("দিন", "দিবস"),
+            ("রাত", "রজনী")):
+        _bn_pairs48j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48j.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            _fix = _adjprep48j.get((pv, lw))
+            if _fix:
+                _flag46t(i, _fix,
+                         pv.capitalize() + " " + _fix
+                         + " হয়; " + lw + " নয়।")
+            elif lw == "of" and pv == "subject" and i > 1 \
+                    and _lw[i-2] in ("is", "are", "was",
+                                     "were", "be"):
+                _flag46t(i, "to",
+                         "Subject to tax হয়; of নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
     return issues
 
 
