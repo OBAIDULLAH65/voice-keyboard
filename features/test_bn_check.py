@@ -31759,3 +31759,41 @@ def test_round49l_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round49m_personal_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Thanks a lots for coming.",
+                "With best regard, Rahim.",
+                "With warm regard, Karim.",
+                "Give my regard to your parents.",
+                "Send my regard to your mother.",
+                "Wish you all the bests.",
+                "Many happy return of the day.",
+                "বন্ধু-ফ্রেন্ড এসেছে।",
+                "ভালোবাসা-লাভ রইল।",
+                "শুভেচ্ছা-উইশ জানাই।"):
+            assert c.check(bad), bad
+        for good in (
+                "Thanks a lot for coming.",
+                "Lots of people came.",
+                "With best regards, Rahim.",
+                "Give my regards to your parents.",
+                "My regard for him is high.",
+                "In regard to your letter, I agree.",
+                "Wish you all the best.",
+                "Many happy returns of the day.",
+                "Dear friend, I hope you are well. "
+                "Please write back soon. With love, "
+                "Karim.",
+                "বন্ধু এসেছে।",
+                "ভালোবাসা রইল।",
+                "শুভেচ্ছা জানাই।",
+                "প্রিয় বন্ধু, আশা করি ভালো আছো। "
+                "শীঘ্রই উত্তর দিও। ইতি, করিম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

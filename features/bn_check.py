@@ -50452,6 +50452,54 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 49m PERSONAL cycle14 big-writing:
+    # thanks a lots -> a lot (lots of stays),
+    # with best/warm regard -> regards, give/
+    # send/convey my regard to -> regards (my
+    # regard for him / in regard to stay), all
+    # the bests -> best, many happy return of
+    # the day -> returns; bn dup pairs friend/
+    # love/wish.
+    _bn_pairs49m = set()
+    for _a, _b in (("বন্ধু", "ফ্রেন্ড"),
+                   ("ভালোবাসা", "লাভ"),
+                   ("শুভেচ্ছা", "উইশ")):
+        _bn_pairs49m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49m.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "lots" and pv == "a":
+                _flag46t(i, "lot",
+                         "Thanks a lot হয়।")
+            elif lw == "regard" and (
+                    pv in ("best", "warm") or (
+                        pv == "my" and pv2 in (
+                            "give", "send", "convey",
+                            "pass") and nx == "to")):
+                _flag46t(i, "regards",
+                         "Best regards / give my "
+                         "regards হয়।")
+            elif lw == "bests" and pv == "the" \
+                    and pv2 == "all":
+                _flag46t(i, "best",
+                         "All the best হয়।")
+            elif lw == "return" and pv == "happy" \
+                    and pv2 == "many" and nx == "of":
+                _flag46t(i, "returns",
+                         "Many happy returns of "
+                         "the day হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49m
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
