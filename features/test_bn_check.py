@@ -29356,3 +29356,39 @@ def test_round47q_newspaper_cycle12():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round47r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He mentioned to come early.",
+                "She acknowledged to receive it.",
+                "He recollected to see her.",
+                "She pictured to live there.",
+                "He fancied to travel.",
+                "She resented to wait.",
+                "He deferred to act.",
+                "She evaded to answer.",
+                "He delayed to reply.",
+                "মাটি ভূমি উর্বর।",
+                "বিকাল অপরাহ্ণ হয়েছে।",
+                "মাটির ভূমির গুণ।"):
+            assert c.check(bad), bad
+        for good in (
+                "He mentioned coming early.",
+                "He mentioned it to me.",
+                "She acknowledged receiving it.",
+                "He pictured living there.",
+                "She resented waiting.",
+                "He deferred acting.",
+                "She evaded answering.",
+                "He delayed replying.",
+                "She regretted to say that he had died.",
+                "He dreaded to think of it.",
+                "মাটি উর্বর।",
+                "বিকালে এসো।",
+                "মাটির গুণ ভালো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

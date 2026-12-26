@@ -15962,12 +15962,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "finished", "suggested", "admitted",
                 "considered", "imagined", "missed",
                 "postponed", "delayed", "recommended",
+                # round 47r small: mention/acknowledge/
+                # recollect/picture/fancy/resent/defer/
+                # evade + to + verb -> -ing.
+                "mentioned", "mention", "mentions",
+                "acknowledged", "acknowledge",
+                "acknowledges", "recollected", "recollect",
+                "recollects", "pictured", "picture",
+                "pictures", "fancied", "fancy", "fancies",
+                "resented", "resent", "resents",
+                "deferred", "defer", "defers",
+                "evaded", "evade", "evades",
                 "keep", "keeps") and nxt is not None and \
-                (nlow in EN_VERBS or nlow in ("smoke", "drink", "eat", "sleep", "work", "study", "play", "talk", "meet", "steal")):
-            _ing18 = nlow + "ing" if not nlow.endswith("e") \
-                else nlow[:-1] + "ing"
-            if nlow.endswith("ie"):
-                _ing18 = nlow[:-2] + "ying"
+                (nlow in EN_VERBS or nlow in ("smoke", "drink", "eat", "sleep", "work", "study", "play", "talk", "meet", "steal", "reply", "act", "travel")):
+            # 47r: _en_ing keeps suggestions correctly
+            # spelt (seeing/swimming, not seing/swiming).
+            _ing18 = _en_ing(nlow)
             _r18(_ing18, "grammar", "warning",
                  s0=start, e0=nxt[2])
         # remember + to + verb + before -> -ing
@@ -45909,6 +45919,21 @@ def _teaching_23z_issues(text, tokens):
                          "হয়; to নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs47q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47r small: bn synonym dup pairs
+    # (mati-bhumi/bikal-aporahno, suffix-stripped).
+    _bn_pairs47r = set()
+    for _a, _b in (("মাটি", "ভূমি"),
+                   ("বিকাল", "অপরাহ্ণ")):
+        _bn_pairs47r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47r
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
