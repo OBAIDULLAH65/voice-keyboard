@@ -27156,3 +27156,56 @@ def test_round45w_office_cycle10():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round45x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am able to can swim.",
+                "She will be able to can come.",
+                "In spite of he was tired, he worked.",
+                "Despite she was ill, she came.",
+                "He demanded me to pay.",
+                "Everyday he goes to school.",
+                "You and me are friends.",
+                "He himself personally came.",
+                "He did the work by himself alone.",
+                "She came alone by herself.",
+                "They did it together jointly.",
+                "Final conclusion is that we agree.",
+                "দয়া করে অনুগ্রহ করে বসুন।",
+                "অনুগ্রহপূর্বক দয়া করে জানাবেন।",
+                "আমরা যৌথভাবে একসাথে কাজ করেছি।",
+                "শেষ পর্যন্ত অবশেষে সে এল।",
+                "অবশেষে শেষ পর্যন্ত রাজি হলো।",
+                "আমার মতে আমি মনে করি এটা ঠিক।"):
+            assert c.check(bad), bad
+        for good in (
+                "He can swim.",
+                "In spite of being ill, he came.",
+                "Despite being ill, he came.",
+                "He is weak at maths.",
+                "He is weak in English.",
+                "He is strong in English.",
+                "He demanded payment.",
+                "Every day he goes to school.",
+                "It is an everyday matter.",
+                "You and I are friends.",
+                "He himself came.",
+                "She came alone.",
+                "He did it by himself.",
+                "They did it together.",
+                "The conclusion is clear.",
+                "She said to me that she was ill.",
+                "He is so tired that he cannot walk.",
+                "দয়া করে আসুন।",
+                "অনুগ্রহপূর্বক জানাবেন।",
+                "আমরা যৌথভাবে কাজ করেছি।",
+                "শেষ পর্যন্ত সে এল।",
+                "অবশেষে সে এল।",
+                "আমার মতে এটা ঠিক।",
+                "আমি মনে করি এটা ঠিক।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
