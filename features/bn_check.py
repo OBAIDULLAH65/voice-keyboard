@@ -54285,6 +54285,73 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51g factory/textile cycle17 big-writing:
+    # passive needed in notices (helmet must wear ->
+    # be worn, machine will repair -> be repaired,
+    # target must achieve -> be achieved, attendance
+    # will take -> be taken, shipment will delay by
+    # -> be delayed; shipment will delay the payment
+    # stays); goods ready for ship -> shipment (ready
+    # to ship / for shipping stay); on urgent basis
+    # -> on an urgent basis; bn dup হাজিরা-অ্যাটেনডেন্স.
+    _bn_pairs51g = set()
+    for _a, _b in (("হাজিরা", "অ্যাটেনডেন্স"),):
+        _bn_pairs51g.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51g.add((_norm_bn(_b), _norm_bn(_a)))
+    _pass51g = {
+        ("helmet", "wear"): "be worn",
+        ("helmets", "wear"): "be worn",
+        ("gloves", "wear"): "be worn",
+        ("mask", "wear"): "be worn",
+        ("machine", "repair"): "be repaired",
+        ("machines", "repair"): "be repaired",
+        ("equipment", "repair"): "be repaired",
+        ("target", "achieve"): "be achieved",
+        ("goal", "achieve"): "be achieved",
+        ("attendance", "take"): "be taken",
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("must", "should", "will",
+                      "shall", "can") and \
+                    (pv, nx) in _pass51g:
+                _flag46t(i+1, _pass51g[(pv, nx)],
+                         "Notice-এ passive হয়: "
+                         + pv + " " + lw + " "
+                         + _pass51g[(pv, nx)] + "।")
+            elif lw in ("shipment", "order",
+                        "delivery") and nx == "will" \
+                    and nx2 == "delay" \
+                    and i+3 < len(words) \
+                    and _lw[i+3] == "by":
+                _flag46t(i+2, "be delayed",
+                         "Shipment will be delayed "
+                         "হয়; will delay by নয়।")
+            elif lw == "ready" and nx == "for" \
+                    and nx2 == "ship":
+                _flag46t(i+2, "shipment",
+                         "Ready for shipment হয়; "
+                         "ready for ship নয়।")
+            elif lw == "on" and nx in (
+                    "urgent", "priority") \
+                    and nx2 == "basis":
+                _flag46t(i+1,
+                         ("an " if nx == "urgent"
+                          else "a ") + nx,
+                         "On an urgent basis হয়; "
+                         "on urgent basis নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
