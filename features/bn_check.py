@@ -35023,7 +35023,16 @@ class BnEnChecker:
                         "সারাবছর", "সারাবছরের",
                         "সারাজীবন", "সারাজীবনের",
                         "সারাক্ষণ",
-                        "যেকোনো", "অন্যদিকে"}
+                        "যেকোনো", "অন্যদিকে",
+                        # round 52o personal joins
+                        "দাওয়াতপত্র", "দাওয়াতপত্রে",
+                        "নিমন্ত্রণপত্র", "আমন্ত্রণপত্র",
+                        "আমন্ত্রণপত্রটি", "অভিনন্দনপত্র",
+                        "জন্মদিন", "জন্মদিনে",
+                        "জন্মদিনের", "বিয়েবাড়ি",
+                        "বিয়েবাড়িতে", "বিয়েবাড়ির",
+                        "শুভেচ্ছাবার্তা",
+                        "শুভেচ্ছাবার্তায়"}
         _join52l_starts = {
             x.start for x in issues
             if _join52l_sug & set(x.suggestions)}
@@ -56944,6 +56953,88 @@ def _teaching_23z_issues(text, tokens):
                          _j52n + " একসঙ্গে হয়।")
                 _flag46t(i, "",
                          _j52n + " একসঙ্গে হয়।")
+
+    # --- round 52o personal cycle18 big-writing:
+    # en responsible to/for + base verb (CV) ->
+    # responsible for + -ing (responsible to the
+    # manager stays: noun slot not in verb list);
+    # interested to apply/join -> interested in
+    # applying/joining (interested to know stays);
+    # please RSVP please -> drop trailing please
+    # (RSVP already means please respond; single
+    # Please RSVP stays). bn split personal
+    # compounds join: দাওয়াত/নিমন্ত্রণ/আমন্ত্রণ/
+    # অভিনন্দন পত্র, জন্ম দিন, বিয়ে বাড়ি,
+    # শুভেচ্ছা বার্তা (+ inflected).
+    _ing52o = {
+        "manage": "managing", "handle": "handling",
+        "supervise": "supervising",
+        "oversee": "overseeing",
+        "coordinate": "coordinating",
+        "ensure": "ensuring",
+        "maintain": "maintaining",
+        "prepare": "preparing",
+        "develop": "developing", "lead": "leading",
+        "support": "supporting", "train": "training",
+        "monitor": "monitoring",
+        "organise": "organising",
+        "organize": "organizing",
+        "apply": "applying", "join": "joining"}
+    _join52o = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দাওয়াত", "পত্র", "দাওয়াতপত্র"),
+        ("দাওয়াত", "পত্রে", "দাওয়াতপত্রে"),
+        ("নিমন্ত্রণ", "পত্র", "নিমন্ত্রণপত্র"),
+        ("আমন্ত্রণ", "পত্র", "আমন্ত্রণপত্র"),
+        ("আমন্ত্রণ", "পত্রটি", "আমন্ত্রণপত্রটি"),
+        ("অভিনন্দন", "পত্র", "অভিনন্দনপত্র"),
+        ("জন্ম", "দিন", "জন্মদিন"),
+        ("জন্ম", "দিনে", "জন্মদিনে"),
+        ("জন্ম", "দিনের", "জন্মদিনের"),
+        ("বিয়ে", "বাড়ি", "বিয়েবাড়ি"),
+        ("বিয়ে", "বাড়িতে", "বিয়েবাড়িতে"),
+        ("বিয়ে", "বাড়ির", "বিয়েবাড়ির"),
+        ("শুভেচ্ছা", "বার্তা", "শুভেচ্ছাবার্তা"),
+        ("শুভেচ্ছা", "বার্তায়", "শুভেচ্ছাবার্তায়"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and i >= 2:
+            if _lw[i] in _ing52o and \
+                    _lw[i-1] in ("to", "for") and \
+                    _lw[i-2] == "responsible":
+                if _lw[i-1] == "to":
+                    _flag46t(i-1, "for",
+                             "Responsible for + "
+                             "-ing হয়।")
+                _flag46t(i, _ing52o[_lw[i]],
+                         "Responsible for + "
+                         "-ing হয়।")
+            elif _lw[i] in ("apply", "join") and \
+                    _lw[i-1] == "to" and \
+                    _lw[i-2] == "interested":
+                _flag46t(i-1, "in",
+                         "Interested in + "
+                         "-ing হয়।")
+                _flag46t(i, _ing52o[_lw[i]],
+                         "Interested in + "
+                         "-ing হয়।")
+            elif _lw[i] == "please" and \
+                    _lw[i-1] == "rsvp" and \
+                    _lw[i-2] == "please":
+                _flag46t(i, "",
+                         "RSVP মানেই please "
+                         "respond; please আবার নয়।")
+        elif lang == "bn" and i:
+            _j52o = _join52o.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52o:
+                _st52o = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52o]
+                _flag46t(i-1, _j52o,
+                         _j52o + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52o + " একসঙ্গে হয়।")
 
     return issues
 
