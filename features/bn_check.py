@@ -62099,6 +62099,67 @@ def _teaching_23z_issues(text, tokens):
                     _flag46t(i + 1, "",
                              "give approval হয়; "
                              "do an approval নয়।")
+    # --- round 55c small.
+    # bn split joins কান্নাকাটি, দৌড়ঝাঁপ, হাঁটাচলা,
+    # বেচাকেনা, ঘুমপাড়ানি (+inflected; কান্না থামাও,
+    # দৌড় দাও, হাঁটা শেষ, বেচা শেষ, ঘুম পাড়াও
+    # আলাদা ঠিক).
+    # en do a/an suggestion/comment/attempt/choice/
+    # booking/reservation -> make (made a suggestion
+    # etc, suggestion box, comment section, booking
+    # form, reservation list ঠিক).
+    _join55c = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("কান্না", "কাটি", "কান্নাকাটি"),
+        ("কান্না", "কাটির", "কান্নাকাটির"),
+        ("কান্না", "কাটিতে", "কান্নাকাটিতে"),
+        ("দৌড়", "ঝাঁপ", "দৌড়ঝাঁপ"),
+        ("দৌড়", "ঝাঁপে", "দৌড়ঝাঁপে"),
+        ("দৌড়", "ঝাঁপের", "দৌড়ঝাঁপের"),
+        ("হাঁটা", "চলা", "হাঁটাচলা"),
+        ("হাঁটা", "চলায়", "হাঁটাচলায়"),
+        ("হাঁটা", "চলার", "হাঁটাচলার"),
+        ("বেচা", "কেনা", "বেচাকেনা"),
+        ("বেচা", "কেনায়", "বেচাকেনায়"),
+        ("বেচা", "কেনার", "বেচাকেনার"),
+        ("ঘুম", "পাড়ানি", "ঘুমপাড়ানি"),
+        )}
+    _do55c = {"do": "make", "does": "makes",
+              "did": "made", "doing": "making"}
+    _keep55c = {"every", "each", "at", "in", "on",
+                "for", "with", "before", "after",
+                "about", "over", "daily", "today",
+                "yesterday", "now", "and", "but",
+                "so", "this", "last", "when",
+                "while", "then", "together", "to",
+                "from", "by", "tomorrow", "there",
+                "here", "please", "now"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55c = _join55c.get((_bnw[i-1], _bnw[i]))
+            if _j55c:
+                _st55c = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55c]
+                _flag46t(i-1, _j55c,
+                         _j55c + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55c + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55c = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55c) >= 2 and \
+                    _nx55c[0] in ("a", "an") and \
+                    (len(_nx55c) <= 2 or
+                     _nx55c[2] in _keep55c) and \
+                    _lw[i] in _do55c and \
+                    _nx55c[1] in (
+                        "suggestion", "comment",
+                        "attempt", "choice",
+                        "booking", "reservation"):
+                _flag46t(i, _do55c[_lw[i]],
+                         "make a/an " + _nx55c[1] +
+                         " হয়; do নয়।")
 
     return issues
 
