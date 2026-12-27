@@ -35227,3 +35227,46 @@ def test_round52c_business_cycle18():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "তিনি লিখে ছিলেন।",
+                "সে লিখে ছিল।",
+                "আমি লিখে ছিলাম।",
+                "তিনি বলেন নাই।",
+                "তুমি বলো নাই?",
+                "We met last day.",
+                "She will come next day.",
+                "I saw him previous day.",
+                # fresh holdout variants
+                "তুমি লিখে ছিলে?",
+                "He arrived last day.",
+                "They will leave next day morning.",
+                "The hotel charge extra for breakfast."):
+            assert c.check(bad), bad
+        for good in (
+                "We will pay the transport cost.",
+                "Please pay the delivery charge.",
+                "The book cost five hundred taka.",
+                "The glass cut his hand.",
+                "The knife cut the rope.",
+                "He paid the service charge yesterday.",
+                "তিনি বসে ছিলেন।",
+                "তিনি লিখেছিলেন।",
+                "তিনি বলেননি।",
+                "It was the last day of school.",
+                "We met on the last day.",
+                "He came the next day.",
+                "Next day delivery is available.",
+                "I saw him on the previous day.",
+                "We met yesterday.",
+                "She will come tomorrow.",
+                "The transport cost is high.",
+                "Please cover the shipping charge."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

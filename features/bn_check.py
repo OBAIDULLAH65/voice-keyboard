@@ -17428,7 +17428,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "recent", "early", "late", "soon",
                     "other", "another", "each",
                     "every", "any", "no", "own",
-                    "single", "double") and not any(
+                    "single", "double",
+                    # round 52d FP: noun modifier +
+                    # charge/cost (service charge
+                    # yesterday is a noun phrase)
+                    "service", "delivery", "transport",
+                    "shipping", "extra", "admission",
+                    "examination") and not any(
                 t[0].lower() in ("did", "do", "does")
                 for t in tokens[max(0, idx - 3):idx]) and (
                 prev[0].lower() in ("i", "he", "she", "we", "they",
@@ -17755,6 +17761,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                         # meantime is not the subject
                         "meantime", "meanwhile") \
                     and nlow in EN_VERBS and not _past_time \
+                    and nlow not in (
+                        # round 52d FP: past == base
+                        # (the book cost / glass cut)
+                        "cost", "cut") \
+                    and not (nlow == "charge" and _alow in (
+                        # round 52d FP: noun compound
+                        # (pay the delivery charge)
+                        "", "is", "was", "for", "of",
+                        "per", "will", "and")) \
                     and not any(ch in text[end:nxt[1]]
                                 for ch in ".!?") \
                     and not (nlow == "work"
@@ -56226,6 +56241,58 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i-1, _base + w[4:],
                          _base + " একসঙ্গে হয়।")
                 _flag46t(i, "", _base + " একসঙ্গে হয়।")
+
+    # --- round 52d small + FP fixes above (cost/cut
+    # past==base, delivery charge noun): bn লিখে +
+    # ছিল-forms join (লিখেছিলেন; বসে ছিলেন stays),
+    # বলেন/বলো + নাই -> বলেননি/বলোনি; en bare
+    # last day -> yesterday, next day -> tomorrow,
+    # previous day -> the previous day (the last/next
+    # day, last day of, next day delivery stay).
+    _likhe52d = {_norm_bn(a): b for a, b in (
+        ("ছিলেন", "লিখেছিলেন"), ("ছিল", "লিখেছিল"),
+        ("ছিলাম", "লিখেছিলাম"), ("ছিলে", "লিখেছিলে"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "day" and pv == "last" and \
+                    nx not in ("of", "for") and \
+                    (i < 2 or _lw[i-2] not in (
+                        "the", "a", "his", "her",
+                        "their", "our", "your", "my")):
+                _flag46t(i-1, "yesterday",
+                         "গতকাল অর্থে yesterday হয়; "
+                         "last day নয়।")
+                _flag46t(i, "", "yesterday হয়।")
+            elif lw == "day" and pv == "next" and \
+                    nx in ("", "morning", "evening",
+                           "afternoon") and \
+                    (i < 2 or _lw[i-2] not in (
+                        "the", "a", "on")):
+                _flag46t(i-1, "tomorrow",
+                         "আগামীকাল অর্থে tomorrow হয়; "
+                         "next day নয়।")
+                _flag46t(i, "", "tomorrow হয়।")
+            elif lw == "previous" and nx == "day" \
+                    and pv not in ("the", "a", "on",
+                                   "that"):
+                _flag46t(i, "the previous",
+                         "The previous day হয়।")
+        elif lang == "bn" and i:
+            if _bnw[i] in _likhe52d and \
+                    _bnw[i-1] == _norm_bn("লিখে"):
+                _j = _likhe52d[_bnw[i]]
+                _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
+                _flag46t(i, "", _j + " একসঙ্গে হয়।")
+            elif _bnw[i] == _norm_bn("নাই") and \
+                    _bnw[i-1] in (_norm_bn("বলেন"),
+                                  _norm_bn("বলো")):
+                _j = ("বলেননি" if _bnw[i-1] ==
+                      _norm_bn("বলেন") else "বলোনি")
+                _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
+                _flag46t(i, "", _j + " একসঙ্গে হয়।")
 
     return issues
 
