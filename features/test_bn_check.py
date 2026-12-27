@@ -38583,3 +38583,35 @@ def test_round54h_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round54i_factory_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "হাজিরা খাতায় সই করো।",
+                "হাজিরা খাতা হারিয়েছে।",
+                "বেতন পত্র দেখাও।",
+                "বেতন পত্রের কপি দাও।",
+                "মজুরি পত্র পেয়েছি।",
+                "সতর্কীকরণ পত্র দেওয়া হয়েছে।",
+                "Workers must comply to the safety rules.",
+                "Workers may avail leave with permission."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "হাজিরা খাতায় সই করো।")
+                for s in i.suggestions]
+        assert "হাজিরাখাতায়" in sugs, sugs
+        for good in (
+                "হাজিরাখাতায় সই করো।",
+                "বেতনপত্র দেখাও।",
+                "সতর্কীকরণপত্র দেওয়া হয়েছে।",
+                "নিরাপত্তা নির্দেশনা মানো।",
+                "সেলাই মেশিন ঠিক আছে।",
+                "তৈরি পোশাক রপ্তানি হয়।",
+                "Workers must comply with the safety rules.",
+                "Workers may take leave with permission.",
+                "He is responsible to the line chief."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
