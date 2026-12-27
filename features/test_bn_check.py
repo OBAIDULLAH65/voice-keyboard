@@ -39871,3 +39871,56 @@ def test_round55i_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55j_newspaper_cycle22():
+    c = get_checker()
+    try:
+        # Final big test: newspaper report.
+        bad_doc = (
+            "ঢাকা: বার্তা সংস্থার খবরে জানা গেছে, "
+            "বার্তা সংস্থায় খবর পাঠানো হয়েছে। "
+            "চিত্র সাংবাদিকরা ছবি তুলেছেন। "
+            "পত্রিকার প্রচার সংখ্যা বেড়েছে। "
+            "The minister made an interview today. "
+            "She made an interview yesterday.")
+        assert len(c.check(bad_doc)) >= 10, \
+            c.check(bad_doc)
+        good_doc = (
+            "ঢাকা: বার্তাসংস্থার খবরে জানা গেছে, "
+            "সংবাদ সম্মেলনে মন্ত্রী বলেছেন। "
+            "চিত্রসাংবাদিকরা ছবি তুলেছে। "
+            "পত্রিকার প্রচারসংখ্যা বেড়েছে। "
+            "বার্তা পাঠালাম। সম্মেলনে সবাই এসেছেন। "
+            "সাংবাদিক এসেছেন। সংখ্যা জানুন। "
+            "The minister gave an interview today. "
+            "He made a speech at the programme. "
+            "She made a speech note today. "
+            "He made an interview list today.")
+        assert not c.check(good_doc), \
+            (good_doc, c.check(good_doc))
+        # Fresh unseen holdout.
+        for bad in (
+                "বার্তা সংস্থা খবর দিয়েছে।",
+                "বার্তা সংস্থায় ছবি পাঠানো হয়েছে।",
+                "চিত্র সাংবাদিকের ক্যামেরা নতুন।",
+                "প্রচার সংখ্যায় পরিবর্তন এসেছে।",
+                "She makes an interview weekly.",
+                "He made an interview yesterday."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "বার্তা সংস্থার খবর।")
+            for s in i.suggestions]
+        assert "বার্তাসংস্থার" in sugs, sugs
+        for good in (
+                "বার্তাসংস্থা খবর দিয়েছে।",
+                "বার্তাসংস্থায় ছবি পাঠানো হয়েছে।",
+                "চিত্রসাংবাদিকের ক্যামেরা নতুন।",
+                "প্রচারসংখ্যায় পরিবর্তন এসেছে।",
+                "She gives an interview weekly.",
+                "She gave an interview yesterday.",
+                "He made a speech draft today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
