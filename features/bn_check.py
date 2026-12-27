@@ -11667,10 +11667,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and bn_checker.known(_nw2):
                 _r18bn(_PRON21[w], "grammar")
             # Joined time words: আগামী কাল -> আগামীকাল,
-            # সব সময় -> সবসময়, গত কাল, প্রতি দিন.
+            # গত কাল, প্রতি দিন. (সব সময় two words is
+            # standard too — never flag it, round 52h FP.)
             _JOIN21 = {("আগামী", "কাল"): "আগামীকাল",
                        ("গত", "কাল"): "গতকাল",
-                       ("সব", "সময়"): "সবসময়",
                        ("সব", "কিছু"): "সবকিছু",
                        ("প্রতি", "দিন"): "প্রতিদিন",
                        ("প্রতি", "বছর"): "প্রতিবছর",
@@ -56535,6 +56535,56 @@ def _teaching_23z_issues(text, tokens):
                     _bnw[i+1]:
                 _flag46t(i-1, "",
                          "সময়ের শব্দ দুবার নয়।")
+
+    # --- round 52h small + FP fix:
+    # en tag question isn't it after pronoun subject
+    # (you/he/she/they/we/I + be/modal) -> matching tag
+    # (It is hot, isn't it / The book is good, isn't it
+    # stay); headache in my head / stomachache in her
+    # stomach redundancy -> drop the in-phrase (pain in
+    # my leg stays). bn FP fix above: সব সময় no longer
+    # flagged (standard two words).
+    _tag52h = {}
+    for _pron, _pres, _past in (
+            ("you", "aren't", "weren't"),
+            ("he", "isn't", "wasn't"),
+            ("she", "isn't", "wasn't"),
+            ("they", "aren't", "weren't"),
+            ("we", "aren't", "weren't"),
+            ("i", "aren't", "wasn't")):
+        _disp = "I" if _pron == "i" else _pron
+        _tag52h[(_pron, "is")] = _pres + " " + _disp
+        _tag52h[(_pron, "are")] = _pres + " " + _disp
+        _tag52h[(_pron, "am")] = _pres + " " + _disp
+        _tag52h[(_pron, "was")] = _past + " " + _disp
+        _tag52h[(_pron, "were")] = _past + " " + _disp
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        _tag = _tag52h.get((_lw[0], _lw[1])) \
+            if len(_lw) > 1 else None
+        if lw == "isn't" and i + 1 < len(words) and \
+                _lw[i+1] == "it" and i >= 2 and _tag:
+            _flag46t(i, _tag,
+                     "Tag question-এ subject অনুযায়ী "
+                     + _tag + " হয়।")
+            _flag46t(i+1, "",
+                     "Tag question-এ subject অনুযায়ী "
+                     + _tag + " হয়।")
+        elif lw in ("headache", "stomachache",
+                    "backache", "toothache",
+                    "earache") and \
+                i + 3 < len(words) and \
+                _lw[i+1] == "in" and _lw[i+2] in (
+                    "my", "his", "her", "your",
+                    "their", "our") and _lw[i+3] in (
+                    "head", "stomach", "back",
+                    "tooth", "teeth", "ear"):
+            for _k in (1, 2, 3):
+                _flag46t(i+_k, "",
+                         lw.capitalize() + "-এর পরে "
+                         "in ... আবার বলতে হয় না।")
 
     return issues
 

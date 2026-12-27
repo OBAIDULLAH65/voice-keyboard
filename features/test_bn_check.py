@@ -35428,3 +35428,36 @@ def test_round52g_newspaper_cycle18():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52h_small_fp():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is an honest man, isn't it?",
+                "You are coming, isn't it?",
+                "I have a headache in my head.",
+                "She has a stomachache in her stomach.",
+                # fresh holdout variants
+                "She is a teacher, isn't it?",
+                "They are ready, isn't it?",
+                "We were late, isn't it?",
+                "I am right, isn't it?",
+                "He has a backache in his back.",
+                "She has a toothache in her tooth."):
+            assert c.check(bad), bad
+        for good in (
+                "It is hot today, isn't it?",
+                "The book is good, isn't it?",
+                "He is an honest man, isn't he?",
+                "You are coming, aren't you?",
+                "He can swim, can't he?",
+                "I have a headache.",
+                "I have a pain in my leg.",
+                "সব সময় ভালো যায় না।",
+                "তিনি সব সময় হাসিমুখে থাকেন।",
+                "সবসময় সত্য বলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
