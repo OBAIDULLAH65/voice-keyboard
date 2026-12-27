@@ -56086,6 +56086,71 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 52b small: bn present verb + ছিল/ছিলাম/
+    # ছিলে/ছিলেন -> drop ছিল-form (সে যায় ছিল wrong;
+    # যেত/যাচ্ছিল one word; বাড়িতে/ভালো ছিল stays);
+    # en peoples + are/were/came/... -> people (peoples
+    # of the world stays); enough/many moneys -> money;
+    # very much + listed adjective -> very (very much
+    # appreciated/obliged stays).
+    _pres52b = {_norm_bn(x) for x in (
+        "যায়", "যাও", "যাই", "খেলে", "খেলো", "খেলি",
+        "পড়ে", "পড়ো", "পড়ি", "গায়", "গাও", "গাই",
+        "করে", "করো", "করি", "আসে", "আসো", "আসি",
+        "থাকে", "থাকো", "থাকি", "বলে", "বলো", "বলি",
+        "দেখে", "দেখো", "দেখি", "শোনে", "শোনো",
+        "লেখে", "লেখো", "লিখি", "চলে", "চলো", "চলি",
+        "বসো", "ওঠে", "ওঠো", "ঘুমায়", "ঘুমাও",
+        "হাসে", "হাসো", "কাঁদে", "কাঁদো", "রাঁধে",
+        "শেখে", "শেখো", "জানে", "জানো", "বোঝে",
+        "ভাবে", "ভাবো", "ধরে", "ধরো", "রাখে", "রাখো",
+        "ডাকে", "ডাকো", "ছাড়ে", "ছাড়ো", "কেনে",
+        "নেয়", "নাও", "দেয়", "দাও", "পায়", "পাও",
+        "চায়", "চাও", "পারে", "পারো", "হয়", "হও",
+        "খায়", "খাও", "খাই", "নাচে", "নাচো",
+        "হাঁটে", "হাঁটো", "হাঁটি", "দৌড়ায়", "দৌড়াও",
+        "নামে", "নামো", "থামে", "থামো", "ফেরে",
+        "ফেরো", "জেতে", "হারে", "বাঁচে", "শোয়",
+        "জাগে", "জাগো", "ওড়ে", "সাঁতরায়")}
+    _chilo52b = {_norm_bn(x) for x in (
+        "ছিল", "ছিলাম", "ছিলে", "ছিলেন", "ছিলি")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "peoples" and pv not in (
+                    "indigenous", "native", "tribal",
+                    "different", "various", "diverse",
+                    "all") and nx in (
+                    "are", "were", "came", "come",
+                    "gathered", "have", "had", "live",
+                    "lived", "want", "need", "say",
+                    "said"):
+                _flag46t(i, "people",
+                         "People হয়; peoples নয় "
+                         "(peoples of the world ছাড়া)।")
+            elif lw == "moneys" and pv in (
+                    "enough", "many", "much", "some",
+                    "more", "less", "little"):
+                _flag46t(i, "money",
+                         "Money হয়; moneys নয়।")
+            elif lw == "much" and pv == "very" \
+                    and nx in (
+                    "happy", "glad", "sad", "tired",
+                    "busy", "hungry", "angry",
+                    "beautiful", "pretty", "hot",
+                    "cold", "ill", "sick", "sorry"):
+                _flag46t(i, "",
+                         "Very happy হয়; very much "
+                         "happy নয়।")
+        elif lang == "bn" and i and \
+                _norm_bn(w) in _chilo52b and \
+                _norm_bn(tokens[i-1][0]) in _pres52b:
+            _flag46t(i, "",
+                     "বর্তমান ক্রিয়ার সঙ্গে ছিল হয় "
+                     "না; যেত/যাচ্ছিল একসঙ্গে হয়।")
+
     return issues
 
 

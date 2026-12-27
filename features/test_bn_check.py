@@ -35121,3 +35121,54 @@ def test_round52a_factory_cycle18():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "সে প্রতিদিন স্কুলে যায় ছিল।",
+                "তারা মাঠে খেলে ছিল।",
+                "আমি বই পড়ি ছিলাম।",
+                "তুমি কোথায় যাও ছিলে?",
+                "মেয়েটি গান গায় ছিল।",
+                "The peoples are happy.",
+                "Many peoples came to the fair.",
+                "I have enough moneys.",
+                "I am very much happy.",
+                "She is very much tired today.",
+                # fresh holdout variants
+                "তিনি অফিসে আসে ছিলেন।",
+                "আমরা প্রতিদিন হাঁটি ছিলাম।",
+                "সে ভালো রাঁধে ছিল।",
+                "The peoples were waiting outside.",
+                "These peoples live in the village.",
+                "She needs more moneys for the trip.",
+                "He is very much busy now.",
+                "I am very much sorry for the delay."):
+            assert c.check(bad), bad
+        for good in (
+                "সে প্রতিদিন স্কুলে যায়।",
+                "তারা মাঠে খেলছিল।",
+                "আমি বই পড়ছিলাম।",
+                "সে বাড়িতে ছিল।",
+                "তিনি ভালো ছিলেন।",
+                "আমি রাজি ছিলাম।",
+                "তুমি কোথায় ছিলে?",
+                "সে অসুস্থ ছিল।",
+                "করিম তখন উঠোনে বসে ছিলেন।",
+                "The peoples of the world speak "
+                "many languages.",
+                "The people are happy.",
+                "Indigenous peoples have rights.",
+                "I have enough money.",
+                "I am very happy.",
+                "Thank you very much.",
+                "I am very much obliged to you.",
+                "Your help is very much "
+                "appreciated.",
+                "She has much money."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
