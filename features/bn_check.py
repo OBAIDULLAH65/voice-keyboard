@@ -15670,7 +15670,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             "tickets", "seats", "rooms", "shops", "roads")
         if low == "fewer" and nlow in _UNCOUNT18:
             _r18("less")
-        if low == "less" and nlow in _PLURAL18:
+        if low == "less" and nlow in _PLURAL18 and not (
+                nxt is not None and text[
+                    nxt[2]:nxt[2] + 1] == ","):
             _r18("fewer")
         # amount/number of ...
         if low == "number" and nlow == "of" and _n2 in \
@@ -16485,7 +16487,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                 start, end, w, "confusable", "en",
                 ["compliment" + low[len("complement"):]],
                 severity="warning"))
-        if low == "less" and nxt is not None and nlow in (
+        if low == "less" and nxt is not None and text[
+                nxt[2]:nxt[2] + 1] != "," and nlow in (
                 "people", "students", "books", "children",
                 "days", "friends", "cars", "members",
                 "problems", "questions", "words", "things"):
@@ -17565,7 +17568,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(start, end, w, "uncountable",
                                  "en", [_cap("much")],
                                  severity="warning"))
-        if low == "much" and nlow in (
+        if low == "much" and nxt is not None and text[
+                nxt[2]:nxt[2] + 1] != "-" and nlow in (
                 "books", "people", "students", "children", "days",
                 "years", "friends", "cars", "houses", "problems",
                 "questions", "words", "things", "members"):
@@ -18586,7 +18590,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                 severity="warning",
                 explanation="ক্রিয়ার পরে adverb বসে।"))
         if low in ("tastes", "taste", "smells", "smell") and \
-                nlow == "well" and _plow in (
+                nlow == "well" and not _alow.endswith(
+                    "ed") and _plow in (
                     "soup", "food", "dish", "curry", "rice",
                     "tea", "coffee", "flower", "rose", "cake",
                     "bread", "mango", "fish", "meat", "it",
@@ -19882,7 +19887,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                               "tests") and not (
                 {t[0].lower() for t in tokens} & {
                     "teacher", "professor", "examiner",
-                    "sir", "madam"}):
+                    "sir", "madam"}) and not (
+                idx + 3 < len(tokens) and tokens[
+                    idx + 3][0].lower() == "to"):
             _r22({"give": "take", "gives": "takes",
                   "gave": "took", "giving": "taking",
                   "given": "taken"}[low], kind="grammar")
@@ -20440,6 +20447,8 @@ def _rule_issues(text: str, tokens, strict: bool,
             if _low23 == "many" and _nl23 in EN_UNCOUNTABLE_BASE:
                 _r23(_t23, "much", "grammar")
             if _low23 == "much" and _r23_plural(_nl23) \
+                    and not (_n23 is not None and text[
+                        _n23[2]:_n23[2] + 1] == "-") \
                     and _nl23 not in ("better", "more", "less"):
                 _r23(_t23, "many", "grammar")
             if _low23 == "few" and _nl23 in EN_UNCOUNTABLE_BASE:
@@ -54702,6 +54711,87 @@ def _teaching_23z_issues(text, tokens):
                          "got good result নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51k
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51l small: a number of student were
+    # -> students (a number of student leaders stays,
+    # plural verb must follow); always/usually/often
+    # is late -> is always late (always is, and...
+    # stays); happened/ended quick/sudden ->
+    # quickly/suddenly; real happy/good -> really
+    # (real estate/life stays); bn dup দাঁত-টুথ/
+    # ঘাড়-নেক. FP fixes above: gave the exam to
+    # the students, tastes well seasoned, much
+    # people-watching, Less people, more peace.
+    _bn_pairs51l = set()
+    for _a, _b in (("দাঁত", "টুথ"), ("ঘাড়", "নেক")):
+        _bn_pairs51l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51l.add((_norm_bn(_b), _norm_bn(_a)))
+    _plur51l = {
+        "student": "students", "book": "books",
+        "worker": "workers", "teacher": "teachers",
+        "member": "members", "person": "people",
+        "child": "children", "man": "men",
+        "woman": "women", "employee": "employees",
+        "candidate": "candidates",
+        "applicant": "applicants", "visitor": "visitors",
+        "guest": "guests", "player": "players",
+        "farmer": "farmers", "driver": "drivers",
+        "officer": "officers", "friend": "friends",
+        "customer": "customers", "patient": "patients"}
+    _adj51l = (
+        "late", "happy", "ready", "busy", "tired",
+        "angry", "present", "absent", "careful",
+        "polite", "kind", "good", "sad", "sick",
+        "hungry", "early", "right", "wrong")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "number" and pv == "a" \
+                    and nx == "of" and nx2 in _plur51l \
+                    and nx3 in ("were", "are", "have",
+                                "had", "was") \
+                    and nx3 != "was":
+                _flag46t(i+2, _plur51l[nx2],
+                         "A number of students হয়; "
+                         "একবচন নয়।")
+            elif lw in ("always", "usually", "often",
+                        "never") and nx in ("is", "are") \
+                    and nx2 in _adj51l:
+                _flag46t(i, nx,
+                         "Is always late হয়; always "
+                         "is নয়।")
+                _flag46t(i+1, lw,
+                         "Is always late হয়; always "
+                         "is নয়।")
+            elif lw in ("happened", "ended",
+                        "finished", "changed") \
+                    and nx in ("quick", "sudden"):
+                _flag46t(i+1,
+                         "quickly" if nx == "quick"
+                         else "suddenly",
+                         "Happened quickly হয়; "
+                         "quick নয়।")
+            elif lw == "real" and nx in (
+                    "happy", "good", "nice", "bad",
+                    "sad", "tired", "angry",
+                    "beautiful", "important",
+                    "difficult", "easy", "fast",
+                    "slow", "hot", "cold", "big",
+                    "small", "busy", "late"):
+                _flag46t(i, "really",
+                         "Really happy হয়; real "
+                         "happy নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51l
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
