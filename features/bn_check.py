@@ -60725,6 +60725,86 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54j}
     issues[:] = [x for x in issues
                  if x.start not in _okst54j]
+    # --- round 54k business cycle21 big-writing.
+    # bn split joins ক্রয়বিক্রয়, আয়ব্যয়, চালানপত্র,
+    # বিক্রয়/বিতরণকেন্দ্র, সরবরাহকারী, পণ্যভাণ্ডার
+    # (+inflected; ক্রয়মূল্য/বিক্রয়মূল্য আগেই শেখানো,
+    # গ্রাহক সেবা আলাদা ঠিক; FP fix ভাণ্ডারে).
+    # en make/give an order for -> place an order for
+    # (give an order to him = আদেশ, ঠিক); do a payment
+    # -> make a payment; have done payment -> made.
+    _join54k = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ক্রয়", "বিক্রয়", "ক্রয়বিক্রয়"),
+        ("ক্রয়", "বিক্রয়ের", "ক্রয়বিক্রয়ের"),
+        ("ক্রয়", "বিক্রয়ে", "ক্রয়বিক্রয়ে"),
+        ("আয়", "ব্যয়", "আয়ব্যয়"),
+        ("আয়", "ব্যয়ের", "আয়ব্যয়ের"),
+        ("চালান", "পত্র", "চালানপত্র"),
+        ("চালান", "পত্রটি", "চালানপত্রটি"),
+        ("চালান", "পত্রের", "চালানপত্রের"),
+        ("বিক্রয়", "কেন্দ্র", "বিক্রয়কেন্দ্র"),
+        ("বিক্রয়", "কেন্দ্রে", "বিক্রয়কেন্দ্রে"),
+        ("বিক্রয়", "কেন্দ্রটি", "বিক্রয়কেন্দ্রটি"),
+        ("বিক্রয়", "কেন্দ্রের", "বিক্রয়কেন্দ্রের"),
+        ("বিতরণ", "কেন্দ্র", "বিতরণকেন্দ্র"),
+        ("বিতরণ", "কেন্দ্রে", "বিতরণকেন্দ্রে"),
+        ("বিতরণ", "কেন্দ্রের", "বিতরণকেন্দ্রের"),
+        ("সরবরাহ", "কারী", "সরবরাহকারী"),
+        ("সরবরাহ", "কারীকে", "সরবরাহকারীকে"),
+        ("সরবরাহ", "কারীর", "সরবরাহকারীর"),
+        ("সরবরাহ", "কারীরা", "সরবরাহকারীরা"),
+        ("পণ্য", "ভাণ্ডার", "পণ্যভাণ্ডার"),
+        ("পণ্য", "ভাণ্ডারে", "পণ্যভাণ্ডারে"),
+        ("পণ্য", "ভাণ্ডারের", "পণ্যভাণ্ডারের"),
+        )}
+    _ord54k = {"make": "place", "made": "placed",
+               "making": "placing", "give": "place",
+               "gave": "placed", "given": "placed",
+               "giving": "placing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54k = _join54k.get((_bnw[i-1], _bnw[i]))
+            if _j54k:
+                _st54k = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54k]
+                _flag46t(i-1, _j54k,
+                         _j54k + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54k + " একসঙ্গে হয়।")
+        elif lang == "en":
+            if i >= 2 and _lw[i] == "order" and \
+                    _lw[i-1] in ("an", "the") and \
+                    _lw[i-2] in _ord54k and \
+                    i + 1 < len(tokens) and \
+                    _lw[i+1] == "for":
+                _r54k = _ord54k[_lw[i-2]]
+                if tokens[i-2][0][:1].isupper():
+                    _r54k = _r54k.capitalize()
+                _flag46t(i-2, _r54k,
+                         "order make/give নয়, "
+                         "place an order হয়।")
+            elif i >= 2 and _lw[i] == "payment" and \
+                    _lw[i-1] in ("a", "an") and \
+                    _lw[i-2] in ("do", "does"):
+                _flag46t(i-2,
+                         "make" if _lw[i-2] == "do"
+                         else "makes",
+                         "do a payment নয়, "
+                         "make a payment হয়।")
+            elif i >= 2 and _lw[i] == "payment" and \
+                    _lw[i-1] == "done" and \
+                    _lw[i-2] in ("have", "has", "had"):
+                _flag46t(i-1, "made",
+                         "done payment নয়, "
+                         "made payment হয়।")
+    _ok54k = {_norm_bn(x) for x in ("ক্রয়বিক্রয়", "ক্রয়বিক্রয়ের", "ক্রয়বিক্রয়ে", "আয়ব্যয়", "আয়ব্যয়ের", "চালানপত্র", "চালানপত্রটি", "চালানপত্রের", "বিক্রয়কেন্দ্র", "বিক্রয়কেন্দ্রে", "বিক্রয়কেন্দ্রটি", "বিক্রয়কেন্দ্রের", "বিতরণকেন্দ্র", "বিতরণকেন্দ্রে", "বিতরণকেন্দ্রের", "সরবরাহকারী", "সরবরাহকারীকে", "সরবরাহকারীর", "সরবরাহকারীরা", "পণ্যভাণ্ডার", "পণ্যভাণ্ডারে", "পণ্যভাণ্ডারের", "ভাণ্ডার", "ভাণ্ডারে", "ভাণ্ডারের")}
+    _okst54k = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54k}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54k]
 
     return issues
 
