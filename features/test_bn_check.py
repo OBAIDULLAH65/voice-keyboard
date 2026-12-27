@@ -39376,3 +39376,54 @@ def test_round54z_religious_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55a_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "সময় সূচি দেখলাম।",
+                "সময় সূচিতে আছে।",
+                "সময় সূচির কপি দিন।",
+                "সময় সূচিটি দেখুন।",
+                "সময় সীমা শেষ হলো।",
+                "সময় সীমার মধ্যে আসুন।",
+                "সময় সীমায় পৌঁছালাম।",
+                "কর্ম দিবসে ছুটি নেই।",
+                "দিন মজুর কাজ করে।",
+                "দিন মজুরের বেতন দিন।",
+                "দিন মজুররা এলো।",
+                "দিন মজুরকে ডাকুন।",
+                "দিন মজুরদের বেতন দিন।",
+                "He did a fuss about it.",
+                "She does a fuss every day.",
+                "They are doing a fuss now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সময় সূচি দেখলাম।")
+                for s in i.suggestions]
+        assert "সময়সূচি" in sugs, sugs
+        for good in (
+                "সময়সূচি দেখলাম।",
+                "সময়সূচিতে আছে।",
+                "সময়সূচির কপি দিন।",
+                "সময়সূচিটি দেখুন।",
+                "সময়সীমা শেষ হলো।",
+                "সময়সীমার মধ্যে আসুন।",
+                "সময়সীমায় পৌঁছালাম।",
+                "কর্মদিবসে ছুটি নেই।",
+                "দিনমজুর কাজ করে।",
+                "দিনমজুরের বেতন দিন।",
+                "দিনমজুররা এলো।",
+                "দিনমজুরকে ডাকুন।",
+                "দিনমজুরদের বেতন দিন।",
+                "সময় মতো এলাম।",
+                "কাজের দিন আজ।",
+                "দিনের বেলা এলাম।",
+                "She made a fuss about it.",
+                "She did a fuss-free job.",
+                "He made a favour list for us.",
+                "Do me a favour please."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
