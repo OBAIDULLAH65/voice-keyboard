@@ -53521,14 +53521,23 @@ def _teaching_23z_issues(text, tokens):
                 for _j in range(i+1,
                                 min(i+4,
                                     len(words))):
+                    # 51c FP fix: sentenced for
+                    # five years is correct (47a);
+                    # only for life/imprisonment
+                    # or for N years imprisonment
+                    # (missing ') is wrong.
                     if _lw[_j] == "for" and _j+1 \
                             < len(words) and (
-                            _lw[_j+1] in _nums50w
-                            or _lw[_j+1] in (
-                                "years", "months",
-                                "days", "weeks",
+                            _lw[_j+1] in (
                                 "imprisonment",
-                                "life")):
+                                "life")
+                            or (_lw[_j+1] in _nums50w
+                                and _j+3 < len(words)
+                                and _lw[_j+2] in (
+                                    "years", "months",
+                                    "days", "weeks")
+                                and _lw[_j+3] ==
+                                "imprisonment")):
                         _flag46t(_j, "to",
                                  "Sentenced to five "
                                  "years হয়; for "
@@ -53667,8 +53676,10 @@ def _teaching_23z_issues(text, tokens):
                    "prescribed", "recommended",
                    "examined", "suggested", "asked",
                    "gave", "checked", "warned")
+    # 51c FP fix: Patient must/should ... is
+    # discharge-instruction shorthand (49k good).
     _patverb50y = ("is", "was", "has", "had",
-                   "should", "must", "needs",
+                   "needs",
                    "will", "died", "recovered",
                    "complained")
     _disease50y = ("diabetes", "asthma", "fever",
@@ -53932,6 +53943,95 @@ def _teaching_23z_issues(text, tokens):
                          "peoples মানে জাতিগোষ্ঠী।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51b
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51c religious cycle16 big-writing:
+    # talked/spoke about of -> about; give/grant you
+    # long live -> long life (long live the king
+    # stays); trust on Allah/God/Him -> trust in
+    # (legal trust on property stays); food/zakat
+    # will distribute / should give to -> be
+    # distributed / be given (food will give you
+    # energy, he will distribute food stay); will be
+    # distribute/give -> distributed/given; for
+    # construction/repair of -> for the construction
+    # (for construction workers stays); bn dup
+    # জান্নাত-প্যারাডাইস, হজ-পিলগ্রিমেজ,
+    # ইবাদত-ওয়ারশিপ.
+    _bn_pairs51c = set()
+    for _a, _b in (("জান্নাত", "প্যারাডাইস"),
+                   ("হজ", "পিলগ্রিমেজ"),
+                   ("ইবাদত", "ওয়ারশিপ")):
+        _bn_pairs51c.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51c.add((_norm_bn(_b), _norm_bn(_a)))
+    _subj51c = ("food", "relief", "money", "zakat",
+                "donation", "donations", "help",
+                "aid", "clothes", "blankets")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw == "of" and pv == "about":
+                _flag46t(i, "",
+                         "Talked about হয়; "
+                         "about of নয়।")
+            elif lw == "live" and pv == "long" \
+                    and pv2 in ("you", "him", "her",
+                                "them", "us", "me",
+                                "a"):
+                _flag46t(i, "life",
+                         "Long life হয়; "
+                         "long live নয়।")
+            elif lw in ("trust", "trusts",
+                        "trusted", "trusting") \
+                    and nx == "on" and (
+                        i+2 >= len(words)
+                        or _lw[i+2] in (
+                            "allah", "god", "him",
+                            "her", "me", "us",
+                            "them", "you", "lord",
+                            "yourself", "myself")):
+                _flag46t(i+1, "in",
+                         "Trust in Allah হয়; "
+                         "trust on নয়।")
+            elif lw in ("distribute", "give") \
+                    and pv == "be" and pv2 in (
+                        "will", "should", "must",
+                        "can", "shall"):
+                _flag46t(i, "distributed"
+                         if lw == "distribute"
+                         else "given",
+                         "Will be distributed/given "
+                         "হয়; be-এর পর মূল verb নয়।")
+            elif lw == "distribute" and pv in (
+                    "will", "should", "must") \
+                    and pv2 in _subj51c and nx in (
+                        "among", "to", "tomorrow",
+                        "today", "soon", ""):
+                _flag46t(i, "be distributed",
+                         "Food will be distributed "
+                         "হয়; will distribute নয়।")
+            elif lw == "give" and pv in (
+                    "will", "should", "must") \
+                    and pv2 in _subj51c \
+                    and nx == "to":
+                _flag46t(i, "be given",
+                         "Zakat should be given হয়; "
+                         "should give নয়।")
+            elif lw in ("construction", "repair",
+                        "renovation") \
+                    and pv == "for" and nx == "of":
+                _flag46t(i, "the " + lw,
+                         "For the construction of "
+                         "হয়; the লাগবে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51c
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

@@ -33481,7 +33481,6 @@ def test_round50w_legal_cycle16():
                 "She was released on a bail yesterday.",
                 "He was sent to the prison for three "
                 "years.",
-                "The court sentenced her for 10 years.",
                 "He was convicted for fraud.",
                 "Under the section 5, he was fined.",
                 "The flat was recorded on their name.",
@@ -33497,6 +33496,8 @@ def test_round50w_legal_cycle16():
                 "He went to the jail to meet his "
                 "brother.",
                 "She was sentenced for murder.",
+                "The court sentenced her for 10 years.",
+                "He was sentenced for five years.",
                 "He was sentenced to death.",
                 "He was convicted of the crime.",
                 "Under section 302, he was charged.",
@@ -33580,7 +33581,6 @@ def test_round50y_medical_cycle16():
                 "Patient is recovering well.",
                 "The operation was successful "
                 "and patient is recovering.",
-                "Patient should take rest.",
                 "The test report will give "
                 "tomorrow.",
                 "The result will give on Monday.",
@@ -33599,6 +33599,9 @@ def test_round50y_medical_cycle16():
                 "Patient safety comes first.",
                 "Patient: Rahim Uddin, age 40.",
                 "The patient is recovering.",
+                "Patient should rest.",
+                "Patient must stay in bed for "
+                "three days.",
                 "Patients should wash hands.",
                 "The report will give details "
                 "of the test.",
@@ -33770,6 +33773,89 @@ def test_round51b_small():
                 "সিটি বড়।",
                 "গ্রাম সুন্দর।",
                 "ভিলেজ সুন্দর।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round51c_religious_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "He talked about of the history "
+                "of Islam.",
+                "She spoke about of her faith.",
+                "May Allah grant you long live.",
+                "Give him long live and good "
+                "health.",
+                "I trust on Allah completely.",
+                "Trust on Him in difficult "
+                "times.",
+                "She trusts on God.",
+                "Food will distribute among the "
+                "poor families.",
+                "Relief will distribute "
+                "tomorrow.",
+                "Food will be distribute among "
+                "the poor.",
+                "Money will be distribute among "
+                "the students.",
+                "Zakat should give to the poor.",
+                "Help should give to the needy.",
+                "For construction of the "
+                "mosque, please donate.",
+                "For repair of the roof, funds "
+                "are needed.",
+                "জান্নাত-প্যারাডাইসে যেতে চাই।",
+                "প্যারাডাইস-জান্নাতে যেতে চাই।",
+                "হজ-পিলগ্রিমেজে যাবেন।",
+                "ইবাদত-ওয়ারশিপ করতে হবে।",
+                "ওয়ারশিপ-ইবাদত করতে হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He talked about the history "
+                "of Islam.",
+                "What about the meeting?",
+                "Long live the king!",
+                "May you live long.",
+                "May Allah grant you a long "
+                "life.",
+                "Put your trust in Allah.",
+                "I trust Allah completely.",
+                "The trust on the property was "
+                "registered.",
+                "Food will be distributed among "
+                "the poor.",
+                "He will distribute food among "
+                "the poor.",
+                "Food will give you energy.",
+                "They should give zakat to the "
+                "poor.",
+                "Zakat should be given to the "
+                "poor.",
+                "For the construction of the "
+                "mosque, please donate.",
+                "For construction workers, "
+                "safety is important.",
+                "জান্নাতে যেতে চাই।",
+                "প্যারাডাইসে যেতে চাই।",
+                "হজে যাবেন।",
+                "ইবাদত করতে হবে।",
+                "ওয়ারশিপ করতে হবে।",
+                "Dear brothers, the Jumma "
+                "prayer will be held on Friday. "
+                "Food will be distributed among "
+                "the poor after the prayer. "
+                "Please donate for the "
+                "construction of the mosque. "
+                "May Allah grant you a long "
+                "life.",
+                "সম্মানিত মুসল্লিগণ, আগামী "
+                "শুক্রবার জুমার নামাজ অনুষ্ঠিত "
+                "হবে। নামাজের পর গরিবদের মধ্যে "
+                "খাবার বিতরণ করা হবে। আল্লাহ "
+                "আমাদের সবার দোয়া কবুল করুন।"):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
