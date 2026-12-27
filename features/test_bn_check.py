@@ -38212,3 +38212,54 @@ def test_round53z_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54a_medical_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "রক্ত পরীক্ষা করা হবে।",
+                "রক্ত পরীক্ষার রিপোর্ট এসেছে।",
+                "চিকিৎসা সেবা দেওয়া হয়।",
+                "চিকিৎসা সেবার মান ভালো।",
+                "মাতৃ স্বাস্থ্য সেবা দেওয়া হয়।",
+                "মাতৃ স্বাস্থ্যের যত্ন নিন।",
+                "শিশু স্বাস্থ্য কেন্দ্র খোলা।",
+                "শিশু স্বাস্থ্যের যত্ন নিন।",
+                "জন স্বাস্থ্য বিভাগ জানিয়েছে।",
+                "জন স্বাস্থ্যের উন্নতি হয়েছে।",
+                "স্বাস্থ্য কেন্দ্রে যান।",
+                "স্বাস্থ্য কেন্দ্রের ডাক্তার এলেন।",
+                "The patient was shifted in ICU.",
+                "She was transferred in ward.",
+                "He was shifted in hospital.",
+                "The doctor checked about his pulse.",
+                "She checked about her temperature."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রক্ত পরীক্ষা করা হবে।")
+                for s in i.suggestions]
+        assert "রক্তপরীক্ষা" in sugs, sugs
+        sugs = [s for i in c.check(
+            "The patient was shifted in ICU.")
+                for s in i.suggestions]
+        assert "to" in sugs, sugs
+        for good in (
+                "রক্তপরীক্ষা করা হবে।",
+                "রক্তপরীক্ষার রিপোর্ট এসেছে।",
+                "চিকিৎসাসেবা দেওয়া হয়।",
+                "মাতৃস্বাস্থ্য সেবা দেওয়া হয়।",
+                "শিশুস্বাস্থ্য কেন্দ্র খোলা।",
+                "জনস্বাস্থ্য বিভাগ জানিয়েছে।",
+                "স্বাস্থ্যকেন্দ্রে যান।",
+                "স্বাস্থ্যকেন্দ্রের ডাক্তার এলেন।",
+                "জরুরি বিভাগে যান।",
+                "মানসিক স্বাস্থ্য ভালো।",
+                "The patient was shifted to ICU.",
+                "She was transferred to ward.",
+                "He shifted in the morning.",
+                "The doctor checked his pulse.",
+                "She checked about the availability."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -60070,6 +60070,78 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _s53z,
                          _s53z + " হয়।")
 
+    # --- round 54a medical cycle20 big-writing.
+    # bn split joins রক্তপরীক্ষা, চিকিৎসাসেবা,
+    # মাতৃ/শিশু/জনস্বাস্থ্য, স্বাস্থ্যকেন্দ্র
+    # (+inflected; জরুরি বিভাগ, মানসিক স্বাস্থ্য
+    # আলাদা ঠিক).
+    # en shifted/transferred in ICU/ward ->
+    # to (shifted in the morning stays);
+    # checked about his pulse -> drop about.
+    _join54a = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("রক্ত", "পরীক্ষা", "রক্তপরীক্ষা"),
+        ("রক্ত", "পরীক্ষার", "রক্তপরীক্ষার"),
+        ("রক্ত", "পরীক্ষায়", "রক্তপরীক্ষায়"),
+        ("চিকিৎসা", "সেবা", "চিকিৎসাসেবা"),
+        ("চিকিৎসা", "সেবার", "চিকিৎসাসেবার"),
+        ("চিকিৎসা", "সেবায়", "চিকিৎসাসেবায়"),
+        ("মাতৃ", "স্বাস্থ্য", "মাতৃস্বাস্থ্য"),
+        ("মাতৃ", "স্বাস্থ্যের", "মাতৃস্বাস্থ্যের"),
+        ("শিশু", "স্বাস্থ্য", "শিশুস্বাস্থ্য"),
+        ("শিশু", "স্বাস্থ্যের", "শিশুস্বাস্থ্যের"),
+        ("জন", "স্বাস্থ্য", "জনস্বাস্থ্য"),
+        ("জন", "স্বাস্থ্যের", "জনস্বাস্থ্যের"),
+        ("স্বাস্থ্য", "কেন্দ্র", "স্বাস্থ্যকেন্দ্র"),
+        ("স্বাস্থ্য", "কেন্দ্রে", "স্বাস্থ্যকেন্দ্রে"),
+        ("স্বাস্থ্য", "কেন্দ্রের",
+         "স্বাস্থ্যকেন্দ্রের"),
+        ("স্বাস্থ্য", "কেন্দ্রটি",
+         "স্বাস্থ্যকেন্দ্রটি"),
+        ("রক্ত", "পরীক্ষাটি", "রক্তপরীক্ষাটি"),)}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54a = _join54a.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54a:
+                _st54a = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54a]
+                _flag46t(i-1, _j54a,
+                         _j54a + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54a + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx54a = (_lw[i+1]
+                      if i + 1 < len(tokens)
+                      else "")
+            _nx254a = (_lw[i+2]
+                       if i + 2 < len(tokens)
+                       else "")
+            if _lw[i] in ("shifted",
+                          "transferred") and \
+                    _nx54a == "in" and \
+                    _nx254a in ("icu", "ward",
+                                "hospital",
+                                "unit", "cabin",
+                                "hdu", "ccu"):
+                _flag46t(i+1, "to",
+                         "shifted to হয়।")
+            elif _lw[i] == "checked" and \
+                    _nx54a == "about" and \
+                    _nx254a in ("his", "her",
+                                "the",
+                                "patient's") and \
+                    i + 3 < len(tokens) and \
+                    _lw[i+3] in ("pulse",
+                                  "temperature",
+                                  "blood",
+                                  "pressure",
+                                  "heartbeat"):
+                _flag46t(i+1, "",
+                         "checked his pulse হয়।")
+
     return issues
 
 
