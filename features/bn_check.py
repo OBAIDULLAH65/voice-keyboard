@@ -60663,6 +60663,68 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54i}
     issues[:] = [x for x in issues
                  if x.start not in _okst54i]
+    # --- round 54j small.
+    # bn paired-noun split joins টাকা+পয়সা, থালা+বাসন,
+    # শাক+সবজি, ফল+মূল, হাঁস+মুরগি, ধন+সম্পদ,
+    # সোনা+দানা, ঘটি+বাটি, হাঁড়ি+পাতিল (+inflected;
+    # টাকা দাও, পয়সা নেই আলাদা ঠিক).
+    # en be + senior/junior/superior/inferior/preferable
+    # + then -> to; prior then -> prior to (sequence
+    # "senior then junior staff" ঠিক, be-guard).
+    _join54j = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("টাকা", "পয়সা", "টাকাপয়সা"),
+        ("টাকা", "পয়সার", "টাকাপয়সার"),
+        ("থালা", "বাসন", "থালাবাসন"),
+        ("থালা", "বাসনগুলো", "থালাবাসনগুলো"),
+        ("থালা", "বাসনের", "থালাবাসনের"),
+        ("শাক", "সবজি", "শাকসবজি"),
+        ("শাক", "সবজির", "শাকসবজির"),
+        ("শাক", "সবজিগুলো", "শাকসবজিগুলো"),
+        ("ফল", "মূল", "ফলমূল"),
+        ("ফল", "মূলের", "ফলমূলের"),
+        ("হাঁস", "মুরগি", "হাঁসমুরগি"),
+        ("হাঁস", "মুরগির", "হাঁসমুরগির"),
+        ("ধন", "সম্পদ", "ধনসম্পদ"),
+        ("ধন", "সম্পদের", "ধনসম্পদের"),
+        ("সোনা", "দানা", "সোনাদানা"),
+        ("সোনা", "দানার", "সোনাদানার"),
+        ("ঘটি", "বাটি", "ঘটিবাটি"),
+        ("ঘটি", "বাটির", "ঘটিবাটির"),
+        ("হাঁড়ি", "পাতিল", "হাঁড়িপাতিল"),
+        ("হাঁড়ি", "পাতিলগুলো", "হাঁড়িপাতিলগুলো"),
+        )}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54j = _join54j.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54j:
+                _st54j = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54j]
+                _flag46t(i-1, _j54j,
+                         _j54j + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54j + " একসঙ্গে হয়।")
+        elif lang == "en" and i and \
+                _lw[i] == "then" and \
+                _lw[i-1] in ("senior", "junior",
+                             "superior", "inferior",
+                             "preferable", "prior") and \
+                (_lw[i-1] == "prior" or
+                 (i >= 2 and _lw[i-2] in
+                  ("is", "are", "was", "were", "be",
+                   "much", "far"))):
+            _flag46t(i, "to",
+                     _lw[i-1] + " then নয়, " +
+                     _lw[i-1] + " to হয়।")
+    _ok54j = {_norm_bn(x) for x in ("টাকাপয়সা", "টাকাপয়সার", "থালাবাসন", "থালাবাসনগুলো", "থালাবাসনের", "শাকসবজি", "শাকসবজির", "শাকসবজিগুলো", "ফলমূল", "ফলমূলের", "হাঁসমুরগি", "হাঁসমুরগির", "ধনসম্পদ", "ধনসম্পদের", "সোনাদানা", "সোনাদানার", "ঘটিবাটি", "ঘটিবাটির", "হাঁড়িপাতিল", "হাঁড়িপাতিলগুলো")}
+    _okst54j = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54j}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54j]
 
     return issues
 

@@ -38615,3 +38615,47 @@ def test_round54i_factory_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round54j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "টাকা পয়সা নেই।",
+                "টাকা পয়সার হিসাব রাখো।",
+                "থালা বাসন ধোও।",
+                "থালা বাসনগুলো সাজাও।",
+                "শাক সবজি কিনেছি।",
+                "ফল মূল খাও।",
+                "হাঁস মুরগির খামার আছে।",
+                "ধন সম্পদ ক্ষণস্থায়ী।",
+                "সোনা দানা আছে।",
+                "ঘটি বাটি কিনেছি।",
+                "হাঁড়ি পাতিল ধোও।",
+                "He is senior then me.",
+                "She is junior then him.",
+                "This is superior then that.",
+                "Tea is preferable then coffee.",
+                "Prior then that, we met."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "থালা বাসনগুলো সাজাও।")
+                for s in i.suggestions]
+        assert "থালাবাসনগুলো" in sugs, sugs
+        for good in (
+                "টাকাপয়সা নেই।",
+                "থালাবাসন ধোও।",
+                "শাকসবজি কিনেছি।",
+                "ফলমূল খাও।",
+                "ঘটিবাটি আছে।",
+                "হাঁড়িপাতিল ধোও।",
+                "টাকা দাও।",
+                "পয়সা নেই।",
+                "He is senior to me.",
+                "Tea is preferable to coffee.",
+                "Prior to that, we met.",
+                "Senior then junior staff came.",
+                "Then he left."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
