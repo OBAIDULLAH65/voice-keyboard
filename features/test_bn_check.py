@@ -36063,3 +36063,50 @@ def test_round52u_factory_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52v_small_onomatopoeia():
+    c = get_checker()
+    try:
+        for bad in (
+                "চুপ চাপ বসে থাকো।",
+                "সে ফিস ফিস করে বলল।",
+                "বৃষ্টি টুপ টাপ পড়ছে।",
+                "ঝির ঝির বৃষ্টি হচ্ছে।",
+                "পাখিরা কিচির মিচির করছে।",
+                "সে হুড় মুড় করে ঢুকল।",
+                "নৌকাটি টল মল করছে।",
+                "চোখ ছল ছল করছে।",
+                "তারা জ্বল জ্বল করছে।",
+                "বুক ধুক ধুক করছে।",
+                "টিপ টিপ বৃষ্টি পড়ছে।",
+                "গাড়ি গড় গড় করে চলছে।",
+                # fresh holdout variants
+                "বাতি মিট মিট করছে।",
+                "ঝম ঝম বৃষ্টি নামল।",
+                "ঘণ্টা টং টং বাজছে।",
+                "ঢং ঢং করে ঘণ্টা বাজল।"):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "চুপ চাপ বসে থাকো।")
+            for s in i.suggestions]
+        assert "চুপচাপ" in sugs, sugs
+        for good in (
+                "চুপচাপ বসে থাকো।",
+                "সে ফিসফিস করে বলল।",
+                "ঝিরঝির বৃষ্টি হচ্ছে।",
+                "নৌকাটি টলমল করছে।",
+                "চোখ ছলছল করছে।",
+                "বুক ধুকধুক করছে।",
+                "টিপটিপ বৃষ্টি পড়ছে।",
+                "বাতি মিটমিট করছে।",
+                "ঝমঝম বৃষ্টি নামল।",
+                "ধীরে ধীরে হাঁটো।",
+                "আস্তে আস্তে বলো।",
+                "Please discuss the matter.",
+                "We reached Dhaka yesterday.",
+                "They entered into an agreement."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
