@@ -38147,3 +38147,68 @@ def test_round53y_legal_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "প্রতি রাতে সে পড়ে।",
+                "প্রতি সপ্তাহে সভা হয়।",
+                "প্রতি বছর পরীক্ষা হয়।",
+                "প্রতি বছরে মেলা বসে।",
+                "চা বাগানে কাজ হয়।",
+                "চা বাগানের শ্রমিক এলেন।",
+                "ধান ক্ষেতে ধান পেকেছে।",
+                "আম গাছে আম ধরেছে।",
+                "কলা গাছের পাতা বড়।",
+                "নারকেল গাছ লম্বা।",
+                "সুপারি গাছে সুপারি ধরেছে।",
+                "গম ক্ষেতে গম পেকেছে।",
+                "Please giveup smoking.",
+                "He will takeup the job.",
+                "Do not putoff the work.",
+                "Carryon with your work.",
+                "Comeon now.",
+                "Holdon a moment.",
+                "Keepup the good work.",
+                "Moveon to the next topic.",
+                "Turnaway from sin.",
+                "He passedaway yesterday.",
+                "She will passaway soon.",
+                "He will runaway from home.",
+                "They will getaway soon.",
+                "We will setoff early."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চা বাগানে কাজ হয়।")
+                for s in i.suggestions]
+        assert "চাবাগানে" in sugs, sugs
+        sugs = [s for i in c.check("Carryon please.")
+                for s in i.suggestions]
+        assert "Carry on" in sugs, sugs
+        sugs = [s for i in c.check(
+            "He will runaway from home.")
+                for s in i.suggestions]
+        assert "run away" in sugs, sugs
+        for good in (
+                "প্রতিরাতে সে পড়ে।",
+                "প্রতিসপ্তাহে সভা হয়।",
+                "প্রতিবছরে মেলা বসে।",
+                "প্রতি মাসে বেতন হয়।",
+                "চাবাগানে কাজ হয়।",
+                "চাবাগানের শ্রমিক এলেন।",
+                "ধানক্ষেতে ধান পেকেছে।",
+                "আমগাছে আম ধরেছে।",
+                "কলাগাছের পাতা বড়।",
+                "নারকেলগাছ লম্বা।",
+                "ফুল বাগানে ফুল ফুটেছে।",
+                "Give up smoking.",
+                "Carry on please.",
+                "Hold on a moment.",
+                "A runaway train stopped.",
+                "The getaway car left.",
+                "He passed away yesterday."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
