@@ -35644,3 +35644,49 @@ def test_round52l_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52m_medical_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "She complained of a severe headache pain.",
+                "The patient needs a surgery immediately.",
+                "রক্ত চাপ বেশি আছে।",
+                "শ্বাস কষ্ট হচ্ছে।",
+                "হৃদ রোগ বিশেষজ্ঞ দেখাতে হবে।",
+                "পার্শ্ব প্রতিক্রিয়া দেখা দিলে জানাবেন।",
+                "আলট্রা সনোগ্রাম রিপোর্ট এসেছে।",
+                "বুক ধড় ফড় করছে।",
+                # fresh holdout variants
+                "He has a backache pain since morning.",
+                "She underwent a surgery yesterday.",
+                "রক্ত চাপের মাত্রা বেশি।",
+                "শ্বাস কষ্টের রোগী এসেছেন।",
+                "হৃদ রোগের চিকিৎসা চলছে।",
+                "পার্শ্ব প্রতিক্রিয়ার কথা জানাবেন।"):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "হৃদ রোগ বিশেষজ্ঞ দেখাতে হবে।")
+            for s in i.suggestions]
+        assert "হৃদরোগ" in sugs, sugs
+        for good in (
+                "She complained of a severe headache.",
+                "He has chest pain since morning.",
+                "The patient needs surgery immediately.",
+                "The patient needs an operation.",
+                "He needs a blood test today.",
+                "A surgery centre opened nearby.",
+                "The surgery was successful.",
+                "রক্তচাপ বেশি আছে।",
+                "শ্বাসকষ্ট হচ্ছে।",
+                "হৃদরোগ বিশেষজ্ঞ দেখাতে হবে।",
+                "পার্শ্বপ্রতিক্রিয়া দেখা দিলে জানাবেন।",
+                "আলট্রাসনোগ্রাম রিপোর্ট এসেছে।",
+                "এক্স-রে করা হয়েছে।",
+                "বুক ধড়ফড় করছে।",
+                "রক্ত চাপা পড়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -56852,6 +56852,59 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          _j52l + " একসঙ্গে হয়।")
 
+    # --- round 52m medical cycle18 big-writing:
+    # en headache/stomachache/... pain -> drop pain
+    # (ache already means pain; chest pain stays),
+    # needs/requires/underwent a surgery -> drop a
+    # (needs an operation, a surgery centre stay);
+    # bn split medical compounds join: রক্ত চাপ,
+    # শ্বাস কষ্ট, হৃদ রোগ, পার্শ্ব প্রতিক্রিয়া,
+    # আলট্রা সনোগ্রাম, এক্স রে, ধড় ফড় (spelling
+    # pass suggested হৃদয়/মনোগ্রাম — wrong).
+    _join52m = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("রক্ত", "চাপ", "রক্তচাপ"),
+        ("রক্ত", "চাপের", "রক্তচাপের"),
+        ("শ্বাস", "কষ্ট", "শ্বাসকষ্ট"),
+        ("শ্বাস", "কষ্টের", "শ্বাসকষ্টের"),
+        ("হৃদ", "রোগ", "হৃদরোগ"),
+        ("হৃদ", "রোগের", "হৃদরোগের"),
+        ("পার্শ্ব", "প্রতিক্রিয়া", "পার্শ্বপ্রতিক্রিয়া"),
+        ("পার্শ্ব", "প্রতিক্রিয়ার",
+         "পার্শ্বপ্রতিক্রিয়ার"),
+        ("আলট্রা", "সনোগ্রাম", "আলট্রাসনোগ্রাম"),
+        ("ধড়", "ফড়", "ধড়ফড়"))}
+    _ache52m = {"headache", "stomachache",
+                "backache", "toothache", "earache"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and i:
+            if _lw[i] == "pain" and \
+                    _lw[i-1] in _ache52m:
+                _flag46t(i, "",
+                         "Ache মানেই ব্যথা; pain "
+                         "আবার নয়।")
+            elif _lw[i] == "surgery" and \
+                    _lw[i-1] in ("a", "an") and \
+                    i >= 2 and _lw[i-2] in (
+                        "needs", "need", "requires",
+                        "require", "underwent",
+                        "undergo", "undergoes"):
+                _flag46t(i-1, "",
+                         "Needs surgery হয়, "
+                         "a surgery নয়।")
+        elif lang == "bn" and i:
+            _j52m = _join52m.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52m:
+                _st52m = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52m]
+                _flag46t(i-1, _j52m,
+                         _j52m + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52m + " একসঙ্গে হয়।")
+
     return issues
 
 
