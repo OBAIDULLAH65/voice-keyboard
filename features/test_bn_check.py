@@ -37041,3 +37041,62 @@ def test_round53i_personal_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round53j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "খেলা ধুলা ভালো।",
+                "খেলা ধুলায় আনন্দ আছে।",
+                "কথা বার্তা হলো।",
+                "কথা বার্তায় বুঝলাম।",
+                "রাগা রাগি করো না।",
+                "রাগা রাগিতে কাজ হয় না।",
+                "মারা মারি বন্ধ করো।",
+                "মারা মারিতে আহত হলো।",
+                "কাটা কাটি হলো।",
+                "কাটা কাটিতে ক্ষতি হলো।",
+                "ছোটা ছুটি করছে।",
+                "ছোটা ছুটিতে ক্লান্ত হলো।",
+                "দৌড়া দৌড়ি করছে।",
+                "দৌড়া দৌড়িতে হাঁপিয়ে গেল।",
+                "হাঁটা হাঁটি করলাম।",
+                "হাঁটা হাঁটিতে পা ব্যথা হলো।",
+                "চেনা জানা মুখ।",
+                "চেনা জানায় সুবিধা হলো।",
+                "Comeback soon please.",
+                "Checkout this book.",
+                "Login to your account.",
+                "Setup the machine.",
+                "Getup from bed.",
+                "Wakeup early tomorrow."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "মারা মারিতে আহত হলো।")
+            for s in i.suggestions]
+        assert "মারামারিতে" in sugs, sugs
+        for good in (
+                "খেলাধুলা ভালো।",
+                "কথাবার্তা হলো।",
+                "রাগারাগি করো না।",
+                "মারামারি বন্ধ করো।",
+                "কাটাকাটি হলো।",
+                "ছোটাছুটি করছে।",
+                "দৌড়াদৌড়ি করছে।",
+                "হাঁটাহাঁটি করলাম।",
+                "আসা যাওয়া আছে।",
+                "চেনাজানা মুখ।",
+                "খেলা দেখা ভালো।",
+                "কথা বলা সহজ।",
+                "Come back soon please.",
+                "Check out this book.",
+                "The checkout counter is open.",
+                "The login page is ready.",
+                "The setup was easy.",
+                "A comeback victory followed.",
+                "Wake up early tomorrow.",
+                "Get up from bed."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
