@@ -34233,3 +34233,42 @@ def test_round51k_education_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "A number of student were present.",
+                "A number of worker are absent.",
+                "A number of child were playing.",
+                "He always is late.",
+                "She usually is busy.",
+                "They often are late.",
+                "It happened quick.",
+                "It ended sudden.",
+                "He is real happy.",
+                "She is real tired.",
+                "দাঁত-টুথ ব্যথা।",
+                "ঘাড়-নেক ব্যথা।"):
+            assert c.check(bad), bad
+        for good in (
+                "A number of students were present.",
+                "A number of student leaders spoke.",
+                "The number of students is rising.",
+                "He is always late.",
+                "He always is, and always will be, late.",
+                "It happened quickly.",
+                "She is really tired.",
+                "Real estate is expensive.",
+                "Real life is hard.",
+                "He gave the exam to the students.",
+                "The soup tastes well seasoned.",
+                "Much people-watching ensued.",
+                "Less people, more peace.",
+                "দাঁত ব্যথা।",
+                "টুথপেস্ট কিনেছি।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
