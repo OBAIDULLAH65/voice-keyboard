@@ -35561,3 +35561,44 @@ def test_round52j_small_fp():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52k_legal_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "The court acquitted him from the charge.",
+                "He was released from bail yesterday.",
+                "She filed a suit for claiming compensation.",
+                "হলফ নামায় তিনি সত্য বলেছেন।",
+                "দলিল পত্র যাচাই করা হয়েছে।",
+                "সম্মতি পত্রে স্বাক্ষর করেছেন।",
+                "ক্ষমতা পত্র দেওয়া হয়েছে।",
+                "আসামী পক্ষ আপিল করেছেন।",
+                "বাদী পক্ষ সাক্ষী হাজির করেছেন।",
+                "আইন জিবী আদালতে যুক্তি দিয়েছেন।",
+                # fresh holdout variants
+                "The judge acquitted her from all charges.",
+                "The accused was released from bail today.",
+                "They filed a case for demanding justice.",
+                "হলফ নামা জমা দেওয়া হয়েছে।",
+                "সম্মতি পত্র জমা দিন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The court acquitted him of the charge.",
+                "He was released on bail yesterday.",
+                "He was released from jail yesterday.",
+                "She filed a suit for compensation.",
+                "She filed a suit to claim compensation.",
+                "The officer in charge of the police station was present.",
+                "হলফনামায় তিনি সত্য বলেছেন।",
+                "দলিলপত্র যাচাই করা হয়েছে।",
+                "সম্মতিপত্রে স্বাক্ষর করেছেন।",
+                "ক্ষমতাপত্র দেওয়া হয়েছে।",
+                "আসামিপক্ষ আপিল করেছে।",
+                "বাদীপক্ষ সাক্ষী হাজির করেছে।",
+                "আইনজীবী আদালতে যুক্তি দিয়েছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

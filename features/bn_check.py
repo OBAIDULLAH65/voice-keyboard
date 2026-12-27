@@ -56751,6 +56751,61 @@ def _teaching_23z_issues(text, tokens):
                          "তিনি-র সঙ্গে " +
                          _hon52i[_bnw[i]] + " হয়।")
 
+    # --- round 52k legal cycle18 big-writing:
+    # en acquitted him from -> of the charge, released
+    # from bail -> on bail (released from jail stays),
+    # filed a suit for claiming -> to claim (suit for
+    # compensation stays); bn split legal compounds
+    # join: হলফ নামা, দলিল/সম্মতি/ক্ষমতা পত্র, আসামী/
+    # বাদী পক্ষ, আইন জিবী -> আইনজীবী.
+    _join52k = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হলফ", "নামা", "হলফনামা"),
+        ("হলফ", "নামায়", "হলফনামায়"),
+        ("হলফ", "নামাটি", "হলফনামাটি"),
+        ("দলিল", "পত্র", "দলিলপত্র"),
+        ("সম্মতি", "পত্র", "সম্মতিপত্র"),
+        ("সম্মতি", "পত্রে", "সম্মতিপত্রে"),
+        ("ক্ষমতা", "পত্র", "ক্ষমতাপত্র"),
+        ("আসামী", "পক্ষ", "আসামিপক্ষ"),
+        ("বাদী", "পক্ষ", "বাদীপক্ষ"),
+        ("আইন", "জিবী", "আইনজীবী"))}
+    _suit52k = {"claiming": "claim",
+                "demanding": "demand",
+                "seeking": "seek"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en" and i:
+            if lw == "from" and pv in (
+                    "him", "her", "them", "us") and \
+                    i >= 2 and _lw[i-2] in (
+                        "acquitted", "acquit",
+                        "acquits") and nx in (
+                            "the", "all", "this",
+                            "that"):
+                _flag46t(i, "of",
+                         "Acquitted of the charge হয়।")
+            elif lw == "from" and pv == "released" \
+                    and nx == "bail":
+                _flag46t(i, "on",
+                         "Released on bail হয়।")
+            elif lw == "for" and nx in _suit52k and \
+                    pv in ("suit", "case", "petition"):
+                _flag46t(i, "to",
+                         "Suit to claim হয়।")
+                _flag46t(i+1, _suit52k[nx],
+                         "Suit to claim হয়।")
+        elif lang == "bn" and i:
+            _j52k = _join52k.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52k:
+                _flag46t(i-1, _j52k,
+                         _j52k + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52k + " একসঙ্গে হয়।")
+
     return issues
 
 
