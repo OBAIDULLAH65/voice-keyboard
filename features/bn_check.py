@@ -58046,6 +58046,72 @@ def _teaching_23z_issues(text, tokens):
                          "সাধারণ অর্থে বহুবচন হয় ("
                          + _pl53c[_lw[i]] + ")।")
 
+    # --- round 53d small. bn prefix split
+    # joins অতি রিক্ত/শয়, অভি জ্ঞ/জ্ঞতা,
+    # পরি চয়/বার/শ্রম, নি রাপদ/র্ভর,
+    # দুঃ সাহস, অপ মান/রাধ, উপ কার/হার/
+    # স্থিত (+inflected; পরি/উপ আলাদা
+    # শব্দ হিসেবে ঠিক থাকে). en fused
+    # aslong/inorder/asif/evenif/bytheway
+    # -> split (inspite/alot/infact/atleast/
+    # eachother/infront/aswell/ofcourse
+    # আগেই covered).
+    _join53d = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("অতি", "রিক্ত", "অতিরিক্ত"),
+        ("অতি", "রিক্তের", "অতিরিক্তের"),
+        ("অতি", "শয়", "অতিশয়"),
+        ("অভি", "জ্ঞ", "অভিজ্ঞ"),
+        ("অভি", "জ্ঞতা", "অভিজ্ঞতা"),
+        ("পরি", "চয়", "পরিচয়"),
+        ("পরি", "চয়ে", "পরিচয়ে"),
+        ("পরি", "বার", "পরিবার"),
+        ("পরি", "বারে", "পরিবারে"),
+        ("পরি", "শ্রম", "পরিশ্রম"),
+        ("পরি", "শ্রমের", "পরিশ্রমের"),
+        ("নি", "রাপদ", "নিরাপদ"),
+        ("নি", "রাপদে", "নিরাপদে"),
+        ("নি", "র্ভর", "নির্ভর"),
+        ("দুঃ", "সাহস", "দুঃসাহস"),
+        ("দুঃ", "সাহসে", "দুঃসাহসে"),
+        ("অপ", "মান", "অপমান"),
+        ("অপ", "মানে", "অপমানে"),
+        ("অপ", "রাধ", "অপরাধ"),
+        ("উপ", "কার", "উপকার"),
+        ("উপ", "কারে", "উপকারে"),
+        ("উপ", "হার", "উপহার"),
+        ("উপ", "হারের", "উপহারের"),
+        ("উপ", "স্থিত", "উপস্থিত"),
+        ("উপ", "স্থিতিতে", "উপস্থিতিতে"))}
+    _split53d = {"aslong": "as long",
+                 "inorder": "in order",
+                 "asif": "as if",
+                 "evenif": "even if",
+                 "bytheway": "by the way"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53d = _join53d.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53d:
+                _st53d = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53d]
+                _flag46t(i-1, _j53d,
+                         _j53d + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53d + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53d:
+            _s53d = _split53d[_lw[i]]
+            if w[:1].isupper():
+                _s53d = _s53d.capitalize()
+            _st53d = {tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st53d]
+            _flag46t(i, _s53d,
+                     _s53d + " আলাদা হয়।")
+
     return issues
 
 
