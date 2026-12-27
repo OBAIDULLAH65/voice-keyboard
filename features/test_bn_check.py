@@ -37858,3 +37858,61 @@ def test_round53t_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53u_newspaper_media_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "সংবাদ সংস্থা জানায়।",
+                "সংবাদ সংস্থার প্রতিবেদন এলো।",
+                "প্রেস ক্লাবে সভা হবে।",
+                "প্রেস ক্লাব ভবন বড়।",
+                "সম্পাদক মণ্ডলী সিদ্ধান্ত নিল।",
+                "প্রেস বিজ্ঞপ্তি দেওয়া হলো।",
+                "প্রেস বিজ্ঞপ্তিতে বলা হয়েছে।",
+                "ফটো সাংবাদিক ছবি তুললেন।",
+                "ফটো সাংবাদিকরা এসেছেন।",
+                "মিডিয়া কর্মী এলেন।",
+                "মিডিয়া কর্মীদের সভা হবে।",
+                "প্রচার মাধ্যম বড়।",
+                "প্রচার মাধ্যমে প্রচার হলো।",
+                "Comment in the post please.",
+                "He commented in the post.",
+                "Reply in the post please.",
+                "He shared the news in his timeline.",
+                "Post it in your timeline.",
+                "She posted it in her timeline."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "সংবাদ সংস্থা জানায়।")
+            for s in i.suggestions]
+        assert "সংবাদসংস্থা" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Comment in the post please.")
+            for s in i.suggestions]
+        assert "on" in sugs, sugs
+        for good in (
+                "সংবাদসংস্থা জানায়।",
+                "প্রেসক্লাবে সভা হবে।",
+                "সম্পাদকমণ্ডলী সিদ্ধান্ত নিল।",
+                "প্রেসবিজ্ঞপ্তি দেওয়া হলো।",
+                "ফটোসাংবাদিক ছবি তুললেন।",
+                "মিডিয়াকর্মী এলেন।",
+                "প্রচারমাধ্যম বড়।",
+                "বার্তা সম্পাদক এলেন।",
+                "সংবাদ সম্মেলন হবে।",
+                "ক্রীড়া সংবাদ পড়লাম।",
+                "আবহাওয়া বার্তা শুনলাম।",
+                "মতামত কলাম ছাপা হলো।",
+                "Comment on the post please.",
+                "Leave it in the comments.",
+                "He shared the news on his timeline.",
+                "In the timeline of events, it came first.",
+                "He is a news reporter.",
+                "She works in a news channel.",
+                "A news agency reported it."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
