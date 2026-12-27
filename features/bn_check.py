@@ -551,10 +551,12 @@ class _DeltaOffsets:
     pack) fall back to a plain array('I') behind the same API.
     """
 
-    __slots__ = ("_lengths", "_checkpoints", "_full", "_n")
+    __slots__ = ("_lengths", "_checkpoints", "_full", "_n",
+                 "_shift")
 
-    def __init__(self, lengths):
+    def __init__(self, lengths, shift=5):
         self._n = len(lengths)
+        self._shift = shift
         if lengths and max(lengths) > 255:
             full = array("I", [0]) * (self._n + 1)
             for i, ln in enumerate(lengths):
@@ -569,7 +571,7 @@ class _DeltaOffsets:
         total = 0
         for i, ln in enumerate(lengths):
             total += ln
-            if (i + 1) % 32 == 0:
+            if (i + 1) % (1 << shift) == 0:
                 cps.append(total)
         self._checkpoints = array("I", cps)
 
@@ -579,15 +581,15 @@ class _DeltaOffsets:
     def __getitem__(self, i: int) -> int:
         if self._full is not None:
             return self._full[i]
-        base = i & ~31
-        return self._checkpoints[i >> 5] + sum(
+        base = i & ~((1 << self._shift) - 1)
+        return self._checkpoints[i >> self._shift] + sum(
             self._lengths[base:i])
 
     def span(self, i: int) -> tuple[int, int]:
         if self._full is not None:
             return self._full[i], self._full[i + 1]
-        base = i & ~31
-        start = self._checkpoints[i >> 5] + sum(
+        base = i & ~((1 << self._shift) - 1)
+        start = self._checkpoints[i >> self._shift] + sum(
             self._lengths[base:i])
         return start, start + self._lengths[i]
 
@@ -602,6 +604,82 @@ class _DeltaOffsets:
         for ln in self._lengths:
             yield blob[pos:pos + ln].decode("utf-8")
             pos += ln
+
+
+# RAM round 54u: front-coding for sorted packed blobs. Each
+# entry stores 1 prefix-length byte + the suffix differing
+# from the previous entry; every 16th entry is stored whole
+# (checkpoint, aligned with _DeltaOffsets shift=4), so random
+# access reconstructs at most 16 entries. Sorted bn paradigm/
+# dictionary words share long prefixes: flags+keys+map values
+# measured 23.5 MB active traced RAM (CI gate <22) and front-
+# coding those blobs saves ~4.4 MB losslessly — same words,
+# same lookup results, no quality change.
+_FRONT_SHIFT = 4
+_FRONT_BLOCK = 1 << _FRONT_SHIFT
+
+
+def _front_pack(entries):
+    """entries: list[bytes] -> (blob, _DeltaOffsets)."""
+    blob = bytearray()
+    lengths = []
+    prev = b""
+    for i, kb in enumerate(entries):
+        if i % _FRONT_BLOCK == 0:
+            p = 0
+        else:
+            p = 0
+            for a, b in zip(prev, kb):
+                if a != b:
+                    break
+                p += 1
+            if p > 255:
+                p = 255
+        stored = bytes((p,)) + kb[p:]
+        blob += stored
+        lengths.append(len(stored))
+        prev = kb
+    return bytes(blob), _DeltaOffsets(lengths, _FRONT_SHIFT)
+
+
+def _front_word(blob, offsets, i) -> bytes:
+    base = i & ~(_FRONT_BLOCK - 1)
+    prev = b""
+    if offsets._full is not None:
+        for j in range(base, i + 1):
+            a, b = offsets.span(j)
+            e = blob[a:b]
+            prev = prev[:e[0]] + e[1:]
+        return prev
+    pos = offsets[base]
+    lengths = offsets._lengths
+    for j in range(base, i + 1):
+        ln = lengths[j]
+        e = blob[pos:pos + ln]
+        pos += ln
+        prev = prev[:e[0]] + e[1:]
+    return prev
+
+
+def _front_iter(blob, offsets):
+    prev = b""
+    if offsets._full is not None:
+        for i in range(offsets._n):
+            if i % _FRONT_BLOCK == 0:
+                prev = b""
+            a, b = offsets.span(i)
+            e = blob[a:b]
+            prev = prev[:e[0]] + e[1:]
+            yield prev.decode("utf-8")
+        return
+    pos = 0
+    for i, ln in enumerate(offsets._lengths):
+        if i % _FRONT_BLOCK == 0:
+            prev = b""
+        e = blob[pos:pos + ln]
+        pos += ln
+        prev = prev[:e[0]] + e[1:]
+        yield prev.decode("utf-8")
 
 
 class _PackedFlags:
@@ -666,19 +744,16 @@ class _PackedFlags:
         tc = "H" if len(sets) <= 65535 else "I"
         self._ids = array(tc, (set_id[flags[w]] for w in words))
         self._sets = tuple(sets)
-        blob = bytearray()
-        lengths = []
         # Packed (crc32 << 32) | word_index ints: sorting one
         # int list is measurably cheaper than 80k tuples on
         # the wake/load path.
         hashed = []
+        entries = []
         for i, w in enumerate(words):
             kb = w.encode("utf-8")
-            blob += kb
-            lengths.append(len(kb))
+            entries.append(kb)
             hashed.append((crc32(kb) << 32) | i)
-        self._offsets = _DeltaOffsets(lengths)
-        self._blob = bytes(blob)
+        self._blob, self._offsets = _front_pack(entries)
         hashed.sort()
         self._hashes = array("I", (h >> 32 for h in hashed))
         tc = "H" if len(words) <= 65536 else "I"
@@ -713,15 +788,14 @@ class _PackedFlags:
         off, blob = self._offsets, self._blob
         while p < len(hashes) and hashes[p] == h:
             wi = self._hash_idx[p]
-            a, b = off.span(wi)
-            if blob[a:b] == kb:
+            if _front_word(blob, off, wi) == kb:
                 return wi
             p += 1
         return -1
 
     def _word_at(self, i: int) -> str:
-        a, b = self._offsets.span(i)
-        return self._blob[a:b].decode("utf-8")
+        return _front_word(self._blob, self._offsets,
+                           i).decode("utf-8")
 
     def get(self, word: str, default=None):
         i = self._find(word)
@@ -750,8 +824,7 @@ class _PackedFlags:
         off, blob = self._offsets, self._blob
         while p < len(hashes) and hashes[p] == h:
             wi = self._hash_idx[p]
-            a, b = off.span(wi)
-            if blob[a:b] == kb:
+            if _front_word(blob, off, wi) == kb:
                 return True
             p += 1
         return False
@@ -763,7 +836,7 @@ class _PackedFlags:
         return bool(self._ids)
 
     def __iter__(self):
-        return self._offsets.iter_words(self._blob)
+        return _front_iter(self._blob, self._offsets)
 
     def keys(self):
         return self
@@ -796,16 +869,13 @@ class _PackedKeys:
 
     def _init_keys(self, words):
         words = sorted(words)
-        blob = bytearray()
-        lengths = []
+        entries = []
         hashed = []
         for i, w in enumerate(words):
             kb = w.encode("utf-8")
-            blob += kb
-            lengths.append(len(kb))
+            entries.append(kb)
             hashed.append((crc32(kb) << 32) | i)
-        self._offsets = _DeltaOffsets(lengths)
-        self._blob = bytes(blob)
+        self._blob, self._offsets = _front_pack(entries)
         hashed.sort()
         self._hashes = array("I", (h >> 32 for h in hashed))
         tc = "H" if len(words) <= 65536 else "I"
@@ -832,8 +902,7 @@ class _PackedKeys:
         off, blob = self._offsets, self._blob
         while p < len(hashes) and hashes[p] == h:
             wi = self._hash_idx[p]
-            a, b = off.span(wi)
-            if blob[a:b] == kb:
+            if _front_word(blob, off, wi) == kb:
                 return wi
             p += 1
         return -1
@@ -848,7 +917,7 @@ class _PackedKeys:
         return len(self) > 0
 
     def __iter__(self):
-        return self._offsets.iter_words(self._blob)
+        return _front_iter(self._blob, self._offsets)
 
 
 class _PackedSet(_PackedKeys):
@@ -910,21 +979,15 @@ class _PackedMap(_PackedKeys):
 
     def __init__(self, mapping):
         words = self._init_keys(mapping)
-        blob = bytearray()
-        lengths = []
-        for w in words:
-            vb = mapping[w].encode("utf-8")
-            blob += vb
-            lengths.append(len(vb))
-        self._voffsets = _DeltaOffsets(lengths)
-        self._vblob = bytes(blob)
+        self._vblob, self._voffsets = _front_pack(
+            [mapping[w].encode("utf-8") for w in words])
 
     def get(self, word, default=None):
         i = self._find(word)
         if i < 0:
             return default
-        a, b = self._voffsets.span(i)
-        return self._vblob[a:b].decode("utf-8")
+        return _front_word(self._vblob, self._voffsets,
+                           i).decode("utf-8")
 
     def __getitem__(self, word):
         v = self.get(word)
@@ -936,7 +999,7 @@ class _PackedMap(_PackedKeys):
         return self
 
     def values(self):
-        return self._voffsets.iter_words(self._vblob)
+        return _front_iter(self._vblob, self._voffsets)
 
     def items(self):
         return zip(self, self.values())

@@ -228,14 +228,25 @@ check("sadhu table packed, lookup intact",
       and _norm_bn("করিয়া") in c.bn.extra
       and len(c.bn.extra) > 50000)
 # RAM 37l: blob offsets delta-encoded, span/lookup intact.
+# RAM 54u: flags/keys/map-value blobs front-coded (shared
+# prefix + suffix, checkpoint every 16); decode must be exact.
 _off = c.bn.flags._offsets
-check("delta offsets packed, span intact",
+_bn_words = list(c.bn.flags)
+check("delta offsets packed, front-code decode intact",
       type(_off).__name__ == "_DeltaOffsets"
       and len(_off) == len(c.bn.flags) + 1
-      and all(c.bn.flags._blob[slice(*_off.span(i))].decode()
-              == w for i, w in enumerate(
-                  list(c.bn.flags)[:300]))
+      and _bn_words == sorted(_bn_words)
+      and all(c.bn.flags._word_at(i) == _bn_words[i]
+              for i in (0, 1, 15, 16, 17, 300, 1000, 40000,
+                        len(_bn_words) - 1))
+      and all(w in c.bn.flags for w in _bn_words[::997])
+      and "zzqqxx" not in c.en.flags
       and _off[len(c.bn.flags)] == len(c.bn.flags._blob))
+_sadhu_items = list(_sadhu.items())
+check("sadhu front-coded keys/values exact",
+      _sadhu_items == sorted(_sadhu_items)
+      and all(_sadhu.get(k) == v
+              for k, v in _sadhu_items[::997]))
 
 # ---- Worldwide registry (owner: all languages) ----
 from features.languages import (LANGUAGES as _L, registry_summary,
