@@ -22108,7 +22108,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "be": "been", "put": "put", "set": "set",
                 "hit": "hit", "shut": "shut", "let": "let",
                 "cost": "cost", "hurt": "hurt"}
-            _SINCE24 = _last_since24 > _i24
+            # 50w FP fix: since in a LATER sentence
+            # must not flag this sentence's be-verb.
+            _SINCE24 = _last_since24 > _i24 and \
+                _last_since24 < len(tokens) and \
+                not any(ch in ".!?\u0964" for ch in
+                        text[_e24:tokens[
+                            _last_since24][1]])
 
             # present perfect + past-time marker:
             # I have seen him yesterday -> saw.
@@ -53460,6 +53466,111 @@ def _teaching_23z_issues(text, tokens):
                          "English language বাড়তি।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50v
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50w LEGAL cycle16: released on a
+    # bail drop a (a bail bond/hearing stay); sent
+    # to the jail/prison drop the (to the jail to
+    # meet stays); sentenced him for five years
+    # ->to (sentenced for murder stays); convicted
+    # for the crime ->of; under the section 302
+    # drop the (the section on taxes stays);
+    # transferred on her name ->in (name tag
+    # stays); arrested under suspicion ->on; bn
+    # dup আসামি-অ্যাকিউজড/বাদী-প্লেইনটিফ/দলিল-ডিড.
+    _bn_pairs50w = set()
+    for _a, _b in (("আসামি", "অ্যাকিউজড"),
+                   ("বাদী", "প্লেইনটিফ"),
+                   ("দলিল", "ডিড")):
+        _bn_pairs50w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50w.add((_norm_bn(_b), _norm_bn(_a)))
+    _nums50w = ("one", "two", "three", "four",
+                "five", "six", "seven", "eight",
+                "nine", "ten", "eleven", "twelve",
+                "fifteen", "twenty", "thirty",
+                "forty", "fifty", "a", "an")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("on", "granted", "got",
+                      "given", "seeking",
+                      "seek") and nx == "a" \
+                    and nx2 == "bail" and nx3 not in (
+                        "bond", "hearing",
+                        "application", "amount",
+                        "order", "petition"):
+                _flag46t(i+1, "",
+                         "On bail হয়; on a bail "
+                         "নয়।")
+            elif lw == "to" and nx == "the" \
+                    and nx2 in ("jail", "prison") \
+                    and nx3 in ("for", "as",
+                                "after", "until",
+                                ""):
+                _flag46t(i+1, "",
+                         "Sent to jail হয়; to "
+                         "the jail নয়।")
+            elif lw == "sentenced":
+                for _j in range(i+1,
+                                min(i+4,
+                                    len(words))):
+                    if _lw[_j] == "for" and _j+1 \
+                            < len(words) and (
+                            _lw[_j+1] in _nums50w
+                            or _lw[_j+1] in (
+                                "years", "months",
+                                "days", "weeks",
+                                "imprisonment",
+                                "life")):
+                        _flag46t(_j, "to",
+                                 "Sentenced to five "
+                                 "years হয়; for "
+                                 "নয়।")
+                        break
+            elif lw == "convicted" and nx == "for" \
+                    and nx2 not in _nums50w \
+                    and not nx2[:1].isdigit():
+                _flag46t(i+1, "of",
+                         "Convicted of the crime "
+                         "হয়; for নয়।")
+            elif lw == "under" and nx == "the" \
+                    and nx2 == "section" and (
+                        nx3[:1].isdigit() or text[
+                            tokens[i+2][2]:].lstrip(
+                            )[:1].isdigit()):
+                _flag46t(i+1, "",
+                         "Under section 302 হয়; "
+                         "the বাড়তি।")
+            elif lw == "on" and nx in (
+                    "his", "her", "their", "my",
+                    "your", "our") and nx2 == "name" \
+                    and nx3 not in (
+                        "tag", "plate", "board",
+                        "card", "list"):
+                _flag46t(i, "in",
+                         "In her name হয়; on her "
+                         "name নয়।")
+            elif lw in ("arrested", "detained",
+                        "held", "remanded") and (
+                    (nx == "under"
+                     and nx2 == "suspicion")
+                    or (nx in ("him", "her",
+                               "them", "me", "us")
+                        and nx2 == "under"
+                        and nx3 == "suspicion")):
+                _flag46t(i+1 if nx == "under"
+                         else i+2, "on",
+                         "Arrested on suspicion "
+                         "হয়; under নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50w
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

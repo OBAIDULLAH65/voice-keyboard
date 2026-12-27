@@ -33463,3 +33463,60 @@ def test_round50v_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50w_legal_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was released on a bail.",
+                "He was sent to the jail for two years.",
+                "The judge sentenced him for five "
+                "years imprisonment.",
+                "He was convicted for the crime.",
+                "Under the section 302, he was charged.",
+                "He transferred the land on her name.",
+                "The police arrested him under "
+                "suspicion.",
+                "She was released on a bail yesterday.",
+                "He was sent to the prison for three "
+                "years.",
+                "The court sentenced her for 10 years.",
+                "He was convicted for fraud.",
+                "Under the section 5, he was fined.",
+                "The flat was recorded on their name.",
+                "Police detained him under suspicion.",
+                "আসামি-অ্যাকিউজড হাজির।",
+                "বাদী-প্লেইনটিফ এলেন।",
+                "দলিল-ডিড রেজিস্ট্রি হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was released on bail.",
+                "He was released on a bail bond.",
+                "A bail hearing is fixed tomorrow.",
+                "He went to the jail to meet his "
+                "brother.",
+                "She was sentenced for murder.",
+                "He was sentenced to death.",
+                "He was convicted of the crime.",
+                "Under section 302, he was charged.",
+                "Under the section on taxes, he paid.",
+                "The land was transferred in her name.",
+                "His name tag was lost.",
+                "He was arrested on suspicion of "
+                "theft.",
+                "You are hereby directed to appear "
+                "before the court on Monday. Failing "
+                "which, legal action will be taken "
+                "against you. The case has been "
+                "pending in court since 2020.",
+                "আইনি নোটিশ: আপনাকে আগামী সোমবার "
+                "আদালতে হাজির হতে নির্দেশ দেওয়া "
+                "হলো। অন্যথায় আপনার বিরুদ্ধে আইনি "
+                "ব্যবস্থা নেওয়া হবে।",
+                "অ্যাকিউজড পলাতক।",
+                "ডিড হারিয়ে গেছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
