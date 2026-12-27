@@ -19706,7 +19706,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "writing"):
             _r22("with")
         if low == "for" and _plow == "interest" and nlow \
-                not in ("the", "a", "an", "this", "that"):
+                not in ("the", "a", "an", "this", "that") \
+                and not any(
+                    tokens[k][0].lower() in (
+                        "hold", "holds", "held",
+                        "holding")
+                    for k in range(max(0, idx - 3), idx)):
+            # hold (great) interest for students is
+            # correct (51z FP fix)
             _r22("in")
         if low == "by" and _plow == "made" and nlow in (
                 "leather", "wood", "gold", "silver", "iron",
@@ -37644,7 +37651,12 @@ def _teaching_23z_issues(text, tokens):
                 "meeting", "conference", "session",
                 "seminar", "rally", "election") and \
                 _n(1) in ("yesterday", "today",
-                           "last", "on", "at", "in"):
+                           "last", "on", "at", "in") and \
+                not any(x in ("was", "were", "is",
+                              "are")
+                        for x in _lows44k[i+2:]):
+            # reduced relative stays: the seminar
+            # held last week was useful (51z FP fix)
             _one(0, "was held", "was held হয়।")
         if low == "rain" and _n(1) == "fall":
             _span(0, 1, "rainfall", "rainfall হয়।")
@@ -55896,6 +55908,91 @@ def _teaching_23z_issues(text, tokens):
                     _norm_bn("যোগাযোগ")):
                 _flag46t(i, "মাধ্যমে",
                          "কর্তৃপক্ষের মাধ্যমে আবেদন হয়।")
+
+    # --- round 51z small
+    # event noun + will/shall hold + time/place ->
+    # will be held (will hold great interest / hold
+    # the meeting stay); interested to + action verb
+    # -> interested in + V-ing (interested to hear/
+    # know stays); student of class N / studies at
+    # class N -> in class N; in second year -> in
+    # the second year; bn dup আলমারি-ওয়ার্ডরোব
+    # (ওয়ার্ডরোব to bn_extra).
+    _bn_pairs51z = set()
+    for _a, _b in (("আলমারি", "ওয়ার্ডরোব"),):
+        _bn_pairs51z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51z.add((_norm_bn(_b), _norm_bn(_a)))
+    _int51z = {
+        "learn": "learning", "join": "joining",
+        "buy": "buying", "visit": "visiting",
+        "study": "studying", "work": "working",
+        "play": "playing", "apply": "applying",
+        "participate": "participating",
+        "attend": "attending", "take": "taking",
+        "do": "doing", "make": "making",
+        "start": "starting", "open": "opening",
+        "run": "running", "teach": "teaching",
+        "help": "helping", "serve": "serving",
+        "travel": "travelling", "meet": "meeting",
+        "get": "getting", "become": "becoming"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "hold" and pv in ("will",
+                                       "shall") \
+                    and pv2 in (
+                        "meeting", "programme",
+                        "program", "examination",
+                        "exam", "fair", "seminar",
+                        "conference", "workshop",
+                        "session", "election",
+                        "training", "interview",
+                        "rally", "function",
+                        "ceremony") and nx in (
+                        "tomorrow", "today", "in",
+                        "on", "at", "next", "this",
+                        ""):
+                _flag46t(i, "be held",
+                         "The meeting will be held "
+                         "হয়; will hold নয়।")
+            elif lw in _int51z and pv == "to" \
+                    and pv2 == "interested":
+                _flag46t(i-1, "in",
+                         "Interested in learning "
+                         "হয়; interested to learn "
+                         "নয়।")
+                _flag46t(i, _int51z[lw],
+                         "Interested in + verb-ing "
+                         "হয়।")
+            elif lw == "at" and pv in (
+                    "studies", "studying",
+                    "study", "reads", "reading") \
+                    and nx == "class":
+                _flag46t(i, "in",
+                         "Studies in class ten হয়; "
+                         "at class নয়।")
+            elif lw in ("first", "second", "third",
+                        "fourth", "fifth") \
+                    and pv == "in" and nx == "year" \
+                    and pv2 in ("is", "are", "was",
+                                "were", "now",
+                                "studying", "studies",
+                                "reading", "reads"):
+                _flag46t(i, "the " + lw,
+                         "In the second year হয়; "
+                         "the লাগবে।")
+        elif lang == "bn" and i and "-" in \
+                text[tokens[i-1][2]:st] and any(
+                (_x, _y) in _bn_pairs51z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
 
     return issues
 

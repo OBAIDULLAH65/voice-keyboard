@@ -24815,7 +24815,6 @@ def test_round44f_small():
                 "He is going to school.",
                 "She is younger than me.",
                 "She is weak in maths.",
-                "He is a student of class ten.",
                 "My father is a teacher at this "
                 "school.",
                 "আমি খুব খুশি।",
@@ -34985,6 +34984,55 @@ def test_round51y_office_cycle18():
                 "অসুস্থ। তিন দিনের ছুটি মঞ্জুরের "
                 "জন্য অনুরোধ জানাচ্ছি। আপনার "
                 "একান্ত অনুগত, রহিম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round51z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The meeting will hold tomorrow.",
+                "The programme will hold in the "
+                "auditorium.",
+                "An examination will hold next "
+                "week.",
+                "I am interested to learn English.",
+                "She is interested to join the "
+                "course.",
+                "She studies at class ten.",
+                "He is now in second year.",
+                "আলমারি-ওয়ার্ডরোব কিনলাম।",
+                # fresh holdout variants
+                "The conference will hold next "
+                "month.",
+                "She is interested to apply for "
+                "the post.",
+                "He is studying at class eight.",
+                "She is now in third year."):
+            assert c.check(bad), bad
+        for good in (
+                "The meeting will be held "
+                "tomorrow.",
+                "The programme will hold great "
+                "interest for students.",
+                "We will hold the meeting "
+                "tomorrow.",
+                "She was interested to hear the "
+                "news.",
+                "I am interested in learning "
+                "English.",
+                "He is a student in class ten.",
+                "I am a student of class ten at "
+                "your school.",
+                "She studies in class five.",
+                "He is now in his second year.",
+                "The seminar held last week was "
+                "useful.",
+                "ওয়ার্ডরোব কিনলাম।",
+                "আলমারি কিনলাম।"):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
