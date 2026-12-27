@@ -39814,3 +39814,60 @@ def test_round55h_education_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55i_small():
+    c = get_checker()
+    try:
+        # Final big test: personal letter.
+        bad_doc = (
+            "প্রিয় বন্ধু, মাতৃ ভাষায় চিঠি লিখছি। "
+            "টেবিলে ফুল দানিতে ফুল রেখেছি। "
+            "জন্ম ভূমির কথা মনে পড়ে। "
+            "কলম দানিতে নতুন কলম আছে। "
+            "She made shopping today. "
+            "He made housework in the morning. "
+            "We made the laundry yesterday.")
+        assert len(c.check(bad_doc)) >= 10, \
+            c.check(bad_doc)
+        good_doc = (
+            "প্রিয় বন্ধু, মাতৃভাষায় চিঠি লিখছি। "
+            "টেবিলে ফুলদানিতে ফুল রেখেছি। "
+            "জন্মভূমির কথা মনে পড়ে। "
+            "কলমদানিতে নতুন কলম আছে। "
+            "মাতৃ স্নেহ অমূল্য। ফুল সুন্দর। "
+            "জন্ম তারিখ লিখুন। কলম নতুন। "
+            "She did shopping today. "
+            "He did housework in the morning. "
+            "We did the laundry yesterday. "
+            "She made a shopping list today. "
+            "He made a housework plan today.")
+        assert not c.check(good_doc), \
+            (good_doc, c.check(good_doc))
+        # Fresh unseen holdout.
+        for bad in (
+                "মাতৃ ভাষা বাংলা।",
+                "ফুল দানির ফুল শুকিয়ে গেছে।",
+                "জন্ম ভূমিতে ফিরব।",
+                "কলম দানি কিনলাম।",
+                "She makes shopping weekly.",
+                "They are making housework now.",
+                "He makes the laundry today."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "মাতৃ ভাষায় কথা বলি।")
+            for s in i.suggestions]
+        assert "মাতৃভাষায়" in sugs, sugs
+        for good in (
+                "মাতৃভাষা বাংলা।",
+                "ফুলদানির ফুল শুকিয়ে গেছে।",
+                "জন্মভূমিতে ফিরব।",
+                "কলমদানি কিনলাম।",
+                "She does shopping weekly.",
+                "They are doing housework now.",
+                "He does the laundry today.",
+                "She made a laundry list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
