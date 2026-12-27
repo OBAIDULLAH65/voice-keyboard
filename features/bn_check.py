@@ -59399,6 +59399,104 @@ def _teaching_23z_issues(text, tokens):
                      "homework হয়।")
             _flag46t(i, "", "homework হয়।")
 
+    # --- round 53t small.
+    # bn split joins হাতঘড়ি, হাতব্যাগ,
+    # হাতমোজা, মাথাব্যথা, পেটব্যথা,
+    # দাঁতব্যথা, সর্দিকাশি, বুকব্যথা,
+    # কোমরব্যথা, হাঁটুব্যথা, হাসিঠাট্টা,
+    # ঘরসংসার, পড়াশোনা (+inflected).
+    # en fused verb breakup/takeoff/logon/
+    # logoff/checkin/signin/signout/
+    # callback/cleanup split in verb
+    # context (noun uses stay: breakup
+    # was, takeoff is, logon page, checkin
+    # counter, cleanup day).
+    _join53t = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হাত", "ঘড়ি", "হাতঘড়ি"),
+        ("হাত", "ঘড়িটা", "হাতঘড়িটা"),
+        ("হাত", "ঘড়ির", "হাতঘড়ির"),
+        ("হাত", "ব্যাগ", "হাতব্যাগ"),
+        ("হাত", "ব্যাগে", "হাতব্যাগে"),
+        ("হাত", "ব্যাগের", "হাতব্যাগের"),
+        ("হাত", "মোজা", "হাতমোজা"),
+        ("হাত", "মোজায়", "হাতমোজায়"),
+        ("মাথা", "ব্যথা", "মাথাব্যথা"),
+        ("মাথা", "ব্যথায়", "মাথাব্যথায়"),
+        ("পেট", "ব্যথা", "পেটব্যথা"),
+        ("পেট", "ব্যথায়", "পেটব্যথায়"),
+        ("দাঁত", "ব্যথা", "দাঁতব্যথা"),
+        ("দাঁত", "ব্যথায়", "দাঁতব্যথায়"),
+        ("সর্দি", "কাশি", "সর্দিকাশি"),
+        ("সর্দি", "কাশিতে", "সর্দিকাশিতে"),
+        ("বুক", "ব্যথা", "বুকব্যথা"),
+        ("বুক", "ব্যথায়", "বুকব্যথায়"),
+        ("কোমর", "ব্যথা", "কোমরব্যথা"),
+        ("কোমর", "ব্যথায়", "কোমরব্যথায়"),
+        ("হাঁটু", "ব্যথা", "হাঁটুব্যথা"),
+        ("হাঁটু", "ব্যথায়", "হাঁটুব্যথায়"),
+        ("হাসি", "ঠাট্টা", "হাসিঠাট্টা"),
+        ("হাসি", "ঠাট্টায়", "হাসিঠাট্টায়"),
+        ("ঘর", "সংসার", "ঘরসংসার"),
+        ("ঘর", "সংসারে", "ঘরসংসারে"),
+        ("ঘর", "সংসারের", "ঘরসংসারের"),
+        ("পড়া", "শোনা", "পড়াশোনা"),
+        ("পড়া", "শোনায়", "পড়াশোনায়"),
+        ("পড়া", "শোনার", "পড়াশোনার"),)}
+    _split53t = {"breakup": "break up",
+                 "takeoff": "take off",
+                 "logon": "log on",
+                 "logoff": "log off",
+                 "checkin": "check in",
+                 "signin": "sign in",
+                 "signout": "sign out",
+                 "callback": "call back",
+                 "cleanup": "clean up"}
+    _verbprev53t = {"please", "will", "must",
+                    "can", "should", "shall",
+                    "would", "to"}
+    _next53t = {"now", "today", "at", "you",
+                "him", "her", "them", "me",
+                "us", "the", "a", "an"}
+    _nounnext53t = {"page", "counter", "button",
+                    "day", "was", "is",
+                    "meeting", "desk"}
+    _nounprev53t = {"a", "an", "the", "this",
+                    "that", "my", "your", "his",
+                    "her", "their", "our"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53t = _join53t.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53t:
+                _st53t = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53t]
+                _flag46t(i-1, _j53t,
+                         _j53t + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53t + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53t:
+            _nx53t = (_lw[i+1]
+                      if i + 1 < len(tokens)
+                      else "")
+            _pv53t = _lw[i-1] if i else ""
+            if _nx53t in _nounnext53t or \
+                    _pv53t in _nounprev53t:
+                issues[:] = [x for x in issues
+                             if x.start != st]
+            elif _pv53t in _verbprev53t or \
+                    _nx53t in _next53t:
+                _s53t = _split53t[_lw[i]]
+                if w[:1].isupper():
+                    _s53t = _s53t.capitalize()
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, _s53t,
+                         _s53t + " হয়।")
+
     return issues
 
 

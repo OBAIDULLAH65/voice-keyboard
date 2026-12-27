@@ -921,3 +921,8 @@ mahfil
 namaz
 rollout
 standup
+
+# 53t small (checkin/signin/signout noun uses)
+checkin
+signin
+signout
