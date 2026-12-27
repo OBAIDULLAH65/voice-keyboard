@@ -36576,3 +36576,70 @@ def test_round53c_book_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "অতি রিক্ত টাকা।",
+                "অতি রিক্তের হিসাব।",
+                "অতি শয় ভালো।",
+                "অভি জ্ঞ লোক।",
+                "অভি জ্ঞতা আছে।",
+                "পরি চয় দিলেন।",
+                "পরি চয়ে জানলাম।",
+                "পরি বারে সবাই আছে।",
+                "পরি শ্রম করেছেন।",
+                "পরি শ্রমের ফল।",
+                "নি রাপদ জায়গা।",
+                "নি রাপদে পৌঁছলেন।",
+                "নি র্ভর করে।",
+                "দুঃ সাহস দেখালেন।",
+                "দুঃ সাহসে এগিয়ে গেলেন।",
+                "অপ মান করলেন।",
+                "অপ মানে কষ্ট পেলেন।",
+                "অপ রাধ করেছেন।",
+                "উপ কার করলেন।",
+                "উপ কারে কৃতজ্ঞ।",
+                "উপ হার দিলেন।",
+                "উপ হারের দাম।",
+                "উপ স্থিত ছিলেন।",
+                "উপ স্থিতিতে সভা হলো।",
+                "Aslong as you try, fine.",
+                "Inorder to win, work hard.",
+                "He acts asif he knows.",
+                "Evenif it rains, go.",
+                "Bytheway, I forgot."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "Aslong as you try, fine.")
+            for s in i.suggestions]
+        assert "As long" in sugs, sugs
+        for good in (
+                "অতিরিক্ত টাকা।",
+                "অতিশয় ভালো।",
+                "অভিজ্ঞ লোক।",
+                "অভিজ্ঞতা আছে।",
+                "পরিচয় দিলেন।",
+                "পরিবারে সবাই আছে।",
+                "পরিশ্রম করেছেন।",
+                "নিরাপদ জায়গা।",
+                "নির্ভর করে।",
+                "দুঃসাহস দেখালেন।",
+                "অপমান করলেন।",
+                "অপরাধ করেছেন।",
+                "উপকার করলেন।",
+                "উপহার দিলেন।",
+                "উপস্থিত ছিলেন।",
+                "পরি নামে ডাকে।",
+                "উপ দিয়ে গেল।",
+                "As long as you try, fine.",
+                "Names are in order of merit.",
+                "He acts as if he knows.",
+                "Even if it rains, go.",
+                "By the way, I forgot."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
