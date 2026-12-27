@@ -61638,6 +61638,62 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54v}
     issues[:] = [x for x in issues
                  if x.start not in _okst54v]
+    # --- round 54w small.
+    # bn split joins উঁচুনিচু, আশেপাশে, এখানেসেখানে,
+    # যখনতখন, যেমনতেমন, ডানবাম (+inflected;
+    # দিন শেষে রাত, সকাল হলো বিকাল, ছোট ছেলে বড়
+    # আলাদা ঠিক; ডানবাম FP fix).
+    # en make a walk/swim/nap/rest -> take,
+    # make a visit -> pay (walking stick,
+    # swimming pool ঠিক).
+    _join54w = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("উঁচু", "নিচু", "উঁচুনিচু"),
+        ("উঁচু", "নিচুতে", "উঁচুনিচুতে"),
+        ("আশে", "পাশে", "আশেপাশে"),
+        ("আশে", "পাশের", "আশেপাশের"),
+        ("এখানে", "সেখানে", "এখানেসেখানে"),
+        ("যখন", "তখন", "যখনতখন"),
+        ("যখন", "তখনের", "যখনতখনের"),
+        ("যেমন", "তেমন", "যেমনতেমন"),
+        ("ডান", "বাম", "ডানবাম"),
+        ("ডান", "বামের", "ডানবামের"),
+        )}
+    _take54w = {"make": "take", "makes": "takes",
+                "made": "took", "making": "taking"}
+    _pay54w = {"make": "pay", "makes": "pays",
+               "made": "paid", "making": "paying"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54w = _join54w.get((_bnw[i-1], _bnw[i]))
+            if _j54w:
+                _st54w = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54w]
+                _flag46t(i-1, _j54w,
+                         _j54w + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54w + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _take54w:
+            _nx54w = [_lw[j] for j in range(
+                i + 1, min(i + 5, len(tokens)))]
+            if _nx54w[:1] == ["a"] and len(_nx54w) >= 2 \
+                    and _nx54w[1] in (
+                    "walk", "swim", "nap", "rest",
+                    "visit"):
+                _rep54w = (_pay54w if _nx54w[1]
+                           == "visit" else _take54w)[_lw[i]]
+                if w[:1].isupper():
+                    _rep54w = _rep54w.capitalize()
+                _flag46t(i, _rep54w,
+                         _rep54w + " a " + _nx54w[1]
+                         + " হয়; make নয়।")
+    _ok54w = {_norm_bn(x) for x in ("উঁচুনিচু", "উঁচুনিচুতে", "আশেপাশে", "আশেপাশের", "এখানেসেখানে", "যখনতখন", "যখনতখনের", "যেমনতেমন", "ডানবাম", "ডানবামের")}
+    _okst54w = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54w}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54w]
 
 
     return issues
