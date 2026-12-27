@@ -17705,8 +17705,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "that", "and", "but", "with",
                             "along", "together", "well"):
                         _with_sg48f = True
+            # Round 51i FP fix: singular head + of-phrase
+            # (the price of the goods is / quality of the
+            # products is correct; verb follows the head).
+            _of_sg51i = False
+            if nlow in ("is", "has") and idx >= 3 \
+                    and tokens[idx - 3][0].lower() == "of" \
+                    and tokens[idx - 2][0].lower() in _DET:
+                _of_sg51i = True
             if _plural and nlow in ("is", "has") \
-                    and not _with_sg48f:
+                    and not _with_sg48f \
+                    and not _of_sg51i:
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
                     [{"is": "are", "has": "have"}[nlow]]))
@@ -31697,7 +31706,11 @@ def _bn_en_extra_issues(text, tokens):
                      "একবচন subject-এর পরে is বসে।")
             if low in ("terms", "conditions", "prices",
                        "rates", "goods") \
-                    and _n(1) == "is":
+                    and _n(1) == "is" \
+                    and not (_prev42y == "the" and i >= 2
+                             and words[i-2].lower()
+                             == "of"):
+                # 51i: price of the goods is stays
                 _one(1, "are",
                      "বহুবচন subject-এর পরে are বসে।")
             if low == "since" and _n(1) in (
@@ -54469,6 +54482,77 @@ def _teaching_23z_issues(text, tokens):
                          "survived from নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51h
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51i business cycle17 big-writing:
+    # at your earliest convenient -> convenience;
+    # five lakhs/crores -> lakh/crore (lakhs of
+    # people stays); very competitive than -> more
+    # competitive than (very good, more than stay);
+    # and rest after -> and the rest (rest assured
+    # stays); business relation -> relationship
+    # (in relation to stays); bn dup দাম-প্রাইস/
+    # ব্যবসা-বিজনেস. FP fix above: price of the
+    # goods is no longer flagged.
+    _bn_pairs51i = set()
+    for _a, _b in (("দাম", "প্রাইস"),
+                   ("ব্যবসা", "বিজনেস")):
+        _bn_pairs51i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51i.add((_norm_bn(_b), _norm_bn(_a)))
+    _num51i = (
+        "one", "two", "three", "four", "five", "six",
+        "seven", "eight", "nine", "ten", "eleven",
+        "twelve", "thirteen", "fourteen", "fifteen",
+        "sixteen", "seventeen", "eighteen", "nineteen",
+        "twenty", "thirty", "forty", "fifty", "sixty",
+        "seventy", "eighty", "ninety", "hundred",
+        "thousand")
+    _adj51i = (
+        "competitive", "cheap", "expensive", "good",
+        "better", "fast", "slow", "big", "small",
+        "high", "low", "strong", "weak", "popular",
+        "reliable", "profitable", "effective",
+        "efficient", "attractive", "reasonable",
+        "affordable", "durable", "comfortable")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "earliest" and nx == "convenient":
+                _flag46t(i+1, "convenience",
+                         "Earliest convenience হয়; "
+                         "earliest convenient নয়।")
+            elif lw in ("lakhs", "crores") and (
+                    pv in _num51i or pv.isdigit()) \
+                    and nx != "of":
+                _flag46t(i, lw[:-1],
+                         "Five " + lw[:-1] + " হয়; "
+                         "five " + lw + " নয়।")
+            elif lw == "very" and nx in _adj51i \
+                    and nx2 == "than":
+                _flag46t(i, "more",
+                         "More " + nx + " than হয়; "
+                         "very " + nx + " than নয়।")
+            elif lw == "and" and nx == "rest" \
+                    and nx2 in ("after", "before",
+                                "on", "upon", "will",
+                                "is", "was"):
+                _flag46t(i+1, "the rest",
+                         "And the rest হয়; "
+                         "and rest নয়।")
+            elif lw == "business" and nx == "relation" \
+                    and nx2 != "to":
+                _flag46t(i+1, "relationship",
+                         "Business relationship হয়; "
+                         "business relation নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51i
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
