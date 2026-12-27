@@ -34715,3 +34715,67 @@ def test_round51u_personal_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "My house is near from the school.",
+                "He lives near from the station.",
+                "He cannot to walk fast.",
+                "I cannot to understand this.",
+                "She caught cold yesterday.",
+                "Don't catch cold.",
+                "She has temperature since yesterday.",
+                "I have temperature since morning.",
+                "Scissors is on the table.",
+                "Trousers is torn.",
+                "Previous day she left for Dhaka.",
+                "Next day he returned home.",
+                "Morning itself he left.",
+                "My name is Rahim and myself a "
+                "student.",
+                "She asked a doubt in class.",
+                "Students asked doubts after class.",
+                "মেঝে-ফ্লোর পরিষ্কার।",
+                "দেয়াল-ওয়াল রঙ করা।",
+                "ছাদ-রুফ আছে।",
+                # fresh holdout variants
+                "She sat near from me.",
+                "They cannot to enter now.",
+                "He caught cold in the rain.",
+                "He has temperature today.",
+                "Spectacles is broken.",
+                "Jeans is blue.",
+                "Next day they started again.",
+                "Evening itself she came.",
+                "She is a teacher and myself a "
+                "student.",
+                "He asked his doubt to the teacher.",
+                "ফ্লোর-মেঝে পরিষ্কার।"):
+            assert c.check(bad), bad
+        for good in (
+                "My house is near the school.",
+                "How far from here is the station?",
+                "He cannot walk fast.",
+                "She caught a cold yesterday.",
+                "She has a temperature today.",
+                "It has a temperature of 30 "
+                "degrees.",
+                "Scissors are on the table.",
+                "The previous day she left.",
+                "Next day delivery is available.",
+                "Previous day closing price was "
+                "high.",
+                "The morning itself was beautiful.",
+                "I did it myself.",
+                "She asked a question in class.",
+                "মেঝে পরিষ্কার।",
+                "ফ্লোর পরিষ্কার।",
+                "দেয়াল রঙ করা।",
+                "রুফ আছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
