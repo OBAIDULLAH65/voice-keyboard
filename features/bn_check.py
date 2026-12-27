@@ -57607,6 +57607,79 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          _j52y + " একসঙ্গে হয়।")
 
+    # --- round 52z small: bn split আত্ম/স্ব
+    # compounds join (আত্ম হত্যা, আত্ম বিশ্বাস,
+    # স্ব নির্ভর +inflected; আত্মা আলাদা ঠিক);
+    # en poss + one + singular noun -> one of
+    # poss + plural (my one friend; my two
+    # friends / one friend of mine stay).
+    _join52z = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("আত্ম", "হত্যা", "আত্মহত্যা"),
+        ("আত্ম", "হত্যার", "আত্মহত্যার"),
+        ("আত্ম", "বিশ্বাস", "আত্মবিশ্বাস"),
+        ("আত্ম", "বিশ্বাসে", "আত্মবিশ্বাসে"),
+        ("আত্ম", "সম্মান", "আত্মসম্মান"),
+        ("আত্ম", "সম্মানের", "আত্মসম্মানের"),
+        ("আত্ম", "রক্ষা", "আত্মরক্ষা"),
+        ("আত্ম", "রক্ষার", "আত্মরক্ষার"),
+        ("আত্ম", "নির্ভর", "আত্মনির্ভর"),
+        ("আত্ম", "নির্ভরতা", "আত্মনির্ভরতা"),
+        ("আত্ম", "পরিচয়", "আত্মপরিচয়"),
+        ("আত্ম", "জীবনী", "আত্মজীবনী"),
+        ("আত্ম", "জীবনীতে", "আত্মজীবনীতে"),
+        ("আত্ম", "ত্যাগ", "আত্মত্যাগ"),
+        ("আত্ম", "ত্যাগের", "আত্মত্যাগের"),
+        ("আত্ম", "নিয়ন্ত্রণ", "আত্মনিয়ন্ত্রণ"),
+        ("আত্ম", "সচেতন", "আত্মসচেতন"),
+        ("আত্ম", "সমালোচনা", "আত্মসমালোচনা"),
+        ("স্ব", "নির্ভর", "স্বনির্ভর"),
+        ("স্ব", "নির্ভরতা", "স্বনির্ভরতা"))}
+    _pl52z = {"friend": "friends",
+              "brother": "brothers",
+              "sister": "sisters",
+              "cousin": "cousins",
+              "classmate": "classmates",
+              "colleague": "colleagues",
+              "neighbour": "neighbours",
+              "neighbor": "neighbors",
+              "student": "students",
+              "teacher": "teachers"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j52z = _join52z.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52z:
+                _st52z = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52z]
+                _flag46t(i-1, _j52z,
+                         _j52z + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52z + " একসঙ্গে হয়।")
+        elif lang == "en" and i >= 2 and \
+                _lw[i] in _pl52z and \
+                _lw[i-1] == "one" and \
+                _lw[i-2] in ("my", "his", "her",
+                             "our", "their",
+                             "your"):
+            _cap52z = tokens[i-2][0][:1].isupper()
+            _flag46t(i-2, "",
+                     "One of " + _lw[i-2] +
+                     " " + _pl52z[_lw[i]] +
+                     " হয়।")
+            _flag46t(i-1,
+                     ("One" if _cap52z else "one")
+                     + " of " + _lw[i-2],
+                     "One of " + _lw[i-2] +
+                     " " + _pl52z[_lw[i]] +
+                     " হয়।")
+            _flag46t(i, _pl52z[_lw[i]],
+                     "One of " + _lw[i-2] +
+                     " " + _pl52z[_lw[i]] +
+                     " হয়।")
+
     return issues
 
 
