@@ -34622,6 +34622,12 @@ class BnEnChecker:
                      if not (_prev53u.get(
                                  x.start, "")
                              .endswith("রা")
+                             and _prev53u.get(
+                                 x.start, "") not in (
+                                 "ছেলেরা", "মেয়েরা",
+                                 "শিশুরা", "ছাত্ররা",
+                                 "ছাত্রীরা", "বাচ্চারা",
+                                 "কিশোররা")
                              and x.word.endswith(
                                  ("ছেন", "লেন",
                                   "বেন", "ছিলেন")))]
@@ -34639,8 +34645,13 @@ class BnEnChecker:
         # is correct; মারা here is not মা+রা.
         _next53x = {tokens[_i][1]: tokens[_i + 1][0]
                     for _i in range(len(tokens) - 1)}
+        _prev53x = {tokens[_i][1]: tokens[_i - 1][0]
+                    for _i in range(1, len(tokens))}
         issues[:] = [x for x in issues
                      if not (x.word == "মারা"
+                             and _prev53x.get(
+                                 x.start, "") not in
+                             ("হয়েছেন", "হয়েছে")
                              and _next53x.get(
                                  x.start, "") in
                              ("গেছেন", "গেছে", "গেলেন",
@@ -59343,30 +59354,15 @@ def _teaching_23z_issues(text, tokens):
                          _j53q + " একসঙ্গে হয়।")
         elif lang == "en":
             _pv53q = _lw[i-1] if i else ""
-            if _lw[i] == "of" and \
-                    _pv53q in ("quotation",
-                               "quote"):
-                issues[:] = [x for x in issues
-                             if x.start != st]
-                _flag46t(i, "for",
-                         "quotation for হয়।")
-            elif _lw[i] == "establish" and \
+            # FP fix 54t: quotation of X and goods
+            # will ship are correct; rules removed.
+            if _lw[i] == "establish" and \
                     _pv53q == "is" and i >= 2 \
                     and _lw[i-2] in ("company",
                                      "firm",
                                      "factory"):
                 _flag46t(i, "established",
                          "was established হয়।")
-            elif _lw[i] == "ship" and \
-                    _pv53q == "will" and i >= 2 \
-                    and _lw[i-2] in ("goods",
-                                     "products",
-                                     "items",
-                                     "parcels"):
-                issues[:] = [x for x in issues
-                             if x.start != st]
-                _flag46t(i, "be shipped",
-                         "will be shipped হয়।")
 
     # --- round 53r small.
     # bn split joins রান্নাঘর, অতিথিশালা,
@@ -60501,17 +60497,8 @@ def _teaching_23z_issues(text, tokens):
                          _j54f + " একসঙ্গে হয়।")
                 _flag46t(i, "",
                          _j54f + " একসঙ্গে হয়।")
-        elif lang == "en" and \
-                _lw[i] == "each" and \
-                i + 2 < len(tokens) and \
-                _lw[i+1] == "and" and \
-                _lw[i+2] == "every":
-            _flag46t(i, "every",
-                     "each and every নয়, every হয়।")
-            _flag46t(i+1, "",
-                     "each and every নয়, every হয়।")
-            _flag46t(i+2, "",
-                     "each and every নয়, every হয়।")
+        # FP fix 54t: each and every is correct
+        # idiom; earlier rule removed.
     _ok54f = {_norm_bn(x) for x in (
         "বসারঘর", "বসারঘরে", "বসারঘরের", "বসারঘরটি", "বসারঘরটিতে", "খাবারঘর", "খাবারঘরে", "খাবারঘরের", "খাবারঘরটি", "খাবারঘরটিতে", "স্নানঘর", "স্নানঘরে", "স্নানঘরের", "স্নানঘরটি", "স্নানঘরটিতে", "শোবারঘর", "শোবারঘরে", "শোবারঘরের", "শোবারঘরটি", "শোবারঘরটিতে", "হাতঘড়ি", "হাতঘড়িটি", "হাতঘড়ির", "হাতঘড়িতে")}
     _okst54f = {tokens[i][1]
@@ -60677,11 +60664,8 @@ def _teaching_23z_issues(text, tokens):
                 _lw[i+1] == "to":
             _flag46t(i+1, "with",
                      "comply to নয়, comply with হয়।")
-        elif lang == "en" and i + 1 < len(tokens) and \
-                _lw[i] == "avail" and \
-                _lw[i+1] == "leave":
-            _flag46t(i, "take",
-                     "avail leave নয়, take leave হয়।")
+        # FP fix 54t: avail leave is correct
+        # formal usage; earlier rule removed.
     _ok54i = {_norm_bn(x) for x in ("হাজিরাখাতা", "হাজিরাখাতায়", "হাজিরাখাতার", "বেতনপত্র", "বেতনপত্রের", "বেতনপত্রটি", "মজুরিপত্র", "মজুরিপত্রের", "সতর্কীকরণপত্র", "সতর্কীকরণপত্রটি")}
     _okst54i = {tokens[i][1]
                 for i in range(len(tokens))
@@ -60889,7 +60873,14 @@ def _teaching_23z_issues(text, tokens):
                         _v54l in _mk54l:
                     _r54l = _mk54l[_v54l]
                 elif _n54l == "party" and \
-                        _v54l in _party54l:
+                        _v54l in _party54l and not (
+                        i + 2 < len(tokens)
+                        and _lw[i+1] == "for"
+                        and _lw[i+2] in (
+                            "workers", "employees",
+                            "staff", "students",
+                            "children", "guests",
+                            "friends", "them", "us")):
                     _r54l = _party54l[_v54l]
                 elif _n54l == "course" and \
                         _v54l in _course54l:
@@ -60974,12 +60965,8 @@ def _teaching_23z_issues(text, tokens):
                          _j54m + " একসঙ্গে হয়।")
                 _flag46t(i, "",
                          _j54m + " একসঙ্গে হয়।")
-        elif lang == "en" and i >= 1:
-            if _lw[i] == "in" and _lw[i-1] in (
-                    "weak", "poor") and i + 1 < len(tokens) \
-                    and _lw[i+1] in _subj54m:
-                _flag46t(i, "at",
-                         "weak/poor at + subject হয়।")
+        # FP fix 54t: weak/poor in + subject is
+        # correct; earlier rule removed.
     _ok54m = {_norm_bn(x) for x in ("স্কুলকলেজ", "স্কুলকলেজে", "স্কুলকলেজের", "শিক্ষাজীবন", "শিক্ষাজীবনে", "শিক্ষাজীবনের", "বইখাতা", "বইখাতাগুলো", "বইখাতার", "খাতাকলম", "খাতাকলমের", "খাতাকলমগুলো", "শিক্ষকশিক্ষিকা", "শিক্ষকশিক্ষিকারা", "শিক্ষকশিক্ষিকাদের", "শিক্ষকশিক্ষিকাকে")}
     _okst54m = {tokens[i][1]
                 for i in range(len(tokens))
@@ -61411,6 +61398,120 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54s}
     issues[:] = [x for x in issues
                  if x.start not in _okst54s]
+    # --- round 54t small.
+    # bn split joins গানবাজনা, পাড়াপ্রতিবেশী,
+    # শত্রুমিত্র, নাচগান (+inflected; গান শুনি
+    # বাজনা বাজাই, পাড়ায় প্রতিবেশী, নাচ দেখি
+    # গান শুনি আলাদা ঠিক).
+    # en make a trip/journey -> take (trip plan,
+    # made the journey possible ঠিক).
+    _join54t = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("গান", "বাজনা", "গানবাজনা"),
+        ("গান", "বাজনায়", "গানবাজনায়"),
+        ("গান", "বাজনার", "গানবাজনার"),
+        ("গান", "বাজনাটি", "গানবাজনাটি"),
+        ("পাড়া", "প্রতিবেশী", "পাড়াপ্রতিবেশী"),
+        ("পাড়া", "প্রতিবেশীরা", "পাড়াপ্রতিবেশীরা"),
+        ("পাড়া", "প্রতিবেশীদের", "পাড়াপ্রতিবেশীদের"),
+        ("পাড়া", "প্রতিবেশীকে", "পাড়াপ্রতিবেশীকে"),
+        ("শত্রু", "মিত্র", "শত্রুমিত্র"),
+        ("শত্রু", "মিত্রের", "শত্রুমিত্রের"),
+        ("নাচ", "গান", "নাচগান"),
+        ("নাচ", "গানে", "নাচগানে"),
+        ("নাচ", "গানের", "নাচগানের"),
+        ("নাচ", "গানটি", "নাচগানটি"),
+        )}
+    _take54t = {"make": "take", "makes": "takes",
+                "made": "took", "making": "taking"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54t = _join54t.get((_bnw[i-1], _bnw[i]))
+            if _j54t:
+                _st54t = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54t]
+                _flag46t(i-1, _j54t,
+                         _j54t + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54t + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _take54t:
+            _nx54t = [_lw[j] for j in range(
+                i + 1, min(i + 5, len(tokens)))]
+            _trip54t = (
+                (_nx54t[:1] and _nx54t[0] in
+                 ("trips", "journeys"))
+                or (len(_nx54t) >= 2
+                    and _nx54t[0] in ("a", "an", "the")
+                    and _nx54t[1] in ("trip", "journey")
+                    and (len(_nx54t) < 3 or _nx54t[2]
+                         not in ("plan", "plans", "map",
+                                 "itinerary", "guide",
+                                 "book", "possible",
+                                 "easier", "harder",
+                                 "safe", "shorter",
+                                 "longer", "worthwhile"))))
+            if _trip54t:
+                _rep54t = _take54t[_lw[i]]
+                if w[:1].isupper():
+                    _rep54t = _rep54t.capitalize()
+                _flag46t(i, _rep54t,
+                         "take a trip/journey হয়; "
+                         "make নয়।")
+    _ok54t = {_norm_bn(x) for x in ("গানবাজনা", "গানবাজনায়", "গানবাজনার", "গানবাজনাটি", "পাড়াপ্রতিবেশী", "পাড়াপ্রতিবেশীরা", "পাড়াপ্রতিবেশীদের", "পাড়াপ্রতিবেশীকে", "শত্রুমিত্র", "শত্রুমিত্রের", "নাচগান", "নাচগানে", "নাচগানের", "নাচগানটি")}
+    _okst54t = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54t}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54t]
+    # FP fix 54t: hyphenated pair (শিক্ষক-শিক্ষিকা)
+    # is correct; drop join warnings across '-'.
+    _hyph54t = {tokens[i-1][1] for i in range(1, len(tokens))
+                if "-" in text[tokens[i-1][2]:tokens[i][1]]}
+    _hyph54t |= {tokens[i][1] for i in range(1, len(tokens))
+                 if "-" in text[tokens[i-1][2]:tokens[i][1]]}
+    issues[:] = [x for x in issues if not (
+        x.start in _hyph54t
+        and x.explanation.endswith("একসঙ্গে হয়।"))]
+    # Full-suite gap fix 54t: redundancy + person
+    # agreement that had regressed.
+    _kid54t = {_norm_bn(x) for x in (
+        "ছেলেরা", "মেয়েরা", "শিশুরা", "ছাত্ররা",
+        "ছাত্রীরা", "বাচ্চারা", "কিশোররা")}
+    _hon54t = {_norm_bn(a): b for a, b in (
+        ("খেলবেন", "খেলবে"), ("খেলছেন", "খেলছে"),
+        ("যাবেন", "যাবে"), ("করবেন", "করবে"),
+        ("আসবেন", "আসবে"), ("বলবেন", "বলবে"),
+        ("পড়বেন", "পড়বে"), ("খাবেন", "খাবে"),
+        ("খেললেন", "খেলল"), ("গেলেন", "গেল"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "bn":
+            continue
+        _seq54t = [_bnw[j] for j in range(
+            i, min(i + 3, len(tokens)))]
+        if _bnw[i] in _kid54t and i + 1 < len(tokens) \
+                and _bnw[i+1] in _hon54t:
+            _flag46t(i + 1, _hon54t[_bnw[i+1]],
+                     "ছেলেরা/মেয়েরা-র সঙ্গে সাধারণ "
+                     "ক্রিয়া হয়, সম্মানসূচক নয়।")
+        if _seq54t[:3] == [_norm_bn("নিহত"),
+                            _norm_bn("হয়েছেন"),
+                            _norm_bn("মারা")] or \
+                _seq54t[:3] == [_norm_bn("নিহত"),
+                                _norm_bn("হয়েছে"),
+                                _norm_bn("মারা")]:
+            _flag46t(i + 2, "",
+                     "নিহত হয়েছেন-এর পরে মারা গেছেন "
+                     "বাড়তি।")
+            if i + 3 < len(tokens):
+                _flag46t(i + 3, "",
+                         "নিহত হয়েছেন-এর পরে মারা "
+                         "গেছেন বাড়তি।")
+        if _seq54t[:2] == [_norm_bn("মৃত"),
+                            _norm_bn("মারা")]:
+            _flag46t(i, "",
+                     "মৃত আর মারা গেছেন একসঙ্গে "
+                     "বাড়তি।")
 
 
     return issues
