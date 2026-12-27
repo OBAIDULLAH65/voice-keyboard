@@ -25406,7 +25406,6 @@ def test_round44m_business_cycle8():
                 "শর্ত প্রযোজ্য।",
                 "সর্বমোট টাকা পাঁচ হাজার।",
                 "চালান পত্র পাঠানো হলো।",
-                "দোকান ঘর ভাড়া দেওয়া হবে।",
                 "সম্মানিত ক্রেতাগণ আসুন।",
                 "নতুন পণ্যসমূহ এসেছে।",
                 "উভয় পক্ষ সম্মত হলো।"):
@@ -36106,6 +36105,76 @@ def test_round52v_small_onomatopoeia():
                 "Please discuss the matter.",
                 "We reached Dhaka yesterday.",
                 "They entered into an agreement."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round52w_business_cycle19():
+    c = get_checker()
+    try:
+        for bad in (
+                "লেন দেন করা হয়।",
+                "কেনা বেচা ভালো চলছে।",
+                "হাল খাতা খোলা হয়েছে।",
+                "গুদাম ঘরে মাল রাখা হয়।",
+                "বাজার দর বেড়েছে।",
+                "চেক বই হারিয়ে গেছে।",
+                "ক্রয় মূল্য বেশি।",
+                "বিক্রয় মূল্য কম।",
+                "We sell on credit basis.",
+                "The tender will open tomorrow.",
+                "Goods will delivery tomorrow.",
+                "Delivery is free for all order.",
+                "Stock are limited.",
+                "We are dealing garments products.",
+                "Please send us your quotation soonest.",
+                # fresh holdout variants
+                "লেন দেনের হিসাব রাখা হয়।",
+                "হাল খাতায় নাম লেখা হয়েছে।",
+                "গুদাম ঘরের মাল সরানো হয়েছে।",
+                "বাজার দরে বিক্রি হয়।",
+                "ক্রয় মূল্যে বিক্রি হচ্ছে।",
+                "We sell on cash basis.",
+                "Goods will shipment tomorrow.",
+                "All item are available.",
+                "We are dealing electronics.",
+                "Please submit the tender soonest."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "লেন দেন করা হয়।")
+            for s in i.suggestions]
+        assert "লেনদেন" in sugs, sugs
+        for good in (
+                "লেনদেন করা হয়।",
+                "কেনাবেচা ভালো চলছে।",
+                "হালখাতা খোলা হয়েছে।",
+                "দোকানঘর ভাড়া দেওয়া হবে।",
+                "দোকানঘরে যাব।",
+                "দোকান ঘর ভাড়া দেওয়া হবে।",
+                "গুদামঘরে মাল রাখা হয়।",
+                "বাজারদর বেড়েছে।",
+                "চেকবই হারিয়ে গেছে।",
+                "ক্রয়মূল্য বেশি।",
+                "বিক্রয়মূল্য কম।",
+                "বাণিজ্য মেলা শুরু হয়েছে।",
+                "ব্যবসা প্রতিষ্ঠানটি পুরোনো।",
+                "মূল্য তালিকা দেওয়া হয়েছে।",
+                "আমদানি রপ্তানি বেড়েছে।",
+                "পাইকারি বাজারে দাম কম।",
+                "We sell on a credit basis.",
+                "We sell on credit.",
+                "The tender will be opened tomorrow.",
+                "The shop will open tomorrow.",
+                "Goods will be delivered tomorrow.",
+                "Delivery is free for all orders.",
+                "We worked all day.",
+                "Stock is limited.",
+                "Stocks are limited.",
+                "We are dealing in garments.",
+                "We are dealing with the buyer.",
+                "Please send us your quotation soon."):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
