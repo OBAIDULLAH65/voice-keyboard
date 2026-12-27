@@ -14933,7 +14933,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                 ('proceed', 'precede', (), ('the', 'a'), ('clouds', 'rain', 'storm', 'dark', 'heavy')),
                 ('precede', 'proceed', ('please', 'will', 'to'), ('to',), ('counter', 'next', 'gate', 'office')),
                 ('presents', 'presence', ('your', 'his', 'her', 'their'), (), ('meeting', 'needed', 'ceremony', 'appreciated', 'requested')),
-                ('presence', 'presents', ('their', 'his', 'her', 'the'), (), ('opened', 'children', 'eid', 'birthday', 'gifts')),
+                # 51e FP fix: 'opened' removed --
+                # correct "tender opened in the
+                # presence of bidders" was flagged.
+                ('presence', 'presents', ('their', 'his', 'her', 'the'), (), ('children', 'eid', 'birthday', 'gifts')),
                 ('reign', 'rein', ('the', 'a'), (), ('hold', 'horse', 'tightly', 'riding', 'firmly')),
                 ('rain', 'rein', ('free',), (), ('artists', 'given', 'students', 'children')),
                 ('residents', 'residence', ('the', 'a'), ('of',), ('minister', 'director', 'large', 'campus')),
@@ -54125,6 +54128,65 @@ def _teaching_23z_issues(text, tokens):
                         break
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51e office/govt cycle17 big-writing:
+    # sent/submitted for approve/sign/verify/certify
+    # -> approval/signature/verification/
+    # certification (sent for approval, look for
+    # signs stay); take effect from immediate ->
+    # immediately (with immediate effect stays);
+    # promoted as + title -> promoted to (appointed
+    # as stays); bn dup নিয়োগ-অ্যাপয়েন্টমেন্ট;
+    # FP fix presence/opened above.
+    _bn_pairs51e = set()
+    for _a, _b in (("নিয়োগ", "অ্যাপয়েন্টমেন্ট"),):
+        _bn_pairs51e.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51e.add((_norm_bn(_b), _norm_bn(_a)))
+    _noun51e = {"approve": "approval",
+                "sign": "signature",
+                "verify": "verification",
+                "certify": "certification"}
+    _send51e = ("sent", "send", "sending", "submitted",
+                "submit", "forwarded", "forward",
+                "placed", "put", "given", "file",
+                "application", "document", "papers")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in _noun51e and pv == "for" and \
+                    any(x in _send51e
+                        for x in _lw[max(0, i-6):i]):
+                _flag46t(i, _noun51e[lw],
+                         "Sent for approval হয়; "
+                         "for-এর পর noun বসে।")
+            elif lw == "immediate" and pv == "from" \
+                    and nx not in ("effect", "date",
+                                   "family", "area",
+                                   "vicinity", "superior",
+                                   "boss", "manager",
+                                   "action", "attention",
+                                   "release", "payment"):
+                _flag46t(i-1, "",
+                         "Immediately হয়; "
+                         "from immediate নয়।")
+                _flag46t(i, "immediately",
+                         "Immediately হয়; "
+                         "from immediate নয়।")
+            elif lw == "as" and pv in (
+                    "promoted", "promote",
+                    "promoting"):
+                _flag46t(i, "to",
+                         "Promoted to senior officer "
+                         "হয়; promoted as নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51e
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

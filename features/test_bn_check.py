@@ -33927,3 +33927,50 @@ def test_round51d_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51e_office_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "The file was sent to the higher "
+                "authority for approve.",
+                "The file is sent for sign.",
+                "Please send it for verify.",
+                "The papers were submitted for "
+                "certify.",
+                "This order will take effect from "
+                "immediate.",
+                "It will be effective from immediate.",
+                "She was promoted as senior officer.",
+                "He was promoted as manager last year.",
+                "নিয়োগ-অ্যাপয়েন্টমেন্ট দেওয়া হলো।",
+                "অ্যাপয়েন্টমেন্ট-নিয়োগ দেওয়া হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "The file was sent to the higher "
+                "authority for approval.",
+                "Sent for approval.",
+                "Look for signs of rain.",
+                "Search for sign of life.",
+                "With immediate effect, he is "
+                "transferred.",
+                "This order will take effect "
+                "immediately.",
+                "He comes from immediate family.",
+                "He was promoted to senior officer.",
+                "He has been appointed as a clerk "
+                "in this office.",
+                "The tender will be opened in the "
+                "presence of the bidders.",
+                "The children opened their presents "
+                "on Eid.",
+                "নিয়োগ দেওয়া হলো।",
+                "অ্যাপয়েন্টমেন্ট দেওয়া হলো।",
+                "সভাটি আগামী সোমবার অনুষ্ঠিত হবে। "
+                "সকল কর্মকর্তাকে সভায় উপস্থিত থাকার "
+                "জন্য অনুরোধ করা হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
