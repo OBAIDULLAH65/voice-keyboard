@@ -38831,3 +38831,41 @@ def test_round54n_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54o_newspaper_media_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "সংবাদ মাধ্যম শক্তিশালী।",
+                "সংবাদ মাধ্যমে খবরটি এসেছে।",
+                "সংবাদ মাধ্যমের খবর।",
+                "তথ্য চিত্রটি দেখলাম।",
+                "তথ্য চিত্রে বিষয়টি উঠেছে।",
+                "সংবাদ শিরোনাম বড় ছিল।",
+                "সংবাদ শিরোনামে লেখা ছিল।",
+                "সংবাদ দাতারা এসেছেন।",
+                "সংবাদ দাতাদের নাম।",
+                "Breaking newses came.",
+                "Many newses came today."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "সংবাদ মাধ্যম শক্তিশালী।")
+                for s in i.suggestions]
+        assert "সংবাদমাধ্যম" in sugs, sugs
+        for good in (
+                "সংবাদমাধ্যম শক্তিশালী।",
+                "সংবাদমাধ্যমে খবরটি এসেছে।",
+                "তথ্যচিত্রটি দেখলাম।",
+                "তথ্যচিত্রে বিষয়টি উঠেছে।",
+                "সংবাদশিরোনাম বড় ছিল।",
+                "সংবাদদাতারা এসেছেন।",
+                "সংবাদকর্মীরা উপস্থিত ছিলেন।",
+                "সরাসরি সম্প্রচার চলছে।",
+                "সংবাদ সম্মেলন হবে।",
+                "Breaking news came.",
+                "The news is good today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
