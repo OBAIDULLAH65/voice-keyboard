@@ -55426,6 +55426,73 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51u personal cycle17
+    # come/came/coming in + possessive/the +
+    # party/programme/wedding/ceremony/function
+    # -> to (come in and/through/first stay);
+    # heartfelt/many thank -> thanks; sent/gave/
+    # received invitation -> an invitation;
+    # my sister marriage/birthday -> sister's;
+    # bn dup অতিথি-গেস্ট / আত্মীয়-রিলেটিভ.
+    _bn_pairs51u = set()
+    for _a, _b in (("অতিথি", "গেস্ট"),
+                   ("আত্মীয়", "রিলেটিভ")):
+        _bn_pairs51u.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51u.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("come", "came", "coming") \
+                    and nx == "in" and nx2 in (
+                    "my", "our", "the", "her", "his",
+                    "your", "their") and (
+                    _lw[i+3] if i+3 < len(words)
+                    else "") in (
+                    "party", "programme", "program",
+                    "wedding", "ceremony", "function",
+                    "birthday"):
+                _flag46t(i+1, "to",
+                         "Come to my party হয়; "
+                         "come in my party নয়।")
+            elif lw == "thank" and pv in (
+                    "heartfelt", "many", "sincere"):
+                _flag46t(i, "thanks",
+                         "Heartfelt thanks হয়; "
+                         "heartfelt thank নয়।")
+            elif lw == "invitation" and (
+                    pv in ("sent", "gave", "received",
+                           "got", "send", "give",
+                           "receive") or (
+                        pv in ("me", "us", "her", "him",
+                               "them", "you") and (
+                            _lw[i-2] if i >= 2
+                            else "") in (
+                            "sent", "gave", "send",
+                            "give"))):
+                _flag46t(i, "an invitation",
+                         "Sent an invitation হয়; "
+                         "sent invitation নয়।")
+            elif lw in ("sister", "brother", "mother",
+                        "father", "friend", "daughter",
+                        "son", "wife", "husband") \
+                    and pv in ("my", "his", "her",
+                               "our", "your", "their") \
+                    and nx in ("marriage", "birthday",
+                               "wedding", "death"):
+                _flag46t(i, w + "'s",
+                         "My sister's marriage হয়; "
+                         "my sister marriage নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
