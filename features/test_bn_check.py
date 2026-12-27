@@ -38374,3 +38374,49 @@ def test_round54c_personal_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "সকাল বেলা উঠলাম।",
+                "সকাল বেলায় নাস্তা করলাম।",
+                "সকাল বেলার হাওয়া ভালো।",
+                "দুপুর বেলা ঘুমালাম।",
+                "দুপুর বেলায় খেলাম।",
+                "বিকেল বেলা খেললাম।",
+                "বিকেল বেলায় হাঁটলাম।",
+                "বিকেল বেলার আলো কমে।",
+                "সন্ধ্যা বেলা বাসায় ফিরলাম।",
+                "সন্ধ্যা বেলায় পড়তে বসলাম।",
+                "সন্ধ্যা বেলার আকাশ লাল।",
+                "He did it irregardless.",
+                "Irregardless of cost, do it."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "সকাল বেলা উঠলাম।")
+                for s in i.suggestions]
+        assert "সকালবেলা" in sugs, sugs
+        sugs = [s for i in c.check(
+            "He did it irregardless.")
+                for s in i.suggestions]
+        assert "regardless" in sugs, sugs
+        for good in (
+                "সকালবেলা উঠলাম।",
+                "সকালবেলায় নাস্তা করলাম।",
+                "দুপুরবেলা ঘুমালাম।",
+                "বিকেলবেলা খেললাম।",
+                "বিকেলবেলায় হাঁটলাম।",
+                "সন্ধ্যাবেলা বাসায় ফিরলাম।",
+                "সন্ধ্যাবেলায় পড়তে বসলাম।",
+                "সারাবছর বৃষ্টি হয়।",
+                "দিনের বেলা কাজ করি।",
+                "রাতের বেলা ঘুমাই।",
+                "সারা দেশে বৃষ্টি।",
+                "Regardless of cost, do it.",
+                "He did it regardless."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
