@@ -58559,6 +58559,77 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "the future",
                      "For the future হয়।")
 
+    # --- round 53j small.
+    # bn split joins খেলাধুলা, কথাবার্তা,
+    # রাগারাগি, মারামারি, কাটাকাটি, ছোটাছুটি,
+    # দৌড়াদৌড়ি, হাঁটাহাঁটি,
+    # চেনাজানা (+inflected; খেলা দেখা, আসা যাওয়া
+    # আলাদা ঠিক — পুরনো test-এ clean).
+    # en fused verb comeback/checkout/login/
+    # setup/getup/wakeup -> split when a verb
+    # complement follows (noun uses stay:
+    # checkout counter, login page, setup was).
+    _join53j = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("খেলা", "ধুলা", "খেলাধুলা"),
+        ("খেলা", "ধুলায়", "খেলাধুলায়"),
+        ("কথা", "বার্তা", "কথাবার্তা"),
+        ("কথা", "বার্তায়", "কথাবার্তায়"),
+        ("রাগা", "রাগি", "রাগারাগি"),
+        ("রাগা", "রাগিতে", "রাগারাগিতে"),
+        ("মারা", "মারি", "মারামারি"),
+        ("মারা", "মারিতে", "মারামারিতে"),
+        ("কাটা", "কাটি", "কাটাকাটি"),
+        ("কাটা", "কাটিতে", "কাটাকাটিতে"),
+        ("ছোটা", "ছুটি", "ছোটাছুটি"),
+        ("ছোটা", "ছুটিতে", "ছোটাছুটিতে"),
+        ("দৌড়া", "দৌড়ি", "দৌড়াদৌড়ি"),
+        ("দৌড়া", "দৌড়িতে", "দৌড়াদৌড়িতে"),
+        ("হাঁটা", "হাঁটি", "হাঁটাহাঁটি"),
+        ("হাঁটা", "হাঁটিতে", "হাঁটাহাঁটিতে"),
+        ("চেনা", "জানা", "চেনাজানা"),
+        ("চেনা", "জানায়", "চেনাজানায়"),
+        ("খেলা", "ধুলার", "খেলাধুলার"),
+        ("কথা", "বার্তার", "কথাবার্তার"),
+        ("মারা", "মারির", "মারামারির"),
+        ("ছোটা", "ছুটির", "ছোটাছুটির"),
+        ("চেনা", "জানার", "চেনাজানার"))}
+    _split53j = {"comeback": "come back",
+                 "checkout": "check out",
+                 "login": "log in",
+                 "setup": "set up",
+                 "getup": "get up",
+                 "wakeup": "wake up"}
+    _next53j = {"this", "that", "the", "a", "an",
+                "soon", "now", "early", "from",
+                "to", "your", "my", "here",
+                "there", "quickly", "please",
+                "home", "today", "tomorrow"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53j = _join53j.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53j:
+                _st53j = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53j]
+                _flag46t(i-1, _j53j,
+                         _j53j + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53j + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53j and \
+                i + 1 < len(tokens) and \
+                _lw[i+1] in _next53j:
+            _s53j = _split53j[_lw[i]]
+            if w[:1].isupper():
+                _s53j = _s53j.capitalize()
+            issues[:] = [x for x in issues
+                         if x.start != st]
+            _flag46t(i, _s53j,
+                     _s53j + " হয়।")
+
     return issues
 
 
