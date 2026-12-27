@@ -62455,6 +62455,60 @@ def _teaching_23z_issues(text, tokens):
                     _flag46t(i, _sem55h[_lw[i]],
                              _sem55h[_lw[i]] + " a " +
                              _nx55h[1] + " হয়।")
+    # --- round 55i small.
+    # bn split joins মাতৃভাষা, ফুলদানি,
+    # জন্মভূমি, কলমদানি (+inflected;
+    # মাতৃ স্নেহ, ফুল সুন্দর, জন্ম তারিখ,
+    # কলম নতুন আলাদা ঠিক).
+    # en make shopping/housework -> do,
+    # make the laundry -> do
+    # (shopping list, housework plan ঠিক).
+    _join55i = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মাতৃ", "ভাষা", "মাতৃভাষা"),
+        ("মাতৃ", "ভাষায়", "মাতৃভাষায়"),
+        ("মাতৃ", "ভাষার", "মাতৃভাষার"),
+        ("ফুল", "দানি", "ফুলদানি"),
+        ("ফুল", "দানিতে", "ফুলদানিতে"),
+        ("ফুল", "দানির", "ফুলদানির"),
+        ("জন্ম", "ভূমি", "জন্মভূমি"),
+        ("জন্ম", "ভূমিতে", "জন্মভূমিতে"),
+        ("জন্ম", "ভূমির", "জন্মভূমির"),
+        ("কলম", "দানি", "কলমদানি"),
+        ("কলম", "দানিতে", "কলমদানিতে"),
+        ("কলম", "দানির", "কলমদানির"),
+        )}
+    _mk55i = {"make": "do", "makes": "does",
+              "made": "did", "making": "doing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55i = _join55i.get((_bnw[i-1], _bnw[i]))
+            if _j55i:
+                _st55i = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55i]
+                _flag46t(i-1, _j55i,
+                         _j55i + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55i + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _mk55i:
+            _nx55i = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if _nx55i and _nx55i[0] in (
+                    "shopping", "housework") and (
+                    len(_nx55i) <= 1 or
+                    _nx55i[1] in _keep55c):
+                _flag46t(i, _mk55i[_lw[i]],
+                         _mk55i[_lw[i]] + " " +
+                         _nx55i[0] + " হয়; make নয়।")
+            elif len(_nx55i) >= 2 and \
+                    _nx55i[0] == "the" and \
+                    _nx55i[1] == "laundry" and (
+                    len(_nx55i) <= 2 or
+                    _nx55i[2] in _keep55c):
+                _flag46t(i, _mk55i[_lw[i]],
+                         _mk55i[_lw[i]] +
+                         " the laundry হয়; make নয়।")
 
     return issues
 
