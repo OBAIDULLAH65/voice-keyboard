@@ -37474,7 +37474,7 @@ def test_round53o_factory_cycle20():
                 "উৎপাদনশীলতা বাড়াতে হবে।",
                 "কর্মদিবস আট ঘণ্টা।",
                 "শ্রম আইন মানতে হবে।",
-                "বেতন ভাতা বাড়ল।",
+                "বেতন ও ভাতা বাড়ল।",
                 "হাজিরাখাতায় সই করো।",
                 "শ্রমিক ইউনিয়ন সভা করল।",
                 "নিরাপত্তা সরঞ্জাম পরো।",
@@ -39547,6 +39547,56 @@ def test_round55c_small():
                 "He made a booking form.",
                 "She made a reservation list.",
                 "He made a choice board."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round55d_factory_cycle22():
+    c = get_checker()
+    try:
+        for bad in (
+                "বেতন ভাতা দেওয়া হবে।",
+                "বেতন ভাতার হিসাব দেখুন।",
+                "ক্রয় আদেশ পাঠানো হয়েছে।",
+                "ক্রয় আদেশে লেখা আছে।",
+                "চালান পত্র সঙ্গে দিন।",
+                "চালান পত্রে সই করুন।",
+                "Workers make overtime every day.",
+                "She makes overtime today.",
+                "She makes a night shift today.",
+                "He made a day shift yesterday.",
+                "He does a shipment today.",
+                "They do a delivery today.",
+                "She makes wages on Friday.",
+                "He made salary yesterday."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "বেতন ভাতা দেওয়া হবে।")
+            for s in i.suggestions]
+        assert "বেতনভাতা" in sugs, sugs
+        for good in (
+                "বেতনভাতা দেওয়া হবে।",
+                "বেতনভাতার হিসাব দেখুন।",
+                "ক্রয়াদেশ পাঠানো হয়েছে।",
+                "ক্রয়াদেশে লেখা আছে।",
+                "চালানপত্র সঙ্গে দিন।",
+                "চালানপত্রে সই করুন।",
+                "বেতন দেওয়া হবে।",
+                "ক্রয় করা হয়েছে।",
+                "চালান সঙ্গে দিন।",
+                "Workers do overtime every day.",
+                "She works a night shift today.",
+                "He worked a day shift yesterday.",
+                "He made a shipment today.",
+                "They made a delivery today.",
+                "She pays wages on Friday.",
+                "He paid salary yesterday.",
+                "She made an overtime list.",
+                "He made a night shift plan.",
+                "They did a delivery check.",
+                "She made a wages sheet."):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
