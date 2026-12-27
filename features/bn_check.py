@@ -34607,6 +34607,14 @@ class BnEnChecker:
                                  x.start, "") in
                              ("গেছেন", "গেছে", "গেলেন",
                               "গেল", "যান", "যায়"))]
+        # Round 54c: correct personal compounds
+        # (আপনজন/প্রিয়জন/...) never flagged.
+        issues[:] = [x for x in issues
+                     if x.word not in (
+                         "আপনজন", "প্রিয়জন",
+                         "শুভকামনা", "শুভেচ্ছাপত্র",
+                         "স্নেহভাজন", "প্রীতিভাজন",
+                         "শ্রদ্ধাভাজন")]
         # Round 53x: noun an/the order/request for X
         # is correct (verb ordered for X still caught).
         _ctx53x = {}
@@ -60220,6 +60228,80 @@ def _teaching_23z_issues(text, tokens):
                          if x.start != st]
             _flag46t(i, _s54b,
                      _s54b + " হয়।")
+
+    # --- round 54c personal cycle20 big-writing.
+    # bn split joins প্রিয়জন, আপনজন, শুভকামনা,
+    # শুভেচ্ছাপত্র, স্নেহ/প্রীতি/শ্রদ্ধাভাজন
+    # (+inflected; শুভ জন্মদিন, প্রিয় বন্ধু
+    # আলাদা ঠিক; FP fix আপনজন bn_extra).
+    # en happy birthday/anniversary for you
+    # -> to (best wishes for you stays).
+    _join54c = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("প্রিয়", "জন", "প্রিয়জন"),
+        ("প্রিয়", "জনের", "প্রিয়জনের"),
+        ("প্রিয়", "জনকে", "প্রিয়জনকে"),
+        ("প্রিয়", "জনদের", "প্রিয়জনদের"),
+        ("আপন", "জন", "আপনজন"),
+        ("আপন", "জনের", "আপনজনের"),
+        ("আপন", "জনকে", "আপনজনকে"),
+        ("আপন", "জনদের", "আপনজনদের"),
+        ("শুভ", "কামনা", "শুভকামনা"),
+        ("শুভ", "কামনায়", "শুভকামনায়"),
+        ("শুভ", "কামনার", "শুভকামনার"),
+        ("শুভ", "কামনাটি", "শুভকামনাটি"),
+        ("শুভেচ্ছা", "পত্র", "শুভেচ্ছাপত্র"),
+        ("শুভেচ্ছা", "পত্রটি", "শুভেচ্ছাপত্রটি"),
+        ("শুভেচ্ছা", "পত্রে", "শুভেচ্ছাপত্রে"),
+        ("স্নেহ", "ভাজন", "স্নেহভাজন"),
+        ("স্নেহ", "ভাজনকে", "স্নেহভাজনকে"),
+        ("প্রীতি", "ভাজন", "প্রীতিভাজন"),
+        ("প্রীতি", "ভাজনকে", "প্রীতিভাজনকে"),
+        ("শ্রদ্ধা", "ভাজন", "শ্রদ্ধাভাজন"),
+        ("শ্রদ্ধা", "ভাজনের", "শ্রদ্ধাভাজনের"),
+        ("শ্রদ্ধা", "ভাজনকে", "শ্রদ্ধাভাজনকে"),)}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54c = _join54c.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54c:
+                _st54c = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54c]
+                _flag46t(i-1, _j54c,
+                         _j54c + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54c + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in ("happy", "merry") and \
+                i + 3 < len(tokens) and \
+                _lw[i+1] in ("birthday",
+                             "anniversary",
+                             "christmas",
+                             "new") and \
+                _lw[i+2] == "for" and \
+                _lw[i+3] in ("you", "u"):
+            _flag46t(i+2, "to",
+                     "happy birthday to you হয়।")
+        elif lang == "en" and \
+                _lw[i] == "happy" and \
+                i + 4 < len(tokens) and \
+                _lw[i+1] == "new" and \
+                _lw[i+2] == "year" and \
+                _lw[i+3] == "for" and \
+                _lw[i+4] in ("you", "u"):
+            _flag46t(i+3, "to",
+                     "happy new year to you হয়।")
+    _ok54c = {_norm_bn(x) for x in (
+        "আপনজন", "প্রিয়জন", "শুভকামনা",
+        "শুভেচ্ছাপত্র", "স্নেহভাজন",
+        "প্রীতিভাজন", "শ্রদ্ধাভাজন")}
+    _okst54c = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54c}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54c]
 
     return issues
 
