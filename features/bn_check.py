@@ -58988,6 +58988,87 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, _s53n,
                      _s53n + " হয়।")
 
+    # --- round 53o factory/textile cycle20.
+    # bn split joins কর্মবিরতি, ধর্মঘট,
+    # কর্মপরিবেশ, কর্মস্থল, অগ্নিনির্বাপক,
+    # মাননিয়ন্ত্রণ, শ্রমবাজার, উৎপাদনশীলতা,
+    # কর্মদিবস (+inflected; শ্রম আইন, বেতন
+    # ভাতা, হাজিরা খাতা আলাদা ঠিক).
+    # en salary/wages/overtime/bonus/leave
+    # will give/pay/grant -> will be
+    # given/paid/granted; wages is->are,
+    # production are->is; report duty ->
+    # report for duty; salary is giving ->
+    # is given.
+    _join53o = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("কর্ম", "বিরতি", "কর্মবিরতি"),
+        ("কর্ম", "বিরতিতে", "কর্মবিরতিতে"),
+        ("কর্ম", "বিরতির", "কর্মবিরতির"),
+        ("ধর্ম", "ঘট", "ধর্মঘট"),
+        ("ধর্ম", "ঘটে", "ধর্মঘটে"),
+        ("ধর্ম", "ঘটের", "ধর্মঘটের"),
+        ("কর্ম", "পরিবেশ", "কর্মপরিবেশ"),
+        ("কর্ম", "পরিবেশে", "কর্মপরিবেশে"),
+        ("কর্ম", "পরিবেশের", "কর্মপরিবেশের"),
+        ("কর্ম", "স্থল", "কর্মস্থল"),
+        ("কর্ম", "স্থলে", "কর্মস্থলে"),
+        ("কর্ম", "স্থলের", "কর্মস্থলের"),
+        ("অগ্নি", "নির্বাপক", "অগ্নিনির্বাপক"),
+        ("মান", "নিয়ন্ত্রণ", "মাননিয়ন্ত্রণ"),
+        ("মান", "নিয়ন্ত্রণের", "মাননিয়ন্ত্রণের"),
+        ("শ্রম", "বাজার", "শ্রমবাজার"),
+        ("শ্রম", "বাজারে", "শ্রমবাজারে"),
+        ("শ্রম", "বাজারের", "শ্রমবাজারের"),
+        ("উৎপাদন", "শীলতা", "উৎপাদনশীলতা"),
+        ("উৎপাদন", "শীলতার", "উৎপাদনশীলতার"),
+        ("কর্ম", "দিবস", "কর্মদিবস"),
+        ("কর্ম", "দিবসের", "কর্মদিবসের"),)}
+    _pay53o = {"salary", "wages", "overtime",
+               "bonus", "leave", "allowance"}
+    _will53o = {"give": "be given",
+                "pay": "be paid",
+                "grant": "be granted"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53o = _join53o.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53o:
+                _st53o = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53o]
+                _flag46t(i-1, _j53o,
+                         _j53o + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53o + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _pv53o = _lw[i-1] if i else ""
+            _nx53o = _lw[i+1] \
+                if i + 1 < len(tokens) else ""
+            if _lw[i] in _will53o and \
+                    _pv53o == "will" and i >= 2 \
+                    and _lw[i-2] in _pay53o:
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, _will53o[_lw[i]],
+                         _will53o[_lw[i]] + " হয়।")
+            elif _lw[i] == "is" and \
+                    _pv53o == "wages":
+                _flag46t(i, "are", "are হয়।")
+            elif _lw[i] == "are" and \
+                    _pv53o == "production":
+                _flag46t(i, "is", "is হয়।")
+            elif _lw[i] == "duty" and \
+                    _pv53o == "report":
+                _flag46t(i, "for duty",
+                         "report for duty হয়।")
+            elif _lw[i] == "giving" and \
+                    _pv53o == "is" and i >= 2 \
+                    and _lw[i-2] in _pay53o:
+                _flag46t(i, "given",
+                         "is given হয়।")
+
     return issues
 
 
