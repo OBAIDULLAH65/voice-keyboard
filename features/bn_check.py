@@ -56294,6 +56294,65 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
                 _flag46t(i, "", _j + " একসঙ্গে হয়।")
 
+    # --- round 52e education cycle18 big-writing:
+    # en give/gave/giving an exam/test -> take (teacher
+    # gives a test stays; got GPA 5.00 stays correct
+    # per round 44o), studying in honours -> drop in,
+    # took the attendance -> took attendance; bn split
+    # ছাত্র ছাত্রী(দের) join ছাত্রছাত্রী(দের).
+    _give52e = {"give": "take", "gives": "takes",
+                "gave": "took", "giving": "taking",
+                "given": "taken"}
+    _chatra52e = {_norm_bn(a): b for a, b in (
+        ("ছাত্রী", "ছাত্রছাত্রী"),
+        ("ছাত্রীদের", "ছাত্রছাত্রীদের"),
+        ("ছাত্রীকে", "ছাত্রছাত্রীকে"),
+        ("ছাত্রীরা", "ছাত্রছাত্রীরা"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in _give52e and not any(
+                    t in ("teacher", "teachers",
+                          "school", "college", "board",
+                          "university", "examiner",
+                          "examiners")
+                    for t in _lw[max(0, i-3):i]) and any(
+                    _lw[j] in ("exam", "examination",
+                               "test")
+                    for j in range(i+1, min(i+5,
+                                            len(words)))
+                    if all(_lw[k] in (
+                        "the", "a", "an", "my", "his",
+                        "her", "their", "our", "your",
+                        "ssc", "hsc", "admission",
+                        "final", "board")
+                        for k in range(i+1, j))):
+                _flag46t(i, _give52e[lw],
+                         "পরীক্ষা দেওয়া অর্থে take an "
+                         "exam হয়; give নয়।")
+            elif lw == "in" and nx in ("honours",
+                                       "honors") and \
+                    pv in ("studying", "reading",
+                           "studies", "reads"):
+                _flag46t(i, "",
+                         "Studying honours হয়; in নয়।")
+            elif lw == "the" and nx == "attendance" \
+                    and pv in ("took", "takes",
+                               "taking", "take") and \
+                    (i+2 >= len(words) or _lw[i+2] in (
+                        "of", "in", "at", "yesterday",
+                        "today", "daily", "regularly")):
+                _flag46t(i, "",
+                         "Took attendance হয়; the নয়।")
+        elif lang == "bn" and i:
+            if _bnw[i] in _chatra52e and \
+                    _bnw[i-1] == _norm_bn("ছাত্র"):
+                _j = _chatra52e[_bnw[i]]
+                _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
+                _flag46t(i, "", _j + " একসঙ্গে হয়।")
+
     return issues
 
 
