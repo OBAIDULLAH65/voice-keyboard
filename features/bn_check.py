@@ -35016,7 +35016,14 @@ class BnEnChecker:
         # on the same span.
         _join52l_sug = {"একসাথে", "একসঙ্গে",
                         "অনেকক্ষণ", "কিছুক্ষণ",
-                        "ততক্ষণ", "যতক্ষণ"}
+                        "ততক্ষণ", "যতক্ষণ",
+                        # round 52n joins beat অন্যের etc.
+                        "সারাদিন", "সারাদিনের",
+                        "সারারাত", "সারারাতের",
+                        "সারাবছর", "সারাবছরের",
+                        "সারাজীবন", "সারাজীবনের",
+                        "সারাক্ষণ",
+                        "যেকোনো", "অন্যদিকে"}
         _join52l_starts = {
             x.start for x in issues
             if _join52l_sug & set(x.suggestions)}
@@ -56904,6 +56911,39 @@ def _teaching_23z_issues(text, tokens):
                          _j52m + " একসঙ্গে হয়।")
                 _flag46t(i, "",
                          _j52m + " একসঙ্গে হয়।")
+
+    # --- round 52n small: bn split joins সারা দিন/
+    # রাত/বছর/জীবন/ক্ষণ (+ inflected), যে কোনো,
+    # অন্য দিকে (spelling
+    # pass suggested অন্যের — wrong). সারা পথ/শহর/দেশে,
+    # মাঝে মধ্যে/মাঝে, অন্য দিক থেকে stay split/clean
+    # (prior guards: মাঝে মধ্যে, সারা দেশে correct).
+    _join52n = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সারা", "দিন", "সারাদিন"),
+        ("সারা", "দিনের", "সারাদিনের"),
+        ("সারা", "রাত", "সারারাত"),
+        ("সারা", "রাতের", "সারারাতের"),
+        ("সারা", "বছর", "সারাবছর"),
+        ("সারা", "বছরের", "সারাবছরের"),
+        ("সারা", "জীবন", "সারাজীবন"),
+        ("সারা", "জীবনের", "সারাজীবনের"),
+        ("সারা", "ক্ষণ", "সারাক্ষণ"),
+        ("যে", "কোনো", "যেকোনো"),
+        ("অন্য", "দিকে", "অন্যদিকে"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j52n = _join52n.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52n:
+                _st52n = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52n]
+                _flag46t(i-1, _j52n,
+                         _j52n + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52n + " একসঙ্গে হয়।")
 
     return issues
 
