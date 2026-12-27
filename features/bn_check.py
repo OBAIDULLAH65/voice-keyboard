@@ -43111,7 +43111,7 @@ def _teaching_23z_issues(text, tokens):
                     "music", "songs", "song", "radio",
                     "news", "him", "her", "them",
                     "it"):
-                _one46b(0, lw + " to",
+                _one46b(0, w + " to",
                         "Say listen to music, "
                         "with to.")
             elif lw == "hardly" and _w46b(-1, i) in (
@@ -54032,6 +54032,99 @@ def _teaching_23z_issues(text, tokens):
                          "হয়; the লাগবে।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51c
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51d SMALL: listen (base) + object ->
+    # listen to (Listen, the ... comma clause and
+    # listen carefully/to stay); hear/hears to ->
+    # drop to; watch at + det -> drop at (watch out/
+    # over stay); see/saw to the/a -> drop to (see
+    # to it/your work/this matter stay); lend X from
+    # the bank/library -> borrow (lent from his
+    # collection, lent to me stay); bn dup
+    # খেলা-ক্রীড়া, মন-চিত্ত.
+    _bn_pairs51d = set()
+    for _a, _b in (("খেলা", "ক্রীড়া"),
+                   ("মন", "চিত্ত")):
+        _bn_pairs51d.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51d.add((_norm_bn(_b), _norm_bn(_a)))
+    _det51d = ("the", "a", "an", "my", "his", "her",
+               "our", "their", "your", "this", "that")
+    _src51d = ("bank", "library", "office", "shop",
+               "store", "school", "college",
+               "university", "company", "society",
+               "cooperative", "fund")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "listen" and (
+                    nx in _det51d or nx in (
+                        "music", "radio", "song",
+                        "songs", "news", "lecture",
+                        "speech")) and not (
+                    i+1 < len(tokens) and
+                    "," in text[en:tokens[i+1][1]]):
+                _flag46t(i, w + " to",
+                         "Listen to the song হয়; "
+                         "listen the song নয়।")
+            elif lw in ("hear", "hears") \
+                    and nx == "to" and (
+                        nx2 in _det51d or nx2 in (
+                            "me", "him", "her", "us",
+                            "them", "you")):
+                _flag46t(i+1, "",
+                         "Hear me হয়; "
+                         "hear to me নয়।")
+            elif lw in ("watch", "watches",
+                        "watched", "watching") \
+                    and nx == "at" and (
+                        nx2 in _det51d or nx2 in (
+                            "tv", "television",
+                            "movie", "film", "game",
+                            "match")):
+                _flag46t(i+1, "",
+                         "Watch the match হয়; "
+                         "watch at নয়।")
+            elif lw in ("see", "sees", "saw",
+                        "seeing") and nx == "to" \
+                    and nx2 in ("the", "a", "an") \
+                    and (i+3 >= len(words) or
+                         _lw[i+3] not in (
+                             "matter", "problem",
+                             "issue", "work",
+                             "arrangement",
+                             "arrangements")):
+                _flag46t(i+1, "",
+                         "See the sky হয়; "
+                         "see to the sky নয়।")
+            elif lw in ("lend", "lends", "lent",
+                        "lending"):
+                for _j in range(i+1,
+                                min(i+6, len(words)-2)):
+                    if _lw[_j] == "from" and \
+                            _lw[_j+1] in _det51d and \
+                            _lw[_j+2] in _src51d:
+                        _sug51d = {
+                            "lend": "borrow",
+                            "lends": "borrows",
+                            "lent": "borrowed",
+                            "lending": "borrowing",
+                        }[lw]
+                        if w[:1].isupper():
+                            _sug51d = _sug51d.capitalize()
+                        _flag46t(i, _sug51d,
+                                 "Borrow from the "
+                                 "bank/library হয়; "
+                                 "lend from নয়।")
+                        break
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51d
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
