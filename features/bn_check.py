@@ -60805,6 +60805,106 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54k}
     issues[:] = [x for x in issues
                  if x.start not in _okst54k]
+    # --- round 54l small.
+    # bn split joins বাজারহাট, খাবারদাবার, জিনিসপত্র,
+    # অলিগলি, চোখমুখ, আজকাল, কাপড়চোপড় (+inflected;
+    # বাজারে যাও হাট বসেছে, আজ যাব কাল আসব আলাদা ঠিক).
+    # en make a selfie -> take, did money -> made,
+    # make a party -> have, made a course -> took,
+    # do a try -> have, did a promise -> made
+    # (make a promise / do a course ঠিক).
+    _join54l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("বাজার", "হাট", "বাজারহাট"),
+        ("বাজার", "হাটে", "বাজারহাটে"),
+        ("বাজার", "হাটের", "বাজারহাটের"),
+        ("খাবার", "দাবার", "খাবারদাবার"),
+        ("খাবার", "দাবারের", "খাবারদাবারের"),
+        ("খাবার", "দাবারগুলো", "খাবারদাবারগুলো"),
+        ("জিনিস", "পত্র", "জিনিসপত্র"),
+        ("জিনিস", "পত্রের", "জিনিসপত্রের"),
+        ("জিনিস", "পত্রগুলো", "জিনিসপত্রগুলো"),
+        ("অলি", "গলি", "অলিগলি"),
+        ("অলি", "গলিতে", "অলিগলিতে"),
+        ("অলি", "গলির", "অলিগলির"),
+        ("চোখ", "মুখ", "চোখমুখ"),
+        ("চোখ", "মুখের", "চোখমুখের"),
+        ("চোখ", "মুখে", "চোখমুখে"),
+        ("আজ", "কাল", "আজকাল"),
+        ("আজ", "কালের", "আজকালের"),
+        ("কাপড়", "চোপড়", "কাপড়চোপড়"),
+        ("কাপড়", "চোপড়ের", "কাপড়চোপড়ের"),
+        ("কাপড়", "চোপড়গুলো", "কাপড়চোপড়গুলো"),
+        )}
+    _mk54l = {"make": "take", "makes": "takes",
+              "made": "took", "making": "taking"}
+    _party54l = {"make": "have", "makes": "has",
+                 "made": "had", "making": "having"}
+    _course54l = {"make": "take", "makes": "takes",
+                  "made": "took", "making": "taking"}
+    _did54l = {"do": "make", "does": "makes",
+               "did": "made", "doing": "making"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54l = _join54l.get((_bnw[i-1], _bnw[i]))
+            if _j54l:
+                _st54l = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54l]
+                _flag46t(i-1, _j54l,
+                         _j54l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54l + " একসঙ্গে হয়।")
+        elif lang == "en" and i >= 2:
+            _v54l, _a54l, _n54l = \
+                _lw[i-2], _lw[i-1], _lw[i]
+            _r54l = None
+            if _a54l in ("a", "an", "the"):
+                if _n54l == "selfie" and \
+                        _v54l in _mk54l:
+                    _r54l = _mk54l[_v54l]
+                elif _n54l == "party" and \
+                        _v54l in _party54l:
+                    _r54l = _party54l[_v54l]
+                elif _n54l == "course" and \
+                        _v54l in _course54l:
+                    _r54l = _course54l[_v54l]
+                elif _n54l == "promise" and \
+                        _v54l in _did54l:
+                    _r54l = _did54l[_v54l]
+                elif _n54l == "try" and \
+                        _v54l in ("do", "does",
+                                  "did", "doing"):
+                    _r54l = {"do": "have",
+                             "does": "has",
+                             "did": "had",
+                             "doing": "having"}[_v54l]
+            elif _n54l == "money" and _v54l in _did54l \
+                    and _a54l in ("a", "lot", "much",
+                                  "some", "more"):
+                _r54l = _did54l[_v54l]
+            if _n54l == "money" and i >= 4 and \
+                    _lw[i-1] == "of" and \
+                    _lw[i-2] == "lot" and \
+                    _lw[i-4] in _did54l:
+                _r54l = _did54l[_lw[i-4]]
+                if tokens[i-4][0][:1].isupper():
+                    _r54l = _r54l.capitalize()
+                _flag46t(i-4, _r54l,
+                         "money do নয়, make হয়।")
+                _r54l = None
+            if _r54l:
+                if tokens[i-2][0][:1].isupper():
+                    _r54l = _r54l.capitalize()
+                _flag46t(i-2, _r54l,
+                         "এখানে " + _r54l +
+                         " হয়।")
+    _ok54l = {_norm_bn(x) for x in ("বাজারহাট", "বাজারহাটে", "বাজারহাটের", "খাবারদাবার", "খাবারদাবারের", "খাবারদাবারগুলো", "জিনিসপত্র", "জিনিসপত্রের", "জিনিসপত্রগুলো", "অলিগলি", "অলিগলিতে", "অলিগলির", "চোখমুখ", "চোখমুখের", "চোখমুখে", "আজকাল", "আজকালের", "কাপড়চোপড়", "কাপড়চোপড়ের", "কাপড়চোপড়গুলো")}
+    _okst54l = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54l}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54l]
 
     return issues
 
