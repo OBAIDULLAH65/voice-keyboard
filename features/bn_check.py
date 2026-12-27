@@ -57363,6 +57363,101 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          _j52v + " একসঙ্গে হয়।")
 
+    # --- round 52w business cycle19 big-writing:
+    # bn split joins লেন দেন, কেনা বেচা, হাল খাতা,
+    # গুদাম ঘর, বাজার দর, চেক বই, ক্রয়/বিক্রয়
+    # মূল্য (+inflected; বাণিজ্য মেলা/ব্যবসা প্রতিষ্ঠান/
+    # মূল্য তালিকা/আমদানি রপ্তানি আলাদাই ঠিক).
+    # en: on credit/cash basis -> on a ... basis;
+    # tender will open -> will be opened (shop will
+    # open stays); will delivery/shipment -> be
+    # delivered/shipped; all order/item/product ->
+    # plural (all day stays); stock are -> is
+    # (stocks are stays); dealing + goods noun ->
+    # dealing in (dealing with stays); send ...
+    # soonest -> as soon as possible (reply soonest
+    # already covered).
+    _join52w = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("লেন", "দেন", "লেনদেন"),
+        ("লেন", "দেনের", "লেনদেনের"),
+        ("কেনা", "বেচা", "কেনাবেচা"),
+        ("কেনা", "বেচার", "কেনাবেচার"),
+        ("হাল", "খাতা", "হালখাতা"),
+        ("হাল", "খাতায়", "হালখাতায়"),
+        ("গুদাম", "ঘর", "গুদামঘর"),
+        ("গুদাম", "ঘরে", "গুদামঘরে"),
+        ("গুদাম", "ঘরের", "গুদামঘরের"),
+        ("বাজার", "দর", "বাজারদর"),
+        ("বাজার", "দরে", "বাজারদরে"),
+        ("বাজার", "দরের", "বাজারদরের"),
+        ("চেক", "বই", "চেকবই"),
+        ("চেক", "বইটি", "চেকবইটি"),
+        ("ক্রয়", "মূল্য", "ক্রয়মূল্য"),
+        ("ক্রয়", "মূল্যে", "ক্রয়মূল্যে"),
+        ("ক্রয়", "মূল্যের", "ক্রয়মূল্যের"),
+        ("বিক্রয়", "মূল্য", "বিক্রয়মূল্য"),
+        ("বিক্রয়", "মূল্যে", "বিক্রয়মূল্যে"),
+        ("বিক্রয়", "মূল্যের", "বিক্রয়মূল্যের"))}
+    _deal52w = {"garments", "products", "goods",
+                "electronics", "clothes", "machinery",
+                "furniture", "cosmetics", "food"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and i >= 1:
+            if i >= 2 and _lw[i] == "basis" and \
+                    _lw[i-1] in ("credit", "cash") and \
+                    _lw[i-2] == "on":
+                _flag46t(i-1, "a " + _lw[i-1],
+                         "On a " + _lw[i-1] +
+                         " basis হয়।")
+            elif i >= 2 and _lw[i] == "open" and \
+                    _lw[i-1] == "will" and \
+                    _lw[i-2] in ("tender", "bid"):
+                _flag46t(i, "be opened",
+                         "Will be opened হয়।")
+            elif _lw[i] in ("delivery", "shipment") \
+                    and _lw[i-1] == "will":
+                _flag46t(i, "be " + (
+                    "delivered" if _lw[i] == "delivery"
+                    else "shipped"),
+                    "Will be " + (
+                        "delivered"
+                        if _lw[i] == "delivery"
+                        else "shipped") + " হয়।")
+            elif _lw[i] in ("order", "item",
+                            "product", "customer") \
+                    and _lw[i-1] == "all":
+                _flag46t(i, _lw[i] + "s",
+                         "All + বহুবচন হয়।")
+            elif _lw[i] == "are" and \
+                    _lw[i-1] == "stock":
+                _flag46t(i, "is",
+                         "Stock is হয়।")
+            elif _lw[i] in _deal52w and \
+                    _lw[i-1] in ("dealing", "deal",
+                                 "deals"):
+                _flag46t(i, "in " + _lw[i],
+                         "Dealing in হয়।")
+            elif _lw[i] == "soonest" and \
+                    _lw[i-1] != "the" and \
+                    any(x in ("send", "sending",
+                              "submit", "confirm")
+                        for x in _lw[:i]):
+                _flag46t(i, "as soon as possible",
+                         "As soon as possible হয়।")
+        elif lang == "bn" and i:
+            _j52w = _join52w.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52w:
+                _st52w = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52w]
+                _flag46t(i-1, _j52w,
+                         _j52w + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52w + " একসঙ্গে হয়।")
+
     return issues
 
 
