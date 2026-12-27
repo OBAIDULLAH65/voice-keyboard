@@ -62341,6 +62341,58 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55f,
                          _v55f + " a " + _nx55f[1] +
                          " হয়; do নয়।")
+    # --- round 55g small.
+    # bn split joins শ্বশুরবাড়ি, মামাবাড়ি,
+    # নানাবাড়ি, দাদাবাড়ি (+inflected; শ্বশুর
+    # এসেছেন, মামা এসেছেন বাড়ি যাবেন আলাদা ঠিক).
+    # en do a mess/fortune/list/copy -> make
+    # (mess check, list form ঠিক).
+    _join55g = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শ্বশুর", "বাড়ি", "শ্বশুরবাড়ি"),
+        ("শ্বশুর", "বাড়িতে", "শ্বশুরবাড়িতে"),
+        ("শ্বশুর", "বাড়ির", "শ্বশুরবাড়ির"),
+        ("শ্বশুর", "বাড়িটা", "শ্বশুরবাড়িটা"),
+        ("মামা", "বাড়ি", "মামাবাড়ি"),
+        ("মামা", "বাড়িতে", "মামাবাড়িতে"),
+        ("মামা", "বাড়ির", "মামাবাড়ির"),
+        ("মামা", "বাড়িটা", "মামাবাড়িটা"),
+        ("নানা", "বাড়ি", "নানাবাড়ি"),
+        ("নানা", "বাড়িতে", "নানাবাড়িতে"),
+        ("নানা", "বাড়ির", "নানাবাড়ির"),
+        ("নানা", "বাড়িটা", "নানাবাড়িটা"),
+        ("দাদা", "বাড়ি", "দাদাবাড়ি"),
+        ("দাদা", "বাড়িতে", "দাদাবাড়িতে"),
+        ("দাদা", "বাড়ির", "দাদাবাড়ির"),
+        ("দাদা", "বাড়িটা", "দাদাবাড়িটা"),
+        )}
+    _do55g = {"do": "make", "does": "makes",
+              "did": "made", "doing": "making"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55g = _join55g.get((_bnw[i-1], _bnw[i]))
+            if _j55g:
+                _st55g = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55g]
+                _flag46t(i-1, _j55g,
+                         _j55g + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55g + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55g = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55g) >= 2 and \
+                    _nx55g[0] in ("a", "an") and \
+                    (len(_nx55g) <= 2 or
+                     _nx55g[2] in _keep55c) and \
+                    _lw[i] in _do55g and \
+                    _nx55g[1] in (
+                        "mess", "fortune",
+                        "list", "copy"):
+                _flag46t(i, _do55g[_lw[i]],
+                         _do55g[_lw[i]] + " a " +
+                         _nx55g[1] + " হয়; do নয়।")
 
     return issues
 
