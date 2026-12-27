@@ -915,3 +915,4 @@ axes
 jumu'ah
 masjid
 madrasa
+eidgah
