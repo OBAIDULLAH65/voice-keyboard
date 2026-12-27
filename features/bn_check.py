@@ -55493,6 +55493,104 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51v small
+    # near from -> near (far from stays);
+    # cannot to + verb -> cannot + verb;
+    # catch/caught cold -> a cold;
+    # pronoun has/have temperature -> a temperature
+    # (water/it has a temperature stays);
+    # sentence-initial scissors/spectacles/trousers
+    # + is -> are (the scissors is already caught);
+    # sentence-initial Previous/Next day + pronoun
+    # -> The previous/next day (next day delivery
+    # stays); sentence-initial Morning/Evening itself
+    # -> drop itself (the morning itself stays);
+    # and myself a/an + noun -> I am a/an;
+    # asked doubts/his doubt -> questions/question;
+    # bn dup মেঝে-ফ্লোর / দেয়াল-ওয়াল / ছাদ-রুফ.
+    _bn_pairs51v = set()
+    for _a, _b in (("মেঝে", "ফ্লোর"),
+                   ("দেয়াল", "ওয়াল"),
+                   ("ছাদ", "রুফ")):
+        _bn_pairs51v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51v.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "near" and nx == "from":
+                _flag46t(i+1, "",
+                         "Near the school হয়; "
+                         "near from নয়।")
+            elif lw == "cannot" and nx == "to" \
+                    and nx2:
+                _flag46t(i+1, "",
+                         "Cannot walk হয়; "
+                         "cannot to walk নয়।")
+            elif lw in ("catch", "caught", "catches",
+                        "catching") and nx == "cold" \
+                    and nx2 not in ("weather",
+                                    "water", "air"):
+                _flag46t(i+1, "a cold",
+                         "Caught a cold হয়; "
+                         "caught cold নয়।")
+            elif lw == "temperature" and pv in (
+                    "has", "have") and (
+                    _lw[i-2] if i >= 2 else "") in (
+                    "he", "she", "i", "we", "they",
+                    "you"):
+                _flag46t(i, "a temperature",
+                         "She has a temperature হয়; "
+                         "has temperature নয়।")
+            elif i == 0 and lw in (
+                    "scissors", "spectacles",
+                    "trousers", "glasses", "jeans",
+                    "pants", "shorts", "binoculars") \
+                    and nx == "is":
+                _flag46t(i+1, "are",
+                         "Scissors are হয়; "
+                         "scissors is নয়।")
+            elif i == 0 and lw in ("previous",
+                                   "next") \
+                    and nx == "day" and nx2 in (
+                    "he", "she", "they", "we", "i"):
+                _flag46t(i, "The " + lw,
+                         "The next day he came হয়; "
+                         "next day he came নয়।")
+            elif i == 0 and lw in ("morning",
+                                   "evening") \
+                    and nx == "itself":
+                _flag46t(i+1, "",
+                         "Morning he left হয়; "
+                         "morning itself নয়।")
+            elif lw == "myself" and pv == "and" \
+                    and nx in ("a", "an"):
+                _flag46t(i, "I am",
+                         "And I am a student হয়; "
+                         "and myself a student নয়।")
+            elif lw in ("doubt", "doubts") and (
+                    pv in ("asked", "ask", "asks")
+                    or (pv in ("a", "an", "his",
+                               "her", "my",
+                               "their", "your")
+                        and (_lw[i-2] if i >= 2
+                             else "") in (
+                            "asked", "ask",
+                            "asks"))):
+                _flag46t(i, "question" if lw
+                         == "doubt" else "questions",
+                         "Asked a question হয়; "
+                         "asked a doubt নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51v
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
