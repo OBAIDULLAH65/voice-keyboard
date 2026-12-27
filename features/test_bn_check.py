@@ -33520,3 +33520,50 @@ def test_round50w_legal_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I made a wrong in the exam.",
+                "She made a wrong in the meeting.",
+                "Do not make a wrong again.",
+                "He is a man of word and honour.",
+                "She is a woman of word.",
+                "It costed 500 taka.",
+                "The ticket costed much.",
+                "Since how long are you here?",
+                "From where did you come?",
+                "Where are you going to?",
+                "বন-ফরেস্টে বাঘ থাকে।",
+                "মাটি-সয়েল পরীক্ষা হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "She made a wrong choice.",
+                "He made a wrong turn at the "
+                "crossing.",
+                "He made a wrong decision.",
+                "Please do the needful.",
+                "He said to me, \"I am busy.\"",
+                "She said that she was ill.",
+                "He said to me that he was ill.",
+                "He failed in English.",
+                "He failed in his attempt to climb "
+                "the hill.",
+                "She failed in her duty.",
+                "He is a man of his word.",
+                "She is a woman of principle.",
+                "It cost 500 taka.",
+                "He costed the project carefully.",
+                "How long have you been here?",
+                "Where did you come from?",
+                "Where are you going?",
+                "Where are you going to school?",
+                "ফরেস্টে বাঘ থাকে।",
+                "সয়েল পরীক্ষা হলো।",
+                "মাটি নরম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

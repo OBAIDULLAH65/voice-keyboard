@@ -53577,6 +53577,84 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 50x SMALL: made a wrong -> did
+    # wrong (made a wrong decision/choice stays);
+    # said (do the needful kept correct: 42y); said to me/him that ->
+    # told (said to me, "..." stays; failed in
+    # English kept correct, old test); a man of word -> of his word;
+    # bn dup বন-ফরেস্ট/মাটি-সয়েল.
+    _bn_pairs50x = set()
+    for _a, _b in (("বন", "ফরেস্ট"),
+                   ("মাটি", "সয়েল")):
+        _bn_pairs50x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50x.add((_norm_bn(_b), _norm_bn(_a)))
+    _wrongnoun50x = ("decision", "choice", "move",
+                     "turn", "step", "answer",
+                     "guess", "call", "impression",
+                     "one")
+    _subjects50x = ("english", "bengali", "bangla",
+                    "mathematics", "maths", "math",
+                    "science", "physics",
+                    "chemistry", "biology",
+                    "history", "geography",
+                    "arabic", "hindi", "urdu",
+                    "french", "economics",
+                    "accounting", "exam",
+                    "examination", "test", "paper")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("made", "make", "makes",
+                      "making") and nx == "a" \
+                    and nx2 == "wrong" and nx3 not in \
+                    _wrongnoun50x:
+                _flag46t(i+1, "",
+                         "Did wrong / made a "
+                         "mistake হয়; made a "
+                         "wrong নয়।")
+            elif lw == "costed" and (
+                    nx[:1].isdigit() or nx in (
+                        "taka", "dollars", "rupees",
+                        "pounds", "much", "more",
+                        "less")):
+                _flag46t(i, "cost",
+                         "It cost 500 taka হয়; "
+                         "costed নয়।")
+            elif lw == "since" and i == 0 \
+                    and nx == "how" and nx2 == "long":
+                _flag46t(i, "",
+                         "How long have you been "
+                         "here হয়; since how long "
+                         "নয়।")
+            elif lw == "from" and i == 0 \
+                    and nx == "where":
+                _flag46t(i, "",
+                         "Where did you come from "
+                         "হয়; from where নয়।")
+            elif lw in ("going", "coming") \
+                    and nx == "to" and nx2 == "":
+                _flag46t(i+1, "",
+                         "Where are you going হয়; "
+                         "going to নয়।")
+            elif lw in ("man", "woman", "lady",
+                        "gentleman") and nx == "of" \
+                    and nx2 == "word":
+                _flag46t(i+2, "his word" if lw in (
+                    "man", "gentleman")
+                    else "her word",
+                    "A man of his word হয়; "
+                    "of word নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
