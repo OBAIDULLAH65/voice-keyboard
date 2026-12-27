@@ -35840,3 +35840,52 @@ def test_round52p_small_dvandva_joins():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52q_religious_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "আগামী শুক্রবার ঈদ গাহ মাঠে জামাত হবে।",
+                "মৃত ব্যক্তিকে কবর স্থানে দাফন করা হয়েছে।",
+                "ইনশা আল্লাহ আগামীকাল মাহফিল হবে।",
+                "আলহামদু লিল্লাহ আমরা ভালো আছি।",
+                "সুবহান আল্লাহ কত সুন্দর সৃষ্টি।",
+                "মাশা আল্লাহ ছেলেটি খুব মেধাবী।",
+                "Listen sermon carefully.",
+                "We pray God for forgiveness.",
+                # fresh holdout variants
+                "ঈদ গাহে সবাই জড়ো হয়েছে।",
+                "কবর স্থানের পাশে মসজিদ আছে।",
+                "She listens music every evening.",
+                "He prayed Allah for help.",
+                "They are listening recitation."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "ইনশা আল্লাহ মাহফিল হবে।")
+            for s in i.suggestions]
+        assert "ইনশাআল্লাহ" in sugs, sugs
+        for good in (
+                "ঈদগাহ মাঠে জামাত হবে।",
+                "ঈদগাহে সবাই জড়ো হয়েছে।",
+                "কবরস্থানে দাফন করা হয়েছে।",
+                "কবরস্থানের পাশে মসজিদ আছে।",
+                "ইনশাআল্লাহ মাহফিল হবে।",
+                "আলহামদুলিল্লাহ আমরা ভালো আছি।",
+                "সুবহানাল্লাহ কত সুন্দর সৃষ্টি।",
+                "মাশাআল্লাহ ছেলেটি মেধাবী।",
+                "আসসালামু আলাইকুম।",
+                "ওয়ালাইকুম আসসালাম।",
+                "জুমার নামাজ আদায় করলাম।",
+                "Listen to the sermon carefully.",
+                "Listen carefully now.",
+                "She listens to music daily.",
+                "We pray to God for forgiveness.",
+                "Pray for me please.",
+                "He prayed silently.",
+                "May Allah bless you.",
+                "God bless you all."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

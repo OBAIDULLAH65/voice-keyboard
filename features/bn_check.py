@@ -35041,7 +35041,14 @@ class BnEnChecker:
                         "দিনরাত", "দিনরাতের",
                         "সকালবিকাল", "ভালোমন্দ",
                         "ছোটবড়", "আগেপিছে",
-                        "কাজকর্ম", "ওঠাবসা"}
+                        "কাজকর্ম", "ওঠাবসা",
+                        # round 52q religious joins
+                        "ঈদগাহ", "ঈদগাহে",
+                        "কবরস্থান", "কবরস্থানে",
+                        "কবরস্থানের", "ইনশাআল্লাহ",
+                        "আলহামদুলিল্লাহ",
+                        "সুবহানাল্লাহ",
+                        "মাশাআল্লাহ"}
         _join52l_starts = {
             x.start for x in issues
             if _join52l_sug & set(x.suggestions)}
@@ -57083,6 +57090,57 @@ def _teaching_23z_issues(text, tokens):
                          _j52p + " একসঙ্গে হয়।")
                 _flag46t(i, "",
                          _j52p + " একসঙ্গে হয়।")
+
+    # --- round 52q religious cycle18 big-writing
+    # (last genre of cycle18): bn split religious
+    # joins ঈদ গাহ, কবর স্থান, ইনশা/সুবহান/মাশা
+    # আল্লাহ, আলহামদু লিল্লাহ (+inflected);
+    # আসসালামু আলাইকুম আলাদাই ঠিক, বাদ। en
+    # listen + noun -> listen to + noun (listen
+    # to/carefully stays); pray + God/Allah ->
+    # pray to (pray for/silently stays).
+    _join52q = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ঈদ", "গাহ", "ঈদগাহ"),
+        ("ঈদ", "গাহে", "ঈদগাহে"),
+        ("কবর", "স্থান", "কবরস্থান"),
+        ("কবর", "স্থানে", "কবরস্থানে"),
+        ("কবর", "স্থানের", "কবরস্থানের"),
+        ("ইনশা", "আল্লাহ", "ইনশাআল্লাহ"),
+        ("আলহামদু", "লিল্লাহ",
+         "আলহামদুলিল্লাহ"),
+        ("সুবহান", "আল্লাহ", "সুবহানাল্লাহ"),
+        ("মাশা", "আল্লাহ", "মাশাআল্লাহ"))}
+    _listen52q = {"sermon", "speech", "lecture",
+                  "talk", "recitation", "lesson",
+                  "advice", "music", "radio",
+                  "news", "song", "story"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and i:
+            if _lw[i] in _listen52q and \
+                    _lw[i-1] in ("listen", "listens",
+                                 "listened",
+                                 "listening"):
+                _flag46t(i-1, _lw[i-1] + " to",
+                         "Listen to + noun হয়।")
+            elif _lw[i] in ("god", "allah") and \
+                    _lw[i-1] in ("pray", "prays",
+                                 "prayed",
+                                 "praying"):
+                _flag46t(i-1, _lw[i-1] + " to",
+                         "Pray to God/Allah হয়।")
+        elif lang == "bn" and i:
+            _j52q = _join52q.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52q:
+                _st52q = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52q]
+                _flag46t(i-1, _j52q,
+                         _j52q + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52q + " একসঙ্গে হয়।")
 
     return issues
 
