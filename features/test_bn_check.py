@@ -35313,3 +35313,69 @@ def test_round52e_education_cycle18():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She was present in the meeting.",
+                "I will come just now.",
+                "She is coming just now.",
+                "He stayed there after sometime.",
+                "Wait here for sometime.",
+                "I bought new cloths yesterday.",
+                "He gave a thanks to all.",
+                "He has lot of money.",
+                "বিশ্ব বিদ্যালয়ে ভর্তি হয়েছি।",
+                "তিনি সহ কারী শিক্ষক।",
+                "মন্ত্রী পরিষদের সভা হবে।",
+                "প্রধান মন্ত্রী এসেছেন।",
+                "উপ জেলা প্রশাসন।",
+                # fresh holdout variants
+                "They were present in a seminar.",
+                "We will start just now.",
+                "He is going to market just now.",
+                "She rested for sometime.",
+                "These cloths are wet.",
+                "She said a thanks.",
+                "She bought lot of books.",
+                "মহা বিদ্যালয়ে পড়ি।",
+                "রাষ্ট্র পতি ভাষণ দেবেন।",
+                "সেনা বাহিনী মাঠে নেমেছে।",
+                "নৌ বাহিনীর জাহাজ।",
+                "পৌর সভার অফিস।",
+                "অধি দপ্তরের আদেশ।",
+                "বিমান বাহিনীর ঘাঁটি।"):
+            assert c.check(bad), bad
+        for good in (
+                "She was present at the meeting.",
+                "He is present in the room.",
+                "Students are requested to be present in the class.",
+                "A gift is present in the box.",
+                "She came just now.",
+                "He has just now arrived.",
+                "Wait for some time.",
+                "Come sometime next week.",
+                "We will meet sometime tomorrow.",
+                "I bought a cloth for the table.",
+                "These clothes are wet.",
+                "Thanks for your help.",
+                "Many thanks for your help.",
+                "He has a lot of money.",
+                "Lots of people came.",
+                "The parking lot of the mall is full.",
+                "বিশ্ববিদ্যালয়ে ভর্তি হয়েছি।",
+                "তিনি সহকারী শিক্ষক।",
+                "মন্ত্রিপরিষদের সভা হবে।",
+                "প্রধানমন্ত্রী এসেছেন।",
+                "রাষ্ট্রপতি ভাষণ দেবেন।",
+                "সেনাবাহিনী মাঠে নেমেছে।",
+                "উপজেলা প্রশাসন।",
+                "পৌরসভার অফিস।",
+                "মহাবিদ্যালয়ে পড়ি।",
+                "উচ্চ বিদ্যালয়ের শিক্ষক।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

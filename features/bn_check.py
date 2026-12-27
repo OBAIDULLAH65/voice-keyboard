@@ -56353,6 +56353,103 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
                 _flag46t(i, "", _j + " একসঙ্গে হয়।")
 
+    # --- round 52f small: en present in the meeting/
+    # seminar -> at (present in the class/room stays),
+    # is-ing ... just now -> right now (came just now
+    # stays), for/after sometime (duration) -> some
+    # time (come sometime tomorrow stays), cloths ->
+    # clothes (a cloth stays), a thanks -> drop a,
+    # bare lot of after a verb -> a lot of (parking
+    # lot of stays); bn split compounds join:
+    # বিশ্ব/মহা বিদ্যালয় (উচ্চ বিদ্যালয় stays), সহ কারী,
+    # অধি দপ্তর, প্রধান মন্ত্রী, রাষ্ট্র পতি,
+    # সেনা/নৌ/বিমান বাহিনী, উপ জেলা, পৌর সভা.
+    _split52f = {}
+    for _p, _cs in (
+            ("বিশ্ব", ("বিদ্যালয়", "বিদ্যালয়ে",
+                       "বিদ্যালয়ের", "বিদ্যালয়কে")),
+            ("মহা", ("বিদ্যালয়", "বিদ্যালয়ে",
+                      "বিদ্যালয়ের", "বিদ্যালয়কে")),
+            ("সহ", ("কারী",)),
+            ("অধি", ("দপ্তর", "দপ্তরে", "দপ্তরের",
+                      "দপ্তরকে")),
+            ("প্রধান", ("মন্ত্রী", "মন্ত্রীর",
+                         "মন্ত্রীকে")),
+            ("রাষ্ট্র", ("পতি", "পতির", "পতিকে")),
+            ("সেনা", ("বাহিনী", "বাহিনীর",
+                       "বাহিনীকে")),
+            ("নৌ", ("বাহিনী", "বাহিনীর",
+                     "বাহিনীকে")),
+            ("বিমান", ("বাহিনী", "বাহিনীর",
+                        "বাহিনীকে")),
+            ("উপ", ("জেলা", "জেলার", "জেলায়",
+                     "জেলাকে")),
+            ("পৌর", ("সভা", "সভার", "সভায়",
+                      "সভাকে"))):
+        for _cur in _cs:
+            _split52f[(_norm_bn(_p),
+                       _norm_bn(_cur))] = _p + _cur
+    for _cur, _j in (("পরিষদ", "মন্ত্রিপরিষদ"),
+                     ("পরিষদের", "মন্ত্রিপরিষদের"),
+                     ("পরিষদে", "মন্ত্রিপরিষদে")):
+        _split52f[(_norm_bn("মন্ত্রী"),
+                   _norm_bn(_cur))] = _j
+    _lot52f = ("has", "have", "had", "need", "needs",
+               "want", "wants", "bought", "buy", "got",
+               "get", "took", "take", "did", "do",
+               "spent", "spend", "earned", "saved",
+               "save", "paid", "pay", "made", "make")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and pv == "present" and (
+                    nx in ("meeting", "seminar",
+                           "session") or (
+                        nx in ("the", "a", "an",
+                               "this", "that") and
+                        nx2 in ("meeting", "seminar",
+                                "session"))):
+                _flag46t(i, "at",
+                         "Present at the meeting "
+                         "হয়; in নয়।")
+            elif lw == "just" and nx == "now" and (
+                    any(t in ("will", "shall")
+                        for t in _lw[:i]) or any(
+                        _lw[j] in ("am", "is", "are")
+                        and _lw[j+1].endswith("ing")
+                        for j in range(max(0, i-4), i)
+                        if j+1 < i)):
+                _flag46t(i, "right",
+                         "ভবিষ্যৎ/চলমান কাজে right "
+                         "now হয়; just now নয়।")
+            elif lw == "sometime" and pv in (
+                    "for", "after") and (
+                    not nx or nx in (
+                        "yesterday", "today", "there",
+                        "here", "then", "before")):
+                _flag46t(i, "some time",
+                         "সময়ের পরিমাণে some time "
+                         "হয়; sometime নয়।")
+            elif lw == "cloths":
+                _flag46t(i, "clothes",
+                         "পোশাক অর্থে clothes হয়।")
+            elif lw == "thanks" and pv in ("a", "an"):
+                _flag46t(i-1, "",
+                         "Thanks-এর আগে a হয় না।")
+            elif lw == "lot" and nx == "of" and \
+                    pv in _lot52f:
+                _flag46t(i, "a lot",
+                         "A lot of হয়; শুধু lot of "
+                         "নয়।")
+        elif lang == "bn" and i:
+            _j = _split52f.get((_bnw[i-1], _bnw[i]))
+            if _j:
+                _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
+                _flag46t(i, "", _j + " একসঙ্গে হয়।")
+
     return issues
 
 
