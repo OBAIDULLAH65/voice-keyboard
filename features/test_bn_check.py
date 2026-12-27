@@ -33171,3 +33171,66 @@ def test_round50p_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50q_education_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Write down the note in your copy.",
+                "Write the notes in her copy.",
+                "Open your book in page ten.",
+                "Open the book in page twenty.",
+                "I am a student of English department.",
+                "He is head of history department.",
+                "He got GPA five in SSC.",
+                "She secured GPA four.",
+                "He got a GPA five.",
+                "পাঠ্যবই-টেক্সটবুক আনুন।",
+                "অধ্যক্ষ-প্রিন্সিপাল এসেছেন।",
+                "শ্রেণি-ক্লাস শুরু হবে।",
+                "বৃত্তি-স্কলারশিপ পেয়েছে।",
+                "সনদ-সার্টিফিকেট আনুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is a student of English.",
+                "I am a student of class ten.",
+                "He is a student in class nine.",
+                "He is weak at mathematics.",
+                "He is weak in English.",
+                "He is weak in the knees.",
+                "He failed English.",
+                "He failed in English.",
+                "He failed in his attempt.",
+                "Admission is open at our school.",
+                "Admission is going on.",
+                "The class is going on now.",
+                "He is the first boy in the class.",
+                "He is the first boy of the class.",
+                "She is the first girl of the family.",
+                "Write the notes in your notebook.",
+                "Your copy of the book is here.",
+                "Open your book at page ten.",
+                "Open the book on page ten.",
+                "He is head of the history department.",
+                "She secured a GPA of four.",
+                "The answer to this question is easy.",
+                "He gave a wrong answer to the question.",
+                "পাঠ্যবই আনুন।",
+                "টেক্সটবুক আনুন।",
+                "অধ্যক্ষ এসেছেন।",
+                "ক্লাস শুরু হবে।",
+                "Notice: Admission is open at our "
+                "school. Students in class ten must "
+                "submit the form by Friday. Anyone "
+                "poor at mathematics should attend "
+                "extra classes. Open your book at "
+                "page ten and write the notes in "
+                "your notebook.",
+                "আমাদের বিদ্যালয়ে ভর্তি চলছে। দশম "
+                "শ্রেণির ছাত্রদের শুক্রবারের মধ্যে ফরম "
+                "জমা দিতে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

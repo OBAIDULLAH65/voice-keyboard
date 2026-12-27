@@ -31972,7 +31972,20 @@ def _bn_en_extra_issues(text, tokens):
         if low in ("answered", "answers", "answer") \
                 and _n(1) == "to" and _n(2) in (
                 "the", "this", "that", "my", "his",
-                "her", "your"):
+                "her", "your") and _prev43a not in (
+                "the", "a", "an", "this", "that",
+                "wrong", "correct", "right", "his",
+                "her", "my", "your", "our", "their",
+                "no", "any", "each", "short", "long",
+                "written", "oral", "final", "given",
+                "best", "only", "same", "following",
+                "above", "below") and not (
+                low in ("answer", "answers")
+                and _n(3) in (
+                "question", "questions", "problem",
+                "problems", "letter", "prayer",
+                "prayers", "call", "name")):
+            # noun answer to the question stays (50q FP)
             _drop(1, "answer-এর পরে to বসে না।")
         if low in ("he", "she", "i", "we", "they") \
                 and _n(1) == "gave" and _n(2) in (
@@ -52924,6 +52937,92 @@ def _teaching_23z_issues(text, tokens):
                          "হয়; take নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50p
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50q education cycle16 big-writing:
+    # en
+    # in your copy->notebook
+    # (your copy of the book stays), in page ten
+    # ->at page (on page ten stays), of English
+    # department->of the English department,
+    # got GPA five->a GPA of five; bn dup pairs.
+    # FP fix above: noun answer to the question.
+    # student of class, weak/poor in subject,
+    # failed in English, first boy of the class,
+    # admission is going on (44o),
+    # tried then REMOVED (40s/42g/43a/43u keep
+    # them correct).
+    _bn_pairs50q = set()
+    for _a, _b in (("পাঠ্যবই", "টেক্সটবুক"),
+                   ("অধ্যক্ষ", "প্রিন্সিপাল"),
+                   ("শ্রেণি", "ক্লাস"),
+                   ("বৃত্তি", "স্কলারশিপ"),
+                   ("সনদ", "সার্টিফিকেট")):
+        _bn_pairs50q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50q.add((_norm_bn(_b), _norm_bn(_a)))
+    _subj50q = ("english", "mathematics", "maths",
+                "math", "science", "physics",
+                "chemistry", "biology", "history",
+                "geography", "bangla", "bengali",
+                "arabic", "grammar", "spelling",
+                "economics", "accounting", "hindi",
+                "urdu", "french", "computer")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "copy" and pv in (
+                    "your", "his", "her", "my",
+                    "their", "our") and nx in (
+                    "", "today", "now", "please",
+                    "neatly", "carefully") and any(
+                    _lw[j] in ("write", "wrote",
+                               "writing", "note",
+                               "notes", "open",
+                               "opened", "down")
+                    for j in range(max(0, i-6), i)):
+                _flag46t(i, "notebook",
+                         "Write in your notebook হয়; "
+                         "copy নয়।")
+            elif lw == "in" and nx == "page" \
+                    and nx2 in ("one", "two", "three",
+                                "four", "five", "six",
+                                "seven", "eight",
+                                "nine", "ten",
+                                "eleven", "twelve",
+                                "twenty", "thirty",
+                                "forty", "fifty",
+                                "sixty", "seventy",
+                                "eighty", "ninety"):
+                _flag46t(i, "at",
+                         "Open at page ten হয়; "
+                         "in নয়।")
+            elif lw == "of" and nx in _subj50q \
+                    and nx2 == "department":
+                _flag46t(i+1, "the " + nx,
+                         "Of the English department "
+                         "হয়।")
+            elif lw == "gpa" and nx in (
+                    "one", "two", "three", "four",
+                    "five") and pv in (
+                    "got", "get", "gets", "secured",
+                    "obtained", "achieved", "earned",
+                    "scored"):
+                _flag46t(i, "a GPA of",
+                         "Got a GPA of five হয়।")
+            elif lw == "gpa" and nx in (
+                    "one", "two", "three", "four",
+                    "five") and pv == "a":
+                _flag46t(i+1, "of " + nx,
+                         "A GPA of five হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50q
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
