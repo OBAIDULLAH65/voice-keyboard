@@ -34779,3 +34779,87 @@ def test_round51v_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51w_religious_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "He donated a huge amount of "
+                "moneys for the mosque.",
+                "She gave many moneys to the poor.",
+                "He fears from Allah and prays "
+                "regularly.",
+                "They fear from punishment.",
+                "The mosque was built before "
+                "hundred years.",
+                "This bridge was built before "
+                "fifty years.",
+                "Women are requested to sit in "
+                "separate place.",
+                "Children should sit in separate "
+                "row.",
+                "We should help to the poor and "
+                "needy.",
+                "নামাজ-প্রেয়ার পড়ুন।",
+                "রোজা-ফাস্টিং রাখুন।",
+                "মসজিদ-মস্ক পরিষ্কার রাখুন।",
+                # fresh holdout variants
+                "They collected a lot of moneys "
+                "for the madrasa.",
+                "She fears from Allah in every "
+                "matter.",
+                "The school was established "
+                "before seventy years.",
+                "Guests will sit in separate "
+                "room.",
+                "We must help to others in need.",
+                "প্রেয়ার-নামাজ পড়ুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He donated a huge amount of "
+                "money for the mosque.",
+                "Moneys received were deposited "
+                "in the bank.",
+                "He fears Allah and prays "
+                "regularly.",
+                "There is nothing to fear from "
+                "him.",
+                "Please come on time for Jummah.",
+                "Please come in time for Jummah.",
+                "He came in time to save the "
+                "child.",
+                "Come in, please, and sit down.",
+                "The mosque was built a hundred "
+                "years ago.",
+                "Before hundred years of records "
+                "were lost.",
+                "Women are requested to sit in "
+                "a separate place.",
+                "They live in separate places.",
+                "Separate place settings were "
+                "arranged.",
+                "We should help the poor and "
+                "needy.",
+                "Help to the poor is a noble "
+                "deed.",
+                "নামাজ পড়ুন।",
+                "রোজা রাখুন।",
+                "মসজিদ পরিষ্কার রাখুন।",
+                "The Eid prayer will be held at "
+                "the Eidgah ground.",
+                "আগামী শুক্রবার বাদ জুমা মসজিদে "
+                "দোয়ার মাহফিল অনুষ্ঠিত হবে। সকল "
+                "মুসল্লিকে যথাসময়ে উপস্থিত থাকার "
+                "জন্য অনুরোধ করা হলো।",
+                "All musallis are requested to "
+                "attend the dua mahfil after "
+                "Jummah prayer next Friday. "
+                "Please switch off your mobile "
+                "phones during the prayer and "
+                "maintain silence inside the "
+                "mosque."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

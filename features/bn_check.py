@@ -55591,6 +55591,91 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51w religious cycle17 big-writing
+    # amount of/many/much moneys -> money (legal
+    # sentence-initial Moneys received stays);
+    # pronoun fear(s)/feared from + noun -> drop from
+    # (nothing to fear from stays);
+    # come in time kept correct (43m test);
+    # built/established/founded before NUM years
+    # -> NUM years ago (before hundred years of
+    # records stays);
+    # sit in separate place/row/room -> a separate
+    # (in separate places, separate place settings
+    # stay); modal/to help to the/him/others -> drop
+    # to (Help to the poor is noble stays);
+    # bn dup নামাজ-প্রেয়ার / রোজা-ফাস্টিং /
+    # মসজিদ-মস্ক; eidgah to en_extra.
+    _bn_pairs51w = set()
+    for _a, _b in (("নামাজ", "প্রেয়ার"),
+                   ("রোজা", "ফাস্টিং"),
+                   ("মসজিদ", "মস্ক")):
+        _bn_pairs51w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51w.add((_norm_bn(_b), _norm_bn(_a)))
+    _num51w = ("one", "two", "three", "four", "five",
+               "six", "seven", "eight", "nine", "ten",
+               "twenty", "thirty", "forty", "fifty",
+               "sixty", "seventy", "eighty", "ninety",
+               "hundred", "thousand")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "moneys" and (
+                    pv in ("many", "much")
+                    or (pv == "of" and pv2 in (
+                        "amount", "lot", "lots"))):
+                _flag46t(i, "money",
+                         "Amount of money হয়; "
+                         "moneys নয়।")
+            elif lw in ("fear", "fears", "feared") \
+                    and nx == "from" and pv in (
+                    "he", "she", "they", "we", "i",
+                    "you", "and") and nx2:
+                _flag46t(i+1, "",
+                         "He fears Allah হয়; "
+                         "fears from নয়।")
+            elif lw in ("built", "established",
+                        "founded", "constructed") \
+                    and nx == "before" and (
+                    nx2 in _num51w
+                    or nx2.isdigit()) \
+                    and nx3 == "years":
+                _flag46t(i+1, "",
+                         "Built a hundred years ago "
+                         "হয়; built before hundred "
+                         "years নয়।")
+                _flag46t(i+3, "years ago",
+                         "Years ago হয়।")
+            elif lw == "separate" and pv == "in" \
+                    and nx in ("place", "row",
+                               "room", "area",
+                               "section", "line"):
+                _flag46t(i, "a separate",
+                         "In a separate place হয়; "
+                         "in separate place নয়।")
+            elif lw == "help" and nx == "to" \
+                    and nx2 in ("the", "him", "her",
+                                "them", "others",
+                                "me", "us") and pv in (
+                    "should", "must", "can",
+                    "could", "will", "would",
+                    "to", "always"):
+                _flag46t(i+1, "",
+                         "Help the poor হয়; "
+                         "help to the poor নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51w
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
