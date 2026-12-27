@@ -61357,6 +61357,60 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54r}
     issues[:] = [x for x in issues
                  if x.start not in _okst54r]
+    # --- round 54s legal cycle21 big-writing.
+    # bn split joins মামলামোকদ্দমা, সাক্ষীসাবুদ,
+    # বিবাদীপক্ষ, দলিলপত্রে/ের, বাদীপক্ষের/কে,
+    # আসামিপক্ষের, চুক্তিপত্রে, হলফনামায়
+    # (+inflected; আইনি নোটিশ, শুনানির তারিখ,
+    # চুক্তি করা, দলিল দেখানো আলাদা ঠিক).
+    # en give/gave a witness -> evidence
+    # (witness statement ঠিক).
+    _join54s = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মামলা", "মোকদ্দমা", "মামলামোকদ্দমা"),
+        ("মামলা", "মোকদ্দমায়", "মামলামোকদ্দমায়"),
+        ("মামলা", "মোকদ্দমার", "মামলামোকদ্দমার"),
+        ("সাক্ষী", "সাবুদ", "সাক্ষীসাবুদ"),
+        ("সাক্ষী", "সাবুদের", "সাক্ষীসাবুদের"),
+        ("বিবাদী", "পক্ষ", "বিবাদীপক্ষ"),
+        ("বিবাদী", "পক্ষের", "বিবাদীপক্ষের"),
+        ("বিবাদী", "পক্ষকে", "বিবাদীপক্ষকে"),
+        ("বাদী", "পক্ষের", "বাদীপক্ষের"),
+        ("বাদী", "পক্ষকে", "বাদীপক্ষকে"),
+        ("আসামি", "পক্ষের", "আসামিপক্ষের"),
+        ("দলিল", "পত্রে", "দলিলপত্রে"),
+        ("দলিল", "পত্রের", "দলিলপত্রের"),
+        ("দলিল", "পত্রটি", "দলিলপত্রটি"),
+        ("চুক্তি", "পত্রে", "চুক্তিপত্রে"),
+        ("হলফ", "নামায়", "হলফনামায়"),
+        )}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54s = _join54s.get((_bnw[i-1], _bnw[i]))
+            if _j54s:
+                _st54s = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54s]
+                _flag46t(i-1, _j54s,
+                         _j54s + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54s + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "give", "gives", "gave", "giving"):
+            _nx54s = [_lw[j] for j in range(
+                i + 1, min(i + 4, len(tokens)))]
+            if _nx54s[:2] == ["a", "witness"] and (
+                    len(_nx54s) < 3
+                    or _nx54s[2] != "statement"):
+                _flag46t(i + 2, "evidence",
+                         "give evidence হয়; "
+                         "give a witness নয়।")
+    _ok54s = {_norm_bn(x) for x in ("মামলামোকদ্দমা", "মামলামোকদ্দমায়", "মামলামোকদ্দমার", "সাক্ষীসাবুদ", "সাক্ষীসাবুদের", "বিবাদীপক্ষ", "বিবাদীপক্ষের", "বিবাদীপক্ষকে", "বাদীপক্ষের", "বাদীপক্ষকে", "আসামিপক্ষের", "দলিলপত্রে", "দলিলপত্রের", "দলিলপত্রটি", "চুক্তিপত্রে", "হলফনামায়")}
+    _okst54s = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54s}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54s]
 
 
     return issues
