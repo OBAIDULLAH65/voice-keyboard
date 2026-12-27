@@ -33367,3 +33367,52 @@ def test_round50t_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50u_book_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "The poet has written many poem.",
+                "She read many chapter of the novel.",
+                "He wrote many story for children.",
+                "The novel is based in a true story.",
+                "The film is based in a true event.",
+                "The novel was based in history.",
+                "This story is based in a myth.",
+                "The book is very interesting to read it.",
+                "The book is easy to read it.",
+                "The poem is difficult to understand it.",
+                "The story is hard to follow it.",
+                "ভূমিকা-ইন্ট্রোডাকশনটি পড়ো।",
+                "অনুবাদক-ট্রান্সলেটর এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Many a poem was written here.",
+                "Many of the poems are famous.",
+                "He has written many poems and stories.",
+                "The novel is based on a true story.",
+                "The film is based in Dhaka.",
+                "The author is based in London.",
+                "Based in Dhaka, the publisher sells books.",
+                "The book is very interesting to read.",
+                "I find it difficult to understand it.",
+                "It is hard to believe it.",
+                "বুড়োরা বসে গল্প করতেন।",
+                "মুরব্বিরা সবাইকে উপদেশ দিতেন।",
+                "ছেলেরা মাঠে খেলত।",
+                "তিনি প্রতি সন্ধ্যায় গল্প শোনাতেন।",
+                "আমি প্রতি সকালে বই পড়তাম।",
+                "The old man sat by the river and watched the "
+                "boats pass slowly. He remembered his childhood, "
+                "the green fields, and the songs his mother used "
+                "to sing. In the end, he smiled and walked home.",
+                "গ্রামের শেষ প্রান্তে একটি পুরোনো বটগাছ ছিল। "
+                "প্রতিদিন বিকেলে ছেলেরা সেখানে খেলত, আর "
+                "বুড়োরা বসে গল্প করতেন।",
+                "ভূমিকাটি পড়ো।",
+                "অনুবাদক এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

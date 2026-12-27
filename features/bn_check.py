@@ -11468,7 +11468,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "মাসে", "মাসের", "মাস", "দিনে",
                             "দিনের", "দিন", "বছরে", "বছরের",
                             "বছর", "সপ্তাহে", "সপ্তাহের",
-                            "সপ্তাহ", "ঘণ্টায়", "ঘণ্টা")}))
+                            "সপ্তাহ", "ঘণ্টায়", "ঘণ্টা",
+                            # 50u book: প্রতি সন্ধ্যায়/
+                            # সকালে distributive too.
+                            "সন্ধ্যায়", "সকালে", "রাতে",
+                            "বিকেলে", "দুপুরে", "ভোরে")}))
             # 40k factory: numeral + time unit + আগে/পরে
             # takes the bare unit (তিন দিন আগে, দুই মাস
             # পরে), no genitive.
@@ -28545,6 +28549,9 @@ def _bn_en_extra_issues(text, tokens):
                 # মন্তব্য করেছেন / লোকেরা বলেছেন /
                 # দর্শকরা দেখেছেন standard reporting.
                 "পাঠক", "লোক", "দর্শক", "শ্রোতা",
+                # 50u book cycle16: বুড়োরা/
+                # মুরব্বিরা গল্প করতেন standard.
+                "বুড়ো", "মুরব্বি",
                 "নেতা", "মানুষ", "বক্তা",
                 "অংশগ্রহণকারী")}
             # Round 38w (factory/government notice
@@ -53261,6 +53268,67 @@ def _teaching_23z_issues(text, tokens):
                          "answer to নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50u book/literature cycle16
+    # big-writing: many poem/chapter/story ->plural
+    # (many a poem, many of the poems stay); based
+    # in a true story/history/myth ->on (based in
+    # Dhaka/London location stays); book is easy/
+    # interesting to read it drop it (find it
+    # difficult to understand it stays); bn dup
+    # ভূমিকা-ইন্ট্রোডাকশন/অনুবাদক-ট্রান্সলেটর.
+    # FP fix above: বুড়োরা/মুরব্বিরা করতেন clean.
+    _bn_pairs50u = set()
+    for _a, _b in (("ভূমিকা", "ইন্ট্রোডাকশন"),
+                   ("অনুবাদক", "ট্রান্সলেটর")):
+        _bn_pairs50u.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50u.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw == "many" and nx in (
+                    "poem", "chapter", "story"):
+                _flag46t(i+1, {"poem": "poems",
+                               "chapter": "chapters",
+                               "story": "stories"}[nx],
+                         "Many poems/chapters/"
+                         "stories হয়।")
+            elif lw == "based" and nx == "in" and (
+                    nx2 in ("history", "myth",
+                            "legend", "fact")
+                    or (nx2 in ("a", "an", "the")
+                        and nx3 in ("story", "event",
+                                    "myth", "legend",
+                                    "history"))
+                    or (nx2 in ("a", "an", "the")
+                        and nx3 in ("true", "real")
+                        and nx4 in ("story",
+                                    "event"))):
+                _flag46t(i+1, "on",
+                         "Based on a true story "
+                         "হয়; based in নয়।")
+            elif lw in ("interesting", "easy",
+                        "difficult", "hard",
+                        "simple", "pleasant") \
+                    and nx == "to" and nx2 in (
+                        "read", "understand",
+                        "follow", "remember") \
+                    and nx3 == "it" and pv != "it":
+                _flag46t(i+3, "",
+                         "Easy to read হয়; "
+                         "শেষের it বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50u
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
