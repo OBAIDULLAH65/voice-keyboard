@@ -58402,6 +58402,89 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          "In poor health হয়।")
 
+    # --- round 53h small. bn split joins
+    # ভূমিকম্প, জলবায়ু, আবহাওয়া,
+    # বৃষ্টিপাত, তাপমাত্রা, ভূগর্ভ,
+    # মহাসাগর, পর্বতমালা, বনভূমি,
+    # শস্যক্ষেত্র, মরুভূমি, দ্বীপপুঞ্জ,
+    # উপমহাদেশ, জলপ্রপাত, হিমবাহ,
+    # অগ্নিগিরি (+inflected; কৃষি জমি
+    # আলাদা ঠিক).
+    # en fused icecream/bestfriend/
+    # highschool/fulltime/uptodate/
+    # wellknown/goodlooking/firstofall/
+    # afterall/ontime/outof -> split or
+    # hyphen (secondhand/hardworking
+    # accepted variants stay).
+    _join53h = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ভূমি", "কম্প", "ভূমিকম্প"),
+        ("ভূমি", "কম্পে", "ভূমিকম্পে"),
+        ("জল", "বায়ু", "জলবায়ু"),
+        ("জল", "বায়ুর", "জলবায়ুর"),
+        ("আব", "হাওয়া", "আবহাওয়া"),
+        ("আব", "হাওয়ায়", "আবহাওয়ায়"),
+        ("বৃষ্টি", "পাত", "বৃষ্টিপাত"),
+        ("বৃষ্টি", "পাতে", "বৃষ্টিপাতে"),
+        ("তাপ", "মাত্রা", "তাপমাত্রা"),
+        ("তাপ", "মাত্রায়", "তাপমাত্রায়"),
+        ("ভূ", "গর্ভ", "ভূগর্ভ"),
+        ("ভূ", "গর্ভে", "ভূগর্ভে"),
+        ("মহা", "সাগর", "মহাসাগর"),
+        ("মহা", "সাগরে", "মহাসাগরে"),
+        ("পর্বত", "মালা", "পর্বতমালা"),
+        ("পর্বত", "মালায়", "পর্বতমালায়"),
+        ("বন", "ভূমি", "বনভূমি"),
+        ("বন", "ভূমিতে", "বনভূমিতে"),
+        ("শস্য", "ক্ষেত্র", "শস্যক্ষেত্র"),
+        ("শস্য", "ক্ষেত্রে", "শস্যক্ষেত্রে"),
+        ("মরু", "ভূমি", "মরুভূমি"),
+        ("মরু", "ভূমিতে", "মরুভূমিতে"),
+        ("দ্বীপ", "পুঞ্জ", "দ্বীপপুঞ্জ"),
+        ("দ্বীপ", "পুঞ্জে", "দ্বীপপুঞ্জে"),
+        ("উপ", "মহাদেশ", "উপমহাদেশ"),
+        ("উপ", "মহাদেশে", "উপমহাদেশে"),
+        ("জল", "প্রপাত", "জলপ্রপাত"),
+        ("জল", "প্রপাতে", "জলপ্রপাতে"),
+        ("হিম", "বাহ", "হিমবাহ"),
+        ("হিম", "বাহে", "হিমবাহে"),
+        ("অগ্নি", "গিরি", "অগ্নিগিরি"),
+        ("অগ্নি", "গিরিতে", "অগ্নিগিরিতে"))}
+    _split53h = {"icecream": "ice cream",
+                 "bestfriend": "best friend",
+                 "highschool": "high school",
+                 "fulltime": "full-time",
+                 "uptodate": "up to date",
+                 "wellknown": "well-known",
+                 "goodlooking": "good-looking",
+                 "firstofall": "first of all",
+                 "afterall": "after all",
+                 "ontime": "on time",
+                 "outof": "out of"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53h = _join53h.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53h:
+                _st53h = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53h]
+                _flag46t(i-1, _j53h,
+                         _j53h + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53h + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53h:
+            _s53h = _split53h[_lw[i]]
+            if w[:1].isupper():
+                _s53h = _s53h.capitalize()
+            _st53h = {tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st53h]
+            _flag46t(i, _s53h,
+                     _s53h + " হয়।")
+
     return issues
 
 
