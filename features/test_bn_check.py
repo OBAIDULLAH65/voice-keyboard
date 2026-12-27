@@ -33200,6 +33200,7 @@ def test_round50q_education_cycle16():
                 "He failed English.",
                 "He failed in English.",
                 "He failed in his attempt.",
+                "He failed in the exam.",
                 "Admission is open at our school.",
                 "Admission is going on.",
                 "The class is going on now.",
@@ -36218,6 +36219,86 @@ def test_round52x_small_dvandva():
                 "হাসি কান্না দুটোই ছিল।",
                 "This is better.",
                 "Please return the book."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round52y_education_cycle19():
+    c = get_checker()
+    try:
+        for bad in (
+                "সে পাঠ্য বই কিনেছে।",
+                "পাঠ্য সূচি বদলেছে।",
+                "শিক্ষা বর্ষ শুরু হয়েছে।",
+                "বই মেলা চলছে।",
+                "অর্ধ বার্ষিক পরীক্ষা শেষ।",
+                "ত্রৈ মাসিক মূল্যায়ন হবে।",
+                "প্রশ্ন পত্র কঠিন ছিল।",
+                "উত্তর পত্র জমা দাও।",
+                "নম্বর পত্র পেয়েছি।",
+                "উপ বৃত্তি পেয়েছে।",
+                "ছাত্র আবাসে থাকে।",
+                "শিক্ষা সফরে যাব।",
+                "উপ আচার্য বক্তব্য দিলেন।",
+                "Concentrate on study.",
+                "Open page ten.",
+                "We did good progress.",
+                "He did a blunder.",
+                "He lacks in confidence.",
+                # fresh holdout variants
+                "পাঠ্য বইটি নতুন।",
+                "বই মেলায় যাব।",
+                "প্রশ্ন পত্রে নাম লেখো।",
+                "শিক্ষা সফরের ছবি।",
+                "She is concentrating on study now.",
+                "Open page 25.",
+                "She is doing progress.",
+                "They lack in practice."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "প্রশ্ন পত্র কঠিন ছিল।")
+            for s in i.suggestions]
+        assert "প্রশ্নপত্র" in sugs, sugs
+        for good in (
+                "পাঠ্যবই কিনেছে।",
+                "পাঠ্যসূচি বদলেছে।",
+                "শিক্ষাবর্ষ শুরু হয়েছে।",
+                "বইমেলা চলছে।",
+                "অর্ধবার্ষিক পরীক্ষা শেষ।",
+                "ত্রৈমাসিক মূল্যায়ন হবে।",
+                "প্রশ্নপত্র কঠিন ছিল।",
+                "উত্তরপত্র জমা দাও।",
+                "নম্বরপত্র পেয়েছি।",
+                "উপবৃত্তি পেয়েছে।",
+                "ছাত্রাবাসে থাকে।",
+                "শিক্ষাসফরে যাব।",
+                "উপাচার্য বক্তব্য দিলেন।",
+                "শিক্ষা প্রতিষ্ঠান বন্ধ।",
+                "ভর্তি পরীক্ষা কাল।",
+                "মেধা তালিকা প্রকাশিত হয়েছে।",
+                "বার্ষিক পরীক্ষা শেষ।",
+                "ছাত্র সংসদ নির্বাচন হবে।",
+                "খাতা কলম নাও।",
+                "He failed in his attempt.",
+                "He failed in the exam.",
+                "She failed the examination.",
+                "Concentrate on your studies.",
+                "He is a student of Dhaka University.",
+                "I am a student of class ten.",
+                "Open your book to page ten.",
+                "Open the door.",
+                "He is weak in English.",
+                "He is weak at football.",
+                "She is weak at mathematics.",
+                "He is good at English.",
+                "Submit the assignment on time.",
+                "He passed in all subjects.",
+                "We made good progress.",
+                "He made a blunder.",
+                "She is lacking in confidence.",
+                "He lacks confidence."):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:

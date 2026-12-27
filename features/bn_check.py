@@ -57490,6 +57490,123 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          _j52x + " একসঙ্গে হয়।")
 
+    # --- round 52y education cycle19 big-writing:
+    # bn split joins পাঠ্য বই, পাঠ্য সূচি, শিক্ষা
+    # বর্ষ, বই মেলা, অর্ধ বার্ষিক, ত্রৈ মাসিক,
+    # প্রশ্ন/উত্তর/নম্বর পত্র, উপ বৃত্তি, ছাত্র
+    # আবাস, শিক্ষা সফর, উপ আচার্য (+inflected;
+    # শিক্ষা প্রতিষ্ঠান/ভর্তি পরীক্ষা/মেধা তালিকা/
+    # বার্ষিক পরীক্ষা/ছাত্র সংসদ আলাদাই ঠিক).
+    # en: concentrate on study ->
+    # studying; open
+    # page ten -> open to page; do progress/
+    # blunder -> make; lacks in -> lacks.
+    # (student of
+    # class / failed in the exam / weak at +
+    # subject: existing correct guards, বাদ.)
+    _join52y = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পাঠ্য", "বই", "পাঠ্যবই"),
+        ("পাঠ্য", "বইটি", "পাঠ্যবইটি"),
+        ("পাঠ্য", "বইয়ে", "পাঠ্যবইয়ে"),
+        ("পাঠ্য", "সূচি", "পাঠ্যসূচি"),
+        ("পাঠ্য", "সূচিতে", "পাঠ্যসূচিতে"),
+        ("পাঠ্য", "সূচির", "পাঠ্যসূচির"),
+        ("শিক্ষা", "বর্ষ", "শিক্ষাবর্ষ"),
+        ("শিক্ষা", "বর্ষে", "শিক্ষাবর্ষে"),
+        ("শিক্ষা", "বর্ষের", "শিক্ষাবর্ষের"),
+        ("বই", "মেলা", "বইমেলা"),
+        ("বই", "মেলায়", "বইমেলায়"),
+        ("বই", "মেলার", "বইমেলার"),
+        ("অর্ধ", "বার্ষিক", "অর্ধবার্ষিক"),
+        ("ত্রৈ", "মাসিক", "ত্রৈমাসিক"),
+        ("প্রশ্ন", "পত্র", "প্রশ্নপত্র"),
+        ("প্রশ্ন", "পত্রে", "প্রশ্নপত্রে"),
+        ("প্রশ্ন", "পত্রটি", "প্রশ্নপত্রটি"),
+        ("উত্তর", "পত্র", "উত্তরপত্র"),
+        ("উত্তর", "পত্রে", "উত্তরপত্রে"),
+        ("নম্বর", "পত্র", "নম্বরপত্র"),
+        ("নম্বর", "পত্রে", "নম্বরপত্রে"),
+        ("উপ", "বৃত্তি", "উপবৃত্তি"),
+        ("উপ", "বৃত্তির", "উপবৃত্তির"),
+        ("ছাত্র", "আবাস", "ছাত্রাবাস"),
+        ("ছাত্র", "আবাসে", "ছাত্রাবাসে"),
+        ("ছাত্র", "আবাসের", "ছাত্রাবাসের"),
+        ("শিক্ষা", "সফর", "শিক্ষাসফর"),
+        ("শিক্ষা", "সফরে", "শিক্ষাসফরে"),
+        ("শিক্ষা", "সফরের", "শিক্ষাসফরের"),
+        ("উপ", "আচার্য", "উপাচার্য"),
+        ("উপ", "আচার্যের", "উপাচার্যের"))}
+    _num52y = {"one", "two", "three", "four",
+               "five", "six", "seven", "eight",
+               "nine", "ten", "eleven", "twelve",
+               "twenty", "thirty", "forty",
+               "fifty", "sixty", "seventy",
+               "eighty", "ninety", "hundred"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and i >= 1:
+            if _lw[i] == "study" and i >= 2 and \
+                    _lw[i-1] == "on" and \
+                    _lw[i-2] in ("concentrate",
+                                 "concentrating",
+                                 "concentrates"):
+                _flag46t(i, "studying",
+                         "Concentrate on studying "
+                         "হয়।")
+            elif _lw[i] == "page" and \
+                    _lw[i-1] == "open" and \
+                    (text[en:].lstrip()[:1]
+                     .isdigit() or
+                     (i + 1 < len(tokens) and
+                      _lw[i+1] in _num52y)):
+                _flag46t(i, "to page",
+                         "Open to page হয়।")
+            elif _lw[i] in ("progress",
+                            "blunder"):
+                _do52y = {"do": "make",
+                          "does": "makes",
+                          "did": "made",
+                          "doing": "making"}
+                _k52y = None
+                if _lw[i-1] in _do52y:
+                    _k52y = i - 1
+                elif i >= 2 and \
+                        _lw[i-2] in _do52y and \
+                        _lw[i-1] in (
+                            "a", "an", "the",
+                            "good", "great",
+                            "much", "any",
+                            "some", "little",
+                            "big", "serious"):
+                    _k52y = i - 2
+                if _k52y is not None:
+                    _flag46t(
+                        _k52y,
+                        _do52y[_lw[_k52y]],
+                        "Make progress / make a "
+                        "blunder হয়।")
+            elif _lw[i] == "in" and \
+                    (_lw[i-1] == "lacks" or
+                     (_lw[i-1] == "lack" and
+                      i >= 2 and _lw[i-2] in
+                      ("they", "we", "you",
+                       "students", "people"))):
+                _flag46t(i, "",
+                         "Lack(s) + noun হয়, "
+                         "in লাগে না।")
+        elif lang == "bn" and i:
+            _j52y = _join52y.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52y:
+                _st52y = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52y]
+                _flag46t(i-1, _j52y,
+                         _j52y + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52y + " একসঙ্গে হয়।")
+
     return issues
 
 
