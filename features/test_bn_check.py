@@ -33275,3 +33275,42 @@ def test_round50r_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50s_newspaper_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Two people were killed on the spot dead.",
+                "He died on the spot dead.",
+                "The driver was killed on the spot dead in the crash.",
+                "The body was recovered dead from the river.",
+                "The bodies were recovered dead from the canal.",
+                "He filed a case in the police station.",
+                "She lodged a complaint in the police station.",
+                "প্রতিবেদক-রিপোর্টার এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Two people were killed on the spot.",
+                "He died on the spot.",
+                "Police recovered the dead body of the victim.",
+                "The body was recovered from the river.",
+                "He was found dead near the bridge.",
+                "He filed a case at the police station.",
+                "She lodged a complaint with the police.",
+                "A case was filed against him at the police station.",
+                "Goods worth ten lakh taka were burnt in the fire.",
+                "Books worth five hundred taka are on the table.",
+                "Ten lakh taka was spent on the road.",
+                "According to police, two people were killed on the spot "
+                "when a bus hit a rickshaw last night. The injured were "
+                "admitted to hospital and firefighters brought the fire "
+                "under control. A case was filed at the police station.",
+                "গতরাতে সড়ক দুর্ঘটনায় দুজন নিহত হয়েছেন। আহতদের "
+                "হাসপাতালে ভর্তি করা হয়েছে। পুলিশ ঘটনাটি তদন্ত করছে।",
+                "প্রতিবেদক এসেছেন।",
+                "রিপোর্টার এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -33633,7 +33633,9 @@ def _bn_en_extra_issues(text, tokens):
                 and _n(-1) in (
                 "thousand", "hundred", "lakh", "crore",
                 "one", "two", "three", "four", "five",
-                "ten", "twenty", "fifty"):
+                "ten", "twenty", "fifty") \
+                and "worth" not in [_n(-k)
+                                     for k in range(2, 8)]:
             _one(1, "is" if _n(1) == "are" else "was",
                  "five thousand taka is হয়।")
         if low == "by" and _n(1) == "walk":
@@ -53086,6 +53088,57 @@ def _teaching_23z_issues(text, tokens):
                          "near to নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50s newspaper/media cycle16 big-writing:
+    # died/killed on the spot dead drop dead (found dead,
+    # dead body stay); body was recovered dead drop dead;
+    # filed/lodged a case/complaint in the police station
+    # ->at (with/at stay); bn dup প্রতিবেদক-রিপোর্টার.
+    # FP fix above: goods/books worth ... taka were/are
+    # clean (amount-as-unit only without worth).
+    _bn_pairs50s = set()
+    for _a, _b in (("প্রতিবেদক", "রিপোর্টার"),):
+        _bn_pairs50s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw in ("died", "killed", "dead") \
+                    and nx == "on" and nx2 == "the" \
+                    and nx3 == "spot" and nx4 == "dead":
+                _flag46t(i+4, "",
+                         "Died on the spot হয়; "
+                         "dead বাড়তি।")
+            elif lw in ("body", "bodies") \
+                    and nx in ("was", "were") \
+                    and nx2 == "recovered" \
+                    and nx3 == "dead":
+                _flag46t(i+3, "",
+                         "The body was recovered "
+                         "হয়; dead বাড়তি।")
+            elif lw in ("filed", "lodged", "files",
+                        "lodges") \
+                    and nx in ("a", "the") \
+                    and nx2 in ("case", "complaint",
+                                "report") \
+                    and nx3 == "in" \
+                    and nx4 == "the" \
+                    and (_lw[i+5] if i+5 < len(words)
+                         else "") == "police":
+                _flag46t(i+3, "at",
+                         "Filed a case at the "
+                         "police station হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50s
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
