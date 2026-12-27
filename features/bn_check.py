@@ -61872,7 +61872,77 @@ def _teaching_23z_issues(text, tokens):
                                 x for x in issues
                                 if x.start != st]
                         break
-
+    # --- round 54z religious cycle21 big-writing.
+    # bn split joins ধর্মবিশ্বাস, ধর্মচর্চা, ধর্মকর্ম,
+    # ধর্মনীতি, ধর্মগুরু, ইবাদতবন্দেগি (+inflected;
+    # জামে মসজিদে, কোরআন শরীফ, জানাজার নামাজ,
+    # মসজিদ কমিটি আলাদা ঠিক).
+    # en make/do a prayer(s) -> say; believe to
+    # God/Allah -> believe in (prayer mat/beads,
+    # believe to be/have ঠিক -- guards).
+    _join54z = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ধর্ম", "বিশ্বাস", "ধর্মবিশ্বাস"),
+        ("ধর্ম", "বিশ্বাসে", "ধর্মবিশ্বাসে"),
+        ("ধর্ম", "বিশ্বাসের", "ধর্মবিশ্বাসের"),
+        ("ধর্ম", "চর্চা", "ধর্মচর্চা"),
+        ("ধর্ম", "চর্চায়", "ধর্মচর্চায়"),
+        ("ধর্ম", "চর্চার", "ধর্মচর্চার"),
+        ("ধর্ম", "কর্ম", "ধর্মকর্ম"),
+        ("ধর্ম", "কর্মে", "ধর্মকর্মে"),
+        ("ধর্ম", "কর্মের", "ধর্মকর্মের"),
+        ("ধর্ম", "নীতি", "ধর্মনীতি"),
+        ("ধর্ম", "নীতির", "ধর্মনীতির"),
+        ("ধর্ম", "গুরু", "ধর্মগুরু"),
+        ("ধর্ম", "গুরুর", "ধর্মগুরুর"),
+        ("ইবাদত", "বন্দেগি", "ইবাদতবন্দেগি"),
+        ("ইবাদত", "বন্দেগিতে", "ইবাদতবন্দেগিতে"),
+        ("ইবাদত", "বন্দেগির", "ইবাদতবন্দেগির"),
+        )}
+    _say54z = {"make": "say", "makes": "says",
+               "made": "said", "making": "saying",
+               "do": "say", "does": "says",
+               "did": "said", "doing": "saying"}
+    _keep54z = {"every", "each", "at", "in", "on",
+                "for", "with", "before", "after",
+                "daily", "tonight", "today",
+                "yesterday", "now", "first", "and",
+                "but", "so", "this", "last", "when",
+                "while", "then", "quietly",
+                "together", "alone"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54z = _join54z.get((_bnw[i-1], _bnw[i]))
+            if _j54z:
+                _st54z = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54z]
+                _flag46t(i-1, _j54z,
+                         _j54z + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54z + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx54z = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if _lw[i] in _say54z and (
+                    _nx54z[:2] in (["a", "prayer"],
+                                   ["the", "prayer"],
+                                   ["a", "prayers"])
+                    or _nx54z[:1] == ["prayers"]):
+                _off54z = 1 if _nx54z[:1] == \
+                    ["prayers"] else 2
+                if len(_nx54z) <= _off54z or \
+                        _nx54z[_off54z] in _keep54z:
+                    _flag46t(i, _say54z[_lw[i]],
+                             "say a prayer হয়; "
+                             "make/do নয়।")
+            elif _lw[i] in ("believe", "believes",
+                            "believed", "believing") \
+                    and _nx54z[:2] in (
+                        ["to", "god"], ["to", "allah"]):
+                _flag46t(i + 1, "in",
+                         "believe in God হয়; "
+                         "believe to নয়।")
 
     return issues
 
