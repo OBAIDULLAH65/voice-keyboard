@@ -55272,6 +55272,108 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51s medical cycle17
+    # medicine/tablet should take -> be taken
+    # (should take effect stays); injection should
+    # give twice daily -> be given; dose should not
+    # miss -> be missed; visiting hour is -> hours
+    # are; shifted in the ICU/ward -> to (shifted
+    # in his seat stays); admitted at the hospital
+    # -> to (admitted at 10 pm / at Dhaka Medical
+    # stay); recovered of -> from; stitched by five
+    # stitches -> with (by the doctor stays);
+    # serious/critical/stable/severe than -> more
+    # ... than; bn dup ডাক্তার-ফিজিশিয়ান.
+    _bn_pairs51s = set()
+    for _a, _b in (("ডাক্তার", "ফিজিশিয়ান"),):
+        _bn_pairs51s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "take" and pv in ("should",
+                                       "must") \
+                    and pv2 in ("medicine", "tablet",
+                                "capsule", "pill",
+                                "tablets", "capsules") \
+                    and nx != "effect":
+                _flag46t(i, "be taken",
+                         "Medicine should be taken "
+                         "হয়; should take নয়।")
+            elif lw == "give" and pv in ("should",
+                                         "must") \
+                    and pv2 == "injection" and nx in (
+                        "twice", "once", "daily",
+                        "every", "before", "after"):
+                _flag46t(i, "be given",
+                         "Injection should be given "
+                         "হয়; should give নয়।")
+            elif lw == "miss" and pv == "not" \
+                    and pv2 in ("should", "must") \
+                    and pv3 == "dose":
+                _flag46t(i, "be missed",
+                         "Dose should not be missed "
+                         "হয়; not miss নয়।")
+            elif lw == "hour" and pv == "visiting":
+                _flag46t(i, "hours",
+                         "Visiting hours হয়; "
+                         "visiting hour নয়।")
+            elif lw == "is" and pv == "hour" \
+                    and pv2 == "visiting":
+                _flag46t(i, "are",
+                         "Visiting hours are হয়; "
+                         "hour is নয়।")
+            elif lw == "in" and pv == "shifted" \
+                    and nx in ("the", "a", "an") \
+                    and nx2 in ("icu", "ward",
+                                "cabin", "hospital",
+                                "unit", "room"):
+                _flag46t(i, "to",
+                         "Shifted to the ICU হয়; "
+                         "shifted in নয়।")
+            elif lw == "at" and pv == "admitted" \
+                    and nx == "the" and nx2 in (
+                        "hospital", "icu", "ward",
+                        "clinic", "unit"):
+                _flag46t(i, "to",
+                         "Admitted to the hospital "
+                         "হয়; admitted at নয়।")
+            elif lw == "of" and pv == "recovered":
+                _flag46t(i, "from",
+                         "Recovered from হয়; "
+                         "recovered of নয়।")
+            elif lw == "by" and pv in ("stitched",
+                                       "sewn") \
+                    and nx2 == "stitches" and (
+                        nx.isdigit() or nx in (
+                            "two", "three", "four",
+                            "five", "six", "seven",
+                            "eight", "nine", "ten",
+                            "eleven", "twelve",
+                            "fifteen", "twenty")):
+                _flag46t(i, "with",
+                         "Stitched with five "
+                         "stitches হয়; by নয়।")
+            elif lw in ("serious", "critical",
+                        "stable", "severe") \
+                    and nx == "than" and pv not in (
+                        "more", "less"):
+                _flag46t(i, "more " + lw,
+                         "More serious than হয়; "
+                         "শুধু serious than নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 

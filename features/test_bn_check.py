@@ -34546,3 +34546,69 @@ def test_round51r_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51s_medical_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "The medicine should take twice daily.",
+                "This tablet must take after food.",
+                "The injection should give twice daily.",
+                "The dose should not miss.",
+                "Visiting hour is from four to six.",
+                "The patient was shifted in the ICU.",
+                "She was shifted in a cabin.",
+                "He was admitted at the hospital.",
+                "She was admitted at the clinic.",
+                "He recovered of his illness.",
+                "The wound was stitched by five "
+                "stitches.",
+                "His condition is serious than before.",
+                "The patient is critical than yesterday.",
+                "ডাক্তার-ফিজিশিয়ান দেখেছেন।",
+                # fresh holdout variants
+                "These capsules should take at night.",
+                "The injection must give every morning.",
+                "The dose must not miss.",
+                "Visiting hour starts at four.",
+                "He was shifted in the ward.",
+                "They admitted at the ward yesterday.",
+                "She recovered of the fever.",
+                "The cut was sewn by three stitches.",
+                "Her condition is stable than before."):
+            assert c.check(bad), bad
+        for good in (
+                "The medicine should be taken twice "
+                "daily.",
+                "The medicine should take effect soon.",
+                "The injection should be given twice "
+                "daily.",
+                "The dose should not be missed.",
+                "Visiting hours are from four to six.",
+                "The patient was shifted to the ICU.",
+                "He shifted in his seat.",
+                "He was admitted to the hospital.",
+                "He was admitted at 10 pm.",
+                "He was admitted at Dhaka Medical "
+                "College Hospital.",
+                "He recovered from his illness.",
+                "The wound was stitched by the doctor.",
+                "The wound was stitched with five "
+                "stitches.",
+                "His condition is more serious than "
+                "before.",
+                "His condition is serious.",
+                "ডাক্তার দেখেছেন।",
+                "ফিজিশিয়ান দেখেছেন।",
+                "রোগী হাসপাতালে ভর্তি আছেন। "
+                "ডাক্তার ওষুধ খেতে বলেছেন। "
+                "রোগীর অবস্থা এখন ভালো।",
+                "The patient was admitted to the "
+                "hospital. The medicine should be "
+                "taken twice daily. Visiting hours "
+                "are from four to six."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
