@@ -58910,6 +58910,84 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _s53m,
                          _s53m + " হয়।")
 
+
+    # --- round 53n small.
+    # bn reduplicative/position split joins
+    # কানাকানি, চোখাচোখি, মুখোমুখি, পাশাপাশি,
+    # কাছাকাছি, সামনাসামনি, কোলাকুলি, চুলাচুলি,
+    # ঘষাঘষি, মাখামাখি, জড়াজড়ি, বকাবকি,
+    # চেঁচামেচি, ধমকাধমকি (+inflected).
+    # en fused verb backup/handover/takeover/
+    # signup/printout/rollout -> split when a
+    # verb complement follows (noun uses stay:
+    # backup was, handover meeting, rollout was).
+    _join53n = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("কানা", "কানি", "কানাকানি"),
+        ("কানা", "কানিতে", "কানাকানিতে"),
+        ("কানা", "কানির", "কানাকানির"),
+        ("চোখা", "চোখি", "চোখাচোখি"),
+        ("চোখা", "চোখিতে", "চোখাচোখিতে"),
+        ("মুখো", "মুখি", "মুখোমুখি"),
+        ("পাশা", "পাশি", "পাশাপাশি"),
+        ("কাছা", "কাছি", "কাছাকাছি"),
+        ("সামনা", "সামনি", "সামনাসামনি"),
+        ("কোলা", "কুলি", "কোলাকুলি"),
+        ("কোলা", "কুলিতে", "কোলাকুলিতে"),
+        ("চুলা", "চুলি", "চুলাচুলি"),
+        ("চুলা", "চুলিতে", "চুলাচুলিতে"),
+        ("ঘষা", "ঘষি", "ঘষাঘষি"),
+        ("ঘষা", "ঘষিতে", "ঘষাঘষিতে"),
+        ("মাখা", "মাখি", "মাখামাখি"),
+        ("মাখা", "মাখিতে", "মাখামাখিতে"),
+        ("জড়া", "জড়ি", "জড়াজড়ি"),
+        ("জড়া", "জড়িতে", "জড়াজড়িতে"),
+        ("বকা", "বকি", "বকাবকি"),
+        ("বকা", "বকিতে", "বকাবকিতে"),
+        ("বকা", "বকির", "বকাবকির"),
+        ("চেঁচা", "মেচি", "চেঁচামেচি"),
+        ("চেঁচা", "মেচিতে", "চেঁচামেচিতে"),
+        ("ধমকা", "ধমকি", "ধমকাধমকি"),
+        ("ধমকা", "ধমকিতে", "ধমকাধমকিতে"),)}
+    _split53n = {"backup": "back up",
+                 "handover": "hand over",
+                 "takeover": "take over",
+                 "signup": "sign up",
+                 "printout": "print out",
+                 "rollout": "roll out"}
+    _next53n = {"the", "a", "an", "your", "my",
+                "his", "her", "for", "this",
+                "that", "it", "them", "him"}
+    _nounprev53n = {"a", "an", "the", "this",
+                    "that", "my", "your", "his",
+                    "her", "their", "our"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53n = _join53n.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53n:
+                _st53n = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53n]
+                _flag46t(i-1, _j53n,
+                         _j53n + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53n + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53n and \
+                i + 1 < len(tokens) and \
+                _lw[i+1] in _next53n and \
+                (not i or _lw[i-1]
+                 not in _nounprev53n):
+            _s53n = _split53n[_lw[i]]
+            if w[:1].isupper():
+                _s53n = _s53n.capitalize()
+            issues[:] = [x for x in issues
+                         if x.start != st]
+            _flag46t(i, _s53n,
+                     _s53n + " হয়।")
+
     return issues
 
 

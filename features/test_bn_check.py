@@ -37340,3 +37340,86 @@ def test_round53m_office_cycle20():
             "According to the order, he do it.")
     finally:
         c.set_languages([])
+
+
+def test_round53n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "কানা কানি হলো।",
+                "কানা কানিতে কথা ছড়াল।",
+                "কানা কানির খবর এলো।",
+                "চোখা চোখি হলো।",
+                "চোখা চোখিতে হাসল।",
+                "মুখো মুখি বসল।",
+                "পাশা পাশি বসল।",
+                "কাছা কাছি এসো।",
+                "সামনা সামনি কথা হলো।",
+                "কোলা কুলি করল।",
+                "কোলা কুলিতে আনন্দ হলো।",
+                "চুলা চুলি হলো।",
+                "চুলা চুলিতে আহত হলো।",
+                "ঘষা ঘষি করো না।",
+                "ঘষা ঘষিতে দাগ পড়ল।",
+                "মাখা মাখি হলো।",
+                "মাখা মাখিতে কাপড় নষ্ট হলো।",
+                "জড়া জড়ি হলো।",
+                "জড়া জড়িতে পড়ে গেল।",
+                "বকা বকি করো না।",
+                "বকা বকিতে কাঁদল।",
+                "বকা বকির শব্দ শোনা গেল।",
+                "চেঁচা মেচি হলো।",
+                "চেঁচা মেচিতে ঘুম ভাঙল।",
+                "ধমকা ধমকি চলছে।",
+                "ধমকা ধমকিতে ভয় পেল।",
+                "Backup your files.",
+                "Handover the keys.",
+                "Takeover the company.",
+                "Signup for the course.",
+                "Printout the report.",
+                "Rollout the update."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "কানা কানিতে কথা ছড়াল।")
+            for s in i.suggestions]
+        assert "কানাকানিতে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Backup your files.")
+            for s in i.suggestions]
+        assert "Back up" in sugs, sugs
+        for good in (
+                "কানাকানি হলো।",
+                "চোখাচোখি হলো।",
+                "মুখোমুখি বসল।",
+                "পাশাপাশি বসল।",
+                "কাছাকাছি এসো।",
+                "সামনাসামনি কথা হলো।",
+                "কোলাকুলি করল।",
+                "চুলাচুলি হলো।",
+                "ঘষাঘষি করো না।",
+                "মাখামাখি হলো।",
+                "জড়াজড়ি হলো।",
+                "বকাবকি করো না।",
+                "চেঁচামেচি হলো।",
+                "ধমকাধমকি চলছে।",
+                "কানা ছেলেটি এলো।",
+                "মুখোশ পরে এলো।",
+                "পাশা খেলা হলো।",
+                "কাছা বাঁধা আছে।",
+                "কোলা ব্যাঙ ডাকছে।",
+                "চুলা জ্বলছে।",
+                "Back up your files.",
+                "Hand over the keys.",
+                "Take over the company.",
+                "Sign up for the course.",
+                "Print out the report.",
+                "Roll out the update.",
+                "The backup was saved.",
+                "A handover meeting is set.",
+                "The takeover was hostile.",
+                "The printout is ready.",
+                "The rollout was smooth."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
