@@ -37100,3 +37100,74 @@ def test_round53j_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53k_religious_cycle19():
+    c = get_checker()
+    try:
+        for bad in (
+                "ধর্ম প্রচার করা হয়।",
+                "ধর্ম প্রচারে মন দিলেন।",
+                "ধর্ম গ্রন্থ পড়া হয়।",
+                "ধর্ম সভা হবে।",
+                "ধর্ম যাজক এলেন।",
+                "পর কালের কথা ভাবো।",
+                "ইহ কালের জীবন।",
+                "শ্মশান ঘাটে গেলাম।",
+                "পূজা মণ্ডপে গেলাম।",
+                "হজ যাত্রী এলেন।",
+                "হজ যাত্রীরা এলেন।",
+                "সৎ কাজ করো।",
+                "ঈদ উল ফিতর এলো।",
+                "ঈদ উল আজহা এলো।",
+                "জুমা বার ছুটি।",
+                "ধর্ম প্রচারক এলেন।",
+                "ধর্ম গ্রন্থে লেখা আছে।",
+                "পূজা মণ্ডপের পাশে।",
+                "He keeps fast in Ramadan.",
+                "She kept fast yesterday.",
+                "They keep fast every Monday.",
+                "Ask to Allah for help.",
+                "Beg to God for mercy.",
+                "We break fast at sunset.",
+                "Break fast with dates.",
+                "Deliver a speech in the mahfil.",
+                "He gave a lecture in the ceremony."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "হজ যাত্রীরা এলেন।")
+            for s in i.suggestions]
+        assert "হজযাত্রীরা" in sugs, sugs
+        for good in (
+                "ধর্মপ্রচার করা হয়।",
+                "ধর্মগ্রন্থ পড়া হয়।",
+                "ধর্মসভা হবে।",
+                "ধর্মযাজক এলেন।",
+                "পরকালের কথা ভাবো।",
+                "ইহকালের জীবন।",
+                "শ্মশানঘাটে গেলাম।",
+                "পূজামণ্ডপে গেলাম।",
+                "হজযাত্রী এলেন।",
+                "সৎকাজ করো।",
+                "ঈদুল ফিতর এলো।",
+                "ঈদুল আজহা এলো।",
+                "জুমাবার ছুটি।",
+                "কুরআন শরীফ পড়া হয়।",
+                "মিলাদ মাহফিল হবে।",
+                "ওয়াজ মাহফিল হবে।",
+                "ইমাম সাহেব এলেন।",
+                "জানাজার নামাজ হবে।",
+                "শবে বরাত এলো।",
+                "He fasts in Ramadan.",
+                "She kept a fast yesterday.",
+                "Ask Allah for help.",
+                "Ask to go home.",
+                "We break the fast at sunset.",
+                "Deliver a speech at the mahfil.",
+                "Deliver a speech in English.",
+                "Give azan now.",
+                "He read namaz at home."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

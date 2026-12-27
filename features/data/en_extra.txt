@@ -916,3 +916,6 @@ jumu'ah
 masjid
 madrasa
 eidgah
+azan
+mahfil
+namaz
