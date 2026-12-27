@@ -38467,3 +38467,45 @@ def test_round54e_religious_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round54f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "বসার ঘরে অতিথি বসেছে।",
+                "বসার ঘরটি বড়।",
+                "খাবার ঘরে সবাই খায়।",
+                "খাবার ঘরের জানালা খোলা।",
+                "স্নান ঘরে পানি আছে।",
+                "স্নান ঘরটি পরিষ্কার।",
+                "শোবার ঘরে বিছানা পাতা।",
+                "শোবার ঘরের আলো নিভানো।",
+                "হাত ঘড়িটি নতুন।",
+                "হাত ঘড়ির দাম বেশি।",
+                "Each and every student came.",
+                "Each and every day matters."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "বসার ঘরে অতিথি বসেছে।")
+                for s in i.suggestions]
+        assert "বসারঘরে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Each and every student came.")
+                for s in i.suggestions]
+        assert "every" in sugs, sugs
+        for good in (
+                "বসারঘরে অতিথি বসেছে।",
+                "খাবারঘরে সবাই খায়।",
+                "স্নানঘরটি পরিষ্কার।",
+                "শোবারঘরে বিছানা পাতা।",
+                "হাতঘড়িটি নতুন।",
+                "ঘরে বসে আছি।",
+                "খাবার টেবিলে রাখো।",
+                "হাত ধুয়ে খাও।",
+                "Every student came.",
+                "Each student came.",
+                "Every day matters."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
