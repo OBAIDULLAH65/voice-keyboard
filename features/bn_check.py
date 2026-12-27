@@ -57680,6 +57680,172 @@ def _teaching_23z_issues(text, tokens):
                      " " + _pl52z[_lw[i]] +
                      " হয়।")
 
+    # --- round 53a newspaper/media cycle19
+    # big-writing: bn split joins গণ মাধ্যম/
+    # যোগাযোগ, সংবাদ দাতা/কর্মী/পাঠক, উপ
+    # শিরোনাম/সম্পাদকীয়, ক্রোড় পত্র, বিজ্ঞাপন
+    # দাতা, জন সংযোগ, মত বিনিময়, ধারা ভাষ্য,
+    # প্রত্যক্ষ দর্শী, আলোক/স্থির চিত্র, চিত্র
+    # গ্রাহক, বার্তা কক্ষ, সহ সম্পাদক, পাঠক
+    # প্রিয়, পৃষ্ঠ পোষক, পুনঃ প্রচার/সম্প্রচার,
+    # ক্যামেরা ম্যান (+inflected; সংবাদ মাধ্যম/
+    # সম্মেলন, প্রেস বিজ্ঞপ্তি, প্রধান/বার্তা
+    # সম্পাদক, খবরের কাগজ, সরাসরি সম্প্রচার
+    # আলাদাই ঠিক). en: read/published on the
+    # newspaper -> in; in Facebook/YouTube/
+    # Twitter/Instagram/WhatsApp -> on (log/
+    # work in stays); stay tune -> tuned;
+    # medias -> media; turn on notification
+    # -> notifications; as per the report/
+    # newspaper/news -> according to; in the
+    # front/back page -> on; news paper(s)
+    # -> newspaper(s).
+    _join53a = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("গণ", "মাধ্যম", "গণমাধ্যম"),
+        ("গণ", "মাধ্যমে", "গণমাধ্যমে"),
+        ("গণ", "মাধ্যমের", "গণমাধ্যমের"),
+        ("গণ", "যোগাযোগ", "গণযোগাযোগ"),
+        ("গণ", "যোগাযোগের", "গণযোগাযোগের"),
+        ("সংবাদ", "দাতা", "সংবাদদাতা"),
+        ("সংবাদ", "দাতার", "সংবাদদাতার"),
+        ("সংবাদ", "কর্মী", "সংবাদকর্মী"),
+        ("সংবাদ", "কর্মীর", "সংবাদকর্মীর"),
+        ("সংবাদ", "কর্মীরা", "সংবাদকর্মীরা"),
+        ("সংবাদ", "পাঠক", "সংবাদপাঠক"),
+        ("উপ", "শিরোনাম", "উপশিরোনাম"),
+        ("উপ", "শিরোনামে", "উপশিরোনামে"),
+        ("উপ", "সম্পাদকীয়", "উপসম্পাদকীয়"),
+        ("ক্রোড়", "পত্র", "ক্রোড়পত্র"),
+        ("ক্রোড়", "পত্রে", "ক্রোড়পত্রে"),
+        ("বিজ্ঞাপন", "দাতা", "বিজ্ঞাপনদাতা"),
+        ("বিজ্ঞাপন", "দাতার", "বিজ্ঞাপনদাতার"),
+        ("জন", "সংযোগ", "জনসংযোগ"),
+        ("জন", "সংযোগের", "জনসংযোগের"),
+        ("মত", "বিনিময়", "মতবিনিময়"),
+        ("মত", "বিনিময়ের", "মতবিনিময়ের"),
+        ("ধারা", "ভাষ্য", "ধারাভাষ্য"),
+        ("ধারা", "ভাষ্যে", "ধারাভাষ্যে"),
+        ("প্রত্যক্ষ", "দর্শী", "প্রত্যক্ষদর্শী"),
+        ("প্রত্যক্ষ", "দর্শীরা", "প্রত্যক্ষদর্শীরা"),
+        ("আলোক", "চিত্র", "আলোকচিত্র"),
+        ("আলোক", "চিত্রী", "আলোকচিত্রী"),
+        ("স্থির", "চিত্র", "স্থিরচিত্র"),
+        ("চিত্র", "গ্রাহক", "চিত্রগ্রাহক"),
+        ("বার্তা", "কক্ষ", "বার্তাকক্ষ"),
+        ("বার্তা", "কক্ষে", "বার্তাকক্ষে"),
+        ("সহ", "সম্পাদক", "সহসম্পাদক"),
+        ("সহ", "সম্পাদকের", "সহসম্পাদকের"),
+        ("পাঠক", "প্রিয়", "পাঠকপ্রিয়"),
+        ("পৃষ্ঠ", "পোষক", "পৃষ্ঠপোষক"),
+        ("পৃষ্ঠ", "পোষকতায়", "পৃষ্ঠপোষকতায়"),
+        ("পুনঃ", "প্রচার", "পুনঃপ্রচার"),
+        ("পুনঃ", "সম্প্রচার", "পুনঃসম্প্রচার"),
+        ("ক্যামেরা", "ম্যান", "ক্যামেরাম্যান"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53a = _join53a.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53a:
+                _st53a = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53a]
+                _flag46t(i-1, _j53a,
+                         _j53a + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53a + " একসঙ্গে হয়।")
+        elif lang == "en" and i:
+            if _lw[i] == "tune" and _lw[i-1] in (
+                    "stay", "stays", "stayed",
+                    "staying", "keep", "keeps",
+                    "kept"):
+                _flag46t(i, "tuned",
+                         "Stay tuned হয়।")
+            elif _lw[i] == "medias":
+                _flag46t(i, "media",
+                         "Media নিজেই plural।")
+            elif _lw[i] == "notification" and \
+                    i >= 2 and _lw[i-1] in (
+                        "on", "off") and \
+                    _lw[i-2] in (
+                        "turn", "turns", "turned",
+                        "turning", "switch",
+                        "switches", "switched",
+                        "switching"):
+                _flag46t(i, "notifications",
+                         "Turn on notifications "
+                         "হয়।")
+            elif _lw[i] in ("paper", "papers") \
+                    and _lw[i-1] == "news":
+                _cap53a = tokens[i-1][0][:1] \
+                    .isupper()
+                _w53a = ("newspaper" if
+                         _lw[i] == "paper" else
+                         "newspapers")
+                _flag46t(i-1,
+                         _w53a.capitalize()
+                         if _cap53a else _w53a,
+                         "Newspaper একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "Newspaper একসঙ্গে হয়।")
+            elif _lw[i] == "page" and \
+                    _lw[i-1] in ("front",
+                                  "back") and \
+                    i >= 3 and _lw[i-2] == "the" \
+                    and _lw[i-3] == "in":
+                _flag46t(i-3, "on",
+                         "On the front/back page "
+                         "হয়।")
+            elif _lw[i] in ("facebook",
+                            "youtube", "twitter",
+                            "instagram",
+                            "whatsapp") and \
+                    _lw[i-1] == "in" and \
+                    (i < 2 or _lw[i-2] not in (
+                        "log", "logged", "sign",
+                        "signed", "work",
+                        "works", "working")) and \
+                    (i + 1 >= len(tokens) or
+                     _lw[i+1] not in (
+                         "office",
+                         "headquarters")):
+                _flag46t(i-1, "on",
+                         "On Facebook/YouTube "
+                         "হয়।")
+            elif _lw[i] == "newspaper" and \
+                    i >= 2 and _lw[i-1] in (
+                        "the", "a", "an") and \
+                    _lw[i-2] == "on" and \
+                    any(x in (
+                        "read", "reading",
+                        "published",
+                        "publishing", "printed",
+                        "saw", "seen")
+                        for x in _lw[
+                            max(0, i-6):i-2]):
+                _flag46t(i-2, "in",
+                         "In the newspaper হয়।")
+            elif _lw[i] == "per" and \
+                    _lw[i-1] == "as" and \
+                    i + 2 < len(tokens) and \
+                    _lw[i+1] in ("the", "this",
+                                  "that") and \
+                    _lw[i+2] in ("report",
+                                  "newspaper",
+                                  "news", "media"):
+                _cap53a = tokens[i-1][0][:1] \
+                    .isupper()
+                _flag46t(i-1,
+                         "According to"
+                         if _cap53a else
+                         "according to",
+                         "According to the "
+                         "report হয়।")
+                _flag46t(i, "",
+                         "According to the "
+                         "report হয়।")
+
     return issues
 
 
