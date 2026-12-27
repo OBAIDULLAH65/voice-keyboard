@@ -34863,3 +34863,43 @@ def test_round51w_religious_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is proud about his son.",
+                "She glanced me quickly.",
+                "He stared me angrily.",
+                "Which book you want?",
+                "She asked why did I come.",
+                "মোবাইল-ফোন চার্জ দিন।",
+                # fresh holdout variants
+                "We are proud about our school.",
+                "They stared him silently.",
+                "He glanced the letter.",
+                "Which colour you prefer?",
+                "Which subject he studies?",
+                "Tell me why did I fail.",
+                "ফোন-মোবাইল চার্জ দিন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is proud of his son.",
+                "She talked about her son.",
+                "He glanced at her quickly.",
+                "They stared at him silently.",
+                "She glanced through the letter.",
+                "He glanced over the report.",
+                "Which book do you want?",
+                "Which book you want is not clear.",
+                "I know which book you want.",
+                "She asked why I came.",
+                "Why did I come?",
+                "মোবাইল চার্জ দিন।",
+                "ফোন চার্জ দিন।",
+                "মোবাইল ফোন চার্জ দিন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
