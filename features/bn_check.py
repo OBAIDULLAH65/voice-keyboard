@@ -16608,6 +16608,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                          == "not") \
                 and not _aux_before and not _past_time \
                 and not (prev is not None and prev[
+                    0].lower() == "let") \
+                and not (prev is not None and prev[
                     0].lower() == "that" and any(
                     t in ("suggest", "suggests",
                           "suggested", "recommend",
@@ -54346,6 +54348,127 @@ def _teaching_23z_issues(text, tokens):
                          "on urgent basis নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51h small: let + subject pronoun ->
+    # object pronoun (let we -> let us, let he ->
+    # let him; let him/us go stay, archaic let he
+    # who stays; also drops the wrong verb+s flag
+    # that let he go used to get); allow/ask/tell/
+    # request/invite/advise/encourage/force/permit/
+    # instruct + pronoun + to + V-ing -> to + base
+    # (allow me to introducing -> introduce; look
+    # forward to meeting, addicted to smoking stay);
+    # married from a doctor/her -> married to (was
+    # married from 2010 to 2020 stays); survived
+    # from the accident -> survived the accident
+    # (survivors from the crash stays); bn dup
+    # কান-ইয়ার/নাক-নোজ/পা-লেগ (নোজ/লেগ bn_extra).
+    _bn_pairs51h = set()
+    for _a, _b in (("কান", "ইয়ার"), ("নাক", "নোজ"),
+                   ("পা", "লেগ")):
+        _bn_pairs51h.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51h.add((_norm_bn(_b), _norm_bn(_a)))
+    _let51h = {"i": "me", "we": "us", "he": "him",
+               "she": "her", "they": "them"}
+    _toing51h = (
+        "allow", "allows", "allowed", "ask", "asks",
+        "asked", "tell", "tells", "told", "request",
+        "requests", "requested", "invite", "invites",
+        "invited", "advise", "advises", "advised",
+        "encourage", "encourages", "encouraged",
+        "force", "forces", "forced", "permit",
+        "permits", "permitted", "instruct",
+        "instructs", "instructed")
+    _person51h = (
+        "doctor", "teacher", "man", "woman", "boy",
+        "girl", "engineer", "officer", "businessman",
+        "widow", "widower", "cousin", "friend",
+        "neighbour", "neighbor", "lawyer", "nurse",
+        "farmer", "driver", "clerk", "professor",
+        "student", "soldier", "policeman")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "let" and nx in _let51h and nx2 \
+                    and nx2 not in ("who", "that"):
+                _flag46t(i+1, _let51h[nx],
+                         "Let " + _let51h[nx]
+                         + " হয়; let " + nx + " নয়।")
+                issues[:] = [
+                    _x for _x in issues
+                    if not (_x.start == tokens[i+2][1]
+                            and any(_s.lower() in (
+                                nx2 + "s", nx2 + "es")
+                                for _s in
+                                _x.suggestions))]
+            elif lw in _toing51h and nx in (
+                    "me", "him", "her", "us", "them",
+                    "you") and nx2 == "to" \
+                    and i+3 < len(words) \
+                    and _lw[i+3].endswith("ing") \
+                    and len(_lw[i+3]) > 4 \
+                    and any(_v in _lw[i+3][:-3]
+                            for _v in "aeiouy"):
+                _stem51h = _lw[i+3][:-3]
+                _base51h = ""
+                for _cand51h in (
+                        _stem51h, _stem51h + "e",
+                        _stem51h[:-1],
+                        _stem51h[:-1] + "e",
+                        _stem51h[:-1] + "ie"):
+                    if _cand51h in _EN_BASE_VERBS \
+                            or _cand51h in EN_VERBS:
+                        _base51h = _cand51h
+                        break
+                if not _base51h and len(_stem51h) > 3 \
+                        and _stem51h[-1] in "cgszv" \
+                        and not _stem51h.endswith("ng"):
+                    # introducing -> introduce,
+                    # managing -> manage (not in
+                    # verb tables); singing/bringing
+                    # hit the tables first / ng guard.
+                    _base51h = _stem51h + "e"
+                if not _base51h and len(_stem51h) >= 5 \
+                        and _stem51h[-1] not in "aeiou" \
+                        and _stem51h[-1] != _stem51h[-2]:
+                    # presenting -> present,
+                    # discussing -> discuss.
+                    _base51h = _stem51h
+                if _base51h:
+                    _flag46t(i+3, _base51h,
+                             "To " + _base51h
+                             + " হয়; to "
+                             + _lw[i+3] + " নয়।")
+            elif lw == "married" and nx == "from" \
+                    and (nx2 in ("him", "her", "them")
+                         or (nx2 in ("a", "an")
+                             and i+3 < len(words)
+                             and _lw[i+3]
+                             in _person51h)):
+                _flag46t(i+1, "to",
+                         "Married to হয়; "
+                         "married from নয়।")
+            elif lw in ("survive", "survives",
+                        "survived", "surviving") \
+                    and nx == "from" and nx2 in (
+                        "the", "a", "an", "this",
+                        "that", "his", "her",
+                        "their", "cancer", "covid",
+                        "illness", "sickness", "war",
+                        "famine", "flood", "fire",
+                        "disease", "stroke"):
+                _flag46t(i+1, "",
+                         "Survived the accident হয়; "
+                         "survived from নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51h
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
