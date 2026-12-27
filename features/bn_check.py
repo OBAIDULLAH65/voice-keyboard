@@ -62509,6 +62509,52 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _mk55i[_lw[i]],
                          _mk55i[_lw[i]] +
                          " the laundry হয়; make নয়।")
+    # --- round 55j newspaper/media cycle22.
+    # bn split joins বার্তাসংস্থা,
+    # চিত্রসাংবাদিক,
+    # প্রচারসংখ্যা (+inflected; বার্তা পাঠালাম,
+    # সম্মেলনে সবাই, সাংবাদিক এসেছেন,
+    # সংখ্যা জানুন আলাদা ঠিক).
+    # en make a/an interview -> give
+    # (interview list, make a speech ঠিক;
+    # সংবাদ সম্মেলন আলাদাও শুদ্ধ).
+    _join55j = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("বার্তা", "সংস্থা", "বার্তাসংস্থা"),
+        ("বার্তা", "সংস্থার", "বার্তাসংস্থার"),
+        ("বার্তা", "সংস্থায়", "বার্তাসংস্থায়"),
+        ("চিত্র", "সাংবাদিক", "চিত্রসাংবাদিক"),
+        ("চিত্র", "সাংবাদিকের", "চিত্রসাংবাদিকের"),
+        ("চিত্র", "সাংবাদিকরা", "চিত্রসাংবাদিকরা"),
+        ("প্রচার", "সংখ্যা", "প্রচারসংখ্যা"),
+        ("প্রচার", "সংখ্যার", "প্রচারসংখ্যার"),
+        ("প্রচার", "সংখ্যায়", "প্রচারসংখ্যায়"),
+        )}
+    _mk55j = {"make": "give", "makes": "gives",
+              "made": "gave", "making": "giving"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55j = _join55j.get((_bnw[i-1], _bnw[i]))
+            if _j55j:
+                _st55j = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55j]
+                _flag46t(i-1, _j55j,
+                         _j55j + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55j + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _mk55j:
+            _nx55j = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55j) >= 2 and \
+                    _nx55j[0] in ("a", "an") and \
+                    _nx55j[1] == "interview" and (
+                    len(_nx55j) <= 2 or
+                    _nx55j[2] in _keep55c):
+                _flag46t(i, _mk55j[_lw[i]],
+                         _mk55j[_lw[i]] + " " +
+                         _nx55j[0] + " " + _nx55j[1] +
+                         " হয়; make নয়।")
 
     return issues
 
