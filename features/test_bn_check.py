@@ -35172,3 +35172,58 @@ def test_round52b_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52c_business_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "There is a great demand of this product.",
+                "Demand of the product is increasing.",
+                "This product is very demand in the market.",
+                "Goods once sold will not take back.",
+                "Transport cost will bear by the buyer.",
+                "This offer is valid for limited period only.",
+                "চুক্তি পত্রে স্বাক্ষর করুন।",
+                "দর পত্র জমা দেওয়ার শেষ তারিখ আগামীকাল।",
+                "কার্য আদেশ পাওয়ার পর কাজ শুরু হবে।",
+                "সরবরাহ কারী প্রতিষ্ঠানকে জানানো হলো।",
+                # fresh holdout variants
+                "There is a high demand of skilled workers.",
+                "These books are very demand among students.",
+                "The item is high demand in winter.",
+                "Books once sold will not take back.",
+                "Delivery charge will bear by the customer.",
+                "The discount is valid for limited time only.",
+                "চুক্তি পত্র অনুযায়ী কাজ হবে।",
+                "দর পত্র আহ্বান করা হলো।",
+                # still caught: asking good name
+                "What is your good name?",
+                "Tell me your good name."):
+            assert c.check(bad), bad
+        for good in (
+                "Protect your good name.",
+                "Far from here there is a river.",
+                "তুমি এলে খুব খুশি হব।",
+                "He has a good name in the village.",
+                "Your good name is known to all.",
+                "There is a great demand for this product.",
+                "The demands of the job are many.",
+                "This product is in great demand.",
+                "Goods once sold cannot be returned.",
+                "We will bear the cost.",
+                "Delivery charge will be borne by us.",
+                "This offer is valid for a limited period.",
+                "চুক্তিপত্রে স্বাক্ষর করুন।",
+                "দরপত্র জমা দেওয়ার শেষ তারিখ আগামীকাল।",
+                "কার্যাদেশ পাওয়ার পর কাজ শুরু হবে।",
+                "সরবরাহকারী প্রতিষ্ঠানকে জানানো হলো।",
+                "আমাদের প্রতিষ্ঠান দীর্ঘদিন ধরে সুনামের "
+                "সাথে ব্যবসা করে আসছে।",
+                "Please find enclosed our quotation. "
+                "The price is valid for a limited period. "
+                "We look forward to hearing from you."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -29708,10 +29708,18 @@ def _bn_en_extra_issues(text, tokens):
                 i + 3 < len(words) and words[i + 3].lower() \
                 in ("known", "famous", "respected",
                     "remembered", "lost", "ruined", "gone")
+            # 52c FP: reputation sense (Protect your
+            # good name.) is correct; flag only when
+            # asking the name (? / please / tell me).
+            _ask42j = any(x.lower() in (
+                "tell", "give", "state", "write",
+                "mention", "know", "is", "was", "what")
+                for x in words[max(0, i - 3):i - 1])
             if not _rep42j and (
-                    _after42j in ("is", "was", "please", "")
-                    or "?" in text[nxt_tok[2]:
-                                   nxt_tok[2] + 12]):
+                    _after42j in ("is", "was", "please")
+                    or _ask42j and "?" in text[
+                        nxt_tok[2]:nxt_tok[2] + 12]
+                    or _ask42j and _after42j == ""):
                 issues.append(_issue(
                     st - 1 if st and text[st - 1] == " "
                     else st, en,
@@ -30892,7 +30900,13 @@ def _bn_en_extra_issues(text, tokens):
             if low in ("demand", "demands", "demanded",
                        "demanding") and _n(1) == "for" \
                     and _p(1) not in (
-                    "a", "an", "the", "this", "that"):
+                    # 52c FP: noun demand (a great
+                    # demand for X) keeps for.
+                    "a", "an", "the", "this", "that",
+                    "great", "high", "huge", "strong",
+                    "growing", "big", "low", "rising",
+                    "increasing", "heavy", "no", "any",
+                    "much", "more", "less", ""):
                 _drop(1, "Demanded a rise বসে, "
                          "for বাড়তি।")
             if low == "on" and _n(1) in (
@@ -39015,7 +39029,12 @@ def _teaching_23z_issues(text, tokens):
                     and (nxt in _num44u or nxt.isdigit()):
                 _one44u("for",
                         "pregnant for three months হয়।")
-            elif (lp, lw) in _dup44u:
+            elif (lp, lw) in _dup44u and not (
+                    # 52c FP: existential there after a
+                    # fronted place phrase (Far from
+                    # here there is a river) is correct.
+                    lw == "there" and nxt in (
+                        "is", "are", "was", "were")):
                 _one44u("", "একই অর্থের শব্দ আবার হয় না।")
             continue
         if lang != "bn" or comma:
@@ -56139,6 +56158,74 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "বর্তমান ক্রিয়ার সঙ্গে ছিল হয় "
                      "না; যেত/যাচ্ছিল একসঙ্গে হয়।")
+
+    # --- round 52c business cycle18 big-writing + FP
+    # fixes: demand of -> for (demands of the job
+    # stays); is very/high demand -> in great/high
+    # demand; sold will not take back -> be taken
+    # back; will bear by -> will be borne by (will
+    # bear the cost stays); for limited period/time
+    # -> for a limited...; bn split compounds
+    # চুক্তি পত্র/দর পত্র/কার্য আদেশ/সরবরাহ কারী join.
+    # FP fixes above: Protect your good name and
+    # Far from here there is a river now clean.
+    _join52c = [(_norm_bn(a), _norm_bn(b), c)
+                for a, b, c in (
+        ("পত্র", "চুক্তি", "চুক্তিপত্র"),
+        ("পত্র", "দর", "দরপত্র"),
+        ("আদেশ", "কার্য", "কার্যাদেশ"),
+        ("কারী", "সরবরাহ", "সরবরাহকারী"))]
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "of" and pv == "demand" and (
+                    pv2 in ("great", "high", "huge",
+                            "strong", "growing", "big",
+                            "a", "the")
+                    or i == 1):
+                _flag46t(i, "for",
+                         "Demand for হয়; demand of নয়।")
+            elif lw == "demand" and pv in (
+                    "very", "much", "high") and pv2 in (
+                    "is", "are", "was", "were"):
+                _flag46t(i-1, "in great" if pv != "high"
+                         else "in high",
+                         "In great/high demand হয়।")
+            elif lw == "take" and pv == "not" and \
+                    pv2 in ("will", "shall", "would") \
+                    and nx == "back" and "sold" in _lw[:i]:
+                _flag46t(i, "be taken",
+                         "Will not be taken back হয়।")
+            elif lw == "bear" and pv in (
+                    "will", "shall", "would", "must") \
+                    and nx == "by":
+                _flag46t(i, "be borne",
+                         "Will be borne by হয়।")
+            elif lw == "limited" and pv == "for" and \
+                    nx in ("period", "time"):
+                _flag46t(i, "a limited",
+                         "For a limited period হয়; "
+                         "a লাগবে।")
+        elif lang == "bn" and i:
+            _j = next((c for a, b, c in _join52c
+                       if _bnw[i] == a
+                       and _bnw[i-1] == b), None)
+            if _j:
+                _flag46t(i-1, _j,
+                         _j + " একসঙ্গে হয়।")
+                _flag46t(i, "", _j + " একসঙ্গে হয়।")
+            elif _bnw[i].startswith(_norm_bn("পত্র")) \
+                    and len(_bnw[i]) > len(_norm_bn("পত্র")) \
+                    and _bnw[i-1] in (_norm_bn("চুক্তি"),
+                                      _norm_bn("দর")):
+                _base = ("চুক্তিপত্র" if _bnw[i-1] ==
+                         _norm_bn("চুক্তি") else "দরপত্র")
+                _flag46t(i-1, _base + w[4:],
+                         _base + " একসঙ্গে হয়।")
+                _flag46t(i, "", _base + " একসঙ্গে হয়।")
 
     return issues
 
