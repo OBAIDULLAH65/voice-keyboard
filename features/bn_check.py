@@ -7062,6 +7062,8 @@ EN_KNOWN_MISSPELLINGS = {
     "studing": "studying",
     # Round 40a book/literature: playwrite flagged, no sugg. pre.
     "playwrite": "playwright",
+    # Round 49g book/literature cycle14.
+    "playwriter": "playwright",
     # Round 40b: mishevious flagged, no suggestion pre.
     "mishevious": "mischievous",
     # Round 40e medical: stomache wrong top1 pre.
@@ -7307,6 +7309,37 @@ EN_VERBS = {
     "allow": "allows", "pray": "prays",
     "punch": "punches", "warn": "warns",
     "obey": "obeys", "avoid": "avoids",
+    # Round 48r small: common verbs missing from
+    # 3rd-person agreement (he walk/push/clean).
+    "walk": "walks", "push": "pushes",
+    "pull": "pulls", "climb": "climbs",
+    "jump": "jumps", "kick": "kicks",
+    "clean": "cleans", "wash": "washes",
+    "brush": "brushes", "carry": "carries",
+    "fix": "fixes", "miss": "misses",
+    "bake": "bakes", "boil": "boils",
+    "fry": "fries", "cut": "cuts",
+    "dig": "digs", "sew": "sews",
+    "iron": "irons", "sweep": "sweeps",
+    "lock": "locks", "unlock": "unlocks",
+    "knock": "knocks", "ring": "rings",
+    "shout": "shouts", "whisper": "whispers",
+    "nod": "nods", "wave": "waves",
+    "point": "points", "count": "counts",
+    "spell": "spells", "translate": "translates",
+    "copy": "copies", "print": "prints",
+    "type": "types", "click": "clicks",
+    "download": "downloads", "upload": "uploads",
+    "charge": "charges", "repair": "repairs",
+    "polish": "polishes", "pack": "packs",
+    "deliver": "delivers", "collect": "collects",
+    "earn": "earns", "spend": "spends",
+    "save": "saves", "borrow": "borrows",
+    "lend": "lends", "rent": "rents",
+    "hire": "hires", "retire": "retires",
+    "resign": "resigns", "promote": "promotes",
+    "transfer": "transfers", "admit": "admits",
+    "dress": "dresses", "comb": "combs",
 }
 # Drop the disambiguation keys above (buy/learn/... already exist).
 EN_VERBS = {k.rstrip("2"): v for k, v in EN_VERBS.items()}
@@ -7432,6 +7465,20 @@ EN_PREP_FIX = {  # (word, wrong prep) -> right prep / "" = drop prep
     ("access", "of"): "to", ("impact", "to"): "on",
     ("influence", "to"): "on",
     ("increase", "of"): "in", ("decrease", "of"): "in",
+    # Round 50d small: satisfied/pleased/happy/
+    # dissatisfied/annoyed/angry of -> with (proud/
+    # tired/afraid of stay; glad of is idiomatic,
+    # content of is a noun phrase, both excluded);
+    # doubtful/certain/sure for -> of.
+    ("satisfied", "of"): "with",
+    ("pleased", "of"): "with",
+    ("dissatisfied", "of"): "with",
+    ("happy", "of"): "with",
+    ("annoyed", "of"): "with",
+    ("angry", "of"): "with",
+    ("doubtful", "for"): "of",
+    ("certain", "for"): "of",
+    # sure for excluded: make sure for tomorrow.
 }
 # --- English homophone / tense / ESL rules (deep probe v2) -------
 # All guarded: only fire in contexts where the correction is safe.
@@ -8300,6 +8347,22 @@ WORDINESS = {
     "assures to": "promises to",
     "assured to": "promised to",
     "repeat again": "repeat",
+    # 49b small: informal/redundant forms (warning only;
+    # refer back / continue on / fell down are correct
+    # idioms and stay clean).
+    "anyways": "anyway",
+    "on accident": "by accident",
+    "descend down": "descend",
+    "descended down": "descended",
+    "ascend up": "ascend",
+    "ascended up": "ascended",
+    "respond back": "respond",
+    "responded back": "responded",
+    "proceed forward": "proceed",
+    "advance forward": "advance",
+    "repeat once again": "repeat",
+    "short summary": "summary",
+    "completely unanimous": "unanimous",
     "free gift": "gift",
     "past history": "history",
     "end result": "result",
@@ -8818,6 +8881,7 @@ EN_JOINED_WORDS = {
     "atleast": "at least", "infront": "in front",
     "ofcourse": "of course", "thankyou": "thank you",
     "inspite": "in spite", "inspiteof": "in spite of",
+    "eventhough": "even though",  # round 49j
     # Round 41a personal big-writing cycle3: joined
     # greeting/letter phrases, no/wrong sugg. pre.
     "bestwishes": "best wishes", "withlove": "with love",
@@ -11404,7 +11468,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                             "মাসে", "মাসের", "মাস", "দিনে",
                             "দিনের", "দিন", "বছরে", "বছরের",
                             "বছর", "সপ্তাহে", "সপ্তাহের",
-                            "সপ্তাহ", "ঘণ্টায়", "ঘণ্টা")}))
+                            "সপ্তাহ", "ঘণ্টায়", "ঘণ্টা",
+                            # 50u book: প্রতি সন্ধ্যায়/
+                            # সকালে distributive too.
+                            "সন্ধ্যায়", "সকালে", "রাতে",
+                            "বিকেলে", "দুপুরে", "ভোরে")}))
             # 40k factory: numeral + time unit + আগে/পরে
             # takes the bare unit (তিন দিন আগে, দুই মাস
             # পরে), no genitive.
@@ -15919,7 +15987,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                 # token too far and let the FP through.
                 _plow in ("good", "bad") and low == "in"
                 and nlow in (
-                    "the", "a", "an", "this", "that")) and not (
+                    # round 47j: good/bad in bed/health/
+                    # faith/shape/spirits are idioms.
+                    "the", "a", "an", "this", "that",
+                    "bed", "health", "faith", "shape",
+                    "spirits")) and not (
                 _plow == "married" and low == "with" and not (
                     idx >= 2 and tokens[idx - 2][0].lower() in (
                         "is", "was", "are", "were", "get",
@@ -15950,7 +16022,17 @@ def _rule_issues(text: str, tokens, strict: bool,
                     # (on behalf of) is correct.
                     _n2 in ("group", "table", "family",
                             "team", "party", "office",
-                            "whole", "entire")):
+                            "whole", "entire")) and not (
+                    # round 49f: noun use (the request
+                    # for the files / the order for
+                    # the books) is correct.
+                    _plow in ("request", "order")
+                    and idx >= 2 and tokens[idx - 2][0]
+                    .lower() in (
+                        "the", "a", "an", "this",
+                        "that", "my", "his", "her",
+                        "their", "our", "your",
+                        "formal", "written")):
             _r18("", "preposition")
         # gerund verbs + to + verb -> -ing (past forms too)
         if low == "to" and _plow in (
@@ -15958,12 +16040,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "finished", "suggested", "admitted",
                 "considered", "imagined", "missed",
                 "postponed", "delayed", "recommended",
+                # round 47r small: mention/acknowledge/
+                # recollect/picture/fancy/resent/defer/
+                # evade + to + verb -> -ing.
+                "mentioned", "mention", "mentions",
+                "acknowledged", "acknowledge",
+                "acknowledges", "recollected", "recollect",
+                "recollects", "pictured", "picture",
+                "pictures", "fancied", "fancy", "fancies",
+                "resented", "resent", "resents",
+                "deferred", "defer", "defers",
+                "evaded", "evade", "evades",
                 "keep", "keeps") and nxt is not None and \
-                (nlow in EN_VERBS or nlow in ("smoke", "drink", "eat", "sleep", "work", "study", "play", "talk", "meet", "steal")):
-            _ing18 = nlow + "ing" if not nlow.endswith("e") \
-                else nlow[:-1] + "ing"
-            if nlow.endswith("ie"):
-                _ing18 = nlow[:-2] + "ying"
+                (nlow in EN_VERBS or nlow in ("smoke", "drink", "eat", "sleep", "work", "study", "play", "talk", "meet", "steal", "reply", "act", "travel")):
+            # 47r: _en_ing keeps suggestions correctly
+            # spelt (seeing/swimming, not seing/swiming).
+            _ing18 = _en_ing(nlow)
             _r18(_ing18, "grammar", "warning",
                  s0=start, e0=nxt[2])
         # remember + to + verb + before -> -ing
@@ -15994,6 +16086,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                 ["Patience"], severity="warning"))
         # prefer X than Y -> prefer X to Y
         if low == "than" and "prefer" in _en_lows[:idx] and \
+                (idx == 0 or _en_lows[idx - 1] != "rather") and \
                 not any(i.start == start for i in issues):
             issues.append(_issue(
                 start, end, w, "preposition", "en", ["to"],
@@ -16285,13 +16378,29 @@ def _rule_issues(text: str, tokens, strict: bool,
                 tokens[idx - 2][0].lower() == "one" and \
                 _plow == "of" and nxt is not None and \
                 not nlow.endswith("s") and \
+                not (idx + 2 < len(tokens) and tokens[
+                    idx + 2][0].lower().endswith("s")
+                    and tokens[idx + 2][0].lower()
+                    not in ("was", "is", "has", "does",
+                            "are", "were")
+                    and tokens[idx + 2][0].lower()
+                    not in EN_VERB_3SG
+                    and not tokens[idx + 2][0].lower()
+                    .endswith(("ss", "us", "is"))) and \
                 not nxt[0][:1].isupper() and \
                 nlow not in ("best", "first", "same",
                              "only", "most", "last",
                              "family", "work", "advice",
                              "information", "furniture",
                              "equipment", "homework",
-                             "money", "kind", "type"):
+                             "money", "kind", "type",
+                             # round 49e: the injured/
+                             # deceased/poor are plural
+                             # collectives, no -s
+                             "injured", "deceased",
+                             "accused", "poor", "rich",
+                             "elderly", "unemployed",
+                             "needy", "homeless"):
             _plur = nlow + ("es" if nlow.endswith(
                 ("s", "x", "z", "ch", "sh")) else "s")
             if nlow.endswith("y") and len(nlow) > 1 and \
@@ -16332,7 +16441,11 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low == "by" and nlow in (
                 "my", "your", "his", "her", "our", "their") \
                 and idx + 2 < len(tokens) and tokens[
-                    idx + 2][0].lower() == "own":
+                    idx + 2][0].lower() == "own" and (
+                    idx + 3 >= len(tokens) or tokens[
+                        idx + 3][0].lower() in (
+                        "yesterday", "today", "tomorrow",
+                        "now", "then", "and", "but")):
             issues.append(_issue(
                 start, end, w, "preposition", "en", ["on"],
                 severity="warning"))
@@ -16445,8 +16558,15 @@ def _rule_issues(text: str, tokens, strict: bool,
             if nlow in ("historic", "historical", "hotel"):
                 want = low  # an historic / a historic both used
             if low != want and not nxt[0].isupper() and \
+                    not any(ch.isdigit()
+                            for ch in text[end:nxt[1]]) and \
                     nlow not in EN_UNCOUNTABLE_BASE and \
                     nlow not in EN_UNCOUNTABLE:
+                # 49a FP: a 50% advance / an 8%
+                # discount — a number between the
+                # article and the noun decides
+                # a/an by its own sound, so the
+                # noun after it must not flag.
                 sug = want.capitalize() if w[:1].isupper() else want
                 issues.append(_issue(start, end, w, "article",
                                      "en", [sug]))
@@ -17142,7 +17262,26 @@ def _rule_issues(text: str, tokens, strict: bool,
                     or (idx >= 4 and tokens[idx - 3][0].lower()
                         in ("for", "in", "on", "with",
                             "about") and not tokens[idx - 4]
-                        [0].lower().endswith("s"))) \
+                        [0].lower().endswith("s"))
+                    # Round 48f: singular head + (together/
+                    # along) with + bare plural + was.
+                    or (_plow == "with" and idx >= 2 and not
+                        tokens[idx - 2][0].lower().endswith(
+                            "s"))
+                    or (_plow == "with" and idx >= 3
+                        and tokens[idx - 2][0].lower() in (
+                            "together", "along")
+                        and not tokens[idx - 3][0].lower(
+                        ).endswith("s"))
+                    # Round 49f: singular head + prep +
+                    # bare plural + was (the order for
+                    # teas was placed; verb follows the
+                    # head, not the prep-phrase noun).
+                    or (_plow in ("for", "in", "on",
+                                  "about")
+                        and idx >= 2 and not tokens[
+                            idx - 2][0].lower().endswith(
+                            "s"))) \
                 and nlow == "was" and len(low) > 3 \
                 and not any(
                     tokens[j][0].lower() == "as"
@@ -17171,9 +17310,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 and nlow in ("the", "these", "those", "my",
                              "your", "his", "her", "their"):
             # each of the boys have -> has (verb after the noun)
+            # round 47j: one of those who are -- the verb
+            # belongs to the relative clause (those), skip.
             after = tokens[idx + 3] if idx + 3 < len(tokens) else None
             if after is not None and after[0].lower() in (
-                    "have", "are", "were"):
+                    "have", "are", "were") and tokens[
+                    idx + 2][0].lower() not in (
+                    "who", "that", "which"):
                 fix = {"have": "has", "are": "is",
                        "were": "was"}[after[0].lower()]
                 issues.append(_issue(after[1], after[2], after[0],
@@ -17226,7 +17369,38 @@ def _rule_issues(text: str, tokens, strict: bool,
                     # is not a verb subject (round 14 FP).
                     "new", "old", "big", "small", "good", "first",
                     "last", "next", "same", "whole", "main",
-                    "great", "important") and not any(
+                    "great", "important",
+                    # Round 48r FP: adjective + noun
+                    # (the green dress yesterday).
+                    "green", "red", "blue", "black",
+                    "white", "yellow", "pink", "brown",
+                    "grey", "gray", "purple", "orange",
+                    "golden", "silver", "pretty",
+                    "lovely", "beautiful", "simple",
+                    "traditional", "wedding", "long",
+                    "short", "clean", "dirty", "hot",
+                    "cold", "warm", "cool", "bright",
+                    "dark", "heavy", "light", "thick",
+                    "thin", "wide", "narrow", "deep",
+                    "high", "low", "soft", "hard",
+                    "strong", "weak", "rich", "poor",
+                    "happy", "sad", "young", "busy",
+                    "free", "ready", "safe", "easy",
+                    "difficult", "different",
+                    "special", "local", "national",
+                    "public", "private", "personal",
+                    "official", "formal", "regular",
+                    "daily", "weekly", "monthly",
+                    "annual", "final", "total",
+                    "full", "empty", "open", "closed",
+                    "available", "possible",
+                    "necessary", "certain", "sure",
+                    "true", "false", "right", "wrong",
+                    "real", "actual", "current",
+                    "recent", "early", "late", "soon",
+                    "other", "another", "each",
+                    "every", "any", "no", "own",
+                    "single", "double") and not any(
                 t[0].lower() in ("did", "do", "does")
                 for t in tokens[max(0, idx - 3):idx]) and (
                 prev[0].lower() in ("i", "he", "she", "we", "they",
@@ -17366,10 +17540,14 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en",
                                  [EN_VERB_3SG[nlow]]))
-        # did not went -> go (did already carries past tense)
+        # did not went -> go (did already carries past tense).
+        # Round 48z FP fix: past==base verbs (cast/cut/put/set/
+        # hit/shut) after do not are correct base forms; the
+        # old rule flagged them with themselves as suggestion.
         if low == "not" and prev is not None \
                 and prev[0].lower() in ("did", "do", "does") \
-                and nlow in EN_PAST.values():
+                and nlow in EN_PAST.values() \
+                and EN_PAST.get(nlow) != nlow:
             base = [k for k, v in EN_PAST.items() if v == nlow]
             if base:
                 issues.append(_issue(nxt[1], nxt[2], nxt[0],
@@ -17433,7 +17611,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                          "fungi", "nuclei", "foci", "indices",
                          "cattle", "police", "people",
                          "matrices", "vertices", "analyses",
-                         "appendices", "syllabi", "cacti"}
+                         "appendices", "syllabi", "cacti",
+                         # round 48f plural-only nouns
+                         "larvae", "strata", "errata",
+                         "antennae", "vertebrae", "formulae",
+                         "amoebae", "memoranda", "oases",
+                         "diagnoses", "hypotheses",
+                         "parentheses", "synopses",
+                         "ellipses", "prognoses", "neuroses",
+                         "metamorphoses"}
         _COLLECTIVE = {"team", "family", "government", "police",
                        "committee", "class", "group", "company",
                        "public", "staff", "audience"}
@@ -17487,7 +17673,35 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 and not _back42i[_k42i].endswith(
                                     ("ss", "us", "is")))):
                         _prep_plural42i = True
-            if _plural and nlow in ("is", "has"):
+            # Round 48f FP fix: singular head + with-phrase
+            # (The teacher with his students is correct;
+            # verb follows the head, not the with-noun).
+            _with_sg48f = False
+            if nlow in ("is", "has") and idx >= 2:
+                _bk48f = [t[0].lower() for t in
+                          tokens[max(0, idx - 6):idx]]
+                for _k48f in range(len(_bk48f)):
+                    _head48f = ""
+                    if _bk48f[_k48f] == "with" and _k48f:
+                        _head48f = _bk48f[_k48f - 1]
+                        if _head48f in ("along", "together") \
+                                and _k48f >= 2:
+                            _head48f = _bk48f[_k48f - 2]
+                    elif _bk48f[_k48f] == "as" \
+                            and _k48f >= 3 \
+                            and _bk48f[_k48f - 1] == "well" \
+                            and _bk48f[_k48f - 2] == "as":
+                        _head48f = _bk48f[_k48f - 3]
+                    if _head48f and not _head48f.endswith(
+                            ("s",)) and _head48f not in (
+                            "the", "a", "an", "is", "are",
+                            "was", "were", "he", "she", "it",
+                            "they", "we", "you", "i", "who",
+                            "that", "and", "but", "with",
+                            "along", "together", "well"):
+                        _with_sg48f = True
+            if _plural and nlow in ("is", "has") \
+                    and not _with_sg48f:
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
                     [{"is": "are", "has": "have"}[nlow]]))
@@ -17497,8 +17711,35 @@ def _rule_issues(text: str, tokens, strict: bool,
                     [EN_VERB_3SG[nlow]]))
             elif not _plural and low not in _COLLECTIVE \
                     and low not in EN_UNCOUNTABLE_BASE \
+                    and low not in (
+                        # round 49h: in the meantime,
+                        # sit/wait here is imperative,
+                        # meantime is not the subject
+                        "meantime", "meanwhile") \
                     and nlow in EN_VERBS and not _past_time \
+                    and not any(ch in text[end:nxt[1]]
+                                for ch in ".!?") \
+                    and not (nlow == "work"
+                             and low == "home") \
+                    and not (nlow == "call" and low in (
+                        # round 50t FP: a phone/video/
+                        # conference call is a noun
+                        "phone", "video", "conference")) \
                     and not _pprev.endswith("ed") \
+                    and not (nlow in (
+                        # Round 48r FP: adjective
+                        # complement (keep your workplace
+                        # clean / keep the door open).
+                        "clean", "open", "dry", "free",
+                        "safe", "ready", "closed")
+                        and idx >= 2 and tokens[idx - 2][0]
+                        .lower() in (
+                            "keep", "keeps", "kept",
+                            "make", "makes", "made",
+                            "leave", "leaves", "left",
+                            "get", "gets", "got",
+                            "hold", "holds", "held",
+                            "find", "finds", "found")) \
                     and not (nlow == "break" and low in (
                         # Round 41m education: modifier+break
                         # is a noun compound (the lunch/winter
@@ -17602,6 +17843,12 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif not _plural and low not in _COLLECTIVE \
                     and nlow in ("are", "have") \
                     and not _prep_plural42i \
+                    and not (_plow == "the" and low in (
+                        # round 49e: the injured are
+                        "injured", "deceased",
+                        "accused", "poor", "rich",
+                        "elderly", "unemployed",
+                        "needy", "homeless")) \
                     and not low.endswith("s"):
                 issues.append(_issue(
                     nxt[1], nxt[2], nxt[0], "subject-verb", "en",
@@ -17641,7 +17888,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "quantity", "one", "each", "either", "neither",
                 "result", "effect", "cause", "part") and not (
                 _plow == "number" and idx >= 2
-                and tokens[idx - 2][0].lower() == "a"):
+                and tokens[idx - 2][0].lower() == "a") and not (
+                # round 47j: one of those who are -- relative
+                # clause verb agrees with those, not one.
+                idx + 2 < len(tokens) and tokens[
+                    idx + 2][0].lower() in (
+                    "who", "that", "which")):
             # verb sits after the of-noun (of the boys are /
             # of items are / of my friends are)
             for _j in (idx + 2, idx + 3):
@@ -17693,7 +17945,18 @@ def _rule_issues(text: str, tokens, strict: bool,
         if low in ("am", "is", "are", "was", "were") \
                 and _plow in ("i", "he", "she", "it", "we",
                               "they", "you") and nlow in EN_VERBS \
-                and nlow not in ("open", "close", "fit"):
+                and nlow not in ("open", "close", "fit",
+                                 "put", "set", "cut", "hit",
+                                 "shut", "cast", "split",
+                                 "spread", "broadcast",
+                                 "forecast", "hurt", "let",
+                                 "bet", "cost", "read") \
+                and not (nlow == "run" and _alow in (
+                    # 49a FP: passive run (is run
+                    # by/on/over...) is correct.
+                    "by", "over", "out", "down",
+                    "off", "on", "through",
+                    "from")):
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "tense", "en",
                 [_en_ing(nlow)], severity="warning"))
@@ -17771,8 +18034,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "preposition", "en", [""], severity="warning"))
         if low in ("order", "orders", "ordered", "ordering") \
                 and nlow == "for" and _alow in (
-                    "tea", "coffee", "food", "rice", "lunch",
-                    "dinner", "breakfast", "biscuits", "cake",
+                    # round 47v FP fix: ordered for
+                    # lunch/dinner/breakfast (meal
+                    # occasion) is correct.
+                    "tea", "coffee", "food", "rice",
+                    "biscuits", "cake",
                     "juice", "water", "milk", "bread", "fish",
                     "meat", "chicken", "soup", "salad", "pizza"):
             issues.append(_issue(
@@ -17800,7 +18066,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  "en", [_cap("since")],
                                  severity="warning"))
         # prefer X than -> prefer X to
-        if low == "than" and any(
+        if low == "than" and (idx == 0 or
+                tokens[idx - 1][0].lower() != "rather") and any(
                 t[0].lower() in ("prefer", "prefers", "preferred")
                 for t in tokens[max(0, idx - 3):idx]):
             issues.append(_issue(start, end, w, "preposition",
@@ -18093,6 +18360,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "makes", "wrote", "write", "writes", "read",
                    "reads", "like", "likes", "love", "loves") \
                 and nlow in _EN_COUNTABLE and not (
+                    # round 49g: a must-read book is a
+                    # noun phrase, not read + object
+                    low == "read" and _plow == "must"
+                    and idx >= 2 and tokens[idx - 2][0]
+                    .lower() in ("a", "an", "the",
+                                 "this", "that")) and not (
                     # round 42i: love picture books /
                     # read story books compound plural
                     _alow.endswith("s") and not _alow.endswith(
@@ -18195,6 +18468,9 @@ def _rule_issues(text: str, tokens, strict: bool,
             "dark": "darkly", "warm": "warmly",
             "cool": "coolly", "deep": "deeply",
             "strong": "strongly", "weak": "weakly",
+            "sweet": "sweetly", "rude": "rudely",
+            "brief": "briefly", "strange": "strangely",
+            "sound": "soundly",
             "fast": "fast", "hard": "hard",
         }
         if low in ("speak", "speaks", "spoke", "speaking",
@@ -18211,12 +18487,28 @@ def _rule_issues(text: str, tokens, strict: bool,
                    "listen", "listens", "listened",
                    "answer", "answers", "answered",
                    "explain", "explains", "explained",
-                   "behave", "behaves", "behaved") and \
+                   "behave", "behaves", "behaved",
+                   "smile", "smiles", "smiled", "smiling",
+                   "sleep", "sleeps", "slept", "sleeping",
+                   "act", "acts", "acted", "acting") and \
                 nlow in _EN_ADV_ADJ and \
                 _EN_ADV_ADJ[nlow] != nlow and not (
                     nlow == "deep" and _alow in (
                         "underground", "inside", "down",
-                        "below", "in", "into", "under")):
+                        "below", "in", "into", "under")) \
+                and not (low in ("act", "acts", "acted",
+                                 "acting")
+                         and nlow not in ("strange",
+                                          "rude")) \
+                and not (low in ("sleep", "sleeps",
+                                 "slept", "sleeping")
+                         and nlow not in ("sound",
+                                          "deep",
+                                          "quiet")) \
+                and not (nlow == "loud" and _alow == "and"
+                         and idx + 3 < len(tokens)
+                         and tokens[idx + 3][0].lower()
+                         == "clear"):
             issues.append(_issue(
                 nxt[1], nxt[2], nxt[0], "grammar", "en",
                 [_EN_ADV_ADJ[nlow]], severity="warning",
@@ -18444,6 +18736,26 @@ def _rule_issues(text: str, tokens, strict: bool,
                        "concentrated") and nlow == "in" and \
                     _alow == "on":
                 right = None  # focus in on = phrasal, correct
+            if low == "fond" and nlow == "in" and \
+                    _alow in ("the", "a", "an",
+                              "this", "that"):
+                right = None  # 49w: fond in the garden
+            if low == "absent" and nlow == "in" and (
+                    _alow in ("spirit", "mind", "heart",
+                              "body")
+                    or (_alow in ("the", "his", "her",
+                                  "my", "their", "our",
+                                  "your")
+                        and idx + 3 < len(tokens)
+                        and tokens[idx + 3][0].lower()
+                        in ("morning", "evening",
+                            "afternoon", "night",
+                            "childhood", "youth",
+                            "past", "days", "life"))):
+                # 49x: absent in the morning / his
+                # childhood / spirit is correct;
+                # absent in class/meeting -> from.
+                right = None
             if low in ("increase", "decrease") and nlow == "of" \
                     and (_alow in ("a", "an")
                          or not _alow.isalpha()):
@@ -20088,11 +20400,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and _nl23 not in (
                         "morning", "evening", "afternoon", "night",
                         "week", "month", "year", "time", "day",
-                        "one", "way") \
+                        "one", "way",
+                        # round 47j: those who/that are is a
+                        # relative clause, not a determiner.
+                        "who", "that", "which") \
                     and _nl23 not in EN_UNCOUNTABLE_BASE \
                     and not _nl23.endswith("'s") \
                     and _nl23 not in EN_VERB_3SG:
                 if _low23 in ("this", "that") \
+                        and _nl23 not in _R23_BE \
                         and _r23_plural(_nl23):
                     _r23(_t23, "these" if _low23 == "this"
                          else "those", "grammar")
@@ -20200,7 +20516,6 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "recognise": "recognised",
                 "recognize": "recognized",
                 "publish": "published",
-                "broadcast": "broadcast",
                 "check": "checked", "pack": "packed",
                 "load": "loaded", "unload": "unloaded",
                 "print": "printed", "sign": "signed",
@@ -20235,11 +20550,31 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _nn23 = tokens[_i23 + 3]
                 _nnl23 = _nn23[0].lower()
                 if not _r23_plural(_nnl23) \
+                        and not (_i23 + 4 < len(tokens)
+                                 and _r23_plural(
+                                     tokens[_i23 + 4][0]
+                                     .lower())
+                                 and tokens[_i23 + 4][0]
+                                 .lower() not in _R23_BE
+                                 and tokens[_i23 + 4][0]
+                                 .lower() not in (
+                                     "has", "does", "was",
+                                     "is")
+                                 and tokens[_i23 + 4][0]
+                                 .lower()
+                                 not in EN_VERB_3SG) \
                         and _nnl23 not in EN_UNCOUNTABLE_BASE \
                         and _nnl23 not in (
                             "time", "way", "day", "side", "end",
                             "rest", "same", "other", "first",
-                            "last", "best", "worst") \
+                            "most", "more", "few",
+                            "many", "several", "only",
+                            "last", "best", "worst",
+                            # round 49e collectives
+                            "injured", "deceased",
+                            "accused", "poor", "rich",
+                            "elderly", "unemployed",
+                            "needy", "homeless") \
                         and _nnl23 not in _R23_BE \
                         and not _sent_break(_n2_23, _nn23):
                     _r23(_nn23, _r23_pluralize(_nnl23),
@@ -20368,7 +20703,11 @@ def _rule_issues(text: str, tokens, strict: bool,
             if _low23 in ("am", "is", "are", "was", "were") \
                     and _nl23 in _R23_VERBS \
                     and _nl23 not in ("be", "have", "do", "work",
-                                      "put",
+                                      "put", "set", "cut", "hit",
+                                      "shut", "cast", "split",
+                                      "spread", "broadcast",
+                                      "forecast", "hurt", "let",
+                                      "bet", "cost", "read",
                                       "love", "hope", "help",
                                       "change", "rest", "play",
                                       "open", "close", "free",
@@ -20383,6 +20722,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                                       "national", "natural",
                                       "normal", "usual",
                                       "usual") \
+                    and not (_nl23 == "run"
+                             and _n2l23 in (
+                                 # 49a FP: passive
+                                 # is run by/on/over
+                                 "by", "over", "out",
+                                 "down", "off", "on",
+                                 "through", "from")) \
                     or (_low23 in ("am", "is", "are", "was",
                                    "were")
                         and _nl23 == "play"
@@ -20460,7 +20806,23 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and _nl23 not in ("work", "play", "help",
                                       "school", "lunch", "dinner",
                                       "breakfast", "class",
-                                      "exam", "meeting", "order"):
+                                      "exam", "meeting", "order") \
+                    and not (_nl23 in ("notice", "charge",
+                                       "cost", "question",
+                                       "answer", "change",
+                                       "love", "hope", "need",
+                                       "risk", "rain", "sleep",
+                                       "study", "travel")
+                             and _n2l23 not in (
+                                 "the", "a", "an", "my",
+                                 "his", "her", "their",
+                                 "our", "your", "me",
+                                 "him", "them", "us",
+                                 "you", "it", "english",
+                                 "bangla", "bengali",
+                                 "math", "science",
+                                 "history", "arabic",
+                                 "hindi", "urdu")):
                 _r23(_n23, _en_ing(_nl23), "grammar")
             if _low23 in ("for", "of", "in", "on", "about",
                           "by", "at") and _nl23 in _R23_VERBS \
@@ -21746,7 +22108,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 "be": "been", "put": "put", "set": "set",
                 "hit": "hit", "shut": "shut", "let": "let",
                 "cost": "cost", "hurt": "hurt"}
-            _SINCE24 = _last_since24 > _i24
+            # 50w FP fix: since in a LATER sentence
+            # must not flag this sentence's be-verb.
+            _SINCE24 = _last_since24 > _i24 and \
+                _last_since24 < len(tokens) and \
+                not any(ch in ".!?\u0964" for ch in
+                        text[_e24:tokens[
+                            _last_since24][1]])
 
             # present perfect + past-time marker:
             # I have seen him yesterday -> saw.
@@ -22250,7 +22618,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 # Round 41o: noun list
                                 # one of courage, loss and
                                 # hope (hope = noun here).
-                                "and", "or") and "," not in \
+                                # Round 49n: modal/to +
+                                # base verb stays (either
+                                # of the students can go).
+                                "and", "or", "can", "could",
+                                "will", "would", "shall",
+                                "should", "may", "might",
+                                "must", "to") and "," not in \
                             text[tokens[_k24 - 1][2]:
                                  tokens[_k24][1]] and not (
                             # noun slot: one of his work
@@ -22356,7 +22730,11 @@ def _rule_issues(text: str, tokens, strict: bool,
                 _r23(_t24, "to", "grammar")
             if _low24 == "for" and _pl24 == "interested":
                 _r23(_t24, "in", "grammar")
-            if _low24 == "in" and _pl24 == "keen":
+            if _low24 == "in" and _pl24 == "keen" and \
+                    _nl24 not in ("the", "a", "an",
+                                  "this", "that"):
+                # 49w: keen in the morning is correct
+                # time use; keen in sports -> on.
                 _r23(_t24, "on", "grammar")
 
             # transitive drop-prep: discuss about,
@@ -22862,7 +23240,13 @@ def _rule_issues(text: str, tokens, strict: bool,
     _person_subj = {_norm_bn(x) for x in (
         "তিনি", "আপনি", "আপনারা", "তাঁরা", "স্যার", "ম্যাডাম",
         "শিক্ষক", "ছাত্র", "ছাত্রী", "কর্মকর্তা", "মন্ত্রী",
-        "সভাপতি", "অতিথি", "বাবা", "মা", "ভাই", "বোন")}
+        "সভাপতি", "অতিথি", "বাবা", "মা", "ভাই", "বোন",
+        # round 48e FP fix: নোটিশ: সকল শ্রমিক হাজির
+        # হবেন was flagged (নোটিশ taken as subject)
+        "শ্রমিক", "কর্মী", "কর্মচারী", "সদস্য",
+        "শিক্ষার্থী", "অভিভাবক", "কৃষক", "চিকিৎসক",
+        "ডাক্তার", "নার্স", "খেলোয়াড়", "দর্শক",
+        "পাঠক", "লেখক", "সবাই", "সকলে")}
     _inanimate = {_norm_bn(x) for x in (
         "সভা", "সভাটি", "কাজ", "কাজটি", "অনুষ্ঠান", "অনুষ্ঠানটি",
         "কার্যক্রম", "প্রকল্প", "প্রকল্পটি", "পরীক্ষা", "পরীক্ষাটি",
@@ -27935,7 +28319,12 @@ def _bn_en_extra_issues(text, tokens):
                          "easiest", "hardest", "longest",
                          "shortest", "highest", "lowest",
                          "greatest", "finest", "brightest") \
-                    and _pl2 in ("a", "an"):
+                    and _pl2 in ("a", "an") and not (
+                        # round 49g: a best seller /
+                        # best-selling book is correct
+                        _low2 == "best" and _nl2 in (
+                            "seller", "sellers",
+                            "selling")):
                 issues.append(_issue(
                     tokens[i - 1][1], en, prev + " " + w,
                     "article", "en", ["the " + _low2],
@@ -28021,8 +28410,8 @@ def _bn_en_extra_issues(text, tokens):
                     "senior", "junior", "superior",
                     "inferior", "elder"):
                 _coll2 = "to"
-            elif _low2 == "than" and "prefer" in lows[
-                    max(0, i - 4):i]:
+            elif _low2 == "than" and _pl2 != "rather" \
+                    and "prefer" in lows[max(0, i - 4):i]:
                 _coll2 = "to"
             if _coll2:
                 issues.append(_issue(
@@ -28166,6 +28555,9 @@ def _bn_en_extra_issues(text, tokens):
                 # মন্তব্য করেছেন / লোকেরা বলেছেন /
                 # দর্শকরা দেখেছেন standard reporting.
                 "পাঠক", "লোক", "দর্শক", "শ্রোতা",
+                # 50u book cycle16: বুড়োরা/
+                # মুরব্বিরা গল্প করতেন standard.
+                "বুড়ো", "মুরব্বি",
                 "নেতা", "মানুষ", "বক্তা",
                 "অংশগ্রহণকারী")}
             # Round 38w (factory/government notice
@@ -28176,6 +28568,9 @@ def _bn_en_extra_issues(text, tokens):
             # flags (ছাত্ররা পড়ছেন -> পড়ছে, round 23e).
             _offhead5 = {_norm_bn(y) for y in (
                 "শ্রমিক", "কর্মচারী", "কর্মী", "সদস্য",
+                # 49a FP: মালিকেরা সিদ্ধান্ত নিলেন
+                # is factory/business standard.
+                "মালিক",
                 "ছাত্র", "ছাত্রী", "শিক্ষার্থী", "নাগরিক",
                 "যাত্রী", "রোগী", "কৃষক", "ব্যবসায়ী",
                 # Round 39a (newspaper register): জেলেরা
@@ -28227,7 +28622,16 @@ def _bn_en_extra_issues(text, tokens):
                             and (_nw5.endswith(
                                 _norm_bn("বেন"))
                                 or _nw5.endswith(
-                                    _norm_bn("েছেন"))))
+                                    _norm_bn("েছেন"))
+                                # 48y factory: respectful
+                                # past -লেন with official
+                                # group plural is notice/
+                                # newspaper standard
+                                # (শ্রমিকেরা যোগ দিলেন /
+                                # উপস্থিত ছিলেন); present
+                                # -ছেন still flags.
+                                or _nw5.endswith(
+                                    _norm_bn("লেন"))))
                    and _norm_bn(x) not in {
                        _norm_bn(y) for y in (
                            "তাঁরা", "যাঁরা", "এঁরা", "ওঁরা",
@@ -28570,7 +28974,10 @@ def _bn_en_extra_issues(text, tokens):
                                 "(on Friday)।"))
             if _low6 == "on" and _nl6 == "the" and \
                     _n26 in ("morning", "afternoon",
-                             "evening"):
+                             "evening") and not (
+                        i + 3 < len(lows)
+                        and lows[i + 3] in ("shift",
+                                            "of")):
                 issues.append(_issue(
                     st, en, w, "grammar", "en", ["in"],
                     severity="warning",
@@ -30121,7 +30528,13 @@ def _bn_en_extra_issues(text, tokens):
                 "ask","answer","explain","choose",
                 "decide","prepare","improve","build",
                 "create","manage","support","save",
-                "earn","win","pass","graduate"):
+                "earn","win","pass","graduate") and not (
+                _n(2) in ("play","study","sleep",
+                          "travel","change","return")
+                and _n(3) in ("", "today",
+                              "tomorrow","now",
+                              "tonight","here",
+                              "there","soon")):
             _swap(1, "to", "Ready to go বসে, "
                   "ready for go নয়।")
 
@@ -30956,6 +31369,7 @@ def _bn_en_extra_issues(text, tokens):
                        "was": "were"}[_n(3)],
                       "A total of people were বসে।")
             _notpl42w = (
+                "lots",
                 "news", "series", "species", "means",
                 "politics", "economics", "mathematics",
                 "physics", "measles", "headquarters",
@@ -30963,12 +31377,20 @@ def _bn_en_extra_issues(text, tokens):
                 "minutes", "weeks", "seconds", "miles",
                 "kilometres", "kilometers", "litres",
                 "liters", "grams", "kilograms")
-            if (low.endswith("s")
+            _oneof42w = any(
+                _k <= i and
+                _n(-_k) in ("one", "each", "either",
+                            "neither")
+                and "of" in [_n(-_j) for _j in
+                             range(1, _k)]
+                for _k in (2, 3, 4, 5))
+            if not _oneof42w and (
+                    (low.endswith("s")
                     and not low.endswith(("ss", "us", "is"))
                     and low not in _notpl42w
                     and len(low) > 3) or low in (
                     "people", "men", "women", "children",
-                    "feet", "teeth", "geese", "mice"):
+                    "feet", "teeth", "geese", "mice")):
                 if _n(1) == "of":
                     for _k in (2, 3, 4, 5):
                         _wk = _n(_k)
@@ -30993,7 +31415,35 @@ def _bn_en_extra_issues(text, tokens):
                             "twelve", "twenty", "thirty",
                             "forty", "fifty", "hundred",
                             "thousand", "many", "several",
-                            "few")):
+                            "few")) and not (
+                        # round 49y: singular head +
+                        # of + number + plural + is
+                        # (the connection of the two
+                        # cases is clear; the price of
+                        # two tickets was high) is
+                        # correct. A number/lot of
+                        # still flags.
+                        any(_n(-_k) == "of"
+                            and _n(-_k - 1)
+                            and not _n(-_k - 1).endswith(
+                                "s")
+                            and _n(-_k - 1) not in (
+                                "people", "men",
+                                "women", "children",
+                                "lot", "total")
+                            and not (
+                                _n(-_k - 1) == "number"
+                                and _n(-_k - 2) in (
+                                    "a", "an"))
+                            for _k in (2, 3, 4, 5))) and not (
+                        # round 49f: singular head +
+                        # prep + number + plural + was
+                        # (the order for two teas was
+                        # placed) is correct.
+                        i >= 3 and _n(-2) in (
+                            "for", "in", "on", "about",
+                            "of", "with") and _n(-3)
+                        and not _n(-3).endswith("s")):
                     _span(1, 1, _sg42w[_n(1)],
                           "Plural subject-এর সঙ্গে "
                           "have/are/were বসে।")
@@ -31539,7 +31989,20 @@ def _bn_en_extra_issues(text, tokens):
         if low in ("answered", "answers", "answer") \
                 and _n(1) == "to" and _n(2) in (
                 "the", "this", "that", "my", "his",
-                "her", "your"):
+                "her", "your") and _prev43a not in (
+                "the", "a", "an", "this", "that",
+                "wrong", "correct", "right", "his",
+                "her", "my", "your", "our", "their",
+                "no", "any", "each", "short", "long",
+                "written", "oral", "final", "given",
+                "best", "only", "same", "following",
+                "above", "below") and not (
+                low in ("answer", "answers")
+                and _n(3) in (
+                "question", "questions", "problem",
+                "problems", "letter", "prayer",
+                "prayers", "call", "name")):
+            # noun answer to the question stays (50q FP)
             _drop(1, "answer-এর পরে to বসে না।")
         if low in ("he", "she", "i", "we", "they") \
                 and _n(1) == "gave" and _n(2) in (
@@ -31886,7 +32349,19 @@ def _bn_en_extra_issues(text, tokens):
                  if i == 0 else low + " an",
                  low + " an early age হয়।")
         if low == "in" and _n(1) == "the" \
-                and _n(2) == "age" and _n(3) == "of":
+                and _n(2) == "age" and _n(3) == "of" \
+                and (_n(4).isdigit() or _n(4) in (
+                    # round 49g: in the age of steam/
+                    # the internet (era) stays clean
+                    "one", "two", "three", "four",
+                    "five", "six", "seven", "eight",
+                    "nine", "ten", "eleven", "twelve",
+                    "thirteen", "fourteen", "fifteen",
+                    "sixteen", "seventeen", "eighteen",
+                    "nineteen", "twenty", "thirty",
+                    "forty", "fifty", "sixty",
+                    "seventy", "eighty", "ninety",
+                    "hundred")):
             _one(0, "at", "at the age of হয়।")
         if low == "age" and _n(1) == "of" \
                 and _n(3) == "years":
@@ -32790,7 +33265,9 @@ def _bn_en_extra_issues(text, tokens):
             continue
         if low == "for" and _n(1) in (
                 "forgive", "help", "guide", "protect",
-                "bless", "heal", "save", "grant") and any(
+                "bless", "heal", "save", "grant") and _n(2) in (
+                "us", "me", "him", "her", "them", "you",
+                "our", "my", "his", "their", "the") and any(
                 _n(-k) in ("pray", "prays", "prayed",
                            "praying") for k in (1, 2, 3, 4)):
             _one(0, "to",
@@ -33121,12 +33598,9 @@ def _bn_en_extra_issues(text, tokens):
                 "about", "regarding", "on"):
             _one(1, "a question",
                  "have a question হয়।")
-        if low == "doubt" and _n(-1) in ("a", "one") \
-                and _n(1) in ("about", "regarding",
-                               "on") and _n(-2) in (
-                "have", "has", "had"):
-            _one(0, "question",
-                 "have a question হয়।")
+        # have a doubt about X is correct English;
+        # only missing-article have doubt is flagged
+        # above (48b FP fix, was warning on correct).
         if low == "in" and _n(1) in ("am", "pm") \
                 and any(ch.isdigit() for ch in
                         text[en:tokens[i+1][1]]):
@@ -33176,7 +33650,9 @@ def _bn_en_extra_issues(text, tokens):
                 and _n(-1) in (
                 "thousand", "hundred", "lakh", "crore",
                 "one", "two", "three", "four", "five",
-                "ten", "twenty", "fifty"):
+                "ten", "twenty", "fifty") \
+                and "worth" not in [_n(-k)
+                                     for k in range(2, 8)]:
             _one(1, "is" if _n(1) == "are" else "was",
                  "five thousand taka is হয়।")
         if low == "by" and _n(1) == "walk":
@@ -33614,6 +34090,10 @@ def _bn_en_extra_issues(text, tokens):
         if low in ("works", "lives", "teaches", "studies",
                    "serves", "stays", "work", "live",
                    "teach", "study", "serve", "stay") \
+                and _n(-1) not in (
+                    "must", "will", "should", "shall",
+                    "can", "could", "may", "might",
+                    "would", "to", "please", "") \
                 and _n(1) in ("here", "there", "in", "at") \
                 and "for" in words[i+1:i+6]:
             _j = words[i+1:i+6].index("for") + i + 1
@@ -34372,6 +34852,33 @@ class BnEnChecker:
                               and _norm_bn(
                                   i.suggestions[0])
                               != _norm_bn(i.word))]
+        # Round 50g FP fix: compound person/plural subject
+        # (I and my friend are, fish and chips are) is
+        # correct; drop are->is / were->was there. Each/
+        # every and abstract collectives (truth and
+        # honesty are -> is) still flag.
+        _kept50g = []
+        for x in issues:
+            _prev50g = [t for t in tokens
+                        if t[2] <= x.start][-4:]
+            _pl50g = [t[0].lower() for t in _prev50g]
+            if x.word.lower() in ("are", "were") \
+                    and x.suggestions in (["is"], ["was"]) \
+                    and "and" in _pl50g \
+                    and not {"each", "every"} & set(_pl50g) \
+                    and (set(_pl50g) & {
+                        "i", "you", "we", "they", "brother",
+                        "sister", "friend", "mother",
+                        "father", "husband", "wife", "son",
+                        "daughter", "man", "woman", "boy",
+                        "girl", "teacher", "student"}
+                        or (_pl50g
+                            and _pl50g[-1].endswith("s"))
+                        or any(t[0][:1].isupper()
+                               for t in _prev50g[1:])):
+                continue
+            _kept50g.append(x)
+        issues = _kept50g
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -36072,13 +36579,8 @@ def _teaching_23z_issues(text, tokens):
                               "weakness", "dizziness"):
             _one(0, low + " of",
                  "complained of pain হয়।")
-        if low in ("prescribed", "prescribe", "prescribes") \
-                and _n(1) in ("him", "her", "me", "them",
-                              "us") \
-                and _n(2) in ("some", "a", "an", "the",
-                              "antibiotics", "medicine",
-                              "tablets"):
-            _one(1, "", "prescribed some antibiotics হয়।")
+        # 50e FP fix: prescribed him/me some antibiotics
+        # is correct ditransitive English; do not flag.
         if low == "medicine" \
                 and _n(1) in ("before", "after") \
                 and _n(2) == "food":
@@ -36543,10 +37045,8 @@ def _teaching_23z_issues(text, tokens):
             _one(0, "Tonight" if w[:1].isupper()
                  else "tonight", "tonight হয়।")
             _one(1, "", "tonight হয়।")
-        if low == "market" and _n(-1) == "to" \
-                and _n(-2) in ("going", "go", "goes",
-                               "went", "come", "came"):
-            _one(0, "the market", "to the market হয়।")
+        # 48x FP fix: go/went to market is correct
+        # English; the old to-the-market rule removed.
         if low == "of" and _n(-1) == "teacher" \
                 and _n(1) in ("this", "the", "our") \
                 and _n(2) in ("school", "college",
@@ -36640,7 +37140,16 @@ def _teaching_23z_issues(text, tokens):
                 "holiday", "attendance", "safety",
                 "machine", "gate") \
                 and low in [x.lower()
-                             for x in words[:i]]:
+                             for x in words[:i]] \
+                and not any(
+                    ch in text[tokens[j][2]:
+                               tokens[i][1]]
+                    for j in range(i)
+                    if words[j].lower() == low
+                    for ch in ".!?"):
+            # 50c FP fix: repeat in a later
+            # sentence is fine (Legal notice: ...
+            # without further notice.)
             _one(0, "", "শেষে আবার নয়।")
 
     # --- round 44h SMALL: probe ~80 bn/en mostly caught
@@ -36828,8 +37337,19 @@ def _teaching_23z_issues(text, tokens):
                     "neither", "none") \
                 and "of" not in _lows44i[
                     max(0, i - 5):i - 1] \
+                and "with" not in _lows44i[
+                    max(0, i - 5):i - 1] \
                 and "well" not in _lows44i[
-                    max(0, i - 5):i - 1]:
+                    max(0, i - 5):i - 1] \
+                and not (
+                    # round 49f: singular head + prep
+                    # + the + plural + was/is (the
+                    # bill for the books was paid)
+                    # is correct; verb follows head.
+                    _n(-3) in ("for", "in", "on",
+                               "about")
+                    and _n(-4) and not _n(
+                        -4).endswith("s")):
             _one(0, {"is": "are", "was": "were",
                      "has": "have"}[low],
                  "বহুবচন কর্তার সঙ্গে are/were/have হয়।")
@@ -38517,10 +39037,28 @@ def _teaching_23z_issues(text, tokens):
             _one44v(_base44v[lw],
                     "confess/admit to + -ing হয়।")
         elif lw in _count44v and lp.endswith("ing") \
-                and len(lp) > 4 and lp2 not in (
+                and len(lp) > 4 and not (
+                    # round 49g: a best-selling book
+                    i >= 2 and "-" in text[
+                        tokens[i - 2][2]:
+                        tokens[i - 1][1]]) and lp2 not in (
                     "a", "an", "the", "this", "that",
                     "his", "her", "my", "their", "your",
-                    "our", "its") and nxt in (
+                    # 50v: a worth reading book is
+                    # reordered by 50v, not pluralised.
+                    "our", "its", "worth") and not (
+                    # round 49z: a heart touching
+                    # story is a compound adjective,
+                    # not -ing + object.
+                    i >= 3 and words[i - 3].lower() in (
+                        "a", "an", "the", "this",
+                        "that", "his", "her", "my",
+                        "their", "your", "our", "its")
+                    and lp2 in (
+                        "heart", "mind", "eye", "jaw",
+                        "thought", "life", "record",
+                        "ground", "breath", "soul")
+                    ) and nxt in (
                     "", "and", "but", "every", "daily",
                     "today", "yesterday", "now", "well",
                     "nicely", "beautifully"):
@@ -39376,7 +39914,44 @@ def _teaching_23z_issues(text, tokens):
                     lw == "there" and words[i - 3].lower()
                     != "where") and not (
                     lw != "there" and words[i - 3].lower()
-                    == "where"):
+                    == "where") and not (
+                    # 49a FP: complementiser that
+                    # (suggest/know/important that
+                    # he send it) is not a relative
+                    # pronoun; the object stays.
+                    words[i - 3].lower() == "that"
+                    and i >= 4 and words[i - 4].lower()
+                    in ("suggest", "suggests",
+                        "suggested", "request",
+                        "requests", "requested",
+                        "recommend", "recommends",
+                        "recommended", "demand",
+                        "demands", "demanded",
+                        "insist", "insists",
+                        "insisted", "propose",
+                        "proposes", "proposed",
+                        "important", "essential",
+                        "necessary", "vital",
+                        "crucial", "know", "knows",
+                        "knew", "say", "says",
+                        "said", "think", "thinks",
+                        "thought", "believe",
+                        "believes", "believed",
+                        "hope", "hopes", "hoped",
+                        "glad", "happy", "sure",
+                        "certain", "afraid",
+                        "aware", "remember",
+                        "forget", "feel", "feels",
+                        "felt", "see", "saw",
+                        "hear", "heard", "tell",
+                        "told", "ask", "asked",
+                        "wish", "decide", "decided",
+                        "agree", "agreed",
+                        "understand", "mean",
+                        "means", "show", "shows",
+                        "ensure", "check", "confirm",
+                        "note", "realise",
+                        "realize")):
             _one45d("", "relative clause-এ আবার pronoun "
                         "বসে না।")
         elif lw == "there" and i == len(tokens) - 1 \
@@ -41711,8 +42286,32 @@ def _teaching_23z_issues(text, tokens):
                     "Passive: be " + _part45u[lw] + ".")
         elif lw in ("is", "was") and lp in _plur45u \
                 and lp2 != "of" \
+                and not any(
+                    _low45u[_j45u] == "with" and _j45u
+                    and not _low45u[
+                        _j45u - 2 if _low45u[_j45u - 1] in (
+                            "along", "together")
+                        and _j45u >= 2 else _j45u - 1
+                    ].endswith("s")
+                    for _j45u in range(max(0, i - 4), i)) \
                 and not (lp2 == "the" and i > 2
-                         and _low45u[i - 3] == "of"):
+                         and _low45u[i - 3] == "of") \
+                and not (
+                    # round 49f: singular head + prep
+                    # + plural + is/was (the demand
+                    # for workers is high) is correct.
+                    lp2 in ("for", "in", "on", "about")
+                    and i >= 3 and not _low45u[
+                        i - 3].endswith("s")) \
+                and not (
+                    # round 49f: head + prep + the +
+                    # plural + is/was (a gift for the
+                    # children was bought) is correct.
+                    lp2 == "the" and i >= 4
+                    and _low45u[i - 3] in (
+                        "for", "in", "on", "about")
+                    and not _low45u[
+                        i - 4].endswith("s")):
             _one45u("are" if lw == "is" else "were",
                     "Plural subject takes are/were.")
         elif lp in ("will", "shall") \
@@ -42368,7 +42967,12 @@ def _teaching_23z_issues(text, tokens):
                                       "model", "board")
                          and _w46a(3) in (
                              "exam", "examination",
-                             "test"))):
+                             "test"))) and _w46a(3) not in (
+                    # round 50t FP: gave his exam
+                    # paper to the teacher stays
+                    "paper", "script", "copy") \
+                and _w46a(4) not in (
+                    "paper", "script", "copy"):
             _one46a(0, {"gave": "took", "give": "take",
                         "gives": "takes",
                         "giving": "taking"}[lw],
@@ -43314,7 +43918,7 @@ def _teaching_23z_issues(text, tokens):
                          "cleanliness; keep one.")
             elif pv in ("use", "using", "wear",
                         "wearing", "wears", "uses") \
-                    and lw in ("mask", "masks"):
+                    and lw == "mask":
                 _flag46i(i, "a " + lw,
                          "use/wear a mask.")
             elif pv == "outside" and lw == "home":
@@ -44113,8 +44717,6 @@ def _teaching_23z_issues(text, tokens):
                 _f(i, "the needful", "Say do the needful.")
             elif lw == "tomorrow" and i >= 2 and _lw[i-1] == "of" and _lw[i-2] in ("meeting","notice","programme","program"):
                 _f(i-1, "", "Say tomorrow's meeting, not the meeting of tomorrow.")
-            elif lw == "spirits" and i >= 3 and _lw[i-1] == "and" and _lw[i-2] == "health":
-                _f(i, "spirit", "The phrase is in good health and spirit.")
             elif lw == "self" and i >= 2 and _lw[i-1] == "good" and _lw[i-2] == "your":
                 _f(i-2, "you", "Your good self is archaic; say you.")
         elif lang == "bn":
@@ -45176,7 +45778,13 @@ def _teaching_23z_issues(text, tokens):
         pv = _lw[i-1] if i else ""
         if lang == "en":
             if lw == "to" and pv in ("answer", "answers",
-                    "answered", "answering") and (
+                    "answered", "answering") and not (
+                    # round 50t FP: noun the answer to
+                    # her question was... stays clean
+                    i >= 2 and _lw[i-2] in (
+                        "the", "a", "an", "this", "that",
+                        "my", "his", "her", "their",
+                        "our", "your")) and (
                     nx in _pers47d or (
                         nx in _det47b
                         and nx2 in _pers47d)):
@@ -45206,8 +45814,11 @@ def _teaching_23z_issues(text, tokens):
                          "Told me to go হয়; told "
                          "me go নয়।")
             elif lw in _tell47d and nx in _det47b \
+                    and nx != "that" \
                     and nx2 in _pers47d \
                     and nx3 in _base47d:
+                # 49a FP: request that you send
+                # is a that-clause, not det+noun.
                 _flag46t(i+3, "to " + nx3,
                          "Told the boy to go হয়।")
         elif lang == "bn" and i and (
@@ -45247,6 +45858,8086 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
+    # --- round 47f small: en transitive verb + stray
+    # to (approached/entered/followed/resembles to X
+    # -> drop to; noun approach to / purpose to+verb
+    # stays); bn home/body synonym dup pairs,
+    # তরীর in bn_extra (was spelling FP).
+    _bn_pairs47f = set()
+    for _a, _b in (
+            ("দরজা", "দ্বার"), ("জানালা", "বাতায়ন"),
+            ("নৌকা", "তরী"), ("গাড়ি", "যান"),
+            ("হাত", "বাহু"), ("মাথা", "শির"),
+            ("মন", "হৃদয়")):
+        _bn_pairs47f.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47f.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    _trans47f = {
+        "approach", "approaches", "approached",
+        "approaching", "enter", "enters", "entered",
+        "entering", "follow", "follows", "followed",
+        "following", "resemble", "resembles",
+        "resembled", "resembling"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "to" and pv in _trans47f and not (
+                    pv == "approach" and pv2 in (
+                        "his", "her", "their", "my",
+                        "our", "your", "the", "a",
+                        "an", "this", "that", "new",
+                        "different", "best", "same",
+                        "direct", "fresh", "right",
+                        "wrong", "good", "better")) \
+                    and nx in (
+                    "the", "a", "an", "this", "that",
+                    "these", "those", "my", "his",
+                    "her", "their", "our", "your",
+                    "me", "him", "them", "us", "it",
+                    "its"):
+                _flag46t(i, "",
+                         "Approached the teacher হয়; "
+                         "approached to নয়।")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47f:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47g RELIGIOUS cycle11 big-writing:
+    # en worship to God->worship God, the God->God
+    # (the God of Abraham / God particle stays),
+    # was about on->about; bn religious synonym
+    # dup pairs.
+    _bn_pairs47g = set()
+    for _a, _b in (
+            ("আল্লাহ", "খোদা"), ("নামাজ", "সালাত"),
+            ("রোজা", "সিয়াম"), ("দোয়া", "প্রার্থনা"),
+            ("গুনাহ", "পাপ"), ("জান্নাত", "বেহেশত"),
+            ("জাহান্নাম", "দোজখ"),
+            ("ইবাদত", "উপাসনা"), ("ধর্ম", "দ্বীন"),
+            ("নবী", "পয়গম্বর")):
+        _bn_pairs47g.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47g.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "to" and pv in (
+                    "worship", "worships",
+                    "worshipped", "worshiped",
+                    "worshipping", "worshiping") \
+                    and nx in ("god", "allah",
+                               "him", "her"):
+                _flag46t(i, "",
+                         "Worship God হয়; "
+                         "worship to নয়।")
+            elif lw == "the" and i+1 < len(words) \
+                    and words[i+1] == "God" \
+                    and nx2 not in (
+                        "of", "particle",
+                        "delusion"):
+                _flag46t(i, "",
+                         "God-এর আগে the বসে না।")
+            elif lw == "about" and nx == "on" \
+                    and pv in ("was", "is", "were",
+                               "are", "been"):
+                _flag46t(i+1, "",
+                         "Was about patience হয়; "
+                         "about on নয়।")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47g:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47h small: en verb request for->request
+    # (noun a/the request for stays), attended to the
+    # meeting->attended the meeting (attend to the
+    # patient/needs stays); bn synonym dup pairs,
+    # সমর in bn_extra (was spelling FP).
+    _bn_pairs47h = set()
+    for _a, _b in (
+            ("রাজা", "নৃপতি"), ("সৈন্য", "সেনা"),
+            ("যুদ্ধ", "সমর"),
+            ("বিদ্যালয়", "পাঠশালা"),
+            ("কলম", "লেখনী"), ("সেতু", "পুল")):
+        _bn_pairs47h.add((_strip47c(_norm_bn(_a)),
+                          _strip47c(_norm_bn(_b))))
+        _bn_pairs47h.add((_strip47c(_norm_bn(_b)),
+                          _strip47c(_norm_bn(_a))))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "for" and pv in (
+                    "request", "requests", "requested",
+                    "requesting") and pv2 not in (
+                    "a", "an", "the", "this", "that",
+                    "his", "her", "their", "my", "our",
+                    "your", "its", "each", "every",
+                    "any", "no", "one", "formal",
+                    "written", "special", "are", "is",
+                    "was", "were", "be", "been",
+                    "being"):
+                _flag46t(i, "",
+                         "Request leave হয়; "
+                         "request for নয়।")
+            elif lw == "to" and pv in (
+                    "attend", "attends", "attended",
+                    "attending") and nx in (
+                    "the", "a", "an", "this", "that") \
+                    and nx2 in (
+                    "meeting", "class", "lecture",
+                    "seminar", "conference", "session",
+                    "workshop", "ceremony", "function",
+                    "school", "college", "university"):
+                _flag46t(i, "",
+                         "Attended the meeting হয়; "
+                         "attended to নয়।")
+        elif lang == "bn" and i and (
+                _strip47c(_bnw[i-1]),
+                _strip47c(_bnw[i])) in _bn_pairs47h:
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47i factory cycle12 big-writing: en
+    # in the night/day shift->on (in the night shift
+    # pattern stays); bn factory synonym dup pairs.
+    _bn_pairs47i = set()
+    for _a, _b in (
+            ("কারখানা", "ফ্যাক্টরি"), ("বেতন", "মজুরি"),
+            ("হাজিরা", "উপস্থিতি"), ("ছুটি", "অবকাশ"),
+            ("মেশিন", "যন্ত্র"),
+            ("নিরাপত্তা", "সুরক্ষা")):
+        _bn_pairs47i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47i.add((_norm_bn(_b), _norm_bn(_a)))
+
+    def _forms47i(w):
+        _out = {w}
+        _cur = {w}
+        for _ in range(2):
+            _nxt = set()
+            for _x in _cur:
+                for _s in ("দের", "এর", "তে", "কে",
+                           "য়", "র", "ে"):
+                    _ns = _norm_bn(_s)
+                    if _x.endswith(_ns) and \
+                            len(_x) > len(_ns) + 1:
+                        _nxt.add(_x[:-len(_ns)])
+            _out |= _nxt
+            _cur = _nxt
+        return _out
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and nx == "the" and nx2 in (
+                    "night", "day", "morning",
+                    "evening") and nx3 == "shift" and (
+                    i+4 >= len(words) or _lw[i+4] in (
+                        "at", "from", "for", "and",
+                        "but", "today", "tomorrow",
+                        "yesterday")):
+                _flag46t(i, "on",
+                         "On the night shift হয়; "
+                         "in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47i
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47j small: en avail of->avail yourself
+    # of (reflexive needed; avail yourself/himself of
+    # stays); bn synonym dup pairs; আনন/বক্ষ/আলয় in
+    # bn_extra (were spelling FP). FP fixes above:
+    # good/bad in bed/health/faith, those who are.
+    _bn_pairs47j = set()
+    for _a, _b in (
+            ("বাতাস", "সমীরণ"), ("চোখ", "লোচন"),
+            ("শত্রু", "রিপু"), ("পথ", "সড়ক"),
+            ("নদী", "সরিতা"), ("পাহাড়", "গিরি"),
+            ("পাখি", "বিহগ")):
+        _bn_pairs47j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47j.add((_norm_bn(_b), _norm_bn(_a)))
+    _avail47j = {"avail": "avail yourself",
+                 "avails": "avails himself",
+                 "availed": "availed himself",
+                 "availing": "availing himself"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in _avail47j and nx == "of" and pv != "no":
+                _flag46t(i, _avail47j[lw],
+                         "Avail yourself of হয়; "
+                         "শুধু avail of নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47j
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47k office cycle12 big-writing: en
+    # transferred at/in the office->to (posted at,
+    # transferred at his request stays), in/with
+    # reference with->to, chaired/presided under->
+    # by / over by (held under chairmanship stays),
+    # leave sanctioned to person->for (sanctioned
+    # to be paid stays); bn office synonym dup
+    # pairs (idiomatic আদেশ-নির্দেশ, দায়িত্ব-কর্তব্য
+    # excluded).
+    _bn_pairs47k = set()
+    for _a, _b in (
+            ("অফিস", "কার্যালয়"),
+            ("দরখাস্ত", "আবেদন"),
+            ("নোটিশ", "বিজ্ঞপ্তি"),
+            ("চিঠি", "পত্র"),
+            ("প্রতিবেদন", "রিপোর্ট"),
+            ("সভা", "মিটিং"),
+            ("বদলি", "স্থানান্তর"),
+            ("টেন্ডার", "দরপত্র"),
+            ("কর্মকর্তা", "অফিসার"),
+            ("কর্মচারী", "স্টাফ"),
+            ("নথি", "ফাইল"),
+            ("তারিখ", "দিনাঙ্ক")):
+        _bn_pairs47k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47k.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw in ("at", "in") and pv in (
+                    "transferred", "transfer") and (
+                    (nx in ("the", "this", "that") and any(
+                        x in ("office", "branch",
+                              "department", "section",
+                              "division", "unit",
+                              "headquarters")
+                        for x in _lw[i+1:i+5]))
+                    or (i+1 < len(words)
+                        and words[i+1][:1].isupper()
+                        and nx not in (
+                            "january", "february",
+                            "march", "april", "may",
+                            "june", "july", "august",
+                            "september", "october",
+                            "november", "december",
+                            "monday", "tuesday",
+                            "wednesday", "thursday",
+                            "friday", "saturday",
+                            "sunday"))):
+                _flag46t(i, "to",
+                         "Transferred to the office "
+                         "হয়; at/in নয়।")
+            elif lw == "with" and pv == "reference" \
+                    and pv2 in ("in", "with"):
+                _flag46t(i, "to",
+                         "In reference to হয়; "
+                         "reference with নয়।")
+            elif lw == "under" and pv == "chaired":
+                _flag46t(i, "by",
+                         "Chaired by হয়; "
+                         "chaired under নয়।")
+            elif lw == "under" and pv == "presided":
+                _flag46t(i, "over by",
+                         "Presided over by হয়; "
+                         "presided under নয়।")
+            elif lw == "to" and pv == "sanctioned" \
+                    and (nx in ("him", "her", "them",
+                                "me", "us", "you")
+                         or (nx == "the" and nx2 in (
+                             "officer", "employee",
+                             "applicant", "staff",
+                             "clerk", "teacher"))):
+                _flag46t(i, "for",
+                         "Leave sanctioned for him "
+                         "হয়; sanctioned to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47k
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47l small: en each/every + singular
+    # noun + have/are/were->has/is/was (each other,
+    # plural noun stays), asked that + wh-word->
+    # drop that (asked that the door be closed
+    # stays), annoyed against + person->with,
+    # envious from->of; bn education synonym dup
+    # pairs.
+    _bn_pairs47l = set()
+    for _a, _b in (
+            ("বিদ্যা", "জ্ঞান"), ("পরীক্ষা", "টেস্ট"),
+            ("ফলাফল", "রেজাল্ট"), ("শ্রেণি", "ক্লাস"),
+            ("প্রশ্ন", "জিজ্ঞাসা"), ("উত্তর", "জবাব"),
+            ("ছাত্র", "শিক্ষার্থী"), ("বই", "পুস্তক")):
+        _bn_pairs47l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47l.add((_norm_bn(_b), _norm_bn(_a)))
+    _each47l = {"have": "has", "are": "is",
+                "were": "was"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw in _each47l and pv2 in (
+                    "each", "every") and pv not in (
+                    "other", "of") and pv.isalpha() \
+                    and not pv.endswith("s"):
+                _flag46t(i, _each47l[lw],
+                         "Each/every-এর পর singular "
+                         "verb হয়; has/is/was বসবে।")
+            elif lw == "that" and pv in (
+                    "asked", "ask", "asks") and nx in (
+                    "where", "when", "why", "how",
+                    "who", "what", "which", "whose",
+                    "whom"):
+                _flag46t(i, "",
+                         "Asked where হয়; "
+                         "asked that where নয়।")
+            elif lw == "against" and pv == "annoyed" \
+                    and nx in ("him", "her", "me",
+                               "us", "them", "you"):
+                _flag46t(i, "with",
+                         "Annoyed with him হয়; "
+                         "annoyed against নয়।")
+            elif lw == "from" and pv == "envious":
+                _flag46t(i, "of",
+                         "Envious of হয়; "
+                         "envious from নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47l
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47m business cycle12: en reply
+    # back->reply, comprising of->comprising
+    # (comprised of stays), inclusive/exclusive
+    # with->of, placed an order to person->with
+    # (gave an order to him stays); bn business
+    # synonym dup pairs (idiomatic byabsa-banijjo
+    # excluded).
+    _bn_pairs47m = set()
+    for _a, _b in (
+            ("পণ্য", "মালামাল"), ("লাভ", "মুনাফা"),
+            ("ক্ষতি", "লোকসান"), ("ক্রয়", "কেনা"),
+            ("বিক্রয়", "বেচা"), ("ক্রেতা", "খরিদদার"),
+            ("দোকান", "বিপণি"), ("সরবরাহ", "যোগান")):
+        _bn_pairs47m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47m.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        if lang == "en":
+            if lw == "back" and pv in (
+                    "reply", "replied", "replies",
+                    "replying"):
+                _flag46t(i, "",
+                         "Reply মানেই উত্তর ফেরত; "
+                         "reply back নয়।")
+            elif lw == "of" and pv == "comprising":
+                _flag46t(i, "",
+                         "Comprising VAT হয়; "
+                         "comprising of নয় "
+                         "(comprised of ঠিক)।")
+            elif lw == "with" and pv in (
+                    "inclusive", "exclusive"):
+                _flag46t(i, "of",
+                         "Inclusive/exclusive of "
+                         "হয়; with নয়।")
+            elif lw == "to" and pv == "order" \
+                    and pv2 in ("an", "the", "a") \
+                    and pv3 in ("placed", "place",
+                                "places", "placing") \
+                    and nx in ("you", "him", "her",
+                               "them", "us", "me"):
+                _flag46t(i, "with",
+                         "Placed an order with "
+                         "you হয়; order to you নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47m
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47n small: en redundant pairs
+    # sufficient enough / enough sufficient,
+    # same alike / alike same, equally same /
+    # equally as..as, many numerous, less fewer,
+    # more additional (idiomatic each-and-every,
+    # first-and-foremost, null-and-void stay);
+    # bn synonym dup pairs.
+    _bn_pairs47n = set()
+    for _a, _b in (
+            ("ঘর", "গৃহ"), ("গন্ধ", "সুবাস"),
+            ("স্বাদ", "আস্বাদ"), ("রঙ", "বর্ণ"),
+            ("আকার", "আকৃতি"), ("শক্তি", "বল")):
+        _bn_pairs47n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47n.add((_norm_bn(_b), _norm_bn(_a)))
+    _dup47n = {
+        ("sufficient", "enough"), ("enough", "sufficient"),
+        ("same", "alike"), ("alike", "same"),
+        ("many", "numerous"), ("numerous", "many"),
+        ("less", "fewer"), ("more", "additional")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if (pv, lw) in _dup47n:
+                _flag46t(i, "",
+                         "একই অর্থ আবার বলা হয়েছে; "
+                         "একটি রাখুন।")
+            elif lw == "equally" and nx in (
+                    "same", "as"):
+                _flag46t(i, "",
+                         "Equally same/as নয়; "
+                         "the same / as..as হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47n
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47o education cycle12 big-writing:
+    # en promoted in/into class/grade -> to
+    # (promoted in January / in rank stays);
+    # bn education synonym dup pairs.
+    _bn_pairs47o = set()
+    for _a, _b in (
+            ("বিদ্যালয়", "স্কুল"),
+            ("মহাবিদ্যালয়", "কলেজ"),
+            ("অধ্যক্ষ", "প্রিন্সিপাল"),
+            ("সনদ", "সার্টিফিকেট"),
+            ("পাঠ্যক্রম", "সিলেবাস"),
+            ("বৃত্তি", "স্কলারশিপ"),
+            ("অধ্যাপক", "প্রফেসর")):
+        _bn_pairs47o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47o.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if pv == "promoted" and lw in (
+                    "in", "into") and nx in (
+                    "class", "grade", "standard"):
+                _flag46t(i, "to",
+                         "Promoted in/into class নয়; "
+                         "promoted to class হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47o
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47p small: en until-unless,
+    # half/most of + uncountable + are/were,
+    # numeral first/last order, man-of-word
+    # idioms, picture in the wall, at present
+    # time, in nowadays; bn synonym dup pairs
+    # (idiomatic sohoj-sorol/bhul-truti stay).
+    _bn_pairs47p = set()
+    for _a, _b in (
+            ("সঠিক", "ঠিক"), ("সব", "সকল"),
+            ("অনেক", "প্রচুর"), ("বেশি", "অধিক"),
+            ("নতুন", "নবীন"), ("পুরনো", "প্রাচীন"),
+            ("বড়", "বিশাল")):
+        _bn_pairs47p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47p.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc47p = {"work", "water", "money", "time",
+               "information", "food", "land", "rice",
+               "milk", "sugar", "traffic", "furniture",
+               "equipment", "knowledge", "progress"}
+    _num47p = {"two", "three", "four", "five",
+               "six", "seven", "eight", "nine", "ten"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "until" and (nx == "unless"
+                                  or pv == "unless"):
+                _flag46t(i, "",
+                         "Until unless নয়; "
+                         "শুধু unless হয়।")
+            elif lw in ("half", "most") and nx == "of" \
+                    and nx2 == "the" and nx3 in _unc47p \
+                    and i+4 < len(words) and \
+                    _lw[i+4] in ("are", "were"):
+                _flag46t(i+4,
+                         "is" if _lw[i+4] == "are"
+                         else "was",
+                         "Half/most of the + "
+                         "uncountable-এ is/was হয়।")
+            elif lw in _num47p and nx in (
+                    "first", "last"):
+                _flag46t(i, nx + " " + lw,
+                         "Two first নয়; "
+                         "first two হয়।")
+            elif lw == "words" and (
+                    (pv in ("his", "her", "my",
+                            "your", "their")
+                     and pv2 in ("kept", "keep",
+                                 "keeps", "broke",
+                                 "break", "breaks"))
+                    or (pv in ("his", "her", "my",
+                               "your", "their")
+                        and pv2 == "to"
+                        and pv3 == "true")):
+                _flag46t(i, "word",
+                         "Kept/true to his word হয়; "
+                         "words নয়।")
+            elif lw == "a" and pv == "of" and \
+                    pv2 == "man" and nx == "word":
+                _flag46t(i, "his",
+                         "Man of his word হয়; "
+                         "of a word নয়।")
+            elif lw == "in" and nx == "the" and \
+                    nx2 == "wall" and pv in (
+                    "is", "are", "was", "were",
+                    "hangs", "hanging") and pv2 in (
+                    "picture", "photo", "photograph",
+                    "painting", "poster", "clock",
+                    "mirror", "portrait"):
+                _flag46t(i, "on",
+                         "Picture on the wall হয়; "
+                         "in নয়।")
+            elif lw == "time" and pv == "present" \
+                    and pv2 == "at":
+                _flag46t(i, "",
+                         "At present হয়; "
+                         "at present time নয়।")
+            elif lw == "in" and nx == "nowadays":
+                _flag46t(i, "",
+                         "Nowadays হয়; "
+                         "in nowadays নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47p
+                for _x in _forms47i(_bnw[i-1])
+                for _y in _forms47i(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47q newspaper cycle12: en death
+    # toll raised->rose, critically injured
+    # condition->critical condition, produced
+    # to the court->before; bn newspaper
+    # synonym dup pairs.
+    _bn_pairs47q = set()
+    for _a, _b in (
+            ("সাংবাদিক", "সংবাদদাতা"),
+            ("সম্পাদক", "এডিটর"),
+            ("শিরোনাম", "হেডলাইন"),
+            ("সাক্ষাৎকার", "ইন্টারভিউ"),
+            ("দুর্ঘটনা", "অ্যাক্সিডেন্ট"),
+            ("আহত", "জখম"),
+            ("পাঠক", "পড়ুয়া")):
+        _bn_pairs47q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47q.add((_norm_bn(_b), _norm_bn(_a)))
+    def _forms47q(w):
+        _out = _forms47i(w)
+        for _s in ("টি", "টা", "খানা", "গুলো", "গুলি",
+                   "গণ", "দের", "রা"):
+            _ns = _norm_bn(_s)
+            if w.endswith(_ns) and len(w) > len(_ns) + 1:
+                _out |= _forms47i(w[:-len(_ns)])
+        return _out
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        if lang == "en":
+            if lw == "raised" and pv == "toll":
+                _flag46t(i, "rose",
+                         "Death toll rose হয়; "
+                         "raised নয়।")
+            elif lw == "critically" and nx == "injured" \
+                    and nx2 == "condition":
+                _flag46t(i, "critical",
+                         "Critical condition হয়।")
+                _flag46t(i+1, "",
+                         "Critical condition হয়; "
+                         "injured লাগে না।")
+            elif lw == "to" and pv == "produced" \
+                    and nx == "the" and nx2 in (
+                    "court", "magistrate"):
+                _flag46t(i, "before",
+                         "Produced before the court "
+                         "হয়; to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47r small: bn synonym dup pairs
+    # (mati-bhumi/bikal-aporahno, suffix-stripped).
+    _bn_pairs47r = set()
+    for _a, _b in (("মাটি", "ভূমি"),
+                   ("বিকাল", "অপরাহ্ণ")):
+        _bn_pairs47r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47s book cycle12: en dedicated
+    # for + person -> to (dedicated for use
+    # stays), staged/performed on the
+    # theatre/hall -> at (on stage stays);
+    # bn book synonym dup pairs.
+    _bn_pairs47s = set()
+    for _a, _b in (
+            ("লেখক", "রাইটার"), ("অধ্যায়", "চ্যাপ্টার"),
+            ("প্রকাশক", "পাবলিশার"), ("কবি", "পোয়েট"),
+            ("নাটক", "ড্রামা"), ("উপন্যাস", "নভেল"),
+            ("গল্প", "স্টোরি"), ("কবিতা", "পোয়েম")):
+        _bn_pairs47s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "for" and pv == "dedicated" \
+                    and nx in ("children", "him", "her",
+                               "them", "us", "me", "you",
+                               "mother", "father",
+                               "students", "readers"):
+                _flag46t(i, "to",
+                         "Dedicated to children হয়; "
+                         "dedicated for নয়।")
+            elif lw == "on" and pv in (
+                    "staged", "performed") \
+                    and nx == "the" and nx2 in (
+                    "theatre", "theater", "hall"):
+                _flag46t(i, "at",
+                         "Staged at the theatre হয়; "
+                         "on the theatre নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47t small: en gerund after
+    # prepositional phrases (instead of go,
+    # in spite of work hard, on the point of
+    # leave, in the habit of smoke, with a
+    # view to help, objection/averse/addicted/
+    # resigned to + base -> -ing; noun objects
+    # stay); bn nature synonym dup pairs.
+    _bn_pairs47t = set()
+    for _a, _b in (
+            ("নদী", "রিভার"), ("পাহাড়", "মাউন্টেন"),
+            ("চাঁদ", "মুন"), ("সূর্য", "সান"),
+            ("বৃষ্টি", "রেইন"), ("হাওয়া", "উইন্ড"),
+            ("আগুন", "ফায়ার"), ("পানি", "ওয়াটার")):
+        _bn_pairs47t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47t.add((_norm_bn(_b), _norm_bn(_a)))
+    _verbs47t = (set(EN_VERBS) | {
+        "smoke", "drink", "sleep", "study", "talk",
+        "meet", "steal", "reply", "act", "die",
+        "lie", "tie", "stay", "spend", "cry",
+        "wait", "pay", "say", "buy", "bring"}) - {
+        "work", "change", "rest", "play", "help",
+        "love", "hope", "answer", "call", "visit",
+        "travel", "use", "need", "want", "like",
+        "open", "close", "free", "clean", "dry",
+        "warm", "cool", "right", "wrong", "present",
+        "absent", "ready", "sorry", "sure", "able"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        pv4 = _lw[i-4] if i >= 4 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en" and not (
+                lw == "rain"
+                and nx not in (
+                    "the", "a", "an", "my", "his",
+                    "her", "their", "our", "your",
+                    "me", "him", "them", "us",
+                    "you", "it", "english", "bangla",
+                    "bengali", "math", "science")) and (
+                lw in _verbs47t
+                or (lw == "help" and pv == "to")
+                or (lw in ("work", "play", "travel",
+                           "rest")
+                    and nx in ("hard", "early", "late",
+                               "fast", "well", "alone",
+                               "together", "outside"))):
+            _prep47t = (
+                (pv == "of" and pv2 in (
+                    "instead", "point", "habit"))
+                or (pv == "of" and pv2 == "spite"
+                    and pv3 == "in")
+                or (pv == "to" and pv2 == "view"
+                    and pv3 == "a" and pv4 == "with")
+                or (pv == "to" and pv2 in (
+                    "objection", "averse", "addicted",
+                    "resigned")))
+            if _prep47t:
+                _flag46t(i, _en_ing(lw),
+                         "Preposition-এর পর verb-এর "
+                         "-ing রূপ হয়; যেমন instead "
+                         "of going।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47u legal cycle12: en released
+    # on the bail -> on bail (bail bond stays),
+    # sued against person -> sued person,
+    # court ordered for his release -> ordered
+    # his release (ordered for lunch stays),
+    # complaint lodged to the police -> with;
+    # bn legal synonym dup pairs.
+    _bn_pairs47u = set()
+    for _a, _b in (
+            ("আদালত", "কোর্ট"), ("উকিল", "অ্যাডভোকেট"),
+            ("মামলা", "কেস"), ("সাক্ষী", "উইটনেস"),
+            ("চুক্তি", "অ্যাগ্রিমেন্ট"),
+            ("হলফনামা", "অ্যাফিডেভিট"),
+            ("জামিন", "বেইল"), ("অপরাধ", "ক্রাইম")):
+        _bn_pairs47u.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47u.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "the" and pv == "on" \
+                    and nx == "bail" and nx2 not in (
+                    "bond", "amount", "money"):
+                _flag46t(i, "",
+                         "Released on bail হয়; "
+                         "on the bail নয়।")
+            elif lw == "against" and pv in (
+                    "sue", "sued", "sues", "suing") and nx:
+                _flag46t(i, "",
+                         "Sued his partner হয়; "
+                         "sued against নয়।")
+            elif lw == "for" and pv == "ordered" \
+                    and nx in ("his", "her", "their",
+                               "the") and nx2 in (
+                    "release", "compensation",
+                    "payment", "arrest", "removal",
+                    "restoration"):
+                _flag46t(i, "",
+                         "Ordered his release হয়; "
+                         "ordered for নয়।")
+            elif lw == "to" and nx in (
+                    "the", "police") and (
+                    pv == "lodged"
+                    or (pv == "complaint"
+                        and pv3 == "lodged")):
+                _flag46t(i, "at" if (nx2 == "police"
+                         and nx3 == "station") or (
+                         nx == "police" and nx2
+                         == "station") else "with",
+                         "Complaint lodged with the "
+                         "police হয়; to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47v small: en blame/forgive to
+    # person -> drop to, introduce with ->
+    # to, acquainted to -> with, known with
+    # everyone -> to, loyal/faithful for ->
+    # to (duration stays), kind with ->
+    # to, close with place -> to (close
+    # with friend stays), be present to
+    # meeting -> at, abstain to -> from
+    # -ing, insist/persist on to -> on
+    # -ing, be bent/intent to -> on -ing,
+    # comprises from -> drop, composed
+    # with material -> of, associated to
+    # -> with, occupied to -> with,
+    # absorbed to -ing -> in; bn loanword
+    # synonym dup pairs.
+    _bn_pairs47v = set()
+    for _a, _b in (
+            ("সময়", "টাইম"), ("বাজার", "মার্কেট"),
+            ("রাস্তা", "রোড"), ("গাড়ি", "কার"),
+            ("হাসপাতাল", "হসপিটাল"),
+            ("খাবার", "ফুড"), ("বাড়ি", "হোম"),
+            ("দোকান", "শপ")):
+        _bn_pairs47v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47v.add((_norm_bn(_b), _norm_bn(_a)))
+    _verbs47v = set(EN_VERBS) | {
+        "vote", "smoke", "drink", "sleep",
+        "study", "talk", "meet", "reply",
+        "act", "die", "lie", "tie", "stay",
+        "spend", "cry", "wait", "pay", "say",
+        "buy", "bring", "work", "play"}
+    _pron47v = ("him", "her", "them", "me", "us",
+                "you", "his", "their", "my",
+                "your", "our", "the", "himself",
+                "herself", "myself", "themselves",
+                "yourself", "ourselves")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "to" and pv in (
+                    "blame", "blamed", "blames",
+                    "forgive", "forgave", "forgives",
+                    "forgiven") and nx in _pron47v:
+                _flag46t(i, "",
+                         "Blamed him / forgave his "
+                         "brother হয়; to নয়।")
+            elif lw == "with" and pv in _pron47v \
+                    and pv2 in (
+                    "introduce", "introduced",
+                    "introduces", "introducing"):
+                _flag46t(i, "to",
+                         "Introduce me to him হয়; "
+                         "with নয়।")
+            elif lw == "to" and pv == "acquainted":
+                _flag46t(i, "with",
+                         "Acquainted with হয়; "
+                         "to নয়।")
+            elif lw == "with" and pv == "known" \
+                    and nx in (
+                    "everyone", "everybody",
+                    "people", "him", "her", "them",
+                    "us", "me", "you", "all"):
+                _flag46t(i, "to",
+                         "Known to everyone হয়; "
+                         "with নয়।")
+            elif lw == "for" and pv in (
+                    "loyal", "faithful") and (
+                    nx in ("his", "her", "their",
+                           "its", "my", "your",
+                           "our")
+                    or (nx == "the" and nx2 not in (
+                        "rest", "last", "past",
+                        "first", "next", "whole",
+                        "entire", "years", "months",
+                        "days", "life"))):
+                _flag46t(i, "to",
+                         "Loyal/faithful to হয়; "
+                         "for নয়।")
+            elif lw == "with" and pv == "kind" \
+                    and (nx in (
+                        "him", "her", "them", "us",
+                        "me", "you", "animals",
+                        "children", "people",
+                        "everyone", "everybody",
+                        "students", "workers")
+                    or (nx == "the" and nx2 in (
+                        "children", "animals",
+                        "poor", "elderly",
+                        "students", "workers",
+                        "people"))):
+                _flag46t(i, "to",
+                         "Kind to animals হয়; "
+                         "with নয়।")
+            elif lw == "with" and pv == "close" \
+                    and nx in ("the", "this",
+                               "that") and nx2 in (
+                    "school", "office", "market",
+                    "station", "hospital", "road",
+                    "river", "city", "village",
+                    "shop", "bank", "mosque",
+                    "college", "university"):
+                _flag46t(i, "to",
+                         "Close to the school হয়; "
+                         "with নয়।")
+            elif lw == "to" and pv == "present" \
+                    and pv2 in _be46t and nx in (
+                    "the", "this", "that"):
+                _flag46t(i, "at",
+                         "Was present at the "
+                         "meeting হয়; to নয়।")
+            elif lw == "to" and pv in (
+                    "abstain", "abstained",
+                    "abstains") and nx in _verbs47v:
+                _flag46t(i, "from",
+                         "Abstained from voting "
+                         "হয়; to নয়।")
+                _flag46t(i+1, _en_ing(nx),
+                         "Abstained from voting "
+                         "হয়; to নয়।")
+            elif lw == "to" and pv == "on" \
+                    and pv2 in (
+                    "insist", "insisted",
+                    "insists", "persist",
+                    "persisted", "persists") \
+                    and nx in _verbs47v:
+                _flag46t(i, "",
+                         "Insisted on going হয়; "
+                         "on to নয়।")
+                _flag46t(i+1, _en_ing(nx),
+                         "Insisted on going হয়; "
+                         "on to নয়।")
+            elif lw == "to" and pv in (
+                    "bent", "intent") \
+                    and pv2 in _be46t and nx in (
+                    "win", "succeed", "destroy",
+                    "ruin", "finish", "complete",
+                    "prove", "achieve", "harm",
+                    "kill", "escape", "help"):
+                _flag46t(i, "on",
+                         "Bent/intent on winning "
+                         "হয়; to নয়।")
+                _flag46t(i+1, _en_ing(nx),
+                         "Bent/intent on winning "
+                         "হয়; to নয়।")
+            elif lw == "from" and pv in (
+                    "comprises", "comprise",
+                    "comprised"):
+                _flag46t(i, "",
+                         "Comprises three parts "
+                         "হয়; from নয়।")
+            elif lw == "with" and pv == "composed" \
+                    and nx in (
+                    "wood", "metal", "plastic",
+                    "glass", "iron", "steel",
+                    "stone", "paper", "cloth",
+                    "bamboo", "leather", "gold", "brick",
+                    "concrete", "cement", "sand",
+                    "silver"):
+                _flag46t(i, "of",
+                         "Composed of wood হয়; "
+                         "with নয়।")
+            elif lw == "to" and pv == "associated":
+                _flag46t(i, "with",
+                         "Associated with হয়; "
+                         "to নয়।")
+            elif lw == "to" and pv == "occupied" \
+                    and nx not in (
+                    "capacity", "full", "the"):
+                _flag46t(i, "with",
+                         "Occupied with work হয়; "
+                         "to নয়।")
+            elif lw == "to" and pv == "absorbed" \
+                    and nx.endswith("ing"):
+                _flag46t(i, "in",
+                         "Absorbed in reading হয়; "
+                         "to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47v
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47w medical cycle12 big-writing:
+    # en died by disease/accident -> of/in,
+    # positive of disease -> for, in coma/
+    # ventilation -> in a coma / on a
+    # ventilator, operation of body part ->
+    # on, taking/took treatment -> receiving/
+    # received, patient senseless ->
+    # unconscious; bn medical synonym dup
+    # pairs. Correct medical notices stay
+    # clean (died by drowning/suicide, in
+    # hospital, operation of the hospital).
+    _bn_pairs47w = set()
+    for _a, _b in (
+            ("রোগী", "পেশেন্ট"), ("ওষুধ", "মেডিসিন"),
+            ("জ্বর", "ফিভার"), ("ব্যথা", "পেইন"),
+            ("রক্ত", "ব্লাড"), ("চিকিৎসা", "ট্রিটমেন্ট"),
+            ("সেবিকা", "নার্স"),
+            ("অস্ত্রোপচার", "অপারেশন")):
+        _bn_pairs47w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47w.add((_norm_bn(_b), _norm_bn(_a)))
+    _diseases47w = (
+        "fever", "cancer", "dengue", "malaria",
+        "cholera", "diarrhoea", "diarrhea",
+        "pneumonia", "tuberculosis", "hepatitis",
+        "jaundice", "asthma", "diabetes",
+        "infection", "disease", "illness",
+        "covid", "typhoid", "measles")
+    _bodyparts47w = (
+        "knee", "leg", "arm", "hand", "eye",
+        "heart", "stomach", "abdomen", "back",
+        "shoulder", "hip", "foot", "brain",
+        "liver", "kidney", "chest", "neck")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "by" and pv in (
+                    "died", "dies", "die", "dying") \
+                    and (nx in _diseases47w
+                         or nx == "accident"
+                         or (nx in ("a", "an", "the")
+                             and nx2 in _diseases47w
+                             + ("accident",))):
+                _flag46t(i, "in" if "accident" in
+                         (nx, nx2) else "of",
+                         "Died of fever / died in an "
+                         "accident হয়; by নয়।")
+            elif lw == "of" and pv == "positive" \
+                    and nx in _diseases47w:
+                _flag46t(i, "for",
+                         "Positive for dengue হয়; "
+                         "of নয়।")
+            elif lw == "coma" and pv == "in":
+                _flag46t(i, "a coma",
+                         "In a coma হয়।")
+            elif lw == "ventilation" and pv == "in":
+                _flag46t(i, "a ventilator",
+                         "On a ventilator হয়; in "
+                         "ventilation নয়।")
+            elif lw == "of" and pv == "operation" \
+                    and ((nx in ("his", "her",
+                                 "their", "the",
+                                 "my", "your")
+                          and nx2 in _bodyparts47w)
+                         or nx in _bodyparts47w):
+                _flag46t(i, "on",
+                         "Operation on her knee হয়; "
+                         "of নয়।")
+            elif lw in ("taking", "took", "take",
+                        "takes") and nx == "treatment":
+                _flag46t(i, {"taking": "receiving",
+                             "took": "received",
+                             "take": "receive",
+                             "takes": "receives"}[lw],
+                         "Receiving treatment হয়; "
+                         "taking treatment নয়।")
+            elif lw == "senseless" and pv2 in (
+                    "patient", "man", "woman",
+                    "boy", "girl", "he", "she") \
+                    or (lw == "senseless" and pv in
+                        ("is", "was", "remains",
+                         "remained", "lies", "lay")
+                        and pv2 in ("patient", "he",
+                                    "she", "man",
+                                    "woman")):
+                _flag46t(i, "unconscious",
+                         "রোগী অজ্ঞান বোঝালে "
+                         "unconscious হয়; senseless "
+                         "মানে অর্থহীন।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47w
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47x small: en joined in meeting, please on/off the fan,
+    # make my photo, did suicide / committed a
+    # mistake, gave a visit, doubt in this sum,
+    # is suffer, patient cured; bn animal
+    # synonym dup pairs. Correct text stays
+    # clean (passed in January, join in the
+    # singing, turn/put on, no doubt in my
+    # mind, committed a crime, doctor cured).
+    _bn_pairs47x = set()
+    for _a, _b in (
+            ("হাতি", "হস্তী"), ("ময়ূর", "শিখী"),
+            ("কোকিল", "পিক"), ("সাপ", "সর্প"),
+            ("ব্যাঙ", "মণ্ডূক"), ("কচ্ছপ", "কূর্ম"),
+            ("কুমির", "মকর"), ("খরগোশ", "শশক"),
+            ("শিয়াল", "শৃগাল"),
+            ("কুকুর", "সারমেয়"), ("ছাগল", "অজ"),
+            ("ভেড়া", "মেষ"), ("শত্রু", "অরি"),
+            ("নদী", "তটিনী")):
+        _bn_pairs47x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47x.add((_norm_bn(_b), _norm_bn(_a)))
+    _events47x = (
+        "meeting", "class", "session", "discussion",
+        "conference", "seminar", "workshop",
+        "training", "programme", "program",
+        "assembly", "ceremony", "function")
+    _appliances47x = (
+        "fan", "light", "lights", "tv", "television",
+        "computer", "heater", "motor", "pump",
+        "machine", "radio", "ac")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and pv in (
+                    "joined", "join", "joins",
+                    "joining") and (
+                    nx in _events47x
+                    or (nx in ("the", "a", "an",
+                               "this", "that")
+                        and nx2 in _events47x)):
+                _flag46t(i, "",
+                         "Joined the meeting হয়; "
+                         "in নয়।")
+            elif lw in ("on", "off") and pv in (
+                    "please", "kindly") and (
+                    nx in _appliances47x
+                    or (nx in ("the", "a", "an",
+                               "this", "that")
+                        and nx2 in _appliances47x)):
+                _flag46t(i, "turn " + lw,
+                         "Turn on/off the fan হয়; "
+                         "শুধু on/off নয়।")
+            elif lw in ("make", "made", "makes",
+                        "making") and nx in (
+                    "my", "his", "her", "their",
+                    "our", "your") and nx2 in (
+                    "photo", "picture", "photograph"):
+                _flag46t(i, {"make": "take",
+                             "made": "took",
+                             "makes": "takes",
+                             "making": "taking"}[lw],
+                         "Take my photo হয়; "
+                         "make নয়।")
+            elif lw in ("did", "do", "does",
+                        "doing") and nx == "suicide":
+                _flag46t(i, {"did": "committed",
+                             "do": "commit",
+                             "does": "commits",
+                             "doing": "committing"}[lw],
+                         "Committed suicide হয়; "
+                         "did নয়।")
+            elif lw in ("committed", "commit",
+                        "commits", "committing") \
+                    and ((nx in ("a", "an", "the",
+                                 "this", "that")
+                          and nx2 in ("mistake",
+                                      "error"))
+                         or nx in ("mistake",
+                                   "error",
+                                   "mistakes",
+                                   "errors")):
+                _flag46t(i, {"committed": "made",
+                             "commit": "make",
+                             "commits": "makes",
+                             "committing": "making"}[lw],
+                         "Made a mistake হয়; "
+                         "committed নয়।")
+            elif lw in ("gave", "give", "gives",
+                        "giving") and nx in (
+                    "a", "an") and nx2 == "visit":
+                _flag46t(i, {"gave": "paid",
+                             "give": "pay",
+                             "gives": "pays",
+                             "giving": "paying"}[lw],
+                         "Paid a visit হয়; "
+                         "gave নয়।")
+            elif lw == "in" and pv in (
+                    "doubt", "doubts") and nx not in (
+                    "my", "his", "her", "their",
+                    "your", "our"):
+                _flag46t(i, "about",
+                         "Doubt about this হয়; "
+                         "in নয়।")
+            elif lw == "suffer" and pv in (
+                    "am", "is", "are", "was",
+                    "were"):
+                _flag46t(i, "suffering",
+                         "Is suffering from হয়; "
+                         "is suffer নয়।")
+            elif lw == "cured" and pv in (
+                    "patient", "man", "woman",
+                    "boy", "girl", "he", "she"):
+                _flag46t(i, "recovered",
+                         "Patient recovered হয়; "
+                         "cured মানে সারানো হয়েছে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47y personal cycle12 big-writing:
+    # en invite for + event -> to (invite for
+    # dinner/lunch/tea stays), attend(ing) an
+    # invitation -> accept(ing), years old of
+    # age, yours obediently/lovingly + student/
+    # friend; bn relation synonym dup pairs
+    # (idiomatic attyio-shojon excluded).
+    # FP fix: health and spirits is standard,
+    # old rule flagging it removed above.
+    _bn_pairs47y = set()
+    for _a, _b in (
+            ("শিশু", "বাচ্চা"), ("বৃদ্ধ", "বুড়ো"),
+            ("যুবক", "তরুণ"), ("নারী", "মহিলা"),
+            ("মানুষ", "মনুষ্য"), ("অতিথি", "মেহমান"),
+            ("প্রতিবেশী", "পড়শি"),
+            ("দাদা", "পিতামহ"), ("দাদি", "পিতামহী"),
+            ("নানা", "মাতামহ"), ("নানি", "মাতামহী"),
+            ("চাচা", "কাকা"), ("ফুফু", "পিসি")):
+        _bn_pairs47y.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47y.add((_norm_bn(_b), _norm_bn(_a)))
+    _events47y = (
+        "wedding", "birthday", "party", "ceremony",
+        "reception", "celebration", "function",
+        "marriage", "anniversary", "programme",
+        "program", "gathering", "event")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "for" and any(
+                    x in ("invite", "invites", "invited",
+                          "inviting")
+                    for x in _lw[max(0, i-3):i]) and (
+                    nx in _events47y
+                    or (nx in ("the", "a", "an", "my",
+                               "his", "her", "our",
+                               "their", "this", "that")
+                        and nx2 in _events47y)):
+                _flag46t(i, "to",
+                         "Invited to the wedding হয়; "
+                         "for নয় (খাবারে for হয়)।")
+            elif lw in ("attend", "attends",
+                        "attended", "attending") and (
+                    nx == "invitation"
+                    or (nx in ("the", "a", "an", "your",
+                               "his", "her", "their",
+                               "this", "that")
+                        and nx2 == "invitation")):
+                _flag46t(i, {"attend": "accept",
+                             "attends": "accepts",
+                             "attended": "accepted",
+                             "attending": "accepting"}[lw],
+                         "Accept an invitation হয়; "
+                         "attend নয়।")
+            elif lw == "of" and pv == "old" \
+                    and nx == "age":
+                _flag46t(i, "",
+                         "25 years old হয়; "
+                         "of age বাড়তি।")
+            elif lw == "age" and pv == "of" and i >= 2 \
+                    and _lw[i-2] == "old":
+                _flag46t(i, "",
+                         "25 years old হয়; "
+                         "of age বাড়তি।")
+            elif lw in ("student", "friend", "son",
+                        "daughter", "brother",
+                        "sister") and pv in (
+                    "obediently", "lovingly",
+                    "faithfully", "sincerely",
+                    "truly", "affectionately") \
+                    and i >= 2 and _lw[i-2] == "yours":
+                _flag46t(i, "",
+                         "Yours lovingly হয়; "
+                         "পরে student/friend নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47y
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 47z small: en charged for + gerund
+    # crime -> with (charged for parking/admission
+    # fee stays), took birth -> was born, Thanks
+    # God -> Thank God (Thanks, God, stays), is
+    # native of -> a native of (native to stays),
+    # man/woman of his/her words -> word, now
+    # itself -> now, posterior to -> after, shifted
+    # (do the needful tried, removed: old test
+    # treats it as correct, never flag correct),
+    # house/home/to a new house -> moved (shifted
+    # the table/position stays); bn time synonym
+    # dup pairs. FP fix above: prefer ... rather
+    # than is correct, no longer flagged.
+    _bn_pairs47z = set()
+    for _a, _b in (
+            ("সাঁঝ", "সন্ধ্যা"), ("মাহ", "মাস"),
+            ("হপ্তা", "সপ্তাহ"), ("দুপুর", "মধ্যাহ্ন"),
+            ("ভোর", "ঊষা"), ("বিকাল", "অপরাহ্ণ"),
+            ("কাল", "আগামীকাল")):
+        _bn_pairs47z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs47z.add((_norm_bn(_b), _norm_bn(_a)))
+    _crimes47z = (
+        "stealing", "speeding", "trespassing",
+        "shoplifting", "looting", "vandalising",
+        "vandalizing", "bribing", "forging",
+        "blackmailing", "harassing", "stalking",
+        "poaching", "trafficking", "laundering",
+        "robbing", "killing", "cheating",
+        "smuggling", "kidnapping", "murdering")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "for" and nx in _crimes47z and any(
+                    x in ("charge", "charges", "charged",
+                          "charging")
+                    for x in _lw[max(0, i-3):i]):
+                _flag46t(i, "with",
+                         "Charged with stealing হয়; "
+                         "for নয় (ফি-তে for হয়)।")
+            elif lw in ("took", "take", "takes",
+                        "taking") and nx == "birth":
+                _flag46t(i, {"took": "was", "take": "be",
+                             "takes": "is",
+                             "taking": "being"}[lw],
+                         "Was born হয়; "
+                         "took birth নয়।")
+            elif lw == "birth" and pv in (
+                    "took", "take", "takes", "taking"):
+                _flag46t(i, "born",
+                         "Was born হয়; "
+                         "took birth নয়।")
+            elif lw == "god" and pv == "thanks" and \
+                    "," not in text[tokens[i-1][2]:st]:
+                _flag46t(i-1, "thank",
+                         "Thank God হয়; "
+                         "Thanks God নয়।")
+            elif lw == "native" and pv in (
+                    "am", "is", "are", "was", "were") \
+                    and nx == "of":
+                _flag46t(i, "a native",
+                         "He is a native of Dhaka হয়; "
+                         "a লাগবে।")
+            elif lw == "words" and pv in (
+                    "his", "her", "their", "my") \
+                    and pv2 == "of" and i >= 3 \
+                    and _lw[i-3] in ("man", "woman",
+                                     "person"):
+                _flag46t(i, "word",
+                         "Man of his word হয়; "
+                         "words নয়।")
+            elif lw == "itself" and pv == "now":
+                _flag46t(i, "",
+                         "Do it now হয়; "
+                         "now itself নয়।")
+            elif lw == "posterior" and nx == "to":
+                _flag46t(i, "after",
+                         "After the meeting হয়; "
+                         "posterior to নয়।")
+            elif lw == "to" and pv == "posterior":
+                _flag46t(i, "",
+                         "After the meeting হয়; "
+                         "posterior to নয়।")
+            elif lw in ("shifted", "shift", "shifts",
+                        "shifting") and (
+                    (nx in ("my", "our", "his", "her",
+                            "their")
+                     and nx2 in ("house", "home",
+                                 "flat", "office"))
+                    or (nx == "to" and nx2 in (
+                        "a", "an", "the")
+                        and nx3 in ("new", "bigger",
+                                    "better"))
+                    or (nx == "to" and nx2 == "a"
+                        and nx3 in ("house", "home",
+                                    "flat"))):
+                _flag46t(i, {"shifted": "moved",
+                             "shift": "move",
+                             "shifts": "moves",
+                             "shifting": "moving"}[lw],
+                         "Moved to a new house হয়; "
+                         "shifted নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs47z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48a religious cycle12 big-writing:
+    # en do prayer/namaz/hajj/umrah -> offer/
+    # perform, worship/prayer place -> place of
+    # worship/prayer, pilgrimage of + Place -> to
+    # (pilgrimage of a lifetime stays), listen the
+    # sermon -> listen to, fear/afraid from God ->
+    # of, in name/by grace/to will of God -> the,
+    # holy Quran without the, mercyful, by imam ->
+    # by the imam; bn religious synonym dup pairs
+    # (common compounds waz-nasihat/dua-munajat/
+    # shaytan-iblis excluded). FP fix: namaz,
+    # najayej/istegfar/malaika in extra.
+    _bn_pairs48a = set()
+    for _a, _b in (
+            ("কবর", "সমাধি"), ("মৃত্যু", "ইন্তেকাল"),
+            ("ঈমান", "বিশ্বাস"), ("হালাল", "জায়েজ"),
+            ("সওয়াব", "নেকি"),
+            ("তাকওয়া", "পরহেজগারি"),
+            ("ফেরেশতা", "মালাইকা")):
+        _bn_pairs48a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48a.add((_norm_bn(_b), _norm_bn(_a)))
+    _do48a = {"do": "offer", "does": "offers",
+              "did": "offered", "doing": "offering"}
+    _do48b = {"do": "perform", "does": "performs",
+              "did": "performed", "doing": "performing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in _do48a and (
+                    nx in ("prayer", "prayers", "namaz")
+                    or (nx in ("his", "her", "my",
+                               "their", "our", "your")
+                        and nx2 in ("prayer",
+                                    "prayers"))):
+                _flag46t(i, _do48a[lw],
+                         "Offer prayer/namaz হয়; "
+                         "do নয়।")
+            elif lw in _do48b and nx in (
+                    "hajj", "umrah"):
+                _flag46t(i, _do48b[lw],
+                         "Perform hajj/umrah হয়; "
+                         "do নয়।")
+            elif lw in ("worship", "prayer") \
+                    and nx == "place":
+                _flag46t(i, "place of " + lw,
+                         "Place of worship/prayer "
+                         "হয়।")
+            elif lw == "place" and pv in (
+                    "worship", "prayer"):
+                _flag46t(i, "",
+                         "Place of worship/prayer "
+                         "হয়।")
+            elif lw == "of" and pv == "pilgrimage" \
+                    and i+1 < len(words) and \
+                    words[i+1][:1].isupper():
+                _flag46t(i, "to",
+                         "Pilgrimage to Mecca হয়; "
+                         "of নয়।")
+            elif lw == "listen" and nx in (
+                    "the", "a", "an", "this",
+                    "that") and nx2 in (
+                    "sermon", "waz", "recitation"):
+                _flag46t(i, "listen to",
+                         "Listen to the sermon হয়; "
+                         "to লাগবে।")
+            elif lw == "from" and pv in (
+                    "fear", "afraid") and nx in (
+                    "god", "allah"):
+                _flag46t(i, "of",
+                         "Fear of God হয়; "
+                         "from নয়।")
+            elif lw in ("name", "grace", "will") \
+                    and pv in ("in", "by", "to") \
+                    and nx == "of" and nx2 in (
+                    "god", "allah"):
+                _flag46t(i, "the " + lw,
+                         "In the name/by the grace "
+                         "of God হয়; the লাগবে।")
+            elif lw == "holy" and nx == "quran" \
+                    and pv != "the":
+                _flag46t(i, "the holy",
+                         "The Holy Quran হয়; "
+                         "the লাগবে।")
+            elif lw == "mercyful":
+                _flag46t(i, "merciful",
+                         "Merciful হয়; "
+                         "mercyful নয়।")
+            elif lw == "imam" and pv == "by" and (
+                    i+1 >= len(words) or not
+                    words[i+1][:1].isupper()):
+                _flag46t(i, "the imam",
+                         "By the imam হয়; "
+                         "the লাগবে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48b small: en be of <age> years
+    # old/of age -> drop of, o'clock/last night
+    # time -> drop time, healths -> health,
+    # want that <pron> should -> want <pron> to,
+    # felt <obj> to shake/beat/... -> drop to,
+    # doing service in/at a bank/office/... ->
+    # working, gave reply to -> replied to; bn
+    # dup pairs gan-sangit/khela-kheladhula and
+    # boi-pustok/chithi-potro re-added with
+    # _forms47q so -ti suffix forms are caught
+    # (idiomatic kapor-jama/ghor-bari/taka-poysa/
+    # chhele-meye/hasi-kanna stay clean).
+    _bn_pairs48b = set()
+    for _a, _b in (
+            ("গান", "সঙ্গীত"), ("খেলা", "খেলাধুলা"),
+            ("বই", "পুস্তক"), ("চিঠি", "পত্র")):
+        _bn_pairs48b.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48b.add((_norm_bn(_b), _norm_bn(_a)))
+    _ages48b = (
+        "one", "two", "three", "four", "five",
+        "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen",
+        "fifteen", "sixteen", "seventeen",
+        "eighteen", "nineteen", "twenty", "thirty",
+        "forty", "fifty", "sixty", "seventy",
+        "eighty", "ninety")
+    _felt48b = (
+        "shake", "beat", "tremble", "move", "fall",
+        "rise", "sink", "vibrate", "pound", "race")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "of" and pv in (
+                    "am", "is", "are", "was", "were") \
+                    and (nx.isdigit() or nx in _ages48b) \
+                    and nx2 in ("years", "year") \
+                    and nx3 in ("old", "of") or (
+                    lw == "of" and pv in (
+                        "am", "is", "are", "was",
+                        "were")
+                    and nx in ("years", "year")
+                    and nx2 == "of"
+                    and nx3 == "age"):
+                _flag46t(i, "",
+                         "He is twenty years old হয়; "
+                         "of নয়।")
+            elif lw == "time" and pv in (
+                    "o'clock", "night") and (
+                    pv == "o'clock" or pv2 in (
+                        "last", "yesterday")):
+                _flag46t(i, "",
+                         "Five o'clock / last night "
+                         "হয়; time লাগে না।")
+            elif lw == "healths":
+                _flag46t(i, "health",
+                         "Health হয়; healths নয়।")
+            elif lw == "that" and pv in (
+                    "want", "wants", "wanted") and nx in (
+                    "i", "you", "he", "she", "we",
+                    "they", "it") and nx2 == "should":
+                _flag46t(i, "",
+                         "I want you to come হয়; "
+                         "that ... should নয়।")
+            elif lw == "should" and pv in (
+                    "i", "you", "he", "she", "we",
+                    "they", "it") and pv2 == "that" \
+                    and pv3 in ("want", "wants",
+                                "wanted"):
+                _flag46t(i, "to",
+                         "I want you to come হয়; "
+                         "should নয়।")
+            elif lw == "to" and nx in _felt48b and (
+                    (pv2 in ("felt", "feel", "feels")
+                     and pv not in ("", "felt"))
+                    or (pv3 in ("felt", "feel",
+                                "feels")
+                        and pv2 in ("the", "my",
+                                    "his", "her",
+                                    "their"))):
+                _flag46t(i, "",
+                         "Felt the ground shake হয়; "
+                         "to নয়।")
+            elif lw in ("doing", "does", "did") \
+                    and nx == "service" and nx2 in (
+                        "in", "at") and (
+                        nx3 in ("a", "an", "the")
+                        or (i+3 < len(words) and
+                            words[i+3][:1].isupper())):
+                _flag46t(i, {"doing": "working",
+                             "does": "works",
+                             "did": "worked"}[lw],
+                         "Working in a bank হয়; "
+                         "doing service নয়।")
+                _flag46t(i+1, "",
+                         "Working in a bank হয়; "
+                         "service লাগে না।")
+            elif lw in ("gave", "give", "gives",
+                        "giving") and nx == "reply" \
+                    and nx2 == "to":
+                _flag46t(i, {"gave": "replied",
+                             "give": "reply",
+                             "gives": "replies",
+                             "giving": "replying"}[lw],
+                         "Replied to my letter হয়; "
+                         "gave reply নয়।")
+                _flag46t(i+1, "",
+                         "Replied to my letter হয়; "
+                         "reply লাগে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48b
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48c office cycle13 big-writing:
+    # en joined in/to (his) duty -> joined duty
+    # (join in the singing / joined in January /
+    # joined in the office already caught/stays),
+    # minute of the meeting -> minutes (minute of
+    # silence stays), incharge -> in charge,
+    # leave of three days -> leave for (leave of
+    # absence stays), suffering in / attacked
+    # with + disease -> suffering from (attacked
+    # with a knife stays), could/can not able to
+    # -> was/is not able to, will not able ->
+    # will not be able (approval/action please
+    # tried, removed: old test treats it correct);
+    # bn office synonym dup pairs (adesh-nirdesh/
+    # dayitto-kortobbo idiomatic excluded,
+    # onumoti-ijajot excluded: ijajot already
+    # spelling-flagged).
+    _bn_pairs48c = set()
+    for _a, _b in (
+            ("সভা", "বৈঠক"), ("সিদ্ধান্ত", "ফয়সালা"),
+            ("নির্দেশ", "হুকুম"), ("নিয়োগ", "নিযুক্তি"),
+            ("পদোন্নতি", "প্রমোশন"), ("সিল", "মোহর"),
+            ("খসড়া", "ড্রাফট"), ("তালিকা", "লিস্ট"),
+            ("সময়সূচি", "শিডিউল"), ("ব্যয়", "খরচ"),
+            ("ক্ষমতা", "এখতিয়ার"), ("বেতন", "মাইনে")):
+        _bn_pairs48c.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48c.add((_norm_bn(_b), _norm_bn(_a)))
+    _diseases48c = (
+        "fever", "malaria", "dengue", "typhoid",
+        "jaundice", "asthma", "diabetes", "cancer",
+        "pneumonia", "diarrhoea", "diarrhea",
+        "cholera", "tuberculosis", "influenza")
+    _nums48c = (
+        "one", "two", "three", "four", "five",
+        "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "fifteen", "twenty",
+        "thirty")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("in", "to") and pv in (
+                    "join", "joins", "joined",
+                    "joining") and (
+                    nx == "duty" or (nx in (
+                        "his", "her", "my", "their",
+                        "the") and nx2 == "duty")):
+                _flag46t(i, "",
+                         "Joined duty হয়; "
+                         "in/to নয়।")
+            elif lw == "minute" and nx == "of" \
+                    and nx2 in ("the", "this", "that") \
+                    and nx3 == "meeting":
+                _flag46t(i, "minutes",
+                         "Minutes of the meeting হয়; "
+                         "minute নয়।")
+            elif lw == "incharge":
+                _flag46t(i, "in charge",
+                         "In charge হয়; "
+                         "incharge নয়।")
+            elif lw == "of" and pv == "leave" and (
+                    ((nx.isdigit() or nx in _nums48c)
+                     and nx2 in ("days", "day", "weeks",
+                                 "week", "months",
+                                 "month"))
+                    or nx in ("days", "weeks",
+                              "months")):
+                _flag46t(i, "for",
+                         "Leave for three days হয়; "
+                         "of নয় (leave of absence "
+                         "ঠিক)।")
+            elif lw == "in" and pv in (
+                    "suffering", "suffered",
+                    "suffers", "suffer") \
+                    and nx in _diseases48c:
+                _flag46t(i, "from",
+                         "Suffering from fever হয়; "
+                         "in নয়।")
+            elif lw == "attacked" and nx == "with" \
+                    and nx2 in _diseases48c:
+                _flag46t(i, "suffering",
+                         "Suffering from fever হয়; "
+                         "attacked with নয়।")
+                _flag46t(i+1, "from",
+                         "Suffering from fever হয়; "
+                         "with নয়।")
+            elif lw in ("could", "can") and nx == "not" \
+                    and nx2 == "able" and nx3 == "to":
+                _flag46t(i, "was" if lw == "could"
+                         else "is",
+                         "Was/is not able to হয়; "
+                         "could/can not able নয়।")
+            elif lw == "cannot" and nx == "able" \
+                    and nx2 == "to":
+                _flag46t(i, "is not",
+                         "Is not able to হয়; "
+                         "cannot able নয়।")
+            elif lw == "able" and pv == "not" \
+                    and pv2 == "will" and nx == "to":
+                _flag46t(i, "be able",
+                         "Will not be able to হয়; "
+                         "be লাগবে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48c
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48d small: en stative progressive
+    # with not (am not knowing -> know; direct
+    # form already taught) + new statives
+    # deserving/envying/fearing (minding the
+    # baby / hoping / expecting / doubting stay:
+    # real progressive), thankful for + person
+    # -> thankful to (thankful for your help
+    # stays), popular/famous between + group
+    # -> among (between the two ... stays);
+    # bn body synonym dup pairs.
+    _bn_pairs48d = set()
+    for _a, _b in (
+            ("চামড়া", "ত্বক"), ("হাড়", "অস্থি"),
+            ("ঘাম", "স্বেদ"), ("বুক", "হৃদয়"),
+            ("কাঁধ", "স্কন্ধ"), ("হাঁটু", "জানু")):
+        _bn_pairs48d.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48d.add((_norm_bn(_b), _norm_bn(_a)))
+    _stative48d = {
+        "deserving": ("deserve", "deserves"),
+        "envying": ("envy", "envies"),
+        "fearing": ("fear", "fears")}
+    _groups48d = (
+        "students", "teachers", "children",
+        "people", "youth", "workers", "farmers",
+        "women", "men", "girls", "boys",
+        "villagers", "readers", "fans", "friends",
+        "classmates", "colleagues", "employees")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in EN_STATIVE_ING and pv == "not" \
+                    and pv2 in ("am", "is", "are",
+                                "was", "were"):
+                _base = EN_STATIVE_ING[lw]
+                _flag46t(i, EN_VERBS.get(_base, _base)
+                         if pv2 in ("is", "was")
+                         else _base,
+                         "Stative verb-এ continuous "
+                         "হয় না (do not know)।")
+            elif lw in _stative48d and (
+                    pv in ("am", "is", "are", "was",
+                           "were")
+                    or (pv == "not" and pv2 in (
+                        "am", "is", "are", "was",
+                        "were"))):
+                _be = pv2 if pv == "not" else pv
+                _flag46t(i, _stative48d[lw][
+                             1 if _be in ("is", "was")
+                             else 0],
+                         "Stative verb-এ continuous "
+                         "হয় না (he deserves)।")
+            elif lw == "for" and pv == "thankful" \
+                    and nx in ("me", "you", "him",
+                               "her", "us", "them"):
+                _flag46t(i, "to",
+                         "Thankful to you হয়; "
+                         "for নয় (thankful for "
+                         "your help ঠিক)।")
+            elif lw == "between" and pv in (
+                    "popular", "famous") \
+                    and nx in _groups48d:
+                _flag46t(i, "among",
+                         "Popular among students "
+                         "হয়; between নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48e factory cycle13 big-writing:
+    # en come/arrive in time (sentence-final)
+    # -> on time (in time to/for stays), in case
+    # of absent -> absence, abstract noun + must
+    # + maintain/ensure/follow/observe -> be
+    # maintained (must maintain quality / its
+    # standard stay), in + ordinal + instant/
+    # month -> on (in 7th grade stays), enter in
+    # the + adj + place -> drop in (enter in the
+    # register stays); bn factory synonym dups.
+    _bn_pairs48e = set()
+    for _a, _b in (
+            ("শ্রমিক", "কর্মী"),
+            ("উৎপাদন", "প্রোডাকশন"),
+            ("সুপারভাইজার", "তত্ত্বাবধায়ক"),
+            ("ম্যানেজার", "ব্যবস্থাপক"),
+            ("সতর্ক", "সাবধান"),
+            ("পোশাক", "গার্মেন্টস"),
+            ("কাপড়", "ফেব্রিক"),
+            ("সুতা", "থ্রেড")):
+        _bn_pairs48e.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48e.add((_norm_bn(_b), _norm_bn(_a)))
+    _abstract48e = (
+        "quality", "safety", "discipline",
+        "cleanliness", "hygiene", "rules", "rule",
+        "order", "security", "standard",
+        "standards", "procedure", "procedures")
+    _passive48e = {
+        "maintain": "be maintained",
+        "ensure": "be ensured",
+        "follow": "be followed",
+        "observe": "be observed"}
+    _months48e = (
+        "january", "february", "march", "april",
+        "may", "june", "july", "august",
+        "september", "october", "november",
+        "december", "instant")
+    _places48e = (
+        "section", "floor", "room", "factory",
+        "office", "building", "premises", "area",
+        "department", "unit", "hall", "gate",
+        "warehouse", "store", "canteen", "line")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and nx == "time" and pv in (
+                    "come", "arrive", "reach",
+                    "report", "comes", "arrives") \
+                    and nx2 in ("", "every", "daily",
+                                "always"):
+                _flag46t(i, "on",
+                         "সময়ে আসা on time হয়; "
+                         "in time নয়।")
+            elif lw == "absent" and pv == "of" \
+                    and pv2 == "case":
+                _flag46t(i, "absence",
+                         "In case of absence হয়; "
+                         "absent নয়।")
+            elif lw in _passive48e and pv in (
+                    "must", "should", "will", "can",
+                    "shall") and pv2 in _abstract48e \
+                    and nx in ("", "at", "in", "on",
+                               "by", "strictly",
+                               "properly", "always",
+                               "first", "regularly",
+                               "carefully"):
+                _flag46t(i, _passive48e[lw],
+                         "এখানে passive হবে "
+                         "(quality must be "
+                         "maintained)।")
+            elif lw == "in" and nx in (
+                    "st", "nd", "rd", "th") \
+                    and nx2 in _months48e:
+                _flag46t(i, "on",
+                         "তারিখের আগে on হয়; "
+                         "in নয়।")
+            elif lw == "in" and pv == "enter" \
+                    and nx in ("the", "a", "an") \
+                    and (nx2 in _places48e
+                         or nx3 in _places48e):
+                _flag46t(i, "",
+                         "Enter the section হয়; "
+                         "enter in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48e
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48f SMALL: plural-only noun + is/was/has
+    # bare subject (Cattle is / Bacteria is; with the,
+    # old rule covers most), with-phrase agreement
+    # (teacher with students are -> is; students with
+    # teacher is -> are; FP guard above for is), sometime
+    # + pronoun -> sometimes (sometime next week stays),
+    # which is your name -> what (which is your book
+    # stays), embedded wh-inversion with the+noun
+    # (know where is the station -> where the station
+    # is; direct question stays), in home -> at home,
+    # in bus/car (no article) -> on the bus / in a car,
+    # able of doing -> able to do, try/forget/start/
+    # remember + to + gerund -> to + base (look forward
+    # to / used to + gerund stay), difficulty/problem
+    # + to + verb -> verb-ing (difficult to stays);
+    # bn food synonym dups.
+    _bn_pairs48f = set()
+    for _a, _b in (
+            ("ডিম", "অণ্ড"), ("চিনি", "শর্করা"),
+            ("লবণ", "নুন"), ("তেল", "তৈল"),
+            ("ঘি", "ঘৃত"), ("মরিচ", "লঙ্কা")):
+        _bn_pairs48f.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48f.add((_norm_bn(_b), _norm_bn(_a)))
+    _plural_only48f = (
+        "cattle", "bacteria", "phenomena", "fungi",
+        "alumni", "oases", "nuclei", "foci", "indices",
+        "matrices", "vertices", "appendices", "syllabi",
+        "cacti", "diagnoses", "hypotheses", "parentheses",
+        "synopses", "ellipses", "prognoses", "neuroses",
+        "metamorphoses", "analyses")
+    _plural_new48f = (
+        "larvae", "strata", "errata", "antennae",
+        "vertebrae", "formulae", "amoebae", "memoranda")
+    _be_plural48f = {"is": "are", "was": "were",
+                     "has": "have"}
+    _be_singular48f = {"are": "is", "were": "was",
+                       "have": "has"}
+    _gerund48f = {
+        "doing": "do", "going": "go", "working": "work",
+        "coming": "come", "leaving": "leave",
+        "meeting": "meet", "reading": "read",
+        "writing": "write", "speaking": "speak",
+        "listening": "listen", "opening": "open",
+        "closing": "close", "locking": "lock",
+        "answering": "answer", "asking": "ask",
+        "helping": "help", "playing": "play",
+        "studying": "study", "learning": "learn",
+        "teaching": "teach", "sleeping": "sleep",
+        "eating": "eat", "drinking": "drink",
+        "running": "run", "walking": "walk",
+        "sitting": "sit", "standing": "stand",
+        "waiting": "wait", "watching": "watch",
+        "looking": "look", "trying": "try",
+        "starting": "start", "finishing": "finish",
+        "solving": "solve", "understanding": "understand",
+        "remembering": "remember",
+        "forgetting": "forget", "swimming": "swim",
+        "singing": "sing", "dancing": "dance",
+        "cooking": "cook", "driving": "drive",
+        "travelling": "travel", "traveling": "travel",
+        "visiting": "visit", "buying": "buy",
+        "selling": "sell", "paying": "pay",
+        "sending": "send", "receiving": "receive",
+        "giving": "give", "taking": "take",
+        "making": "make", "getting": "get",
+        "putting": "put", "setting": "set",
+        "cutting": "cut", "stopping": "stop",
+        "planning": "plan", "hoping": "hope",
+        "living": "live", "moving": "move",
+        "changing": "change", "using": "use",
+        "joining": "join", "attending": "attend",
+        "passing": "pass", "failing": "fail",
+        "winning": "win", "losing": "lose",
+        "crying": "cry", "laughing": "laugh",
+        "smiling": "smile", "talking": "talk",
+        "calling": "call", "reaching": "reach",
+        "arriving": "arrive", "returning": "return",
+        "staying": "stay", "keeping": "keep",
+        "bringing": "bring", "finding": "find",
+        "thinking": "think", "feeling": "feel",
+        "seeing": "see", "hearing": "hear",
+        "knowing": "know", "growing": "grow",
+        "building": "build", "drawing": "draw",
+        "wearing": "wear", "carrying": "carry",
+        "worrying": "worry", "hurrying": "hurry",
+        "applying": "apply", "replying": "reply",
+        "lying": "lie", "dying": "die", "tying": "tie",
+        "beginning": "begin", "choosing": "choose",
+        "breaking": "break", "concentrating":
+        "concentrate", "focusing": "focus",
+        "relaxing": "relax", "climbing": "climb",
+        "lifting": "lift", "waking": "wake",
+        "falling": "fall", "swallowing": "swallow",
+        "chewing": "chew", "breathing": "breathe"}
+    _to_ing48f = {
+        "understand": "understanding",
+        "concentrate": "concentrating",
+        "focus": "focusing", "remember": "remembering",
+        "hear": "hearing", "climb": "climbing",
+        "swallow": "swallowing", "chew": "chewing",
+        "wake": "waking", "relax": "relaxing",
+        "find": "finding", "reach": "reaching",
+        "keep": "keeping", "stay": "staying",
+        "get": "getting", "fall": "falling",
+        "carry": "carrying", "lift": "lifting"}
+    _to_gerund_verbs48f = (
+        "try", "tries", "tried", "forget", "forgets",
+        "forgot", "start", "starts", "started", "begin",
+        "begins", "began", "remember", "remembers",
+        "remembered", "continue", "continues",
+        "continued", "agree", "agreed", "promise",
+        "promised", "offer", "offered", "plan",
+        "planned", "prepare", "prepared", "manage",
+        "managed", "fail", "failed", "afford",
+        "arrange", "arranged", "ask", "asked", "teach",
+        "taught", "invite", "invited", "allow",
+        "allowed", "force", "forced", "expect",
+        "expected")
+    _pron48f = ("i", "he", "she", "we", "they", "you")
+    _matrix48f = (
+        "know", "knows", "knew", "tell", "tells", "told",
+        "ask", "asks", "asked", "remember", "remembers",
+        "wonder", "wonders", "wondering", "see", "check",
+        "explain", "understand", "forgot", "forget")
+    _not_noun48f = (
+        "the", "a", "an", "is", "are", "was", "were",
+        "has", "have", "had", "will", "would", "can",
+        "could", "do", "does", "did", "who", "that",
+        "which", "and", "but", "with", "along",
+        "together", "well", "as", "his", "her", "their",
+        "my", "our", "your", "its", "this", "that",
+        "these", "those", "he", "she", "it", "they",
+        "we", "you", "i", "me", "him", "them", "us",
+        "very", "also", "now", "then", "here", "there",
+        "not", "only", "even", "just", "came", "come",
+        "went", "goes", "said", "says")
+    def _is_plural48f(x):
+        return x in _plural_only48f or x in (
+            "children", "men", "women", "people",
+            "police", "feet", "teeth", "mice", "geese",
+            "scissors", "trousers", "glasses", "pants",
+            "clothes", "goods", "stairs") or (
+            x.endswith("s") and not x.endswith(
+                ("ss", "us", "is")))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if nx in _be_plural48f and (
+                    lw in _plural_new48f or (
+                        lw in _plural_only48f and pv not in (
+                            "the", "this", "that", "my",
+                            "his", "her",
+                            "their", "our", "your", "a",
+                            "an"))):
+                _flag46t(i+1, _be_plural48f[nx],
+                         "এই শব্দটি বহুবচন; are/were/"
+                         "have হবে।")
+            elif lw in _be_plural48f or lw in (
+                    _be_singular48f):
+                # with-phrase agreement
+                _head48f = ""
+                for _j48f in range(i-1, max(-1, i-7), -1):
+                    if _lw[_j48f] == "with" and _j48f \
+                            and i - _j48f <= 3:
+                        _h48f = _j48f - 1
+                        if _lw[_h48f] in ("along",
+                                          "together") \
+                                and _h48f:
+                            _h48f -= 1
+                        _head48f = _lw[_h48f]
+                        break
+                    if _lw[_j48f] == "as" and _j48f >= 3 \
+                            and _lw[_j48f-1] == "well" \
+                            and _lw[_j48f-2] == "as" \
+                            and i - _j48f <= 3:
+                        _head48f = _lw[_j48f-3]
+                        break
+                if _head48f and _head48f not in (
+                        _not_noun48f) and not _head48f.endswith(
+                        ("ed", "ing")) and pv not in (
+                        _not_noun48f) and not pv.endswith(
+                        ("ed", "ing")):
+                    if lw in _be_singular48f and not (
+                            _is_plural48f(_head48f)):
+                        _flag46t(i, _be_singular48f[lw],
+                                 "Verb মূল subject অনুযায়ী "
+                                 "হবে (teacher with "
+                                 "students is)।")
+                    elif lw in _be_plural48f and (
+                            _is_plural48f(_head48f)):
+                        _flag46t(i, _be_plural48f[lw],
+                                 "Verb মূল subject অনুযায়ী "
+                                 "হবে (students with "
+                                 "teacher are)।")
+            elif lw == "sometime" and (
+                    (i == 0 and nx in _pron48f) or (
+                        pv in _pron48f and nx not in (
+                            "", "next", "last", "soon",
+                            "later", "tomorrow", "in",
+                            "during", "after", "before"))):
+                _flag46t(i, "Sometimes" if w[:1].isupper()
+                         else "sometimes",
+                         "মাঝে মাঝে বোঝালে sometimes "
+                         "হয়।")
+            elif lw == "which" and nx in ("is", "are",
+                                          "was") and nx2 in (
+                    "your", "his", "her", "their", "my",
+                    "our") and nx3 in ("name", "address"):
+                _flag46t(i, "What" if w[:1].isupper()
+                         else "what",
+                         "নাম/ঠিকানা জানতে what হয়; "
+                         "which নয়।")
+            elif lw in ("where", "when", "what", "which",
+                        "who", "how", "why") and nx in (
+                    "is", "are", "was", "were") and nx2 in (
+                    "the", "a", "an", "this", "that") \
+                    and nx3 and nx3 not in (
+                    "time", "day", "date", "matter",
+                    "problem") and nx4 in (
+                    "", "in", "on", "at", "from", "near",
+                    "for", "with", "now", "today",
+                    "there", "here") and any(
+                    _lw[_j48f] in _matrix48f and not any(
+                        _c48f in ".?!"
+                        for _c48f in text[
+                            tokens[_j48f][2]:st])
+                    for _j48f in range(max(0, i-4), i)):
+                _flag46t(i+1, "",
+                         "ভেতরের প্রশ্নে subject আগে "
+                         "বসে (where the station is)।")
+                _flag46t(i+3, words[i+3] + " " + nx,
+                         "ভেতরের প্রশ্নে subject আগে "
+                         "বসে (where the station is)।")
+            elif lw == "in" and nx == "home" and pv in (
+                    "stay", "stays", "stayed", "live",
+                    "lives", "lived", "remain", "remains",
+                    "remained", "sit", "sits", "sat",
+                    "sitting", "rest", "resting") and nx2 in (
+                    "", "all", "today", "now", "tonight",
+                    "yesterday", "tomorrow", "alone"):
+                _flag46t(i, "at",
+                         "বাড়িতে থাকা at home হয়; "
+                         "in home নয়।")
+            elif lw == "in" and nx in (
+                    "bus", "train", "plane", "ship",
+                    "boat", "tram", "ferry", "car", "taxi",
+                    "cab") and pv in (
+                    "sitting", "sat", "standing", "stood",
+                    "sleeping", "slept", "was", "were",
+                    "is", "are", "got", "get", "gets",
+                    "waiting", "remained", "remain") \
+                    and nx2 in (
+                    "", "yesterday", "today", "now",
+                    "quickly", "when", "and", "then",
+                    "comfortably", "alone", "together",
+                    "early", "late"):
+                _flag46t(i, "in a" if nx in (
+                    "car", "taxi", "cab") else "on the",
+                         "যানবাহনে on the bus / in a "
+                         "car হয়।")
+            elif lw == "of" and pv == "able" and nx in (
+                    _gerund48f):
+                _flag46t(i, "",
+                         "Able to do হয়; able of "
+                         "doing নয়।")
+                _flag46t(i+1, "to " + _gerund48f[nx],
+                         "Able to do হয়; able of "
+                         "doing নয়।")
+            elif lw in _gerund48f and pv == "to" and (
+                    pv2 in _to_gerund_verbs48f or (
+                        pv2 == "like" and pv3 == "would")):
+                _flag46t(i, _gerund48f[lw],
+                         "To-এর পরে মূল verb বসে "
+                         "(try to open)।")
+            elif lw == "to" and nx in _to_ing48f and (
+                    pv == "difficulty" or (
+                        pv == "problem" and pv2 in (
+                            "have", "has", "had"))):
+                _flag46t(i, "",
+                         "Difficulty/problem-এর পরে "
+                         "verb-ing বসে।")
+                _flag46t(i+1, _to_ing48f[nx],
+                         "Difficulty/problem-এর পরে "
+                         "verb-ing বসে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48f
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48g business cycle13 big-writing:
+    # en regarding to -> drop to, made/paid/
+    # delivered by + number + days/weeks -> within
+    # (by 30 June / by 30 workers stay), after +
+    # base verb (confirm/receive/approve...) ->
+    # noun (after confirmation; after confirming
+    # your order stays), bulk order sentence-final
+    # -> orders (bulk order discount stays),
+    # quotation of + number -> for (quotation of
+    # the company stays), sentence-initial Hope
+    # you -> We hope (Hope springs / Hope to hear
+    # stay); bn business synonym dups.
+    _bn_pairs48g = set()
+    for _a, _b in (
+            ("বিক্রেতা", "বিক্রয়কারী"),
+            ("পণ্য", "দ্রব্য"), ("ক্রেতা", "খরিদদার"),
+            ("চুক্তি", "এগ্রিমেন্ট"),
+            ("আমদানি", "ইমপোর্ট"),
+            ("রপ্তানি", "এক্সপোর্ট"),
+            ("গুদাম", "ওয়্যারহাউস"),
+            ("চালান", "ইনভয়েস")):
+        _bn_pairs48g.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48g.add((_norm_bn(_b), _norm_bn(_a)))
+    _numwords48g = (
+        "two", "three", "four", "five", "six",
+        "seven", "eight", "nine", "ten", "fifteen",
+        "twenty", "thirty", "forty", "fifty",
+        "sixty", "ninety")
+    _after_noun48g = {
+        "confirm": "confirmation",
+        "receive": "receipt", "approve": "approval",
+        "complete": "completion",
+        "deliver": "delivery", "pay": "payment",
+        "ship": "shipment", "sign": "signing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "to" and pv == "regarding":
+                _flag46t(i, "",
+                         "Regarding the price হয়; "
+                         "regarding to নয়।")
+            elif lw == "by" and pv in (
+                    "made", "paid", "delivered",
+                    "completed", "settled", "shipped",
+                    "payment") and (
+                    (nx in ("days", "weeks", "months",
+                            "hours") and i + 1
+                     < len(tokens) and any(
+                         ch.isdigit() for ch in
+                         text[en:tokens[i+1][1]]))
+                    or (nx in _numwords48g and nx2
+                        in ("days", "weeks",
+                            "months", "hours"))):
+                _flag46t(i, "within",
+                         "সময়ের মধ্যে within 30 "
+                         "days হয়; by নয়।")
+            elif lw in _after_noun48g \
+                    and pv == "after" \
+                    and nx in ("", "of"):
+                _flag46t(i, _after_noun48g[lw],
+                         "After confirmation হয়; "
+                         "after confirm নয়।")
+            elif lw == "order" and pv == "bulk" \
+                    and nx in ("", "is", "was",
+                               "will", "only"):
+                _flag46t(i, "orders",
+                         "Bulk orders হয়; bulk "
+                         "order নয়।")
+            elif lw == "of" and pv == "quotation" \
+                    and i + 1 < len(tokens) and any(
+                        ch.isdigit() for ch in
+                        text[en:tokens[i+1][1]]):
+                _flag46t(i, "for",
+                         "Quotation for 500 shirts "
+                         "হয়; of নয়।")
+            elif lw == "hope" and nx in (
+                    "you", "he", "she", "they",
+                    "we", "it") and (
+                    i == 0 or text[:st].rstrip()
+                    .endswith((".", "!", "?"))):
+                _flag46t(i, "We hope"
+                         if w[:1].isupper()
+                         else "we hope",
+                         "ব্যবসায়িক চিঠিতে We hope "
+                         "you... হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48h SMALL: en be+disagree, pay
+    # attention on, take care/advantage + about/from,
+    # make use from, due to of, so+adj+to, made a
+    # picnic, did best effort; bn transport/clothing
+    # synonym dup pairs.
+    _bn_pairs48h = set()
+    for _a, _b in (
+            ("ট্রেন", "রেলগাড়ি"),
+            ("বিমান", "উড়োজাহাজ"),
+            ("সাইকেল", "বাইসাইকেল"),
+            ("টুপি", "ক্যাপ"), ("জুতা", "জুতো"),
+            ("ঘড়ি", "ওয়াচ"), ("ছাতা", "আমব্রেলা"),
+            ("ব্যাগ", "থলে")):
+        _bn_pairs48h.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48h.add((_norm_bn(_b), _norm_bn(_a)))
+    _so_adj48h = ("tired", "weak", "ill", "sick",
+                  "busy", "heavy", "hot", "cold",
+                  "old", "young", "poor", "late",
+                  "early", "far", "hungry", "thirsty")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "disagree" and pv in (
+                    "am", "are", "were"):
+                _flag46t(i-1, "",
+                         "I disagree হয়; I am "
+                         "disagree নয়।")
+            elif lw == "disagree" and pv == "is":
+                _flag46t(i, "disagrees",
+                         "He disagrees হয়; is "
+                         "disagree নয়।")
+            elif lw == "disagree" and pv == "was":
+                _flag46t(i, "disagreed",
+                         "He disagreed হয়; was "
+                         "disagree নয়।")
+            elif lw == "on" and pv == "attention" \
+                    and pv2 in ("pay", "pays", "paid",
+                                "paying"):
+                _flag46t(i, "to",
+                         "Pay attention to হয়; "
+                         "on নয়।")
+            elif lw == "about" and pv == "care" \
+                    and pv2 in ("take", "takes",
+                                "took", "taking"):
+                _flag46t(i, "of",
+                         "Take care of হয়; about "
+                         "নয়।")
+            elif lw == "from" and pv == "advantage" \
+                    and pv2 in ("take", "takes",
+                                "took", "taking"):
+                _flag46t(i, "of",
+                         "Take advantage of হয়; "
+                         "from নয়।")
+            elif lw == "from" and pv == "use" \
+                    and pv2 in ("make", "makes",
+                                "made", "making"):
+                _flag46t(i, "of",
+                         "Make use of হয়; from "
+                         "নয়।")
+            elif lw == "of" and pv == "to" \
+                    and pv2 == "due":
+                _flag46t(i, "",
+                         "Due to rain হয়; due to "
+                         "of নয়।")
+            elif lw == "so" and nx in _so_adj48h \
+                    and nx2 == "to":
+                _flag46t(i, "too",
+                         "Too tired to work হয়; "
+                         "so tired to নয়।")
+            elif lw == "picnic" and pv in ("a", "an") \
+                    and pv2 in ("made", "make",
+                                "makes"):
+                _flag46t(i-2, "went on"
+                         if pv2 == "made" else "go on",
+                         "Went on a picnic হয়; "
+                         "made a picnic নয়।")
+            elif lw == "effort" and pv == "best" \
+                    and pv2 in ("his", "her", "my",
+                                "their", "your",
+                                "our") and pv3 in (
+                        "did", "do", "does"):
+                _flag46t(i-3, "made" if pv3 == "did"
+                         else "make" if pv3 == "do"
+                         else "makes",
+                         "Made his best effort হয়; "
+                         "did নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48h
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48i education cycle13 big-writing:
+    # en in spite of/as/since ... but/so -> drop
+    # but/so, verb + quick/correct/easy -> adverb,
+    # wrote + exam/examination ->
+    # took (wrote an essay stays), memorized ...
+    # by heart -> drop by heart (learned by heart
+    # stays), rote memory -> rote, gave attendance
+    # -> marked; bn education synonym dups.
+    _bn_pairs48i = set()
+    for _a, _b in (
+            ("শিক্ষক", "অধ্যাপক"), ("পরীক্ষা", "এক্সাম"),
+            ("খাতা", "নোটবুক"), ("কলম", "পেন"),
+            ("মাস্টার", "শিক্ষক"), ("ছাত্রী", "শিক্ষার্থিনী")):
+        _bn_pairs48i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48i.add((_norm_bn(_b), _norm_bn(_a)))
+    _adv48i = {"quick": "quickly",
+               "correct": "correctly",
+               "easy": "easily", "careful": "carefully",
+               "neat": "neatly", "slow": "slowly"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "but" and any(
+                    _lw[j:j+3] == ["in", "spite",
+                                   "of"]
+                    for j in range(max(0, i-8), i)):
+                _flag46t(i, "",
+                         "In spite of... হয়; but "
+                         "বাড়তি।")
+            elif lw == "so" and _lw[0] in (
+                    "as", "since") and i > 2 and nx not in (
+                    "does", "did", "is", "are", "was",
+                    "were", "has", "have", "can",
+                    "could", "will", "would", "do"):
+                _flag46t(i, "",
+                         "As he was ill, he stayed "
+                         "হয়; so বাড়তি।")
+            elif lw in _adv48i and (
+                    pv in ("did", "does", "answered",
+                           "answers", "solved",
+                           "solves", "wrote",
+                           "writes", "finished",
+                           "completed", "read",
+                           "reads")
+                    or (pv in ("it", "this", "that")
+                        and i > 1 and _lw[i-2] in (
+                            "solved", "did", "wrote",
+                            "finished", "completed",
+                            "answered"))
+                    or (not nx and any(
+                        _lw[j] in ("did", "answered",
+                                   "solved", "wrote",
+                                   "finished",
+                                   "completed", "read")
+                        for j in range(max(0, i-3), i)))):
+                _flag46t(i, _adv48i[lw],
+                         "Answered correctly হয়; "
+                         "correct নয়।")
+            elif lw in ("exam", "examination") and any(
+                    _lw[j] == "wrote"
+                    for j in range(max(0, i-3), i)):
+                _j = max(j for j in range(
+                    max(0, i-3), i)
+                    if _lw[j] == "wrote")
+                _flag46t(_j, "took",
+                         "Took the exam হয়; wrote "
+                         "the exam নয়।")
+            elif lw == "by" and nx == "heart" and any(
+                    _lw[j] in ("memorized",
+                               "memorised",
+                               "memorize", "memorise",
+                               "memorizing")
+                    for j in range(max(0, i-4), i)):
+                _flag46t(i, "",
+                         "Memorized the poem হয়; "
+                         "by heart বাড়তি।")
+                _flag46t(i+1, "",
+                         "Memorized the poem হয়; "
+                         "by heart বাড়তি।")
+            elif lw == "memory" and pv == "rote":
+                _flag46t(i, "",
+                         "By rote হয়; rote memory "
+                         "নয়।")
+            elif lw == "attendance" and pv in (
+                    "gave", "give", "gives"):
+                _flag46t(i-1, "marked"
+                         if pv == "gave" else "mark",
+                         "Marked attendance হয়; "
+                         "gave নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48i
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48j small: en adjective + wrong
+    # preposition (familiar about->with, dedicated/
+    # devoted/committed/accustomed in->to, grateful/
+    # indebted with/of->to, indifferent about->to,
+    # liable of->for, obsessed by->with, prone
+    # for->to, resistant from->to, exposed with->to,
+    # apt in->at, bound in->by, answerable of->for,
+    # be subject of->to; subject of the book stays),
+    # bn nature/home synonym dups.
+    _adjprep48j = {
+        ("familiar", "about"): "with",
+        ("dedicated", "in"): "to",
+        ("devoted", "in"): "to",
+        ("committed", "in"): "to",
+        ("accustomed", "in"): "to",
+        ("grateful", "with"): "to",
+        ("indebted", "of"): "to",
+        ("indifferent", "about"): "to",
+        ("liable", "of"): "for",
+        ("obsessed", "by"): "with",
+        ("prone", "for"): "to",
+        ("resistant", "from"): "to",
+        ("exposed", "with"): "to",
+        ("apt", "in"): "at",
+        ("bound", "in"): "by",
+        ("answerable", "of"): "for"}
+    _bn_pairs48j = set()
+    for _a, _b in (
+            ("আকাশ", "আসমান"), ("মাটি", "জমি"),
+            ("মানুষ", "মানব"), ("দিন", "দিবস"),
+            ("রাত", "রজনী")):
+        _bn_pairs48j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48j.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            _fix = _adjprep48j.get((pv, lw))
+            if _fix:
+                _flag46t(i, _fix,
+                         pv.capitalize() + " " + _fix
+                         + " হয়; " + lw + " নয়।")
+            elif lw == "of" and pv == "subject" and i > 1 \
+                    and _lw[i-2] in ("is", "are", "was",
+                                     "were", "be"):
+                _flag46t(i, "to",
+                         "Subject to tax হয়; of নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48k newspaper cycle13 big-writing:
+    # en succumbed of->to, sent to morgue->the
+    # morgue, said/spoke/announced in a press
+    # conference/briefing->at (said in a statement
+    # stays), declared brought dead->brought in,
+    # fire fighters->firefighters, set fire on->to
+    # (set the bus on fire stays); bn newspaper
+    # synonym dups.
+    _bn_pairs48k = set()
+    for _a, _b in (
+            ("সাংবাদিক", "রিপোর্টার"),
+            ("দুর্ঘটনা", "অ্যাকসিডেন্ট"),
+            ("ঘটনা", "ইনসিডেন্ট"),
+            ("তথ্য", "ইনফরমেশন"),
+            ("খবর", "নিউজ"), ("পাঠক", "রিডার"),
+            ("ছবি", "ফটো")):
+        _bn_pairs48k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48k.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "of" and pv in (
+                    "succumbed", "succumb",
+                    "succumbs", "succumbing"):
+                _flag46t(i, "to",
+                         "Succumbed to injuries হয়; "
+                         "of নয়।")
+            elif lw == "morgue" and pv == "to":
+                _flag46t(i, "the morgue",
+                         "Sent to the morgue হয়।")
+            elif lw == "in" and nx in ("a", "the") \
+                    and i+2 < len(words) and \
+                    _lw[i+2] in ("press", "briefing") \
+                    and any(_lw[j] in (
+                        "said", "spoke", "announced",
+                        "declared", "told")
+                        for j in range(max(0, i-4), i)):
+                _flag46t(i, "at",
+                         "Said at a press conference "
+                         "হয়; in নয়।")
+            elif lw == "dead" and pv == "brought":
+                _flag46t(i-1, "brought in",
+                         "Brought in dead হয়।")
+            elif lw == "fighters" and pv == "fire":
+                _flag46t(i-1, "firefighters",
+                         "Firefighters এক শব্দ।")
+                _flag46t(i, "",
+                         "Firefighters এক শব্দ।")
+            elif lw == "on" and pv == "fire" and i > 1 \
+                    and _lw[i-2] == "set":
+                _flag46t(i, "to",
+                         "Set fire to the bus হয়; "
+                         "on নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48k
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48l small: en sentence-initial
+    # by/with this/that way->in (he came by this
+    # road stays), finally at last / at last
+    # finally dup, attack(ed) on + the + place
+    # (attacked on two fronts / the left flank
+    # stay), as+adj+like->as (works as a teacher
+    # like stays), at the morning/afternoon/
+    # evening + pronoun->in (at the morning
+    # meeting stays), in noon->at; bn colour
+    # synonym dups.
+    _bn_pairs48l = set()
+    for _a, _b in (
+            ("সাদা", "শুভ্র"), ("হলুদ", "পীত"),
+            ("সবুজ", "শ্যামল"), ("লাল", "রক্তিম")):
+        _bn_pairs48l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48l.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "way" and pv in ("this", "that") \
+                    and i > 1 and _lw[i-2] in (
+                        "by", "with") and (
+                        i == 2 or text[
+                            :tokens[i-2][1]].rstrip(
+                            ).endswith((".", "!", "?"))) \
+                    and "," not in text[en:
+                        tokens[i+1][1]
+                        if i+1 < len(tokens)
+                        else len(text)]:
+                _flag46t(i-2, "In",
+                         "In this way হয়; by/with "
+                         "this way নয়।")
+            elif lw == "finally" and pv == "last" \
+                    and i > 1 and _lw[i-2] == "at" \
+                    and "," not in text[
+                        tokens[i-1][2]:st]:
+                _flag46t(i, "",
+                         "At last অথবা finally, "
+                         "একটি রাখুন।")
+            elif lw == "last" and pv == "at" \
+                    and i > 1 and _lw[i-2] == "finally" \
+                    and "," not in text[
+                        tokens[i-2][2]:tokens[i-1][1]]:
+                _flag46t(i-1, "",
+                         "Finally অথবা at last, "
+                         "একটি রাখুন।")
+                _flag46t(i, "",
+                         "Finally অথবা at last, "
+                         "একটি রাখুন।")
+            elif lw == "on" and pv in (
+                    "attack", "attacks", "attacked",
+                    "attacking") and nx in (
+                    "the", "a", "an", "this",
+                    "that") and i+2 < len(words) \
+                    and _lw[i+2] in (
+                        "village", "town", "city",
+                        "district", "area", "camp",
+                        "base", "building", "office",
+                        "station", "convoy", "patrol",
+                        "position", "post", "school",
+                        "hospital", "market"):
+                _flag46t(i, "",
+                         "Attacked the village হয়; "
+                         "on বাড়তি।")
+            elif lw == "like" and i > 1 \
+                    and _lw[i-2] == "as":
+                _flag46t(i, "as",
+                         "As tall as হয়; like নয়।")
+            elif lw == "at" and nx == "the" \
+                    and i+2 < len(words) \
+                    and _lw[i+2] in (
+                        "morning", "afternoon",
+                        "evening") and (
+                        i+3 >= len(words)
+                        or _lw[i+3] in (
+                            "he", "she", "it", "we",
+                            "they", "i", "you",
+                            "there")):
+                _flag46t(i, "in",
+                         "In the morning/evening হয়; "
+                         "at নয়।")
+            elif lw == "in" and nx == "noon" \
+                    and not words[i+1][:1].isupper():
+                _flag46t(i, "at",
+                         "At noon হয়; in noon নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48l
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48m book cycle13 big-writing: en
+    # narrate/describe about->drop about, page
+    # number five->page five (page number is five
+    # stays), by one sitting->in, based on a true
+    # incident happened->that happened (the
+    # incident happened stays), a poetry at end->
+    # a poem (a poetry book stays); bn book dups.
+    _bn_pairs48m = set()
+    for _a, _b in (
+            ("পৃষ্ঠা", "পেজ"), ("সংস্করণ", "এডিশন"),
+            ("প্রচ্ছদ", "কভার"),
+            ("চরিত্র", "ক্যারেক্টার"),
+            ("ভূমিকা", "প্রিফেস")):
+        _bn_pairs48m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48m.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "about" and pv in (
+                    "narrate", "narrates", "narrated",
+                    "narrating", "describe",
+                    "describes", "described",
+                    "describing"):
+                _flag46t(i, "",
+                         "Narrate/describe the story "
+                         "হয়; about বাড়তি।")
+            elif lw == "number" and pv == "page" \
+                    and nx in (
+                        "one", "two", "three", "four",
+                        "five", "six", "seven",
+                        "eight", "nine", "ten",
+                        "eleven", "twelve", "twenty",
+                        "thirty", "forty", "fifty",
+                        "hundred"):
+                _flag46t(i, "",
+                         "On page five হয়; number "
+                         "বাড়তি।")
+            elif lw == "by" and nx == "one" \
+                    and i+2 < len(words) \
+                    and _lw[i+2] == "sitting":
+                _flag46t(i, "in",
+                         "In one sitting হয়; by নয়।")
+            elif lw == "happened" and pv in (
+                    "incident", "event") and any(
+                    _lw[j] == "based"
+                    for j in range(max(0, i-6), i)):
+                _flag46t(i, "that happened",
+                         "Based on an incident that "
+                         "happened হয়।")
+            elif lw == "poetry" and pv in (
+                    "a", "an") and (
+                    i+1 >= len(words)
+                    or text[en:tokens[i+1][1]]
+                    .strip() not in ("",)):
+                _flag46t(i, "poem",
+                         "A poem হয়; a poetry নয় "
+                         "(poetry book ঠিক)।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48m
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48n small: en agreement — more
+    # than one + plural noun->singular (more than
+    # one of the students stays), pair of X
+    # are/were->is/was (pairs of shoes are
+    # stays), half/most/some/all/none of the +
+    # plural + is/was->are/were and + uncountable
+    # + are/were->is/was, either...or the/a +
+    # singular + were/are->was/is; bn dup pairs
+    # kaj-kormo/bhoy-dor/shatru-boiri.
+    _bn_pairs48n = set()
+    for _a, _b in (
+            ("কাজ", "কর্ম"), ("ভয়", "ডর"),
+            ("শত্রু", "বৈরী")):
+        _bn_pairs48n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48n.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc48n = ("money", "work", "water", "rice",
+               "information", "advice", "furniture",
+               "food", "time", "land", "traffic",
+               "equipment", "luggage", "homework",
+               "knowledge", "music", "bread",
+               "sugar", "salt", "milk", "oil")
+    def _plural48n(x):
+        return (len(x) > 3 and x.endswith("s")
+                and not x.endswith(("ss", "us", "is"))
+                and x not in ("species", "series",
+                              "means", "news",
+                              "physics", "mathematics",
+                              "economics", "politics"))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        if lang == "en":
+            if _plural48n(lw) and i > 2 \
+                    and _lw[i-1] == "one" \
+                    and _lw[i-2] == "than" \
+                    and _lw[i-3] == "more":
+                _sing = lw[:-3] + "y" \
+                    if lw.endswith("ies") else \
+                    lw[:-2] if lw.endswith(
+                        ("ses", "xes", "zes",
+                         "ches", "shes")) else lw[:-1]
+                _flag46t(i, _sing,
+                         "More than one student হয়; "
+                         "one-এর পরে একবচন।")
+            elif lw in ("are", "were") and i > 2 \
+                    and _lw[i-2] == "of" \
+                    and _lw[i-3] == "pair":
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "A pair of shoes is হয়; "
+                         "pair একবচন।")
+            elif lw in ("is", "was") and i > 3 \
+                    and _lw[i-3] == "of" \
+                    and _lw[i-4] in (
+                        "half", "most", "some",
+                        "all") and (
+                        _plural48n(_lw[i-1])
+                        or _lw[i-1] == "them"):
+                _flag46t(i, "are" if lw == "is"
+                         else "were",
+                         "Half/most of the students "
+                         "are হয়।")
+            elif lw in ("are", "were") and i > 3 \
+                    and _lw[i-3] == "of" \
+                    and _lw[i-4] in (
+                        "half", "most", "some",
+                        "all", "none") \
+                    and _lw[i-1] in _unc48n:
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "Half/most of the money is "
+                         "হয়।")
+            elif lw in ("are", "were") and i > 2 \
+                    and _lw[i-2] in ("the", "a", "an") \
+                    and not _plural48n(_lw[i-1]) \
+                    and _lw[i-1] not in _unc48n \
+                    and any(_lw[j] == "either"
+                            for j in range(
+                                max(0, i-8), i)) \
+                    and any(_lw[j] == "or"
+                            for j in range(
+                                max(0, i-4), i)):
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "Either the students or the "
+                         "teacher was হয়; কাছের "
+                         "noun অনুযায়ী verb।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48n
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48o legal cycle13 big-writing: en
+    # appeared/summoned in the court->in court
+    # (in the court premises/of law stays),
+    # compliance to->with, pursuant of->to,
+    # virtue to->of, on behalf the->behalf of,
+    # this/that are/were->is/was, these/those
+    # is/was->are/were; bn legal dup pairs.
+    _bn_pairs48o = set()
+    for _a, _b in (
+            ("দলিল", "ডকুমেন্ট"),
+            ("শাস্তি", "পানিশমেন্ট"),
+            ("অভিযোগ", "কমপ্লেইন")):
+        _bn_pairs48o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48o.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "the" and nx == "court" \
+                    and pv == "in" and i > 1 \
+                    and _lw[i-2] in (
+                        "appeared", "appear", "appears",
+                        "summoned", "produced",
+                        "presented", "surrendered") \
+                    and (i+2 >= len(words)
+                         or _lw[i+2] in (
+                             "yesterday", "today",
+                             "tomorrow", "on", "at",
+                             "for", "to", "and", "but",
+                             "with", "as", "in")):
+                _flag46t(i, "",
+                         "Appeared in court হয়; "
+                         "the বাড়তি।")
+            elif lw == "to" and pv == "compliance":
+                _flag46t(i, "with",
+                         "In compliance with হয়; "
+                         "to নয়।")
+            elif lw == "of" and pv == "pursuant":
+                _flag46t(i, "to",
+                         "Pursuant to হয়; of নয়।")
+            elif lw == "to" and pv == "virtue":
+                _flag46t(i, "of",
+                         "By virtue of হয়; to নয়।")
+            elif lw == "behalf" and pv == "on" \
+                    and nx in ("the", "a", "an",
+                               "this", "that", "my",
+                               "his", "her", "their",
+                               "our", "your"):
+                _flag46t(i, "behalf of",
+                         "On behalf of হয়; of "
+                         "বাদ পড়েছে।")
+            elif lw in ("are", "were") and pv in (
+                    "this", "that") and not (
+                    pv == "that" and i >= 2
+                    and _lw[i-2].endswith("s")
+                    and _lw[i-2] not in (
+                        "was", "is", "has", "this",
+                        "news", "business", "class",
+                        "process", "success", "access",
+                        "progress", "analysis")):
+                _flag46t(i, "is" if lw == "are"
+                         else "was",
+                         "This/that was হয়; "
+                         "একবচন।")
+            elif lw in ("is", "was") and pv in (
+                    "these", "those"):
+                _flag46t(i, "are" if lw == "is"
+                         else "were",
+                         "These/those were হয়; "
+                         "বহুবচন।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48o
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48p small: en incapable to->of -ing,
+    # capable/incapable of to->-ing, participate
+    # to->in, lot/lots/plenty of agreement, all/
+    # some/most/half of the + singular countable +
+    # plural verb -> plural noun, criterias/
+    # phenomenas/crockeries etc; bn emotion dup
+    # pairs. FP fix: lots of water is (42w guard).
+    _bn_pairs48p = set()
+    for _a, _b in (
+            ("দুঃখ", "কষ্ট"), ("ভালোবাসা", "প্রেম"),
+            ("গর্ব", "অহংকার"), ("আশা", "আকাঙ্ক্ষা"),
+            ("ঘৃণা", "বিদ্বেষ"), ("লজ্জা", "শরম"),
+            ("ইচ্ছা", "বাসনা")):
+        _bn_pairs48p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48p.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc48p = (
+        "money", "water", "work", "rice", "time",
+        "information", "furniture", "equipment",
+        "traffic", "homework", "knowledge",
+        "scenery", "luggage", "baggage", "advice",
+        "sugar", "milk", "oil", "food", "land",
+        "space", "music", "poetry", "machinery",
+        "jewellery", "jewelry", "stationery",
+        "crockery", "cutlery", "bread", "butter",
+        "tea", "coffee", "air", "weather",
+        "progress", "research", "evidence", "fun",
+        "health", "wealth", "luck", "grass",
+        "sand", "dust", "snow", "rain")
+    _sing2pl48p = {
+        "student": "students", "teacher": "teachers",
+        "worker": "workers", "member": "members",
+        "boy": "boys", "girl": "girls", "man": "men",
+        "woman": "women", "child": "children",
+        "person": "people", "employee": "employees",
+        "officer": "officers", "farmer": "farmers",
+        "driver": "drivers", "player": "players",
+        "friend": "friends", "book": "books",
+        "house": "houses", "car": "cars",
+        "village": "villages", "school": "schools",
+        "guest": "guests", "visitor": "visitors",
+        "patient": "patients", "customer": "customers",
+        "passenger": "passengers",
+        "candidate": "candidates",
+        "applicant": "applicants",
+        "resident": "residents", "citizen": "citizens",
+        "voter": "voters", "leader": "leaders",
+        "writer": "writers", "reader": "readers",
+        "singer": "singers", "actor": "actors",
+        "doctor": "doctors", "nurse": "nurses",
+        "engineer": "engineers", "shop": "shops",
+        "room": "rooms", "day": "days",
+        "year": "years", "item": "items",
+        "product": "products", "file": "files",
+        "document": "documents", "letter": "letters"}
+    _badpl48p = {
+        "criterias": "criteria",
+        "phenomenas": "phenomena",
+        "crockeries": "crockery",
+        "cutleries": "cutlery",
+        "bacterias": "bacteria",
+        "stratas": "strata", "alumnis": "alumni"}
+    _notverb48p = (
+        "the", "a", "an", "this", "that", "his",
+        "her", "their", "my", "your", "our", "it",
+        "him", "them", "me", "us", "you", "school",
+        "office", "home", "work", "bed", "class")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "to" and pv == "incapable" \
+                    and nx.isalpha() \
+                    and nx not in _notverb48p \
+                    and i + 1 < len(tokens):
+                t0, t1 = tokens[i], tokens[i + 1]
+                if not any(x.start == t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t0[1], t1[2],
+                        text[t0[1]:t1[2]],
+                        "grammar", "en",
+                        ["of " + _en_ing(nx)],
+                        severity="warning",
+                        explanation="incapable of + "
+                                    "verb-ing হয়।"))
+            elif lw == "to" and pv == "of" and i > 1 \
+                    and _lw[i-2] in (
+                        "capable", "incapable") \
+                    and nx.isalpha() \
+                    and nx not in _notverb48p \
+                    and i + 1 < len(tokens):
+                t0, t1 = tokens[i], tokens[i + 1]
+                if not any(x.start == t0[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        t0[1], t1[2],
+                        text[t0[1]:t1[2]],
+                        "grammar", "en",
+                        [_en_ing(nx)],
+                        severity="warning",
+                        explanation="capable of + "
+                                    "verb-ing হয়।"))
+            elif lw == "to" and pv in (
+                    "participate", "participates",
+                    "participated", "participating") \
+                    and nx in (
+                        "the", "a", "an", "this",
+                        "that", "seminar", "meeting",
+                        "programme", "program",
+                        "competition", "workshop",
+                        "training", "conference",
+                        "event", "game", "match",
+                        "discussion", "ceremony",
+                        "function", "activity",
+                        "activities"):
+                _flag46t(i, "in",
+                         "Participate in হয়; "
+                         "to নয়।")
+            elif lw in _badpl48p:
+                _sug = _badpl48p[lw]
+                if w[:1].isupper():
+                    _sug = _sug.capitalize()
+                _flag46t(i, _sug,
+                         "এই শব্দের এই বহুবচন "
+                         "রূপ হয়।")
+            elif lw in ("is", "was", "has", "are",
+                        "were", "have") and i > 2 \
+                    and _lw[i-2] == "of" \
+                    and _lw[i-3] in (
+                        "lot", "lots", "plenty"):
+                if pv in _unc48p and lw in (
+                        "are", "were", "have"):
+                    _flag46t(i, {"are": "is",
+                                 "were": "was",
+                                 "have": "has"}[lw],
+                             "A lot of water is হয়; "
+                             "uncountable noun।")
+                elif lw in ("is", "was", "has") \
+                        and (pv in (
+                            "people", "men", "women",
+                            "children") or (
+                            pv.endswith("s")
+                            and not pv.endswith(
+                                ("ss", "us", "is"))
+                            and pv not in (
+                                "news", "series",
+                                "species", "means",
+                                "physics",
+                                "mathematics",
+                                "economics",
+                                "politics"))):
+                    _flag46t(i, {"is": "are",
+                                 "was": "were",
+                                 "has": "have"}[lw],
+                             "A lot of students are "
+                             "হয়; বহুবচন noun।")
+            elif lw in _sing2pl48p and i > 2 \
+                    and pv == "the" \
+                    and _lw[i-2] == "of" \
+                    and _lw[i-3] in (
+                        "all", "some", "most",
+                        "half", "many", "few",
+                        "several", "none") \
+                    and nx in ("are", "were",
+                               "have"):
+                _flag46t(i, _sing2pl48p[lw],
+                         "All of the students "
+                         "were হয়; বহুবচন noun।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48p
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48q medical cycle13 big-writing: en
+    # on empty stomach->on an, operation was
+    # success->a success, in treatment at hospital
+    # ->under (in treatment for alcoholism stays),
+    # stitches were cut / cast-plaster-bandage was
+    # opened->removed, patient is serious->
+    # seriously ill (serious about stays), advised
+    # for admission/bed rest->drop for, admitted
+    # in ICU/CCU->to; bn medical dup pairs.
+    _bn_pairs48q = set()
+    for _a, _b in (
+            ("রোগ", "অসুখ"), ("ব্যথা", "যন্ত্রণা"),
+            ("ক্ষুধা", "খিদে"), ("তৃষ্ণা", "পিপাসা"),
+            ("শ্বাস", "নিঃশ্বাস")):
+        _bn_pairs48q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48q.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "empty" and pv == "on" \
+                    and nx == "stomach":
+                _flag46t(i, "an empty",
+                         "On an empty stomach হয়; "
+                         "an বাদ পড়েছে।")
+            elif lw == "success" and pv in (
+                    "was", "is") and i > 1 \
+                    and _lw[i-2] in (
+                        "operation", "surgery",
+                        "procedure", "treatment",
+                        "transplant"):
+                _flag46t(i, "a success",
+                         "The operation was a "
+                         "success হয়; a লাগবে।")
+            elif lw == "in" and nx == "treatment" \
+                    and i + 3 < len(words) \
+                    and _lw[i+2] in ("at", "in") \
+                    and (_lw[i+3] in (
+                        "hospital", "clinic",
+                        "ward") or (
+                        _lw[i+3] == "the"
+                        and i + 4 < len(words)
+                        and _lw[i+4] in (
+                            "hospital", "clinic",
+                            "ward"))):
+                _flag46t(i, "under",
+                         "Under treatment হয়; "
+                         "in treatment নয়।")
+            elif lw == "cut" and pv in (
+                    "was", "were") and i > 1 \
+                    and _lw[i-2] == "stitches":
+                _flag46t(i, "removed",
+                         "Stitches were removed "
+                         "হয়।")
+            elif lw == "opened" and pv in (
+                    "was", "were") and i > 1 \
+                    and _lw[i-2] in (
+                        "cast", "plaster",
+                        "bandage"):
+                _flag46t(i, "removed",
+                         "The cast was removed "
+                         "হয়; opened নয়।")
+            elif lw == "serious" and pv in (
+                    "is", "was") and i > 1 \
+                    and _lw[i-2] == "patient" \
+                    and nx in (
+                        "", "and", "but", "now",
+                        "today", "yesterday",
+                        "still"):
+                _flag46t(i, "seriously ill",
+                         "The patient is seriously "
+                         "ill হয়।")
+            elif lw == "for" and pv in (
+                    "advised", "advises") \
+                    and nx in (
+                        "admission", "bed",
+                        "surgery", "operation"):
+                _flag46t(i, "",
+                         "Advised admission হয়; "
+                         "for বাড়তি।")
+            elif lw == "in" and pv == "admitted" \
+                    and nx in (
+                        "icu", "ccu", "hdu",
+                        "nicu", "picu",
+                        "intensive"):
+                _flag46t(i, "to",
+                         "Admitted to ICU হয়; "
+                         "in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48r small: avail the/this ->
+    # avail yourself of (please/you/can context);
+    # bn nature/body dup pairs. 3rd-person verb
+    # agreement taught via EN_VERBS additions.
+    _bn_pairs48r = set()
+    for _a, _b in (
+            ("বন", "জঙ্গল"), ("প্রকৃতি", "নিসর্গ"),
+            ("পা", "পদ")):
+        _bn_pairs48r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "avail" and nx in (
+                    "the", "this", "that") and pv in (
+                    "please", "you", "can", "could",
+                    "may", "to", ""):
+                _r48r = "yourself"
+                for _x in _lw[max(0, i-3):i]:
+                    _r48r = {"we": "ourselves",
+                             "i": "myself",
+                             "he": "himself",
+                             "she": "herself",
+                             "they": "themselves",
+                             "customers": "themselves",
+                             "members": "themselves",
+                             "students": "themselves",
+                             "workers": "themselves",
+                             "buyers": "themselves",
+                             }.get(_x, _r48r)
+                _flag46t(i, "avail " + _r48r + " of",
+                         "Avail yourself of the "
+                         "offer হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 48s personal cycle13 big-writing:
+    # en keep/stay touch->in touch, seeking for
+    # +a/the->drop for (searching/looking for
+    # stay), my self is->I am, myself as subject
+    # ->I, do the needful->necessary action,
+    # health and spirit->spirits, read/study in
+    # +University/College/School name->at (read
+    # in the library / study in Dhaka stay);
+    # bn personal dup pairs.
+    _bn_pairs48s = set()
+    for _a, _b in (
+            ("বিয়ে", "বিবাহ"), ("আত্মীয়", "স্বজন"),
+            ("জন্মদিন", "বার্থডে"), ("উপহার", "গিফট"),
+            ("ঠিকানা", "অ্যাড্রেস")):
+        _bn_pairs48s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "touch" and pv in (
+                    "keep", "stay", "keeps", "stays",
+                    "kept", "stayed"):
+                _flag46t(i, "in touch",
+                         "Keep in touch হয়; "
+                         "in বাদ পড়েছে।")
+            elif lw == "for" and pv in (
+                    "seeking", "seek", "seeks",
+                    "sought"):
+                _flag46t(i, "",
+                         "Seeking a job হয়; "
+                         "for বাড়তি।")
+            elif lw == "my" and nx == "self" \
+                    and i + 2 < len(words) \
+                    and _lw[i+2] in ("is", "am"):
+                _flag46t(i, "I",
+                         "I am Rahim হয়; "
+                         "my self is নয়।")
+            elif lw == "self" and pv == "my" \
+                    and nx in ("is", "am"):
+                _flag46t(i, "",
+                         "I am Rahim হয়; "
+                         "my self is নয়।")
+            elif lw == "myself" and pv in (
+                    "that", "and", "but") \
+                    and nx in (
+                        "will", "can", "could",
+                        "shall", "would", "is",
+                        "am", "was"):
+                _flag46t(i, "I",
+                         "Subject হিসেবে I বসে; "
+                         "myself নয়।")
+            elif lw == "spirit" and pv == "and" \
+                    and i > 2 and _lw[i-2] == "health" \
+                    and _lw[i-3] == "good":
+                # 49a FP fix: "in good health
+                # and spirit" is also correct
+                # usage (46q test); FP 0 wins
+                # over the spirits preference.
+                pass
+            elif lw == "in" and pv in (
+                    "read", "reads", "study",
+                    "studies", "studied") \
+                    and i > 1 and _lw[i-2] in (
+                        "i", "he", "she", "we",
+                        "they", "you") \
+                    and i + 1 < len(words) \
+                    and words[i+1][:1].isupper() \
+                    and any(
+                        _lw[j] in (
+                            "university", "college",
+                            "school", "institute")
+                        for j in range(
+                            i + 1, min(
+                                i + 5, len(words)))):
+                _flag46t(i, "at",
+                         "Study at Dhaka "
+                         "University হয়; in "
+                         "নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 48t small: pronoun + am/is born
+    # +in/at/on -> was born (a star is born /
+    # born again stay); the one of the +
+    # superlative -> drop the (the one of the
+    # boys who... stays); bn body dup pairs.
+    _bn_pairs48t = set()
+    for _a, _b in (
+            ("ঘাড়", "গ্রীবা"), ("পিঠ", "পৃষ্ঠ"),
+            ("কপাল", "ললাট"), ("গাল", "কপোল"),
+            ("ঠোঁট", "ওষ্ঠ")):
+        _bn_pairs48t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48t.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("am", "is") and nx == "born" \
+                    and pv in ("i", "he", "she") \
+                    and i + 2 < len(words) \
+                    and _lw[i+2] in ("in", "at", "on"):
+                _flag46t(i, "was",
+                         "I was born in Dhaka "
+                         "হয়; am/is born নয়।")
+            elif lw == "the" and nx == "one" \
+                    and i + 4 < len(words) \
+                    and _lw[i+2] == "of" \
+                    and _lw[i+3] == "the" \
+                    and _lw[i+4] in (
+                        "best", "worst", "finest",
+                        "greatest", "oldest",
+                        "youngest", "biggest",
+                        "smallest", "richest",
+                        "poorest", "first",
+                        "tallest", "brightest",
+                        "strongest", "fastest",
+                        "largest", "highest",
+                        "lowest", "earliest",
+                        "latest", "most"):
+                _flag46t(i, "",
+                         "One of the best হয়; "
+                         "আগে the বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 48u religious cycle13 big-writing:
+    # en pray namaz->offer, do dua->make dua,
+    # zakat to poor->the poor (sentence-final),
+    # god fearing/religious minded hyphen,
+    # pray in mosque->in the mosque,
+    # bless you a->bless you with a.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lw in ("namaz", "salat", "salah") and pv in (
+                "pray", "prays", "prayed", "praying"):
+            _flag46t(i - 1, {
+                "pray": "offer", "prays": "offers",
+                "prayed": "offered",
+                "praying": "offering"}[pv],
+                "Offer namaz হয়; pray namaz নয়।")
+        elif lw == "dua" and pv in (
+                "do", "does", "did", "doing"):
+            _flag46t(i - 1, {
+                "do": "make", "does": "makes",
+                "did": "made", "doing": "making"}[pv],
+                "Make dua হয়; do dua নয়।")
+        elif lw == "poor" and pv == "to" \
+                and not nx and any(
+                    _lw[j] in ("zakat", "zakah")
+                    for j in range(max(0, i - 4), i)):
+            _flag46t(i, "the poor",
+                     "Zakat to the poor হয়।")
+        elif lw == "god" and nx == "fearing" \
+                and "-" not in text[en:tokens[i+1][1]]:
+            _flag46t(i, "God-fearing",
+                     "God-fearing hyphen দিয়ে হয়।")
+        elif lw == "fearing" and pv == "god" \
+                and "-" not in text[tokens[i-1][2]:st]:
+            _flag46t(i, "",
+                     "God-fearing hyphen দিয়ে হয়।")
+        elif lw == "religious" and nx == "minded" \
+                and "-" not in text[en:tokens[i+1][1]]:
+            _flag46t(i, "religious-minded",
+                     "Religious-minded hyphen "
+                     "দিয়ে হয়।")
+        elif lw == "minded" and pv == "religious" \
+                and "-" not in text[tokens[i-1][2]:st]:
+            _flag46t(i, "",
+                     "Religious-minded hyphen "
+                     "দিয়ে হয়।")
+        elif lw == "mosque" and pv == "in" \
+                and i > 1 and _lw[i-2] in (
+                    "pray", "prays", "prayed",
+                    "praying", "go", "goes", "went"):
+            _flag46t(i, "the mosque",
+                     "Pray in the mosque হয়।")
+        elif lw in ("a", "an") and pv in (
+                "you", "him", "her", "them",
+                "us", "me") and i > 1 and _lw[i-2] in (
+                    "bless", "blesses", "blessed"):
+            _flag46t(i, "with " + lw,
+                     "Bless you with a long "
+                     "life হয়; with বাদ পড়েছে।")
+
+    # --- round 48v small: at+today/yesterday/
+    # tomorrow drop at, at abroad drop at,
+    # be+not+having+possession -> do/does/did
+    # not have (meal/event/problem uses stay),
+    # player of+sport -> sport player.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lw in ("today", "yesterday",
+                  "tomorrow") and pv == "at":
+            _flag46t(i - 1, "",
+                     "At today/yesterday/tomorrow "
+                     "হয় না; শুধু today/yesterday/"
+                     "tomorrow হয়।")
+        elif lw == "abroad" and pv == "at":
+            _flag46t(i - 1, "",
+                     "Works abroad হয়; at "
+                     "abroad নয়।")
+        elif lw == "having" and pv == "not" \
+                and i > 1 and _lw[i-2] in (
+                    "am", "is", "are",
+                    "was", "were") \
+                and nx not in (
+                    "lunch", "dinner", "breakfast",
+                    "fun", "trouble") \
+                and not (nx in ("a", "an") and nx2
+                         in ("party", "meeting",
+                             "baby", "shower", "good",
+                             "bad", "great", "hard",
+                             "wonderful", "nice")) \
+                and not (nx in ("any", "no")
+                         and nx2 in (
+                             "problem", "problems",
+                             "trouble", "issue",
+                             "issues", "difficulty",
+                             "difficulties")):
+            _aux = {"am": "do", "are": "do",
+                    "is": "does", "was": "did",
+                    "were": "did"}[_lw[i-2]]
+            if words[i-2][:1].isupper():
+                _aux = _aux.capitalize()
+            _flag46t(i - 2, _aux + " not have",
+                     "Possession বোঝালে do/does "
+                     "not have হয়; is not having "
+                     "নয়।")
+            _flag46t(i - 1, "",
+                     "Possession বোঝালে do/does "
+                     "not have হয়।")
+            _flag46t(i, "",
+                     "Possession বোঝালে do/does "
+                     "not have হয়।")
+        elif lw == "player" and nx == "of" \
+                and nx2 in (
+                    "cricket", "football", "chess",
+                    "basketball", "volleyball",
+                    "tennis", "badminton", "hockey",
+                    "baseball", "golf", "rugby",
+                    "kabaddi", "carrom"):
+            _sug = nx2 + " player"
+            if w[:1].isupper():
+                _sug = _sug.capitalize()
+            _flag46t(i, _sug,
+                     "Cricket player হয়; player "
+                     "of cricket নয়।")
+            _flag46t(i + 1, "",
+                     "Cricket player হয়।")
+            _flag46t(i + 2, "",
+                     "Cricket player হয়।")
+
+    # --- round 48w office/govt cycle14 big-writing:
+    # en office timing->office hours, reach office
+    # ->reach the office, leave must be applied
+    # ->applied for, Those who will come late,
+    # ->who come late; bn সূচী->সূচি (সময়সূচী etc).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "bn":
+            if lw in ("সময়সূচী", "কর্মসূচী",
+                      "অনুষ্ঠানসূচী", "মূল্যসূচী"):
+                _flag46t(i, lw[:-1] + "ি",
+                         "সূচি বানানে ি হয়; "
+                         "সূচী নয়।")
+            continue
+        if lang != "en":
+            continue
+        if lw == "timing" and pv == "office":
+            _flag46t(i, "hours",
+                     "Office hours হয়; office "
+                     "timing নয়।")
+        elif lw == "office" and pv in (
+                "reach", "reaches", "reached",
+                "reaching"):
+            _flag46t(i, "the office",
+                     "Reach the office হয়; "
+                     "the বাদ পড়েছে।")
+        elif lw == "applied" and pv in (
+                "be", "is", "are", "was", "were") \
+                and nx != "for" and any(
+                    _lw[j] == "leave"
+                    for j in range(max(0, i - 4), i)):
+            _flag46t(i, "applied for",
+                     "Leave applied for হয়; "
+                     "for বাদ পড়েছে।")
+        elif lw == "late" and pv in (
+                "come", "arrive") and i > 2 \
+                and _lw[i-2] == "will" \
+                and _lw[i-3] == "who" \
+                and text[en:en+1] == ",":
+            _flag46t(i - 2, "",
+                     "Those who come late হয়; "
+                     "will বাড়তি।")
+
+    # --- round 48x small: en collocations do/did
+    # + (adj) mistake(s)/error(s) -> make (do a
+    # mistake already taught), drink cigarette
+    # -> smoke, say (the) truth / talk lie ->
+    # tell, make a favour -> do, do a favour to
+    # -> for, do noise/complaint -> make,
+    # make research/business -> do (make a
+    # business decision / do business with
+    # stay); bn dup pairs
+    # bari-basa, nodi-sorit, desh-rashtro,
+    # rupa-roumpo. FP fix above: go to market
+    # is correct, old rule removed.
+    _bn_pairs48x = set()
+    for _a, _b in (
+            ("বাড়ি", "বাসা"),
+            ("নদী", "সরিৎ"), ("দেশ", "রাষ্ট্র"),
+            ("রূপা", "রৌপ্য")):
+        _bn_pairs48x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48x.add((_norm_bn(_b), _norm_bn(_a)))
+    _make48x = {"do": "make", "does": "makes",
+                "did": "made", "doing": "making"}
+    _do48x = {"make": "do", "makes": "does",
+              "made": "did", "making": "doing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in _make48x and (
+                    nx in ("mistake", "error",
+                           "mistakes", "errors")
+                    or (nx in ("a", "an", "the",
+                               "this", "that",
+                               "big", "small",
+                               "serious", "silly",
+                               "stupid", "same")
+                        and nx2 in ("mistake",
+                                    "error",
+                                    "mistakes",
+                                    "errors"))
+                    or (nx in ("a", "an")
+                        and nx2 in ("big", "small",
+                                    "serious",
+                                    "silly", "stupid")
+                        and nx3 in ("mistake",
+                                    "error"))):
+                _flag46t(i, _make48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _make48x[lw],
+                         "Make a mistake হয়; "
+                         "do নয়।")
+            elif lw in ("drink", "drinks", "drank",
+                        "drinking") and (
+                    nx in ("cigarette", "cigarettes")
+                    or (nx in ("a", "an", "the",
+                               "his", "her")
+                        and nx2 in ("cigarette",
+                                    "cigarettes"))):
+                _flag46t(i, {"drink": "smoke",
+                             "drinks": "smokes",
+                             "drank": "smoked",
+                             "drinking":
+                             "smoking"}[lw],
+                         "Smoke a cigarette হয়; "
+                         "drink নয়।")
+            elif lw in ("say", "says", "said",
+                        "saying") and (
+                    nx == "truth"
+                    or (nx == "the"
+                        and nx2 == "truth")):
+                _flag46t(i, {"say": "tell",
+                             "says": "tells",
+                             "said": "told",
+                             "saying":
+                             "telling"}[lw],
+                         "Tell the truth হয়; "
+                         "say নয়।")
+            elif lw in ("talk", "talks", "talked",
+                        "talking") and nx in (
+                    "lie", "lies"):
+                _flag46t(i, {"talk": "tell",
+                             "talks": "tells",
+                             "talked": "told",
+                             "talking":
+                             "telling"}[lw],
+                         "Tell lies হয়; "
+                         "talk lie নয়।")
+            elif lw in _do48x and nx in ("a", "an") \
+                    and nx2 in ("favour", "favor"):
+                _flag46t(i, _do48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _do48x[lw],
+                         "Do a favour হয়; "
+                         "make নয়।")
+            elif lw == "to" and pv in (
+                    "favour", "favor") and any(
+                    _lw[j] in ("do", "does", "did")
+                    for j in range(max(0, i - 3), i)):
+                _flag46t(i, "for",
+                         "Do a favour for me হয়; "
+                         "to নয়।")
+            elif lw in _make48x and (
+                    nx in ("noise",)
+                    or (nx in ("a", "an", "the")
+                        and nx2 == "complaint")):
+                _flag46t(i, _make48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _make48x[lw],
+                         "Make noise / a "
+                         "complaint হয়; do নয়।")
+            elif lw in _do48x and (
+                    nx == "research"
+                    or (nx == "business"
+                        and nx2 not in (
+                            "decision", "decisions",
+                            "plan", "plans",
+                            "deal", "deals",
+                            "card", "cards",
+                            "proposal"))):
+                _flag46t(i, _do48x[lw].capitalize()
+                         if w[:1].isupper()
+                         else _do48x[lw],
+                         "Do research / business "
+                         "হয়; make নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 48y factory/textile cycle14: en
+    # as per/according to ... law's/rule's/act's
+    # -> drop 's (company's policy stays),
+    # workers demands -> workers' demands,
+    # on/by 7th of -> on the 7th of, running by
+    # diesel/generator -> on (run by the manager
+    # stays), in every week -> every week.
+    # bn FP fix above: শ্রমিকেরা দিলেন/ছিলেন clean.
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lw.endswith("'s") and lw[:-2] in (
+                "law", "rule", "act", "policy",
+                "regulation", "order", "notice") \
+                and any(x in ("per", "according")
+                        for x in _lw[max(0, i-4):i]):
+            _flag46t(i, lw[:-2],
+                     "As per the law/rule হয়; "
+                     "'s নয়।")
+        elif lw in ("workers", "employees",
+                    "students", "teachers",
+                    "members", "officers") \
+                and text[en:en+1] != "'" and nx in (
+                "demands", "rights", "salaries",
+                "wages", "benefits", "duties"):
+            _flag46t(i, lw + "'",
+                     "Workers' demands হয়; "
+                     "apostrophe লাগবে।")
+        elif pv in ("on", "by", "before", "from") \
+                and lw in ("st", "nd", "rd", "th") \
+                and st and text[st-1].isdigit() \
+                and nx == "of":
+            # token is just "th"; the digit is
+            # not tokenised (on 7th of -> on the)
+            _flag46t(i-1, pv + " the",
+                     "On the 7th of হয়।")
+        elif lw == "by" and pv in (
+                "running", "runs", "run") and nx in (
+                "diesel", "electricity", "gas",
+                "generator", "solar", "battery",
+                "petrol"):
+            _flag46t(i, "on",
+                     "Runs on diesel হয়; by নয়।")
+        elif lw == "in" and nx == "every" \
+                and i+2 < len(words) and \
+                _lw[i+2] in ("week", "month",
+                              "day", "year"):
+            _flag46t(i, "",
+                     "Every week হয়; in বাড়তি।")
+
+    # --- round 48z small: en doubt(s) on
+    # -> about (cast doubt on stays),
+    # sentence-initial Thank for -> Thank
+    # you for (thank God/him for stays);
+    # bn dup pairs chand-shoshi,
+    # prithibi-dhoritri. FP fixes: do not
+    # + cast/cut/put clean (above), correct
+    # literary সমীর/অনল in bn_extra.
+    _bn_pairs48z = set()
+    for _a, _b in (("চাঁদ", "শশী"),
+                   ("পৃথিবী", "ধরিত্রী")):
+        _bn_pairs48z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs48z.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "on" and pv in (
+                    "doubt", "doubts") and not any(
+                    x in ("cast", "casts", "casting",
+                          "throw", "throws", "thrown")
+                    for x in _lw[max(0, i-5):i]):
+                _flag46t(i, "about",
+                         "Doubt about হয়; on নয়।")
+            elif lw == "thank" and nx == "for" and (
+                    i == 0 or text[:st].rstrip()
+                    .endswith((".", "!", "?"))):
+                _flag46t(i, "Thank you"
+                         if w[:1].isupper()
+                         else "thank you",
+                         "Thank you for হয়; "
+                         "you বাদ পড়েছে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs48z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49a BUSINESS cycle14 big-writing:
+    # quotation/order letter errors: payment by
+    # cash -> in cash, delivery will be given ->
+    # made, discussion over phone -> over the
+    # phone, deal with goods -> deal in (deal
+    # with customers stays), discount on bulk
+    # quantity -> bulk orders, quotation price
+    # -> quoted price, advance along with order
+    # -> with the order; bn dup pairs kreta-
+    # khoriddar, sorboraho-delivery, amdani-
+    # import, roptani-export. FP fixes: a 50%
+    # advance clean, request that you send
+    # clean, suggest that he send it clean
+    # (above), correct khoriddar in bn_extra.
+    _bn_pairs49a = set()
+    for _a, _b in (("ক্রেতা", "খরিদ্দার"),
+                   ("সরবরাহ", "ডেলিভারি"),
+                   ("আমদানি", "ইমপোর্ট"),
+                   ("রপ্তানি", "এক্সপোর্ট")):
+        _bn_pairs49a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49a.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        _pre49a = _lw[max(0, i-6):i]
+        if lang == "en":
+            if lw == "cash" and pv == "by" and any(
+                    x in ("pay", "pays", "paid",
+                          "paying", "payment",
+                          "made", "make", "makes")
+                    for x in _pre49a):
+                _flag46t(i-1, "in",
+                         "Pay in cash হয়; by নয়।")
+            elif lw == "given" and pv in (
+                    "be", "is", "are", "was",
+                    "were") and "delivery" in _pre49a:
+                _flag46t(i, "made",
+                         "Delivery will be made হয়; "
+                         "given নয়।")
+            elif lw == "phone" and pv == "over" \
+                    and any(x in (
+                        "discussion", "discussed",
+                        "discuss", "talk", "talked",
+                        "talking", "conversation",
+                        "consulted", "agreed")
+                        for x in _pre49a):
+                _flag46t(i, "the phone",
+                         "Over the phone হয়।")
+            elif lw == "with" and pv in (
+                    "deal", "deals", "dealing",
+                    "dealt") and nx in (
+                    "garments", "garment",
+                    "accessories", "textiles",
+                    "textile", "fabrics", "fabric",
+                    "yarn", "cotton", "chemicals",
+                    "electronics", "machinery",
+                    "leather", "footwear",
+                    "cosmetics", "medicines",
+                    "stationery", "furniture",
+                    "vehicles", "computers",
+                    "software", "hardware",
+                    "plastic", "cement",
+                    "fertilizer", "pesticides",
+                    "spare") and any(x in (
+                        "we", "they", "he", "she",
+                        "company", "firm", "shop",
+                        "business", "trader",
+                        "traders", "importer",
+                        "exporter", "supplier",
+                        "manufacturer")
+                        for x in _pre49a):
+                _flag46t(i, "in",
+                         "Deal in goods হয়; "
+                         "deal with customers।")
+            elif lw == "quantity" and pv == "bulk" \
+                    and "discount" in _pre49a:
+                _flag46t(i, "orders",
+                         "Discount on bulk orders "
+                         "হয়।")
+            elif lw == "quantity" and pv == "bulk" \
+                    and pv2 == "in":
+                _flag46t(i, "",
+                         "In bulk হয়; quantity "
+                         "বাড়তি।")
+            elif lw == "price" and pv == "quotation" \
+                    and "," not in text[
+                        tokens[i-1][2]:st] \
+                    and ";" not in text[
+                        tokens[i-1][2]:st]:
+                _flag46t(i-1, "quoted",
+                         "Quoted price হয়; "
+                         "quotation price নয়।")
+            elif lw == "order" and pv == "with" \
+                    and pv2 == "along" and nx not in (
+                    "form", "forms", "sheet") \
+                    and any(x in (
+                        "advance", "payment", "pay",
+                        "paid", "deposit")
+                        for x in _pre49a):
+                _flag46t(i, "the order",
+                         "Advance with the order "
+                         "হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49c EDUCATION cycle14 big-writing:
+    # school/college notice + exam errors: modal
+    # present in/at -> be present (present your
+    # paper stays), Write essay/paragraph/
+    # application/letter -> a/an + noun, class
+    # room/text book/note book -> one word,
+    # exam/test held yesterday -> was held,
+    # result published yesterday -> was
+    # published (reduced-relative ...held
+    # yesterday was difficult stays); bn dup
+    # pairs shikkharthi-chhatro/chhatri,
+    # bishwabidyaloy-varsity, routine-somoy-
+    # suchi.
+    _bn_pairs49c = set()
+    for _a, _b in (("শিক্ষার্থী", "ছাত্র"),
+                   ("শিক্ষার্থী", "ছাত্রী"),
+                   ("বিশ্ববিদ্যালয়", "ভার্সিটি"),
+                   ("রুটিন", "সময়সূচি")):
+        _bn_pairs49c.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49c.add((_norm_bn(_b), _norm_bn(_a)))
+    _compound49c = {("class", "room"): "classroom",
+                    ("class", "rooms"): "classrooms",
+                    ("text", "book"): "textbook",
+                    ("text", "books"): "textbooks",
+                    ("note", "book"): "notebook",
+                    ("note", "books"): "notebooks"}
+    _write49c = {"essay": "an essay",
+                 "paragraph": "a paragraph",
+                 "application": "an application",
+                 "letter": "a letter",
+                 "story": "a story",
+                 "composition": "a composition",
+                 "summary": "a summary",
+                 "dialogue": "a dialogue"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "present" and pv in (
+                    "must", "should", "shall",
+                    "will", "can", "could", "may",
+                    "might") and nx in ("in", "at"):
+                _flag46t(i, "be present",
+                         "Must be present হয়; "
+                         "be বাদ পড়েছে।")
+            elif lw in _write49c and pv == "write" \
+                    and nx in ("of", "on", "about",
+                               "to", "for", ""):
+                _flag46t(i, _write49c[lw],
+                         "Write an essay / a "
+                         "paragraph হয়; article "
+                         "লাগবে।")
+            elif (lw, nx) in _compound49c:
+                _t2 = tokens[i+1]
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        [_compound49c[(lw, nx)]],
+                        severity="warning",
+                        explanation="এক শব্দে লেখা "
+                        "হয়: " +
+                        _compound49c[(lw, nx)] +
+                        "।"))
+            elif lw in ("held", "published",
+                        "issued", "released",
+                        "announced") and pv in (
+                    "exam", "examination", "test",
+                    "class", "meeting", "seminar",
+                    "workshop", "programme",
+                    "program", "interview",
+                    "result", "results", "notice",
+                    "list", "routine",
+                    "schedule") and nx in (
+                    "yesterday", "last") and (
+                    # sentence must end after the
+                    # time phrase, else it may be
+                    # a correct reduced relative
+                    # (the test held last Monday
+                    # was difficult)
+                    text[tokens[i+1 if nx ==
+                         "yesterday" else
+                         min(i+2, len(tokens)-1)][2]:]
+                    .lstrip()[:1] in (".", "!", "?", "")):
+                _flag46t(i, ("were " if pv in (
+                    "results",) else "was ") + lw,
+                    "The exam was held / result "
+                    "was published হয়; was "
+                    "বাদ পড়েছে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49c
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49d SMALL: be+belonged to -> belongs
+    # to, both the + singular noun -> plural (both
+    # the father and son stays), lest ... may ->
+    # should, asked that if/whether -> drop that
+    # (asked that he be given leave stays), where
+    # is the office at -> drop at, join/joined back
+    # -> join/joined (join back up stays), be
+    # hearing a noise/sound -> hears (court hearing
+    # the case / hearing voices stay), present
+    # continuous + for + years -> has/have been
+    # (staying for five days / working for two
+    # weeks planned stays); bn dup pairs
+    # khoma-maf, shahajjo-modod.
+    _bn_pairs49d = set()
+    for _a, _b in (("ক্ষমা", "মাফ"),
+                   ("সাহায্য", "মদদ")):
+        _bn_pairs49d.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49d.add((_norm_bn(_b), _norm_bn(_a)))
+    _both49d = {"boy": "boys", "girl": "girls",
+                "student": "students",
+                "teacher": "teachers",
+                "book": "books", "road": "roads",
+                "house": "houses", "room": "rooms",
+                "car": "cars", "child": "children",
+                "brother": "brothers",
+                "sister": "sisters",
+                "friend": "friends",
+                "worker": "workers",
+                "player": "players", "team": "teams",
+                "class": "classes",
+                "school": "schools",
+                "office": "offices", "man": "men",
+                "woman": "women", "day": "days",
+                "hand": "hands", "eye": "eyes",
+                "son": "sons", "daughter": "daughters"}
+    _ving49d = ("living", "working", "studying",
+                "teaching", "serving", "running")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "belonged" and nx == "to" \
+                    and pv in ("am", "is", "are",
+                               "was", "were"):
+                if pv in ("was", "were"):
+                    _flag46t(i-1, "",
+                             "Belonged to হয়; was "
+                             "লাগবে না।")
+                else:
+                    _flag46t(i, "belongs",
+                             "Belongs to হয়; is "
+                             "belonged নয়।")
+            elif lw in _both49d and pv == "the" \
+                    and pv2 == "both" and nx != "and":
+                _flag46t(i, _both49d[lw],
+                         "Both the-এর পরে বহুবচন "
+                         "বসে।")
+            elif lw == "may" and pv in (
+                    "he", "she", "you", "we", "they",
+                    "i", "it") and "lest" in _lw[max(
+                        0, i-3):i]:
+                _flag46t(i, "should",
+                         "Lest-এর পরে should বসে, "
+                         "may নয়।")
+            elif lw == "that" and pv in (
+                    "asked", "inquired", "enquired",
+                    "wondered") and nx in (
+                    "if", "whether"):
+                _flag46t(i, "",
+                         "Asked if/whether হয়; "
+                         "that লাগবে না।")
+            elif lw == "at" and nx == "" and pv \
+                    not in ("you", "he", "she", "we",
+                            "they", "i", "it") \
+                    and "where" in _lw[:i]:
+                _flag46t(i, "",
+                         "Where is the office হয়; "
+                         "শেষে at লাগবে না।")
+            elif lw == "back" and pv in (
+                    "join", "joined", "joining") \
+                    and nx != "up":
+                _flag46t(i, "",
+                         "Join হয়; back লাগবে না।")
+            elif lw == "hearing" and pv in (
+                    "am", "is", "are") and nx in (
+                    "a", "the") and nx2 in (
+                    "noise", "sound"):
+                _flag46t(i, "hear" if pv in (
+                    "am", "are") else "hears",
+                    "Hears a noise হয়; is "
+                    "hearing নয়।")
+            elif lw in ("am", "is", "are") \
+                    and nx in _ving49d and any(
+                        _lw[j] == "for" and _lw[j+2]
+                        == "years" for j in range(
+                            i+2, min(i+7,
+                                     len(words)-2))):
+                _flag46t(i, "have been" if lw in (
+                    "am", "are") else "has been",
+                    "For years থাকলে has/have "
+                    "been + verb-ing হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49e NEWSPAPER/MEDIA cycle14:
+    # eye witness(es) -> eyewitness(es), the
+    # injured was/is/has -> were/are/have (the
+    # injured person was stays), in connection
+    # to -> with, midnight night -> midnight,
+    # telecasted -> telecast, speech in the
+    # press conference -> at, killed dead ->
+    # killed (shot/found dead stay), rushed
+    # into the hospital/clinic -> to (rushed
+    # into the room stays), level/temperature
+    # is raising rapidly -> rising (raising
+    # awareness/prices stay), rainfalls ->
+    # rainfall; bn dup pairs editorial/
+    # advertisement/newspaper loans. FP fix:
+    # correct was broadcast no longer flagged
+    # with itself (_PASS41 self entry removed).
+    _bn_pairs49e = set()
+    for _a, _b in (("সম্পাদকীয়", "এডিটোরিয়াল"),
+                   ("বিজ্ঞাপন", "অ্যাডভার্টাইজমেন্ট"),
+                   ("পত্রিকা", "নিউজপেপার")):
+        _bn_pairs49e.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49e.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "eye" and nx in (
+                    "witness", "witnesses"):
+                _t2 = tokens[i+1]
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        ["eyewitness" if nx ==
+                         "witness" else
+                         "eyewitnesses"],
+                        severity="warning",
+                        explanation="এক শব্দে "
+                        "eyewitness লেখা হয়।"))
+            elif lw in ("was", "is", "has") \
+                    and pv == "injured" \
+                    and pv2 == "the" and (
+                        _lw[i-3] if i > 2 else ""
+                    ) != "of":
+                _flag46t(i, {"was": "were",
+                             "is": "are",
+                             "has": "have"}[lw],
+                         "The injured were হয়; "
+                         "আহতরা বহুবচন।")
+            elif lw == "to" and pv == "connection" \
+                    and pv2 == "in":
+                _flag46t(i, "with",
+                         "In connection with হয়।")
+            elif lw == "night" and pv == "midnight":
+                _flag46t(i, "",
+                         "At midnight হয়; night "
+                         "লাগবে না।")
+            elif lw == "telecasted":
+                _flag46t(i, "telecast",
+                         "Telecast হয়; "
+                         "telecasted নয়।")
+            elif lw == "in" and pv == "speech" \
+                    and nx == "the" and nx2 in (
+                        "press", "conference",
+                        "seminar", "meeting"):
+                _flag46t(i, "at",
+                         "Speech at the press "
+                         "conference হয়।")
+            elif lw == "dead" and pv == "killed":
+                _flag46t(i, "",
+                         "Killed হয়; dead "
+                         "লাগবে না।")
+            elif lw == "into" and pv == "rushed" \
+                    and nx in ("the", "a") and \
+                    nx2 in ("hospital", "clinic"):
+                _flag46t(i, "to",
+                         "Rushed to the hospital "
+                         "হয়।")
+            elif lw == "raising" and pv in (
+                    "is", "are", "was", "were") \
+                    and nx in ("rapidly",
+                               "quickly",
+                               "steadily",
+                               "sharply", "fast") \
+                    and any(x in ("level",
+                                  "temperature",
+                                  "price", "prices",
+                                  "water")
+                            for x in _lw[max(
+                                0, i-4):i]):
+                _flag46t(i, "rising",
+                         "Level is rising হয়; "
+                         "raising নয়।")
+            elif lw == "rainfalls":
+                _flag46t(i, "rainfall",
+                         "Rainfall হয়; s লাগবে "
+                         "না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49e
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49f SMALL: agreement follows the
+    # head noun across a prep phrase, reverse
+    # direction (the bill for the books were ->
+    # was, the order for two teas were -> was,
+    # the demand for workers are -> is; plural
+    # head the orders for two teas were stays,
+    # a number/lot of students were stays);
+    # inanimate subject + feeling -ed -> -ing
+    # (the film was bored -> boring, the book
+    # is interested -> interesting; I was bored
+    # stays); bn dup pairs letter/book loans.
+    # (do the needful stays clean: regional
+    # office English, kept by earlier rounds.)
+    # FP fixes in older rules above: singular
+    # head + prep + (the/number) + plural +
+    # was/is no longer flagged to were/are, and
+    # noun the request/order for the ... clean.
+    _bn_pairs49f = set()
+    for _a, _b in (("চিঠি", "লেটার"),
+                   ("বই", "বুক")):
+        _bn_pairs49f.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49f.add((_norm_bn(_b), _norm_bn(_a)))
+    _feel49f = {
+        "bored": "boring", "interested": "interesting",
+        "excited": "exciting", "surprised": "surprising",
+        "tired": "tiring", "worried": "worrying",
+        "annoyed": "annoying", "confused": "confusing",
+        "amazed": "amazing",
+        "disappointed": "disappointing",
+        "frightened": "frightening",
+        "shocked": "shocking",
+        "satisfied": "satisfying",
+        "pleased": "pleasing"}
+    _inan49f = ("film", "movie", "book", "lesson",
+                "story", "novel", "play", "song",
+                "journey", "trip", "lecture", "class",
+                "result", "news", "work", "job")
+    _num49f = ("two", "three", "four", "five", "six",
+               "seven", "eight", "nine", "ten",
+               "eleven", "twelve", "twenty",
+               "thirty", "forty", "fifty")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        pv4 = _lw[i-4] if i > 3 else ""
+        if lang == "en":
+            if lw in ("were", "are", "have") \
+                    and (pv in ("children", "men",
+                                "women", "people",
+                                "feet", "teeth")
+                         or (pv.endswith("s")
+                             and not pv.endswith(
+                                 ("ss", "us", "is")))) \
+                    and pv not in (
+                        "news", "series", "species",
+                        "means", "physics",
+                        "mathematics", "economics",
+                        "politics") and (
+                        # head + prep + plural
+                        (pv2 in ("for", "in", "on",
+                                 "about")
+                         and pv3 and not pv3.endswith(
+                             "s") and pv3 not in (
+                             "the", "a", "an", "lot",
+                             "number", "total",
+                             "majority", "rest",
+                             "half", "part"))
+                        # head + prep + the/number
+                        # + plural
+                        or (pv2 in ("the", "these",
+                                    "those")
+                            or pv2 in _num49f
+                            or pv2.isdigit())
+                        and pv3 in ("for", "in", "on",
+                                    "about")
+                        and pv4 and not pv4.endswith(
+                            "s") and pv4 not in (
+                            "the", "a", "an", "lot",
+                            "number", "total",
+                            "majority", "rest",
+                            "half", "part")) \
+                    and not any(
+                        ch in text[tokens[max(
+                            0, i-4)][1]:st]
+                        for ch in ".!?।"):
+                _flag46t(i, {"were": "was",
+                             "are": "is",
+                             "have": "has"}[lw],
+                         "Verb মূল noun অনুযায়ী হয়; "
+                         "prep-এর পরের noun অনুযায়ী "
+                         "নয়।")
+            elif lw in _feel49f and pv in (
+                    "is", "was", "are", "were",
+                    "very", "so", "really") \
+                    and any(x in _inan49f
+                            for x in _lw[max(
+                                0, i-4):i]) \
+                    and not any(
+                        x in ("i", "he", "she", "we",
+                              "they", "you", "students",
+                              "children", "people")
+                        for x in _lw[max(0, i-4):i]):
+                _flag46t(i, _feel49f[lw],
+                         "জিনিসের ক্ষেত্রে " +
+                         _feel49f[lw] +
+                         " হয়; মানুষের ক্ষেত্রে " +
+                         lw + "।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49f
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49g BOOK/LITERATURE cycle14:
+    # one-word compounds book worm/story teller/
+    # song writer/screen writer/
+    # bed time story, fairy tale story -> fairy
+    # tale, a must read book -> must-read,
+    # based on true incident -> a true incident,
+    # known as for -> known for; bn dup pairs
+    # rhythm/character/publisher/editor loans.
+    # FP fixes in older rules above: a must-read
+    # book, a best seller/best-selling, in the
+    # age of steam (era) now clean; playwriter
+    # now suggests playwright; কলসটি in bn_extra.
+    _bn_pairs49g = set()
+    for _a, _b in (("ছন্দ", "রিদম"),
+                   ("চরিত্র", "ক্যারেক্টার"),
+                   ("প্রকাশক", "পাবলিশার"),
+                   ("সম্পাদক", "এডিটর")):
+        _bn_pairs49g.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49g.add((_norm_bn(_b), _norm_bn(_a)))
+    _join49g = {("book", "worm"): "bookworm",
+                ("story", "teller"): "storyteller",
+                ("song", "writer"): "songwriter",
+                ("screen", "writer"): "screenwriter"}
+    # best seller two words stays clean (round 44m
+    # taught it correct; FP 0 wins).
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if (lw, nx) in _join49g:
+                _t2 = tokens[i+1]
+                if "-" not in text[st:_t2[2]] and \
+                        not any(x.start == st
+                                for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        [_join49g[(lw, nx)]],
+                        severity="warning",
+                        explanation="এক শব্দে " +
+                        _join49g[(lw, nx)] +
+                        " লেখা হয়।"))
+            elif lw == "bed" and nx == "time" \
+                    and nx2 in ("story", "stories"):
+                _t2 = tokens[i+1]
+                if "-" not in text[st:_t2[2]] and \
+                        not any(x.start == st
+                                for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        ["bedtime"],
+                        severity="warning",
+                        explanation="এক শব্দে "
+                        "bedtime story লেখা হয়।"))
+            elif lw == "story" and pv == "tale" \
+                    and pv2 == "fairy":
+                _flag46t(i, "",
+                         "Fairy tale হয়; story "
+                         "লাগবে না।")
+            elif lw == "must" and nx == "read" \
+                    and nx2 in ("book", "novel",
+                                "story") and pv in (
+                        "a", "an", "the", "this",
+                        "that"):
+                _t2 = tokens[i+1]
+                if "-" not in text[st:_t2[2]] and \
+                        not any(x.start == st
+                                for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en",
+                        ["must-read"],
+                        severity="warning",
+                        explanation="Must-read "
+                        "book হয়; hyphen লাগবে।"))
+            elif lw in ("true", "real") \
+                    and pv == "on" and pv2 == "based" \
+                    and nx in ("incident", "story",
+                               "event", "account"):
+                _flag46t(i, "a " + lw,
+                         "Based on a " + lw + " " +
+                         nx + " হয়।")
+            elif lw == "as" and pv == "known" \
+                    and nx == "for":
+                _flag46t(i, "",
+                         "Known for হয়; as "
+                         "লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49h SMALL: in (sick) leave -> on
+    # leave, with (a) hurry -> in a hurry, as
+    # regards/regard to -> drop to (as regard +
+    # noun -> regards), last but not the least
+    # -> drop the, in the meanwhile -> meantime,
+    # in meanwhile -> meanwhile; bn dup pairs
+    # morning/night/evening loans. FP fix in
+    # older rule: in the meantime, sit/wait here
+    # (imperative) no longer subject-verb flagged.
+    _bn_pairs49h = set()
+    for _a, _b in (("সকাল", "মর্নিং"),
+                   ("রাত", "নাইট"),
+                   ("বিকেল", "ইভনিং"),
+                   ("সন্ধ্যা", "ইভনিং")):
+        _bn_pairs49h.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49h.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and (
+                    (nx == "leave" and nx2 not in (
+                        "application", "form",
+                        "request"))
+                    or (nx in ("sick", "casual",
+                               "maternity", "annual",
+                               "earned", "medical")
+                        and nx2 == "leave")):
+                _flag46t(i, "on",
+                         "On leave হয়; in leave "
+                         "নয়।")
+            elif lw == "with" and (
+                    nx == "hurry"
+                    or (nx == "a" and nx2 == "hurry")):
+                _flag46t(i, "in",
+                         "In a hurry হয়; with a "
+                         "hurry নয়।")
+            elif lw == "to" and pv in (
+                    "regards", "regard") \
+                    and pv2 == "as":
+                _flag46t(i, "",
+                         "As regards হয়; to "
+                         "লাগবে না।")
+            elif lw == "regard" and pv == "as" \
+                    and nx != "to":
+                _flag46t(i, "regards",
+                         "As regards হয়।")
+            elif lw == "the" and pv == "not" \
+                    and pv2 == "but" \
+                    and pv3 == "last" \
+                    and nx == "least":
+                _flag46t(i, "",
+                         "Last but not least হয়; "
+                         "the লাগবে না।")
+            elif lw == "meanwhile" and pv == "the" \
+                    and pv2 == "in":
+                _flag46t(i, "meantime",
+                         "In the meantime হয়; "
+                         "meanwhile একা বসে।")
+            elif lw == "in" and nx == "meanwhile":
+                _flag46t(i, "",
+                         "Meanwhile একা বসে; in "
+                         "লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49h
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49i LEGAL cycle14 big-writing:
+    # court passed/issued order/notice -> an/a,
+    # filed suit/case/petition/appeal -> a,
+    # between both the parties -> drop the,
+    # released on bail bond -> on bail,
+    # on the day of 5 May -> on 5 May;
+    # bn dup pairs judge/crime/punishment/
+    # sentence/prison loans+synonyms.
+    _bn_pairs49i = set()
+    for _a, _b in (("বিচারক", "জজ"),
+                   ("অপরাধ", "ক্রাইম"),
+                   ("শাস্তি", "পানিশমেন্ট"),
+                   ("সাজা", "শাস্তি"),
+                   ("জেলখানা", "কারাগার")):
+        _bn_pairs49i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49i.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("order", "notice", "decree") \
+                    and pv in ("passed", "issued") \
+                    and nx not in ("form", "sheet",
+                                   "copy", "book",
+                                   "papers"):
+                _flag46t(i, ("an " if lw == "order"
+                             else "a ") + lw,
+                         "Passed/issued a/an " +
+                         lw + " হয়।")
+            elif lw in ("suit", "case", "petition",
+                        "appeal") and pv == "filed" \
+                    and nx in ("against", "for",
+                               "in", "to", "before",
+                               "under", ""):
+                _flag46t(i, "a " + lw,
+                         "Filed a " + lw + " হয়।")
+            elif lw == "the" and pv == "both" \
+                    and pv2 == "between" \
+                    and nx in ("parties", "sides"):
+                _flag46t(i, "",
+                         "Between both parties "
+                         "হয়; the লাগবে না।")
+            elif lw == "bond" and pv == "bail" \
+                    and pv2 == "on":
+                _flag46t(i, "",
+                         "On bail হয়; bond "
+                         "লাগবে না।")
+            elif lw == "on" and nx == "the" \
+                    and nx2 == "day" \
+                    and i + 4 < len(words) \
+                    and _lw[i+3] == "of" \
+                    and (_lw[i+4][:1].isdigit()
+                         or _lw[i+4] in (
+                             "january", "february",
+                             "march", "april", "may",
+                             "june", "july", "august",
+                             "september", "october",
+                             "november",
+                             "december")):
+                _t2 = tokens[i+3]
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, _t2[2],
+                        text[st:_t2[2]],
+                        "grammar", "en", ["on"],
+                        severity="warning",
+                        explanation="On 5 May হয়; "
+                        "the day of লাগবে না।"))
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49i
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49j SMALL: besides->beside after
+    # walk/run/be/located (besides the point and
+    # sentence-initial Besides X, stay), brought/
+    # taken me to home + welcome to home -> drop
+    # to (welcome to Home Depot capital stays);
+    # bn dup pairs phone/computer/TV/daughter/son.
+    # FP fix above: pray for help (noun) clean,
+    # pray for forgive us still -> to.
+    _bn_pairs49j = set()
+    # মোবাইল ফোন is correct standard bn, not a dup.
+    for _a, _b in (("কম্পিউটার", "পিসি"),
+                   ("টিভি", "টেলিভিশন"),
+                   ("মেয়ে", "কন্যা"),
+                   ("ছেলে", "পুত্র")):
+        _bn_pairs49j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49j.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "besides" and pv in (
+                    "walk", "walks", "walked", "walking",
+                    "run", "runs", "ran", "running",
+                    "is", "are", "was", "were",
+                    "located", "situated") and nx in (
+                    "the", "a", "an", "me", "him", "her",
+                    "us", "them", "you") \
+                    and nx2 != "point":
+                _flag46t(i, "beside",
+                         "পাশে অর্থে beside হয়; "
+                         "besides মানে এছাড়া।")
+            elif lw == "to" and nx == "home" \
+                    and words[i+1] == "home" and (
+                    pv == "welcome" or (
+                        pv in ("me", "him", "her", "us",
+                               "them", "you")
+                        and pv2 in ("brought", "bring",
+                                    "brings", "taken",
+                                    "take", "takes",
+                                    "took"))):
+                _flag46t(i, "",
+                         "Home-এর আগে to লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49k MEDICAL cycle14 big-writing:
+    # suffer/suffering + headache/backache/... ->
+    # suffer from (suffer loss/damage/pain stay);
+    # advised me/him bed rest -> advised bed rest
+    # (advised him to rest stays); report shows
+    # normal -> report is normal (shows normal
+    # results stays); bn dup pairs health/body/
+    # heart. FP fix above: must/will stay in bed
+    # for three days (modal/imperative) clean.
+    _bn_pairs49k = set()
+    for _a, _b in (("স্বাস্থ্য", "হেলথ"),
+                   ("শরীর", "বডি"),
+                   ("হৃদয়", "হার্ট")):
+        _bn_pairs49k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49k.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("suffer", "suffers", "suffering",
+                      "suffered") and nx in (
+                    "headache", "backache",
+                    "stomachache", "toothache",
+                    "earache", "dizziness",
+                    "vomiting", "breathlessness"):
+                _flag46t(i, lw + " from",
+                         "Suffer from headache হয়।")
+            elif lw in ("me", "him", "her", "us",
+                        "them", "you") and pv in (
+                    "advised", "advise", "advises") \
+                    and nx in ("bed", "rest") and (
+                    nx == "rest" or nx2 == "rest"):
+                _flag46t(i, "",
+                         "Advised bed rest হয়; "
+                         "মাঝে me/him লাগবে না।")
+            elif lw == "shows" and pv == "report" \
+                    and nx == "normal" and nx2 in (
+                    "", "and", "but", "today",
+                    "now"):
+                _flag46t(i, "is",
+                         "The report is normal হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49k
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49l SMALL: in morning/evening/
+    # afternoon (missing the; in evening dress /
+    # morning shift stay), in midnight -> at
+    # midnight (midnight blue stays), sentence-
+    # initial peoples + verb -> people (the
+    # peoples of Asia stays), at night time ->
+    # at night; bn dup pairs sky/air. FP fix
+    # above: on the morning/evening of Eid/
+    # Friday is correct, now clean.
+    _bn_pairs49l = set()
+    for _a, _b in (("আকাশ", "স্কাই"),
+                   ("বাতাস", "এয়ার")):
+        _bn_pairs49l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49l.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("morning", "evening",
+                      "afternoon") and pv == "in" \
+                    and nx in ("", "we", "he", "she",
+                               "they", "it", "i", "you",
+                               "and", "but", "then",
+                               "today", "yesterday",
+                               "tomorrow"):
+                _flag46t(i, "the " + lw,
+                         "In the morning/evening হয়।")
+            elif lw == "midnight" and pv == "in" \
+                    and nx not in ("blue", "black",
+                                   "sun"):
+                _flag46t(i - 1, "at",
+                         "At midnight হয়।")
+            elif lw == "peoples" and pv not in (
+                    "the", "of", "many", "indigenous",
+                    "native") and nx in (
+                    "are", "were", "have", "had",
+                    "gathered", "waiting", "came",
+                    "live", "lived"):
+                _flag46t(i, "people",
+                         "People হয়; peoples মানে "
+                         "বিভিন্ন জাতি।")
+            elif lw == "time" and pv == "night" \
+                    and pv2 == "at":
+                _flag46t(i, "",
+                         "At night হয়; time লাগবে না।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49l
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49m PERSONAL cycle14 big-writing:
+    # thanks a lots -> a lot (lots of stays),
+    # with best/warm regard -> regards, give/
+    # send/convey my regard to -> regards (my
+    # regard for him / in regard to stay), all
+    # the bests -> best, many happy return of
+    # the day -> returns; bn dup pairs friend/
+    # love/wish.
+    _bn_pairs49m = set()
+    for _a, _b in (("বন্ধু", "ফ্রেন্ড"),
+                   ("ভালোবাসা", "লাভ"),
+                   ("শুভেচ্ছা", "উইশ")):
+        _bn_pairs49m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49m.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "lots" and pv == "a":
+                _flag46t(i, "lot",
+                         "Thanks a lot হয়।")
+            elif lw == "regard" and (
+                    pv in ("best", "warm") or (
+                        pv == "my" and pv2 in (
+                            "give", "send", "convey",
+                            "pass") and nx == "to")):
+                _flag46t(i, "regards",
+                         "Best regards / give my "
+                         "regards হয়।")
+            elif lw == "bests" and pv == "the" \
+                    and pv2 == "all":
+                _flag46t(i, "best",
+                         "All the best হয়।")
+            elif lw == "return" and pv == "happy" \
+                    and pv2 == "many" and nx == "of":
+                _flag46t(i, "returns",
+                         "Many happy returns of "
+                         "the day হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49m
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+
+    # --- round 49n SMALL: there are much water ->
+    # is, either/neither + plural noun -> singular,
+    # some + singular noun + are/were/have ->
+    # plural, in a trouble -> in trouble, by a
+    # bus/train -> by bus (by a bus stop stays),
+    # in television/radio -> on (industry stays),
+    # be in phone -> on the phone (phone book
+    # stays), call me in this number -> on,
+    # at last night -> last night; bn dup pairs
+    # tree/flower/bird/sea. FP fix above: modal/to
+    # after either/one of ... + base verb clean.
+    _bn_pairs49n = set()
+    for _a, _b in (("গাছ", "ট্রি"),
+                   ("ফুল", "ফ্লাওয়ার"),
+                   ("পাখি", "বার্ড"),
+                   ("সমুদ্র", "সি")):
+        _bn_pairs49n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49n.add((_norm_bn(_b), _norm_bn(_a)))
+    _unc49n = ("water", "money", "time", "rice",
+               "oil", "work", "information",
+               "traffic", "rain", "sugar", "salt",
+               "milk", "food", "space")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("are", "were") and pv == "there" \
+                    and nx == "much" and i+2 < len(words) \
+                    and _lw[i+2] in _unc49n:
+                _flag46t(i, "is" if lw == "are" else "was",
+                         "There is much water হয়।")
+            elif pv in ("either", "neither") \
+                    and len(lw) > 3 and lw.endswith("s") \
+                    and not lw.endswith(("ss", "us", "is")) \
+                    and lw.isalpha():
+                if lw.endswith("ies"):
+                    _sg49n = lw[:-3] + "y"
+                elif lw.endswith(("ches", "shes",
+                                  "sses", "xes")):
+                    _sg49n = lw[:-2]
+                else:
+                    _sg49n = lw[:-1]
+                _flag46t(i, _sg49n,
+                         "Either/neither-এর পর "
+                         "singular noun হয়।")
+            elif pv == "some" and lw.isalpha() \
+                    and not lw.endswith("s") \
+                    and lw not in ("one", "thing", "body",
+                                   "day", "time", "way") \
+                    and nx in ("are", "were", "have"):
+                if lw.endswith("y") and len(lw) > 1 \
+                        and lw[-2] not in "aeiou":
+                    _pl49n = lw[:-1] + "ies"
+                elif lw.endswith(("s", "x", "ch", "sh")):
+                    _pl49n = lw + "es"
+                else:
+                    _pl49n = lw + "s"
+                _flag46t(i, _pl49n,
+                         "Some students are হয়; "
+                         "plural noun বসবে।")
+            elif lw == "trouble" and pv == "a" \
+                    and pv2 == "in" and nx in (
+                        "", "with", "for", "because",
+                        "and", "but", "now", "again"):
+                _flag46t(i-1, "",
+                         "In trouble হয়; "
+                         "in a trouble নয়।")
+            elif lw in ("bus", "train", "car",
+                        "rickshaw", "boat", "plane",
+                        "launch", "tram") \
+                    and pv in ("a", "an") and pv2 == "by" \
+                    and not any(
+                        _lw[_j] in (
+                            "stood", "standing", "waited",
+                            "waiting", "sat", "sitting",
+                            "passed", "walked", "walking",
+                            "beside")
+                        for _j in range(max(0, i-5), i-2)) \
+                    and nx in ("", "to", "from", "for",
+                               "yesterday", "today",
+                               "tomorrow", "early",
+                               "late", "quickly",
+                               "slowly", "now", "then"):
+                _flag46t(i-1, "",
+                         "By bus/train হয়; "
+                         "by a bus নয়।")
+            elif lw in ("television", "radio", "tv") \
+                    and pv == "in" and nx not in (
+                        "industry", "business", "world"):
+                _flag46t(i-1, "on",
+                         "On television/radio হয়।")
+            elif lw == "phone" and pv == "in" \
+                    and pv2 in ("am", "is", "are",
+                                "was", "were") \
+                    and nx not in ("book", "directory",
+                                   "number"):
+                _flag46t(i-1, "on the",
+                         "On the phone হয়।")
+            elif lw == "number" and pv in ("this",
+                                           "that") \
+                    and pv2 == "in" and pv3 in (
+                        "me", "us", "him", "her", "them"):
+                _flag46t(i-2, "on",
+                         "Call me on this number হয়।")
+            elif lw == "night" and pv == "last" \
+                    and pv2 == "at" and nx != "s":
+                _flag46t(i-2, "",
+                         "Last night হয়; "
+                         "at last night নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49n
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49o RELIGIOUS cycle14 big-writing
+    # (mosque notice / waz): all is requested ->
+    # are (all is well stays), congratulations
+    # for Eid/Ramadan -> on, peace be upon he ->
+    # him (upon he who stays), open the fast ->
+    # break the fast (opened fast adverb stays),
+    # in/during Ramadan month -> drop month,
+    # five times namaz -> drop namaz slot, make
+    # a dua -> make dua (dua list stays); bn dup
+    # pairs religion/prayer. FP fix: Eid-ul-Adha/
+    # Fitr added to en_extra (ul/adha/fitr).
+    _bn_pairs49o = set()
+    for _a, _b in (("ধর্ম", "রিলিজিয়ন"),
+                   ("দোয়া", "প্রেয়ার")):
+        _bn_pairs49o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49o.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "is" and pv == "all" and nx in (
+                    "requested", "invited", "asked",
+                    "informed"):
+                _flag46t(i, "are",
+                         "All are requested হয়।")
+            elif lw == "for" and pv in (
+                    "congratulations", "congrats") \
+                    and nx in ("eid", "ramadan",
+                               "hajj", "umrah"):
+                _flag46t(i, "on",
+                         "Congratulations on Eid হয়।")
+            elif lw in ("he", "she", "they", "we",
+                        "i") and pv == "upon" \
+                    and pv2 == "be" and nx not in (
+                        "who", "whom"):
+                _flag46t(i, {"he": "him", "she": "her",
+                             "they": "them", "we": "us",
+                             "i": "me"}[lw],
+                         "Peace be upon him হয়।")
+            elif lw == "fast" and pv in (
+                    "the", "my", "his", "her",
+                    "their", "our", "your") \
+                    and pv2 in ("open", "opens",
+                                "opened", "opening") \
+                    and nx in ("", "at", "with", "by",
+                               "and", "then", "after",
+                               "before", "early"):
+                _flag46t(i-2, {"open": "break",
+                               "opens": "breaks",
+                               "opened": "broke",
+                               "opening": "breaking"}[pv2],
+                         "Break the fast হয়; "
+                         "open the fast নয়।")
+            elif lw == "month" and pv == "ramadan" \
+                    and pv2 in ("in", "during"):
+                _flag46t(i, "",
+                         "In Ramadan / in the month "
+                         "of Ramadan হয়।")
+            elif lw in ("namaz", "salah") \
+                    and pv == "times" and pv2 in (
+                        "five", "5", "four", "4",
+                        "three", "3", "two", "2"):
+                _flag46t(i, "",
+                         "Namaz five times / five "
+                         "times a day হয়।")
+            elif lw == "dua" and pv == "a" \
+                    and pv2 == "make" and nx not in (
+                        "list", "book", "card"):
+                _flag46t(i-1, "",
+                         "Make dua হয়; make a dua নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49o
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+
+    # --- round 49p SMALL: make hurry -> hurry
+    # (make haste stays), welcome to you ->
+    # welcome (welcome to our school stays),
+    # do rest now -> rest now (do rest assured
+    # stays), make a party for birthday ->
+    # throw (make a party for workers stays),
+    # is having long hair -> has long hair
+    # (having a baby/lunch stays); bn dup pairs
+    # day/work/home. (do the needful kept: 42y.)
+    _bn_pairs49p = set()
+    for _a, _b in (("দিন", "ডে"),
+                   ("কাজ", "ওয়ার্ক"),
+                   ("ঘর", "হোম")):
+        _bn_pairs49p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49p.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "hurry" and pv == "make":
+                _flag46t(i-1, "",
+                         "Hurry / hurry up হয়; "
+                         "make hurry নয়।")
+            elif lw == "you" and pv == "to" \
+                    and pv2 == "welcome":
+                _flag46t(i-1, "",
+                         "Welcome হয়; welcome "
+                         "to you নয়।")
+                _flag46t(i, "",
+                         "Welcome হয়; welcome "
+                         "to you নয়।")
+            elif lw == "rest" and pv == "do" \
+                    and nx in ("", "now", "today",
+                               "please"):
+                _flag46t(i-1, "",
+                         "Rest / take a rest হয়; "
+                         "do rest নয়।")
+            elif lw == "party" and pv == "a" \
+                    and pv2 in ("make", "makes",
+                                "made", "making") \
+                    and nx == "for" \
+                    and any(_x in ("birthday",
+                                   "anniversary",
+                                   "celebration")
+                            for _x in _lw[i+2:i+6]):
+                _flag46t(i-2, {"make": "throw",
+                               "makes": "throws",
+                               "made": "threw",
+                               "making": "throwing"}[pv2],
+                         "Throw a party হয়; "
+                         "make a party নয়।")
+            elif lw in ("hair", "eyes", "skin") \
+                    and pv in ("long", "black",
+                               "brown", "blue",
+                               "green", "fair",
+                               "dark", "curly",
+                               "straight") \
+                    and pv2 == "having" \
+                    and pv3 in ("is", "are", "am"):
+                _flag46t(i-3, "",
+                         "She has long hair হয়।")
+                _flag46t(i-2, "has" if pv3 == "is"
+                         else "have",
+                         "She has long hair হয়; "
+                         "is having নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49p
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49q OFFICE/GOVT cycle15 big-writing:
+    # presence in the meeting -> at (presence in
+    # the office stays), for information of all ->
+    # for the information of (for information only
+    # stays), promoted/appointed in the post/rank
+    # of -> to (promoted in June stays); bn dup
+    # pairs order/leave; বিষয়ঃ heading to bn_extra
+    # (was flagged with wrong suggestion).
+    _bn_pairs49q = set()
+    for _a, _b in (("আদেশ", "অর্ডার"),
+                   ("ছুটি", "লিভ")):
+        _bn_pairs49q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49q.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("meeting", "seminar",
+                      "workshop", "conference",
+                      "ceremony") and pv == "the" \
+                    and pv2 == "in" \
+                    and pv3 == "presence":
+                _flag46t(i-2, "at",
+                         "Presence at the meeting "
+                         "হয়; in নয়।")
+            elif lw == "of" and pv == "information" \
+                    and pv2 == "for" \
+                    and nx in ("all", "the"):
+                _flag46t(i-1, "the information",
+                         "For the information of "
+                         "হয়।")
+            elif lw == "of" and pv in (
+                    "post", "rank", "position",
+                    "grade") and pv2 == "the" \
+                    and pv3 == "in" and i > 3 \
+                    and _lw[i-4] in (
+                        "promoted", "appointed",
+                        "transferred"):
+                _flag46t(i-3, "to",
+                         "Promoted/appointed to "
+                         "the post হয়; in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49r SMALL: go/come + to + activity
+    # gerund -> drop to (go shopping; go to school/
+    # market/meet, swimming pool, shopping mall
+    # stay); bn dup pairs money/word/eye/hand/head.
+    _bn_pairs49r = set()
+    for _a, _b in (("টাকা", "মানি"),
+                   ("কথা", "ওয়ার্ড"),
+                   ("চোখ", "আই"),
+                   ("হাত", "হ্যান্ড"),
+                   ("মাথা", "হেড")):
+        _bn_pairs49r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("shopping", "fishing",
+                      "swimming", "hunting",
+                      "camping", "hiking",
+                      "jogging", "sightseeing") \
+                    and pv in ("to", "for") and pv2 in (
+                        "go", "goes", "going", "went",
+                        "gone", "come", "comes",
+                        "coming", "came") \
+                    and nx not in (
+                        "pool", "mall", "centre",
+                        "center", "trip", "tour",
+                        "area", "zone", "street",
+                        "district", "complex",
+                        "lesson", "lessons", "class",
+                        "classes", "competition",
+                        "gear", "equipment"):
+                _flag46t(i-1, "",
+                         "Go shopping হয়; "
+                         "to/for নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49s FACTORY/TEXTILE cycle15
+    # big-writing: strictly prohibited to smoke
+    # -> from smoking (it is prohibited to smoke
+    # stays), is must -> is a must, on dated 7 May
+    # -> drop dated (letter dated 7 May stays);
+    # bn dup pairs salary/attendance/worker/
+    # factory; অ্যাটেনড্যান্স to bn_extra.
+    _ing49s = {"smoke": "smoking",
+               "drink": "drinking",
+               "eat": "eating", "spit": "spitting",
+               "shout": "shouting",
+               "sleep": "sleeping",
+               "run": "running", "sit": "sitting",
+               "use": "using", "carry": "carrying",
+               "bring": "bringing",
+               "enter": "entering",
+               "leave": "leaving", "go": "going",
+               "park": "parking", "play": "playing"}
+    _bn_pairs49s = set()
+    for _a, _b in (("বেতন", "স্যালারি"),
+                   ("হাজিরা", "অ্যাটেনড্যান্স"),
+                   ("শ্রমিক", "ওয়ার্কার"),
+                   ("কারখানা", "ফ্যাক্টরি")):
+        _bn_pairs49s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        pv3 = _lw[i-3] if i > 2 else ""
+        if lang == "en":
+            if lw in _ing49s and pv == "to" \
+                    and pv2 in ("prohibited",
+                                "forbidden") \
+                    and pv3 in ("strictly",
+                                "hereby", "also",
+                                "now", "completely",
+                                "totally"):
+                _flag46t(i-1,
+                         "from " + _ing49s[lw],
+                         "Prohibited from + -ing "
+                         "হয়।")
+            elif lw == "must" and pv in (
+                    "is", "are", "was", "were"):
+                _flag46t(i, "a must",
+                         "Is a must হয়।")
+            elif lw == "dated" and pv == "on":
+                _flag46t(i, "",
+                         "On 7 May অথবা dated "
+                         "7 May; on dated নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49t SMALL: intimate you about/of
+    # -> inform (us/me/him/her/them already taught
+    # earlier, you was the gap; intimate details/
+    # gathering adjective stays); bn dup pairs
+    # student/teacher (ছাত্র-ছাত্রী, শিক্ষক-শিক্ষিকা
+    # gender pairs stay clean).
+    _bn_pairs49t = set()
+    for _a, _b in (("ছাত্র", "স্টুডেন্ট"),
+                   ("ছাত্রী", "স্টুডেন্ট"),
+                   ("শিক্ষক", "টিচার"),
+                   ("শিক্ষিকা", "টিচার")):
+        _bn_pairs49t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49t.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("intimate", "intimates",
+                      "intimated") and nx == "you" \
+                    and nx2 in ("about", "of"):
+                _flag46t(i, "inform" if lw ==
+                         "intimate" else
+                         "informed" if lw ==
+                         "intimated" else "informs",
+                         "Inform you about বসে।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49u BUSINESS cycle15 big-writing:
+    # free of cost -> free, with reference of ->
+    # to, out of/in stocks -> stock (while stocks
+    # last stays), whole sale price/rate/market
+    # -> wholesale, fix price shop/store/tag ->
+    # fixed, subject for change/availability/
+    # revision/approval -> to (subject for
+    # discussion stays), charged with + percent/
+    # rate -> at (charged with theft stays);
+    # bn dup pairs price/product/profit.
+    # FP fix above: without notice/charge/cost/
+    # question/answer/change/love/hope/need/risk
+    # noun use no longer flagged -ing.
+    _bn_pairs49u = set()
+    for _a, _b in (("দাম", "প্রাইস"),
+                   ("পণ্য", "প্রোডাক্ট"),
+                   ("লাভ", "প্রফিট")):
+        _bn_pairs49u.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49u.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "free" and nx == "of" \
+                    and nx2 == "cost":
+                _flag46t(i+1, "",
+                         "Free হয়; free of cost "
+                         "বাড়তি।")
+                _flag46t(i+2, "",
+                         "Free হয়; free of cost "
+                         "বাড়তি।")
+            elif lw == "reference" and pv == "with" \
+                    and nx == "of":
+                _flag46t(i+1, "to",
+                         "With reference to হয়।")
+            elif lw == "stocks" and pv in ("of", "in") \
+                    and pv2 in ("out", "is", "are",
+                                "was", "were", "now",
+                                "item", "goods",
+                                "product", "products"):
+                _flag46t(i, "stock",
+                         "Out of stock / in stock "
+                         "হয়।")
+            elif lw == "whole" and nx == "sale" \
+                    and nx2 in ("price", "prices",
+                                "rate", "rates",
+                                "market", "shop",
+                                "store", "business"):
+                _flag46t(i, "wholesale",
+                         "Wholesale এক শব্দ।")
+                _flag46t(i+1, "",
+                         "Wholesale এক শব্দ।")
+            elif lw == "fix" and nx == "price" \
+                    and nx2 in ("shop", "store",
+                                "tag", "policy",
+                                "rate"):
+                _flag46t(i, "fixed",
+                         "Fixed price হয়।")
+            elif lw == "subject" and nx == "for" \
+                    and nx2 in ("change",
+                                "availability",
+                                "revision",
+                                "approval",
+                                "confirmation"):
+                _flag46t(i+1, "to",
+                         "Subject to হয়।")
+            elif lw == "charged" and nx == "with" \
+                    and ((nx2 in ("two", "three",
+                                  "four", "five",
+                                  "ten", "one")
+                          and i+3 < len(words)
+                          and _lw[i+3] in (
+                              "percent", "%"))
+                         or (nx2.endswith("%")
+                             and nx2.rstrip("%")
+                             .replace(".", "", 1)
+                             .isdigit())):
+                _flag46t(i+1, "at",
+                         "Charged at + হার হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49v small: look at + pronoun +
+    # angry -> angrily (looked angry stays);
+    # adverb map above gains sweet/rude/brief/
+    # strange/sound + smile/sleep/act verbs
+    # (act happy, sleep warm stay); bn dup pairs
+    # shirt/light/fan (মোবাইল ফোন compound
+    # stays clean, not a dup pair). FP fixes
+    # above: prep + rain/sleep/study/travel noun
+    # use no longer flagged -ing (after study
+    # English still caught), loud and clear idiom
+    # no longer flagged.
+    _bn_pairs49v = set()
+    for _a, _b in (("জামা", "শার্ট"),
+                   ("আলো", "লাইট"),
+                   ("পাখা", "ফ্যান")):
+        _bn_pairs49v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49v.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("look", "looks", "looked",
+                      "looking") and nx == "at" \
+                    and nx2 in ("me", "him", "her",
+                                "us", "them", "you") \
+                    and nx3 == "angry":
+                _flag46t(i+3, "angrily",
+                         "Looked at me angrily হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49v
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49w education cycle15: adjective +
+    # in -> with/at/of/about (satisfied in his
+    # result, surprised in the news, ashamed in
+    # her mistake, worried in her future);
+    # dependent/reliant in + pronoun -> on;
+    # tired/bored/sick in + -ing -> of. Guards:
+    # det/possessive required and time/place/
+    # company nouns stay (delighted in the
+    # morning, delighted in her company, tired
+    # in the morning, bored in class). FP fixes
+    # above: keen/fond in the morning/garden.
+    # bn dup pairs lesson/subject/marks/admission.
+    _adj_in49w = {
+        "satisfied": "with", "pleased": "with",
+        "disappointed": "with", "delighted": "with",
+        "surprised": "at", "shocked": "at",
+        "astonished": "at", "amazed": "at",
+        "ashamed": "of",
+        "anxious": "about", "worried": "about",
+    }
+    _det49w = ("the", "this", "that", "my", "his",
+               "her", "their", "our", "your")
+    _place49w = ("morning", "evening", "afternoon",
+                 "night", "class", "school",
+                 "garden", "bed", "company",
+                 "presence", "public", "general",
+                 "particular", "fact", "short")
+    _bn_pairs49w = set()
+    for _a, _b in (("পাঠ", "লেসন"),
+                   ("বিষয়", "সাবজেক্ট"),
+                   ("নম্বর", "মার্কস"),
+                   ("ভর্তি", "অ্যাডমিশন")):
+        _bn_pairs49w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49w.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in _adj_in49w and nx == "in" \
+                    and nx2 in _det49w \
+                    and nx3 not in _place49w:
+                _flag46t(i+1, _adj_in49w[lw],
+                         f"{lw} {_adj_in49w[lw]} হয়।")
+            elif lw in ("dependent", "reliant") \
+                    and nx == "in" and nx2 in (
+                        "me", "him", "her", "us",
+                        "them", "you", "my", "his",
+                        "their", "our", "your"):
+                _flag46t(i+1, "on",
+                         f"{lw} on হয়।")
+            elif lw in ("tired", "bored", "sick") \
+                    and nx == "in" \
+                    and nx2.endswith("ing") \
+                    and len(nx2) > 4:
+                _flag46t(i+1, "of",
+                         f"{lw} of হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49w
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49x small: prefer X then -> to
+    # (prefer tea then coffee; prefer then to now
+    # stays). said to me that tried then REMOVED
+    # (old test 43f keeps it correct). bn dup
+    # glasses/towel. FP fix above: absent in
+    # the morning/childhood/spirit clean.
+    _bn_pairs49x = set()
+    for _a, _b in (("চশমা", "গ্লাস"),
+                   ("তোয়ালে", "টাওয়েল")):
+        _bn_pairs49x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49x.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("prefer", "prefers",
+                      "preferred") and nx \
+                    and nx != "then" and nx2 == "then":
+                _flag46t(i+2, "to",
+                         "prefer ... to হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 49y newspaper/media cycle15:
+    # died from a road accident -> in (died from
+    # injuries/burns stays), in connection of ->
+    # with (connection of the cases stays),
+    # gutted in fire -> by, attempted to suicide
+    # -> attempted suicide, mystery death ->
+    # mysterious (mystery novel stays), expressed
+    # condolence -> condolences (condolence
+    # message stays), water logging ->
+    # waterlogging. FP fix: hartal/waterlogging
+    # added en_extra. bn dup সংবাদ-নিউজ.
+    _bn_pairs49y = set()
+    for _a, _b in (("সংবাদ", "নিউজ"),):
+        _bn_pairs49y.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49y.add((_norm_bn(_b), _norm_bn(_a)))
+    _events49y = ("accident", "crash", "collision",
+                  "fire", "explosion", "stampede",
+                  "earthquake", "flood", "landslide")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw in ("died", "dies") and nx == "from" \
+                    and (nx2 in _events49y
+                         or (nx2 in ("a", "an", "the")
+                             and (nx3 in _events49y
+                                  or nx4 in _events49y))
+                         or (nx2 in ("road", "bus",
+                                     "train", "boat",
+                                     "motorcycle")
+                             and nx3 in _events49y)):
+                _flag46t(i+1, "in",
+                         "Died in an accident/fire "
+                         "হয়; died from injuries।")
+            elif lw == "connection" and pv == "in" \
+                    and nx == "of":
+                _flag46t(i+1, "with",
+                         "In connection with হয়।")
+            elif lw == "gutted" and nx == "in" \
+                    and nx2 == "fire":
+                _flag46t(i+1, "by",
+                         "Gutted by fire হয়।")
+            elif lw in ("attempted", "attempts",
+                        "attempting") and nx == "to" \
+                    and nx2 == "suicide":
+                _flag46t(i+1, "",
+                         "Attempted suicide হয়; "
+                         "to বাড়তি।")
+            elif lw == "mystery" and nx == "death":
+                _flag46t(i, "mysterious",
+                         "Mysterious death হয়।")
+            elif lw == "condolence" and nx not in (
+                    "message", "letter", "meeting",
+                    "book", "visit", "call") and (
+                    pv in ("expressed", "conveyed",
+                           "offered", "extended",
+                           "sent", "my", "his", "her",
+                           "their", "deep",
+                           "heartfelt", "sincere")):
+                _flag46t(i, "condolences",
+                         "Expressed condolences "
+                         "হয়।")
+            elif lw == "water" and nx == "logging":
+                _flag46t(i, "waterlogging",
+                         "Waterlogging এক শব্দ।")
+                _flag46t(i+1, "",
+                         "Waterlogging এক শব্দ।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49y
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 49z small: a scissors -> a pair of
+    # scissors (a jeans jacket, a glasses case
+    # stay), teeths -> teeth, in/at walking
+    # distance -> within, One hour are -> is (one
+    # of the students, one hour and ten minutes
+    # stay), at night 9 pm -> at 9 pm (at night
+    # alone stays), heart touching ->
+    # heart-touching. FP fix above: a heart
+    # touching story no longer flagged
+    # story->stories. bn dup বাড়ি-হাউস/জুতা-শু.
+    _bn_pairs49z = set()
+    for _a, _b in (("বাড়ি", "হাউস"),
+                   ("জুতা", "শু")):
+        _bn_pairs49z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs49z.add((_norm_bn(_b), _norm_bn(_a)))
+    _plural_only49z = (
+        "scissors", "spectacles", "glasses",
+        "sunglasses", "goggles", "trousers",
+        "jeans", "shorts", "pants", "tongs",
+        "pliers", "tweezers", "shears",
+        "forceps", "binoculars", "pyjamas",
+        "pajamas", "leggings", "tights",
+        "underpants", "headphones", "earphones")
+    _compound49z = {
+        ("heart", "touching"): "heart-touching",
+        ("heart", "breaking"): "heart-breaking",
+        ("heart", "warming"): "heart-warming",
+        ("mind", "blowing"): "mind-blowing",
+        ("mind", "boggling"): "mind-boggling",
+        ("eye", "opening"): "eye-opening",
+        ("eye", "catching"): "eye-catching",
+        ("jaw", "dropping"): "jaw-dropping",
+        ("thought", "provoking"):
+            "thought-provoking",
+        ("life", "changing"): "life-changing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("a", "an") \
+                    and nx in _plural_only49z \
+                    and nx2 not in (
+                        "case", "jacket", "shirt",
+                        "suit", "shop", "store",
+                        "pocket", "factory", "maker",
+                        "size", "stand", "holder",
+                        "cover", "box", "bag", "strap",
+                        "frame", "lens", "cleaner",
+                        "cloth", "chain", "cord",
+                        "industry", "business",
+                        "market"):
+                _flag46t(i, "a pair of",
+                         "A pair of scissors/"
+                         "trousers হয়।")
+            elif lw == "teeths":
+                _flag46t(i, "teeth",
+                         "Teeth নিজেই বহুবচন।")
+            elif lw in ("in", "at") and (
+                    (nx == "walking"
+                     and nx2 == "distance")
+                    or (nx in ("a", "an")
+                        and nx2 == "walking"
+                        and nx3 == "distance")):
+                _flag46t(i, "within",
+                         "Within walking distance "
+                         "হয়।")
+            elif lw == "one" and nx and nx not in (
+                    "of", "or", "more", "another") \
+                    and (not nx.endswith("s")
+                         or nx.endswith(("ss", "us"))) \
+                    and nx2 in ("are", "were", "have"):
+                _flag46t(i+2, {"are": "is",
+                               "were": "was",
+                               "have": "has"}[nx2],
+                         "One hour is/has হয়।")
+            elif lw == "night" and pv == "at" and (
+                    # digit tokens are dropped, so
+                    # at night 9 pm arrives as
+                    # night + pm / o'clock.
+                    nx in ("pm", "am", "o'clock")
+                    or nx[:1].isdigit()
+                    or (nx in ("one", "two", "three",
+                               "four", "five", "six",
+                               "seven", "eight", "nine",
+                               "ten", "eleven", "twelve")
+                        and nx2 in ("o'clock", "pm",
+                                    "am"))):
+                _flag46t(i, "",
+                         "At 9 pm হয়; night "
+                         "বাড়তি।")
+            elif (lw, nx) in _compound49z and "-" \
+                    not in text[tokens[i][2]:
+                                tokens[i+1][1]]:
+                _flag46t(i, _compound49z[(lw, nx)],
+                         "হাইফেন দিয়ে একসঙ্গে "
+                         "লিখুন।")
+                _flag46t(i+1, "",
+                         "হাইফেন দিয়ে একসঙ্গে "
+                         "লিখুন।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs49z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50a book/literature cycle15: died
+    # in a young age -> at, at young age -> at a,
+    # in the beginning of the story/novel/book/
+    # chapter/film/play/poem/tale -> at (in the
+    # beginning alone / of the year stay), in a
+    # rainy/dark/cold... morning/afternoon/
+    # evening/night -> on (in a single night, in
+    # the morning stay), fell/is in love to ->
+    # with (a letter in love to her stays), said
+    # with low voice -> in a low voice (with a
+    # trembling voice stays), there was lived ->
+    # there lived, lived happy ever after ->
+    # happily, moral from the story -> of,
+    # inspired from -> by, famous by -> for,
+    # considered as -> drop as (regarded as
+    # stays). bn dup ছন্দ-রিদম/চরিত্র-ক্যারেক্টার/
+    # অধ্যায়-চ্যাপ্টার/প্রচ্ছদ-কভার.
+    _bn_pairs50a = set()
+    for _a, _b in (("ছন্দ", "রিদম"),
+                   ("চরিত্র", "ক্যারেক্টার"),
+                   ("অধ্যায়", "চ্যাপ্টার"),
+                   ("প্রচ্ছদ", "কভার")):
+        _bn_pairs50a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50a.add((_norm_bn(_b), _norm_bn(_a)))
+    _daypart50a = ("morning", "afternoon",
+                   "evening", "night")
+    _dayadj50a = (
+        "rainy", "dark", "cold", "hot", "warm",
+        "sunny", "bright", "stormy", "foggy",
+        "snowy", "windy", "beautiful", "lovely",
+        "quiet", "silent", "moonlit", "winter",
+        "summer", "spring", "autumn", "cloudy",
+        "clear", "cool", "frosty", "misty")
+    _voiceadj50a = (
+        "low", "soft", "loud", "gentle", "quiet",
+        "trembling", "calm", "firm", "weak",
+        "deep", "sweet", "harsh", "slow")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        cap = w[:1].isupper()
+        if lang == "en":
+            if lw == "in" and nx in ("a", "an") \
+                    and nx2 in ("young", "tender",
+                                "early") \
+                    and nx3 == "age":
+                _flag46t(i, "At" if cap else "at",
+                         "At a young age হয়।")
+            elif lw == "at" and nx in (
+                    "young", "tender", "early") \
+                    and nx2 == "age":
+                _flag46t(i+1, "a " + nx,
+                         "At a young age হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "beginning" \
+                    and nx3 == "of" and nx4 == "the":
+                _n5 = _lw[i+5] if i+5 < len(words) \
+                    else ""
+                if _n5 in ("story", "novel", "book",
+                           "chapter", "film", "play",
+                           "poem", "tale"):
+                    _flag46t(i, "At" if cap else "at",
+                             "At the beginning of "
+                             "the story হয়।")
+            elif lw == "in" and nx in ("a", "an") \
+                    and nx2 in _dayadj50a and (
+                        nx3 in _daypart50a
+                        or (nx3 in _dayadj50a
+                            and nx4 in _daypart50a)):
+                _flag46t(i, "On" if cap else "on",
+                         "On a rainy night হয়।")
+            elif lw == "love" and pv == "in" \
+                    and nx == "to" and i >= 2 \
+                    and _lw[i-2] in (
+                        "fall", "fell", "falls",
+                        "falling", "is", "was", "are",
+                        "were", "be", "been", "am"):
+                _flag46t(i+1, "with",
+                         "In love with হয়।")
+            elif lw == "with" and nx in _voiceadj50a \
+                    and nx2 == "voice" and pv in (
+                        "said", "spoke", "whispered",
+                        "cried", "replied", "asked",
+                        "answered", "murmured"):
+                _flag46t(i, "in a",
+                         "In a low voice হয়।")
+            elif lw == "was" and pv == "there" \
+                    and nx in ("lived", "stood",
+                               "sat", "lay", "came"):
+                _flag46t(i, "",
+                         "There lived a king হয়; "
+                         "was বাড়তি।")
+            elif lw == "happy" and pv == "lived" \
+                    and nx == "ever" \
+                    and nx2 == "after":
+                _flag46t(i, "happily",
+                         "Lived happily ever "
+                         "after হয়।")
+            elif lw == "moral" and nx == "from" \
+                    and nx2 in ("the", "this",
+                                "that"):
+                _flag46t(i+1, "of",
+                         "The moral of the story "
+                         "হয়।")
+            elif lw == "from" and pv == "inspired":
+                _flag46t(i, "by",
+                         "Inspired by হয়।")
+            elif lw == "by" and pv == "famous":
+                _flag46t(i, "for",
+                         "Famous for হয়।")
+            elif lw == "as" and pv == "considered":
+                _flag46t(i, "",
+                         "Considered a poet হয়; "
+                         "as বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50b small: divorced/divorces with
+    # + pronoun/possessive -> drop with (divorce
+    # with mutual consent stays), discuss* +
+    # pronoun + the/this/that/my... -> drop the
+    # pronoun (discussed the matter with him;
+    # discussed the plan, discuss me later stay).
+    # bn dup মোবাইল-সেলফোন/টিভি-টেলিভিশন/
+    # ফ্রিজ-রেফ্রিজারেটর.
+    _bn_pairs50b = set()
+    for _a, _b in (("মোবাইল", "সেলফোন"),
+                   ("টিভি", "টেলিভিশন"),
+                   ("ফ্রিজ", "রেফ্রিজারেটর")):
+        _bn_pairs50b.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50b.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("divorced", "divorces") \
+                    and nx == "with" and nx2 in (
+                        "him", "her", "his", "their",
+                        "my", "your", "me", "them"):
+                _flag46t(i+1, "",
+                         "Divorced his wife হয়; "
+                         "with বাড়তি।")
+            elif lw in ("discuss", "discussed",
+                        "discusses", "discussing") \
+                    and nx in ("me", "him", "her",
+                               "us", "them", "you") \
+                    and nx2 in (
+                        "the", "this", "that", "my",
+                        "his", "her", "their", "our",
+                        "your", "it"):
+                _flag46t(i+1, "",
+                         "Discussed the matter "
+                         "with him হয়; ব্যক্তি "
+                         "আগে নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50b
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50c legal cycle15: suspected for
+    # + crime -> of (suspected for years stays),
+    # involved with the/a + crime -> in (involved
+    # with a charity stays), fined him of -> drop
+    # of, paid fine -> paid a fine, from of ->
+    # drop of, a/the complain -> complaint (will
+    # complain stays), be hear -> heard, under
+    # (the) custody -> in custody, gave his/her
+    # witness -> evidence (witness statement
+    # stays). bn dup রায়-জাজমেন্ট/
+    # হলফনামা-এফিডেভিট.
+    _bn_pairs50c = set()
+    for _a, _b in (("রায়", "জাজমেন্ট"),
+                   ("হলফনামা", "এফিডেভিট")):
+        _bn_pairs50c.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50c.add((_norm_bn(_b), _norm_bn(_a)))
+    _crime50c = (
+        "theft", "murder", "crime", "robbery",
+        "fraud", "killing", "attack", "rape",
+        "smuggling", "corruption", "bribery",
+        "kidnapping", "arson", "burglary",
+        "offence", "offense", "incident")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "suspected" and nx == "for" \
+                    and (nx2 in _crime50c
+                         or (nx2 in ("the", "a", "an")
+                             and nx3 in _crime50c)):
+                _flag46t(i+1, "of",
+                         "Suspected of theft হয়।")
+            elif lw == "involved" and nx == "with" \
+                    and nx2 in ("the", "a", "an") \
+                    and nx3 in _crime50c:
+                _flag46t(i+1, "in",
+                         "Involved in the crime হয়।")
+            elif lw == "fined" and nx in (
+                    "him", "her", "them", "me", "us") \
+                    and nx2 == "of":
+                _flag46t(i+2, "",
+                         "Fined him five thousand "
+                         "taka হয়; of বাড়তি।")
+            elif lw == "paid" and nx == "fine":
+                _flag46t(i+1, "a fine",
+                         "Paid a fine হয়।")
+            elif lw == "from" and nx == "of":
+                _flag46t(i+1, "",
+                         "From-এর পরে of হয় না।")
+            elif lw == "complain" and pv in (
+                    "a", "the", "this", "that", "my",
+                    "his", "her", "their", "our"):
+                _flag46t(i, "complaint",
+                         "A complaint হয়; complain "
+                         "ক্রিয়া।")
+            elif lw == "be" and nx == "hear":
+                _flag46t(i+1, "heard",
+                         "Will be heard হয়।")
+            elif lw == "under" and (
+                    nx == "custody"
+                    or (nx == "the"
+                        and nx2 == "custody")):
+                _flag46t(i, "in",
+                         "In custody হয়।")
+                if nx == "the":
+                    _flag46t(i+1, "",
+                             "In custody হয়।")
+            elif lw == "gave" and nx in (
+                    "his", "her", "their") \
+                    and nx2 == "witness" \
+                    and nx3 != "statement":
+                _flag46t(i+2, "evidence",
+                         "Gave his evidence হয়; "
+                         "witness ব্যক্তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50c
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50d small: bn dup ডাক্তার-ডক্টর
+    # (en satisfied of / doubtful for / go for
+    # shopping taught in map + 49r extension).
+    _bn_pairs50d = set()
+    for _a, _b in (("ডাক্তার", "ডক্টর"),):
+        _bn_pairs50d.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50d.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50d
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50e MEDICAL cycle15 big-writing:
+    # pregnant with five months -> five months
+    # pregnant (with twins stays), suffering from
+    # blood pressure -> high blood pressure (high/
+    # low stays), feels/has pain since -> has felt/
+    # had, got/given discharge -> discharged,
+    # donate bloods -> blood, prescribed medicine
+    # to me -> for me (prescribed me a medicine is
+    # correct, FP fixed above), medicine in time
+    # -> on time, pain in throat -> a sore throat,
+    # born with low weight -> a low birth weight,
+    # needs a blood of -> blood (a blood test
+    # stays); bn dup রোগী-পেশেন্ট/ওষুধ-মেডিসিন/
+    # হাসপাতাল-হসপিটাল (হসপিটাল bn_extra).
+    _bn_pairs50e = set()
+    for _a, _b in (("রোগী", "পেশেন্ট"),
+                   ("ওষুধ", "মেডিসিন"),
+                   ("হাসপাতাল", "হসপিটাল")):
+        _bn_pairs50e.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50e.add((_norm_bn(_b), _norm_bn(_a)))
+    def _span50e(a, b, sug, expl):
+        if not any(x.start == tokens[a][1]
+                   for x in issues):
+            issues.append(_issue(
+                tokens[a][1], tokens[b][2],
+                text[tokens[a][1]:tokens[b][2]],
+                "grammar", "en", [sug],
+                severity="warning", explanation=expl))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "pregnant" and nx == "with" \
+                    and nx3 in ("month", "months",
+                                "week", "weeks"):
+                _span50e(i, i+3,
+                         f"{words[i+2]} {nx3} pregnant",
+                         "Five months pregnant হয়; "
+                         "pregnant with twins ঠিক।")
+            elif lw == "blood" and nx == "pressure" \
+                    and pv == "from":
+                _flag46t(i, "high blood",
+                         "Suffering from high blood "
+                         "pressure হয়।")
+            elif lw in ("feels", "feel", "has",
+                        "have") and (
+                    nx == "pain" or (
+                        nx == "a" and nx2 == "pain")) \
+                    and "since" in _lw[i+1:i+8]:
+                _flag46t(i, {"feels": "has felt",
+                             "feel": "have felt",
+                             "has": "has had",
+                             "have": "have had"}[lw],
+                         "Since থাকলে has felt/had "
+                         "pain হয়।")
+            elif lw in ("got", "given") \
+                    and nx == "discharge":
+                if lw == "got":
+                    _flag46t(i+1, "discharged",
+                             "Got discharged হয়।")
+                else:
+                    _span50e(i, i+1, "discharged",
+                             "Was discharged হয়।")
+            elif lw == "bloods" and pv in (
+                    "donate", "give", "gave",
+                    "need", "needs", "collect"):
+                _flag46t(i, "blood",
+                         "Donate blood হয়।")
+            elif lw == "to" and nx in (
+                    "me", "him", "her", "us",
+                    "them", "you") and any(
+                    x in ("medicine", "medicines",
+                          "tablet", "tablets",
+                          "antibiotics", "drug",
+                          "drugs")
+                    for x in _lw[max(0, i-4):i]) \
+                    and "prescribed" in \
+                    _lw[max(0, i-6):i]:
+                _flag46t(i, "for",
+                         "Prescribed medicine for me "
+                         "হয়।")
+            elif lw == "in" and nx == "time" \
+                    and nx2 != "to" and any(
+                    x in ("medicine", "tablet",
+                          "tablets", "dose", "drug")
+                    for x in _lw[max(0, i-5):i]):
+                _flag46t(i, "on",
+                         "Medicine on time হয়।")
+            elif lw == "pain" and nx == "in" \
+                    and nx2 == "throat":
+                _span50e(i, i+2, "a sore throat",
+                         "A sore throat হয়।")
+            elif lw == "low" and nx == "weight" \
+                    and pv == "with":
+                _span50e(i, i+1,
+                         "a low birth weight",
+                         "Born with a low birth "
+                         "weight হয়।")
+            elif lw == "a" and nx == "blood" \
+                    and nx2 == "of":
+                _flag46t(i, "",
+                         "Needs blood of O positive "
+                         "হয়; a blood test ঠিক।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50e
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50f small: afraid/scared/frightened/
+    # terrified to + noun/pronoun/determiner -> of
+    # (afraid to go/speak verb stays); has/have/had
+    # done a mistake/error -> made (done homework
+    # stays); bn family dup pairs, হাজব্যান্ড bn_extra.
+    _bn_pairs50f = set()
+    for _a, _b in (("মা", "মাদার"), ("বাবা", "ফাদার"),
+                   ("ভাই", "ব্রাদার"), ("বোন", "সিস্টার"),
+                   ("ছেলে", "সন"), ("মেয়ে", "ডটার"),
+                   ("স্ত্রী", "ওয়াইফ"),
+                   ("স্বামী", "হাজব্যান্ড")):
+        _bn_pairs50f.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50f.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("afraid", "scared",
+                      "frightened", "terrified") \
+                    and nx == "to" and (
+                    nx2 in ("him", "her", "them",
+                            "me", "us", "you", "it",
+                            "the", "this", "that",
+                            "my", "his", "their",
+                            "darkness", "dark", "fire",
+                            "water", "death", "height",
+                            "heights", "blood", "pain",
+                            "failure", "success")
+                    or (len(nx2) > 3
+                        and nx2.endswith("s")
+                        and not nx2.endswith("ss"))):
+                _flag46t(i+1, "of",
+                         "Afraid of spiders হয়; "
+                         "afraid to go ঠিক।")
+            elif lw == "done" and any(
+                    x in ("mistake", "mistakes",
+                          "error", "errors")
+                    for x in _lw[i+1:i+4]):
+                _flag46t(i, "made",
+                         "Made a mistake হয়; "
+                         "done homework ঠিক।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50f
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50g personal cycle15: wish you happy
+    # birthday -> a happy; father/mother/brother/
+    # school name is -> father's name; take(s) care
+    # his/the baby -> of (take care, not/when stays);
+    # friend and me went -> and I (invited ... and me
+    # stays); bn dup invitation pairs. FP fix:
+    # compound subject are/were no longer -> is/was.
+    _bn_pairs50g = set()
+    for _a, _b in (("দাওয়াত", "ইনভাইটেশন"),
+                   ("আমন্ত্রণ", "ইনভাইটেশন"),
+                   ("বিয়ে", "ম্যারেজ")):
+        _bn_pairs50g.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50g.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("wish", "wishes", "wishing") \
+                    and nx == "you" and nx2 == "happy":
+                _flag46t(i+2, "a happy",
+                         "Wish you a happy birthday "
+                         "হয়।")
+            elif lw in ("father", "mother", "brother",
+                        "sister", "husband", "wife",
+                        "school", "college") \
+                    and nx == "name" and nx2 == "is":
+                _flag46t(i, w + "'s",
+                         "Father's name is হয়; "
+                         "'s লাগবে।")
+            elif lw == "care" and pv in (
+                    "take", "takes", "took", "taking") \
+                    and nx in ("the", "his", "her",
+                               "my", "your", "their",
+                               "our", "this", "that",
+                               "him", "them", "me", "us") \
+                    and "," not in text[en:tokens[i+1][1]]:
+                _flag46t(i+1, "of " + words[i+1],
+                         "Take care of him হয়; "
+                         "of লাগবে।")
+            elif lw == "me" and pv == "and" and nx in (
+                    "went", "are", "is", "were", "was",
+                    "has", "have", "will", "can",
+                    "should", "want", "wants", "live",
+                    "lives", "work", "works", "study",
+                    "studies", "play", "plays"):
+                _flag46t(i, "I",
+                         "My friend and I went হয়; "
+                         "subject-এ I।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50g
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50h small: works as teacher -> as a
+    # teacher; is housewife -> a housewife; for buy
+    # fish / for help you -> to (for help, time for
+    # play, for sale, for a walk stay); bn dup pairs
+    # song/dance/game/picture loans.
+    _bn_pairs50h = set()
+    for _a, _b in (("গান", "সং"), ("নাচ", "ড্যান্স"),
+                   ("খেলা", "গেম"),
+                   ("ছবি", "পিকচার")):
+        _bn_pairs50h.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50h.add((_norm_bn(_b), _norm_bn(_a)))
+    _prof50h = ("teacher", "doctor", "nurse",
+                "driver", "farmer", "engineer",
+                "student", "housewife", "homemaker",
+                "clerk", "officer", "manager",
+                "worker", "tailor", "cook",
+                "guard", "policeman", "soldier",
+                "lawyer", "journalist", "writer",
+                "singer", "actor", "actress",
+                "businessman", "shopkeeper",
+                "electrician", "mechanic", "pilot",
+                "professor", "lecturer", "banker",
+                "cashier", "waiter", "barber",
+                "carpenter", "painter", "plumber")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw in _prof50h and (
+                    pv in ("is", "am", "are", "was",
+                           "were", "became", "become")
+                    and lw in ("housewife",
+                               "homemaker")
+                    or pv == "as" and pv2 in (
+                        "work", "works", "worked",
+                        "working")):
+                _art = "an" if lw[0] in "aeiou" \
+                    else "a"
+                _flag46t(i, _art + " " + lw,
+                         "Works as a teacher হয়; "
+                         "a/an লাগবে।")
+            elif lw == "for" and nx in (
+                    "buy", "see", "meet", "help",
+                    "play", "study", "watch",
+                    "visit", "collect", "learn",
+                    "teach", "take", "get", "sell",
+                    "bring", "give", "read",
+                    "write", "eat", "drink") \
+                    and nx2 and nx2 not in (
+                        "purposes", "purpose",
+                        "materials", "today",
+                        "tomorrow", "now", "here",
+                        "there", "and", "or",
+                        "in", "on", "at", "to",
+                        "for", "with", "from",
+                        "sale", "rent", "free",
+                        "came", "arrived", "is",
+                        "was", "are", "were",
+                        "has", "have", "will",
+                        "would", "can", "could",
+                        "should", "starts",
+                        "started", "begins",
+                        "began", "ends", "ended",
+                        "leave", "area", "repair",
+                        "list", "club", "centre",
+                        "center", "room", "group",
+                        "session", "class",
+                        "time") \
+                    and "," not in text[en:tokens[i+1][1]]:
+                _flag46t(i, "to",
+                         "Went to buy fish হয়; "
+                         "for buy নয়, to buy।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50h
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50i religious cycle15 big-writing:
+    # five time prayer -> five times (five time zones
+    # stays); in mosque/madrasa -> in the mosque
+    # (in church idiom, mosque committee stay);
+    # for religious/personal purpose -> purposes
+    # (for this/a good purpose stay); bn dup pairs
+    # prayer/mosque/fasting loans.
+    _bn_pairs50i = set()
+    for _a, _b in (("নামাজ", "প্রেয়ার"),
+                   ("মসজিদ", "মস্ক"),
+                   ("রোজা", "ফাস্টিং")):
+        _bn_pairs50i.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50i.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw == "time" and pv in (
+                    "two", "three", "four", "five",
+                    "six", "seven", "2", "3", "4",
+                    "5", "6", "7") and nx in (
+                    "prayer", "prayers", "namaz"):
+                _flag46t(i, "times",
+                         "Five times prayer হয়; "
+                         "time নয়, times।")
+            elif lw in ("mosque", "madrasa",
+                        "masjid") and pv == "in" \
+                    and nx in ("", "every", "on",
+                               "at", "and", "with",
+                               "daily", "today",
+                               "tomorrow"):
+                _flag46t(i, "the " + lw,
+                         "In the mosque হয়; "
+                         "the লাগবে।")
+            elif lw == "purpose" and pv in (
+                    "religious", "personal",
+                    "official", "political",
+                    "business", "educational",
+                    "medical", "charitable") \
+                    and pv2 == "for":
+                _flag46t(i, "purposes",
+                         "For religious purposes হয়; "
+                         "purpose নয়, purposes।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50i
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50j small: applied a job -> applied
+    # for a job (applied the cream/rule stay);
+    # talks English -> speaks English (talks in/
+    # about English stay); pass marks -> passing
+    # marks; bn dup pairs job/language loans.
+    _bn_pairs50j = set()
+    for _a, _b in (("চাকরি", "জব"),
+                   ("ভাষা", "ল্যাঙ্গুয়েজ")):
+        _bn_pairs50j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50j.add((_norm_bn(_b), _norm_bn(_a)))
+    _talk50j = {"talk": "speak", "talks": "speaks",
+                "talked": "spoke",
+                "talking": "speaking"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("apply", "applies", "applied",
+                      "applying") and nx in (
+                    "a", "an", "the", "this",
+                    "that") and nx2 in (
+                    "job", "post", "position",
+                    "vacancy", "opening"):
+                _flag46t(i+1, "for " + words[i+1],
+                         "Applied for a job হয়; "
+                         "for লাগবে।")
+            elif lw in _talk50j and nx in (
+                    "english", "bengali", "bangla",
+                    "hindi", "urdu", "arabic",
+                    "french", "german", "spanish",
+                    "chinese", "japanese",
+                    "korean", "russian"):
+                _flag46t(i, _talk50j[lw].capitalize()
+                         if w[:1].isupper()
+                         else _talk50j[lw],
+                         "Speaks English হয়; "
+                         "talks English নয়।")
+            elif lw == "pass" and nx == "marks" \
+                    and pv not in ("needs", "need",
+                                   "wants", "want"):
+                _flag46t(i, "passing",
+                         "Passing marks হয়; "
+                         "pass marks নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50k office/govt cycle16: find
+    # attach/enclose -> attached/
+    # enclosed; abide/adhere + the -> by/to;
+    # in absence of -> in the absence of;
+    # minutes/agenda of meeting -> of the
+    # meeting; salary/pension will disburse ->
+    # be disbursed (committee/we will disburse
+    # stays); bn dup application/memo pairs.
+    _bn_pairs50k = set()
+    for _a, _b in (("আবেদন", "অ্যাপ্লিকেশন"),
+                   ("স্মারক", "মেমো")):
+        _bn_pairs50k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50k.add((_norm_bn(_b), _norm_bn(_a)))
+    # avail leave tried then REMOVED: older
+    # rounds keep it correct (BD office usage).
+    _abide50k = {"abide": "abide by",
+                 "abides": "abides by",
+                 "abided": "abided by",
+                 "adhere": "adhere to",
+                 "adheres": "adheres to",
+                 "adhered": "adhered to"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "find" and nx in (
+                    "attach", "enclose"):
+                _flag46t(i+1, nx + "d",
+                         "Find attached/enclosed "
+                         "হয়; attach নয়।")
+            elif lw in _abide50k and nx in (
+                    "the", "this", "that", "these",
+                    "those", "all", "his", "her",
+                    "their", "my", "your", "our"):
+                _flag46t(i, _abide50k[lw].capitalize()
+                         if w[:1].isupper()
+                         else _abide50k[lw],
+                         "Abide by / adhere to "
+                         "হয়।")
+            elif lw == "absence" and pv == "in" \
+                    and nx == "of":
+                _flag46t(i, "the absence",
+                         "In the absence of হয়; "
+                         "the লাগবে।")
+            elif lw in ("minutes", "agenda") \
+                    and nx == "of" and nx2 in (
+                        "meeting", "seminar",
+                        "conference", "session"):
+                _flag46t(i+2, "the " + nx2,
+                         "Minutes/agenda of the "
+                         "meeting হয়; the লাগবে।")
+            elif lw == "disburse" and pv in (
+                    "will", "shall") and any(
+                        _x in ("salary", "payment",
+                               "amount", "fund",
+                               "funds", "bill",
+                               "allowance", "pension",
+                               "grant", "bonus")
+                        for _x in _lw[max(0, i-4):i]):
+                _flag46t(i, "be disbursed",
+                         "Salary will be disbursed "
+                         "হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50k
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50l small: object/objected +
+    # pronoun -> object to (objected to the
+    # plan, objected that... stay); resumptive
+    # pronoun which/whom/that + subj + verb +
+    # it/him/her/them + is/was/end -> drop;
+    # sentence-initial Why/How/Where/When +
+    # pronoun + past verb -> did + base;
+    # at this present moment -> drop present;
+    # bn dup window/door pairs.
+    _bn_pairs50l = set()
+    for _a, _b in (("জানালা", "উইন্ডো"),
+                   ("দরজা", "ডোর")):
+        _bn_pairs50l.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50l.add((_norm_bn(_b), _norm_bn(_a)))
+    _past50l = {
+        "went": "go", "came": "come", "did": "do",
+        "said": "say", "saw": "see", "took": "take",
+        "gave": "give", "made": "make",
+        "told": "tell", "left": "leave",
+        "met": "meet", "bought": "buy",
+        "brought": "bring", "thought": "think",
+        "knew": "know", "spoke": "speak",
+        "wrote": "write", "ate": "eat",
+        "drank": "drink", "slept": "sleep",
+        "woke": "wake", "ran": "run", "sat": "sit",
+        "stood": "stand", "fell": "fall",
+        "got": "get", "found": "find",
+        "lost": "lose", "won": "win", "paid": "pay",
+        "sent": "send", "kept": "keep",
+        "felt": "feel", "began": "begin",
+        "chose": "choose", "drove": "drive",
+        "forgot": "forget", "grew": "grow",
+        "heard": "hear", "held": "hold",
+        "read": "read", "rode": "ride",
+        "sang": "sing", "sold": "sell",
+        "spent": "spend", "taught": "teach",
+        "understood": "understand", "wore": "wear",
+        "became": "become", "broke": "break",
+        "caught": "catch", "drew": "draw",
+        "flew": "fly", "hid": "hide", "led": "lead",
+        "lent": "lend", "meant": "mean",
+        "rose": "rise", "shook": "shake",
+        "stole": "steal", "swam": "swim",
+        "threw": "throw", "arrived": "arrive",
+        "called": "call", "cried": "cry",
+        "happened": "happen", "laughed": "laugh",
+        "lived": "live", "looked": "look",
+        "played": "play", "started": "start",
+        "stopped": "stop", "stayed": "stay",
+        "visited": "visit", "walked": "walk",
+        "worked": "work", "died": "die"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("object", "objects",
+                      "objected", "objecting") \
+                    and nx in ("him", "her", "me",
+                               "us", "them", "you",
+                               "it", "his", "their",
+                               "my", "your", "our") \
+                    and pv not in ("the", "a", "an",
+                                   "this", "that"):
+                _flag46t(i, lw + " to",
+                         "Object to হয়; object him "
+                         "নয়।")
+            elif lw in ("which", "whom", "that") \
+                    and nx in ("i", "you", "he",
+                               "she", "we", "they") \
+                    and nx3 in ("it", "him", "her",
+                                "them") \
+                    and tokens[i+3][0][:1].islower() \
+                    and (nx3 == "it" or nx2 not in (
+                        "gave", "give", "told", "tell",
+                        "showed", "show", "sent",
+                        "send", "taught", "teach",
+                        "offered", "offer", "lent",
+                        "lend", "handed", "hand",
+                        "passed", "pass", "bought",
+                        "buy", "made", "make", "got",
+                        "get", "cooked", "cook",
+                        "found", "find", "wrote",
+                        "write", "read", "brought",
+                        "bring", "paid", "pay")) \
+                    and (
+                        i+4 >= len(words)
+                        or _lw[i+4] in (
+                            "is", "was", "are",
+                            "were")):
+                _flag46t(i+3, "",
+                         "Which/whom থাকলে আবার "
+                         "it/him বসে না।")
+            elif lw in ("why", "how", "where",
+                        "when") and i == 0 \
+                    and nx in ("you", "he", "she",
+                               "they", "we") \
+                    and nx2 in _past50l \
+                    and "?" in text:
+                _t1, _t2 = tokens[i+1], tokens[i+2]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en",
+                        ["did " + nx + " "
+                         + _past50l[nx2]],
+                        severity="warning",
+                        explanation="প্রশ্নে did + "
+                        "subject + base verb হয় "
+                        "(Why did you come?)।"))
+            elif lw == "present" and pv == "this" \
+                    and i >= 2 and _lw[i-2] == "at" \
+                    and nx == "moment":
+                _flag46t(i, "",
+                         "At this moment হয়; "
+                         "present বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50l
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50m factory/textile cycle16:
+    # resume to duty/work drop to; in (the)
+    # (factory/office) premises -> on the
+    # premises; defect/reject + plural goods
+    # -> defective/rejected; working/duty
+    # hour -> hours; off day -> day off;
+    # work place -> workplace; hereby warn/
+    # direct/instruct -> warned/directed/
+    # instructed; discipline/safety in the
+    # floor -> on; bn dup safety pair. FP
+    # fixes: wear masks clean (46i mask only),
+    # plural antecedent + that are/were clean.
+    _bn_pairs50m = set()
+    for _a, _b in (("নিরাপত্তা", "সেফটি"),):
+        _bn_pairs50m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50m.add((_norm_bn(_b), _norm_bn(_a)))
+    _hereby50m = {"warn": "warned",
+                  "direct": "directed",
+                  "instruct": "instructed",
+                  "request": "requested",
+                  "order": "ordered",
+                  "notify": "notified",
+                  "inform": "informed"}
+    _goods50m = ("pieces", "garments", "products",
+                 "items", "units", "shirts",
+                 "dresses", "boxes", "cartons",
+                 "samples")
+    _end50m = ("", "is", "are", "was", "were",
+               "will", "must", "shall", "without",
+               "during", "at", "on", "in", "and",
+               "or", "today", "tomorrow")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("resume", "resumes", "resumed",
+                      "resuming") and nx == "to" \
+                    and nx2 in ("duty", "work",
+                                "office", "service"):
+                _flag46t(i+1, "",
+                         "Resume duty/work হয়; "
+                         "to বসে না।")
+            elif lw == "in" and (
+                    (nx == "premises"
+                     and nx2 in _end50m)
+                    or (nx == "the"
+                        and nx2 == "premises"
+                        and nx3 in _end50m)
+                    or (nx in ("factory", "office",
+                               "school", "hospital",
+                               "company")
+                        and nx2 == "premises"
+                        and nx3 in _end50m)):
+                _flag46t(i, "on" if nx == "the"
+                         else "on the",
+                         "On the premises হয়; "
+                         "in নয়।")
+            elif lw == "defect" and nx in _goods50m:
+                _flag46t(i, "defective",
+                         "Defective pieces হয়; "
+                         "defect নয়।")
+            elif lw == "reject" and nx in _goods50m \
+                    and pv in ("the", "these",
+                               "those", "all", "any",
+                               "such"):
+                _flag46t(i, "rejected",
+                         "Rejected pieces হয়; "
+                         "reject নয়।")
+            elif lw in ("working", "duty") \
+                    and nx == "hour" and pv not in (
+                        "one", "a", "an", "the",
+                        "first", "last", "each",
+                        "every", "per", "half"):
+                _flag46t(i+1, "hours",
+                         "Working/duty hours হয়।")
+            elif lw == "off" and nx == "day" \
+                    and pv not in ("cut", "send",
+                                   "kick", "take"):
+                _s50m = i-1 if pv in ("a", "an") \
+                    else i
+                _t1, _t2 = tokens[_s50m], tokens[i+1]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    _sug = ("a day off"
+                            if pv in ("a", "an")
+                            else "day off")
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en",
+                        [_sug.capitalize()
+                         if _t1[0][:1].isupper()
+                         else _sug],
+                        severity="warning",
+                        explanation="Day off হয়; "
+                        "off day নয়।"))
+            elif lw == "work" and nx == "place" \
+                    and pv in ("your", "my", "his",
+                               "her", "their", "our",
+                               "the", "this", "that",
+                               "a", "an"):
+                _t1, _t2 = tokens[i], tokens[i+1]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en",
+                        ["Workplace"
+                         if w[:1].isupper()
+                         else "workplace"],
+                        severity="warning",
+                        explanation="Workplace "
+                        "এক শব্দে হয়।"))
+            elif lw == "hereby" and nx in _hereby50m \
+                    and pv in ("are", "is", "was",
+                               "were", "be"):
+                _flag46t(i+1, _hereby50m[nx],
+                         "Hereby warned/directed "
+                         "হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "floor" and any(
+                        _x in ("discipline", "safety",
+                               "rules", "rule",
+                               "maintain", "follow",
+                               "followed", "working",
+                               "production", "smoking",
+                               "prohibited", "allowed")
+                        for _x in _lw[max(0, i-5):i]):
+                _flag46t(i, "on",
+                         "On the floor হয়; "
+                         "in নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50m
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50n small: lest + do/does not /
+    # will; in the board -> on; sat in the
+    # chair / on the armchair; object in the
+    # table -> on (values in the table stays);
+    # go to somewhere/everywhere drop to;
+    # superlative + noun + of the class/school
+    # -> in; comparative of the two -> the
+    # comparative; linking verb + adverb at
+    # end (feel badly, smells sweetly) -> adj
+    # (feel badly about, looked badly injured
+    # stay); bn dup ground pair. FP fix:
+    # by her own car clean (by-own end only).
+    _bn_pairs50n = set()
+    for _a, _b in (("মাটি", "গ্রাউন্ড"),):
+        _bn_pairs50n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50n.add((_norm_bn(_b), _norm_bn(_a)))
+    _super50n = ("best", "tallest", "smartest",
+                 "brightest", "strongest", "fastest",
+                 "youngest", "oldest", "richest",
+                 "poorest", "happiest", "busiest",
+                 "weakest", "cleverest", "greatest")
+    _comp50n = ("taller", "shorter", "older",
+                "younger", "better", "worse",
+                "bigger", "smaller", "faster",
+                "slower", "stronger", "weaker",
+                "richer", "poorer", "happier",
+                "smarter", "brighter", "cleverer")
+    _link50n = ("feel", "feels", "felt", "look",
+                "looks", "looked", "smell", "smells",
+                "smelled", "taste", "tastes",
+                "tasted", "appear", "appears",
+                "appeared", "seem", "seems",
+                "seemed", "sound", "sounds",
+                "sounded")
+    _adv50n = {"badly": "bad", "sadly": "sad",
+               "sweetly": "sweet",
+               "deliciously": "delicious",
+               "happily": "happy", "nicely": "nice",
+               "beautifully": "beautiful",
+               "tiredly": "tired", "hungrily": "hungry"}
+    _obj50n = ("book", "cup", "glass", "plate",
+               "pen", "key", "keys", "phone",
+               "bag", "file", "box", "bottle",
+               "notebook", "register")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "lest" and nx in (
+                    "you", "he", "she", "we", "they",
+                    "i", "it") and nx2 in (
+                    "do", "does") and nx3 == "not":
+                _t1, _t2 = tokens[i+2], tokens[i+3]
+                if not any(x.start == _t1[1]
+                           for x in issues):
+                    issues.append(_issue(
+                        _t1[1], _t2[2],
+                        text[_t1[1]:_t2[2]],
+                        "grammar", "en", [""],
+                        severity="warning",
+                        explanation="Lest you fall "
+                        "হয়; do not বসে না।"))
+            elif lw == "lest" and nx in (
+                    "you", "he", "she", "we", "they",
+                    "i", "it") and nx2 == "will":
+                _flag46t(i+2, "should",
+                         "Lest he should fall হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "board" and nx3 in (
+                        "", "of", "and", "but"):
+                _flag46t(i, "on",
+                         "On the board হয়; in নয়।")
+            elif lw in ("sat", "sits", "sitting",
+                        "sit") and nx == "in" \
+                    and nx2 in ("the", "a", "an") \
+                    and nx3 == "chair":
+                _flag46t(i+1, "on",
+                         "Sat on the chair হয়।")
+            elif lw in ("sat", "sits", "sitting",
+                        "sit") and nx == "on" \
+                    and nx2 in ("the", "a", "an") \
+                    and nx3 == "armchair":
+                _flag46t(i+1, "in",
+                         "Sat in the armchair হয়।")
+            elif lw == "in" and nx == "the" \
+                    and nx2 == "table" and nx3 in (
+                        "", "and", "but", "today") \
+                    and any(_x in _obj50n for _x in
+                            _lw[max(0, i-4):i]):
+                _flag46t(i, "on",
+                         "On the table হয়; in নয়।")
+            elif lw in ("go", "goes", "went", "going",
+                        "come", "comes", "came") \
+                    and nx == "to" and nx2 in (
+                        "somewhere", "anywhere",
+                        "everywhere", "nowhere") \
+                    and nx3 in ("", "today",
+                                "tomorrow", "now",
+                                "and", "but"):
+                _flag46t(i+1, "",
+                         "Go somewhere হয়; to নয়।")
+            elif lw in _super50n and nx not in (
+                    "", "of") and nx2 == "of" \
+                    and nx3 == "the" and nx4 in (
+                        "class", "school", "college",
+                        "university"):
+                _flag46t(i+2, "in",
+                         "Best student in the class "
+                         "হয়; of নয়।")
+            elif lw in _comp50n and nx == "of" \
+                    and nx2 == "the" and nx3 == "two" \
+                    and pv in ("is", "are", "was",
+                               "were"):
+                _flag46t(i, "the " + lw,
+                         "The taller of the two হয়।")
+            elif lw in _link50n and nx in _adv50n \
+                    and nx2 in ("", "today", "now",
+                                "and", "but", "in",
+                                "on", "at", "when"):
+                _flag46t(i+1, _adv50n[nx],
+                         "Feel/look/smell + adjective "
+                         "হয় (feel bad, smells "
+                         "sweet)।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50n
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50o business cycle16 big-writing:
+    # en price/cost expensive->high, cheap->low;
+    # thing will dispatch/send/issue/make->
+    # will be dispatched/sent/issued/made (we
+    # will send, sample will send a signal,
+    # goods will ship stay); give/offer pronoun
+    # discount->a discount; avail a/an discount/
+    # offer/loan->avail <reflexive> of (avail
+    # leave stays); excluding/including of drop
+    # of (inclusive of stays); are as follow->
+    # follows; has/have been reached the port
+    # drop been (agreement has been reached
+    # stays); assure him safety->of safety;
+    # made of/from by drop by (made from cotton
+    # stays); price per piece are->is; most of
+    # the stock are->is (goods are stays);
+    # bn dup business pairs.
+    _bn_pairs50o = set()
+    for _a, _b in (("ব্যবসা", "বিজনেস"),
+                   ("চুক্তি", "কন্ট্রাক্ট"),
+                   ("গ্রাহক", "কাস্টমার"),
+                   ("বিক্রয়", "সেল")):
+        _bn_pairs50o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50o.add((_norm_bn(_b), _norm_bn(_a)))
+    _pass50o = {"dispatch": "be dispatched",
+                "send": "be sent",
+                "issue": "be issued",
+                "make": "be made",
+                "deliver": "be delivered",
+                "prepare": "be prepared",
+                "process": "be processed",
+                "confirm": "be confirmed"}
+    _thing50o = ("goods", "sample", "samples",
+                 "invoice", "payment", "letter",
+                 "order", "orders", "shipment",
+                 "cheque", "check", "document",
+                 "documents", "parcel", "delivery",
+                 "quotation", "certificate")
+    _refl50o = {"we": "ourselves", "i": "myself",
+                "he": "himself", "she": "herself",
+                "they": "themselves",
+                "customers": "themselves",
+                "members": "themselves",
+                "students": "themselves",
+                "workers": "themselves",
+                "buyers": "themselves"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw in ("price", "prices", "cost",
+                      "costs", "rate", "rates") \
+                    and nx in ("is", "are", "was",
+                               "were", "seems") \
+                    and nx2 in ("expensive", "cheap"):
+                _flag46t(i+2, "high" if nx2 ==
+                         "expensive" else "low",
+                         "Price/cost high/low হয়; "
+                         "expensive/cheap নয়।")
+            elif lw in _thing50o and nx in (
+                    "will", "shall") \
+                    and nx2 in _pass50o and nx3 in (
+                        "", "tomorrow", "today",
+                        "soon", "within", "by", "on",
+                        "after", "this", "next",
+                        "immediately", "and"):
+                _flag46t(i+2, _pass50o[nx2],
+                         "The goods will be "
+                         "dispatched হয় (passive)।")
+            elif lw in ("give", "gives", "gave",
+                        "offer", "offers", "offered",
+                        "allow", "allows") and nx in (
+                        "us", "me", "you", "him",
+                        "her", "them", "customers",
+                        "buyers", "clients") \
+                    and nx2 == "discount":
+                _flag46t(i+2, "a discount",
+                         "Give us a discount হয়।")
+            elif lw == "avail" and nx in ("a", "an") \
+                    and nx2 in ("discount", "offer",
+                                "loan", "facility",
+                                "opportunity",
+                                "service"):
+                _r50o = "yourself"
+                for _x in _lw[max(0, i-3):i]:
+                    if _x in _refl50o:
+                        _r50o = _refl50o[_x]
+                _flag46t(i, "avail " + _r50o + " of",
+                         "Avail yourself of a "
+                         "discount হয়।")
+            elif lw in ("excluding", "including") \
+                    and nx == "of":
+                _flag46t(i+1, "",
+                         "Excluding VAT হয়; of নয়।")
+            elif lw == "as" and nx == "follow" \
+                    and pv in ("are", "is", "was",
+                               "were") and nx2 in (
+                        "", "the", "a"):
+                _flag46t(i+1, "follows",
+                         "As follows হয়।")
+            elif lw in ("has", "have") \
+                    and nx == "been" \
+                    and nx2 == "reached" and nx3 in (
+                        "the", "this", "that", "our",
+                        "your", "its"):
+                _flag46t(i+1, "",
+                         "Has reached the port হয়; "
+                         "been নয়।")
+            elif lw in ("assure", "assures") \
+                    and nx in ("him", "her", "me",
+                               "us", "them", "you") \
+                    and nx2 in ("quality", "safety",
+                                "success", "support",
+                                "service", "delivery",
+                                "cooperation",
+                                "privacy"):
+                _flag46t(i+2, "of " + nx2,
+                         "Assure him of safety হয়।")
+            elif lw == "made" and nx in ("of",
+                                         "from") \
+                    and nx2 == "by":
+                _flag46t(i+2, "",
+                         "Made of cotton হয়; by নয়।")
+            elif lw in ("price", "rate", "cost") \
+                    and nx == "per" and nx3 in (
+                        "are", "were"):
+                _flag46t(i+3, "is" if nx3 == "are"
+                         else "was",
+                         "Price per piece is হয়।")
+            elif lw == "most" and nx == "of" \
+                    and nx2 == "the" and nx3 in (
+                        "stock", "time", "water") \
+                    and i+4 < len(words) and _lw[
+                        i+4] in ("are", "were",
+                                 "have"):
+                _flag46t(i+4, {"are": "is",
+                               "were": "was",
+                               "have": "has"}[
+                                   _lw[i+4]],
+                         "Most of the stock is হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50o
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50p small: big rain/snow->heavy
+    # (big problem/day stay); drink
+    # medicine/tablet/pill->take (drink water/
+    # syrup stay); take breakfast/lunch/dinner
+    # ->have (take lunch to the office stays);
+    # bn dup pairs ঘর-কক্ষ/সড়ক-রাস্তা. FP fix
+    # above: true to his words only, listen/
+    # pay attention to my words stays clean;
+    # hereby+base only after are/is/was (I
+    # hereby inform/request stays, 46g);
+    # make a party tried then REMOVED (49p
+    # keeps it correct).
+    _bn_pairs50p = set()
+    for _a, _b in (("ঘর", "কক্ষ"),
+                   ("সড়ক", "রাস্তা")):
+        _bn_pairs50p.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50p.add((_norm_bn(_b), _norm_bn(_a)))
+    _take50p = {"drink": "take", "drinks": "takes",
+                "drank": "took", "drinking": "taking"}
+    _meal50p = {"take": "have", "takes": "has",
+                "took": "had", "taking": "having"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "big" and nx in ("rain",
+                                      "snow"):
+                _flag46t(i, "heavy",
+                         "Heavy rain/snow হয়; "
+                         "big নয়।")
+            elif lw in _take50p and (
+                    nx in ("medicine", "tablet",
+                           "tablets", "pill",
+                           "pills")
+                    or (nx in ("this", "the",
+                               "your", "his",
+                               "her", "my")
+                        and nx2 in ("medicine",
+                                    "tablet",
+                                    "tablets",
+                                    "pill",
+                                    "pills"))):
+                _flag46t(i, _take50p[lw],
+                         "Take medicine হয়; "
+                         "drink নয়।")
+            elif lw in _meal50p and nx in (
+                    "breakfast", "lunch",
+                    "dinner", "supper") and nx2 in (
+                    "", "before", "after", "at",
+                    "now", "today", "every",
+                    "early", "late", "and",
+                    "then", "together"):
+                _flag46t(i, _meal50p[lw],
+                         "Have breakfast/lunch "
+                         "হয়; take নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50p
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+    # --- round 50q education cycle16 big-writing:
+    # en
+    # in your copy->notebook
+    # (your copy of the book stays), in page ten
+    # ->at page (on page ten stays), of English
+    # department->of the English department,
+    # got GPA five->a GPA of five; bn dup pairs.
+    # FP fix above: noun answer to the question.
+    # student of class, weak/poor in subject,
+    # failed in English, first boy of the class,
+    # admission is going on (44o),
+    # tried then REMOVED (40s/42g/43a/43u keep
+    # them correct).
+    _bn_pairs50q = set()
+    for _a, _b in (("পাঠ্যবই", "টেক্সটবুক"),
+                   ("অধ্যক্ষ", "প্রিন্সিপাল"),
+                   ("শ্রেণি", "ক্লাস"),
+                   ("বৃত্তি", "স্কলারশিপ"),
+                   ("সনদ", "সার্টিফিকেট")):
+        _bn_pairs50q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50q.add((_norm_bn(_b), _norm_bn(_a)))
+    _subj50q = ("english", "mathematics", "maths",
+                "math", "science", "physics",
+                "chemistry", "biology", "history",
+                "geography", "bangla", "bengali",
+                "arabic", "grammar", "spelling",
+                "economics", "accounting", "hindi",
+                "urdu", "french", "computer")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        if lang == "en":
+            if lw == "copy" and pv in (
+                    "your", "his", "her", "my",
+                    "their", "our") and nx in (
+                    "", "today", "now", "please",
+                    "neatly", "carefully") and any(
+                    _lw[j] in ("write", "wrote",
+                               "writing", "note",
+                               "notes", "open",
+                               "opened", "down")
+                    for j in range(max(0, i-6), i)):
+                _flag46t(i, "notebook",
+                         "Write in your notebook হয়; "
+                         "copy নয়।")
+            elif lw == "in" and nx == "page" \
+                    and nx2 in ("one", "two", "three",
+                                "four", "five", "six",
+                                "seven", "eight",
+                                "nine", "ten",
+                                "eleven", "twelve",
+                                "twenty", "thirty",
+                                "forty", "fifty",
+                                "sixty", "seventy",
+                                "eighty", "ninety"):
+                _flag46t(i, "at",
+                         "Open at page ten হয়; "
+                         "in নয়।")
+            elif lw == "of" and nx in _subj50q \
+                    and nx2 == "department":
+                _flag46t(i+1, "the " + nx,
+                         "Of the English department "
+                         "হয়।")
+            elif lw == "gpa" and nx in (
+                    "one", "two", "three", "four",
+                    "five") and pv in (
+                    "got", "get", "gets", "secured",
+                    "obtained", "achieved", "earned",
+                    "scored"):
+                _flag46t(i, "a GPA of",
+                         "Got a GPA of five হয়।")
+            elif lw == "gpa" and nx in (
+                    "one", "two", "three", "four",
+                    "five") and pv == "a":
+                _flag46t(i+1, "of " + nx,
+                         "A GPA of five হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50r small: suffering cold/cough
+    # ->suffering from a cold (suffering cold
+    # weather, suffering from a cold stay);
+    # did a good/great work drop a (did good
+    # work, did a good job, a good work of
+    # charity stay); near to the school/me drop
+    # to (nearer/nearest to, close to, near to
+    # hand/the end stay); bn dup বাতাস-উইন্ড.
+    _bn_pairs50r = set()
+    for _a, _b in (("বাতাস", "উইন্ড"),):
+        _bn_pairs50r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("suffering", "suffers",
+                      "suffer", "suffered") \
+                    and nx in ("cold", "cough") \
+                    and nx2 not in ("weather",
+                                    "wind", "winter",
+                                    "air", "water"):
+                _flag46t(i+1, "from a " + nx,
+                         "Suffering from a cold "
+                         "হয়।")
+            elif lw in ("did", "do", "does",
+                        "done", "doing") \
+                    and nx in ("a", "an") \
+                    and nx2 in ("good", "great",
+                                "noble", "fine",
+                                "excellent",
+                                "wonderful",
+                                "hard") \
+                    and nx3 == "work" \
+                    and (_lw[i+4] if i+4 < len(words)
+                         else "") != "of":
+                _flag46t(i+1, "",
+                         "Did good work হয়; "
+                         "a নয়।")
+            elif lw == "near" and nx == "to" \
+                    and nx2 in ("the", "a", "an",
+                                "my", "his", "her",
+                                "their", "our",
+                                "your", "me", "him",
+                                "us", "them", "it",
+                                "this", "that") \
+                    and nx3 not in ("end", "hand",
+                                    "tears", "death",
+                                    "completion",
+                                    "perfection"):
+                _flag46t(i+1, "",
+                         "Near the school হয়; "
+                         "near to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50s newspaper/media cycle16 big-writing:
+    # died/killed on the spot dead drop dead (found dead,
+    # dead body stay); body was recovered dead drop dead;
+    # filed/lodged a case/complaint in the police station
+    # ->at (with/at stay); bn dup প্রতিবেদক-রিপোর্টার.
+    # FP fix above: goods/books worth ... taka were/are
+    # clean (amount-as-unit only without worth).
+    _bn_pairs50s = set()
+    for _a, _b in (("প্রতিবেদক", "রিপোর্টার"),):
+        _bn_pairs50s.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50s.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw in ("died", "killed", "dead") \
+                    and nx == "on" and nx2 == "the" \
+                    and nx3 == "spot" and nx4 == "dead":
+                _flag46t(i+4, "",
+                         "Died on the spot হয়; "
+                         "dead বাড়তি।")
+            elif lw in ("body", "bodies") \
+                    and nx in ("was", "were") \
+                    and nx2 == "recovered" \
+                    and nx3 == "dead":
+                _flag46t(i+3, "",
+                         "The body was recovered "
+                         "হয়; dead বাড়তি।")
+            elif lw in ("filed", "lodged", "files",
+                        "lodges") \
+                    and nx in ("a", "the") \
+                    and nx2 in ("case", "complaint",
+                                "report") \
+                    and nx3 == "in" \
+                    and nx4 == "the" \
+                    and (_lw[i+5] if i+5 < len(words)
+                         else "") == "police":
+                _flag46t(i+3, "at",
+                         "Filed a case at the "
+                         "police station হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50t small: back to home drop to
+    # (home page/base/country stay); will/to do
+    # shopping ->go (do the/some shopping stay);
+    # do a message/text ->send, do a phone call
+    # ->make; shut/close the light/fan/tv ->turn
+    # off (close the door/computer stay); gave/
+    # given my/his SSC/HSC/admission exam ->took/
+    # taken (teacher gave an exam, gave a lecture
+    # stay); please answer to my question drop to
+    # (noun answer to the question is... stays);
+    # bn dup মেঘ-ক্লাউড/তারা-স্টার.
+    _bn_pairs50t = set()
+    for _a, _b in (("মেঘ", "ক্লাউড"),
+                   ("তারা", "স্টার")):
+        _bn_pairs50t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50t.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw == "back" and nx == "to" \
+                    and nx2 == "home" and nx3 not in (
+                        "page", "screen", "country",
+                        "town", "village", "base",
+                        "office", "button", "key"):
+                _flag46t(i+1, "",
+                         "Back home হয়; "
+                         "back to home নয়।")
+            elif lw == "do" and nx == "shopping" \
+                    and pv in ("will", "shall",
+                               "must", "should",
+                               "can", "could", "to"):
+                _flag46t(i, "go",
+                         "Go shopping হয়; "
+                         "do shopping নয়।")
+            elif lw in ("do", "did", "doing") \
+                    and nx in ("a", "an") and (
+                        nx2 in ("message", "text")
+                        or (nx2 == "phone"
+                            and nx3 == "call")):
+                _sug50t = (
+                    {"do": "make", "did": "made",
+                     "doing": "making"}[lw]
+                    if nx2 == "phone" else
+                    {"do": "send", "did": "sent",
+                     "doing": "sending"}[lw])
+                if w[:1].isupper():
+                    _sug50t = _sug50t.capitalize()
+                _flag46t(i, _sug50t,
+                         "Send a message / make a "
+                         "phone call হয়।")
+            elif lw in ("shut", "close") \
+                    and nx in ("the", "a", "this",
+                               "that") and nx2 in (
+                        "light", "lights", "fan",
+                        "tv", "television", "radio",
+                        "heater", "ac"):
+                _flag46t(i, "Turn off"
+                         if w[:1].isupper()
+                         else "turn off",
+                         "Turn off the light/fan "
+                         "হয়; shut/close নয়।")
+            elif lw in ("gave", "given") and (
+                    (nx in ("my", "his", "her",
+                            "their", "our", "your")
+                     and (nx2 == "exam"
+                          or (nx2 in ("ssc", "hsc",
+                                      "admission",
+                                      "final", "board",
+                                      "bcs")
+                              and nx3 == "exam")))
+                    or (nx == "the" and nx2 in (
+                            "ssc", "hsc", "bcs")
+                        and nx3 == "exam")) \
+                    and nx3 not in ("paper", "script",
+                                    "copy") \
+                    and nx4 not in ("paper", "script",
+                                    "copy"):
+                _flag46t(i, "took" if lw == "gave"
+                         else "taken",
+                         "Took the exam হয়; "
+                         "gave নয়।")
+            elif lw == "answer" and nx == "to" \
+                    and nx2 in ("my", "his", "her",
+                                "their", "our",
+                                "your", "the") \
+                    and nx3 in ("question",
+                                "questions") and (
+                        pv in ("please", "kindly")
+                        or nx4 in ("please", "now",
+                                   "quickly",
+                                   "immediately")):
+                _flag46t(i+1, "",
+                         "Answer my question হয়; "
+                         "answer to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50u book/literature cycle16
+    # big-writing: many poem/chapter/story ->plural
+    # (many a poem, many of the poems stay); based
+    # in a true story/history/myth ->on (based in
+    # Dhaka/London location stays); book is easy/
+    # interesting to read it drop it (find it
+    # difficult to understand it stays); bn dup
+    # ভূমিকা-ইন্ট্রোডাকশন/অনুবাদক-ট্রান্সলেটর.
+    # FP fix above: বুড়োরা/মুরব্বিরা করতেন clean.
+    _bn_pairs50u = set()
+    for _a, _b in (("ভূমিকা", "ইন্ট্রোডাকশন"),
+                   ("অনুবাদক", "ট্রান্সলেটর")):
+        _bn_pairs50u.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50u.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw == "many" and nx in (
+                    "poem", "chapter", "story"):
+                _flag46t(i+1, {"poem": "poems",
+                               "chapter": "chapters",
+                               "story": "stories"}[nx],
+                         "Many poems/chapters/"
+                         "stories হয়।")
+            elif lw == "based" and nx == "in" and (
+                    nx2 in ("history", "myth",
+                            "legend", "fact")
+                    or (nx2 in ("a", "an", "the")
+                        and nx3 in ("story", "event",
+                                    "myth", "legend",
+                                    "history"))
+                    or (nx2 in ("a", "an", "the")
+                        and nx3 in ("true", "real")
+                        and nx4 in ("story",
+                                    "event"))):
+                _flag46t(i+1, "on",
+                         "Based on a true story "
+                         "হয়; based in নয়।")
+            elif lw in ("interesting", "easy",
+                        "difficult", "hard",
+                        "simple", "pleasant") \
+                    and nx == "to" and nx2 in (
+                        "read", "understand",
+                        "follow", "remember") \
+                    and nx3 == "it" and pv != "it":
+                _flag46t(i+3, "",
+                         "Easy to read হয়; "
+                         "শেষের it বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50v SMALL: a worth visiting place
+    # ->a place worth visiting (place worth seeing
+    # stays); worth to be honoured/done ->worth
+    # being (worth reading stays); busy in cooking
+    # drop in (busy in the office/cooking class
+    # stay); speak/learn/study English language
+    # drop language (the English language, English
+    # language course stay); bn dup সাগর-সি/
+    # হ্রদ-লেক/দ্বীপ-আইল্যান্ড.
+    _bn_pairs50v = set()
+    for _a, _b in (("সাগর", "সি"), ("হ্রদ", "লেক"),
+                   ("দ্বীপ", "আইল্যান্ড")):
+        _bn_pairs50v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50v.add((_norm_bn(_b), _norm_bn(_a)))
+    _langs50v = ("english", "bengali", "bangla",
+                 "hindi", "urdu", "arabic", "french",
+                 "german", "spanish", "chinese",
+                 "japanese", "korean", "russian",
+                 "italian", "portuguese")
+    _langnoun50v = ("course", "class", "classes",
+                    "teacher", "department",
+                    "literature", "book", "exam",
+                    "test", "centre", "center",
+                    "school", "programme", "program",
+                    "studies", "skills",
+                    "proficiency", "day", "club",
+                    "society")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw in ("a", "an") and nx == "worth" \
+                    and nx2.endswith("ing") \
+                    and len(nx2) > 5 and nx3 in (
+                        "place", "book", "film",
+                        "movie", "story", "novel",
+                        "site", "spot", "thing",
+                        "work", "article", "poem",
+                        "song"):
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, tokens[i+3][2],
+                        text[st:tokens[i+3][2]],
+                        "grammar", "en",
+                        [f"{lw} {nx3} worth {nx2}"],
+                        severity="warning",
+                        explanation="A place worth "
+                        "visiting হয়; a worth "
+                        "visiting place নয়।"))
+            elif lw == "worth" and nx == "to" \
+                    and nx2 == "be" and nx3 in (
+                        "honoured", "honored", "done",
+                        "seen", "read", "praised",
+                        "visited", "remembered",
+                        "noted", "mentioned",
+                        "considered", "trusted",
+                        "respected", "admired",
+                        "celebrated", "preserved",
+                        "protected", "saved", "kept",
+                        "followed", "studied",
+                        "learned", "learnt", "taught",
+                        "written", "chosen", "given",
+                        "taken", "made", "built",
+                        "used", "tried", "repeated",
+                        "shared", "shown", "known",
+                        "loved", "valued"):
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, tokens[i+3][2],
+                        text[st:tokens[i+3][2]],
+                        "grammar", "en",
+                        [f"worth being {nx3}"],
+                        severity="warning",
+                        explanation="Worth being "
+                        "honoured হয়; worth to be "
+                        "নয়।"))
+            elif lw == "busy" and nx == "in" \
+                    and nx2 in (
+                        "cooking", "cleaning",
+                        "washing", "preparing",
+                        "packing", "arranging",
+                        "studying", "reading",
+                        "gardening", "shopping",
+                        "working", "teaching",
+                        "learning", "practising",
+                        "practicing") \
+                    and nx3 not in (
+                        "class", "classes", "lesson",
+                        "lessons", "course", "school",
+                        "competition", "contest",
+                        "programme", "program",
+                        "event", "meeting",
+                        "session"):
+                _flag46t(i+1, "",
+                         "Busy cooking হয়; busy "
+                         "in cooking নয়।")
+            elif lw in ("speak", "speaks", "speaking",
+                        "learn", "learns", "learning",
+                        "study", "studies",
+                        "studying", "teach",
+                        "teaches", "teaching", "know",
+                        "knows", "write", "writes",
+                        "writing", "read", "reads",
+                        "reading", "understand",
+                        "understands") and (
+                    (nx in _langs50v
+                     and nx2 == "language"
+                     and nx3 not in _langnoun50v)
+                    or (nx == "in"
+                        and nx2 in _langs50v
+                        and nx3 == "language"
+                        and nx4 not in _langnoun50v)):
+                _flag46t(i+2 if nx in _langs50v
+                         else i+3, "",
+                         "Speak English হয়; "
+                         "English language বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50v
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50w LEGAL cycle16: released on a
+    # bail drop a (a bail bond/hearing stay); sent
+    # to the jail/prison drop the (to the jail to
+    # meet stays); sentenced him for five years
+    # ->to (sentenced for murder stays); convicted
+    # for the crime ->of; under the section 302
+    # drop the (the section on taxes stays);
+    # transferred on her name ->in (name tag
+    # stays); arrested under suspicion ->on; bn
+    # dup আসামি-অ্যাকিউজড/বাদী-প্লেইনটিফ/দলিল-ডিড.
+    _bn_pairs50w = set()
+    for _a, _b in (("আসামি", "অ্যাকিউজড"),
+                   ("বাদী", "প্লেইনটিফ"),
+                   ("দলিল", "ডিড")):
+        _bn_pairs50w.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50w.add((_norm_bn(_b), _norm_bn(_a)))
+    _nums50w = ("one", "two", "three", "four",
+                "five", "six", "seven", "eight",
+                "nine", "ten", "eleven", "twelve",
+                "fifteen", "twenty", "thirty",
+                "forty", "fifty", "a", "an")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("on", "granted", "got",
+                      "given", "seeking",
+                      "seek") and nx == "a" \
+                    and nx2 == "bail" and nx3 not in (
+                        "bond", "hearing",
+                        "application", "amount",
+                        "order", "petition"):
+                _flag46t(i+1, "",
+                         "On bail হয়; on a bail "
+                         "নয়।")
+            elif lw == "to" and nx == "the" \
+                    and nx2 in ("jail", "prison") \
+                    and nx3 in ("for", "as",
+                                "after", "until",
+                                ""):
+                _flag46t(i+1, "",
+                         "Sent to jail হয়; to "
+                         "the jail নয়।")
+            elif lw == "sentenced":
+                for _j in range(i+1,
+                                min(i+4,
+                                    len(words))):
+                    if _lw[_j] == "for" and _j+1 \
+                            < len(words) and (
+                            _lw[_j+1] in _nums50w
+                            or _lw[_j+1] in (
+                                "years", "months",
+                                "days", "weeks",
+                                "imprisonment",
+                                "life")):
+                        _flag46t(_j, "to",
+                                 "Sentenced to five "
+                                 "years হয়; for "
+                                 "নয়।")
+                        break
+            elif lw == "convicted" and nx == "for" \
+                    and nx2 not in _nums50w \
+                    and not nx2[:1].isdigit():
+                _flag46t(i+1, "of",
+                         "Convicted of the crime "
+                         "হয়; for নয়।")
+            elif lw == "under" and nx == "the" \
+                    and nx2 == "section" and (
+                        nx3[:1].isdigit() or text[
+                            tokens[i+2][2]:].lstrip(
+                            )[:1].isdigit()):
+                _flag46t(i+1, "",
+                         "Under section 302 হয়; "
+                         "the বাড়তি।")
+            elif lw == "on" and nx in (
+                    "his", "her", "their", "my",
+                    "your", "our") and nx2 == "name" \
+                    and nx3 not in (
+                        "tag", "plate", "board",
+                        "card", "list"):
+                _flag46t(i, "in",
+                         "In her name হয়; on her "
+                         "name নয়।")
+            elif lw in ("arrested", "detained",
+                        "held", "remanded") and (
+                    (nx == "under"
+                     and nx2 == "suspicion")
+                    or (nx in ("him", "her",
+                               "them", "me", "us")
+                        and nx2 == "under"
+                        and nx3 == "suspicion")):
+                _flag46t(i+1 if nx == "under"
+                         else i+2, "on",
+                         "Arrested on suspicion "
+                         "হয়; under নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50w
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50x SMALL: made a wrong -> did
+    # wrong (made a wrong decision/choice stays);
+    # said (do the needful kept correct: 42y); said to me/him that ->
+    # told (said to me, "..." stays; failed in
+    # English kept correct, old test); a man of word -> of his word;
+    # bn dup বন-ফরেস্ট/মাটি-সয়েল.
+    _bn_pairs50x = set()
+    for _a, _b in (("বন", "ফরেস্ট"),
+                   ("মাটি", "সয়েল")):
+        _bn_pairs50x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50x.add((_norm_bn(_b), _norm_bn(_a)))
+    _wrongnoun50x = ("decision", "choice", "move",
+                     "turn", "step", "answer",
+                     "guess", "call", "impression",
+                     "one")
+    _subjects50x = ("english", "bengali", "bangla",
+                    "mathematics", "maths", "math",
+                    "science", "physics",
+                    "chemistry", "biology",
+                    "history", "geography",
+                    "arabic", "hindi", "urdu",
+                    "french", "economics",
+                    "accounting", "exam",
+                    "examination", "test", "paper")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("made", "make", "makes",
+                      "making") and nx == "a" \
+                    and nx2 == "wrong" and nx3 not in \
+                    _wrongnoun50x:
+                _flag46t(i+1, "",
+                         "Did wrong / made a "
+                         "mistake হয়; made a "
+                         "wrong নয়।")
+            elif lw == "costed" and (
+                    nx[:1].isdigit() or nx in (
+                        "taka", "dollars", "rupees",
+                        "pounds", "much", "more",
+                        "less")):
+                _flag46t(i, "cost",
+                         "It cost 500 taka হয়; "
+                         "costed নয়।")
+            elif lw == "since" and i == 0 \
+                    and nx == "how" and nx2 == "long":
+                _flag46t(i, "",
+                         "How long have you been "
+                         "here হয়; since how long "
+                         "নয়।")
+            elif lw == "from" and i == 0 \
+                    and nx == "where":
+                _flag46t(i, "",
+                         "Where did you come from "
+                         "হয়; from where নয়।")
+            elif lw in ("going", "coming") \
+                    and nx == "to" and nx2 == "":
+                _flag46t(i+1, "",
+                         "Where are you going হয়; "
+                         "going to নয়।")
+            elif lw in ("man", "woman", "lady",
+                        "gentleman") and nx == "of" \
+                    and nx2 == "word":
+                _flag46t(i+2, "his word" if lw in (
+                    "man", "gentleman")
+                    else "her word",
+                    "A man of his word হয়; "
+                    "of word নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50y MEDICAL cycle16 big-writing:
+    # sentence-initial bare Doctor + verb -> The
+    # doctor (Doctor Rahman / Doctor, please stay);
+    # bare patient subject -> the patient (patient
+    # care/safety, Patient: name stay); report/result
+    # will give tomorrow -> will be given (will give
+    # details / he will give stay); has + disease +
+    # since -> has had (has had / for ten years stay).
+    _docverb50y = ("advised", "said", "told",
+                   "prescribed", "recommended",
+                   "examined", "suggested", "asked",
+                   "gave", "checked", "warned")
+    _patverb50y = ("is", "was", "has", "had",
+                   "should", "must", "needs",
+                   "will", "died", "recovered",
+                   "complained")
+    _disease50y = ("diabetes", "asthma", "fever",
+                   "cancer", "hypertension",
+                   "arthritis", "tuberculosis",
+                   "hepatitis", "pneumonia",
+                   "bronchitis", "migraine",
+                   "epilepsy", "anaemia", "anemia",
+                   "jaundice", "dengue", "malaria",
+                   "typhoid", "infection")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        _sent50y = i == 0 or any(
+            ch in ".!?\n" for ch in text[
+                tokens[i-1][2]:st])
+        if lw == "doctor" and _sent50y \
+                and nx in _docverb50y:
+            _flag46t(i, "The doctor",
+                     "The doctor advised হয়; "
+                     "শুধু Doctor নয়।")
+        elif lw == "patient" and nx in _patverb50y \
+                and (_sent50y or pv in (
+                    "and", "but", "so")):
+            _flag46t(i, "The patient" if _sent50y
+                     else "the patient",
+                     "The patient is recovering "
+                     "হয়; শুধু patient নয়।")
+        elif lw in ("report", "result", "results") \
+                and nx == "will" and nx2 == "give" \
+                and nx3 in ("tomorrow", "today",
+                            "on", ""):
+            _flag46t(i+2, "be given",
+                     "The report will be given "
+                     "tomorrow হয়; will give নয়।")
+        elif lw == "has" and nx in _disease50y \
+                and nx2 == "since":
+            _flag46t(i, "has had",
+                     "He has had diabetes since "
+                     "2020 হয়; has নয়।")
+
+    # --- round 50z SMALL: make me a favour -> do
+    # me a favour (do me a favour stays); tell/show/
+    # ask/know that where -> drop that (told me that
+    # he was ill stays); feeling boring -> bored
+    # (lecture was boring stays); a permission ->
+    # permission (a permission slip stays); is having
+    # headache/pain -> has a headache / has pain;
+    # bn dup বরফ-আইস.
+    _bn_pairs50z = set()
+    for _a, _b in (("বরফ", "আইস"),):
+        _bn_pairs50z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50z.add((_norm_bn(_b), _norm_bn(_a)))
+    _make50z = {"make": "do", "makes": "does",
+                "made": "did", "making": "doing"}
+    _wh50z = ("where", "what", "when", "how",
+              "why", "who", "which", "whose")
+    _tell50z = ("tell", "told", "show", "showed",
+                "shown", "ask", "asked")
+    _ache50z = ("headache", "toothache",
+                "stomachache", "backache",
+                "earache")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw in _make50z and (
+                    (nx in ("me", "him", "her",
+                            "us", "them", "you")
+                     and nx2 == "a" and nx3 in
+                     ("favour", "favor"))
+                    or (nx == "a" and nx2 in
+                        ("favour", "favor"))):
+                _flag46t(i, _make50z[lw],
+                         "Do me a favour হয়; "
+                         "make a favour নয়।")
+            elif lw == "that" and nx in _wh50z \
+                    and (pv in _tell50z
+                         or pv2 in _tell50z
+                         or (pv in ("know", "knows")
+                             and pv2 in (
+                                 "don't", "doesn't",
+                                 "didn't", "not",
+                                 "never"))):
+                _flag46t(i, "",
+                         "Tell me where you live "
+                         "হয়; that where নয়।")
+            elif lw == "feeling" and nx == "boring":
+                _flag46t(i+1, "bored",
+                         "I am feeling bored হয়; "
+                         "feeling boring নয়।")
+            elif lw in ("a", "an") \
+                    and nx == "permission" \
+                    and nx2 not in ("slip", "form",
+                                    "letter", "card",
+                                    "note"):
+                _flag46t(i, "",
+                         "I want permission হয়; "
+                         "a permission নয়।")
+            elif lw in ("am", "is", "are", "was",
+                        "were") and nx == "having" \
+                    and (nx2 in _ache50z
+                         or nx2 == "pain"):
+                _flag46t(i, "have" if lw in (
+                    "am", "are", "were") else "has",
+                    "He has a headache হয়; "
+                    "is having নয়।")
+                _flag46t(i+1, "a" if nx2 in
+                         _ache50z else "",
+                         "He has a headache হয়; "
+                         "is having নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51a PERSONAL cycle16 big-writing:
+    # CV working
+    # experience -> work experience (years working
+    # experience handled earlier); I am honest
+    # person -> am an honest person; letter closing
+    # Your sincerely/most obediently -> Yours
+    # (your truly amazing friend stays); a mail ->
+    # an email (a mail carrier stays); bn dup
+    # শুভেচ্ছা-গ্রিটিংস.
+    _bn_pairs51a = set()
+    for _a, _b in (("শুভেচ্ছা", "গ্রিটিংস"),):
+        _bn_pairs51a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51a.add((_norm_bn(_b), _norm_bn(_a)))
+    _adj51a = ("honest", "sincere", "good", "kind",
+               "polite", "dedicated", "responsible",
+               "punctual", "confident", "friendly",
+               "helpful", "hardworking", "diligent",
+               "obedient", "loyal", "active",
+               "experienced", "qualified", "skilled",
+               "young", "old", "great", "nice",
+               "gentle", "humble", "cheerful")
+    _noun51a = ("person", "man", "woman", "boy",
+                "girl", "student", "teacher",
+                "worker", "employee", "engineer",
+                "doctor", "officer", "leader",
+                "friend", "lady", "gentleman",
+                "candidate", "graduate", "player",
+                "writer", "singer", "farmer")
+    _close51a = ("sincerely", "faithfully",
+                 "obediently", "truly")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        _sent51a = i == 0 or any(
+            ch in ".!?\n" for ch in text[
+                tokens[i-1][2]:st])
+        if lang == "en":
+            if lw == "working" \
+                    and nx == "experience" \
+                    and pv not in ("years", "year"):
+                _flag46t(i, "work",
+                         "Work experience হয়; "
+                         "working experience নয়।")
+            elif lw in ("am", "is", "are", "was",
+                        "were") and (
+                    (nx == "hard" and nx2 == "working"
+                     and nx3 in _noun51a)
+                    or (nx in _adj51a
+                        and nx2 in _noun51a)
+                    or (nx in _adj51a and nx2 == "and"
+                        and nx3 in _adj51a
+                        and i+4 < len(words)
+                        and _lw[i+4] in _noun51a)):
+                _flag46t(i, lw + (" an" if nx[0]
+                                  in "aeiou"
+                                  else " a"),
+                         "I am an honest person "
+                         "হয়; a/an বাদ পড়েছে।")
+            elif lw == "your" and (
+                    (nx in _close51a and (
+                        i+2 == len(words) or (
+                            i+3 == len(words)
+                            and words[i+2][:1]
+                            .isupper())))
+                    or (nx == "most"
+                        and nx2 in _close51a and (
+                            i+3 == len(words) or (
+                                i+4 == len(words)
+                                and words[i+3][:1]
+                                .isupper())))):
+                _flag46t(i, "Yours",
+                         "Yours sincerely হয়; "
+                         "Your sincerely নয়।")
+            elif lw == "a" and nx == "mail" \
+                    and nx2 not in (
+                        "carrier", "truck", "box",
+                        "bag", "room", "service",
+                        "order", "train", "van"):
+                _flag46t(i, "an",
+                         "Send me an email হয়; "
+                         "a mail নয়।")
+                _flag46t(i+1, "email",
+                         "Send me an email হয়; "
+                         "a mail নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51b SMALL: tell/tells/told lie -> a lie
+    # (tell lies, tell a lie stay); since a long time /
+    # since a while -> for (since Monday/2020, a long
+    # time ago stay); a lot/lots of peoples -> people
+    # (indigenous peoples stays); bn dup শহর-সিটি,
+    # গ্রাম-ভিলেজ.
+    _bn_pairs51b = set()
+    for _a, _b in (("শহর", "সিটি"),
+                   ("গ্রাম", "ভিলেজ")):
+        _bn_pairs51b.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51b.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw in ("tell", "tells", "told") \
+                    and nx == "lie":
+                _flag46t(i+1, "a lie",
+                         "Tell a lie হয়; "
+                         "tell lie নয়।")
+            elif lw == "since" and nx == "a" and (
+                    (nx2 == "long" and nx3 == "time"
+                     and (i+4 >= len(words)
+                          or _lw[i+4] != "ago"))
+                    or (nx2 == "while"
+                        and nx3 != "ago")):
+                _flag46t(i, "for",
+                         "For a long time হয়; "
+                         "since a long time নয়।")
+            elif lw == "peoples" and pv == "of" \
+                    and pv2 in ("lot", "lots"):
+                _flag46t(i, "people",
+                         "A lot of people হয়; "
+                         "peoples মানে জাতিগোষ্ঠী।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51b
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 

@@ -884,3 +884,34 @@ jummah
 asr
 zuhr
 jannah
+# 47w medical cycle12 (correct word FP)
+caesarean
+covid
+# 48a religious cycle12 (correct word FP)
+namaz
+# 48f small (correct plural FP)
+memoranda
+foci
+# 48g business cycle13 (correct abbreviation FP)
+pcs
+# 48q medical cycle13 (correct unit abbreviation FP)
+icu
+ccu
+hdu
+nicu
+picu
+# 49o religious cycle14 (Eid-ul-Adha/Fitr correct FP)
+ul
+adha
+fitr
+salah
+
+# 49y newspaper cycle15 (correct hartal/waterlogging FP)
+hartal
+waterlogging
+# 50a book cycle15 (correct axe FP)
+axe
+axes
+jumu'ah
+masjid
+madrasa

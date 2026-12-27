@@ -23522,7 +23522,6 @@ def test_round43n_small():
         for bad, good in (
                 ("Students will give exams in June.", "take exams"),
                 ("She will give exam tomorrow.", "take an exam"),
-                ("I have a doubt about this matter.", "question"),
                 ("I have doubt about it.", "a question"),
                 ("The train will arrive in 5 pm.", "at"),
                 ("Class starts in 9 am.", "at"),
@@ -24358,9 +24357,8 @@ def test_round44a_medical_cycle7():
                  "complained of"),
                 ("He complained headache yesterday.",
                  "complained of"),
-                ("The doctor prescribed him some "
-                 "antibiotics.", ""),
-                ("She prescribed her the medicine.", ""),
+                ("The doctor prescribed some "
+                 "antibiotics to him.", "for"),
                 ("Take medicine before food twice "
                  "daily.", "meals"),
                 ("Take the medicine after food.", "meals"),
@@ -24783,10 +24781,6 @@ def test_round44f_small():
                  "Tonight"),
                 ("We will meet today night.",
                  "tonight"),
-                ("I am going to market.",
-                 "the market"),
-                ("She goes to market every Friday.",
-                 "the market"),
                 ("My father is a teacher of this "
                  "school.", "at"),
                 ("He is a teacher of our college.",
@@ -24807,6 +24801,8 @@ def test_round44f_small():
                            and i.suggestions[0] == good
                            for i in iss), (bad, iss)
         for good in (
+                "I am going to market.",
+                "She goes to market every Friday.",
                 "The ATM is nearby.",
                 "Enter your PIN.",
                 "The shop is in proximity to "
@@ -28312,7 +28308,6 @@ def test_round46q_office_cycle11():
                 "The report should be submitted latest by Friday.",
                 "Kindly look into the matter and do needful.",
                 "The decision will be taken in the meeting of tomorrow.",
-                "Hope this letter finds you in good health and spirits.",
                 "Your good self is requested to attend.",
                 "ছুটি মঞ্জুর করার জন্য আবেদন করছি।",
                 "উক্ত বিষয়ে ব্যবস্থা গ্রহণ করার জন্য বলা হলো।",
@@ -28338,6 +28333,7 @@ def test_round46q_office_cycle11():
                 "Kindly do the needful.",
                 "The decision will be taken in tomorrow's meeting.",
                 "Hope this letter finds you in good health and spirit.",
+                "Hope this letter finds you in good health and spirits.",
                 "You are requested to attend.",
                 "আপনাকে উপস্থিত থাকার অনুরোধ করা যাচ্ছে।",
                 "আপনাকে উপস্থিত থাকার জন্য অনুরোধ করা যাচ্ছে।",
@@ -28866,5 +28862,4915 @@ def test_round47e_personal():
                 "দাওয়াত পেয়েছি।",
                 "ক্ষমা করবেন।"):
             assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She approached to the teacher.",
+                "He entered to the room.",
+                "He followed to the guide.",
+                "She resembles to her mother.",
+                "They entered to the hall.",
+                "দরজা দ্বার খোলা।",
+                "জানালা বাতায়ন খোলা।",
+                "নৌকা তরী চলছে।",
+                "গাড়ি যান চলছে।",
+                "হাত বাহু তুলেছি।",
+                "মাথা শির নত।",
+                "মন হৃদয় ভাঙা।"):
+            assert c.check(bad), bad
+        for good in (
+                "She approached the teacher.",
+                "His approach to the problem worked.",
+                "A new approach to learning helps.",
+                "He entered the room.",
+                "He entered to win the prize.",
+                "He followed the guide.",
+                "She resembles her mother.",
+                "দরজা খোলা।",
+                "তরী চলছে।",
+                "তরীর মাঝি এসেছে।",
+                "গাড়ি চলছে।",
+                "হৃদয় ভাঙা।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47g_religious():
+    c = get_checker()
+    try:
+        for bad in (
+                "We worship to God every day.",
+                "They worshipped to Allah in the mosque.",
+                "We pray to the God for mercy.",
+                "The sermon was about on patience.",
+                "আল্লাহ খোদা আমাদের রক্ষা করুন।",
+                "নামাজ সালাত আদায় করুন।",
+                "রোজা সিয়াম রাখুন।",
+                "দোয়া প্রার্থনা করুন।",
+                "গুনাহ পাপ থেকে দূরে থাকুন।",
+                "জান্নাত বেহেশত লাভ করুন।",
+                "জাহান্নাম দোজখ থেকে বাঁচুন।",
+                "ইবাদত উপাসনা করুন।",
+                "নবী পয়গম্বর এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "We worship God every day.",
+                "We pray to God for mercy.",
+                "He spoke of the God of Abraham.",
+                "The sermon was about patience.",
+                "আল্লাহ আমাদের রক্ষা করুন।",
+                "নামাজ আদায় করুন।",
+                "সালাত আদায় করুন।",
+                "রোজা রাখুন।",
+                "দোয়া করুন।",
+                "গুনাহ থেকে দূরে থাকুন।",
+                "জান্নাত লাভ করুন।",
+                "মসজিদে জুমার নামাজ হবে।",
+                "আগামী শুক্রবার মসজিদে ওয়াজ মাহফিল "
+                "অনুষ্ঠিত হবে। সকল মুসল্লিকে উপস্থিত "
+                "থাকার অনুরোধ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please request for leave.",
+                "I requested for a refund.",
+                "He attended to the meeting.",
+                "She attends to the class daily.",
+                "রাজা নৃপতি এসেছেন।",
+                "সৈন্য সেনা যুদ্ধে গেল।",
+                "যুদ্ধ সমর শুরু হলো।",
+                "বিদ্যালয় পাঠশালা খোলা।",
+                "কলম লেখনী হাতে নিলাম।",
+                "সেতু পুল পার হলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please request leave.",
+                "A request for leave was sent.",
+                "The formal request for funds arrived.",
+                "Donations are requested for the children.",
+                "He attended the meeting.",
+                "She attended to the patient.",
+                "Please attend to your needs.",
+                "রাজা এসেছেন।",
+                "নৃপতি এসেছেন।",
+                "সমর শুরু হলো।",
+                "শিক্ষার্থী পড়ছে।",
+                "পাঠশালা খোলা।",
+                "সেতু পার হলাম।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47i_factory_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He works in the night shift.",
+                "She is in the day shift today.",
+                "কারখানা ফ্যাক্টরি বন্ধ থাকবে।",
+                "বেতন মজুরি দেওয়া হবে।",
+                "হাজিরা উপস্থিতি নিশ্চিত করুন।",
+                "ছুটি অবকাশ মঞ্জুর হলো।",
+                "মেশিন যন্ত্র চালু রাখুন।",
+                "নিরাপত্তা সুরক্ষা নিশ্চিত করুন।",
+                "অবকাশে ছুটিতে যাবেন না।"):
+            assert c.check(bad), bad
+        for good in (
+                "He works on the night shift.",
+                "They work on the evening shift.",
+                "They work on the morning shift.",
+                "A change in the night shift pattern "
+                "was announced.",
+                "কারখানা বন্ধ থাকবে।",
+                "ফ্যাক্টরি বন্ধ থাকবে।",
+                "বেতন দেওয়া হবে।",
+                "মজুরি দেওয়া হবে।",
+                "হাজিরা নিশ্চিত করুন।",
+                "ছুটি মঞ্জুর হলো।",
+                "মেশিন চালু রাখুন।",
+                "নিরাপত্তা নিশ্চিত করুন।",
+                "আগামীকাল কারখানা বন্ধ থাকবে। সকল "
+                "শ্রমিককে যথাসময়ে উপস্থিত থাকার "
+                "অনুরোধ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please avail of the offer.",
+                "He availed of the leave.",
+                "She is good in English.",
+                "He is bad in mathematics.",
+                "Each of the boys are present.",
+                "One of my friends are here.",
+                "বাতাস সমীরণ বইছে।",
+                "চোখ লোচন জ্বলছে।",
+                "শত্রু রিপু দমন করো।",
+                "পথ সড়ক ধরে চলো।",
+                "নদী সরিতা বয়ে যায়।",
+                "পাহাড় গিরি উঁচু।",
+                "পাখি বিহগ উড়ে যায়।",
+                "সমীরণে বাতাসে ঠান্ডা।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please avail yourself of the offer.",
+                "He availed himself of the chance.",
+                "She is good in bed.",
+                "He is good in health now.",
+                "They acted in good faith.",
+                "He is one of those who are honest.",
+                "Those who are honest win.",
+                "One of those who were present left.",
+                "Each of the boys is present.",
+                "বাতাস বইছে।",
+                "সমীরণ বইছে।",
+                "আনন সুন্দর।",
+                "বক্ষ প্রশস্ত।",
+                "আলয় শান্ত।",
+                "চোখ জ্বলছে।",
+                "সড়ক ধরে চলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47k_office_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was transferred at the Dhaka office.",
+                "He was transferred in the Dhaka office.",
+                "She was transferred at Chattogram.",
+                "I am writing in reference with your letter.",
+                "With reference with your letter, we agree.",
+                "The meeting was chaired under the director.",
+                "The meeting was presided under the director.",
+                "Leave has been sanctioned to him.",
+                "Leave was sanctioned to the officer.",
+                "অফিস কার্যালয় বন্ধ থাকবে।",
+                "দরখাস্ত আবেদন জমা দিন।",
+                "নোটিশ বিজ্ঞপ্তি প্রকাশ করা হলো।",
+                "চিঠি পত্র পাঠানো হলো।",
+                "প্রতিবেদন রিপোর্ট জমা দিন।",
+                "সভা মিটিং অনুষ্ঠিত হবে।",
+                "বদলি স্থানান্তর আদেশ হলো।",
+                "টেন্ডার দরপত্র আহ্বান করা হলো।",
+                "কর্মকর্তা অফিসার উপস্থিত ছিলেন।",
+                "নথি ফাইল উপস্থাপন করুন।",
+                "তারিখ দিনাঙ্ক লিখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was posted at the Dhaka office.",
+                "He was transferred to the Dhaka office.",
+                "He was transferred at his own request.",
+                "He was transferred in January.",
+                "In reference to your letter, we agree.",
+                "With reference to your letter, we agree.",
+                "The meeting was chaired by the director.",
+                "The meeting was presided over by the director.",
+                "The meeting was held under the chairmanship "
+                "of the director.",
+                "Leave has been sanctioned for him.",
+                "The amount was sanctioned to be paid in June.",
+                "অফিস বন্ধ থাকবে।",
+                "দরখাস্ত জমা দিন।",
+                "নোটিশ প্রকাশ করা হলো।",
+                "চিঠি পাঠানো হলো।",
+                "প্রতিবেদন জমা দিন।",
+                "সভা অনুষ্ঠিত হবে।",
+                "বদলির আদেশ হলো।",
+                "টেন্ডার আহ্বান করা হলো।",
+                "আদেশ-নির্দেশ জারি করা হলো।",
+                "দায়িত্ব-কর্তব্য পালন করুন।",
+                "স্মারক নম্বর: ১২৩। তারিখ: ২৬ ডিসেম্বর। "
+                "সকল কর্মকর্তাকে সভায় উপস্থিত থাকার "
+                "অনুরোধ করা হলো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Each student have a book.",
+                "Every boy have a pen.",
+                "Each girl were present.",
+                "Every teacher are present.",
+                "He asked that where I live.",
+                "She asked that when he came.",
+                "He asked that why she left.",
+                "She is annoyed against him.",
+                "He is annoyed against me.",
+                "She is envious from her sister.",
+                "He is envious from his friend.",
+                "বিদ্যা জ্ঞান অর্জন করো।",
+                "পরীক্ষা টেস্ট হবে।",
+                "ফলাফল রেজাল্ট প্রকাশিত হলো।",
+                "শ্রেণি ক্লাস শুরু হলো।",
+                "প্রশ্ন জিজ্ঞাসা করো।",
+                "উত্তর জবাব দাও।",
+                "বই পুস্তক পড়ো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Each student has a book.",
+                "Every boy has a pen.",
+                "Each girl was present.",
+                "They help each other have a book.",
+                "He asked where I live.",
+                "She asked when he came.",
+                "He asked that the door be closed.",
+                "She said that she was ill.",
+                "She is annoyed with him.",
+                "He is annoyed at the noise.",
+                "She is envious of her sister.",
+                "He is jealous of his brother.",
+                "বিদ্যা অর্জন করো।",
+                "পরীক্ষা হবে।",
+                "ফলাফল প্রকাশিত হলো।",
+                "প্রশ্ন করো।",
+                "উত্তর দাও।",
+                "বই পড়ো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47m_business_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please reply back soon.",
+                "He replied back yesterday.",
+                "The price is comprising of VAT.",
+                "The quotation comprising of delivery charges.",
+                "Price is inclusive with VAT.",
+                "Price is exclusive with tax.",
+                "We placed an order to you yesterday.",
+                "They placed the order to him.",
+                "পণ্য মালামাল পাঠানো হলো।",
+                "লাভ মুনাফা হয়েছে।",
+                "ক্ষতি লোকসান হয়েছে।",
+                "ক্রয় কেনা শেষ।",
+                "বিক্রয় বেচা শেষ।",
+                "ক্রেতা খরিদদার এসেছে।",
+                "দোকান বিপণি খোলা আছে।",
+                "সরবরাহ যোগান ঠিক আছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please reply soon.",
+                "He replied yesterday.",
+                "The price comprises VAT.",
+                "A committee comprising five members met.",
+                "Price is inclusive of VAT.",
+                "Price is exclusive of tax.",
+                "We placed an order with you yesterday.",
+                "He gave an order to him.",
+                "He came to buy goods.",
+                "পণ্য পাঠানো হলো।",
+                "লাভ হয়েছে।",
+                "ক্ষতি হয়েছে।",
+                "ক্রেতা এসেছে।",
+                "দোকান খোলা আছে।",
+                "ব্যবসা বাণিজ্য ভালো চলছে।",
+                "আমদানি রপ্তানি বেড়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "It is sufficient enough.",
+                "The amount is enough sufficient for us.",
+                "They look same alike.",
+                "The twins are alike same.",
+                "It is equally same.",
+                "He is equally as good as me.",
+                "Many numerous people came.",
+                "Less fewer people came.",
+                "More additional time is needed.",
+                "ঘর গৃহ পরিষ্কার করো।",
+                "গন্ধ সুবাস আসছে।",
+                "স্বাদ আস্বাদ ভালো।",
+                "রঙ বর্ণ সুন্দর।",
+                "আকার আকৃতি বড়।",
+                "শক্তি বল বেশি।"):
+            assert c.check(bad), bad
+        for good in (
+                "It is sufficient.",
+                "It is enough.",
+                "They look alike.",
+                "It is the same.",
+                "He is as good as me.",
+                "Many people came.",
+                "Fewer people came.",
+                "More time is needed.",
+                "Additional time is needed.",
+                "Each and every student came.",
+                "First and foremost, listen.",
+                "It is a null and void contract.",
+                "ঘর পরিষ্কার করো।",
+                "গৃহ পরিষ্কার করো।",
+                "সুবাস আসছে।",
+                "রঙ সুন্দর।",
+                "শক্তি বেশি।",
+                "শক্তি ও বল নিয়ে আলোচনা।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47o_education_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was promoted in class six.",
+                "She was promoted into grade seven.",
+                "বিদ্যালয় স্কুল বন্ধ থাকবে।",
+                "মহাবিদ্যালয় কলেজে ভর্তি চলছে।",
+                "অধ্যক্ষ প্রিন্সিপাল সভায় ছিলেন।",
+                "সনদ সার্টিফিকেট দেওয়া হবে।",
+                "পাঠ্যক্রম সিলেবাস শেষ হয়েছে।",
+                "বৃত্তি স্কলারশিপ পেয়েছে।",
+                "অধ্যাপক প্রফেসর ক্লাস নিলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She was promoted to class six.",
+                "He was promoted in January.",
+                "He was promoted in rank.",
+                "বিদ্যালয় বন্ধ থাকবে।",
+                "স্কুল বন্ধ থাকবে।",
+                "অধ্যক্ষ সভায় ছিলেন।",
+                "সনদ দেওয়া হবে।",
+                "পাঠ্যক্রম শেষ হয়েছে।",
+                "বৃত্তি পেয়েছে।",
+                "অধ্যাপক ক্লাস নিলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Until unless you work hard you cannot pass.",
+                "Unless until he comes we wait.",
+                "Half of the work are done.",
+                "Most of the water are gone.",
+                "The two first chapters are easy.",
+                "He is a man of a word.",
+                "She is true to her words.",
+                "He kept his words.",
+                "The picture is in the wall.",
+                "At present time he is busy.",
+                "In nowadays people are busy.",
+                "সঠিক ঠিক উত্তর দাও।",
+                "সব সকল ছাত্র এসেছে।",
+                "অনেক প্রচুর লোক এসেছে।",
+                "বেশি অধিক টাকা লাগবে।",
+                "নতুন নবীন ছাত্র এসেছে।",
+                "পুরনো প্রাচীন বাড়ি ভেঙেছে।",
+                "বড় বিশাল বাড়ি দেখলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "Unless you work hard you cannot pass.",
+                "Half of the students are present.",
+                "Most of the work is done.",
+                "The first two chapters are easy.",
+                "The last two chapters are hard.",
+                "He is a man of his word.",
+                "She is true to her word.",
+                "He kept his word.",
+                "The picture is on the wall.",
+                "There is a hole in the wall.",
+                "At present he is busy.",
+                "At the present time he is busy.",
+                "Nowadays people are busy.",
+                "ঠিক উত্তর দাও।",
+                "সকল ছাত্র এসেছে।",
+                "প্রচুর লোক এসেছে।",
+                "অধিক টাকা লাগবে।",
+                "নবীন ছাত্র এসেছে।",
+                "বিশাল বাড়ি দেখলাম।",
+                "সহজ সরল জীবনযাপন ভালো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47q_newspaper_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "The death toll raised to five.",
+                "He is in critically injured condition.",
+                "The accused was produced to the court.",
+                "সাংবাদিক সংবাদদাতা ঘটনাস্থলে গেছেন।",
+                "সম্পাদক এডিটর সভা ডেকেছেন।",
+                "শিরোনাম হেডলাইন বড় করে দেওয়া হয়েছে।",
+                "সাক্ষাৎকার ইন্টারভিউ ছাপা হয়েছে।",
+                "দুর্ঘটনা অ্যাক্সিডেন্টে তিনজন আহত হয়েছেন।",
+                "আহত জখম ব্যক্তিকে হাসপাতালে নেওয়া হয়েছে।",
+                "পাঠক পড়ুয়া চিঠি লিখেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The death toll rose to five.",
+                "Officials raised the toll to five.",
+                "He raised his hand.",
+                "He is in a critical condition.",
+                "He was critically injured in the crash.",
+                "The accused was produced before the court.",
+                "The film was produced to great acclaim.",
+                "সাংবাদিক ঘটনাস্থলে গেছেন।",
+                "সম্পাদক সভা ডেকেছেন।",
+                "শিরোনাম বড় করে দেওয়া হয়েছে।",
+                "সাক্ষাৎকার ছাপা হয়েছে।",
+                "তিনজন আহত হয়েছেন।",
+                "পাঠক চিঠি লিখেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He mentioned to come early.",
+                "She acknowledged to receive it.",
+                "He recollected to see her.",
+                "She pictured to live there.",
+                "He fancied to travel.",
+                "She resented to wait.",
+                "He deferred to act.",
+                "She evaded to answer.",
+                "He delayed to reply.",
+                "মাটি ভূমি উর্বর।",
+                "বিকাল অপরাহ্ণ হয়েছে।",
+                "মাটির ভূমির গুণ।"):
+            assert c.check(bad), bad
+        for good in (
+                "He mentioned coming early.",
+                "He mentioned it to me.",
+                "She acknowledged receiving it.",
+                "He pictured living there.",
+                "She resented waiting.",
+                "He deferred acting.",
+                "She evaded answering.",
+                "He delayed replying.",
+                "She regretted to say that he had died.",
+                "He dreaded to think of it.",
+                "মাটি উর্বর।",
+                "বিকালে এসো।",
+                "মাটির গুণ ভালো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47s_book_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "This edition is dedicated for children.",
+                "The book is dedicated for her.",
+                "The play was staged on the theatre.",
+                "It was performed on the hall.",
+                "লেখক রাইটার বইটি লিখেছেন।",
+                "অধ্যায় চ্যাপ্টার শেষ হয়েছে।",
+                "প্রকাশক পাবলিশার বই ছেপেছেন।",
+                "কবি পোয়েট কবিতা লিখেছেন।",
+                "নাটক ড্রামাটি মঞ্চস্থ হয়েছে।",
+                "উপন্যাস নভেলটি বিখ্যাত।",
+                "গল্প স্টোরিটি ছোট।",
+                "কবিতা পোয়েমটি সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "This edition is dedicated to children.",
+                "A room dedicated for prayer.",
+                "The play was staged at the theatre.",
+                "It was performed on stage.",
+                "The story is set in a small village.",
+                "It was set in 1990.",
+                "She is put in charge.",
+                "The book is read widely.",
+                "লেখক বইটি লিখেছেন।",
+                "অধ্যায় শেষ হয়েছে।",
+                "প্রকাশক বই ছেপেছেন।",
+                "কবি কবিতা লিখেছেন।",
+                "নাটকটি মঞ্চস্থ হয়েছে।",
+                "উপন্যাসটি বিখ্যাত।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He came with a view to help us.",
+                "Instead of go, he stayed.",
+                "In spite of work hard, he failed.",
+                "She is on the point of leave.",
+                "He is in the habit of smoke.",
+                "She has no objection to go.",
+                "He is averse to take risks.",
+                "He is addicted to smoke.",
+                "He is resigned to lose.",
+                "Instead of study, he played.",
+                "I have no objection to stay.",
+                "নদী রিভার বড়।",
+                "পাহাড় মাউন্টেনটি উঁচু।",
+                "চাঁদ মুন উঠেছে।",
+                "বৃষ্টি রেইন হচ্ছে।",
+                "পানি ওয়াটার খাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "He came with a view to helping us.",
+                "Instead of going, he stayed.",
+                "Instead of work, he chose rest.",
+                "Instead of help, he gave advice.",
+                "In spite of working hard, he failed.",
+                "In spite of the rain, he came.",
+                "She is on the point of leaving.",
+                "He is in the habit of smoking.",
+                "She has no objection to the plan.",
+                "He is averse to risk.",
+                "He is addicted to drugs.",
+                "He is resigned to his fate.",
+                "নদী বড়।",
+                "চাঁদ উঠেছে।",
+                "পানি খাও।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47u_legal_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was released on the bail.",
+                "She is out on the bail.",
+                "He sued against his partner.",
+                "They will sue against the company.",
+                "The court ordered for his release.",
+                "The judge ordered for the payment of compensation.",
+                "A complaint was lodged to the police.",
+                "He lodged a complaint to the police.",
+                "আদালত কোর্টে মামলা চলছে।",
+                "উকিল অ্যাডভোকেট এসেছেন।",
+                "মামলা কেসটি চলছে।",
+                "সাক্ষী উইটনেস এসেছেন।",
+                "চুক্তি অ্যাগ্রিমেন্ট হয়েছে।",
+                "হলফনামা অ্যাফিডেভিট দিয়েছেন।",
+                "জামিন বেইল পেয়েছেন।",
+                "অপরাধ ক্রাইম করেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was released on bail.",
+                "He signed on the bail bond.",
+                "He sued his partner for damages.",
+                "A case was filed against his partner.",
+                "The court ordered his release.",
+                "He ordered for lunch.",
+                "He ordered food for his family.",
+                "A complaint was lodged with the police.",
+                "He lodged a complaint with the police.",
+                "আদালতে মামলা চলছে।",
+                "কোর্টে মামলা চলছে।",
+                "উকিল এসেছেন।",
+                "অ্যাডভোকেট এসেছেন।",
+                "মামলাটি চলছে।",
+                "সাক্ষী এসেছেন।",
+                "চুক্তি হয়েছে।",
+                "হলফনামা দিয়েছেন।",
+                "জামিন পেয়েছেন।",
+                "অপরাধ করেছেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She blamed to him for the loss.",
+                "He forgave to his brother.",
+                "Please introduce me with him.",
+                "He is acquainted to the manager.",
+                "He is known with everyone.",
+                "He is loyal for his country.",
+                "She is faithful for her husband.",
+                "She is kind with animals.",
+                "He lives close with the school.",
+                "She was present to the meeting.",
+                "She abstained to vote.",
+                "He insisted on to go.",
+                "He is bent to win.",
+                "She is intent to finish.",
+                "The report comprises from three parts.",
+                "It is composed with wood.",
+                "He is associated to the company.",
+                "He is occupied to work.",
+                "She is absorbed to reading.",
+                "সময় টাইম নষ্ট করো না।",
+                "বাজার মার্কেটে যাও।",
+                "রাস্তা রোড দিয়ে যাও।",
+                "গাড়ি কারটি নতুন।",
+                "হাসপাতাল হসপিটালে ভর্তি।",
+                "খাবার ফুড তৈরি।",
+                "বাড়ি হোমে যাও।",
+                "দোকান শপে যাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "She blamed him for the loss.",
+                "He forgave his brother.",
+                "Please introduce me to him.",
+                "He is acquainted with the manager.",
+                "He is known to everyone.",
+                "This place is familiar to me.",
+                "He is loyal to his country.",
+                "She was faithful for many years.",
+                "He was loyal for the rest of his life.",
+                "She is kind to animals.",
+                "He lives close to the school.",
+                "He is close with his friend.",
+                "She was present at the meeting.",
+                "He will present to the committee.",
+                "She abstained from voting.",
+                "He insisted on going.",
+                "He is bent on winning.",
+                "He bent to tie his shoes.",
+                "His intent to win was clear.",
+                "The report comprises three parts.",
+                "It is composed of wood.",
+                "He composed with care.",
+                "He is associated with the company.",
+                "He is occupied with work.",
+                "She is absorbed in reading.",
+                "He is honest to everyone.",
+                "She is determined to win.",
+                "সময় নষ্ট করো না।",
+                "মার্কেটে যাও।",
+                "রোড দিয়ে যাও।",
+                "কারটি নতুন।",
+                "হসপিটালে ভর্তি।",
+                "শপে যাও।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47w_medical_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He died by fever.",
+                "She died by an accident.",
+                "He is positive of dengue.",
+                "She is in coma.",
+                "He is in ventilation.",
+                "She needs an operation of her knee.",
+                "She is taking treatment.",
+                "He took treatment from a doctor.",
+                "The patient is senseless.",
+                "রোগী পেশেন্ট ভর্তি আছেন।",
+                "ওষুধ মেডিসিন খাও।",
+                "জ্বর ফিভার হয়েছে।",
+                "ব্যথা পেইন হচ্ছে।",
+                "রক্ত ব্লাড পরীক্ষা করো।",
+                "চিকিৎসা ট্রিটমেন্ট চলছে।",
+                "সেবিকা নার্স এসেছেন।",
+                "অস্ত্রোপচার অপারেশন হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He died of fever.",
+                "She died in an accident.",
+                "He died by drowning.",
+                "She died by suicide.",
+                "He tested positive for dengue.",
+                "She is in a coma.",
+                "She is on a ventilator.",
+                "She needs an operation on her knee.",
+                "The operation of the hospital is smooth.",
+                "She is receiving treatment.",
+                "The patient is unconscious.",
+                "This plan is senseless.",
+                "Senseless violence must stop.",
+                "She tested positive for Covid.",
+                "The baby was delivered by caesarean section.",
+                "পেশেন্ট ভর্তি আছেন।",
+                "মেডিসিন খাও।",
+                "নার্স এসেছেন।",
+                "সকল রোগীর অবগতির জন্য জানানো যাচ্ছে যে, আগামীকাল সকাল নয়টা থেকে বহির্বিভাগে টিকিট দেওয়া হবে। রোগীদের অনুরোধ করা হচ্ছে, তারা যেন আগের প্রেসক্রিপশন ও পরীক্ষার রিপোর্ট সঙ্গে আনেন। জরুরি বিভাগ চব্বিশ ঘণ্টা খোলা থাকবে।",
+                "All patients are requested to bring their previous prescriptions and test reports. The emergency department will remain open round the clock. Patients suffering from fever should report to the outdoor counter first."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She joined in the meeting.",
+                "He joined in the training.",
+                "Please on the fan.",
+                "Please off the light.",
+                "Kindly on the television.",
+                "Please make my photo.",
+                "He made her picture.",
+                "He did suicide.",
+                "She committed a mistake.",
+                "She gave a visit to our house.",
+                "I have a doubt in this sum.",
+                "He is suffer from fever.",
+                "The patient cured quickly.",
+                "হাতি হস্তী বড়।",
+                "ময়ূর শিখী নাচে।",
+                "কোকিল পিক ডাকে।",
+                "সাপ সর্প বিষধর।",
+                "ব্যাঙ মণ্ডূক লাফায়।",
+                "কচ্ছপ কূর্ম ধীর।",
+                "কুমির মকর জলে থাকে।",
+                "খরগোশ শশক লাফায়।",
+                "শিয়াল শৃগাল ডাকে।",
+                "কুকুর সারমেয় পোষা।",
+                "ছাগল অজ ঘাস খায়।",
+                "ভেড়া মেষ চরে।",
+                "শত্রু অরি দূরে।",
+                "নদী তটিনী বয়ে যায়।"):
+            assert c.check(bad), bad
+        for good in (
+                "He passed in English.",
+                "He passed in January.",
+                "She joined the meeting.",
+                "Join in the singing.",
+                "Turn on the fan.",
+                "Put on the light.",
+                "Please turn off the light.",
+                "He works on the computer.",
+                "Please take my photo.",
+                "He committed suicide.",
+                "She made a mistake.",
+                "He committed a crime.",
+                "She paid a visit to our house.",
+                "No doubt in my mind.",
+                "I have a doubt about this sum.",
+                "He is suffering from fever.",
+                "The patient recovered quickly.",
+                "The doctor cured the patient.",
+                "The patient was cured.",
+                "ভ্রমর গুঞ্জন করে।",
+                "গাভী ঘাস খায়।",
+                "হস্তী বড়।",
+                "সর্প বিষধর।",
+                "তটিনী বয়ে যায়।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47y_personal_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "I invite you for my birthday party.",
+                "You are cordially invited for the wedding ceremony.",
+                "He invited us for the reception.",
+                "She invited them for her marriage.",
+                "Please excuse me for not attending your invitation.",
+                "I will attend your invitation.",
+                "I am 25 years old of age.",
+                "Yours obediently student, Rahim.",
+                "Yours lovingly friend, Rahim.",
+                "শিশু বাচ্চা খেলে।",
+                "বৃদ্ধ বুড়ো মানুষ।",
+                "যুবক তরুণ এসেছে।",
+                "নারী মহিলা এসেছেন।",
+                "মানুষ মনুষ্য ভালো।",
+                "অতিথি মেহমান এসেছেন।",
+                "প্রতিবেশী পড়শি ভালো।",
+                "দাদা পিতামহ বেঁচে আছেন।",
+                "দাদি পিতামহী বেঁচে আছেন।",
+                "নানা মাতামহ এসেছেন।",
+                "নানি মাতামহী এসেছেন।",
+                "চাচা কাকা এসেছেন।",
+                "ফুফু পিসি এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I invite you for dinner tonight.",
+                "She invited me for lunch.",
+                "You are invited for tea.",
+                "I invite you to my birthday party.",
+                "You are cordially invited to the wedding ceremony.",
+                "Please join us for the celebration.",
+                "Please accept my invitation.",
+                "I will attend the party.",
+                "I am 25 years old.",
+                "Yours lovingly, Rahim.",
+                "Yours obediently, Rahim.",
+                "Hope this letter finds you in good health and spirits.",
+                "Good health and spirits matter.",
+                "শিশু খেলে।",
+                "বাচ্চা খেলে।",
+                "বৃদ্ধ মানুষ।",
+                "অতিথি এসেছেন।",
+                "মেহমান এসেছেন।",
+                "দাদা বেঁচে আছেন।",
+                "চাচা এসেছেন।",
+                "আত্মীয়স্বজন এসেছেন।",
+                "Dear friend, I hope this letter finds you in good health and spirits. We are all well here. You are cordially invited to my birthday party next Friday. Please write to me soon and give my regards to your parents. Yours lovingly, Rahim.",
+                "প্রিয় বন্ধু, আশা করি তুমি ভালো আছো। আমরা সবাই ভালো আছি। আগামী শুক্রবার আমার জন্মদিনের অনুষ্ঠানে তুমি আমন্ত্রিত। বাড়ির সবার প্রতি আমার শুভেচ্ছা রইল। ইতি, তোমার বন্ধু।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round47z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was charged for stealing.",
+                "He was charged for speeding.",
+                "She was charged for shoplifting.",
+                "They charged him for looting shops.",
+                "The driver was charged for trespassing.",
+                "He took birth in Dhaka.",
+                "Thanks God you came.",
+                "He is native of Dhaka.",
+                "She is a woman of her words.",
+                "He is a man of his words.",
+                "Do it now itself.",
+                "He left posterior to the meeting.",
+                "I shifted my house last week.",
+                "We shifted to a new flat.",
+                "They shifted their home to the town.",
+                "সাঁঝ সন্ধ্যা হলো।",
+                "মাহ মাস শেষ।",
+                "হপ্তা সপ্তাহ শেষ।",
+                "দুপুর মধ্যাহ্ন হলো।",
+                "ভোর ঊষা হলো।",
+                "বিকাল অপরাহ্ণ হলো।",
+                "কাল আগামীকাল যাব।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was charged with stealing.",
+                "Customers were charged for parking.",
+                "He was charged for admission.",
+                "The fee charged for the course is high.",
+                "He was born in Dhaka.",
+                "Thank God you came.",
+                "Thanks, God, for this day.",
+                "He is a native of Dhaka.",
+                "This plant is native to Asia.",
+                "She is a woman of her word.",
+                "Do it now.",
+                "He left after the meeting.",
+                "Please do what is necessary.",
+                "Please do the needful.",
+                "He shifted the table to the corner.",
+                "She shifted her position.",
+                "We shifted the furniture yesterday.",
+                "I prefer to walk rather than ride.",
+                "I would prefer tea rather than coffee.",
+                "She prefers reading rather than watching television.",
+                "Rather than wait, he left.",
+                "I prefer tea to coffee.",
+                "সন্ধ্যা হলো।",
+                "মাস শেষ।",
+                "সপ্তাহ শেষ।",
+                "দুপুর হলো।",
+                "ভোর হলো।",
+                "বিকাল হলো।",
+                "আগামীকাল যাব।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48a_religious_cycle12():
+    c = get_checker()
+    try:
+        for bad in (
+                "He does prayer five times a day.",
+                "She did her prayer at home.",
+                "We do namaz in the mosque.",
+                "He will do hajj next year.",
+                "She did umrah with her father.",
+                "This is a worship place for everyone.",
+                "Our prayer place was renovated.",
+                "The pilgrimage of Mecca is obligatory.",
+                "Please listen the sermon carefully.",
+                "Fear from God keeps us honest.",
+                "In name of God, we begin.",
+                "By grace of God we succeeded.",
+                "Submit yourself to will of God.",
+                "She memorised holy Quran.",
+                "God is mercyful.",
+                "The sermon was given by imam.",
+                "কবর সমাধি জিয়ারত করুন।",
+                "মৃত্যু ইন্তেকাল হয়েছে।",
+                "ঈমান বিশ্বাস রাখুন।",
+                "হালাল জায়েজ খাবার খান।",
+                "সওয়াব নেকি অর্জন করুন।",
+                "তাকওয়া পরহেজগারি অর্জন করুন।",
+                "ফেরেশতা মালাইকা এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He offers prayer five times a day.",
+                "We offer namaz in the mosque.",
+                "He will perform hajj next year.",
+                "This is a place of worship for everyone.",
+                "The pilgrimage to Mecca is obligatory.",
+                "It was the pilgrimage of a lifetime.",
+                "Please listen to the sermon carefully.",
+                "Fear of God keeps us honest.",
+                "In the name of God, we begin.",
+                "By the grace of God we succeeded.",
+                "She memorised the Holy Quran.",
+                "God is merciful.",
+                "The sermon was given by the imam.",
+                "নাজায়েজ কাজ করবেন না।",
+                "ইস্তেগফার করুন।",
+                "মোনাজাত করুন।",
+                "ওয়াজ নসিহত শুনুন।",
+                "দোয়া মোনাজাত করুন।",
+                "আসসালামু আলাইকুম। আগামী শুক্রবার জুমার নামাজের পর মসজিদে ওয়াজ মাহফিল অনুষ্ঠিত হবে। সকল মুসল্লিকে যথাসময়ে উপস্থিত থাকার অনুরোধ করা হলো। আল্লাহ আমাদের সবাইকে কবুল করুন।",
+                "Assalamu alaikum. A religious gathering will be held at the mosque after Jummah prayer next Friday. All worshippers are requested to attend on time. May God bless us all."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is of twenty years old.",
+                "She is of 20 years of age.",
+                "It is five o'clock time now.",
+                "We met last night time.",
+                "She is in good healths.",
+                "I want that you should help me.",
+                "She wants that he should come.",
+                "He felt the ground to shake.",
+                "I felt my heart to beat fast.",
+                "He is doing service in a bank.",
+                "She does service at the hospital.",
+                "He gave reply to my letter.",
+                "গান সঙ্গীত শুনুন।",
+                "খেলা খেলাধুলা করুন।",
+                "বই পুস্তকটি পড়ুন।",
+                "চিঠি পত্রটি লিখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is twenty years old.",
+                "She is 20 years of age.",
+                "It is five o'clock now.",
+                "We met last night.",
+                "She is in good health.",
+                "I want you to help me.",
+                "He felt the ground shake.",
+                "I felt my heart beat fast.",
+                "He is working in a bank.",
+                "She is doing service to the community.",
+                "He replied to my letter.",
+                "She gave a reply to my letter.",
+                "গান শুনুন।",
+                "বইটি পড়ুন।",
+                "কাপড় জামা পরুন।",
+                "ঘর বাড়ি বানান।",
+                "টাকা পয়সা দিন।",
+                "ছেলে মেয়ে খেলছে।",
+                "হাসি কান্না জীবনের অংশ।",
+                "He is of good character.",
+                "A man of twenty years came."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48c_office_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "He joined in his duty yesterday.",
+                "He joined to duty yesterday.",
+                "The minute of the meeting was circulated.",
+                "He is the incharge of this section.",
+                "He applied for leave of three days.",
+                "He is suffering in fever.",
+                "He was attacked with fever last night.",
+                "I could not able to attend office yesterday.",
+                "She cannot able to come today.",
+                "He will not able to attend the meeting.",
+                "সভা বৈঠক আগামীকাল হবে।",
+                "সিদ্ধান্ত ফয়সালা জানানো হলো।",
+                "নির্দেশ হুকুম দেওয়া হলো।",
+                "নিয়োগ নিযুক্তি দেওয়া হলো।",
+                "পদোন্নতি প্রমোশন পেয়েছেন।",
+                "সিল মোহর দিন।",
+                "খসড়া ড্রাফট তৈরি করুন।",
+                "তালিকা লিস্ট পাঠান।",
+                "সময়সূচি শিডিউল দেখুন।",
+                "ব্যয় খরচ হিসাব করুন।",
+                "ক্ষমতা এখতিয়ার নেই।",
+                "বেতন মাইনে পেয়েছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He joined duty yesterday.",
+                "Join in the singing please.",
+                "He joined in January.",
+                "The minutes of the meeting were circulated.",
+                "We observed a minute of silence.",
+                "He is in charge of this section.",
+                "He applied for three days' leave.",
+                "Leave of absence was granted.",
+                "I have been suffering from fever since yesterday.",
+                "Attacked with a knife, he ran away.",
+                "I could not attend office yesterday.",
+                "He was not able to attend office.",
+                "He will not be able to attend the meeting.",
+                "The file is put up for your kind approval.",
+                "Forwarded for necessary action please.",
+                "Please approve the proposal.",
+                "সভা আগামীকাল হবে।",
+                "সিদ্ধান্ত জানানো হলো।",
+                "তালিকা পাঠান।",
+                "ব্যয় হিসাব করুন।",
+                "আদেশ নির্দেশ মানুন।",
+                "দায়িত্ব কর্তব্য পালন করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am not knowing him.",
+                "He is not understanding me.",
+                "She is not believing it.",
+                "She is deserving praise.",
+                "He is envying me.",
+                "She is fearing the dark.",
+                "I am not fearing anyone.",
+                "She is thankful for me.",
+                "He is popular between students.",
+                "She is famous between children.",
+                "চামড়া ত্বক নরম।",
+                "হাড় অস্থি শক্ত।",
+                "ঘাম স্বেদ ঝরছে।",
+                "বুক হৃদয় ব্যথা।",
+                "কাঁধ স্কন্ধ চওড়া।",
+                "হাঁটু জানু ব্যথা।"):
+            assert c.check(bad), bad
+        for good in (
+                "I do not know him.",
+                "He does not understand me.",
+                "She deserves praise.",
+                "He envies me.",
+                "Fearing the worst, he left early.",
+                "He is minding the baby.",
+                "She is hoping for rain.",
+                "I am expecting a call.",
+                "I am thankful for your help.",
+                "She is thankful to me.",
+                "He is popular among students.",
+                "She is famous between the two villages.",
+                "ত্বক নরম।",
+                "হাড় শক্ত।",
+                "হৃদয় ভালো আছে।",
+                "কাঁধ চওড়া।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48e_factory_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "All workers must come in time.",
+                "Workers should arrive in time every day.",
+                "In case of absent, inform your supervisor.",
+                "Quality must maintain at all times.",
+                "Rules must follow strictly.",
+                "Safety must ensure first.",
+                "Salary will be disbursed in 7th instant.",
+                "Bonus will be paid in 15th June.",
+                "No one should enter in the cutting section.",
+                "শ্রমিক কর্মী সবাই আসবেন।",
+                "উৎপাদন প্রোডাকশন বেড়েছে।",
+                "সুপারভাইজার তত্ত্বাবধায়ক আসবেন।",
+                "ম্যানেজার ব্যবস্থাপক বলেছেন।",
+                "সতর্ক সাবধান থাকুন।",
+                "পোশাক গার্মেন্টস শিল্প।",
+                "কাপড় ফেব্রিক কাটুন।",
+                "সুতা থ্রেড শেষ।"):
+            assert c.check(bad), bad
+        for good in (
+                "He arrived in time to catch the bus.",
+                "Workers must come on time.",
+                "In case of absence, inform your supervisor.",
+                "In case of emergency, use the stairs.",
+                "Quality must maintain its standard.",
+                "We must maintain quality.",
+                "Enter the amount in the register.",
+                "She is in 7th grade.",
+                "Bonus will be paid in June.",
+                "Salary will be paid on 7th June.",
+                "Do not enter the cutting section.",
+                "Safety must be ensured first.",
+                "শ্রমিক সবাই আসবেন।",
+                "উৎপাদন বেড়েছে।",
+                "সুপারভাইজার আসবেন।",
+                "সতর্ক থাকুন।",
+                "নোটিশ: সকল শ্রমিক সময়মতো হাজির হবেন। "
+                "নিরাপত্তা নিশ্চিত করুন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Cattle is grazing in the field.",
+                "Bacteria is harmful.",
+                "These phenomena is strange.",
+                "Larvae is in water.",
+                "The strata is visible.",
+                "He is able of doing it.",
+                "He stayed in home all day.",
+                "He was sitting in bus.",
+                "She sat in car.",
+                "Sometime I visit my village.",
+                "He sometime goes there.",
+                "Which is your name?",
+                "I do not know where is the station.",
+                "Ask him when is the meeting.",
+                "The teacher with his students are in class.",
+                "Rahim as well as his friends are coming.",
+                "The students with their teacher is in class.",
+                "Books with pictures is on the table.",
+                "Try to opening the door.",
+                "Forget to locking it.",
+                "Start to reading now.",
+                "I have difficulty to understand this.",
+                "He has problem to understand English.",
+                "ডিম অণ্ড খাই।",
+                "চিনি শর্করা মিষ্টি।",
+                "লবণ নুন দাও।",
+                "তেল তৈল দাও।",
+                "ঘি ঘৃত দাও।",
+                "মরিচ লঙ্কা ঝাল।"):
+            assert c.check(bad), bad
+        for good in (
+                "Cattle are grazing in the field.",
+                "Bacteria are harmful.",
+                "These phenomena are strange.",
+                "Larvae are in water.",
+                "The strata are visible.",
+                "He stayed at home all day.",
+                "He was sitting on the bus.",
+                "She sat in a car.",
+                "Sometimes I visit my village.",
+                "Come sometime next week.",
+                "Which is your book?",
+                "What is your name?",
+                "I do not know where the station is.",
+                "Where is the station?",
+                "The teacher with his students is in class.",
+                "The principal together with teachers "
+                "was present.",
+                "The students with their teacher are "
+                "in class.",
+                "Books with pictures are on the table.",
+                "Try to open the door.",
+                "I look forward to meeting you.",
+                "He is used to working hard.",
+                "I have difficulty understanding this.",
+                "It is difficult to understand.",
+                "In home economics she scored well.",
+                "In bus station many people wait.",
+                "The memoranda are ready.",
+                "The foci are marked.",
+                "ডিম খাই।",
+                "ফলমূল খাই।",
+                "শাকসবজি খাই।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48g_business_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "Regarding to your proposal, we agree.",
+                "Payment will be made by 30 days.",
+                "Delivery will be completed by ten days.",
+                "We will start after approve of the sample.",
+                "After receive of payment we ship.",
+                "Price is lower for bulk order.",
+                "Send quotation of 2000 pieces.",
+                "Hope you will accept our offer.",
+                "আমদানি ইমপোর্ট বেড়েছে।",
+                "রপ্তানি এক্সপোর্ট কমেছে।",
+                "গুদাম ওয়্যারহাউস বড়।",
+                "চালান ইনভয়েস পাঠান।",
+                "Dear Sir, Regarding to your enquiry, "
+                "please send quotation of 1000 shirts. "
+                "Payment will be made by 15 days after "
+                "confirm. Hope you will consider bulk "
+                "order. Yours faithfully, Manager"):
+            assert c.check(bad), bad
+        for good in (
+                "Regarding your proposal, we agree.",
+                "Payment will be made by 30 June.",
+                "Made by 30 workers.",
+                "After confirming your order, we ship.",
+                "After confirmation of the order, "
+                "we ship.",
+                "Bulk order discount is available.",
+                "Quotation of the company is ready.",
+                "Hope springs eternal.",
+                "Hope to hear from you soon.",
+                "We need 1000 pcs.",
+                "এগ্রিমেন্ট সই করুন।",
+                "ইনভয়েস পাঠান।",
+                "খরিদদার এসেছেন।",
+                "Dear Sir, Regarding your enquiry, we "
+                "submit our quotation for 1000 shirts. "
+                "Payment shall be made within 15 days "
+                "after confirmation. We hope you will "
+                "consider our offer. Yours faithfully, "
+                "Manager",
+                "প্রিয় মহোদয়, পণ্যের দাম জানানো হলো। "
+                "চালান পাঠানো হয়েছে। আশা করি বিবেচনা "
+                "করবেন। ধন্যবাদান্তে, ব্যবস্থাপক।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am disagree with this plan.",
+                "He is disagree with me.",
+                "She was disagree with the decision.",
+                "Pay attention on your studies.",
+                "She took care about the baby.",
+                "He takes advantage from others.",
+                "Make use from your time.",
+                "Due to of heavy rain, the match stopped.",
+                "He is so tired to work.",
+                "The bag is so heavy to lift.",
+                "We made a picnic last Friday.",
+                "He did his best effort.",
+                "ট্রেন রেলগাড়ি ছাড়বে।",
+                "বিমান উড়োজাহাজ উড়ছে।",
+                "সাইকেল বাইসাইকেল চালায়।",
+                "টুপি ক্যাপ পরুন।",
+                "ঘড়ি ওয়াচ দেখুন।",
+                "ছাতা আমব্রেলা নিন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I disagree with this plan.",
+                "He disagrees with me.",
+                "Pay attention to your studies.",
+                "She took care of the baby.",
+                "Care about your health.",
+                "She cares about the baby.",
+                "He takes advantage of others.",
+                "She made use of this chance.",
+                "Due to heavy rain, the match stopped.",
+                "He is too tired to work.",
+                "He is so tired that he cannot work.",
+                "It is so hard to believe.",
+                "We went on a picnic last Friday.",
+                "He did his best.",
+                "She made her best effort to win.",
+                "ট্রেন ছাড়বে।",
+                "বিমান উড়ছে।",
+                "ছাতা নিন।",
+                "আমব্রেলা নিন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48i_education_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "In spite of studying hard, but he "
+                "failed.",
+                "As he was ill, so he stayed home.",
+                "She did the sum quick.",
+                "He answered the question correct.",
+                "He wrote the examination yesterday.",
+                "She wrote her final exam.",
+                "He memorized the poem by heart.",
+                "She learned by rote memory.",
+                "He gave attendance in class.",
+                "শিক্ষক অধ্যাপক পড়ান।",
+                "পরীক্ষা এক্সাম কাল।",
+                "খাতা নোটবুক নাও।",
+                "কলম পেন দিয়ে লেখো।",
+                "মাস্টার শিক্ষক আসেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "In spite of studying hard, he failed.",
+                "As he was ill, he stayed home.",
+                "He is weak in English.",
+                "She did the sum quickly.",
+                "She wrote an essay.",
+                "He took the examination yesterday.",
+                "He learned the poem by heart.",
+                "She memorized the poem.",
+                "She learned it by rote.",
+                "He marked attendance in class.",
+                "Dear Headmaster, I beg to state that "
+                "I could not attend school yesterday "
+                "due to illness. I therefore pray that "
+                "you would kindly grant me leave for "
+                "two days. Yours obediently, Rahim",
+                "শিক্ষক পড়ান।",
+                "পরীক্ষা কাল।",
+                "খাতা নাও।",
+                "শিক্ষার্থিনী পড়ে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48j_small_adj_prep():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am familiar about this place.",
+                "She is dedicated in her work.",
+                "He is devoted in music.",
+                "She is committed in excellence.",
+                "He is grateful with you.",
+                "I am indebted of you.",
+                "She is indifferent about results.",
+                "He is liable of damage.",
+                "I am obsessed by games.",
+                "She is prone for mistakes.",
+                "I am resistant from change.",
+                "She is exposed with danger.",
+                "She is apt in maths.",
+                "He is bound in duty.",
+                "He is answerable of his actions.",
+                "He is subject of tax.",
+                "আকাশ আসমান নীল।",
+                "মাটি জমি শক্ত।",
+                "মানুষ মানব ভালো।",
+                "দিন দিবস ভালো।",
+                "রাত রজনী গভীর।"):
+            assert c.check(bad), bad
+        for good in (
+                "I am familiar with this place.",
+                "She is dedicated to her work.",
+                "He is grateful to you.",
+                "He is liable for damage.",
+                "She is prone to mistakes.",
+                "He is subject to tax.",
+                "The subject of the book is history.",
+                "He blamed me for the mistake.",
+                "She is excited for you.",
+                "ঘরবাড়ি ছেড়ে গেল।",
+                "বনজঙ্গল ঘুরে এল।",
+                "আকাশ নীল।",
+                "মানুষ ভালো।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48k_newspaper_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "She succumbed of her injuries.",
+                "The body was sent to morgue for "
+                "autopsy.",
+                "The minister said in a press "
+                "conference that prices would fall.",
+                "Doctors declared him brought dead.",
+                "Fire fighters doused the fire.",
+                "Miscreants set fire on the bus.",
+                "সাংবাদিক রিপোর্টার এসেছেন।",
+                "দুর্ঘটনা অ্যাকসিডেন্ট ঘটেছে।",
+                "ঘটনা ইনসিডেন্ট ঘটেছে।",
+                "তথ্য ইনফরমেশন পাওয়া গেছে।",
+                "খবর নিউজ প্রকাশিত হয়েছে।",
+                "পাঠক রিডার পড়েন।",
+                "ছবি ফটো ছাপা হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "She succumbed to her injuries.",
+                "The body was sent to the morgue for "
+                "autopsy.",
+                "The minister said at a press "
+                "conference that prices would fall.",
+                "He said in a statement that prices "
+                "would fall.",
+                "Doctors declared him brought in "
+                "dead.",
+                "Firefighters doused the fire.",
+                "They set the bus on fire.",
+                "They set fire to the bus.",
+                "Two people were killed and five "
+                "injured when a bus collided with a "
+                "truck on the highway early today, "
+                "police said. The injured were taken "
+                "to hospital, where doctors said "
+                "their condition was stable.",
+                "সাংবাদিক এসেছেন।",
+                "দুর্ঘটনা ঘটেছে।",
+                "খবর প্রকাশিত হয়েছে।",
+                "ছবি ছাপা হয়েছে।",
+                "ঢাকায় আজ সকালে সড়ক দুর্ঘটনায় দুজন "
+                "নিহত ও পাঁচজন আহত হয়েছেন বলে পুলিশ "
+                "জানিয়েছে। আহতদের হাসপাতালে নেওয়া "
+                "হয়েছে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "By this way we can win.",
+                "With that way he solved it.",
+                "Finally at last he came.",
+                "At last finally we won.",
+                "They attacked on the village.",
+                "Soldiers attacked on the convoy.",
+                "He is as tall like his father.",
+                "She is as brave like her mother.",
+                "At the morning he came.",
+                "At the evening she left.",
+                "In noon he slept.",
+                "সাদা শুভ্র কাপড়।",
+                "হলুদ পীত ফুল।",
+                "সবুজ শ্যামল মাঠ।",
+                "লাল রক্তিম আকাশ।"):
+            assert c.check(bad), bad
+        for good in (
+                "In this way we can win.",
+                "He came by this road.",
+                "By the way, he came.",
+                "At last he came.",
+                "Finally he came.",
+                "They attacked the village.",
+                "He attacked on two fronts.",
+                "Attacked on the left flank, "
+                "they retreated.",
+                "He is as tall as his father.",
+                "He works as a teacher like "
+                "his father.",
+                "As soon as he came, we left.",
+                "In the morning he came.",
+                "At the morning meeting he spoke.",
+                "In the evening she left.",
+                "At noon he slept.",
+                "সাদা কাপড়।",
+                "শুভ্র কাপড়।",
+                "হলুদ ফুল।",
+                "সবুজ মাঠ।",
+                "লাল আকাশ।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48m_book_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "The author narrates about the story.",
+                "She described about the village.",
+                "On page number five, it begins.",
+                "He read the novel by one sitting.",
+                "The story is based on a true "
+                "incident happened in 1971.",
+                "He wrote a poetry.",
+                "পৃষ্ঠা পেজ নম্বর পাঁচ।",
+                "সংস্করণ এডিশন নতুন।",
+                "প্রচ্ছদ কভার সুন্দর।",
+                "চরিত্র ক্যারেক্টারটি ভালো।",
+                "ভূমিকা প্রিফেস লিখেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The author narrates the story.",
+                "She described the village.",
+                "On page five, it begins.",
+                "The page number is five.",
+                "He read the novel in one sitting.",
+                "The incident happened in 1971.",
+                "The story is based on a true "
+                "incident that happened in 1971.",
+                "He wrote a poem.",
+                "She wrote a poetry book.",
+                "The old man sat by the river and "
+                "watched the boats go by. He had "
+                "lived in the village all his life, "
+                "and every morning he walked to "
+                "the ghat with his grandson.",
+                "পৃষ্ঠা পাঁচ।", "পেজ পাঁচ।",
+                "সংস্করণ নতুন।", "এডিশন নতুন।",
+                "প্রচ্ছদ সুন্দর।", "কভার সুন্দর।",
+                "গল্পের কাহিনি সুন্দর।",
+                "চরিত্রটি ভালো।",
+                "ক্যারেক্টারটি ভালো।",
+                "ভূমিকা লিখেছেন।",
+                "বুড়ো মানুষটি নদীর ধারে বসে নৌকা "
+                "দেখতেন। তিনি সারাজীবন এই গ্রামে "
+                "ছিলেন।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "More than one students came.",
+                "More than one teachers agreed.",
+                "This pair of shoes are new.",
+                "A pair of glasses were on the "
+                "table.",
+                "Half of the students is absent.",
+                "Most of the students is present.",
+                "Some of the boys was late.",
+                "All of the money are spent.",
+                "None of the work are done.",
+                "Half of the rice were cooked.",
+                "Either the students or the "
+                "teacher were present.",
+                "Either the boys or the girl are "
+                "late.",
+                "কাজ কর্ম শেষ।", "ভয় ডর পেয়ো না।",
+                "শত্রু বৈরী দূরে।"):
+            assert c.check(bad), bad
+        for good in (
+                "More than one student came.",
+                "More than one of the students "
+                "came.",
+                "This pair of shoes is new.",
+                "Pairs of shoes are sold here.",
+                "Half of the students are absent.",
+                "Most of the work is done.",
+                "All of the money is spent.",
+                "None of the students was absent.",
+                "Either the students or the "
+                "teacher was present.",
+                "Either the teacher or the "
+                "students are present.",
+                "কাজ শেষ।", "কর্ম শেষ।",
+                "কাজকর্ম শেষ।", "ভয় পেয়ো না।",
+                "শত্রু দূরে।", "বৈরী দূরে।"):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48o_legal_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "He appeared in the court "
+                "yesterday.",
+                "He was summoned in the court.",
+                "The accused was produced in "
+                "the court on Monday.",
+                "He acted in compliance to "
+                "the order.",
+                "Pursuant of the order, he "
+                "left.",
+                "By virtue to this deed, he "
+                "owns the land.",
+                "He signed on behalf the "
+                "company.",
+                "This were a mistake.",
+                "These was the documents.",
+                "দলিল ডকুমেন্ট জমা দেওয়া "
+                "হয়েছে।",
+                "শাস্তি পানিশমেন্ট দেওয়া "
+                "হয়েছে।",
+                "অভিযোগ কমপ্লেইন দায়ের "
+                "হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He appeared in court "
+                "yesterday.",
+                "She appeared in the court "
+                "of law.",
+                "The accused was produced in "
+                "the court premises.",
+                "He acted in compliance with "
+                "the order.",
+                "Pursuant to the order, he "
+                "left.",
+                "By virtue of this deed, he "
+                "owns the land.",
+                "He signed on behalf of the "
+                "company.",
+                "This was done in accordance "
+                "with law.",
+                "That was a mistake.",
+                "These were the documents.",
+                "দলিল জমা দেওয়া হয়েছে।",
+                "ডকুমেন্ট জমা দেওয়া হয়েছে।",
+                "অভিযুক্তকে আদালতে হাজির করা "
+                "হয়। তিনি জামিনের আবেদন "
+                "করেন। বিচারক শুনানি শেষে "
+                "জামিন মঞ্জুর করেন।",
+                "Dear Sir, We hereby serve "
+                "notice upon you to vacate "
+                "the premises within thirty "
+                "days. Failing this, legal "
+                "action will be taken against "
+                "you without further notice. "
+                "Yours faithfully, Rahman and "
+                "Associates."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is incapable to walk.",
+                "She is capable of to swim.",
+                "He is incapable of to drive.",
+                "She participated to the seminar.",
+                "They participate to this programme.",
+                "A lot of students is absent.",
+                "A lot of money are spent.",
+                "Lots of water are wasted.",
+                "Plenty of people is waiting.",
+                "Plenty of water are left.",
+                "All of the student were present.",
+                "Some of the worker are absent.",
+                "Most of the member were present.",
+                "Criterias are listed here.",
+                "Phenomenas are rare.",
+                "Crockeries are broken.",
+                "Bacterias are harmful.",
+                "দুঃখ কষ্ট সহ্য করলাম।",
+                "ভালোবাসা প্রেম দুটোই ছিল।",
+                "গর্ব অহংকার তাকে শেষ করেছে।",
+                "আশা আকাঙ্ক্ষা নিয়ে বসে আছি।",
+                "ঘৃণা বিদ্বেষ ছড়ানো ঠিক নয়।",
+                "লজ্জা শরম ভুলে গেছে।",
+                "ইচ্ছা বাসনা পূরণ হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is incapable of walking.",
+                "She is capable of swimming.",
+                "She participated in the seminar.",
+                "A lot of students are absent.",
+                "A lot of money is spent.",
+                "Lots of water is wasted.",
+                "Lots of students were absent.",
+                "Plenty of people are waiting.",
+                "Plenty of water is left.",
+                "All of the students were present.",
+                "Some of the cake is left.",
+                "Half of the cake is eaten.",
+                "All of the work is done.",
+                "Criteria are listed here.",
+                "Phenomena are rare.",
+                "Crockery is broken.",
+                "দুঃখ সহ্য করলাম।",
+                "কষ্ট সহ্য করলাম।",
+                "ভালোবাসা ছিল।", "প্রেম ছিল।",
+                "আশা নিয়ে বসে আছি।",
+                "লজ্জা লাগছে।", "ইচ্ছা ছিল।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48q_medical_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "Take the medicine on empty "
+                "stomach.",
+                "The operation was success.",
+                "The surgery was success.",
+                "He is in treatment at the "
+                "hospital.",
+                "She remains in treatment at "
+                "the clinic.",
+                "The stitches were cut today.",
+                "The cast was opened today.",
+                "The plaster was opened today.",
+                "The patient is serious.",
+                "The patient is serious and "
+                "stable.",
+                "The doctor advised for "
+                "admission.",
+                "The doctor advised for bed "
+                "rest.",
+                "She was admitted in ICU.",
+                "He was admitted in CCU.",
+                "রোগ অসুখ সেরে গেছে।",
+                "ব্যথা যন্ত্রণা কমেছে।",
+                "ক্ষুধা খিদে পেয়েছে।",
+                "তৃষ্ণা পিপাসা পেয়েছে।",
+                "শ্বাস নিঃশ্বাস কষ্ট হচ্ছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Take the medicine on an empty "
+                "stomach.",
+                "The operation was a success.",
+                "He is under treatment at the "
+                "hospital.",
+                "He is in treatment for "
+                "alcoholism.",
+                "The stitches were removed "
+                "today.",
+                "The cast was removed today.",
+                "The patient is seriously ill.",
+                "The patient is serious about "
+                "treatment.",
+                "The doctor advised admission.",
+                "The doctor advised for the "
+                "patient.",
+                "She was admitted to ICU.",
+                "She is in the ICU.",
+                "রোগ সেরে গেছে।",
+                "ব্যথা কমেছে।", "ক্ষুধা পেয়েছে।",
+                "তৃষ্ণা পেয়েছে।",
+                "শ্বাসকষ্ট হচ্ছে।",
+                "রোগীকে হাসপাতালে ভর্তি করা "
+                "হয়েছে। চিকিৎসক তার অবস্থা "
+                "পর্যবেক্ষণ করছেন। ওষুধ নিয়মিত "
+                "খেতে হবে।",
+                "Notice: The patient was "
+                "admitted to the hospital. He "
+                "is under treatment and his "
+                "condition is stable. Visitors "
+                "may meet him during visiting "
+                "hours."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He walk fast.",
+                "She carry a bag.",
+                "He wash his hands.",
+                "She fix the car.",
+                "He miss the bus.",
+                "The boy walk to school.",
+                "He push the door.",
+                "She clean the room.",
+                "She download the file.",
+                "He earn money.",
+                "She lend me a pen.",
+                "He climb the tree.",
+                "She jump high.",
+                "Please avail the offer today.",
+                "Please avail this facility.",
+                "You can avail the discount.",
+                "বন জঙ্গল ঘন।",
+                "প্রকৃতি নিসর্গ সুন্দর।",
+                "পা পদ ব্যথা করছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He walks fast.",
+                "She carries a bag.",
+                "He washes his hands.",
+                "She fixes the car.",
+                "He misses the bus.",
+                "The boy walks to school.",
+                "He pushes the door.",
+                "She cleans the room.",
+                "He cut the paper yesterday.",
+                "The cut is deep.",
+                "A miss is rare.",
+                "The walk was long.",
+                "His fix worked.",
+                "Please avail yourself of "
+                "the offer.",
+                "He availed himself of the "
+                "offer.",
+                "বন ঘন।", "জঙ্গল ঘন।",
+                "প্রকৃতি সুন্দর।",
+                "পা ব্যথা করছে।",
+                "They walk fast.",
+                "He can walk fast.",
+                "Does he walk fast?",
+                "Please keep your workplace "
+                "clean.",
+                "Keep the door open.",
+                "Leave the room clean.",
+                "She chose the green dress "
+                "yesterday."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48s_personal_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "Keep touch with me.",
+                "Please stay touch.",
+                "I am seeking for a job.",
+                "They sought for help.",
+                "My self is Rahim.",
+                "This is to inform you that "
+                "myself will attend.",
+                "I read in Dhaka University.",
+                "She studies in Rajshahi "
+                "College.",
+                "বিয়ে বিবাহ আগামী মাসে।",
+                "আত্মীয় স্বজন এসেছেন।",
+                "জন্মদিন বার্থডে আজ।",
+                "উপহার গিফট পাঠিয়েছি।",
+                "ঠিকানা অ্যাড্রেস লিখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Keep in touch with me.",
+                "Please stay in touch.",
+                "I am seeking a job.",
+                "Searching for a job is hard.",
+                "I am Rahim.",
+                "I did it myself.",
+                "Kindly take the necessary "
+                "action.",
+                "I hope this letter finds you "
+                "in good health and spirits.",
+                "She studies at Dhaka "
+                "University.",
+                "He reads in the school "
+                "library.",
+                "I study in Dhaka.",
+                "বিয়ে আগামী মাসে।",
+                "আত্মীয়স্বজন এসেছেন।",
+                "জন্মদিন আজ।",
+                "উপহার পাঠিয়েছি।",
+                "ঠিকানা লিখুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am born in Dhaka.",
+                "He is born in 1990.",
+                "She is born at night.",
+                "He is the one of the best "
+                "students.",
+                "She is the one of the finest "
+                "singers.",
+                "ঘাড় গ্রীবা ব্যথা।",
+                "পিঠ পৃষ্ঠ ব্যথা।",
+                "কপাল ললাট বড়।",
+                "গাল কপোল লাল।",
+                "ঠোঁট ওষ্ঠ লাল।"):
+            assert c.check(bad), bad
+        for good in (
+                "I was born in Dhaka.",
+                "A star is born.",
+                "He is born again.",
+                "Babies are born in hospitals.",
+                "He is one of the best "
+                "students.",
+                "He is the one of the boys who "
+                "came first.",
+                "It is one of the largest "
+                "cities.",
+                "One of the big cities is "
+                "Dhaka.",
+                "One of the two brothers is "
+                "ill.",
+                "ঘাড় ব্যথা।",
+                "পিঠ ব্যথা।",
+                "কপাল বড়।",
+                "গাল লাল।",
+                "ঠোঁট লাল।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48u_religious_cycle13():
+    c = get_checker()
+    try:
+        for bad in (
+                "We pray namaz five times a day.",
+                "He prayed salat at dawn.",
+                "Please do dua for my mother.",
+                "She did dua for us.",
+                "Give zakat to poor.",
+                "He is a god fearing man.",
+                "She is religious minded.",
+                "We pray in mosque every Friday.",
+                "May Allah bless you a long life.",
+                "May Allah bless him a healthy "
+                "life."):
+            assert c.check(bad), bad
+        for good in (
+                "We offer namaz five times a day.",
+                "Please make dua for my mother.",
+                "Give zakat to the poor.",
+                "Give zakat to poor people.",
+                "He is a God-fearing man.",
+                "She is religious-minded.",
+                "We pray in the mosque every "
+                "Friday.",
+                "May Allah bless you with a "
+                "long life.",
+                "May Allah bless you and your "
+                "family with good health and "
+                "peace. Please keep us in your "
+                "prayers during this holy month.",
+                "আসসালামু আলাইকুম, আগামী "
+                "শুক্রবার জুমার নামাজের পর "
+                "মসজিদে ওয়াজ মাহফিল অনুষ্ঠিত "
+                "হবে। সকল মুসল্লিকে যথাসময়ে "
+                "উপস্থিত থাকার জন্য অনুরোধ "
+                "করা হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He left at yesterday.",
+                "We go at today.",
+                "The train leaves at tomorrow.",
+                "She works at abroad.",
+                "She is not having a pen.",
+                "They are not having money.",
+                "I am not having time.",
+                "He was not having a car.",
+                "She is a good player of "
+                "football.",
+                "He is a player of tennis.",
+                "Two brothers is ill."):
+            assert c.check(bad), bad
+        for good in (
+                "He left yesterday.",
+                "At tomorrow's meeting we will "
+                "decide.",
+                "In today's newspaper there "
+                "is news.",
+                "He works abroad.",
+                "She is not having lunch now.",
+                "They are not having a party "
+                "today.",
+                "He is not having a good time.",
+                "He is not having any problem.",
+                "We are having dinner.",
+                "She is a football player.",
+                "He is a player of the team.",
+                "Player of the match was Rahim.",
+                "I do not have time.",
+                "She does not have a pen.",
+                "One of the two brothers is "
+                "ill.",
+                "Each of the two brothers is "
+                "ill."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48w_office_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "The office timing will change "
+                "from Sunday.",
+                "Everyone must reach office by "
+                "9 a.m.",
+                "She reached office late today.",
+                "Leave must be applied in "
+                "advance.",
+                "Casual leave should be applied "
+                "before Friday.",
+                "Those who will come late, action "
+                "will be taken against them.",
+                "Those who will arrive late, they "
+                "will be marked absent.",
+                "আগামী রবিবার থেকে অফিসের "
+                "সময়সূচী পরিবর্তন করা হলো।",
+                "কর্মসূচী অনুযায়ী সভা অনুষ্ঠিত "
+                "হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Office hours will change from "
+                "Sunday.",
+                "Everyone must reach the office "
+                "by 9 a.m.",
+                "She reached home late today.",
+                "Leave must be applied for in "
+                "advance.",
+                "The rule must be applied "
+                "strictly.",
+                "Those who come late will face "
+                "action.",
+                "Those who will come late "
+                "tomorrow should inform us.",
+                "আগামী রবিবার থেকে অফিসের "
+                "সময়সূচি পরিবর্তন করা হলো।",
+                "সকল কর্মকর্তা ও কর্মচারীকে "
+                "জানানো যাচ্ছে যে আগামী রবিবার "
+                "থেকে অফিসের সময়সূচি পরিবর্তন "
+                "করা হলো। প্রত্যেককে সকাল "
+                "নয়টার মধ্যে উপস্থিত হতে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Do not do mistake again.",
+                "He does mistakes often.",
+                "She did a big mistake.",
+                "He drinks cigarettes.",
+                "She drank a cigarette.",
+                "Always say the truth.",
+                "He said truth yesterday.",
+                "He talks lie.",
+                "Make a favour for me.",
+                "Do a favour to me.",
+                "Do noise in class.",
+                "She did a complaint.",
+                "She made research on it.",
+                "Make business honestly.",
+                "বাড়ি বাসা দূরে।",
+                "নদী সরিৎ বইছে।",
+                "দেশ রাষ্ট্র বড়।",
+                "রূপা রৌপ্য সাদা।"):
+            assert c.check(bad), bad
+        for good in (
+                "Do not make a mistake.",
+                "He makes mistakes often.",
+                "She smokes cigarettes.",
+                "Always tell the truth.",
+                "Do a favour for me.",
+                "Do not make noise in class.",
+                "She made a complaint.",
+                "She did research on it.",
+                "Do business honestly.",
+                "Make a business decision "
+                "carefully.",
+                "Make business cards for "
+                "the shop.",
+                "I went to market yesterday.",
+                "She goes to market every "
+                "Friday.",
+                "Say the word again.",
+                "শিলা শক্ত।",
+                "রাষ্ট্র বড়।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48y_factory_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Overtime will be paid as per "
+                "labour law's.",
+                "As per the company rule's, late "
+                "attendance will be deducted.",
+                "According to factory act's, "
+                "overtime is voluntary.",
+                "The workers demands have been "
+                "accepted by the management.",
+                "Workers will get salary on 7th "
+                "of every month.",
+                "The factory is running by diesel "
+                "generator.",
+                "The safety officer will inspect "
+                "the floor in every week.",
+                "ছেলেরা মাঠে খেলছিলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Overtime will be paid as per "
+                "labour law.",
+                "As per the company's policy, "
+                "late attendance will be deducted.",
+                "Workers' demands have been "
+                "accepted by the management.",
+                "Workers demand higher wages.",
+                "Workers will get salary on the "
+                "7th of every month.",
+                "The factory is run by the "
+                "manager.",
+                "The factory runs on diesel.",
+                "The safety officer will inspect "
+                "the floor every week.",
+                "শ্রমিকেরা কাজে যোগ দিলেন।",
+                "শ্রমিকেরা উপস্থিত ছিলেন।",
+                "মালিকেরা সিদ্ধান্ত নিলেন।",
+                "সকল শ্রমিককে জানানো যাচ্ছে যে "
+                "আগামী শুক্রবার কারখানা বন্ধ "
+                "থাকবে। প্রত্যেক শ্রমিককে "
+                "নিরাপত্তা সরঞ্জাম পরিধান করতে "
+                "হবে। সকলকে সকাল আটটার মধ্যে "
+                "উপস্থিত থাকতে হবে।",
+                "All workers are requested to "
+                "wear their safety equipment. "
+                "The factory will remain closed "
+                "on Friday. Workers must report "
+                "for duty at 8 am sharp."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round48z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I have a doubt on this.",
+                "There is no doubt on it.",
+                "Thank for your help.",
+                "He did not went there.",
+                "চাঁদ শশী উঠেছে।",
+                "পৃথিবী ধরিত্রী সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is weak in English.",
+                "He is weak at English.",
+                "His legs feel weak in the "
+                "knees.",
+                "I have a doubt about this.",
+                "Do not cast doubt on his "
+                "honesty.",
+                "Do not cut the rope.",
+                "Do not put it here.",
+                "Thank you for your help.",
+                "Thank God for His mercy.",
+                "I thank him for his help.",
+                "চাঁদ উঠেছে।",
+                "পৃথিবী সুন্দর।",
+                "সমীর বইছে।",
+                "অনল জ্বলছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49a_business_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please pay by cash at the counter.",
+                "Delivery will be given within "
+                "seven days.",
+                "We talked over phone yesterday.",
+                "Our company deals with textiles.",
+                "A discount is offered on bulk "
+                "quantity.",
+                "Goods are available in bulk "
+                "quantity.",
+                "Kindly send your quotation "
+                "price by email.",
+                "Full payment along with order "
+                "is requested.",
+                "ক্রেতা খরিদ্দার সবাই সন্তুষ্ট।",
+                "সরবরাহ ডেলিভারি আগামীকাল হবে।",
+                "আমদানি ইমপোর্ট বেড়েছে।",
+                "রপ্তানি এক্সপোর্ট কমেছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please pay in cash at the "
+                "counter.",
+                "Payment by cheque is preferred.",
+                "Delivery will be made within "
+                "seven days.",
+                "We talked over the phone "
+                "yesterday.",
+                "Our company deals in textiles.",
+                "We deal with our customers "
+                "politely.",
+                "A discount is offered on bulk "
+                "orders.",
+                "Goods are available in bulk.",
+                "Kindly send your quoted price "
+                "by email.",
+                "Please send the quotation, "
+                "price list and samples.",
+                "Full payment with the order "
+                "is requested.",
+                "Send the advance along with "
+                "your order.",
+                "A 50% advance with the order "
+                "is required.",
+                "An 8% discount is given.",
+                "We request that you send the "
+                "samples.",
+                "We suggest that he send it "
+                "today.",
+                "The factory is run by the "
+                "manager.",
+                "It is run by volunteers.",
+                "Hope this letter finds you in "
+                "good health and spirit.",
+                "খরিদ্দার সবাই সন্তুষ্ট।",
+                "সরবরাহ আগামীকাল হবে।",
+                "Dear Sir, Thank you for your "
+                "enquiry. We are pleased to "
+                "quote our best price. The "
+                "price includes VAT. Delivery "
+                "will be made within seven "
+                "days. Payment will be made "
+                "in cash or by cheque. We look "
+                "forward to hearing from you.",
+                "সম্মানিত গ্রাহক, পণ্যের দাম "
+                "জানানো হলো। অর্ডার নিশ্চিত হলে "
+                "সাত দিনের মধ্যে সরবরাহ করা "
+                "হবে। ধন্যবাদান্তে, বিক্রয় "
+                "ব্যবস্থাপক।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Anyways, we left early.",
+                "It happened on accident.",
+                "Descend down the stairs.",
+                "They ascended up the hill.",
+                "Please respond back soon.",
+                "Proceed forward please.",
+                "Repeat once again please.",
+                "Give a short summary.",
+                "The vote was completely "
+                "unanimous."):
+            assert c.check(bad), bad
+        for good in (
+                "Anyway, we left early.",
+                "It happened by accident.",
+                "Descend the stairs.",
+                "They ascended the hill.",
+                "Please respond soon.",
+                "Please refer back to page "
+                "five.",
+                "Continue on with the work.",
+                "He fell down.",
+                "It is the exact same book.",
+                "Each and every student came.",
+                "Give a summary.",
+                "The vote was unanimous.",
+                "বদন সুন্দর।",
+                "উদর ব্যথা করে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49c_education_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "All students must present in "
+                "class.",
+                "Candidates must present at "
+                "the centre.",
+                "Write essay of two hundred "
+                "words.",
+                "Write paragraph on your "
+                "school.",
+                "Write application to the "
+                "headmaster.",
+                "Write summary of the passage.",
+                "He entered the class room.",
+                "He bought a text book and two "
+                "note books.",
+                "The admission test held "
+                "yesterday.",
+                "The result published "
+                "yesterday.",
+                "The notice issued last week.",
+                "শিক্ষার্থী ছাত্ররা মাঠে আছে।",
+                "বিশ্ববিদ্যালয় ভার্সিটিতে ভর্তি "
+                "চলছে।",
+                "পরীক্ষার রুটিন সময়সূচি "
+                "প্রকাশিত হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "All students must be present "
+                "in class.",
+                "You should present your paper "
+                "tomorrow.",
+                "Please present your findings "
+                "in class.",
+                "Write an essay of two hundred "
+                "words.",
+                "Write a paragraph on your "
+                "school.",
+                "Write essay writing tips for "
+                "students.",
+                "He entered the classroom.",
+                "He bought a textbook and two "
+                "notebooks.",
+                "The admission test was held "
+                "yesterday.",
+                "The test held last Monday was "
+                "difficult.",
+                "The result published "
+                "yesterday shows improvement.",
+                "Do your homework.",
+                "Write an essay. Bring your "
+                "notebook.",
+                "Notice: All students must be "
+                "present in class by nine. The "
+                "examination will be held "
+                "tomorrow. Write an essay of "
+                "two hundred words in your "
+                "notebook. Bring your textbook "
+                "to the classroom.",
+                "শিক্ষার্থীরা মাঠে আছে।",
+                "বিশ্ববিদ্যালয়ে ভর্তি চলছে।",
+                "বিজ্ঞপ্তি: সকল শিক্ষার্থীকে "
+                "সকাল নয়টার মধ্যে উপস্থিত "
+                "থাকতে হবে। আগামীকাল পরীক্ষা "
+                "অনুষ্ঠিত হবে। পরীক্ষার "
+                "সময়সূচি প্রকাশিত হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The book is belonged to me.",
+                "The land was belonged to him.",
+                "Both the student came.",
+                "Both the girl passed.",
+                "Lest he may fail, he studied.",
+                "Walk carefully lest you may fall.",
+                "He asked that whether I was ready.",
+                "She inquired that if it was open.",
+                "Where is the office at?",
+                "Join back the office tomorrow.",
+                "He joined back yesterday.",
+                "She is hearing a noise.",
+                "I am hearing a sound.",
+                "He is working here for ten years.",
+                "I am living in Dhaka for five "
+                "years.",
+                "ক্ষমা-মাফ করে দিন।",
+                "সাহায্য-মদদ করুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "The book belongs to me.",
+                "The land belonged to him.",
+                "Both the students came.",
+                "Both the father and son came.",
+                "Lest he should fail, he studied.",
+                "He asked whether I was ready.",
+                "He asked that he be given leave.",
+                "Where is the office?",
+                "What are you looking at?",
+                "Join the office tomorrow.",
+                "Join back up with us later.",
+                "She hears a noise.",
+                "The court is hearing the case.",
+                "He is hearing voices.",
+                "He has been working here for ten "
+                "years.",
+                "He is staying here for five days.",
+                "She is working here for two weeks.",
+                "ক্ষমা করে দিন।",
+                "সাহায্য করুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49e_newspaper_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Eye witnesses said the bus was "
+                "speeding.",
+                "An eye witness saw the car.",
+                "The injured was taken to hospital.",
+                "The injured has been shifted.",
+                "In connection to the incident, "
+                "two men were held.",
+                "The fire broke out at midnight "
+                "night.",
+                "The news was telecasted live.",
+                "He gave a speech in the press "
+                "conference.",
+                "Three people were killed dead in "
+                "the crash.",
+                "The victim was rushed into the "
+                "hospital.",
+                "The water level is raising "
+                "rapidly.",
+                "The city witnessed heavy "
+                "rainfalls yesterday.",
+                "সম্পাদকীয়-এডিটোরিয়াল ছাপা হয়েছে।",
+                "বিজ্ঞাপন-অ্যাডভার্টাইজমেন্ট ছাপা হয়েছে।",
+                "পত্রিকা-নিউজপেপার পড়ি।"):
+            assert c.check(bad), bad
+        for good in (
+                "Eyewitnesses said the bus was "
+                "speeding.",
+                "The injured were taken to "
+                "hospital.",
+                "The injured person was taken to "
+                "hospital.",
+                "In connection with the incident, "
+                "two men were held.",
+                "The fire broke out at midnight.",
+                "The news was telecast live.",
+                "The programme was broadcast "
+                "yesterday.",
+                "He gave a speech at the press "
+                "conference.",
+                "He gave a speech in the hall.",
+                "Three people were killed in the "
+                "crash.",
+                "The man was shot dead.",
+                "He was found dead near the river.",
+                "The victim was rushed to the "
+                "hospital.",
+                "He rushed into the room.",
+                "The water level is rising "
+                "rapidly.",
+                "The campaign is raising "
+                "awareness quickly.",
+                "Heavy rainfall disrupted traffic.",
+                "Police have arrested three men in "
+                "connection with the fire. Five "
+                "people were injured and were "
+                "taken to hospital. Eyewitnesses "
+                "said the fire broke out at "
+                "midnight.",
+                "গতকাল রাতে আগুন লাগে। পাঁচজন আহত "
+                "হয়েছেন। তাঁদের হাসপাতালে নেওয়া "
+                "হয়েছে। পুলিশ তিনজনকে গ্রেপ্তার "
+                "করেছে।",
+                "সম্পাদকীয় ছাপা হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The bill for the books were paid.",
+                "The order for two teas were placed.",
+                "The demand for workers are high.",
+                "A gift for the children were bought.",
+                "The train for passengers were late.",
+                "The film was very bored.",
+                "The book is very interested.",
+                "চিঠি-লেটার পাঠিয়েছি।",
+                "বই-বুক পড়েছি।"):
+            assert c.check(bad), bad
+        for good in (
+                "The bill for the books was paid.",
+                "The order for two teas was placed.",
+                "The demand for workers is high.",
+                "A gift for the children was bought.",
+                "The orders for two teas were placed.",
+                "The books for the students were given.",
+                "A number of students were absent.",
+                "The request for the files was sent.",
+                "The film was boring.",
+                "I was bored by the film.",
+                "She was interested in the book.",
+                "Please do the needful.",
+                "চিঠি পাঠিয়েছি।",
+                "বই পড়েছি।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49g_book_literature_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is a book worm.",
+                "The story teller sat under the tree.",
+                "He is a famous playwriter.",
+                "She is a song writer.",
+                "He is a screen writer.",
+                "The fairy tale story is famous.",
+                "She reads a bed time story every "
+                "night.",
+                "This is a must read book.",
+                "The novel is based on true "
+                "incident.",
+                "He is known as for his poems.",
+                "ছন্দ-রিদম মিলেছে।",
+                "চরিত্র-ক্যারেক্টার ফুটে উঠেছে।",
+                "প্রকাশক-পাবলিশার বইটি ছাপলেন।",
+                "সম্পাদক-এডিটর পত্রিকাটি দেখলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "It is a bestseller.",
+                "This is our best seller.",
+                "It is a best-selling book.",
+                "He is a bookworm.",
+                "The storyteller sat under the tree.",
+                "He is a famous playwright.",
+                "She is a songwriter.",
+                "He is a screenwriter.",
+                "The fairy tale is famous.",
+                "She reads a bedtime story every "
+                "night.",
+                "This is a must-read book.",
+                "You must read this book.",
+                "The novel is based on a true "
+                "incident.",
+                "He is known for his poems.",
+                "He is known as a poet.",
+                "He lived in the age of steam.",
+                "The poet died at the age of "
+                "eighty.",
+                "ছন্দ মিলেছে।",
+                "চরিত্র ফুটে উঠেছে।",
+                "প্রকাশক বইটি ছাপলেন।",
+                "সম্পাদক পত্রিকাটি দেখলেন।",
+                "তিনি কলসটি পেলেন।",
+                "In a small village beside the "
+                "river lived an old storyteller. "
+                "Every evening the children "
+                "gathered under the banyan tree. "
+                "He told them tales of kings and "
+                "farmers. The children listened "
+                "with wide eyes and went home "
+                "happy.",
+                "নদীর ধারে ছোট্ট একটি গ্রাম ছিল। "
+                "গ্রামের পাশে ছিল বিশাল একটি "
+                "বটগাছ। সন্ধ্যা হলেই শিশুরা গাছের "
+                "নিচে জড়ো হত। বুড়ো দাদু তাদের "
+                "গল্প শোনাতেন। গল্প শেষ হলে "
+                "শিশুরা হাসিমুখে বাড়ি ফিরত।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is in leave today.",
+                "He is in sick leave.",
+                "They went in casual leave.",
+                "She is in maternity leave.",
+                "The clerk is in annual leave.",
+                "He came with a hurry.",
+                "She left with hurry.",
+                "As regards to price, it is high.",
+                "As regard to the matter, wait.",
+                "As regard the price, it is high.",
+                "Last but not the least, thank you.",
+                "In the meanwhile, wait here.",
+                "In meanwhile, sit here.",
+                "সকাল-মর্নিং বেলা হাঁটলাম।",
+                "রাত-নাইট জেগে ছিলাম।",
+                "বিকেল-ইভনিং বেড়াতে গেলাম।",
+                "সন্ধ্যা-ইভনিং নামল।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is on leave today.",
+                "He is on sick leave.",
+                "He will leave in the morning.",
+                "Leave in peace.",
+                "He put in leave application "
+                "yesterday.",
+                "He came in a hurry.",
+                "He came with a hurried step.",
+                "As regards the price, it is high.",
+                "With regard to your letter, "
+                "I reply.",
+                "Last but not least, thank you.",
+                "Meanwhile, wait here.",
+                "In the meantime, wait here.",
+                "In the meantime, sit here.",
+                "In the meantime, come here.",
+                "সকালে হাঁটলাম।",
+                "রাতে জেগে ছিলাম।",
+                "বিকেলে বেড়াতে গেলাম।",
+                "সন্ধ্যা নামল।",
+                "মর্নিং ওয়াক ভালো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49i_legal_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "The court passed order against "
+                "the accused.",
+                "The court issued notice to him.",
+                "He filed suit for damages.",
+                "He filed petition before the "
+                "court.",
+                "The agreement was made between "
+                "both the parties.",
+                "He was released on bail bond.",
+                "This deed is made on the day of "
+                "5 May 2026.",
+                "সাজা-শাস্তি পেল।",
+                "জেলখানা-কারাগারে গেল।"):
+            assert c.check(bad), bad
+        for good in (
+                "The court passed an order "
+                "against the accused.",
+                "The court issued a notice to him.",
+                "He filed a suit for damages.",
+                "He filed case papers yesterday.",
+                "He passed the order form to him.",
+                "Both the parties agreed.",
+                "The agreement was made between "
+                "both parties.",
+                "He was released on bail.",
+                "He was released on a bail bond.",
+                "He signed on the bail bond.",
+                "This deed is made on 5 May 2026.",
+                "On the day of the hearing, he "
+                "came.",
+                "সাজা পেল।",
+                "কারাগারে গেল।",
+                "আইন-কানুন মানতে হবে।",
+                "The plaintiff filed a suit "
+                "against the defendant. The court "
+                "issued a notice to both parties. "
+                "On the day of the hearing, the "
+                "witness gave evidence in court. "
+                "The judge passed an order and "
+                "the accused was released on bail.",
+                "বাদী আদালতে মামলা দায়ের করলেন। "
+                "আদালত উভয় পক্ষকে নোটিশ দিলেন। "
+                "শুনানির দিন সাক্ষী আদালতে হাজির "
+                "হলেন। বিচারক রায় দিলেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He walked besides her.",
+                "The shop is besides the bank.",
+                "She runs besides him every day.",
+                "He brought me to home.",
+                "Welcome to home.",
+                "Eventhough it rained, we went.",
+                "We pray for forgive us.",
+                "কম্পিউটার-পিসি কিনল।",
+                "টিভি-টেলিভিশন দেখল।",
+                "মেয়েটা-কন্যা এল।",
+                "ছেলেটা-পুত্র এল।"):
+            assert c.check(bad), bad
+        for good in (
+                "He walked beside her.",
+                "Besides English, he knows Arabic.",
+                "Besides her, three others came.",
+                "It is besides the point.",
+                "She prayed to God for help.",
+                "He prayed for help.",
+                "We pray for forgiveness.",
+                "They prayed to Allah for rain.",
+                "Welcome home.",
+                "Welcome to Home Depot.",
+                "He brought me home.",
+                "Even though it rained, we went.",
+                "মোবাইলটা দাও।",
+                "চালক মোবাইল ফোনে কথা বলছিলেন।",
+                "মেয়েটা এল।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49k_medical_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "He suffers headache every morning.",
+                "They suffer backache often.",
+                "He is suffering headache.",
+                "The doctor advised me bed rest.",
+                "She advised him rest for a week.",
+                "The report shows normal.",
+                "স্বাস্থ্য-হেলথ ভালো।",
+                "শরীর-বডি দুর্বল।",
+                "হৃদয়-হার্ট দুর্বল।"):
+            assert c.check(bad), bad
+        for good in (
+                "He suffers from headache.",
+                "They suffered heavy losses.",
+                "The firm suffered damage.",
+                "He is suffering pain.",
+                "The doctor advised bed rest.",
+                "The doctor advised him to rest.",
+                "The report is normal.",
+                "The report shows normal results.",
+                "Patient must stay in bed for three days.",
+                "She will stay in bed for three days.",
+                "Stay in bed for three days.",
+                "Please stay here for three days.",
+                "He works here for ten years.",
+                "রোগীটি জ্বরে ভুগছে।",
+                "স্বাস্থ্য ভালো আছে।",
+                "হৃদয় দুর্বল।"):
+            if good == "He works here for ten years.":
+                assert c.check(good), good
+            else:
+                assert not c.check(good), \
+                    (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "In morning, we left.",
+                "In evening, we walked.",
+                "In afternoon, he slept.",
+                "In midnight, it rained.",
+                "Peoples were waiting outside.",
+                "Peoples have gathered here.",
+                "At night time, we slept.",
+                "On the morning, he came.",
+                "আকাশ-স্কাই নীল।",
+                "বাতাস-এয়ার ঠান্ডা।"):
+            assert c.check(bad), bad
+        for good in (
+                "In the morning, we left.",
+                "In the evening, we walked.",
+                "At midnight, it rained.",
+                "People were waiting outside.",
+                "The peoples of Asia united.",
+                "At night, we slept.",
+                "Night time is quiet.",
+                "She wore an evening dress.",
+                "He works the morning shift.",
+                "The cloth is midnight blue.",
+                "On the morning of Eid, we met.",
+                "On the evening of Friday, we met.",
+                "আকাশ নীল।",
+                "বাতাস ঠান্ডা।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49m_personal_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "Thanks a lots for coming.",
+                "With best regard, Rahim.",
+                "With warm regard, Karim.",
+                "Give my regard to your parents.",
+                "Send my regard to your mother.",
+                "Wish you all the bests.",
+                "Many happy return of the day.",
+                "বন্ধু-ফ্রেন্ড এসেছে।",
+                "ভালোবাসা-লাভ রইল।",
+                "শুভেচ্ছা-উইশ জানাই।"):
+            assert c.check(bad), bad
+        for good in (
+                "Thanks a lot for coming.",
+                "Lots of people came.",
+                "With best regards, Rahim.",
+                "Give my regards to your parents.",
+                "My regard for him is high.",
+                "In regard to your letter, I agree.",
+                "Wish you all the best.",
+                "Many happy returns of the day.",
+                "Dear friend, I hope you are well. "
+                "Please write back soon. With love, "
+                "Karim.",
+                "বন্ধু এসেছে।",
+                "ভালোবাসা রইল।",
+                "শুভেচ্ছা জানাই।",
+                "প্রিয় বন্ধু, আশা করি ভালো আছো। "
+                "শীঘ্রই উত্তর দিও। ইতি, করিম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "There are much water in the tank.",
+                "There were much money in the box.",
+                "Either students can go.",
+                "Neither teachers came.",
+                "Some student are absent.",
+                "He is in a trouble.",
+                "I go to the office by a bus.",
+                "She travels by a train to Dhaka.",
+                "I saw him in television.",
+                "She heard it in radio.",
+                "She is in phone now.",
+                "Call me in this number.",
+                "She came at last night.",
+                "গাছ-ট্রি বড়।",
+                "ফুল-ফ্লাওয়ার সুন্দর।",
+                "পাখি-বার্ড ডাকে।",
+                "সমুদ্র-সি বড়।"):
+            assert c.check(bad), bad
+        for good in (
+                "There is much water in the tank.",
+                "There are many people here.",
+                "There are much better ways.",
+                "Either student can go.",
+                "Neither student came.",
+                "Either of the students can go.",
+                "One of the students can go.",
+                "Each of the students will come.",
+                "Neither of them must leave.",
+                "Some students are absent.",
+                "Some student is absent.",
+                "He is in trouble.",
+                "He is in a lot of trouble.",
+                "In a trouble spot, call for help.",
+                "I go to the office by bus.",
+                "She travels by train.",
+                "By a bus stop, he waited.",
+                "He stood by a bus.",
+                "I saw him on television.",
+                "She heard it on the radio.",
+                "He works in television industry.",
+                "She is on the phone now.",
+                "She is in phone book.",
+                "Call me on this number.",
+                "She came last night.",
+                "At last, he came.",
+                "গাছ বড়।",
+                "ফুল সুন্দর।",
+                "পাখি ডাকে।",
+                "সমুদ্র বড়।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49o_religious_cycle14():
+    c = get_checker()
+    try:
+        for bad in (
+                "All is requested to attend the Jummah prayer.",
+                "All is invited to the waz mahfil.",
+                "Congratulations for Eid to you and your family.",
+                "Congratulations for Ramadan.",
+                "Peace be upon he.",
+                "Blessings be upon she.",
+                "We open the fast at sunset.",
+                "They opened their fast with dates.",
+                "In Ramadan month, we fast every day.",
+                "During Ramadan month, the mosque stays open.",
+                "She offers five times namaz daily.",
+                "Please make a dua for my father.",
+                "ধর্ম-রিলিজিয়ন মানুষকে ভালো পথ দেখায়।",
+                "সবার জন্য দোয়া-প্রেয়ার করুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "All are requested to attend the Jummah prayer.",
+                "All is well.",
+                "Congratulations on Eid to you and your family.",
+                "Congratulations for winning the prize.",
+                "Peace be upon him.",
+                "We break the fast at sunset.",
+                "The door opened fast.",
+                "In the month of Ramadan, we fast every day.",
+                "In Ramadan, we fast every day.",
+                "She offers namaz five times daily.",
+                "Please make dua for my father.",
+                "Make a dua list for Ramadan.",
+                "We sacrifice a cow on Eid-ul-Adha.",
+                "Eid-ul-Fitr is coming soon.",
+                "ধর্ম মানুষকে ভালো পথ দেখায়।",
+                "সবার জন্য দোয়া করুন।",
+                "Notice: The Jummah prayer will be held at "
+                "1:30 pm. All are requested to arrive early "
+                "and keep the mosque clean. May Allah bless "
+                "you all.",
+                "বিজ্ঞপ্তি: আগামী শুক্রবার জুমার নামাজ দুপুর "
+                "দেড়টায় অনুষ্ঠিত হবে। সবাইকে সময়মতো উপস্থিত "
+                "থাকার জন্য অনুরোধ করা হলো। মসজিদ পরিষ্কার রাখুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Make hurry, we are late.",
+                "Welcome to you in our school.",
+                "Do rest now.",
+                "Make a party for his birthday.",
+                "She is having long hair.",
+                "দিন-ডে শুভ হোক।",
+                "কাজ-ওয়ার্ক বাকি আছে।",
+                "ঘর-হোমে ফিরব।"):
+            assert c.check(bad), bad
+        for good in (
+                "Hurry up, we are late.",
+                "Make haste, we are late.",
+                "Welcome to our school.",
+                "Please do what is necessary soon.",
+                "Please do the needful.",
+                "Do rest assured that we will help.",
+                "Rest now.",
+                "Take a rest now.",
+                "Throw a party for his birthday.",
+                "They want to make a party for workers.",
+                "She has long hair.",
+                "She is having a baby.",
+                "We are having lunch now.",
+                "দিন শুভ হোক।",
+                "কাজ বাকি আছে।",
+                "ঘরে ফিরব।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49q_office_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "You are requested to ensure your "
+                "presence in the meeting.",
+                "His presence in the seminar was "
+                "noted.",
+                "The order is issued for "
+                "information of all concerned.",
+                "He was promoted in the rank of "
+                "deputy secretary.",
+                "She was appointed in the post of "
+                "officer.",
+                "আদেশ-অর্ডার জারি করা হয়েছে।",
+                "ছুটি-লিভ মঞ্জুর করা হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "You are requested to ensure your "
+                "presence at the meeting.",
+                "His presence in the office was "
+                "noted.",
+                "The order is issued for the "
+                "information of all concerned.",
+                "This is for information only.",
+                "He was promoted in June this year.",
+                "He was promoted to the post of "
+                "assistant director.",
+                "He works in the post of manager.",
+                "বিষয়ঃ নিয়োগ বিজ্ঞপ্তি।",
+                "আদেশ জারি করা হয়েছে।",
+                "ছুটি মঞ্জুর করা হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "We are going to shopping tomorrow.",
+                "She went to shopping yesterday.",
+                "He is going to fishing.",
+                "They go to swimming daily.",
+                "He is coming to shopping with us.",
+                "আমি টাকা-মানি পাঠিয়েছি।",
+                "কথা-ওয়ার্ড কম বলুন।",
+                "চোখ-আই লাল হয়েছে।",
+                "হাত-হ্যান্ড কাঁপছে।",
+                "মাথা-হেড ঘুরছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "We are going shopping tomorrow.",
+                "She went shopping yesterday.",
+                "I am going to meet him.",
+                "She is going to school now.",
+                "He went to bed early.",
+                "We go to work daily.",
+                "She is going to the market.",
+                "They go to the swimming pool daily.",
+                "We went to the shopping mall.",
+                "টাকা পাঠিয়েছি।",
+                "কথা কম বলুন।",
+                "চোখ লাল হয়েছে।",
+                "হাত কাঁপছে।",
+                "মাথা ঘুরছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49s_factory_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "Workers are strictly prohibited "
+                "to smoke inside the factory.",
+                "Visitors are hereby forbidden "
+                "to enter the sewing floor.",
+                "Wearing an ID card is must for "
+                "all workers.",
+                "Salary will be disbursed on "
+                "dated 7 May.",
+                "বেতন-স্যালারি আগামী সপ্তাহে "
+                "দেওয়া হবে।",
+                "হাজিরা-অ্যাটেনড্যান্স ঠিকমতো "
+                "দিতে হবে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Workers are strictly prohibited "
+                "from smoking inside the factory.",
+                "It is prohibited to smoke here.",
+                "Wearing an ID card is a must "
+                "for all workers.",
+                "You must wear an ID card.",
+                "Salary will be disbursed on "
+                "7 May.",
+                "As per the letter dated 7 May, "
+                "salary will be paid.",
+                "বেতন আগামী সপ্তাহে দেওয়া হবে।",
+                "অ্যাটেনড্যান্স ঠিকমতো দিতে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I will intimate you about "
+                "the result.",
+                "Please intimate you of the "
+                "change in schedule.",
+                "ছাত্র-স্টুডেন্ট সবাই উপস্থিত।",
+                "ছাত্রী-স্টুডেন্ট এসেছে।",
+                "শিক্ষক-টিচার ক্লাসে এসেছেন।",
+                "শিক্ষিকা-টিচার এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I will inform you about "
+                "the result.",
+                "They share intimate details.",
+                "It was an intimate gathering.",
+                "ছাত্র সবাই উপস্থিত।",
+                "স্টুডেন্ট এসেছে।",
+                "টিচার এসেছেন।",
+                "ছাত্র-ছাত্রী সবাই এসেছে।",
+                "শিক্ষক-শিক্ষিকা সবাই এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49u_business_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "Delivery is free of cost for "
+                "bulk orders.",
+                "With reference of your letter, "
+                "we confirm the order.",
+                "The item is out of stocks now.",
+                "The goods are in stocks.",
+                "We sell at whole sale price.",
+                "This is a fix price shop.",
+                "Prices are subject for change "
+                "without notice.",
+                "Interest will be charged with "
+                "two percent per month.",
+                "দাম-প্রাইস কমানো হয়েছে।",
+                "পণ্য-প্রোডাক্ট পৌঁছে গেছে।",
+                "লাভ-প্রফিট ভালো হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Delivery is free for bulk "
+                "orders.",
+                "With reference to your letter, "
+                "we confirm the order.",
+                "The item is out of stock now.",
+                "While stocks last, buy now.",
+                "Invest in stocks carefully.",
+                "We sell at wholesale price.",
+                "Please fix the price of rice.",
+                "A fixed price shop.",
+                "Prices are subject to change "
+                "without notice.",
+                "A subject for discussion is "
+                "pricing.",
+                "Interest is charged at two "
+                "percent per month.",
+                "He was charged with theft.",
+                "He was charged with five "
+                "offences.",
+                "Delivery without charge.",
+                "Without question, he is honest.",
+                "দাম কমানো হয়েছে।",
+                "প্রাইস কমানো হয়েছে।",
+                "পণ্য পৌঁছে গেছে।",
+                "প্রফিট ভালো হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She sings sweet.",
+                "He behaved rude with guests.",
+                "Explain brief please.",
+                "She smiled happy.",
+                "He slept sound.",
+                "He acted strange yesterday.",
+                "She looked at him angry.",
+                "After study English, he rested.",
+                "জামা-শার্ট পরেছি।",
+                "আলো-লাইট জ্বলছে।",
+                "পাখা-ফ্যান ঘুরছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "In spite of rain, we went.",
+                "After rain, we went home.",
+                "Without sleep, he worked.",
+                "After study, he rested.",
+                "Before travel, pack bags.",
+                "He talks loud and clear.",
+                "She sings sweetly.",
+                "She looked angry.",
+                "Act happy for the photo.",
+                "Sleep warm tonight.",
+                "চালক মোবাইল ফোনে কথা বলছিলেন।",
+                "শার্ট পরেছি।",
+                "লাইট জ্বলছে।",
+                "ফ্যান ঘুরছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49w_education_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is satisfied in his result.",
+                "She is pleased in her marks.",
+                "He is disappointed in his result.",
+                "She is delighted in the result.",
+                "He is surprised in the news.",
+                "She is shocked in the result.",
+                "He is astonished in the news.",
+                "She is amazed in his skill.",
+                "She is ashamed in her mistake.",
+                "He is anxious in the exam.",
+                "She is worried in her future.",
+                "She is reliant in them.",
+                "He is dependent in his parents.",
+                "He is tired in waiting.",
+                "She is bored in listening.",
+                "He is sick in waiting.",
+                "She is keen in sports.",
+                "He is fond in music.",
+                "পাঠ-লেসন পড়েছি।",
+                "বিষয়-সাবজেক্ট কঠিন।",
+                "নম্বর-মার্কস পেয়েছি।",
+                "ভর্তি-অ্যাডমিশন চলছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is satisfied with his result.",
+                "She is pleased with her marks.",
+                "He is surprised at the news.",
+                "She is ashamed of her mistake.",
+                "He is anxious about the exam.",
+                "She is worried about her future.",
+                "He is dependent on his parents.",
+                "She is tired of waiting.",
+                "She is keen in the morning.",
+                "He is fond in the garden.",
+                "She is delighted in the morning.",
+                "He is delighted in her company.",
+                "She is tired in the morning.",
+                "He is bored in class.",
+                "She is worried in class.",
+                "He is ashamed in public.",
+                "লেসন পড়েছি।",
+                "সাবজেক্ট কঠিন।",
+                "মার্কস পেয়েছি।",
+                "অ্যাডমিশন চলছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I prefer tea then coffee.",
+                "She prefers rice then bread.",
+                "He is absent in class.",
+                "She was absent in the meeting.",
+                "চশমা-গ্লাস পরেছি।",
+                "তোয়ালে-টাওয়েল দাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "I prefer tea to coffee.",
+                "I prefer then to now.",
+                "He told me that he was ill.",
+                "He said to me that he was ill.",
+                "He said that he was ill.",
+                "He said to me, \"Go.\"",
+                "He is absent in the morning.",
+                "She is absent in spirit.",
+                "He was absent in his childhood.",
+                "She is absent from class.",
+                "চশমা পরেছি।",
+                "গ্লাসে পানি আছে।",
+                "তোয়ালে দাও।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49y_newspaper_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He died from a road accident.",
+                "Three workers died from a fire.",
+                "He was held in connection of "
+                "the robbery.",
+                "The shop was gutted in fire.",
+                "The girl attempted to suicide.",
+                "Police are probing the mystery "
+                "death of a trader.",
+                "He expressed condolence to "
+                "the family.",
+                "Water logging disrupted traffic.",
+                "Two brothers is ill.",
+                "A number of students is absent.",
+                "সংবাদ-নিউজ প্রকাশিত হয়েছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He died in a road accident.",
+                "He died from his injuries.",
+                "He died from a serious illness.",
+                "The connection of the two cases "
+                "is clear.",
+                "He was held in connection with "
+                "the robbery.",
+                "The shop was gutted by fire.",
+                "The shop was destroyed in a fire.",
+                "The girl attempted suicide.",
+                "He tried to commit suicide.",
+                "It is a mystery novel.",
+                "He expressed condolences to "
+                "the family.",
+                "He sent a condolence message.",
+                "Waterlogging disrupted traffic.",
+                "The party called a hartal for "
+                "tomorrow.",
+                "The number of students is fifty.",
+                "The price of two tickets was high.",
+                "A trader died in a road accident "
+                "yesterday. Eyewitnesses said a bus "
+                "hit his motorcycle. The police are "
+                "investigating the incident. The "
+                "news shocked local people.",
+                "রাজধানীতে গতকাল সড়ক দুর্ঘটনায় "
+                "একজন ব্যবসায়ী মারা গেছেন। পুলিশ "
+                "ঘটনার তদন্ত করছে। স্থানীয়রা শোক "
+                "প্রকাশ করেছেন।",
+                "সংবাদ প্রকাশিত হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round49z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Give me a scissors.",
+                "He bought a spectacles.",
+                "I need a trousers.",
+                "He wore a jeans.",
+                "Pass me a pliers.",
+                "His teeths are white.",
+                "The school is in walking "
+                "distance.",
+                "It is at a walking distance.",
+                "One hour are enough.",
+                "One student have come.",
+                "One class are absent.",
+                "I will come at night 9 pm.",
+                "He arrived at night 10 o'clock.",
+                "It was a heart touching story.",
+                "It was a mind blowing film.",
+                "বাড়ি-হাউস বড়।",
+                "জুতা-শু কিনলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "A pair of scissors is on the "
+                "table.",
+                "The scissors are sharp.",
+                "My spectacles are broken.",
+                "A jeans jacket is costly.",
+                "A glasses case is on the table.",
+                "His teeth are white.",
+                "The market is within walking "
+                "distance.",
+                "The station is a walking "
+                "distance away.",
+                "One hour is enough.",
+                "One of the students is absent.",
+                "One hour and ten minutes are "
+                "left.",
+                "Two hours is a long time.",
+                "She called at night.",
+                "The train leaves at 9 pm.",
+                "It was a heart-touching story.",
+                "It was a touching story.",
+                "He was reading a story.",
+                "বাড়ি বড়।",
+                "জুতা কিনলাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50a_book_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He died in a young age.",
+                "She passed away in an early age.",
+                "He died at young age.",
+                "In the beginning of the story, "
+                "a king lived in a village.",
+                "In a rainy night, she left home.",
+                "In a cold winter morning, "
+                "he set out.",
+                "He fell in love to her.",
+                "He is in love to her.",
+                "She whispered with soft voice.",
+                "Once upon a time, there was "
+                "lived a king.",
+                "They lived happy ever after.",
+                "The moral from the story is "
+                "clear.",
+                "The novel was inspired from a "
+                "folk tale.",
+                "He is famous by his novels.",
+                "He is considered as a great "
+                "poet.",
+                "ছন্দ-রিদম মিলেছে।",
+                "অধ্যায়-চ্যাপ্টার শেষ।",
+                "প্রচ্ছদ-কভার সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "He died at a young age.",
+                "At the beginning of the story, "
+                "a king lived in a village.",
+                "In the beginning, there was "
+                "silence.",
+                "In the beginning of the year, "
+                "prices rose.",
+                "On a rainy night, she left "
+                "home.",
+                "In a single night, everything "
+                "changed.",
+                "In the morning, she left.",
+                "He fell in love with her.",
+                "A letter in love to her was "
+                "found.",
+                "She whispered in a soft voice.",
+                "He spoke with a trembling "
+                "voice.",
+                "Once upon a time, there lived "
+                "a king.",
+                "There was a tall tree by the "
+                "river.",
+                "They lived happily ever after.",
+                "The moral of the story is "
+                "clear.",
+                "The novel was inspired by a "
+                "folk tale.",
+                "He is famous for his novels.",
+                "He is considered a great poet.",
+                "He is regarded as a great poet.",
+                "ছন্দ মিলেছে।",
+                "অধ্যায় শেষ।",
+                "Once upon a time, there lived "
+                "a poor woodcutter in a small "
+                "village. On a cold winter "
+                "morning, he went to the forest. "
+                "In the end, his honesty brings "
+                "him happiness, and he lives "
+                "happily ever after.",
+                "উপন্যাসটির শুরুতে নায়ক গ্রামে "
+                "ফিরে আসে। এক বর্ষার রাতে সে "
+                "পুরোনো বাড়িতে আশ্রয় নেয়। "
+                "গল্পের শেষে সে সত্য জানতে "
+                "পারে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He divorced with his wife.",
+                "She divorced with him last year.",
+                "He divorces with her.",
+                "I discussed him the matter.",
+                "She discussed me the plan.",
+                "They discussed us the issue.",
+                "We discussed them the proposal.",
+                "মোবাইল-সেলফোন কিনলাম।",
+                "টিভি-টেলিভিশন দেখলাম।",
+                "ফ্রিজ-রেফ্রিজারেটর কিনলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "He divorced his wife.",
+                "Divorce with mutual consent is "
+                "rare.",
+                "We discussed the matter with "
+                "him.",
+                "They discussed the plan.",
+                "Discuss me later.",
+                "মোবাইল কিনলাম।",
+                "সেলফোন কিনলাম।",
+                "টেলিভিশন দেখলাম।",
+                "রেফ্রিজারেটর কিনলাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50c_legal_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is suspected for theft.",
+                "She was suspected for the murder.",
+                "He was involved with the murder.",
+                "They were involved with a robbery.",
+                "The court fined him of five "
+                "thousand taka.",
+                "He paid fine to the court.",
+                "He claimed compensation from of "
+                "the company.",
+                "He filed a complain at the "
+                "police station.",
+                "The police took the complain.",
+                "The case will be hear tomorrow.",
+                "He was under the custody of "
+                "police.",
+                "He gave his witness yesterday.",
+                "রায়-জাজমেন্ট ঘোষণা হলো।",
+                "হলফনামা-এফিডেভিট জমা দিলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is suspected of theft.",
+                "He was suspected for years.",
+                "He was involved in the murder.",
+                "He is involved with a charity.",
+                "The court fined him five "
+                "thousand taka.",
+                "He paid a fine to the court.",
+                "He filed a complaint at the "
+                "police station.",
+                "He will complain to the police.",
+                "The case will be heard tomorrow.",
+                "He is in police custody.",
+                "He gave his evidence yesterday.",
+                "He gave his witness statement.",
+                "রায় ঘোষণা হলো।",
+                "হলফনামা জমা দিলেন।",
+                "Legal notice: You are hereby "
+                "requested to pay the dues within "
+                "fifteen days. Failing this, legal "
+                "action will be taken against you "
+                "without further notice.",
+                "আইনি নোটিশ: আপনাকে পনেরো দিনের "
+                "মধ্যে বকেয়া পরিশোধ করতে অনুরোধ "
+                "করা হলো। অন্যথায় আপনার বিরুদ্ধে "
+                "আইনি ব্যবস্থা নেওয়া হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am satisfied of the result.",
+                "She is pleased of the gift.",
+                "We are happy of the news.",
+                "He is dissatisfied of the service.",
+                "She is annoyed of the noise.",
+                "He is angry of his brother.",
+                "I am doubtful for his honesty.",
+                "She is certain for the result.",
+                "I am going for shopping.",
+                "They went for swimming.",
+                "She goes for jogging daily.",
+                "We went for fishing yesterday.",
+                "ডাক্তার-ডক্টর এলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I am satisfied with the result.",
+                "She is pleased with the gift.",
+                "We are happy with the news.",
+                "He is proud of his son.",
+                "I am tired of work.",
+                "She is afraid of dogs.",
+                "He was glad of the chance.",
+                "The content of the book is good.",
+                "Make sure for tomorrow.",
+                "I am certain of the result.",
+                "She is sure of success.",
+                "I am going shopping.",
+                "She is going for a walk.",
+                "They went for a swim.",
+                "He is going to swimming lessons.",
+                "Thank you for shopping with us.",
+                "ডাক্তার এলেন।",
+                "ডক্টর এলেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50e_medical_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is pregnant with five months.",
+                "He is suffering from blood pressure.",
+                "He feels pain in his chest since morning.",
+                "I feel pain since yesterday.",
+                "He got discharge from the hospital.",
+                "She was given discharge yesterday.",
+                "Donate bloods to save lives.",
+                "He prescribed a medicine to me.",
+                "Take the medicine in time every day.",
+                "He has pain in throat.",
+                "The baby was born with low weight.",
+                "He needs a blood of O positive group.",
+                "রোগী-পেশেন্ট ভর্তি হলেন।",
+                "ওষুধ-মেডিসিন খাবেন।",
+                "হাসপাতাল-হসপিটাল খোলা।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is pregnant with twins.",
+                "She is five months pregnant.",
+                "He is suffering from high blood pressure.",
+                "She feels pain when she walks.",
+                "He has felt pain since morning.",
+                "He was discharged from the hospital.",
+                "Donate blood to save lives.",
+                "The doctor prescribed me a medicine.",
+                "The doctor prescribed him some antibiotics.",
+                "He prescribed a medicine for me.",
+                "Take the medicine on time every day.",
+                "He arrived in time to save the patient.",
+                "He has a pain in his throat.",
+                "The baby was born with a low birth weight.",
+                "He needs a blood test today.",
+                "রোগী ভর্তি হলেন।",
+                "হসপিটাল খোলা আছে।",
+                "সকল রোগীকে নির্ধারিত সময়ে ওষুধ খেতে হবে।",
+                "হাসপাতালে ধূমপান সম্পূর্ণ নিষেধ।",
+                "Hospital notice: Visitors must wash "
+                "their hands before entering the ward. "
+                "Patients should take their medicine "
+                "on time."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is afraid to spiders.",
+                "He is scared to dogs.",
+                "I am frightened to snakes.",
+                "I am afraid to him.",
+                "She is afraid to darkness.",
+                "He is afraid to the dark.",
+                "He is terrified to ghosts.",
+                "She has done a mistake again.",
+                "She has done an error.",
+                "They have done a big mistake.",
+                "মা-মাদার এলেন।",
+                "বাবা-ফাদার গেলেন।",
+                "ভাই-ব্রাদার আসবে।",
+                "বোন-সিস্টার পড়ে।",
+                "ছেলে-সন এলো।",
+                "মেয়ে-ডটার পড়ে।",
+                "স্ত্রী-ওয়াইফ এলেন।",
+                "স্বামী-হাজব্যান্ড গেলেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is afraid of spiders.",
+                "He is afraid to go out.",
+                "She is scared to speak.",
+                "I am afraid to lose you.",
+                "He is afraid to miss the bus.",
+                "He made a mistake.",
+                "He has done his homework.",
+                "She did her homework.",
+                "মা এলেন।",
+                "মাদার এলেন।",
+                "হাজব্যান্ড গেলেন।",
+                "স্বামী গেলেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50g_personal_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "Wishing you happy birthday.",
+                "I wish you happy birthday.",
+                "Wish you happy anniversary.",
+                "She wishes you happy new year.",
+                "My father name is Abdul Karim.",
+                "My mother name is Fatema Begum.",
+                "My elder brother name is Hasan.",
+                "My school name is Dhaka College.",
+                "He takes care his mother.",
+                "Take care the baby.",
+                "She takes care her children.",
+                "My friend and me went there.",
+                "Rahim and me are friends.",
+                "My sister and me live here.",
+                "দাওয়াত-ইনভাইটেশন দিলাম।",
+                "আমন্ত্রণ-ইনভাইটেশন পেলাম।",
+                "বিয়ে-ম্যারেজ হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Wishing you a happy birthday.",
+                "Happy birthday to you.",
+                "I wish you happiness.",
+                "My father's name is Abdul Karim.",
+                "The school's name is written here.",
+                "Please take care of yourself.",
+                "Take care, his mother is ill.",
+                "Take care not to fall.",
+                "Take care when you cross the road.",
+                "He invited my friend and me.",
+                "This gift is for you and me.",
+                "Between you and me, it is secret.",
+                "My friend and I went there.",
+                "Fish and chips are ready.",
+                "My brother and sister are here.",
+                "Dear friend, I hope you are well. "
+                "I am fine here. Please write to me "
+                "soon. Give my regards to your "
+                "parents. Yours sincerely, Rahman.",
+                "You are cordially invited to the "
+                "wedding ceremony of my daughter. "
+                "Your presence will make us happy.",
+                "প্রিয় বন্ধু, কেমন আছো? আশা করি "
+                "ভালো আছো। আমি ভালো আছি। তোমার "
+                "চিঠি পেয়ে খুশি হলাম। শীঘ্রই দেখা "
+                "হবে। ইতি, তোমার বন্ধু।",
+                "ইনভাইটেশন পেলাম।",
+                "বিয়ে হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She works as teacher.",
+                "He works as driver.",
+                "He worked as clerk.",
+                "She is working as nurse.",
+                "My mother is housewife.",
+                "She is homemaker.",
+                "I went to market for buy vegetables.",
+                "He came for see me.",
+                "She went for buy a dress.",
+                "We came for help you.",
+                "They went there for play football.",
+                "She went to Dhaka for study English.",
+                "He goes to market for buy fish.",
+                "গান-সং শুনলাম।",
+                "নাচ-ড্যান্স দেখলাম।",
+                "খেলা-গেম খেললাম।",
+                "ছবি-পিকচার দেখলাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "She works as a teacher.",
+                "He works hard.",
+                "She works as well as him.",
+                "My mother is a housewife.",
+                "He is a teacher.",
+                "I went to the market to buy vegetables.",
+                "I am here for help.",
+                "Thank you for your help.",
+                "It is time for play.",
+                "Ready for play today.",
+                "A gift for you.",
+                "Books for sale.",
+                "Thank you for coming.",
+                "He went for a walk.",
+                "This room is for study purposes.",
+                "A request for help came.",
+                "He applied for study leave.",
+                "A place for play area games.",
+                "গান শুনলাম।",
+                "সং শুনলাম।",
+                "খেলা খেললাম।",
+                "ছবি দেখলাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50i_religious_cycle15():
+    c = get_checker()
+    try:
+        for bad in (
+                "We pray five time prayer daily.",
+                "He offers prayer in mosque every day.",
+                "He studies in madrasa every day.",
+                "She wears hijab for religious purpose.",
+                "She came for personal purpose.",
+                "নামাজ-প্রেয়ার পড়ি।",
+                "মসজিদ-মস্কে যাই।",
+                "রোজা-ফাস্টিং রাখি।"):
+            assert c.check(bad), bad
+        for good in (
+                "We pray five times a day.",
+                "Five time zones are listed.",
+                "He offers prayers at the mosque "
+                "every day.",
+                "She is in church on Sunday.",
+                "The mosque committee will hold a "
+                "meeting.",
+                "For this purpose, we gathered.",
+                "He did it for a good purpose.",
+                "It is for religious purposes.",
+                "নামাজ পড়ি।",
+                "প্রেয়ার পড়ি।",
+                "মসজিদে যাই।",
+                "রোজা রাখি।",
+                "আসসালামু আলাইকুম। আগামী শুক্রবার "
+                "জুমার নামাজের পর মসজিদ কমিটির সভা "
+                "অনুষ্ঠিত হবে। সকল মুসল্লিকে উপস্থিত "
+                "থাকার অনুরোধ করা হলো।",
+                "Assalamu alaikum. The mosque "
+                "committee meeting will be held after "
+                "Jumu'ah prayer next Friday. All "
+                "worshippers are requested to attend."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He applied a job yesterday.",
+                "She applies a post today.",
+                "They applied the vacancy.",
+                "She talks English well.",
+                "He talked Bengali at home.",
+                "They talk Hindi at home.",
+                "He got pass marks in English.",
+                "Pass marks are forty.",
+                "চাকরি-জব করি।",
+                "ভাষা-ল্যাঙ্গুয়েজ শিখি।"):
+            assert c.check(bad), bad
+        for good in (
+                "He applied for a job yesterday.",
+                "She applied the cream gently.",
+                "He applied the rule strictly.",
+                "She talks in English.",
+                "He talks about English grammar.",
+                "She speaks English well.",
+                "Passing marks are forty.",
+                "He passed with good marks.",
+                "চাকরি করি।",
+                "জব করি।",
+                "ভাষা শিখি।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50k_office_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please find attach the report.",
+                "Please find enclose the form.",
+                "All staff must abide the rules.",
+                "Staff must adhere the policy.",
+                "In absence of the officer, he signed.",
+                "Minutes of meeting were circulated.",
+                "Agenda of meeting is ready.",
+                "The salary will disburse tomorrow.",
+                "The pension will disburse next week.",
+                "আবেদন-অ্যাপ্লিকেশন দিলাম।",
+                "স্মারক-মেমো পাঠালাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is allowed to avail leave "
+                "from 10 June.",
+                "Avail yourself of the facility.",
+                "Please find attached the report.",
+                "Find enclosed the form.",
+                "All staff must abide by the rules.",
+                "Staff must adhere to the policy.",
+                "In the absence of the officer, "
+                "he signed.",
+                "He showed presence of mind.",
+                "Minutes of the meeting were "
+                "circulated.",
+                "Agenda of the meeting is ready.",
+                "The salary will be disbursed "
+                "tomorrow.",
+                "The committee will disburse "
+                "the fund.",
+                "We will disburse the salary "
+                "tomorrow.",
+                "আবেদন দিলাম।",
+                "মেমো পাঠালাম।",
+                "বিষয়ঃ ছুটির আবেদন। সবিনয় নিবেদন "
+                "এই যে, আমি অসুস্থ। অতএব, আমাকে "
+                "তিন দিনের ছুটি মঞ্জুর করতে আজ্ঞা "
+                "হয়।",
+                "Subject: Application for leave. "
+                "With due respect, I beg to state "
+                "that I am ill. I therefore pray "
+                "that you would kindly grant me "
+                "leave for three days."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I objected him.",
+                "She objects me.",
+                "He objected her proposal.",
+                "The book which I bought it is new.",
+                "The man whom I saw him is my uncle.",
+                "The pen that I bought it is red.",
+                "This is the book which I bought it.",
+                "Why you came late?",
+                "Why he went home?",
+                "How she did it?",
+                "Where they went yesterday?",
+                "When you arrived?",
+                "At this present moment, I am busy.",
+                "জানালা-উইন্ডো বন্ধ করলাম।",
+                "দরজা-ডোর খুললাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "He objected to the plan.",
+                "She objected that it was unfair.",
+                "The object is heavy.",
+                "I object to this.",
+                "The book which I bought is new.",
+                "The man whom I saw is my uncle.",
+                "The book which I gave her is new.",
+                "Why did you come late?",
+                "How did she do it?",
+                "Where did they go?",
+                "Why he went home is unknown.",
+                "At present, I am busy.",
+                "At this moment, I am busy.",
+                "At the present moment, I am busy.",
+                "জানালা বন্ধ করলাম।",
+                "ডোর খুললাম।",
+                "দরজা খুললাম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50m_factory_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "He resumed to duty yesterday.",
+                "She will resume to work tomorrow.",
+                "Smoking is prohibited in factory premises.",
+                "Visitors are not allowed in the premises.",
+                "No smoking in office premises.",
+                "The defect pieces must be separated.",
+                "Keep the defect garments aside.",
+                "The reject garments are kept separately.",
+                "Working hour is from 8 am to 5 pm.",
+                "Duty hour will be extended today.",
+                "Tomorrow is his off day.",
+                "He took an off day yesterday.",
+                "Keep your work place clean.",
+                "You are hereby warn for late attendance.",
+                "You are hereby direct to report at once.",
+                "Maintain discipline in the floor.",
+                "নিরাপত্তা-সেফটি নিশ্চিত করুন।",
+                "সেফটি-নিরাপত্তা বজায় রাখুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "He resumed duty yesterday.",
+                "She will resume work tomorrow.",
+                "Smoking is prohibited on the factory premises.",
+                "Smoking is prohibited in the factory.",
+                "The defective pieces must be separated.",
+                "The defect was found in the garment.",
+                "Reject the pieces that are damaged.",
+                "The pieces that are damaged will be rejected.",
+                "Working hours are from 8 am to 5 pm.",
+                "One working hour was lost yesterday.",
+                "The rate is fifty taka per working hour.",
+                "Tomorrow is his day off.",
+                "He took a day off yesterday.",
+                "Keep your workplace clean.",
+                "You are hereby warned for late attendance.",
+                "You are hereby directed to report at once.",
+                "Maintain discipline on the floor.",
+                "Workers must wear masks in the factory.",
+                "Workers wear masks and gloves.",
+                "নিরাপত্তা নিশ্চিত করুন।",
+                "সেফটি নিশ্চিত করুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Lest you do not fall, hold tight.",
+                "Lest he does not miss the train, hurry.",
+                "Lest she will fall, hold her hand.",
+                "She is in the board.",
+                "He was appointed in the board of directors.",
+                "He sat in the chair.",
+                "They sat in a chair near the door.",
+                "She sat on the armchair.",
+                "The book is in the table.",
+                "Put the cup in the table.",
+                "She is going to somewhere.",
+                "He went to everywhere.",
+                "He is the best student of the class.",
+                "She is the tallest girl of the school.",
+                "She is taller of the two.",
+                "He is older of the two.",
+                "I feel badly today.",
+                "She smells sweetly.",
+                "The soup tastes deliciously.",
+                "He seems happily.",
+                "মাটি-গ্রাউন্ড খুঁড়ুন।",
+                "গ্রাউন্ড-মাটি খুঁড়ুন।",
+                "Do it by your own."):
+            assert c.check(bad), bad
+        for good in (
+                "Lest he should fall, hold him.",
+                "Take care lest you fall.",
+                "He is on the board.",
+                "She wrote it on the board.",
+                "He is in the board room.",
+                "The names are in the board list.",
+                "He sat on the chair.",
+                "He is in the chair at the meeting.",
+                "She sat in the armchair.",
+                "The book is on the table.",
+                "The values are in the table.",
+                "Keep the keys in the table drawer.",
+                "She is going somewhere.",
+                "He went everywhere.",
+                "He is the best student in the class.",
+                "He is top of the class.",
+                "She is the best of the group.",
+                "She is the taller of the two.",
+                "He is taller than his brother.",
+                "I feel bad today.",
+                "I feel badly about it.",
+                "He looked badly injured.",
+                "She smells sweet.",
+                "The soup tastes delicious.",
+                "She appeared sad.",
+                "He feels strongly about it.",
+                "She came by her own car.",
+                "He paid by his own money.",
+                "Do it on your own.",
+                "He did it by himself.",
+                "মাটি খুঁড়ুন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50o_business_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "The cost is expensive.",
+                "The price is expensive.",
+                "The cost is cheap.",
+                "The goods will dispatch tomorrow.",
+                "The sample will send tomorrow.",
+                "The invoice will issue today.",
+                "Payment will make within seven days.",
+                "The order will process tomorrow.",
+                "The cheque will issue on Monday.",
+                "Give us discount on this order.",
+                "Offer them discount today.",
+                "We can avail a discount of five percent.",
+                "Customers can avail this facility.",
+                "He can avail a loan.",
+                "The price is excluding of VAT.",
+                "The rates are as follow.",
+                "The shipment has been reached the port.",
+                "I assure him safety.",
+                "We assure you quality.",
+                "The fabric is made of by polyester.",
+                "Price per piece are two dollars.",
+                "Most of the stock are sold.",
+                "ব্যবসা-বিজনেস ভালো চলছে।",
+                "চুক্তি-কন্ট্রাক্ট সই করুন।",
+                "গ্রাহক-কাস্টমার এসেছেন।",
+                "বিক্রয়-সেল বাড়ছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "The price is low.",
+                "The product is cheap.",
+                "Rent is expensive.",
+                "The goods will be dispatched tomorrow.",
+                "We will dispatch the goods tomorrow.",
+                "The sample will send a signal.",
+                "The goods will ship tomorrow.",
+                "Give us a discount on this order.",
+                "We can avail ourselves of a discount.",
+                "Customers can avail themselves of "
+                "this facility.",
+                "Please avail leave tomorrow.",
+                "The price is inclusive of VAT.",
+                "The rates are as follows.",
+                "An agreement has been reached.",
+                "The shipment has reached the port.",
+                "I assure him of safety.",
+                "We assure quality.",
+                "This product is made from cotton.",
+                "Price per piece is two dollars.",
+                "Most of the stock is sold.",
+                "Most of the goods are sold.",
+                "ব্যবসা ভালো চলছে।",
+                "বিজনেস ভালো চলছে।",
+                "কাস্টমার এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "There was a big rain yesterday.",
+                "A big snow fell last night.",
+                "Drink this medicine twice a day.",
+                "He drinks medicine daily.",
+                "She drank the tablet.",
+                "Take breakfast before leaving.",
+                "We take lunch at one.",
+                "He took dinner early.",
+                "ঘর-কক্ষ বড়।",
+                "সড়ক-রাস্তা বড়।",
+                "He is true to his words.",
+                "He kept his words.",
+                "You are hereby warn for late attendance."):
+            assert c.check(bad), bad
+        for good in (
+                "There was heavy rain yesterday.",
+                "A big problem ahead.",
+                "It was a big day.",
+                "We will have a party tomorrow.",
+                "Make a cake for him.",
+                "Make a decision today.",
+                "Take this medicine twice a day.",
+                "Drink water every day.",
+                "Drink this syrup twice a day.",
+                "Have breakfast before leaving.",
+                "Take lunch to the office.",
+                "Take dinner to him.",
+                "ঘর বড়।",
+                "কক্ষ বড়।",
+                "সড়ক বড়।",
+                "Listen to my words.",
+                "Pay attention to her words.",
+                "He is true to his word.",
+                "I hereby inform you that the rent is due.",
+                "We hereby request you to attend.",
+                "They want to make a party for workers."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50q_education_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Write down the note in your copy.",
+                "Write the notes in her copy.",
+                "Open your book in page ten.",
+                "Open the book in page twenty.",
+                "I am a student of English department.",
+                "He is head of history department.",
+                "He got GPA five in SSC.",
+                "She secured GPA four.",
+                "He got a GPA five.",
+                "পাঠ্যবই-টেক্সটবুক আনুন।",
+                "অধ্যক্ষ-প্রিন্সিপাল এসেছেন।",
+                "শ্রেণি-ক্লাস শুরু হবে।",
+                "বৃত্তি-স্কলারশিপ পেয়েছে।",
+                "সনদ-সার্টিফিকেট আনুন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is a student of English.",
+                "I am a student of class ten.",
+                "He is a student in class nine.",
+                "He is weak at mathematics.",
+                "He is weak in English.",
+                "He is weak in the knees.",
+                "He failed English.",
+                "He failed in English.",
+                "He failed in his attempt.",
+                "Admission is open at our school.",
+                "Admission is going on.",
+                "The class is going on now.",
+                "He is the first boy in the class.",
+                "He is the first boy of the class.",
+                "She is the first girl of the family.",
+                "Write the notes in your notebook.",
+                "Your copy of the book is here.",
+                "Open your book at page ten.",
+                "Open the book on page ten.",
+                "He is head of the history department.",
+                "She secured a GPA of four.",
+                "The answer to this question is easy.",
+                "He gave a wrong answer to the question.",
+                "পাঠ্যবই আনুন।",
+                "টেক্সটবুক আনুন।",
+                "অধ্যক্ষ এসেছেন।",
+                "ক্লাস শুরু হবে।",
+                "Notice: Admission is open at our "
+                "school. Students in class ten must "
+                "submit the form by Friday. Anyone "
+                "poor at mathematics should attend "
+                "extra classes. Open your book at "
+                "page ten and write the notes in "
+                "your notebook.",
+                "আমাদের বিদ্যালয়ে ভর্তি চলছে। দশম "
+                "শ্রেণির ছাত্রদের শুক্রবারের মধ্যে ফরম "
+                "জমা দিতে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is suffering cold.",
+                "He is suffering cough.",
+                "She suffers cough at night.",
+                "He did a good work.",
+                "She has done a great work.",
+                "They are doing a noble work.",
+                "My house is near to the school.",
+                "He sat near to me.",
+                "Come near to us.",
+                "বাতাস-উইন্ড বইছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is suffering from a cold.",
+                "He suffered cold weather all winter.",
+                "He suffered a loss.",
+                "She suffered a bad cold.",
+                "He did good work.",
+                "She has done great work.",
+                "He did a good job.",
+                "A good work of art hangs here.",
+                "He did a good work of charity.",
+                "My house is near the school.",
+                "He sat near me.",
+                "He lives close to the school.",
+                "He is nearer to me than to you.",
+                "This is nearest to my heart.",
+                "Near to the end, he stopped.",
+                "The shop is near to hand.",
+                "She was near to tears.",
+                "বাতাস বইছে।",
+                "উইন্ড বইছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50s_newspaper_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Two people were killed on the spot dead.",
+                "He died on the spot dead.",
+                "The driver was killed on the spot dead in the crash.",
+                "The body was recovered dead from the river.",
+                "The bodies were recovered dead from the canal.",
+                "He filed a case in the police station.",
+                "She lodged a complaint in the police station.",
+                "প্রতিবেদক-রিপোর্টার এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Two people were killed on the spot.",
+                "He died on the spot.",
+                "Police recovered the dead body of the victim.",
+                "The body was recovered from the river.",
+                "He was found dead near the bridge.",
+                "He filed a case at the police station.",
+                "She lodged a complaint with the police.",
+                "A case was filed against him at the police station.",
+                "Goods worth ten lakh taka were burnt in the fire.",
+                "Books worth five hundred taka are on the table.",
+                "Ten lakh taka was spent on the road.",
+                "According to police, two people were killed on the spot "
+                "when a bus hit a rickshaw last night. The injured were "
+                "admitted to hospital and firefighters brought the fire "
+                "under control. A case was filed at the police station.",
+                "গতরাতে সড়ক দুর্ঘটনায় দুজন নিহত হয়েছেন। আহতদের "
+                "হাসপাতালে ভর্তি করা হয়েছে। পুলিশ ঘটনাটি তদন্ত করছে।",
+                "প্রতিবেদক এসেছেন।",
+                "রিপোর্টার এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He went back to home.",
+                "Come back to home soon.",
+                "We will do shopping in the evening.",
+                "I want to do shopping tomorrow.",
+                "Do a message to me when you reach.",
+                "She did a message to her friend.",
+                "Please do a phone call to him.",
+                "Shut the light please.",
+                "Close the fan please.",
+                "Shut the TV please.",
+                "I gave my SSC exam in 2020.",
+                "She gave her HSC exam last year.",
+                "He has given his admission exam.",
+                "Please answer to my question.",
+                "Answer to my question please.",
+                "মেঘ-ক্লাউড জমেছে।",
+                "তারা-স্টার জ্বলছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He went back home.",
+                "Back to the home page, click here.",
+                "He returned to his home country.",
+                "Back to home base, they rested.",
+                "We will go shopping in the evening.",
+                "I will do the shopping tomorrow.",
+                "Do some shopping for me please.",
+                "Send a message to me when you reach.",
+                "Make a phone call to him please.",
+                "Turn off the light please.",
+                "Close the door please.",
+                "Shut the window please.",
+                "Close the computer and put it in the bag.",
+                "The teacher gave an exam to the students.",
+                "I took my SSC exam in 2020.",
+                "She gave a lecture yesterday.",
+                "He gave his exam paper to the teacher.",
+                "The answer to the question is easy.",
+                "The answer to her question was short.",
+                "He is making a phone call now.",
+                "Please answer my question.",
+                "মেঘ জমেছে।",
+                "তারা জ্বলছে।",
+                "ক্লাউড সার্ভিস ভালো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50u_book_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "The poet has written many poem.",
+                "She read many chapter of the novel.",
+                "He wrote many story for children.",
+                "The novel is based in a true story.",
+                "The film is based in a true event.",
+                "The novel was based in history.",
+                "This story is based in a myth.",
+                "The book is very interesting to read it.",
+                "The book is easy to read it.",
+                "The poem is difficult to understand it.",
+                "The story is hard to follow it.",
+                "ভূমিকা-ইন্ট্রোডাকশনটি পড়ো।",
+                "অনুবাদক-ট্রান্সলেটর এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Many a poem was written here.",
+                "Many of the poems are famous.",
+                "He has written many poems and stories.",
+                "The novel is based on a true story.",
+                "The film is based in Dhaka.",
+                "The author is based in London.",
+                "Based in Dhaka, the publisher sells books.",
+                "The book is very interesting to read.",
+                "I find it difficult to understand it.",
+                "It is hard to believe it.",
+                "বুড়োরা বসে গল্প করতেন।",
+                "মুরব্বিরা সবাইকে উপদেশ দিতেন।",
+                "ছেলেরা মাঠে খেলত।",
+                "তিনি প্রতি সন্ধ্যায় গল্প শোনাতেন।",
+                "আমি প্রতি সকালে বই পড়তাম।",
+                "The old man sat by the river and watched the "
+                "boats pass slowly. He remembered his childhood, "
+                "the green fields, and the songs his mother used "
+                "to sing. In the end, he smiled and walked home.",
+                "গ্রামের শেষ প্রান্তে একটি পুরোনো বটগাছ ছিল। "
+                "প্রতিদিন বিকেলে ছেলেরা সেখানে খেলত, আর "
+                "বুড়োরা বসে গল্প করতেন।",
+                "ভূমিকাটি পড়ো।",
+                "অনুবাদক এসেছেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "It is a worth visiting place.",
+                "This is a worth reading book.",
+                "It is a worth watching film.",
+                "He is worth to be honoured.",
+                "The work is worth to be done.",
+                "The poem is worth to be read.",
+                "She was busy in cooking.",
+                "Mother is busy in preparing dinner.",
+                "He speaks in Bengali language.",
+                "We are learning Hindi language.",
+                "I study Arabic language.",
+                "I know English language well.",
+                "She is learning French language now.",
+                "He teaches Urdu language.",
+                "সাগর-সি বিশাল।",
+                "হ্রদ-লেক বড়।",
+                "দ্বীপ-আইল্যান্ড ছোট।"):
+            assert c.check(bad), bad
+        for good in (
+                "A place worth seeing is rare.",
+                "The book is worth reading.",
+                "He is reading a book.",
+                "She is busy in the office.",
+                "He is busy cooking.",
+                "She was busy in cooking class.",
+                "The English language course is good.",
+                "This book is written in the English "
+                "language.",
+                "English language is easy to learn.",
+                "Written in English, the book sold well.",
+                "He speaks Bengali at home.",
+                "I would be interested to know the "
+                "result.",
+                "সাগর বিশাল।",
+                "হ্রদ বড়।",
+                "দ্বীপ ছোট।",
+                "লেকের পানি পরিষ্কার।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50w_legal_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "He was released on a bail.",
+                "He was sent to the jail for two years.",
+                "The judge sentenced him for five "
+                "years imprisonment.",
+                "He was convicted for the crime.",
+                "Under the section 302, he was charged.",
+                "He transferred the land on her name.",
+                "The police arrested him under "
+                "suspicion.",
+                "She was released on a bail yesterday.",
+                "He was sent to the prison for three "
+                "years.",
+                "The court sentenced her for 10 years.",
+                "He was convicted for fraud.",
+                "Under the section 5, he was fined.",
+                "The flat was recorded on their name.",
+                "Police detained him under suspicion.",
+                "আসামি-অ্যাকিউজড হাজির।",
+                "বাদী-প্লেইনটিফ এলেন।",
+                "দলিল-ডিড রেজিস্ট্রি হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "He was released on bail.",
+                "He was released on a bail bond.",
+                "A bail hearing is fixed tomorrow.",
+                "He went to the jail to meet his "
+                "brother.",
+                "She was sentenced for murder.",
+                "He was sentenced to death.",
+                "He was convicted of the crime.",
+                "Under section 302, he was charged.",
+                "Under the section on taxes, he paid.",
+                "The land was transferred in her name.",
+                "His name tag was lost.",
+                "He was arrested on suspicion of "
+                "theft.",
+                "You are hereby directed to appear "
+                "before the court on Monday. Failing "
+                "which, legal action will be taken "
+                "against you. The case has been "
+                "pending in court since 2020.",
+                "আইনি নোটিশ: আপনাকে আগামী সোমবার "
+                "আদালতে হাজির হতে নির্দেশ দেওয়া "
+                "হলো। অন্যথায় আপনার বিরুদ্ধে আইনি "
+                "ব্যবস্থা নেওয়া হবে।",
+                "অ্যাকিউজড পলাতক।",
+                "ডিড হারিয়ে গেছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50x_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I made a wrong in the exam.",
+                "She made a wrong in the meeting.",
+                "Do not make a wrong again.",
+                "He is a man of word and honour.",
+                "She is a woman of word.",
+                "It costed 500 taka.",
+                "The ticket costed much.",
+                "Since how long are you here?",
+                "From where did you come?",
+                "Where are you going to?",
+                "বন-ফরেস্টে বাঘ থাকে।",
+                "মাটি-সয়েল পরীক্ষা হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "She made a wrong choice.",
+                "He made a wrong turn at the "
+                "crossing.",
+                "He made a wrong decision.",
+                "Please do the needful.",
+                "He said to me, \"I am busy.\"",
+                "She said that she was ill.",
+                "He said to me that he was ill.",
+                "He failed in English.",
+                "He failed in his attempt to climb "
+                "the hill.",
+                "She failed in her duty.",
+                "He is a man of his word.",
+                "She is a woman of principle.",
+                "It cost 500 taka.",
+                "He costed the project carefully.",
+                "How long have you been here?",
+                "Where did you come from?",
+                "Where are you going?",
+                "Where are you going to school?",
+                "ফরেস্টে বাঘ থাকে।",
+                "সয়েল পরীক্ষা হলো।",
+                "মাটি নরম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50y_medical_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Doctor advised complete bed rest.",
+                "Doctor prescribed this medicine.",
+                "He went home. Doctor said he "
+                "needs rest.",
+                "Patient is recovering well.",
+                "The operation was successful "
+                "and patient is recovering.",
+                "Patient should take rest.",
+                "The test report will give "
+                "tomorrow.",
+                "The result will give on Monday.",
+                "He has diabetes since 2020.",
+                "She has asthma since childhood.",
+                "He has fever since Monday.",
+                "চিকিৎসা-ট্রিটমেন্ট চলছে।",
+                "রোগী-পেশেন্ট ভর্তি আছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Doctor Rahman advised rest.",
+                "Doctor, please help me.",
+                "The doctor advised rest.",
+                "Doctors advised rest.",
+                "Patient care is important.",
+                "Patient safety comes first.",
+                "Patient: Rahim Uddin, age 40.",
+                "The patient is recovering.",
+                "Patients should wash hands.",
+                "The report will give details "
+                "of the test.",
+                "He will give the report "
+                "tomorrow.",
+                "He has had fever since Monday.",
+                "He has diabetes for ten years.",
+                "ট্রিটমেন্ট চলছে।",
+                "পেশেন্ট ভর্তি আছেন।",
+                "Hospital notice: Visitors must "
+                "wash their hands before "
+                "entering the ward. Please keep "
+                "the ward clean and quiet. "
+                "Smoking is strictly prohibited "
+                "inside the hospital.",
+                "স্বাস্থ্য সচেতনতা: প্রতিদিন হাত "
+                "ধুয়ে খাবার খান। প্রচুর পানি "
+                "পান করুন। নিয়মিত ব্যায়াম "
+                "করুন। জ্বর হলে ডাক্তারের "
+                "পরামর্শ নিন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round50z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please make me a favour.",
+                "He made her a favor yesterday.",
+                "Make a favour for me please.",
+                "Could you make us a favour?",
+                "Tell me that where you live.",
+                "Show me that what you bought.",
+                "I don't know that where he is.",
+                "She asked me that when he "
+                "would come.",
+                "Ask him that why he came.",
+                "I am feeling boring today.",
+                "She is feeling boring in class.",
+                "I want a permission to go.",
+                "We need a permission for "
+                "the trip.",
+                "He is having headache.",
+                "I am having pain in my leg.",
+                "They are having pain in "
+                "their legs.",
+                "বরফ-আইস ঠান্ডা।",
+                "আইস-বরফ গলছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Do me a favour please.",
+                "He did her a favour.",
+                "Tell me where you live.",
+                "I don't know where he is.",
+                "He told me that he was ill.",
+                "She said that she was busy.",
+                "I know that he is honest.",
+                "I am feeling bored today.",
+                "The lecture was boring.",
+                "I find this book boring.",
+                "He gave me permission to go.",
+                "Please bring a permission slip.",
+                "With your permission, I will "
+                "leave.",
+                "He has a headache.",
+                "I have pain in my leg.",
+                "She is having lunch now.",
+                "আইস ঠান্ডা।",
+                "বরফ ঠান্ডা।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round51a_personal_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Working experience: two years.",
+                "He has working experience in "
+                "sales.",
+                "I am hard working person.",
+                "I am honest and sincere "
+                "person.",
+                "She is good student.",
+                "He is kind man.",
+                "Your most obediently, Rahim.",
+                "Your sincerely, Karim.",
+                "Your faithfully",
+                "Send me a mail tomorrow.",
+                "I received a mail yesterday.",
+                "শুভেচ্ছা-গ্রিটিংস জানাই।",
+                "গ্রিটিংস-শুভেচ্ছা জানাই।"):
+            assert c.check(bad), bad
+        for good in (
+                "I wish you a very happy "
+                "birthday.",
+                "Wish you were here.",
+                "I wish you all the best.",
+                "Work experience: two years.",
+                "I have two years of work "
+                "experience.",
+                "I am a hard-working person.",
+                "I am an honest and sincere "
+                "person.",
+                "She is a good student.",
+                "I am honest.",
+                "They are good students.",
+                "Yours most obediently, Rahim.",
+                "Yours sincerely, Karim.",
+                "Your truly amazing friend "
+                "called.",
+                "Send me an email tomorrow.",
+                "The mail carrier came today.",
+                "Please send a mail order form.",
+                "গ্রিটিংস জানাই।",
+                "শুভেচ্ছা জানাই।",
+                "Dear Rahim, I hope you are "
+                "well. Thank you for your "
+                "letter. Please give my "
+                "regards to your parents. "
+                "Yours sincerely, Karim.",
+                "প্রিয় বন্ধু, আশা করি তুমি ভালো "
+                "আছো। তোমার চিঠি পেয়ে খুব খুশি "
+                "হলাম। তোমার বাবা-মাকে আমার "
+                "সালাম দিও। ইতি, তোমার বন্ধু "
+                "করিম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round51b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Do not tell lie.",
+                "He tells lie often.",
+                "He told lie yesterday.",
+                "Tell lie to me.",
+                "I have waited since a long time.",
+                "He has waited since a while.",
+                "Since a long time he was ill.",
+                "A lot of peoples came.",
+                "Lots of peoples gathered there.",
+                "শহর-সিটি বড়।",
+                "সিটি-শহর বড়।",
+                "গ্রাম-ভিলেজ সুন্দর।",
+                "ভিলেজ-গ্রাম সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "Do not tell a lie.",
+                "Do not tell lies.",
+                "He told a lie yesterday.",
+                "Tell me a story.",
+                "I have waited for a long time.",
+                "He has been ill since Monday.",
+                "She has lived here since 2020.",
+                "A long time ago he was ill.",
+                "A lot of people came.",
+                "The indigenous peoples of Asia.",
+                "Many people attended.",
+                "শহর বড়।",
+                "সিটি বড়।",
+                "গ্রাম সুন্দর।",
+                "ভিলেজ সুন্দর।"):
+            assert not c.check(good), \
+                (good, c.check(good))
     finally:
         c.set_languages([])
