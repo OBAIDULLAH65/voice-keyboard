@@ -39924,3 +39924,58 @@ def test_round55j_newspaper_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55k_small():
+    c = get_checker()
+    try:
+        # Final big test: cultural programme notice.
+        bad_doc = (
+            "প্রেক্ষা গৃহে অনুষ্ঠান হবে। "
+            "নাট্য মঞ্চে নাটক মঞ্চস্থ হবে। "
+            "হস্ত শিল্পের প্রদর্শনী চলবে। "
+            "প্রেক্ষা গৃহের আসন সীমিত। "
+            "He did a picnic yesterday. "
+            "She did a journey last week. "
+            "He did a walk today.")
+        assert len(c.check(bad_doc)) >= 10, \
+            c.check(bad_doc)
+        good_doc = (
+            "প্রেক্ষাগৃহে অনুষ্ঠান হবে। "
+            "নাট্যমঞ্চে নাটক মঞ্চস্থ হবে। "
+            "হস্তশিল্পের প্রদর্শনী চলবে। "
+            "প্রেক্ষাগৃহের আসন সীমিত। "
+            "মঞ্চ সাজানো হয়েছে। শিল্প সুন্দর। "
+            "গৃহ নতুন। "
+            "He had a picnic yesterday. "
+            "She took a journey last week. "
+            "He took a walk today. "
+            "She paid a visit yesterday. "
+            "He did a picnic spot check today.")
+        assert not c.check(good_doc), \
+            (good_doc, c.check(good_doc))
+        # Fresh unseen holdout.
+        for bad in (
+                "প্রেক্ষা গৃহে সবাই বসেছে।",
+                "নাট্য মঞ্চের পর্দা নতুন।",
+                "হস্ত শিল্পে দক্ষতা দরকার।",
+                "She does a trip weekly.",
+                "He did a visit yesterday.",
+                "She did a trip yesterday."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "প্রেক্ষা গৃহে অনুষ্ঠান।")
+            for s in i.suggestions]
+        assert "প্রেক্ষাগৃহে" in sugs, sugs
+        for good in (
+                "প্রেক্ষাগৃহে সবাই বসেছে।",
+                "নাট্যমঞ্চের পর্দা নতুন।",
+                "হস্তশিল্পে দক্ষতা দরকার।",
+                "She takes a trip weekly.",
+                "He paid a visit yesterday.",
+                "She took a trip yesterday.",
+                "He did a walk plan today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
