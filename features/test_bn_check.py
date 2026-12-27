@@ -34421,3 +34421,36 @@ def test_round51o_book_cycle17():
                     (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "The table is made from wood.",
+                "The ring is made from gold.",
+                "The bag is made from leather.",
+                "The wall is made by stones.",
+                "The house is made by bricks.",
+                "This gate is made from iron.",
+                "The statue is made from marble.",
+                "গলা-থ্রোট ব্যথা করছে।",
+                "পেট-বেলি ফাঁপছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "The table is made of wood.",
+                "Wine is made from grapes.",
+                "Paper is made from wood pulp.",
+                "Cheese is made from milk.",
+                "The shirt is made from cotton.",
+                "The pot is made from clay.",
+                "The car is made by the company.",
+                "This song was made by him.",
+                "গলা ব্যথা করছে।",
+                "থ্রোট ইনফেকশন হয়েছে।",
+                "পেট ফাঁপছে।",
+                "বেলি ফুলের মালা।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
