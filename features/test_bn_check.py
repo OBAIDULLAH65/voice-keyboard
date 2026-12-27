@@ -35889,3 +35889,41 @@ def test_round52q_religious_cycle18():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52r_small_joins():
+    c = get_checker()
+    try:
+        for bad in (
+                "মোটা মুটি ভালো আছি।",
+                "কী ভাবে যাবো?",
+                "কোনো ভাবে পারলাম না।",
+                "কোনো রকমে বেঁচে গেলাম।",
+                "কোনো মতে রাজি হলো।",
+                # fresh holdout variants
+                "এই ভাবে কাজ হবে না।",
+                "সেই ভাবে ভাবিনি।",
+                "ও ভাবে বলো না।"):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "মোটা মুটি ভালো আছি।")
+            for s in i.suggestions]
+        assert "মোটামুটি" in sugs, sugs
+        for good in (
+                "মোটামুটি ভালো আছি।",
+                "কীভাবে যাবো?",
+                "কোনোভাবে পারলাম না।",
+                "কোনোরকমে বেঁচে গেলাম।",
+                "কোনোমতে রাজি হলো।",
+                "এইভাবে কাজ হবে না।",
+                "সেইভাবে ভাবিনি।",
+                "ওভাবে বলো না।",
+                "সে সব সময় ব্যস্ত থাকে।",
+                "এ জন্য আমি ব্যবস্থা চাই।",
+                "বার বার একই ভুল করো না।",
+                "নতুন ভাবে ভাবো।",
+                "ভাবে ভাবে বোঝা যায়।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

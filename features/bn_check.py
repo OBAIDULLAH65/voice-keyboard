@@ -57142,6 +57142,36 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          _j52q + " একসঙ্গে হয়।")
 
+    # --- round 52r small: bn split adverbial
+    # joins মোটা মুটি, কী/কোনো/এই/সেই/ও ভাবে,
+    # কোনো রকমে/মতে. (সব সময়/এ জন্য/বার বার/
+    # কত দিন আলাদাও ঠিক, তাই বাদ — existing
+    # correct tests ধরে দিল। এ/সে/যে/কি ভাবে
+    # আগেই ধরা পড়ত।)
+    _join52r = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মোটা", "মুটি", "মোটামুটি"),
+        ("কী", "ভাবে", "কীভাবে"),
+        ("কোনো", "ভাবে", "কোনোভাবে"),
+        ("এই", "ভাবে", "এইভাবে"),
+        ("সেই", "ভাবে", "সেইভাবে"),
+        ("ও", "ভাবে", "ওভাবে"),
+        ("কোনো", "রকমে", "কোনোরকমে"),
+        ("কোনো", "মতে", "কোনোমতে"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j52r = _join52r.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52r:
+                _st52r = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52r]
+                _flag46t(i-1, _j52r,
+                         _j52r + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52r + " একসঙ্গে হয়।")
+
     return issues
 
 
