@@ -39753,3 +39753,64 @@ def test_round55g_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55h_education_cycle22():
+    c = get_checker()
+    try:
+        # Final big test: education notice.
+        bad_doc = (
+            "বিজ্ঞপ্তি: শিক্ষা দানে নতুন পদ্ধতি চালু "
+            "হবে। শিক্ষা নীতিতে পরিবর্তন এসেছে এবং "
+            "শিক্ষা ব্যবস্থায় ত্রুটি দূর করা হবে। "
+            "ছাত্র সংগঠনের সভা কাল অনুষ্ঠিত হবে। "
+            "পাঠ ক্রমে নতুন বিষয় যোগ করা হয়েছে। "
+            "The teacher made a lecture yesterday. "
+            "They did a seminar today. "
+            "We made a workshop last week.")
+        assert len(c.check(bad_doc)) >= 12, \
+            c.check(bad_doc)
+        good_doc = (
+            "বিজ্ঞপ্তি: শিক্ষাদানে নতুন পদ্ধতি চালু "
+            "হবে। শিক্ষানীতিতে পরিবর্তন এসেছে এবং "
+            "শিক্ষাব্যবস্থায় ত্রুটি দূর করা হবে। "
+            "ছাত্রসংগঠনের সভা কাল অনুষ্ঠিত হবে। "
+            "পাঠক্রমে নতুন বিষয় যোগ করা হয়েছে। "
+            "শিক্ষা সবার অধিকার। নীতি মেনে চলুন। "
+            "ছাত্র মনোযোগী। পাঠ শেষ হয়েছে। "
+            "The teacher gave a lecture yesterday. "
+            "They held a seminar today. "
+            "We held a workshop last week. "
+            "She made a lecture note today. "
+            "He did a seminar check today.")
+        assert not c.check(good_doc), \
+            (good_doc, c.check(good_doc))
+        # Fresh unseen holdout.
+        for bad in (
+                "শিক্ষা দান মহৎ কাজ।",
+                "শিক্ষা নীতির খসড়া তৈরি।",
+                "শিক্ষা ব্যবস্থার উন্নতি দরকার।",
+                "ছাত্র সংগঠনে যোগ দিলাম।",
+                "পাঠ ক্রমের বই কিনলাম।",
+                "She makes a lecture every week.",
+                "He does a seminar weekly.",
+                "They are making a workshop now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শিক্ষা নীতিতে পরিবর্তন।")
+            for s in i.suggestions]
+        assert "শিক্ষানীতিতে" in sugs, sugs
+        for good in (
+                "শিক্ষাদান মহৎ কাজ।",
+                "শিক্ষানীতির খসড়া তৈরি।",
+                "শিক্ষাব্যবস্থার উন্নতি দরকার।",
+                "ছাত্রসংগঠনে যোগ দিলাম।",
+                "পাঠক্রমের বই কিনলাম।",
+                "She gives a lecture every week.",
+                "He holds a seminar weekly.",
+                "They are holding a workshop now.",
+                "He made a seminar list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

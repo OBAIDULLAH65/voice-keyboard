@@ -62133,7 +62133,8 @@ def _teaching_23z_issues(text, tokens):
                 "so", "this", "last", "when",
                 "while", "then", "together", "to",
                 "from", "by", "tomorrow", "there",
-                "here", "please", "now"}
+                "here", "please", "now", "weekly",
+                "monthly", "yearly", "regularly"}
     for i, (w, st, en, lang) in enumerate(tokens):
         if lang == "bn" and i:
             _j55c = _join55c.get((_bnw[i-1], _bnw[i]))
@@ -62393,6 +62394,67 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _do55g[_lw[i]],
                          _do55g[_lw[i]] + " a " +
                          _nx55g[1] + " হয়; do নয়।")
+    # --- round 55h education cycle22 big-writing.
+    # bn split joins শিক্ষাদান, শিক্ষানীতি,
+    # শিক্ষাব্যবস্থা, ছাত্রসংগঠন, পাঠক্রম
+    # (+inflected; শিক্ষা সবার, নীতি মেনে,
+    # ছাত্র মনোযোগী, পাঠ শেষ আলাদা ঠিক).
+    # en make a lecture -> give;
+    # do/make a seminar/workshop -> hold
+    # (lecture note, seminar check ঠিক).
+    _join55h = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শিক্ষা", "দান", "শিক্ষাদান"),
+        ("শিক্ষা", "দানে", "শিক্ষাদানে"),
+        ("শিক্ষা", "দানের", "শিক্ষাদানের"),
+        ("শিক্ষা", "নীতি", "শিক্ষানীতি"),
+        ("শিক্ষা", "নীতিতে", "শিক্ষানীতিতে"),
+        ("শিক্ষা", "নীতির", "শিক্ষানীতির"),
+        ("শিক্ষা", "ব্যবস্থা", "শিক্ষাব্যবস্থা"),
+        ("শিক্ষা", "ব্যবস্থায়", "শিক্ষাব্যবস্থায়"),
+        ("শিক্ষা", "ব্যবস্থার", "শিক্ষাব্যবস্থার"),
+        ("ছাত্র", "সংগঠন", "ছাত্রসংগঠন"),
+        ("ছাত্র", "সংগঠনে", "ছাত্রসংগঠনে"),
+        ("ছাত্র", "সংগঠনের", "ছাত্রসংগঠনের"),
+        ("পাঠ", "ক্রম", "পাঠক্রম"),
+        ("পাঠ", "ক্রমে", "পাঠক্রমে"),
+        ("পাঠ", "ক্রমের", "পাঠক্রমের"),
+        )}
+    _lec55h = {"make": "give", "makes": "gives",
+               "made": "gave", "making": "giving"}
+    _sem55h = {"do": "hold", "does": "holds",
+               "did": "held", "doing": "holding",
+               "make": "hold", "makes": "holds",
+               "made": "held", "making": "holding"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55h = _join55h.get((_bnw[i-1], _bnw[i]))
+            if _j55h:
+                _st55h = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55h]
+                _flag46t(i-1, _j55h,
+                         _j55h + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55h + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55h = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55h) >= 2 and \
+                    _nx55h[0] in ("a", "an") and \
+                    (len(_nx55h) <= 2 or
+                     _nx55h[2] in _keep55c):
+                if _lw[i] in _lec55h and \
+                        _nx55h[1] == "lecture":
+                    _flag46t(i, _lec55h[_lw[i]],
+                             _lec55h[_lw[i]] +
+                             " a lecture হয়।")
+                elif _lw[i] in _sem55h and \
+                        _nx55h[1] in (
+                            "seminar", "workshop"):
+                    _flag46t(i, _sem55h[_lw[i]],
+                             _sem55h[_lw[i]] + " a " +
+                             _nx55h[1] + " হয়।")
 
     return issues
 
