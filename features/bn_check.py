@@ -19965,7 +19965,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                               "tests") and not (
                 {t[0].lower() for t in tokens} & {
                     "teacher", "professor", "examiner",
-                    "sir", "madam"}) and not (
+                    "sir", "madam", "school", "college",
+                    "board", "university", "institute"}) and not (
                 idx + 3 < len(tokens) and tokens[
                     idx + 3][0].lower() == "to"):
             _r22({"give": "take", "gives": "takes",
@@ -60905,6 +60906,63 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54l}
     issues[:] = [x for x in issues
                  if x.start not in _okst54l]
+
+    # --- round 54m education cycle21 big-writing.
+    # bn split joins স্কুলকলেজ, শিক্ষাজীবন, বইখাতা,
+    # খাতাকলম, শিক্ষকশিক্ষিকা (+inflected; মেধা তালিকা
+    # আলাদা ঠিক 52y, স্কুলে পড়ি কলেজে যাব ঠিক).
+    # en weak/poor in + subject -> at (weak in the legs,
+    # poor in health ঠিক); FP fix institution will give
+    # an exam (old guard lacked school/college/board).
+    _join54m = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("স্কুল", "কলেজ", "স্কুলকলেজ"),
+        ("স্কুল", "কলেজে", "স্কুলকলেজে"),
+        ("স্কুল", "কলেজের", "স্কুলকলেজের"),
+        ("শিক্ষা", "জীবন", "শিক্ষাজীবন"),
+        ("শিক্ষা", "জীবনে", "শিক্ষাজীবনে"),
+        ("শিক্ষা", "জীবনের", "শিক্ষাজীবনের"),
+        ("বই", "খাতা", "বইখাতা"),
+        ("বই", "খাতাগুলো", "বইখাতাগুলো"),
+        ("বই", "খাতার", "বইখাতার"),
+        ("খাতা", "কলম", "খাতাকলম"),
+        ("খাতা", "কলমের", "খাতাকলমের"),
+        ("খাতা", "কলমগুলো", "খাতাকলমগুলো"),
+        ("শিক্ষক", "শিক্ষিকা", "শিক্ষকশিক্ষিকা"),
+        ("শিক্ষক", "শিক্ষিকারা", "শিক্ষকশিক্ষিকারা"),
+        ("শিক্ষক", "শিক্ষিকাদের", "শিক্ষকশিক্ষিকাদের"),
+        ("শিক্ষক", "শিক্ষিকাকে", "শিক্ষকশিক্ষিকাকে"),
+        )}
+    _subj54m = {"english", "mathematics", "maths",
+                "math", "physics", "chemistry",
+                "biology", "science", "history",
+                "geography", "bangla", "bengali",
+                "arabic", "urdu", "hindi", "ict",
+                "accounting", "economics", "studies"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54m = _join54m.get((_bnw[i-1], _bnw[i]))
+            if _j54m:
+                _st54m = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54m]
+                _flag46t(i-1, _j54m,
+                         _j54m + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54m + " একসঙ্গে হয়।")
+        elif lang == "en" and i >= 1:
+            if _lw[i] == "in" and _lw[i-1] in (
+                    "weak", "poor") and i + 1 < len(tokens) \
+                    and _lw[i+1] in _subj54m:
+                _flag46t(i, "at",
+                         "weak/poor at + subject হয়।")
+    _ok54m = {_norm_bn(x) for x in ("স্কুলকলেজ", "স্কুলকলেজে", "স্কুলকলেজের", "শিক্ষাজীবন", "শিক্ষাজীবনে", "শিক্ষাজীবনের", "বইখাতা", "বইখাতাগুলো", "বইখাতার", "খাতাকলম", "খাতাকলমের", "খাতাকলমগুলো", "শিক্ষকশিক্ষিকা", "শিক্ষকশিক্ষিকারা", "শিক্ষকশিক্ষিকাদের", "শিক্ষকশিক্ষিকাকে")}
+    _okst54m = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54m}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54m]
+
 
     return issues
 

@@ -38744,3 +38744,49 @@ def test_round54l_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round54m_education_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "স্কুল কলেজে ছুটি।",
+                "স্কুল কলেজের ছাত্ররা এসেছে।",
+                "শিক্ষা জীবন শেষ।",
+                "শিক্ষা জীবনের শেষে।",
+                "বই খাতা নিয়ে এসো।",
+                "বই খাতাগুলো নাও।",
+                "খাতা কলম নাও।",
+                "খাতা কলমের দোকান।",
+                "শিক্ষক শিক্ষিকারা এসেছেন।",
+                "শিক্ষক শিক্ষিকাদের সভা।",
+                "She is weak in mathematics.",
+                "I am poor in English.",
+                "He is weak in physics."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "বই খাতা নিয়ে এসো।")
+                for s in i.suggestions]
+        assert "বইখাতা" in sugs, sugs
+        for good in (
+                "স্কুলকলেজে ছুটি।",
+                "স্কুলকলেজের ছাত্ররা এসেছে।",
+                "শিক্ষাজীবন শেষ।",
+                "শিক্ষাজীবনের শেষে।",
+                "বইখাতা নিয়ে এসো।",
+                "বইখাতাগুলো নাও।",
+                "খাতাকলম নাও।",
+                "খাতাকলমের দোকান।",
+                "শিক্ষকশিক্ষিকারা এসেছেন।",
+                "শিক্ষকশিক্ষিকাদের সভা।",
+                "মেধা তালিকায় নাম আছে।",
+                "স্কুলে পড়ি, কলেজে যাব।",
+                "She is weak at mathematics.",
+                "I am poor at English.",
+                "He is weak in the legs.",
+                "She is poor in health.",
+                "The school will give an exam tomorrow.",
+                "The college gave a test."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
