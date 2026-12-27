@@ -38956,3 +38956,55 @@ def test_round54q_book_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "বাবা মা এসেছেন।",
+                "ভাই বোন খেলছে।",
+                "ভাই বোনেরা এসেছে।",
+                "ভাই বোনদের ডাকলাম।",
+                "স্বামী স্ত্রী বসে আছেন।",
+                "ছেলে মেয়ে পড়ছে।",
+                "ছেলে মেয়েরা খেলছে।",
+                "ছেলে মেয়েদের স্কুল।",
+                "আকাশ পাতাল ভাবছি।",
+                "দেশ বিদেশ ঘুরেছি।",
+                "দেশ বিদেশে গেছি।",
+                "দেশ বিদেশের খবর।",
+                "গ্রাম শহর সবখানে।",
+                "গ্রাম শহরে ছড়িয়ে।",
+                "ধনী গরিব সবাই।",
+                "ধনী গরিবের ভেদ নেই।",
+                "She makes photos.",
+                "They are making pictures.",
+                "He made photographs."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("বাবা মা এসেছেন।")
+                for s in i.suggestions]
+        assert "বাবামা" in sugs, sugs
+        for good in (
+                "বাবামা এসেছেন।",
+                "ভাইবোন খেলছে।",
+                "ভাইবোনেরা এসেছে।",
+                "স্বামীস্ত্রী বসে আছেন।",
+                "ছেলেমেয়ে পড়ছে।",
+                "ছেলেমেয়েরা খেলছে।",
+                "আকাশপাতাল ভাবছি।",
+                "দেশবিদেশ ঘুরেছি।",
+                "দেশবিদেশে গেছি।",
+                "গ্রামশহরে ছড়িয়ে।",
+                "ধনীগরিব সবাই।",
+                "বাবা মাকে ডাকলেন।",
+                "ভাই বোনকে ডাকল।",
+                "ছেলে মেয়েটিকে দেখল।",
+                "He took a photo.",
+                "He made a photo album.",
+                "She made homework easier.",
+                "She takes photos."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

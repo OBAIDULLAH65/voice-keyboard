@@ -17549,14 +17549,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                          tokens[idx + 3:idx + 7]]
             if after is not None and after[0].lower() in (
                     "photo", "picture") and not (
-                    after[0].lower() == "picture" and (
                         (_after54n and _after54n[0] in (
                             "frame", "book", "album",
                             "gallery", "story", "card"))
                         or _after54n[:3] == ["in", "your",
                                              "mind"]
                         or _after54n[:4] == ["of", "it",
-                                             "in", "your"])):
+                                             "in", "your"]):
                 fix = "took" if low == "made" else "take"
                 issues.append(_issue(start, end, w, "collocation",
                                      "en", [_cap(fix)],
@@ -18274,7 +18273,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                 or (nlow in ("her", "his", "my", "your", "their",
                              "our", "the")
                     and _alow in ("homework", "exercise",
-                                  "exercises"))):
+                                  "exercises"))) and not (
+                (_alow if nlow in ("homework", "exercise",
+                                   "exercises")
+                 else (tokens[idx + 3][0].lower()
+                       if idx + 3 < len(tokens) else ""))
+                in ("easier", "harder", "possible", "fun",
+                    "interesting")):
             _fix = {"make": "do", "makes": "does", "made": "did",
                     "making": "doing"}[low]
             issues.append(_issue(start, end, w, "collocation",
@@ -19988,7 +19993,13 @@ def _rule_issues(text: str, tokens, strict: bool,
                     nlow in ("my", "his", "her", "their",
                              "your", "the") and _alow in (
                         "homework", "exercise",
-                        "exercises"))):
+                        "exercises"))) and not (
+                (_alow if nlow in ("homework", "exercise",
+                                   "exercises")
+                 else (tokens[idx + 3][0].lower()
+                       if idx + 3 < len(tokens) else ""))
+                in ("easier", "harder", "possible", "fun",
+                    "interesting")):
             _r22({"make": "do", "makes": "does",
                   "made": "did", "making": "doing"}[low],
                  kind="grammar")
@@ -61271,6 +61282,81 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54q}
     issues[:] = [x for x in issues
                  if x.start not in _okst54q]
+    # --- round 54r small.
+    # bn split joins বাবামা, ভাইবোন, স্বামীস্ত্রী,
+    # ছেলেমেয়ে, আকাশপাতাল, দেশবিদেশ, গ্রামশহর,
+    # ধনীগরিব (+plural/locative; বাবা মাকে, ভাই
+    # বোনকে, ছেলে মেয়েটিকে আলাদা ঠিক).
+    # en make photos/pictures -> take; FP fix made
+    # a photo album, made homework easier.
+    _join54r = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("বাবা", "মা", "বাবামা"),
+        ("ভাই", "বোন", "ভাইবোন"),
+        ("ভাই", "বোনেরা", "ভাইবোনেরা"),
+        ("ভাই", "বোনদের", "ভাইবোনদের"),
+        ("স্বামী", "স্ত্রী", "স্বামীস্ত্রী"),
+        ("ছেলে", "মেয়ে", "ছেলেমেয়ে"),
+        ("ছেলে", "মেয়েরা", "ছেলেমেয়েরা"),
+        ("ছেলে", "মেয়েদের", "ছেলেমেয়েদের"),
+        ("আকাশ", "পাতাল", "আকাশপাতাল"),
+        ("দেশ", "বিদেশ", "দেশবিদেশ"),
+        ("দেশ", "বিদেশে", "দেশবিদেশে"),
+        ("দেশ", "বিদেশের", "দেশবিদেশের"),
+        ("গ্রাম", "শহর", "গ্রামশহর"),
+        ("গ্রাম", "শহরে", "গ্রামশহরে"),
+        ("ধনী", "গরিব", "ধনীগরিব"),
+        ("ধনী", "গরিবের", "ধনীগরিবের"),
+        )}
+    _take54r = {"make": "take", "makes": "takes",
+                 "made": "took", "making": "taking"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54r = _join54r.get((_bnw[i-1], _bnw[i]))
+            if _j54r:
+                _st54r = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54r]
+                _flag46t(i-1, _j54r,
+                         _j54r + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54r + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _take54r:
+            _nx54r = (_lw[i+1]
+                      if i + 1 < len(tokens) else "")
+            _nx254r = (_lw[i+2]
+                       if i + 2 < len(tokens) else "")
+            _nx354r = (_lw[i+3]
+                       if i + 3 < len(tokens) else "")
+            if _nx54r in ("photos", "pictures",
+                          "photographs") \
+                    and _nx254r not in (
+                        "frames", "books", "albums"):
+                _rep54r = _take54r[_lw[i]]
+                if w[:1].isupper():
+                    _rep54r = _rep54r.capitalize()
+                _flag46t(i, _rep54r,
+                         "take photos হয়; "
+                         "make নয়।")
+            elif (_nx54r in ("a", "an", "the")
+                    and _nx254r in ("photo", "picture",
+                                     "photograph")
+                    and _nx354r in ("album", "book",
+                                     "frame", "gallery",
+                                     "card")) \
+                    or (_nx54r == "homework"
+                        and _nx254r in (
+                            "easier", "harder",
+                            "possible", "fun",
+                            "interesting")):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+    _ok54r = {_norm_bn(x) for x in ("বাবামা", "ভাইবোন", "ভাইবোনেরা", "ভাইবোনদের", "স্বামীস্ত্রী", "ছেলেমেয়ে", "ছেলেমেয়েরা", "ছেলেমেয়েদের", "আকাশপাতাল", "দেশবিদেশ", "দেশবিদেশে", "দেশবিদেশের", "গ্রামশহর", "গ্রামশহরে", "ধনীগরিব", "ধনীগরিবের")}
+    _okst54r = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54r}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54r]
 
 
     return issues
