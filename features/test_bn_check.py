@@ -37991,3 +37991,52 @@ def test_round53v_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53w_book_literature_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "কাব্য গ্রন্থ পড়লাম।",
+                "কাব্য গ্রন্থের নাম জানি।",
+                "গল্প গ্রন্থ কিনলাম।",
+                "গল্প গ্রন্থটি ভালো।",
+                "গ্রন্থ আগার বড়।",
+                "গ্রন্থ আগারে গেলাম।",
+                "পাঠ আগার খোলা আছে।",
+                "পাঠ আগারে বই আছে।",
+                "শিশু সাহিত্য ভালো।",
+                "শিশু সাহিত্যের বই কিনলাম।",
+                "শিশু সাহিত্যে আগ্রহ আছে।",
+                "It is in page 5.",
+                "The answer is in page ten.",
+                "See in page five please.",
+                "Read at chapter three.",
+                "It says at chapter 3.",
+                "At chapter two we stopped."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কাব্য গ্রন্থ পড়লাম।")
+                for s in i.suggestions]
+        assert "কাব্যগ্রন্থ" in sugs, sugs
+        sugs = [s for i in c.check("It is in page 5.")
+                for s in i.suggestions]
+        assert "on" in sugs, sugs
+        for good in (
+                "কাব্যগ্রন্থ পড়লাম।",
+                "গল্পগ্রন্থ কিনলাম।",
+                "গ্রন্থাগারে গেলাম।",
+                "পাঠাগারে বই আছে।",
+                "শিশুসাহিত্যের বই কিনলাম।",
+                "সাহিত্য সম্মেলন হবে।",
+                "কবিতা আবৃত্তি হলো।",
+                "গ্রন্থ সমালোচনা পড়লাম।",
+                "It is on page 5.",
+                "Read in chapter three.",
+                "Look at page 5.",
+                "Turn to page ten.",
+                "Write it in the notebook.",
+                "The story in the book is good."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
