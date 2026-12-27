@@ -38420,3 +38420,50 @@ def test_round54d_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54e_religious_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "ধর্ম প্রচারের কাজ চলছে।",
+                "ধর্ম শিক্ষা দেওয়া হয়।",
+                "ধর্ম শিক্ষায় মন দাও।",
+                "ধর্ম গ্রন্থটি পুরোনো।",
+                "ধর্ম গ্রন্থের কথা।",
+                "দোয়া মাহফিল হবে।",
+                "দোয়া মাহফিলে সবাই এসেছে।",
+                "মিলাদ মাহফিল আগামীকাল।",
+                "মিলাদ মাহফিলের তারিখ ঠিক হলো।",
+                "He went to the mosque for pray.",
+                "They gathered for pray.",
+                "Please pray for Allah to help us.",
+                "She prayed for God every night."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "দোয়া মাহফিল হবে।")
+                for s in i.suggestions]
+        assert "দোয়ামাহফিল" in sugs, sugs
+        sugs = [s for i in c.check(
+            "He went to the mosque for pray.")
+                for s in i.suggestions]
+        assert "prayer" in sugs, sugs
+        for good in (
+                "ধর্মপ্রচার চলছে।",
+                "ধর্মশিক্ষা দেওয়া হয়।",
+                "ধর্মগ্রন্থ পাঠ করা হয়।",
+                "দোয়ামাহফিল হবে।",
+                "মিলাদমাহফিল আগামীকাল।",
+                "নামাজঘরে সবাই বসেছে।",
+                "ওয়াজ মাহফিলে অনেক লোক।",
+                "মসজিদ কমিটির সভা হবে।",
+                "জুমার নামাজ পড়লাম।",
+                "He went to the mosque to pray.",
+                "They gathered for prayer.",
+                "Please pray to Allah for help.",
+                "Please pray for me.",
+                "We prayed for forgiveness."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
