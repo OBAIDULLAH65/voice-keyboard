@@ -37787,3 +37787,74 @@ def test_round53s_education_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "হাত ঘড়ি কিনলাম।",
+                "হাত ঘড়িটা নতুন।",
+                "হাত ব্যাগ আনো।",
+                "হাত মোজা পরো।",
+                "মাথা ব্যথা করছে।",
+                "পেট ব্যথা করছে।",
+                "দাঁত ব্যথা করছে।",
+                "সর্দি কাশি হয়েছে।",
+                "বুক ব্যথা করছে।",
+                "কোমর ব্যথা করছে।",
+                "হাঁটু ব্যথা করছে।",
+                "হাসি ঠাট্টা হলো।",
+                "ঘর সংসার চলছে।",
+                "পড়া শোনা করো।",
+                "পড়া শোনায় মন দাও।",
+                "Please breakup the fight.",
+                "They will breakup today.",
+                "The flight will takeoff at noon.",
+                "Please logon now.",
+                "Please logoff now.",
+                "Please checkin now.",
+                "Checkin at the desk please.",
+                "Please signin now.",
+                "Please signout now.",
+                "I will callback you.",
+                "We must cleanup the room."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "হাত ঘড়ি কিনলাম।")
+            for s in i.suggestions]
+        assert "হাতঘড়ি" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Please checkin now.")
+            for s in i.suggestions]
+        assert "check in" in sugs, sugs
+        for good in (
+                "হাতঘড়ি কিনলাম।",
+                "হাতব্যাগ আনো।",
+                "হাতমোজা পরো।",
+                "মাথাব্যথা করছে।",
+                "পেটব্যথা করছে।",
+                "দাঁতব্যথা করছে।",
+                "সর্দিকাশি হয়েছে।",
+                "বুকব্যথা করছে।",
+                "কোমরব্যথা করছে।",
+                "হাঁটুব্যথা করছে।",
+                "হাসিঠাট্টা হলো।",
+                "ঘরসংসার চলছে।",
+                "পড়াশোনা করো।",
+                "মাথা নিচু করো।",
+                "পেট ভরা আছে।",
+                "Their breakup was sad.",
+                "Takeoff is at noon.",
+                "Logon page opened.",
+                "Logoff button is here.",
+                "Checkin counter is open.",
+                "Signin page opened.",
+                "The callback was quick.",
+                "Cleanup day is Friday.",
+                "Please check in now.",
+                "We must clean up the room."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
