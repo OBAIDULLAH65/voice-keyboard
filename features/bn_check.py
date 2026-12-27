@@ -55132,6 +55132,60 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51q legal cycle17 big-writing
+    # exonerated from -> of; fine/penalty imposed
+    # against -> on (sanctions imposed against a
+    # country stays); in violation to the/this/that
+    # -> of; notice/letter sent against a person
+    # -> to (troops sent against the enemy stays);
+    # bn dup উকিল-লইয়ার.
+    _bn_pairs51q = set()
+    for _a, _b in (("উকিল", "লইয়ার"),):
+        _bn_pairs51q.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51q.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "exonerated" and nx == "from":
+                _flag46t(i+1, "of",
+                         "Exonerated of the charge "
+                         "হয়; exonerated from নয়।")
+            elif lw == "against" and (
+                    (pv == "imposed" and (
+                        pv2 in ("fine", "penalty")
+                        or pv3 in ("fine", "penalty")))
+                    or (pv in ("fine", "penalty")
+                        and pv3 == "imposed")):
+                _flag46t(i, "on",
+                         "A fine was imposed on him "
+                         "হয়; imposed against নয়।")
+            elif lw == "violation" and nx == "to" \
+                    and nx2 in ("the", "this", "that"):
+                _flag46t(i+1, "of",
+                         "In violation of the order "
+                         "হয়; violation to নয়।")
+            elif lw == "against" and (
+                    (pv == "sent" and pv2 in (
+                        "was", "were")
+                     and pv3 in ("notice", "letter"))
+                    or (pv in ("notice", "letter")
+                        and pv3 == "sent")):
+                _flag46t(i, "to",
+                         "A notice was sent to him "
+                         "হয়; sent against নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51q
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
