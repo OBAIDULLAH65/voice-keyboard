@@ -53655,6 +53655,66 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 50y MEDICAL cycle16 big-writing:
+    # sentence-initial bare Doctor + verb -> The
+    # doctor (Doctor Rahman / Doctor, please stay);
+    # bare patient subject -> the patient (patient
+    # care/safety, Patient: name stay); report/result
+    # will give tomorrow -> will be given (will give
+    # details / he will give stay); has + disease +
+    # since -> has had (has had / for ten years stay).
+    _docverb50y = ("advised", "said", "told",
+                   "prescribed", "recommended",
+                   "examined", "suggested", "asked",
+                   "gave", "checked", "warned")
+    _patverb50y = ("is", "was", "has", "had",
+                   "should", "must", "needs",
+                   "will", "died", "recovered",
+                   "complained")
+    _disease50y = ("diabetes", "asthma", "fever",
+                   "cancer", "hypertension",
+                   "arthritis", "tuberculosis",
+                   "hepatitis", "pneumonia",
+                   "bronchitis", "migraine",
+                   "epilepsy", "anaemia", "anemia",
+                   "jaundice", "dengue", "malaria",
+                   "typhoid", "infection")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        _sent50y = i == 0 or any(
+            ch in ".!?\n" for ch in text[
+                tokens[i-1][2]:st])
+        if lw == "doctor" and _sent50y \
+                and nx in _docverb50y:
+            _flag46t(i, "The doctor",
+                     "The doctor advised হয়; "
+                     "শুধু Doctor নয়।")
+        elif lw == "patient" and nx in _patverb50y \
+                and (_sent50y or pv in (
+                    "and", "but", "so")):
+            _flag46t(i, "The patient" if _sent50y
+                     else "the patient",
+                     "The patient is recovering "
+                     "হয়; শুধু patient নয়।")
+        elif lw in ("report", "result", "results") \
+                and nx == "will" and nx2 == "give" \
+                and nx3 in ("tomorrow", "today",
+                            "on", ""):
+            _flag46t(i+2, "be given",
+                     "The report will be given "
+                     "tomorrow হয়; will give নয়।")
+        elif lw == "has" and nx in _disease50y \
+                and nx2 == "since":
+            _flag46t(i, "has had",
+                     "He has had diabetes since "
+                     "2020 হয়; has নয়।")
+
     return issues
 
 

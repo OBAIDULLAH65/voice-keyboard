@@ -33567,3 +33567,59 @@ def test_round50x_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50y_medical_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Doctor advised complete bed rest.",
+                "Doctor prescribed this medicine.",
+                "He went home. Doctor said he "
+                "needs rest.",
+                "Patient is recovering well.",
+                "The operation was successful "
+                "and patient is recovering.",
+                "Patient should take rest.",
+                "The test report will give "
+                "tomorrow.",
+                "The result will give on Monday.",
+                "He has diabetes since 2020.",
+                "She has asthma since childhood.",
+                "He has fever since Monday.",
+                "চিকিৎসা-ট্রিটমেন্ট চলছে।",
+                "রোগী-পেশেন্ট ভর্তি আছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Doctor Rahman advised rest.",
+                "Doctor, please help me.",
+                "The doctor advised rest.",
+                "Doctors advised rest.",
+                "Patient care is important.",
+                "Patient safety comes first.",
+                "Patient: Rahim Uddin, age 40.",
+                "The patient is recovering.",
+                "Patients should wash hands.",
+                "The report will give details "
+                "of the test.",
+                "He will give the report "
+                "tomorrow.",
+                "He has had fever since Monday.",
+                "He has diabetes for ten years.",
+                "ট্রিটমেন্ট চলছে।",
+                "পেশেন্ট ভর্তি আছেন।",
+                "Hospital notice: Visitors must "
+                "wash their hands before "
+                "entering the ward. Please keep "
+                "the ward clean and quiet. "
+                "Smoking is strictly prohibited "
+                "inside the hospital.",
+                "স্বাস্থ্য সচেতনতা: প্রতিদিন হাত "
+                "ধুয়ে খাবার খান। প্রচুর পানি "
+                "পান করুন। নিয়মিত ব্যায়াম "
+                "করুন। জ্বর হলে ডাক্তারের "
+                "পরামর্শ নিন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
