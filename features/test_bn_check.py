@@ -38914,3 +38914,45 @@ def test_round54p_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54q_book_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "ছোট গল্প পড়লাম।",
+                "ছোট গল্পের বই কিনলাম।",
+                "আমি লোক গল্প পড়ি।",
+                "আমি লোক সাহিত্য পড়ি।",
+                "প্রবন্ধ গ্রন্থ আছে।",
+                "সাহিত্য সভা হবে।",
+                "সাহিত্য সভায় যাব।",
+                "পাঠ চক্র বসেছে।",
+                "পাঠ চক্রে আলোচনা হলো।",
+                "The story is written from the author.",
+                "The poem was written from her.",
+                "He made a poem.",
+                "She makes a story.",
+                "They are making a novel."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ছোট গল্প পড়লাম।")
+                for s in i.suggestions]
+        assert "ছোটগল্প" in sugs, sugs
+        for good in (
+                "ছোটগল্প পড়লাম।",
+                "আমি লোকগল্প পড়ি।",
+                "আমি লোকসাহিত্য পড়ি।",
+                "প্রবন্ধগ্রন্থ আছে।",
+                "সাহিত্যসভা হবে।",
+                "পাঠচক্র বসেছে।",
+                "ছোট ছেলে গল্প পড়ে।",
+                "সাহিত্য সম্মেলন হবে।",
+                "The story was written by the author.",
+                "It was written from experience.",
+                "He wrote a poem.",
+                "She made a story up.",
+                "She is a storywriter."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -61187,6 +61187,90 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54p}
     issues[:] = [x for x in issues
                  if x.start not in _okst54p]
+    # --- round 54q book/literature cycle21 big-writing.
+    # bn split joins ছোটগল্প, লোকগল্প, লোকসাহিত্য,
+    # প্রবন্ধগ্রন্থ, সাহিত্যসভা, পাঠচক্র (+inflected;
+    # ছোট ছেলে গল্প, সাহিত্য সম্মেলন আলাদা ঠিক).
+    # en written from author -> by (written from
+    # experience ঠিক), make a poem/story -> write
+    # (made a story up ঠিক); FP fix storywriter.
+    _join54q = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ছোট", "গল্প", "ছোটগল্প"),
+        ("ছোট", "গল্পের", "ছোটগল্পের"),
+        ("ছোট", "গল্পে", "ছোটগল্পে"),
+        ("লোক", "গল্প", "লোকগল্প"),
+        ("লোক", "গল্পের", "লোকগল্পের"),
+        ("লোক", "সাহিত্য", "লোকসাহিত্য"),
+        ("লোক", "সাহিত্যের", "লোকসাহিত্যের"),
+        ("লোক", "সাহিত্যে", "লোকসাহিত্যে"),
+        ("প্রবন্ধ", "গ্রন্থ", "প্রবন্ধগ্রন্থ"),
+        ("প্রবন্ধ", "গ্রন্থে", "প্রবন্ধগ্রন্থে"),
+        ("প্রবন্ধ", "গ্রন্থের", "প্রবন্ধগ্রন্থের"),
+        ("সাহিত্য", "সভা", "সাহিত্যসভা"),
+        ("সাহিত্য", "সভায়", "সাহিত্যসভায়"),
+        ("সাহিত্য", "সভার", "সাহিত্যসভার"),
+        ("পাঠ", "চক্র", "পাঠচক্র"),
+        ("পাঠ", "চক্রে", "পাঠচক্রে"),
+        ("পাঠ", "চক্রের", "পাঠচক্রের"),
+        )}
+    _write54q = {"make": "write", "makes": "writes",
+                 "made": "wrote", "making": "writing"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54q = _join54q.get((_bnw[i-1], _bnw[i]))
+            if _j54q:
+                _st54q = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54q]
+                _flag46t(i-1, _j54q,
+                         _j54q + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54q + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx54q = (_lw[i+1]
+                      if i + 1 < len(tokens) else "")
+            _nx254q = (_lw[i+2]
+                       if i + 2 < len(tokens) else "")
+            _nx354q = (_lw[i+3]
+                       if i + 3 < len(tokens) else "")
+            if _lw[i] == "written" \
+                    and _nx54q == "from" \
+                    and _nx254q in (
+                        "the", "a", "an", "him", "her",
+                        "them", "me", "us") \
+                    and (_nx354q in (
+                        "author", "writer", "poet",
+                        "novelist", "playwright")
+                         or _nx254q in (
+                        "him", "her", "them", "me",
+                        "us")):
+                _flag46t(i + 1, "by",
+                         "written by হয়; "
+                         "written from নয়।")
+            elif _lw[i] in _write54q:
+                _noun54q = _nx254q if _nx54q in (
+                    "a", "an", "the", "this",
+                    "that") else _nx54q
+                _after54q = _nx354q if _nx54q in (
+                    "a", "an", "the", "this",
+                    "that") else _nx254q
+                if _noun54q in ("poem", "poems",
+                                "story", "stories",
+                                "novel", "novels") \
+                        and _after54q != "up":
+                    _rep54q = _write54q[_lw[i]]
+                    if w[:1].isupper():
+                        _rep54q = _rep54q.capitalize()
+                    _flag46t(i, _rep54q,
+                             "write a poem/story হয়; "
+                             "make নয়।")
+    _ok54q = {_norm_bn(x) for x in ("ছোটগল্প", "ছোটগল্পের", "ছোটগল্পে", "লোকগল্প", "লোকগল্পের", "লোকসাহিত্য", "লোকসাহিত্যের", "লোকসাহিত্যে", "প্রবন্ধগ্রন্থ", "প্রবন্ধগ্রন্থে", "প্রবন্ধগ্রন্থের", "সাহিত্যসভা", "সাহিত্যসভায়", "সাহিত্যসভার", "পাঠচক্র", "পাঠচক্রে", "পাঠচক্রের")}
+    _okst54q = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54q}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54q]
 
 
     return issues
