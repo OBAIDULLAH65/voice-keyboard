@@ -17717,6 +17717,10 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 for ch in ".!?") \
                     and not (nlow == "work"
                              and low == "home") \
+                    and not (nlow == "call" and low in (
+                        # round 50t FP: a phone/video/
+                        # conference call is a noun
+                        "phone", "video", "conference")) \
                     and not _pprev.endswith("ed") \
                     and not (nlow in (
                         # Round 48r FP: adjective
@@ -42948,7 +42952,12 @@ def _teaching_23z_issues(text, tokens):
                                       "model", "board")
                          and _w46a(3) in (
                              "exam", "examination",
-                             "test"))):
+                             "test"))) and _w46a(3) not in (
+                    # round 50t FP: gave his exam
+                    # paper to the teacher stays
+                    "paper", "script", "copy") \
+                and _w46a(4) not in (
+                    "paper", "script", "copy"):
             _one46a(0, {"gave": "took", "give": "take",
                         "gives": "takes",
                         "giving": "taking"}[lw],
@@ -45754,7 +45763,13 @@ def _teaching_23z_issues(text, tokens):
         pv = _lw[i-1] if i else ""
         if lang == "en":
             if lw == "to" and pv in ("answer", "answers",
-                    "answered", "answering") and (
+                    "answered", "answering") and not (
+                    # round 50t FP: noun the answer to
+                    # her question was... stays clean
+                    i >= 2 and _lw[i-2] in (
+                        "the", "a", "an", "this", "that",
+                        "my", "his", "her", "their",
+                        "our", "your")) and (
                     nx in _pers47d or (
                         nx in _det47b
                         and nx2 in _pers47d)):
@@ -53139,6 +53154,113 @@ def _teaching_23z_issues(text, tokens):
                          "police station হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50s
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50t small: back to home drop to
+    # (home page/base/country stay); will/to do
+    # shopping ->go (do the/some shopping stay);
+    # do a message/text ->send, do a phone call
+    # ->make; shut/close the light/fan/tv ->turn
+    # off (close the door/computer stay); gave/
+    # given my/his SSC/HSC/admission exam ->took/
+    # taken (teacher gave an exam, gave a lecture
+    # stay); please answer to my question drop to
+    # (noun answer to the question is... stays);
+    # bn dup মেঘ-ক্লাউড/তারা-স্টার.
+    _bn_pairs50t = set()
+    for _a, _b in (("মেঘ", "ক্লাউড"),
+                   ("তারা", "স্টার")):
+        _bn_pairs50t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50t.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw == "back" and nx == "to" \
+                    and nx2 == "home" and nx3 not in (
+                        "page", "screen", "country",
+                        "town", "village", "base",
+                        "office", "button", "key"):
+                _flag46t(i+1, "",
+                         "Back home হয়; "
+                         "back to home নয়।")
+            elif lw == "do" and nx == "shopping" \
+                    and pv in ("will", "shall",
+                               "must", "should",
+                               "can", "could", "to"):
+                _flag46t(i, "go",
+                         "Go shopping হয়; "
+                         "do shopping নয়।")
+            elif lw in ("do", "did", "doing") \
+                    and nx in ("a", "an") and (
+                        nx2 in ("message", "text")
+                        or (nx2 == "phone"
+                            and nx3 == "call")):
+                _sug50t = (
+                    {"do": "make", "did": "made",
+                     "doing": "making"}[lw]
+                    if nx2 == "phone" else
+                    {"do": "send", "did": "sent",
+                     "doing": "sending"}[lw])
+                if w[:1].isupper():
+                    _sug50t = _sug50t.capitalize()
+                _flag46t(i, _sug50t,
+                         "Send a message / make a "
+                         "phone call হয়।")
+            elif lw in ("shut", "close") \
+                    and nx in ("the", "a", "this",
+                               "that") and nx2 in (
+                        "light", "lights", "fan",
+                        "tv", "television", "radio",
+                        "heater", "ac"):
+                _flag46t(i, "Turn off"
+                         if w[:1].isupper()
+                         else "turn off",
+                         "Turn off the light/fan "
+                         "হয়; shut/close নয়।")
+            elif lw in ("gave", "given") and (
+                    (nx in ("my", "his", "her",
+                            "their", "our", "your")
+                     and (nx2 == "exam"
+                          or (nx2 in ("ssc", "hsc",
+                                      "admission",
+                                      "final", "board",
+                                      "bcs")
+                              and nx3 == "exam")))
+                    or (nx == "the" and nx2 in (
+                            "ssc", "hsc", "bcs")
+                        and nx3 == "exam")) \
+                    and nx3 not in ("paper", "script",
+                                    "copy") \
+                    and nx4 not in ("paper", "script",
+                                    "copy"):
+                _flag46t(i, "took" if lw == "gave"
+                         else "taken",
+                         "Took the exam হয়; "
+                         "gave নয়।")
+            elif lw == "answer" and nx == "to" \
+                    and nx2 in ("my", "his", "her",
+                                "their", "our",
+                                "your", "the") \
+                    and nx3 in ("question",
+                                "questions") and (
+                        pv in ("please", "kindly")
+                        or nx4 in ("please", "now",
+                                   "quickly",
+                                   "immediately")):
+                _flag46t(i+1, "",
+                         "Answer my question হয়; "
+                         "answer to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50t
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

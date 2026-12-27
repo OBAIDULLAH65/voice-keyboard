@@ -33314,3 +33314,56 @@ def test_round50s_newspaper_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He went back to home.",
+                "Come back to home soon.",
+                "We will do shopping in the evening.",
+                "I want to do shopping tomorrow.",
+                "Do a message to me when you reach.",
+                "She did a message to her friend.",
+                "Please do a phone call to him.",
+                "Shut the light please.",
+                "Close the fan please.",
+                "Shut the TV please.",
+                "I gave my SSC exam in 2020.",
+                "She gave her HSC exam last year.",
+                "He has given his admission exam.",
+                "Please answer to my question.",
+                "Answer to my question please.",
+                "মেঘ-ক্লাউড জমেছে।",
+                "তারা-স্টার জ্বলছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He went back home.",
+                "Back to the home page, click here.",
+                "He returned to his home country.",
+                "Back to home base, they rested.",
+                "We will go shopping in the evening.",
+                "I will do the shopping tomorrow.",
+                "Do some shopping for me please.",
+                "Send a message to me when you reach.",
+                "Make a phone call to him please.",
+                "Turn off the light please.",
+                "Close the door please.",
+                "Shut the window please.",
+                "Close the computer and put it in the bag.",
+                "The teacher gave an exam to the students.",
+                "I took my SSC exam in 2020.",
+                "She gave a lecture yesterday.",
+                "He gave his exam paper to the teacher.",
+                "The answer to the question is easy.",
+                "The answer to her question was short.",
+                "He is making a phone call now.",
+                "Please answer my question.",
+                "মেঘ জমেছে।",
+                "তারা জ্বলছে।",
+                "ক্লাউড সার্ভিস ভালো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
