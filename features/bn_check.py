@@ -60303,6 +60303,61 @@ def _teaching_23z_issues(text, tokens):
     issues[:] = [x for x in issues
                  if x.start not in _okst54c]
 
+    # --- round 54d small.
+    # bn split joins সকাল/দুপুর/বিকেল/সন্ধ্যা
+    # +বেলা (+বেলায়/বেলার; দিনের/রাতের বেলা
+    # আলাদা ঠিক). FP fix সারাবছর.
+    # en irregardless -> regardless.
+    _join54d = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সকাল", "বেলা", "সকালবেলা"),
+        ("সকাল", "বেলায়", "সকালবেলায়"),
+        ("সকাল", "বেলার", "সকালবেলার"),
+        ("দুপুর", "বেলা", "দুপুরবেলা"),
+        ("দুপুর", "বেলায়", "দুপুরবেলায়"),
+        ("দুপুর", "বেলার", "দুপুরবেলার"),
+        ("বিকেল", "বেলা", "বিকেলবেলা"),
+        ("বিকেল", "বেলায়", "বিকেলবেলায়"),
+        ("বিকেল", "বেলার", "বিকেলবেলার"),
+        ("সন্ধ্যা", "বেলা", "সন্ধ্যাবেলা"),
+        ("সন্ধ্যা", "বেলায়", "সন্ধ্যাবেলায়"),
+        ("সন্ধ্যা", "বেলার", "সন্ধ্যাবেলার"),)}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54d = _join54d.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54d:
+                _st54d = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54d]
+                _flag46t(i-1, _j54d,
+                         _j54d + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54d + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] == "irregardless":
+            issues[:] = [x for x in issues
+                         if x.start != tokens[i][1]]
+            _s54d = "Regardless" if \
+                w[:1].isupper() else "regardless"
+            _flag46t(i, _s54d,
+                     "regardless হয়, "
+                     "irregardless নয়।")
+    _ok54d = {_norm_bn(x) for x in (
+        "সকালবেলা", "সকালবেলায়",
+        "সকালবেলার", "দুপুরবেলা",
+        "দুপুরবেলায়", "দুপুরবেলার",
+        "বিকেলবেলা", "বিকেলবেলায়",
+        "বিকেলবেলার", "সন্ধ্যাবেলা",
+        "সন্ধ্যাবেলায়", "সন্ধ্যাবেলার",
+        "সারাবছর")}
+    _okst54d = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54d}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54d]
+
     return issues
 
 
