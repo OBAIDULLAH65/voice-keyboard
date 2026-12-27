@@ -36876,3 +36876,96 @@ def test_round53g_medical_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "ভূমি কম্প হয়েছে।",
+                "ভূমি কম্পে ঘর ভেঙেছে।",
+                "জল বায়ু পরিবর্তন হচ্ছে।",
+                "জল বায়ুর প্রভাব পড়েছে।",
+                "আব হাওয়া ভালো।",
+                "আব হাওয়ায় গরম বেশি।",
+                "বৃষ্টি পাত বেশি হয়েছে।",
+                "বৃষ্টি পাতে ফসল নষ্ট হয়েছে।",
+                "তাপ মাত্রা বেড়েছে।",
+                "তাপ মাত্রায় রেকর্ড হয়েছে।",
+                "ভূ গর্ভ আছে।",
+                "ভূ গর্ভে পানি আছে।",
+                "মহা সাগর বড়।",
+                "মহা সাগরে জাহাজ চলছে।",
+                "পর্বত মালা দেখা যায়।",
+                "পর্বত মালায় বরফ আছে।",
+                "বন ভূমি কমছে।",
+                "বন ভূমিতে গাছ আছে।",
+                "শস্য ক্ষেত্র সবুজ।",
+                "শস্য ক্ষেত্রে ধান আছে।",
+                "মরু ভূমি শুষ্ক।",
+                "মরু ভূমিতে উট চলে।",
+                "দ্বীপ পুঞ্জ আছে।",
+                "দ্বীপ পুঞ্জে মানুষ থাকে।",
+                "উপ মহাদেশ বড়।",
+                "উপ মহাদেশে অনেক দেশ আছে।",
+                "জল প্রপাত সুন্দর।",
+                "জল প্রপাতে পানি পড়ছে।",
+                "হিম বাহ গলছে।",
+                "হিম বাহে বরফ জমেছে।",
+                "অগ্নি গিরি জাগ্রত।",
+                "অগ্নি গিরিতে লাভা আছে।",
+                "The icecream is cold.",
+                "He is my bestfriend.",
+                "She studies in highschool.",
+                "He works fulltime.",
+                "It is uptodate.",
+                "A wellknown singer came.",
+                "She is goodlooking.",
+                "We met firstofall.",
+                "Afterall he is honest.",
+                "He arrived ontime.",
+                "Outof ten students five passed."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "ভূমি কম্পে ঘর ভেঙেছে।")
+            for s in i.suggestions]
+        assert "ভূমিকম্পে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "The icecream is cold.")
+            for s in i.suggestions]
+        assert "ice cream" in sugs, sugs
+        for good in (
+                "ভূমিকম্পে ঘর ভেঙেছে।",
+                "জলবায়ু পরিবর্তন হচ্ছে।",
+                "আবহাওয়া ভালো।",
+                "বৃষ্টিপাত বেশি হয়েছে।",
+                "তাপমাত্রা বেড়েছে।",
+                "ভূগর্ভে পানি আছে।",
+                "মহাসাগর বড়।",
+                "পর্বতমালা দেখা যায়।",
+                "বনভূমি কমছে।",
+                "শস্যক্ষেত্র সবুজ।",
+                "মরুভূমি শুষ্ক।",
+                "দ্বীপপুঞ্জ আছে।",
+                "উপমহাদেশ বড়।",
+                "জলপ্রপাত সুন্দর।",
+                "হিমবাহ গলছে।",
+                "অগ্নিগিরি জাগ্রত।",
+                "কৃষি জমি উর্বর।",
+                "The ice cream is cold.",
+                "He is my best friend.",
+                "She studies in high school.",
+                "He works full-time.",
+                "It is up to date.",
+                "A well-known singer came.",
+                "She is good-looking.",
+                "We met first of all.",
+                "After all he is honest.",
+                "He arrived on time.",
+                "Out of ten students five passed.",
+                "This is a secondhand car.",
+                "He is hardworking."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
