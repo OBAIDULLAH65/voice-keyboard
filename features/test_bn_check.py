@@ -37255,3 +37255,88 @@ def test_round53l_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53m_office_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "দপ্তর আদেশ পাঠানো হলো।",
+                "দপ্তর আদেশে বলা হয়েছে।",
+                "স্মারক লিপি পাঠানো হলো।",
+                "স্মারক লিপিতে উল্লেখ আছে।",
+                "নিয়োগ পত্র পেলেন।",
+                "নিয়োগ পত্রে শর্ত আছে।",
+                "নিয়োগ পত্রের কপি দিন।",
+                "যোগদান পত্র জমা দিলেন।",
+                "যোগদান পত্রে তারিখ আছে।",
+                "অব্যাহতি পত্র দিলেন।",
+                "অব্যাহতি পত্রে কারণ আছে।",
+                "প্রত্যায়ন পত্র লাগবে।",
+                "প্রত্যায়ন পত্রে স্বাক্ষর আছে।",
+                "অনাপত্তি পত্র চাই।",
+                "অনাপত্তি পত্রে সিল আছে।",
+                "অনুমতি পত্র দেখান।",
+                "অনুমতি পত্রে নাম আছে।",
+                "সনদ পত্র জমা দিন।",
+                "সনদ পত্রে নম্বর আছে।",
+                "প্রশংসা পত্র পেলেন।",
+                "প্রশংসা পত্রে লেখা আছে।",
+                "ছাড় পত্র লাগবে।",
+                "ছাড় পত্রে তারিখ আছে।",
+                "নথি পত্র গুছানো হলো।",
+                "নথি পত্রে স্বাক্ষর আছে।",
+                "নথি পত্রের তালিকা দিন।",
+                "নিয়োগ পত্রটি পড়ুন।",
+                "নথি পত্রটি আনুন।",
+                "He availed the leave.",
+                "She availed the facility.",
+                "Please avail the facility.",
+                "They availed the scheme.",
+                "Please intimate me.",
+                "Intimate the office about it.",
+                "He intimates us daily."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "নিয়োগ পত্রে শর্ত আছে।")
+            for s in i.suggestions]
+        assert "নিয়োগপত্রে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "He availed the leave.")
+            for s in i.suggestions]
+        assert "availed himself of" in sugs, sugs
+        for good in (
+                "দপ্তরাদেশ পাঠানো হলো।",
+                "স্মারকলিপি পাঠানো হলো।",
+                "নিয়োগপত্র পেলেন।",
+                "যোগদানপত্র জমা দিলেন।",
+                "অব্যাহতিপত্র দিলেন।",
+                "প্রত্যায়নপত্র লাগবে।",
+                "অনাপত্তিপত্র চাই।",
+                "অনুমতিপত্র দেখান।",
+                "সনদপত্র জমা দিন।",
+                "প্রশংসাপত্র পেলেন।",
+                "ছাড়পত্র লাগবে।",
+                "নথিপত্র গুছানো হলো।",
+                "সরকারি আদেশ জারি হলো।",
+                "বদলির আদেশ এলো।",
+                "ছুটির আবেদন জমা দিলেন।",
+                "অফিস কক্ষে বসুন।",
+                "সরকারি কর্মকর্তা এলেন।",
+                "He availed himself of the leave.",
+                "She availed herself of it.",
+                "Please avail yourself of it.",
+                "Please inform me.",
+                "An intimate friend came.",
+                "Intimate details were shared.",
+                "According to the order, do it.",
+                "As per the order, submit it.",
+                "Herewith enclosed is the report.",
+                "The report is herewith submitted."):
+            assert not c.check(good), \
+                (good, c.check(good))
+        # imperative filter must not hide real error
+        assert c.check(
+            "According to the order, he do it.")
+    finally:
+        c.set_languages([])
