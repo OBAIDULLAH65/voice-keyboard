@@ -39314,3 +39314,65 @@ def test_round54y_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54z_religious_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "ধর্ম বিশ্বাস আছে।",
+                "ধর্ম বিশ্বাসে আঘাত দেবেন না।",
+                "ধর্ম বিশ্বাসের কথা বললেন।",
+                "ধর্ম চর্চা করেন।",
+                "ধর্ম চর্চায় মন দিলেন।",
+                "ধর্ম চর্চার ফল ভালো।",
+                "ধর্ম কর্ম ভালো কাজ।",
+                "ধর্ম কর্মে মন দিলেন।",
+                "ধর্ম কর্মের হিসাব হবে।",
+                "ধর্ম নীতি মানেন।",
+                "ধর্ম নীতির কথা শুনলাম।",
+                "ধর্ম গুরু বললেন।",
+                "ধর্ম গুরুর উপদেশ মানলাম।",
+                "ইবাদত বন্দেগি করেন।",
+                "ইবাদত বন্দেগিতে সময় কাটান।",
+                "ইবাদত বন্দেগির ফল পাবেন।",
+                "She made a prayer before dinner.",
+                "He does a prayer daily.",
+                "They made prayers at dawn.",
+                "We believe to God.",
+                "She believes to Allah strongly."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধর্ম বিশ্বাস আছে।")
+                for s in i.suggestions]
+        assert "ধর্মবিশ্বাস" in sugs, sugs
+        for good in (
+                "ধর্মবিশ্বাস আছে।",
+                "ধর্মবিশ্বাসে আঘাত দেবেন না।",
+                "ধর্মবিশ্বাসের কথা বললেন।",
+                "ধর্মচর্চা করেন।",
+                "ধর্মচর্চায় মন দিলেন।",
+                "ধর্মচর্চার ফল ভালো।",
+                "ধর্মকর্ম ভালো কাজ।",
+                "ধর্মকর্মে মন দিলেন।",
+                "ধর্মকর্মের হিসাব হবে।",
+                "ধর্মনীতি মানেন।",
+                "ধর্মনীতির কথা শুনলাম।",
+                "ধর্মগুরু বললেন।",
+                "ধর্মগুরুর উপদেশ মানলাম।",
+                "ইবাদতবন্দেগি করেন।",
+                "ইবাদতবন্দেগিতে সময় কাটান।",
+                "ইবাদতবন্দেগির ফল পাবেন।",
+                "জামে মসজিদে নামাজ পড়লাম।",
+                "কোরআন শরীফ পড়লাম।",
+                "জানাজার নামাজ পড়লাম।",
+                "মসজিদ কমিটি সভা ডাকল।",
+                "She said a prayer before dinner.",
+                "She made a prayer mat for the mosque.",
+                "He made prayer beads by hand.",
+                "We believe in God.",
+                "I believe to be true.",
+                "She believes to have seen it."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
