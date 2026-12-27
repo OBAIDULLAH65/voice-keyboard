@@ -34547,6 +34547,46 @@ class BnEnChecker:
                              .endswith(",")
                              and "Subject" in
                              (x.explanation or ""))]
+        # Round 53u: a/an news + noun (news reporter/
+        # channel/agency) is correct attributive use,
+        # not an uncountable-news error.
+        issues[:] = [x for x in issues
+                     if not (x.kind == "uncountable"
+                             and x.word.lower()
+                             in ("a", "an")
+                             and text[x.end:].lstrip()
+                             .lower().startswith(
+                                 ("news reporter",
+                                  "news channel",
+                                  "news agency",
+                                  "news portal",
+                                  "news site",
+                                  "news website",
+                                  "news outlet",
+                                  "news editor",
+                                  "news presenter",
+                                  "news anchor",
+                                  "news bulletin",
+                                  "news programme",
+                                  "news program",
+                                  "news show",
+                                  "news desk",
+                                  "news conference",
+                                  "news photographer",
+                                  "news cameraman")))]
+        # Round 53u: plural subject (…রা) + honorific
+        # verb (এসেছেন/এলেন) is correct, never flag.
+        _prev53u = {}
+        for _i53u in range(1, len(tokens)):
+            _prev53u[tokens[_i53u][1]] = \
+                tokens[_i53u - 1][0]
+        issues[:] = [x for x in issues
+                     if not (_prev53u.get(
+                                 x.start, "")
+                             .endswith("রা")
+                             and x.word.endswith(
+                                 ("ছেন", "লেন",
+                                  "বেন", "ছিলেন")))]
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -59496,6 +59536,83 @@ def _teaching_23z_issues(text, tokens):
                              if x.start != st]
                 _flag46t(i, _s53t,
                          _s53t + " হয়।")
+
+    # --- round 53u newspaper/media cycle20 big-writing.
+    # bn split joins সংবাদসংস্থা, প্রেসক্লাব,
+    # সম্পাদকমণ্ডলী, প্রেসবিজ্ঞপ্তি, ফটোসাংবাদিক,
+    # মিডিয়াকর্মী, প্রচারমাধ্যম (+inflected;
+    # বার্তা সম্পাদক, সংবাদ সম্মেলন, ক্রীড়া সংবাদ,
+    # আবহাওয়া বার্তা, মতামত কলাম আলাদা ঠিক).
+    # en comment/reply in the post -> on the post;
+    # share/post in (his/her/your/my/the) timeline
+    # -> on ... timeline (in the comments stays).
+    # FP fix: a/an news + noun (news reporter/
+    # channel/agency) is correct attributive use,
+    # not uncountable-news error.
+    _join53u = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সংবাদ", "সংস্থা", "সংবাদসংস্থা"),
+        ("সংবাদ", "সংস্থার", "সংবাদসংস্থার"),
+        ("সংবাদ", "সংস্থায়", "সংবাদসংস্থায়"),
+        ("প্রেস", "ক্লাব", "প্রেসক্লাব"),
+        ("প্রেস", "ক্লাবে", "প্রেসক্লাবে"),
+        ("প্রেস", "ক্লাবের", "প্রেসক্লাবের"),
+        ("সম্পাদক", "মণ্ডলী", "সম্পাদকমণ্ডলী"),
+        ("সম্পাদক", "মণ্ডলীর", "সম্পাদকমণ্ডলীর"),
+        ("প্রেস", "বিজ্ঞপ্তি", "প্রেসবিজ্ঞপ্তি"),
+        ("প্রেস", "বিজ্ঞপ্তিতে", "প্রেসবিজ্ঞপ্তিতে"),
+        ("ফটো", "সাংবাদিক", "ফটোসাংবাদিক"),
+        ("ফটো", "সাংবাদিকের", "ফটোসাংবাদিকের"),
+        ("ফটো", "সাংবাদিকরা", "ফটোসাংবাদিকরা"),
+        ("মিডিয়া", "কর্মী", "মিডিয়াকর্মী"),
+        ("মিডিয়া", "কর্মীরা", "মিডিয়াকর্মীরা"),
+        ("মিডিয়া", "কর্মীদের", "মিডিয়াকর্মীদের"),
+        ("প্রচার", "মাধ্যম", "প্রচারমাধ্যম"),
+        ("প্রচার", "মাধ্যমে", "প্রচারমাধ্যমে"),)}
+    _newsnoun53u = {"reporter", "channel",
+                    "agency", "portal", "site",
+                    "website", "outlet", "editor",
+                    "presenter", "anchor",
+                    "bulletin", "programme",
+                    "program", "show", "desk",
+                    "paper", "conference",
+                    "photographer", "cameraman"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53u = _join53u.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53u:
+                _st53u = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53u]
+                _flag46t(i-1, _j53u,
+                         _j53u + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53u + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _w53u = _lw[i:i+4]
+            if _lw[i] in ("comment", "reply",
+                          "commented", "replied") \
+                    and _w53u[1:4] == ["in",
+                                       "the",
+                                       "post"]:
+                _flag46t(i+1, "on",
+                         "on the post হয়।")
+            elif _lw[i] == "in" \
+                    and _lw[i+1:i+2] and \
+                    _lw[i+1] in ("his", "her",
+                                 "your", "my",
+                                 "their") \
+                    and _lw[i+2:i+3] == ["timeline"]:
+                _flag46t(i, "on",
+                         "on the timeline হয়।")
+            if _lw[i] in ("a", "an") \
+                    and _lw[i+1:i+2] == ["news"] \
+                    and _lw[i+2:i+3] and \
+                    _lw[i+2] in _newsnoun53u:
+                issues[:] = [x for x in issues
+                             if x.start != st]
 
     return issues
 
