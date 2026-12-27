@@ -58629,6 +58629,105 @@ def _teaching_23z_issues(text, tokens):
                          if x.start != st]
             _flag46t(i, _s53j,
                      _s53j + " হয়।")
+    # --- round 53k religious cycle19 big-writing.
+    # bn split joins ধর্মপ্রচার/গ্রন্থ/সভা/যাজক,
+    # পরকাল, ইহকাল, শ্মশানঘাট, পূজামণ্ডপ,
+    # হজযাত্রী, সৎকাজ, ঈদুল, জুমাবার
+    # (+inflected; কুরআন শরীফ, মিলাদ/ওয়াজ মাহফিল,
+    # ইমাম সাহেব, শবে বরাত আলাদা ঠিক).
+    # en keep/keeps/kept fast -> fast/fasts/fasted
+    # (keep a fast stays), ask/beg to Allah/God
+    # -> ask Allah (ask to go stays), break fast
+    # at/with -> break the fast, deliver speech
+    # in the mahfil/ceremony -> at (in English,
+    # in the hall stay).
+    _join53k = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ধর্ম", "প্রচার", "ধর্মপ্রচার"),
+        ("ধর্ম", "প্রচারে", "ধর্মপ্রচারে"),
+        ("ধর্ম", "প্রচারক", "ধর্মপ্রচারক"),
+        ("ধর্ম", "গ্রন্থ", "ধর্মগ্রন্থ"),
+        ("ধর্ম", "গ্রন্থে", "ধর্মগ্রন্থে"),
+        ("ধর্ম", "সভা", "ধর্মসভা"),
+        ("ধর্ম", "সভায়", "ধর্মসভায়"),
+        ("ধর্ম", "যাজক", "ধর্মযাজক"),
+        ("ধর্ম", "যাজকের", "ধর্মযাজকের"),
+        ("পর", "কাল", "পরকাল"),
+        ("পর", "কালের", "পরকালের"),
+        ("ইহ", "কাল", "ইহকাল"),
+        ("ইহ", "কালের", "ইহকালের"),
+        ("শ্মশান", "ঘাট", "শ্মশানঘাট"),
+        ("শ্মশান", "ঘাটে", "শ্মশানঘাটে"),
+        ("শ্মশান", "ঘাটের", "শ্মশানঘাটের"),
+        ("পূজা", "মণ্ডপ", "পূজামণ্ডপ"),
+        ("পূজা", "মণ্ডপে", "পূজামণ্ডপে"),
+        ("পূজা", "মণ্ডপের", "পূজামণ্ডপের"),
+        ("হজ", "যাত্রী", "হজযাত্রী"),
+        ("হজ", "যাত্রীরা", "হজযাত্রীরা"),
+        ("হজ", "যাত্রীদের", "হজযাত্রীদের"),
+        ("সৎ", "কাজ", "সৎকাজ"),
+        ("সৎ", "কাজে", "সৎকাজে"),
+        ("ঈদ", "উল", "ঈদুল"),
+        ("জুমা", "বার", "জুমাবার"),
+        ("জুমা", "বারে", "জুমাবারে"))}
+    _keep53k = {"keep": "fast", "keeps": "fasts",
+                "kept": "fasted"}
+    _event53k = {"mahfil", "ceremony",
+                 "conference", "seminar",
+                 "programme", "program",
+                 "function", "gathering"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53k = _join53k.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53k:
+                _st53k = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53k]
+                _flag46t(i-1, _j53k,
+                         _j53k + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53k + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _n53k = _lw[i+1] if i + 1 < len(tokens) \
+                else ""
+            _p53k = _lw[i-1] if i else ""
+            if _lw[i] in _keep53k and \
+                    _n53k == "fast":
+                _s53k = _keep53k[_lw[i]]
+                if w[:1].isupper():
+                    _s53k = _s53k.capitalize()
+                _st53k = {st, tokens[i+1][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53k]
+                _flag46t(i, _s53k,
+                         _s53k + " হয়।")
+                _flag46t(i+1, "",
+                         _s53k + " হয়।")
+            elif _lw[i] == "to" and _p53k in (
+                    "ask", "beg") and _n53k in (
+                    "allah", "god"):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, "",
+                         "Ask Allah হয়।")
+            elif _lw[i] == "fast" and _p53k in (
+                    "break", "breaks", "broke") and \
+                    _n53k in ("at", "with"):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, "the fast",
+                         "Break the fast হয়।")
+            elif _lw[i] == "in" and _p53k in (
+                    "speech", "lecture",
+                    "address") and _n53k == "the" \
+                    and i + 2 < len(tokens) and \
+                    _lw[i+2] in _event53k:
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, "at",
+                         "Speech at the হয়।")
 
     return issues
 
