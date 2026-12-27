@@ -55374,6 +55374,58 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51t small
+    # much + intelligent/clever/friendly/kind/
+    # tall/brave/wise/smart/lazy/helpful/simple
+    # -> very (much stronger/loved/respected
+    # stay); in sometime -> in some time
+    # (sometime in June stays); number + breads
+    # -> loaves of bread, number + soaps -> bars
+    # of soap (two teas/coffees stay); bn dup
+    # বাতি-লাইট.
+    _bn_pairs51t = set()
+    for _a, _b in (("বাতি", "লাইট"),):
+        _bn_pairs51t.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51t.add((_norm_bn(_b), _norm_bn(_a)))
+    _nums51t = ("two", "three", "four", "five",
+                "six", "seven", "eight", "nine",
+                "ten", "eleven", "twelve", "fifteen",
+                "twenty")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "much" and nx in (
+                    "intelligent", "clever",
+                    "friendly", "kind", "tall",
+                    "brave", "wise", "smart",
+                    "lazy", "helpful", "simple"):
+                _flag46t(i, "very",
+                         "Very intelligent হয়; "
+                         "much intelligent নয়।")
+            elif lw == "sometime" and pv == "in":
+                _flag46t(i, "some time",
+                         "In some time হয়; "
+                         "in sometime নয়।")
+            elif lw == "breads" and (
+                    pv in _nums51t or pv.isdigit()):
+                _flag46t(i, "loaves of bread",
+                         "Two loaves of bread হয়; "
+                         "two breads নয়।")
+            elif lw == "soaps" and (
+                    pv in _nums51t or pv.isdigit()):
+                _flag46t(i, "bars of soap",
+                         "Three bars of soap হয়; "
+                         "three soaps নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51t
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
