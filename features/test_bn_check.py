@@ -37579,3 +37579,71 @@ def test_round53p_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53q_business_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "পাই কারি দামে কিনলাম।",
+                "পাই কারিতে পাওয়া যায়।",
+                "আমদানি কারক লাইসেন্স পেল।",
+                "আমদানি কারকরা সভা করল।",
+                "লাভ জনক ব্যবসা এটি।",
+                "ক্ষতি গ্রস্ত প্রতিষ্ঠান বন্ধ।",
+                "মূল ধন বাড়ল।",
+                "মূল ধনের হিসাব রাখো।",
+                "শেয়ার বাজারে লেনদেন হয়।",
+                "শেয়ার বাজার উঠল।",
+                "ঋণ পত্র জারি হলো।",
+                "ঋণ পত্রটি পাঠাও।",
+                "মূল্য তালিকা টাঙাও।",
+                "মূল্য তালিকায় দাম আছে।",
+                "পণ্য সরবরাহ বন্ধ আছে।",
+                "চুক্তি নামা সই হলো।",
+                "জামানত নামা দাও।",
+                "Please send us the quotation "
+                "of this product.",
+                "Send the quote of these items.",
+                "Our company is establish in 2010.",
+                "The firm is establish in Dhaka.",
+                "The goods will ship tomorrow.",
+                "The products will ship today.",
+                "The items will ship soon."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শেয়ার বাজারে লেনদেন হয়।")
+            for s in i.suggestions]
+        assert "শেয়ারবাজারে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "The goods will ship tomorrow.")
+            for s in i.suggestions]
+        assert "be shipped" in sugs, sugs
+        for good in (
+                "পাইকারি দামে কিনলাম।",
+                "আমদানিকারক সমিতি আছে।",
+                "লাভজনক ব্যবসা এটি।",
+                "মূলধন বাড়ল।",
+                "শেয়ারবাজারে লেনদেন হয়।",
+                "শেয়ারবাজার উঠল।",
+                "বাণিজ্যমেলায় স্টল আছে।",
+                "স্টলে ভিড় আছে।",
+                "মূল্যতালিকা টাঙাও।",
+                "চুক্তিনামা সই হলো।",
+                "ঋণপত্রটি পাঠাও।",
+                "আমদানি রপ্তানি বাড়ল।",
+                "ব্যবসা প্রতিষ্ঠান বন্ধ।",
+                "ব্যাংক হিসাব খুললাম।",
+                "সমিতির সভা হলো।",
+                "Please send us the quotation "
+                "for this product.",
+                "Our company was established "
+                "in 2010.",
+                "The goods will be shipped "
+                "tomorrow.",
+                "We will ship the goods tomorrow.",
+                "He will establish a company."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
