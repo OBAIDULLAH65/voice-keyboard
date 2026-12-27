@@ -19185,7 +19185,12 @@ def _rule_issues(text: str, tokens, strict: bool,
                 for t in tokens) and not (
                 # 45d FP: sentence-initial From childhood,
                 # he sings is correct.
-                idx == 0 and nlow == "childhood"):
+                idx == 0 and nlow == "childhood") and not (
+                # 51n FP: The letter is from yesterday
+                # (origin) stays; is absent/ill from
+                # yesterday still caught (prev not be).
+                _plow in ("is", "was", "are", "were")
+                and nlow in ("yesterday", "last")):
             _r22("since", kind="preposition")
         if low in ("in", "on") and nlow in ("last",
                                             "next") \
@@ -32785,6 +32790,9 @@ def _bn_en_extra_issues(text, tokens):
                          words[i - 1].lower() in (
                              "laid", "lay", "lays", "put",
                              "puts")) \
+                and not (low == "stress" and _n(3) in (
+                    "matters", "is", "was", "helps",
+                    "counts")) \
                 and _n(1) == "on" and _n(2) in (
                     "the", "this", "that",
                     "discipline", "honesty",
@@ -54929,6 +54937,81 @@ def _teaching_23z_issues(text, tokens):
                          "injured হয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51m
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51n small: will/shall + verb with
+    # yesterday/last night/week/month/year in the
+    # same sentence -> tomorrow/next (will have
+    # been here since yesterday stays); went/came
+    # there/home by walking -> on foot (saved money
+    # by walking stays); friends from school/
+    # college/student life -> since ... days;
+    # bn dup চুল-হেয়ার/মুখ-ফেস. FP fixes above:
+    # Stress on quality matters (noun subject) and
+    # The letter is from yesterday (origin) stay.
+    _bn_pairs51n = set()
+    for _a, _b in (("চুল", "হেয়ার"), ("মুখ", "ফেস")):
+        _bn_pairs51n.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51n.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            _past51n = (lw == "yesterday" and
+                        pv != "since") or (
+                lw == "last" and nx in (
+                    "night", "week", "month", "year")
+                and pv != "since")
+            if _past51n and any(
+                    _lw[j] in ("will", "shall") and
+                    j + 1 < len(words) and
+                    _lw[j+1] not in ("was", "is", "of") and
+                    not (j and _lw[j-1] in (
+                        "the", "a", "an", "his", "her",
+                        "their", "my", "your", "our",
+                        "this", "that", "free",
+                        "strong")) and
+                    not any(c in ".!?"
+                            for c in text[
+                                min(st, tokens[j][1]):
+                                max(st, tokens[j][1])])
+                    for j in range(len(words))):
+                _flag46t(i, "tomorrow"
+                         if lw == "yesterday"
+                         else "next",
+                         "Will-এর সঙ্গে yesterday/last "
+                         "week হয় না; tomorrow/next "
+                         "week হয়।")
+            elif lw == "by" and nx == "walking" \
+                    and pv in ("there", "home",
+                               "here") and i >= 2 \
+                    and _lw[i-2] in (
+                        "went", "came", "goes",
+                        "comes", "go", "come",
+                        "travelled", "traveled"):
+                _flag46t(i, "on",
+                         "Went there on foot হয়; "
+                         "by walking নয়।")
+                _flag46t(i+1, "foot",
+                         "Went there on foot হয়; "
+                         "by walking নয়।")
+            elif lw == "from" and nx in (
+                    "school", "college", "student",
+                    "university") and nx2 == "life":
+                _flag46t(i, "since",
+                         "Friends since school days "
+                         "হয়; from school life নয়।")
+                _flag46t(i+2, "days",
+                         "Friends since school days "
+                         "হয়; from school life নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51n
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

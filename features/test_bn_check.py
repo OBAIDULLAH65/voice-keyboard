@@ -34333,3 +34333,48 @@ def test_round51m_newspaper_cycle17():
                     (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "I will go yesterday.",
+                "He will come last night.",
+                "We shall meet last week.",
+                "She will submit it last month.",
+                "Yesterday he will come.",
+                "He went there by walking.",
+                "She came home by walking.",
+                "We are friends from school life.",
+                "They are friends from college life.",
+                "চুল-হেয়ার কেটেছি।",
+                "মুখ-ফেস ধুয়ে নাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "I will go tomorrow.",
+                "He will come next week.",
+                "He went yesterday.",
+                "He will have been here since yesterday.",
+                "His will was read yesterday.",
+                "He went there on foot.",
+                "He saved money by walking to work.",
+                "We have been friends since school days.",
+                "We are friends from school.",
+                "Stress on quality matters.",
+                "Stress on safety is important.",
+                "He stressed on quality.",
+                "The letter is from yesterday.",
+                "The photo is from last week.",
+                "She is absent from yesterday.",
+                "চুল কেটেছি।",
+                "হেয়ার কাট সেলুন।",
+                "মুখ ধুয়ে নাও।"):
+            if good in ("He stressed on quality.",
+                        "She is absent from yesterday."):
+                assert c.check(good), good
+            else:
+                assert not c.check(good), \
+                    (good, c.check(good))
+    finally:
+        c.set_languages([])
