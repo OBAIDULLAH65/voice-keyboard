@@ -35379,3 +35379,52 @@ def test_round52f_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52g_newspaper_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "The news was published in yesterday newspaper.",
+                "Prices rose by 5 percent than last year.",
+                "The fire burnt many shops into ashes.",
+                "Fifty people were injured, five are serious.",
+                "সংবাদ পত্রে খবরটি প্রকাশিত হয়েছে।",
+                "পরিস্থিতি উদ্বেগ জনক।",
+                "ভুক্ত ভোগীরা হাসপাতালে ভর্তি আছেন।",
+                "আগুনে দোকান পাট পুড়ে গেছে।",
+                "এলাকা বাসীরা রাস্তা মেরামতের দাবি জানিয়েছেন।",
+                "ঘটনাটি ঘটেছে গতকাল রাতে আনুমানিক রাত ১০টার দিকে।",
+                # fresh holdout variants
+                "It appeared in today edition of the paper.",
+                "Sales fell by 10 percent than before.",
+                "The house was reduced into ashes.",
+                "Ten workers were injured and two are serious.",
+                "সংবাদ পত্রের সম্পাদক বক্তব্য দিয়েছেন।",
+                "উদ্বেগ জনক পরিস্থিতি তৈরি হয়েছে।",
+                "ভুক্ত ভোগীদের সাহায্য করা হয়েছে।",
+                "দোকান পাট বন্ধ ছিল।",
+                "গ্রাম বাসীদের অভিযোগ শোনা হয়েছে।",
+                "শহর বাসীরা সুবিধা পাবেন।",
+                "গতকাল সকালে আনুমানিক সকাল ৯টায় ঘটনাটি ঘটে।"):
+            assert c.check(bad), bad
+        for good in (
+                "The news was published in yesterday's newspaper.",
+                "The meeting was held yesterday at the press club.",
+                "Prices rose by more than 5 percent last year.",
+                "The fire burnt many shops to ashes.",
+                "They are serious about the investigation.",
+                "His condition is serious.",
+                "সংবাদপত্রে খবরটি প্রকাশিত হয়েছে।",
+                "পরিস্থিতি উদ্বেগজনক।",
+                "ভুক্তভোগীরা হাসপাতালে ভর্তি আছেন।",
+                "এলাকাবাসী রাস্তা মেরামতের দাবি জানিয়েছেন।",
+                "গ্রামবাসীরা এসেছেন।",
+                "ঘটনাটি ঘটেছে গতকাল আনুমানিক রাত ১০টার দিকে।",
+                "সকালে আনুমানিক ৯টায় সভা হবে।",
+                "Police arrested two people in connection with the incident. The victim was admitted to the hospital and residents demanded immediate repair of the road.",
+                "সংবাদপত্রে প্রকাশিত প্রতিবেদনে বলা হয়েছে, এলাকাবাসী রাস্তা মেরামতের দাবি জানিয়েছেন এবং ভুক্তভোগীদের সাহায্য করা হয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

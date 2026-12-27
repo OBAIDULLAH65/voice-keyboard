@@ -19123,6 +19123,12 @@ def _rule_issues(text: str, tokens, strict: bool,
             _r22("its", kind="grammar")
         if low in ("in", "on") and nlow in (
                 "tomorrow", "yesterday", "today") and \
+                not (idx + 2 < len(tokens) and
+                     tokens[idx + 2][0].lower() in (
+                         "newspaper", "edition", "paper",
+                         "report", "meeting", "match",
+                         "programme", "program",
+                         "incident", "accident")) and \
                 _plow not in ("operated", "depended",
                               "relied", "focused",
                               "commented", "reported",
@@ -56449,6 +56455,86 @@ def _teaching_23z_issues(text, tokens):
             if _j:
                 _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
                 _flag46t(i, "", _j + " একসঙ্গে হয়।")
+
+    # --- round 52g newspaper/media cycle18 big-writing:
+    # en yesterday/today/tomorrow + newspaper/edition/
+    # report/meeting -> possessive (in yesterday
+    # newspaper no longer drops in; on yesterday
+    # alone still drops on), percent than -> drop than
+    # (more than 5 percent stays), burnt/reduced into
+    # ashes -> to ashes, injured ... are serious ->
+    # in a serious condition (serious about, condition
+    # is serious stay); bn split compounds join
+    # সংবাদ পত্র, উদ্বেগ জনক, ভুক্ত ভোগী, দোকান পাট,
+    # এলাকা/গ্রাম/শহর বাসী; duplicate time word
+    # রাতে আনুমানিক রাত -> drop first (সকালে আনুমানিক
+    # ৯টা stays).
+    _split52g = {}
+    for _p, _cs in (
+            ("সংবাদ", ("পত্র", "পত্রে", "পত্রের",
+                        "পত্রকে")),
+            ("উদ্বেগ", ("জনক",)),
+            ("ভুক্ত", ("ভোগী", "ভোগীরা", "ভোগীদের",
+                       "ভোগীকে")),
+            ("দোকান", ("পাট", "পাটের")),
+            ("এলাকা", ("বাসী", "বাসীরা", "বাসীদের",
+                        "বাসীকে")),
+            ("গ্রাম", ("বাসী", "বাসীরা", "বাসীদের",
+                       "বাসীকে")),
+            ("শহর", ("বাসী", "বাসীরা", "বাসীদের",
+                      "বাসীকে"))):
+        for _cur in _cs:
+            _split52g[(_norm_bn(_p),
+                       _norm_bn(_cur))] = _p + _cur
+    _duptime52g = {_norm_bn(k): _norm_bn(v)
+                   for k, v in (
+                       ("রাতে", "রাত"),
+                       ("সকালে", "সকাল"),
+                       ("দুপুরে", "দুপুর"),
+                       ("বিকেলে", "বিকেল"),
+                       ("সন্ধ্যায়", "সন্ধ্যা"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("yesterday", "today",
+                      "tomorrow") and nx in (
+                    "newspaper", "edition", "paper",
+                    "report", "meeting", "match",
+                    "programme", "program",
+                    "incident", "accident"):
+                _flag46t(i, lw + "'s",
+                         lw.capitalize() + "'s " + nx
+                         + " হয়।")
+            elif lw == "than" and pv in (
+                    "percent", "percentage"):
+                _flag46t(i, "",
+                         "Percent-এর পরে than হয় না।")
+            elif lw == "into" and nx == "ashes" and \
+                    any(t in ("burnt", "burned",
+                              "reduced", "turned")
+                        for t in _lw[:i]):
+                _flag46t(i, "to",
+                         "Burnt/reduced to ashes হয়।")
+            elif lw == "serious" and pv in (
+                    "are", "is") and not nx and \
+                    "injured" in _lw and \
+                    (i < 2 or _lw[i-2] != "condition"):
+                _flag46t(i, "in a serious condition",
+                         "আহতদের ক্ষেত্রে in a serious "
+                         "condition হয়।")
+        elif lang == "bn" and i:
+            _j = _split52g.get((_bnw[i-1], _bnw[i]))
+            if _j:
+                _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
+                _flag46t(i, "", _j + " একসঙ্গে হয়।")
+            elif _bnw[i] == _norm_bn("আনুমানিক") and \
+                    i+1 < len(words) and \
+                    _duptime52g.get(_bnw[i-1]) == \
+                    _bnw[i+1]:
+                _flag46t(i-1, "",
+                         "সময়ের শব্দ দুবার নয়।")
 
     return issues
 
