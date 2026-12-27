@@ -34496,3 +34496,53 @@ def test_round51q_legal_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "According him, the plan failed.",
+                "According this report, prices rose.",
+                "According his statement, he was "
+                "absent.",
+                "He was blamed of the mistake.",
+                "She was punished of her fault.",
+                "She was rewarded of her honesty.",
+                "He stood beside of me.",
+                "My house is near of the school.",
+                "There have a problem in the system.",
+                "There have an error in the file.",
+                "There have many students in the hall.",
+                "A lot of student came early.",
+                "Lots of child were playing.",
+                "Thanks is due to him.",
+                "পিঠ-ব্যাক ব্যথা করছে।",
+                "আঙুল-ফিঙ্গার কেটে গেছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "According to him, the plan failed.",
+                "According to this report, prices "
+                "rose.",
+                "He was blamed for the mistake.",
+                "She was punished for her fault.",
+                "She was rewarded for her honesty.",
+                "He stood beside me.",
+                "That is beside the point.",
+                "My house is near the school.",
+                "There is a problem in the system.",
+                "There are many students in the hall.",
+                "There have been many changes.",
+                "There, have a seat please.",
+                "A lot of students came early.",
+                "A lot of student leaders came.",
+                "A lot of the book is damaged.",
+                "Thanks are due to him.",
+                "পিঠ ব্যথা করছে।",
+                "ব্যাক ব্যথা করছে।",
+                "আঙুল কেটে গেছে।",
+                "ফিঙ্গার কেটে গেছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

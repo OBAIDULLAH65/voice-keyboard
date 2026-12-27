@@ -55186,6 +55186,92 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51r small
+    # according him/this/his report -> according to
+    # (according to him stays); blamed/punished/
+    # rewarded of -> for; beside/near of -> drop of
+    # (beside me, near the school stay); There have
+    # a/an -> is, There have many/several -> are
+    # (There have been, There, have a seat stay);
+    # a lot/lots of + singular person -> plural
+    # (a lot of students, student leaders stay);
+    # thanks is due/owed -> are; bn dup
+    # পিঠ-ব্যাক/আঙুল-ফিঙ্গার.
+    _bn_pairs51r = set()
+    for _a, _b in (("পিঠ", "ব্যাক"),
+                   ("আঙুল", "ফিঙ্গার")):
+        _bn_pairs51r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51r.add((_norm_bn(_b), _norm_bn(_a)))
+    _lot51r = {
+        "student": "students", "worker": "workers",
+        "child": "children", "person": "people",
+        "man": "men", "woman": "women",
+        "teacher": "teachers", "boy": "boys",
+        "girl": "girls", "member": "members",
+        "farmer": "farmers", "driver": "drivers",
+        "player": "players", "visitor": "visitors",
+        "customer": "customers",
+        "passenger": "passengers",
+        "patient": "patients"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "according" and nx in (
+                    "him", "her", "them", "this",
+                    "that", "his", "their", "our",
+                    "your"):
+                _flag46t(i, "according to",
+                         "According to him হয়; "
+                         "according him নয়।")
+            elif lw in ("blamed", "punished",
+                        "rewarded") and nx == "of":
+                _flag46t(i+1, "for",
+                         "Blamed/punished/rewarded "
+                         "for হয়; of নয়।")
+            elif lw in ("beside", "near") \
+                    and nx == "of" and nx2 != "kin":
+                _flag46t(i+1, "",
+                         "Beside me / near the "
+                         "school হয়; of বসে না।")
+            elif lw == "have" and pv == "there" \
+                    and "," not in text[
+                        tokens[i-1][2]:st] \
+                    and nx in ("a", "an", "many",
+                               "several", "few"):
+                _flag46t(i, "is" if nx in (
+                    "a", "an") else "are",
+                    "There is a / There are many "
+                    "হয়; There have নয়।")
+            elif lw in _lot51r and pv == "of" \
+                    and pv2 in ("lot", "lots") \
+                    and nx not in ("leaders",
+                                   "members",
+                                   "representatives",
+                                   "union", "council",
+                                   "committee",
+                                   "association",
+                                   "body", "group",
+                                   "team"):
+                _flag46t(i, _lot51r[lw],
+                         "A lot of students হয়; "
+                         "singular নয়।")
+            elif lw == "thanks" and nx == "is" \
+                    and nx2 in ("due", "owed"):
+                _flag46t(i+1, "are",
+                         "Thanks are due হয়; "
+                         "thanks is নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
