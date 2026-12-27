@@ -33416,3 +33416,50 @@ def test_round50u_book_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "It is a worth visiting place.",
+                "This is a worth reading book.",
+                "It is a worth watching film.",
+                "He is worth to be honoured.",
+                "The work is worth to be done.",
+                "The poem is worth to be read.",
+                "She was busy in cooking.",
+                "Mother is busy in preparing dinner.",
+                "He speaks in Bengali language.",
+                "We are learning Hindi language.",
+                "I study Arabic language.",
+                "I know English language well.",
+                "She is learning French language now.",
+                "He teaches Urdu language.",
+                "সাগর-সি বিশাল।",
+                "হ্রদ-লেক বড়।",
+                "দ্বীপ-আইল্যান্ড ছোট।"):
+            assert c.check(bad), bad
+        for good in (
+                "A place worth seeing is rare.",
+                "The book is worth reading.",
+                "He is reading a book.",
+                "She is busy in the office.",
+                "He is busy cooking.",
+                "She was busy in cooking class.",
+                "The English language course is good.",
+                "This book is written in the English "
+                "language.",
+                "English language is easy to learn.",
+                "Written in English, the book sold well.",
+                "He speaks Bengali at home.",
+                "I would be interested to know the "
+                "result.",
+                "সাগর বিশাল।",
+                "হ্রদ বড়।",
+                "দ্বীপ ছোট।",
+                "লেকের পানি পরিষ্কার।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

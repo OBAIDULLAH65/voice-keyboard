@@ -39038,7 +39038,9 @@ def _teaching_23z_issues(text, tokens):
                         tokens[i - 1][1]]) and lp2 not in (
                     "a", "an", "the", "this", "that",
                     "his", "her", "my", "their", "your",
-                    "our", "its") and not (
+                    # 50v: a worth reading book is
+                    # reordered by 50v, not pluralised.
+                    "our", "its", "worth") and not (
                     # round 49z: a heart touching
                     # story is a compound adjective,
                     # not -ing + object.
@@ -53329,6 +53331,135 @@ def _teaching_23z_issues(text, tokens):
                          "শেষের it বাড়তি।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs50u
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 50v SMALL: a worth visiting place
+    # ->a place worth visiting (place worth seeing
+    # stays); worth to be honoured/done ->worth
+    # being (worth reading stays); busy in cooking
+    # drop in (busy in the office/cooking class
+    # stay); speak/learn/study English language
+    # drop language (the English language, English
+    # language course stay); bn dup সাগর-সি/
+    # হ্রদ-লেক/দ্বীপ-আইল্যান্ড.
+    _bn_pairs50v = set()
+    for _a, _b in (("সাগর", "সি"), ("হ্রদ", "লেক"),
+                   ("দ্বীপ", "আইল্যান্ড")):
+        _bn_pairs50v.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50v.add((_norm_bn(_b), _norm_bn(_a)))
+    _langs50v = ("english", "bengali", "bangla",
+                 "hindi", "urdu", "arabic", "french",
+                 "german", "spanish", "chinese",
+                 "japanese", "korean", "russian",
+                 "italian", "portuguese")
+    _langnoun50v = ("course", "class", "classes",
+                    "teacher", "department",
+                    "literature", "book", "exam",
+                    "test", "centre", "center",
+                    "school", "programme", "program",
+                    "studies", "skills",
+                    "proficiency", "day", "club",
+                    "society")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        nx4 = _lw[i+4] if i+4 < len(words) else ""
+        if lang == "en":
+            if lw in ("a", "an") and nx == "worth" \
+                    and nx2.endswith("ing") \
+                    and len(nx2) > 5 and nx3 in (
+                        "place", "book", "film",
+                        "movie", "story", "novel",
+                        "site", "spot", "thing",
+                        "work", "article", "poem",
+                        "song"):
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, tokens[i+3][2],
+                        text[st:tokens[i+3][2]],
+                        "grammar", "en",
+                        [f"{lw} {nx3} worth {nx2}"],
+                        severity="warning",
+                        explanation="A place worth "
+                        "visiting হয়; a worth "
+                        "visiting place নয়।"))
+            elif lw == "worth" and nx == "to" \
+                    and nx2 == "be" and nx3 in (
+                        "honoured", "honored", "done",
+                        "seen", "read", "praised",
+                        "visited", "remembered",
+                        "noted", "mentioned",
+                        "considered", "trusted",
+                        "respected", "admired",
+                        "celebrated", "preserved",
+                        "protected", "saved", "kept",
+                        "followed", "studied",
+                        "learned", "learnt", "taught",
+                        "written", "chosen", "given",
+                        "taken", "made", "built",
+                        "used", "tried", "repeated",
+                        "shared", "shown", "known",
+                        "loved", "valued"):
+                if not any(x.start == st
+                           for x in issues):
+                    issues.append(_issue(
+                        st, tokens[i+3][2],
+                        text[st:tokens[i+3][2]],
+                        "grammar", "en",
+                        [f"worth being {nx3}"],
+                        severity="warning",
+                        explanation="Worth being "
+                        "honoured হয়; worth to be "
+                        "নয়।"))
+            elif lw == "busy" and nx == "in" \
+                    and nx2 in (
+                        "cooking", "cleaning",
+                        "washing", "preparing",
+                        "packing", "arranging",
+                        "studying", "reading",
+                        "gardening", "shopping",
+                        "working", "teaching",
+                        "learning", "practising",
+                        "practicing") \
+                    and nx3 not in (
+                        "class", "classes", "lesson",
+                        "lessons", "course", "school",
+                        "competition", "contest",
+                        "programme", "program",
+                        "event", "meeting",
+                        "session"):
+                _flag46t(i+1, "",
+                         "Busy cooking হয়; busy "
+                         "in cooking নয়।")
+            elif lw in ("speak", "speaks", "speaking",
+                        "learn", "learns", "learning",
+                        "study", "studies",
+                        "studying", "teach",
+                        "teaches", "teaching", "know",
+                        "knows", "write", "writes",
+                        "writing", "read", "reads",
+                        "reading", "understand",
+                        "understands") and (
+                    (nx in _langs50v
+                     and nx2 == "language"
+                     and nx3 not in _langnoun50v)
+                    or (nx == "in"
+                        and nx2 in _langs50v
+                        and nx3 == "language"
+                        and nx4 not in _langnoun50v)):
+                _flag46t(i+2 if nx in _langs50v
+                         else i+3, "",
+                         "Speak English হয়; "
+                         "English language বাড়তি।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50v
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
