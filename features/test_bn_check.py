@@ -34056,3 +34056,50 @@ def test_round51g_factory_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51h_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Let we go home.",
+                "Let he go first.",
+                "Let she speak now.",
+                "Let they come in.",
+                "Let I do it.",
+                "Allow me to introducing myself.",
+                "Allow me to presenting the report.",
+                "He asked me to coming early.",
+                "She told him to waiting outside.",
+                "She is married from a doctor.",
+                "He married from her.",
+                "She survived from the accident.",
+                "She survived from cancer.",
+                "কান-ইয়ার ব্যথা।",
+                "নাক-নোজ বড়।",
+                "পা-লেগ ভাঙা।"):
+            assert c.check(bad), bad
+        for good in (
+                "Let us go home.",
+                "Let him go first.",
+                "Let her speak now.",
+                "Let me do it.",
+                "Allow me to introduce myself.",
+                "He asked her to bring the file.",
+                "Please bring the file.",
+                "I look forward to meeting you.",
+                "He is addicted to smoking.",
+                "She is married to a doctor.",
+                "He was married from 2010 to 2020.",
+                "She survived the accident.",
+                "Survivors from the crash were "
+                "treated.",
+                "The tradition survived from "
+                "ancient times.",
+                "কান ব্যথা।",
+                "নাক বড়।",
+                "পা ভাঙা।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
