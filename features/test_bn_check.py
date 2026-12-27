@@ -37171,3 +37171,87 @@ def test_round53k_religious_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round53l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "হাতা হাতি হলো।",
+                "হাতা হাতিতে আহত হলো।",
+                "টানা টানি করো না।",
+                "টানা টানিতে ছিঁড়ে গেল।",
+                "জানা জানি হয়ে গেল।",
+                "জানা জানিতে লজ্জা পেল।",
+                "লাফা লাফি করছে।",
+                "লাফা লাফিতে পড়ে গেল।",
+                "নাচা নাচি চলছে।",
+                "নাচা নাচিতে ক্লান্ত হলো।",
+                "গালা গালি বন্ধ করো।",
+                "গালা গালিতে ঝগড়া বাড়ল।",
+                "হাসা হাসি চলছে।",
+                "হাসা হাসিতে পেট ব্যথা হলো।",
+                "লেখা লেখি করছে।",
+                "লেখা লেখিতে সময় গেল।",
+                "ঠেলা ঠেলি হলো।",
+                "ঠেলা ঠেলিতে পড়ল।",
+                "ধাক্কা ধাক্কি হলো।",
+                "ধাক্কা ধাক্কিতে ভিড় বাড়ল।",
+                "তাড়া হুড়া করো না।",
+                "তাড়া হুড়ায় ভুল হলো।",
+                "হুড়া হুড়ি হলো।",
+                "হুড়া হুড়িতে সবাই ছুটল।",
+                "গড়া গড়ি দিচ্ছে।",
+                "গড়া গড়িতে মাটি লাগল।",
+                "হাতা হাতির খবর এলো।",
+                "টানা টানির শেষ নেই।",
+                "গালা গালির শব্দ শোনা গেল।",
+                "লেখা লেখির কাজ চলছে।",
+                "তাড়া হুড়ার মধ্যে ভুল হলো।",
+                "Pickup the book.",
+                "Followup with him today.",
+                "Lookup the word.",
+                "Shutdown the computer.",
+                "Fillup the form.",
+                "Makeup your mind."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "হাতা হাতিতে আহত হলো।")
+            for s in i.suggestions]
+        assert "হাতাহাতিতে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Pickup the book.")
+            for s in i.suggestions]
+        assert "Pick up" in sugs, sugs
+        for good in (
+                "হাতাহাতি হলো।",
+                "টানাটানি করো না।",
+                "জানাজানি হয়ে গেল।",
+                "লাফালাফি করছে।",
+                "নাচানাচি চলছে।",
+                "গালাগালি বন্ধ করো।",
+                "হাসাহাসি চলছে।",
+                "লেখালেখি করছে।",
+                "ঠেলাঠেলি হলো।",
+                "ধাক্কাধাক্কি হলো।",
+                "তাড়াহুড়া করো না।",
+                "হুড়াহুড়ি হলো।",
+                "গড়াগড়ি দিচ্ছে।",
+                "হাতাহাতির খবর এলো।",
+                "হাতা কাটা জামা।",
+                "টানা পথ ধরে গেল।",
+                "হাসি মুখে এলো।",
+                "লেখা শেষ হলো।",
+                "Pick up the book.",
+                "Follow up with him today.",
+                "Look up the word.",
+                "Shut down the computer.",
+                "Fill up the form.",
+                "Make up your mind.",
+                "The pickup truck arrived.",
+                "A followup meeting is set.",
+                "The shutdown was planned.",
+                "Her makeup was light."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

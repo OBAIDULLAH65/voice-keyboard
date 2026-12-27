@@ -58729,6 +58729,84 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "at",
                          "Speech at the হয়।")
 
+    # --- round 53l small.
+    # bn reduplicative split joins হাতাহাতি,
+    # টানাটানি, জানাজানি, লাফালাফি, নাচানাচি,
+    # গালাগালি, হাসাহাসি, লেখালেখি, ঠেলাঠেলি,
+    # ধাক্কাধাক্কি, তাড়াহুড়া, হুড়াহুড়ি,
+    # গড়াগড়ি (+inflected).
+    # en fused verb pickup/followup/lookup/
+    # shutdown/fillup/makeup -> split when a
+    # verb complement follows (noun uses stay:
+    # pickup truck, followup meeting,
+    # shutdown was, makeup was).
+    _join53l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হাতা", "হাতি", "হাতাহাতি"),
+        ("হাতা", "হাতিতে", "হাতাহাতিতে"),
+        ("টানা", "টানি", "টানাটানি"),
+        ("টানা", "টানিতে", "টানাটানিতে"),
+        ("জানা", "জানি", "জানাজানি"),
+        ("জানা", "জানিতে", "জানাজানিতে"),
+        ("লাফা", "লাফি", "লাফালাফি"),
+        ("লাফা", "লাফিতে", "লাফালাফিতে"),
+        ("নাচা", "নাচি", "নাচানাচি"),
+        ("নাচা", "নাচিতে", "নাচানাচিতে"),
+        ("গালা", "গালি", "গালাগালি"),
+        ("গালা", "গালিতে", "গালাগালিতে"),
+        ("হাসা", "হাসি", "হাসাহাসি"),
+        ("হাসা", "হাসিতে", "হাসাহাসিতে"),
+        ("লেখা", "লেখি", "লেখালেখি"),
+        ("লেখা", "লেখিতে", "লেখালেখিতে"),
+        ("ঠেলা", "ঠেলি", "ঠেলাঠেলি"),
+        ("ঠেলা", "ঠেলিতে", "ঠেলাঠেলিতে"),
+        ("ধাক্কা", "ধাক্কি", "ধাক্কাধাক্কি"),
+        ("ধাক্কা", "ধাক্কিতে", "ধাক্কাধাক্কিতে"),
+        ("তাড়া", "হুড়া", "তাড়াহুড়া"),
+        ("তাড়া", "হুড়ায়", "তাড়াহুড়ায়"),
+        ("হুড়া", "হুড়ি", "হুড়াহুড়ি"),
+        ("হুড়া", "হুড়িতে", "হুড়াহুড়িতে"),
+        ("গড়া", "গড়ি", "গড়াগড়ি"),
+        ("গড়া", "গড়িতে", "গড়াগড়িতে"),
+        ("হাতা", "হাতির", "হাতাহাতির"),
+        ("টানা", "টানির", "টানাটানির"),
+        ("গালা", "গালির", "গালাগালির"),
+        ("লেখা", "লেখির", "লেখালেখির"),
+        ("তাড়া", "হুড়ার", "তাড়াহুড়ার"))}
+    _split53l = {"pickup": "pick up",
+                 "followup": "follow up",
+                 "lookup": "look up",
+                 "shutdown": "shut down",
+                 "fillup": "fill up",
+                 "makeup": "make up"}
+    _next53l = {"the", "a", "an", "your", "my",
+                "his", "her", "with", "this",
+                "that", "it", "them", "him"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53l = _join53l.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53l:
+                _st53l = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53l]
+                _flag46t(i-1, _j53l,
+                         _j53l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53l + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53l and \
+                i + 1 < len(tokens) and \
+                _lw[i+1] in _next53l:
+            _s53l = _split53l[_lw[i]]
+            if w[:1].isupper():
+                _s53l = _s53l.capitalize()
+            issues[:] = [x for x in issues
+                         if x.start != st]
+            _flag46t(i, _s53l,
+                     _s53l + " হয়।")
+
     return issues
 
 
