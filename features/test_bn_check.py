@@ -37724,3 +37724,66 @@ def test_round53r_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53s_education_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "শিক্ষা ক্রম বদলাল।",
+                "শিক্ষা ক্রমে নতুন বিষয় এলো।",
+                "পাঠ্য ক্রম নতুন।",
+                "পাঠ্য ক্রমের বই কিনলাম।",
+                "মেধা বৃত্তি পেলাম।",
+                "মেধা বৃত্তির টাকা এলো।",
+                "পাঠ দান চলছে।",
+                "পাঠ দানে মন দাও।",
+                "পাঠ্য পুস্তক কিনলাম।",
+                "পাঠ্য পুস্তকে ছবি আছে।",
+                "ক্লাস রুম ফাঁকা।",
+                "ক্লাস রুমে বসো।",
+                "পরীক্ষা কেন্দ্র দূরে।",
+                "পরীক্ষা কেন্দ্রে যাও।",
+                "শিক্ষা প্রতিষ্ঠান বন্ধ।",
+                "শিক্ষা প্রতিষ্ঠানে পড়ি।",
+                "উচ্চ শিক্ষা জরুরি।",
+                "উচ্চ শিক্ষায় সুযোগ বাড়ল।",
+                "শিক্ষা মন্ত্রণালয় নির্দেশ দিল।",
+                "শিক্ষা মন্ত্রণালয়ের চিঠি এলো।",
+                "Please do your home task.",
+                "Finish your home task first.",
+                "My home tasks are done.",
+                "Submit your home tasks today."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শিক্ষা ক্রম বদলাল।")
+            for s in i.suggestions]
+        assert "শিক্ষাক্রম" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Please do your home task.")
+            for s in i.suggestions]
+        assert "homework" in sugs, sugs
+        for good in (
+                "শিক্ষাক্রম বদলাল।",
+                "পাঠ্যক্রম নতুন।",
+                "মেধাবৃত্তি পেলাম।",
+                "পাঠদান চলছে।",
+                "পাঠ্যপুস্তক কিনলাম।",
+                "ক্লাসরুম ফাঁকা।",
+                "পরীক্ষাকেন্দ্র দূরে।",
+                "শিক্ষাপ্রতিষ্ঠান বন্ধ।",
+                "উচ্চশিক্ষা জরুরি।",
+                "শিক্ষামন্ত্রণালয় নির্দেশ দিল।",
+                "প্রাথমিক শিক্ষা সবার অধিকার।",
+                "কারিগরি শিক্ষা দরকার।",
+                "ভর্তি পরীক্ষা কাল।",
+                "হাজিরা খাতা আনো।",
+                "Please do your homework.",
+                "Home task force met today.",
+                "He studies in class five.",
+                "The result will be published "
+                "tomorrow."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
