@@ -61107,6 +61107,86 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54o}
     issues[:] = [x for x in issues
                  if x.start not in _okst54o]
+    # --- round 54p small.
+    # bn split joins হাতপা, মনপ্রাণ, সুখদুঃখের/ে,
+    # হাসিকান্না, আসাযাওয়া, ওঠানামা, আদানপ্রদান,
+    # জীবনমরণ (+inflected; হাত ধুয়ে পা, আসা ঠিক
+    # যাওয়া আলাদা ঠিক; FP fix হাতপা joined).
+    # en make an exercise -> do, make a bath/shower
+    # -> take (exercise book, shower head ঠিক).
+    _join54p = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হাত", "পা", "হাতপা"),
+        ("হাত", "পায়ে", "হাতপায়ে"),
+        ("হাত", "পায়ের", "হাতপায়ের"),
+        ("মন", "প্রাণ", "মনপ্রাণ"),
+        ("মন", "প্রাণে", "মনপ্রাণে"),
+        ("সুখ", "দুঃখের", "সুখদুঃখের"),
+        ("সুখ", "দুঃখে", "সুখদুঃখে"),
+        ("হাসি", "কান্না", "হাসিকান্না"),
+        ("হাসি", "কান্নায়", "হাসিকান্নায়"),
+        ("হাসি", "কান্নার", "হাসিকান্নার"),
+        ("আসা", "যাওয়া", "আসাযাওয়া"),
+        ("আসা", "যাওয়ার", "আসাযাওয়ার"),
+        ("আসা", "যাওয়ায়", "আসাযাওয়ায়"),
+        ("ওঠা", "নামা", "ওঠানামা"),
+        ("ওঠা", "নামায়", "ওঠানামায়"),
+        ("ওঠা", "নামার", "ওঠানামার"),
+        ("আদান", "প্রদান", "আদানপ্রদান"),
+        ("আদান", "প্রদানে", "আদানপ্রদানে"),
+        ("আদান", "প্রদানের", "আদানপ্রদানের"),
+        ("জীবন", "মরণ", "জীবনমরণ"),
+        ("জীবন", "মরণের", "জীবনমরণের"),
+        )}
+    _do54p = {"make": "do", "makes": "does",
+               "made": "did", "making": "doing"}
+    _take54p = {"make": "take", "makes": "takes",
+                 "made": "took", "making": "taking"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54p = _join54p.get((_bnw[i-1], _bnw[i]))
+            if _j54p:
+                _st54p = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54p]
+                _flag46t(i-1, _j54p,
+                         _j54p + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54p + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _do54p:
+            _nx54p = (_lw[i+1]
+                      if i + 1 < len(tokens) else "")
+            _nx254p = (_lw[i+2]
+                       if i + 2 < len(tokens) else "")
+            _nx354p = (_lw[i+3]
+                       if i + 3 < len(tokens) else "")
+            _noun54p = _nx254p if _nx54p in (
+                "a", "an", "the", "this", "that") \
+                else _nx54p
+            _after54p = _nx354p if _nx54p in (
+                "a", "an", "the", "this", "that") \
+                else _nx254p
+            _rep54p = ""
+            if _noun54p in ("exercise", "exercises") \
+                    and _after54p not in ("book",
+                                          "books"):
+                _rep54p = _do54p[_lw[i]]
+            elif _noun54p in ("bath", "shower") \
+                    and _after54p not in ("head",
+                                          "room", "tub"):
+                _rep54p = _take54p[_lw[i]]
+            if _rep54p:
+                if w[:1].isupper():
+                    _rep54p = _rep54p.capitalize()
+                _flag46t(i, _rep54p,
+                         "do an exercise / take a "
+                         "bath হয়; make নয়।")
+    _ok54p = {_norm_bn(x) for x in ("হাতপা", "হাতপায়ে", "হাতপায়ের", "মনপ্রাণ", "মনপ্রাণে", "সুখদুঃখের", "সুখদুঃখে", "হাসিকান্না", "হাসিকান্নায়", "হাসিকান্নার", "আসাযাওয়া", "আসাযাওয়ার", "আসাযাওয়ায়", "ওঠানামা", "ওঠানামায়", "ওঠানামার", "আদানপ্রদান", "আদানপ্রদানে", "আদানপ্রদানের", "জীবনমরণ", "জীবনমরণের")}
+    _okst54p = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54p}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54p]
 
 
     return issues

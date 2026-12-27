@@ -38869,3 +38869,48 @@ def test_round54o_newspaper_media_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "হাত পা ধুয়ে নাও।",
+                "হাত পায়ে ব্যথা।",
+                "মন প্রাণ দিয়ে কাজ করো।",
+                "সুখ দুঃখের কথা।",
+                "হাসি কান্না মিলিয়ে জীবন।",
+                "আসা যাওয়া চলছে।",
+                "আসা যাওয়ার পথ।",
+                "ওঠা নামা করছে দাম।",
+                "আদান প্রদান চলছে।",
+                "জীবন মরণ প্রশ্ন।",
+                "He made an exercise.",
+                "She makes a bath daily.",
+                "He is making a shower.",
+                "They made exercises together."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আসা যাওয়া চলছে।")
+                for s in i.suggestions]
+        assert "আসাযাওয়া" in sugs, sugs
+        for good in (
+                "হাতপা ধুয়ে নাও।",
+                "হাতপায়ে ব্যথা।",
+                "মনপ্রাণ দিয়ে কাজ করো।",
+                "সুখদুঃখের কথা।",
+                "হাসিকান্না মিলিয়ে জীবন।",
+                "আসাযাওয়া চলছে।",
+                "ওঠানামা করছে দাম।",
+                "আদানপ্রদান চলছে।",
+                "জীবনমরণ প্রশ্ন।",
+                "হাত ধুয়ে পা মুছলাম।",
+                "আসা ঠিক যাওয়া ঠিক নয়।",
+                "সুখে আছি দুঃখ নেই।",
+                "He did an exercise.",
+                "She took a bath.",
+                "He made an exercise book.",
+                "She made a shower head."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
