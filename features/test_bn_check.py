@@ -33734,3 +33734,43 @@ def test_round51a_personal_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Do not tell lie.",
+                "He tells lie often.",
+                "He told lie yesterday.",
+                "Tell lie to me.",
+                "I have waited since a long time.",
+                "He has waited since a while.",
+                "Since a long time he was ill.",
+                "A lot of peoples came.",
+                "Lots of peoples gathered there.",
+                "শহর-সিটি বড়।",
+                "সিটি-শহর বড়।",
+                "গ্রাম-ভিলেজ সুন্দর।",
+                "ভিলেজ-গ্রাম সুন্দর।"):
+            assert c.check(bad), bad
+        for good in (
+                "Do not tell a lie.",
+                "Do not tell lies.",
+                "He told a lie yesterday.",
+                "Tell me a story.",
+                "I have waited for a long time.",
+                "He has been ill since Monday.",
+                "She has lived here since 2020.",
+                "A long time ago he was ill.",
+                "A lot of people came.",
+                "The indigenous peoples of Asia.",
+                "Many people attended.",
+                "শহর বড়।",
+                "সিটি বড়।",
+                "গ্রাম সুন্দর।",
+                "ভিলেজ সুন্দর।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

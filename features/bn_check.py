@@ -53892,6 +53892,52 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51b SMALL: tell/tells/told lie -> a lie
+    # (tell lies, tell a lie stay); since a long time /
+    # since a while -> for (since Monday/2020, a long
+    # time ago stay); a lot/lots of peoples -> people
+    # (indigenous peoples stays); bn dup শহর-সিটি,
+    # গ্রাম-ভিলেজ.
+    _bn_pairs51b = set()
+    for _a, _b in (("শহর", "সিটি"),
+                   ("গ্রাম", "ভিলেজ")):
+        _bn_pairs51b.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51b.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw in ("tell", "tells", "told") \
+                    and nx == "lie":
+                _flag46t(i+1, "a lie",
+                         "Tell a lie হয়; "
+                         "tell lie নয়।")
+            elif lw == "since" and nx == "a" and (
+                    (nx2 == "long" and nx3 == "time"
+                     and (i+4 >= len(words)
+                          or _lw[i+4] != "ago"))
+                    or (nx2 == "while"
+                        and nx3 != "ago")):
+                _flag46t(i, "for",
+                         "For a long time হয়; "
+                         "since a long time নয়।")
+            elif lw == "peoples" and pv == "of" \
+                    and pv2 in ("lot", "lots"):
+                _flag46t(i, "people",
+                         "A lot of people হয়; "
+                         "peoples মানে জাতিগোষ্ঠী।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51b
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
