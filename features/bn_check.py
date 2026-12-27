@@ -59719,6 +59719,65 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _s53v,
                          _s53v + " হয়।")
 
+    # --- round 53w book/literature cycle20 big-writing.
+    # bn split joins কাব্যগ্রন্থ, গল্পগ্রন্থ, গ্রন্থাগার,
+    # পাঠাগার, শিশুসাহিত্য (+inflected; সাহিত্য সম্মেলন,
+    # কবিতা আবৃত্তি, গ্রন্থ সমালোচনা আলাদা ঠিক).
+    # en in page <number> -> on page; at chapter
+    # <number> -> in chapter (look at page 5,
+    # on page 5, in chapter 3 stay).
+    _join53w = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("কাব্য", "গ্রন্থ", "কাব্যগ্রন্থ"),
+        ("কাব্য", "গ্রন্থের", "কাব্যগ্রন্থের"),
+        ("কাব্য", "গ্রন্থটি", "কাব্যগ্রন্থটি"),
+        ("গল্প", "গ্রন্থ", "গল্পগ্রন্থ"),
+        ("গল্প", "গ্রন্থের", "গল্পগ্রন্থের"),
+        ("গল্প", "গ্রন্থটি", "গল্পগ্রন্থটি"),
+        ("গ্রন্থ", "আগার", "গ্রন্থাগার"),
+        ("গ্রন্থ", "আগারে", "গ্রন্থাগারে"),
+        ("গ্রন্থ", "আগারের", "গ্রন্থাগারের"),
+        ("পাঠ", "আগার", "পাঠাগার"),
+        ("পাঠ", "আগারে", "পাঠাগারে"),
+        ("পাঠ", "আগারের", "পাঠাগারের"),
+        ("শিশু", "সাহিত্য", "শিশুসাহিত্য"),
+        ("শিশু", "সাহিত্যের", "শিশুসাহিত্যের"),
+        ("শিশু", "সাহিত্যে", "শিশুসাহিত্যে"),)}
+    _num53w = {"one", "two", "three", "four", "five",
+               "six", "seven", "eight", "nine", "ten",
+               "eleven", "twelve", "first", "second",
+               "third", "fourth", "fifth"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53w = _join53w.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53w:
+                _st53w = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53w]
+                _flag46t(i-1, _j53w,
+                         _j53w + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53w + " একসঙ্গে হয়।")
+        elif lang == "en" and i + 1 < len(tokens):
+            _rest53w = text[tokens[i+1][2]:].lstrip()
+            if _rest53w[:1].isdigit() or \
+                    (i + 2 < len(tokens)
+                     and _lw[i+2] in _num53w):
+                if _lw[i] == "in" and \
+                        _lw[i+1] == "page":
+                    issues[:] = [x for x in issues
+                                 if x.start != st]
+                    _flag46t(i, "on",
+                             "on page হয়।")
+                elif _lw[i] == "at" and \
+                        _lw[i+1] == "chapter":
+                    issues[:] = [x for x in issues
+                                 if x.start != st]
+                    _flag46t(i, "in",
+                             "in chapter হয়।")
+
     return issues
 
 
