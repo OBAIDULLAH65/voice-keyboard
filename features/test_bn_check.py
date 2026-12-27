@@ -34180,3 +34180,56 @@ def test_round51j_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51k_education_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "I have great interest on English.",
+                "She has interest on chemistry.",
+                "He showed interest on the topic.",
+                "I have interest on playing football.",
+                "He got failed in the exam.",
+                "She graduated from in 2021.",
+                "He is a candidate of the SSC examination.",
+                "They are candidates of the exam.",
+                "She is talented in singing.",
+                "He is talented in dancing.",
+                "She has talent in painting.",
+                "She got good result in HSC.",
+                "He made good result.",
+                "গবেষণা-রিসার্চ চলছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "I have great interest in English.",
+                "Interest on the loan is high.",
+                "Interest on deposits is taxable.",
+                "He failed in the exam.",
+                "He got married in June.",
+                "She graduated from Dhaka University in 2021.",
+                "She graduated in 2021.",
+                "He is a candidate for the post.",
+                "She is talented at singing.",
+                "He has talent in music.",
+                "She is talented in many ways.",
+                "She has talent for painting.",
+                "There is talent in the team.",
+                "She got a good result in HSC.",
+                "They got good results.",
+                "গবেষণা চলছে।",
+                "রিসার্চ চলছে।",
+                "Dear Sir, I am a student of class ten. "
+                "I could not attend school yesterday "
+                "because I was ill. I have great "
+                "interest in English and mathematics. "
+                "The result will be published tomorrow. "
+                "I hope to get a good result. "
+                "Yours obediently, Rahim.",
+                "মাননীয় প্রধান শিক্ষক, আমি দশম শ্রেণির "
+                "ছাত্র। গতকাল অসুস্থ থাকায় স্কুলে আসতে "
+                "পারিনি। পরীক্ষা আগামী সপ্তাহে হবে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

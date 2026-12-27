@@ -19387,7 +19387,9 @@ def _rule_issues(text: str, tokens, strict: bool,
                  e0=tokens[idx + 2][2])
         if low == "talent" and _plow in (
                 "very", "so", "is", "are", "was", "were",
-                "am") and nlow not in (
+                "am") and not (
+                    idx >= 2 and tokens[idx - 2][0].lower()
+                    == "there") and nlow not in (
                     "show", "contest", "hunt", "search",
                     "pool", "agency", "manager"):
             _r22("talented", kind="grammar")
@@ -54617,6 +54619,89 @@ def _teaching_23z_issues(text, tokens):
                          "angry for him নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51k education cycle17: interest on
+    # mathematics/music/reading -> in (interest on the
+    # loan/deposits stays); got failed -> failed (got
+    # married/promoted stays); graduated from in 2020
+    # -> graduated in (from Dhaka University stays);
+    # candidate of the SSC examination -> for (candidate
+    # for the post stays); talented in singing -> at
+    # (talented in many ways stays); talent in drawing
+    # -> for; got/made good result -> a good result
+    # (good results stays); bn dup গবেষণা-রিসার্চ.
+    # FP fix above: There is talent in the team clean.
+    _bn_pairs51k = set()
+    for _a, _b in (("গবেষণা", "রিসার্চ"),):
+        _bn_pairs51k.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51k.add((_norm_bn(_b), _norm_bn(_a)))
+    _subjects51k = (
+        "mathematics", "maths", "math", "english",
+        "bengali", "bangla", "science", "physics",
+        "chemistry", "biology", "history", "geography",
+        "music", "art", "sports", "sport", "study",
+        "studies", "reading", "literature", "politics",
+        "economics", "computer", "computers", "grammar")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "interest" and nx == "on" and (
+                    nx2 in _subjects51k
+                    or (nx2.endswith("ing")
+                        and len(nx2) > 4)
+                    or (nx2 == "the" and nx3 in (
+                        "subject", "topic"))):
+                _flag46t(i+1, "in",
+                         "Interest in mathematics "
+                         "হয়; interest on নয়।")
+            elif lw == "got" and nx == "failed":
+                _flag46t(i, "",
+                         "He failed হয়; got failed "
+                         "নয়।")
+            elif lw == "graduated" and nx == "from" \
+                    and nx2 == "in":
+                _flag46t(i+1, "",
+                         "Graduated in 2020 হয়; "
+                         "graduated from in নয়।")
+            elif lw in ("candidate", "candidates") \
+                    and nx == "of" and (
+                    nx2 in ("ssc", "hsc", "examination",
+                            "exam")
+                    or (nx2 == "the" and nx3 in (
+                        "ssc", "hsc", "examination",
+                        "exam"))):
+                _flag46t(i+1, "for",
+                         "Candidate for the SSC "
+                         "examination হয়; candidate "
+                         "of নয়।")
+            elif lw == "talented" and nx == "in" and (
+                    nx2.endswith("ing")
+                    and len(nx2) > 4):
+                _flag46t(i+1, "at",
+                         "Talented at singing হয়; "
+                         "talented in নয়।")
+            elif lw == "talent" and nx == "in" and (
+                    nx2.endswith("ing")
+                    and len(nx2) > 4):
+                _flag46t(i+1, "for",
+                         "Talent for drawing হয়; "
+                         "talent in নয়।")
+            elif lw in ("got", "made", "has", "have",
+                        "gets", "makes") \
+                    and nx == "good" and nx2 == "result":
+                _flag46t(i+1, "a good",
+                         "Got a good result হয়; "
+                         "got good result নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51k
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
