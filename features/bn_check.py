@@ -56091,8 +56091,6 @@ def _teaching_23z_issues(text, tokens):
     # যেত/যাচ্ছিল one word; বাড়িতে/ভালো ছিল stays);
     # en peoples + are/were/came/... -> people (peoples
     # of the world stays); enough/many moneys -> money;
-    # very much + listed adjective -> very (very much
-    # appreciated/obliged stays).
     _pres52b = {_norm_bn(x) for x in (
         "যায়", "যাও", "যাই", "খেলে", "খেলো", "খেলি",
         "পড়ে", "পড়ো", "পড়ি", "গায়", "গাও", "গাই",
@@ -56135,15 +56133,6 @@ def _teaching_23z_issues(text, tokens):
                     "more", "less", "little"):
                 _flag46t(i, "money",
                          "Money হয়; moneys নয়।")
-            elif lw == "much" and pv == "very" \
-                    and nx in (
-                    "happy", "glad", "sad", "tired",
-                    "busy", "hungry", "angry",
-                    "beautiful", "pretty", "hot",
-                    "cold", "ill", "sick", "sorry"):
-                _flag46t(i, "",
-                         "Very happy হয়; very much "
-                         "happy নয়।")
         elif lang == "bn" and i and \
                 _norm_bn(w) in _chilo52b and \
                 _norm_bn(tokens[i-1][0]) in _pres52b:
