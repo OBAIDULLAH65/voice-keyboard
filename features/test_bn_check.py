@@ -35508,3 +35508,56 @@ def test_round52i_book_cycle18():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52j_small_fp():
+    c = get_checker()
+    try:
+        for bad in (
+                "He has came.",
+                "She has went.",
+                "I have saw.",
+                "They had wrote.",
+                "The teacher as well as the students "
+                "were present.",
+                "The head teacher as well as the "
+                "guardians are present.",
+                "The teachers as well as the students "
+                "was present.",
+                "বইসমূহগুলো টেবিলে আছে।",
+                "সকল ছাত্রসমূহ এসেছে।",
+                # fresh holdout variants
+                "She has drank.",
+                "We have chose.",
+                "The principal as well as the teachers "
+                "were absent.",
+                "The students was present.",
+                "She gave an exam yesterday.",
+                "Previous day was a holiday.",
+                "ছাত্র ছাত্রী সবাই এসেছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He has come.",
+                "She has gone home.",
+                "I have seen it.",
+                "The teacher as well as the students "
+                "was present.",
+                "The teachers as well as the students "
+                "were present.",
+                "He as well as his friends was present.",
+                "A gift for the children was bought.",
+                "বইসমূহ টেবিলে আছে।",
+                "ফলসমূহ বাজারে পাওয়া যায়।",
+                "জনসমূহ উপস্থিত ছিল।",
+                "বইসমূহের তালিকা তৈরি করো।",
+                "ছাত্রসমূহকে ডাকো।",
+                "নিয়মসমূহে বলা আছে।",
+                "ছাত্রসমূহ এসেছে।",
+                "ছাত্র-ছাত্রী সবাই এসেছে।",
+                "He gave his exam paper to the teacher.",
+                "He gave the exam to the students.",
+                "Previous day closing price was high."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
