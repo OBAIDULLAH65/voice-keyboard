@@ -36179,3 +36179,46 @@ def test_round52w_business_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52x_small_dvandva():
+    c = get_checker()
+    try:
+        for bad in (
+                "সে চলা ফেরা করতে পারে না।",
+                "বাড়িতে রান্না বান্না চলছে।",
+                "কেনা কাটা শেষ হয়েছে।",
+                "দেখা শোনা চলছে।",
+                "জানা শোনা লোক আছে।",
+                "গল্প গুজব চলছে।",
+                "হৈ চৈ হচ্ছে।",
+                # fresh holdout variants
+                "শোর গোল থামাও।",
+                "সুখ দুঃখ মিলেই জীবন।",
+                "লাভ ক্ষতি হিসাব করো।",
+                "আয় ব্যয় মিলছে না।"):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "কেনা কাটা শেষ হয়েছে।")
+            for s in i.suggestions]
+        assert "কেনাকাটা" in sugs, sugs
+        for good in (
+                "চলাফেরা সহজ।",
+                "রান্নাবান্না চলছে।",
+                "কেনাকাটা শেষ।",
+                "দেখাশোনা চলছে।",
+                "আসাযাওয়া কঠিন।",
+                "আসা যাওয়া কষ্টকর।",
+                "হৈচৈ হচ্ছে।",
+                "শোরগোল থামাও।",
+                "সুখদুঃখ মিলেই জীবন।",
+                "লাভক্ষতি হিসাব করো।",
+                "আয়ব্যয় মিলছে না।",
+                "মা বাবা এসেছেন।",
+                "হাসি কান্না দুটোই ছিল।",
+                "This is better.",
+                "Please return the book."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
