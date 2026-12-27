@@ -38701,3 +38701,46 @@ def test_round54k_business_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round54l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "বাজার হাটে যাও।",
+                "খাবার দাবারের ব্যবস্থা করো।",
+                "জিনিস পত্র গুছাও।",
+                "অলি গলিতে ঘুরলো।",
+                "চোখ মুখ ধোও।",
+                "আজ কালের মধ্যে আসবে।",
+                "কাপড় চোপড়ের দোকান।",
+                "He made a selfie.",
+                "He did a lot of money.",
+                "Make a party tonight.",
+                "I made a course in English.",
+                "Do a try again.",
+                "She did a promise."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "জিনিস পত্র গুছাও।")
+                for s in i.suggestions]
+        assert "জিনিসপত্র" in sugs, sugs
+        for good in (
+                "বাজারহাটে যাও।",
+                "খাবারদাবারের ব্যবস্থা করো।",
+                "জিনিসপত্র গুছাও।",
+                "অলিগলিতে ঘুরলো।",
+                "চোখমুখ ধোও।",
+                "আজকালের মধ্যে আসবে।",
+                "কাপড়চোপড়ের দোকান।",
+                "বাজারে যাও, হাট বসেছে।",
+                "আজ যাব, কাল আসব।",
+                "He took a selfie.",
+                "He made a lot of money.",
+                "Have a party tonight.",
+                "Do a course in English.",
+                "Have a try again.",
+                "Make a promise."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
