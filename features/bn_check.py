@@ -59972,6 +59972,104 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "against",
                      "filed against হয়।")
 
+    # --- round 53z small.
+    # bn split joins প্রতিরাতে/সপ্তাহে/বছরে,
+    # চাবাগান, ধানক্ষেত, আম/কলা/নারকেলগাছ
+    # (+inflected; প্রতি মাসে, ফুল বাগান আলাদা
+    # ঠিক; FP fix চাবাগান bn_extra).
+    # en fused verb giveup/takeup/putoff/carryon/
+    # comeon/holdon/keepup/moveon/turnaway/
+    # lookaway/passaway/passedaway/runaway/
+    # getaway/setoff -> split in verb context
+    # (runaway train, getaway car noun uses stay).
+    _join53z = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("প্রতি", "রাতে", "প্রতিরাতে"),
+        ("প্রতি", "সপ্তাহে", "প্রতিসপ্তাহে"),
+        ("প্রতি", "বছর", "প্রতিবছর"),
+        ("প্রতি", "বছরে", "প্রতিবছরে"),
+        ("চা", "বাগান", "চাবাগান"),
+        ("চা", "বাগানে", "চাবাগানে"),
+        ("চা", "বাগানের", "চাবাগানের"),
+        ("ধান", "ক্ষেত", "ধানক্ষেত"),
+        ("ধান", "ক্ষেতে", "ধানক্ষেতে"),
+        ("ধান", "ক্ষেতের", "ধানক্ষেতের"),
+        ("আম", "গাছ", "আমগাছ"),
+        ("আম", "গাছে", "আমগাছে"),
+        ("আম", "গাছের", "আমগাছের"),
+        ("কলা", "গাছ", "কলাগাছ"),
+        ("কলা", "গাছে", "কলাগাছে"),
+        ("কলা", "গাছের", "কলাগাছের"),
+        ("নারকেল", "গাছ", "নারকেলগাছ"),
+        ("নারকেল", "গাছে", "নারকেলগাছে"),
+        ("নারকেল", "গাছের", "নারকেলগাছের"),
+        ("সুপারি", "গাছ", "সুপারিগাছ"),
+        ("সুপারি", "গাছে", "সুপারিগাছে"),
+        ("গম", "ক্ষেত", "গমক্ষেত"),
+        ("গম", "ক্ষেতে", "গমক্ষেতে"),
+        ("প্রতি", "বছরের", "প্রতিবছরের"),
+        ("চা", "বাগানটি", "চাবাগানটি"),
+        ("ধান", "ক্ষেতটি", "ধানক্ষেতটি"),
+        ("আম", "গাছটি", "আমগাছটি"),)}
+    _split53z = {"giveup": "give up",
+                 "takeup": "take up",
+                 "putoff": "put off",
+                 "carryon": "carry on",
+                 "comeon": "come on",
+                 "holdon": "hold on",
+                 "keepup": "keep up",
+                 "moveon": "move on",
+                 "turnaway": "turn away",
+                 "lookaway": "look away",
+                 "passaway": "pass away",
+                 "passedaway": "passed away",
+                 "runaway": "run away",
+                 "getaway": "get away",
+                 "setoff": "set off"}
+    _verbprev53z = {"please", "will", "must",
+                    "can", "should", "shall",
+                    "would", "to", "they",
+                    "we", "he", "she", "you",
+                    "i", "not", "never"}
+    _nounnext53z = {"car", "train", "was", "is",
+                    "point", "vehicle", "driver",
+                    "success", "hit"}
+    _nounprev53z = {"a", "an", "the", "this",
+                    "that", "my", "your", "his",
+                    "her", "their", "our"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53z = _join53z.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53z:
+                _st53z = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53z]
+                _flag46t(i-1, _j53z,
+                         _j53z + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53z + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53z:
+            _nx53z = (_lw[i+1]
+                      if i + 1 < len(tokens)
+                      else "")
+            _pv53z = _lw[i-1] if i else ""
+            if _nx53z in _nounnext53z or \
+                    _pv53z in _nounprev53z:
+                issues[:] = [x for x in issues
+                             if x.start != st]
+            elif i == 0 or \
+                    _pv53z in _verbprev53z:
+                _s53z = _split53z[_lw[i]]
+                if w[:1].isupper():
+                    _s53z = _s53z.capitalize()
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, _s53z,
+                         _s53z + " হয়।")
+
     return issues
 
 
