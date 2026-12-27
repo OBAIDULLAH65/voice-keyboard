@@ -36159,7 +36159,7 @@ def test_round52w_business_cycle19():
                 "ক্রয়মূল্য বেশি।",
                 "বিক্রয়মূল্য কম।",
                 "বাণিজ্যমেলা শুরু হয়েছে।",
-                "ব্যবসা প্রতিষ্ঠানটি পুরোনো।",
+                "ব্যবসাপ্রতিষ্ঠানটি পুরোনো।",
                 "মূল্যতালিকা দেওয়া হয়েছে।",
                 "আমদানি রপ্তানি বেড়েছে।",
                 "পাইকারি বাজারে দাম কম।",
@@ -37621,7 +37621,7 @@ def test_round53q_business_cycle20():
                 "চুক্তিনামা সই হলো।",
                 "ঋণপত্রটি পাঠাও।",
                 "আমদানি রপ্তানি বাড়ল।",
-                "ব্যবসা প্রতিষ্ঠান বন্ধ।",
+                "ব্যবসাপ্রতিষ্ঠান বন্ধ।",
                 "ব্যাংক হিসাব খুললাম।",
                 "সমিতির সভা হলো।",
                 "Please send us the quotation "
@@ -39639,6 +39639,62 @@ def test_round55e_small():
                 "He made an offer today.",
                 "They did a request form check.",
                 "She did an offer letter review."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round55f_business_cycle22():
+    c = get_checker()
+    try:
+        # Final big test: business proposal letter.
+        bad_doc = (
+            "বিষয়: পণ্যসরবরাহের প্রস্তাব। আমাদের ব্যবসা "
+            "প্রতিষ্ঠান থেকে জানানো যাচ্ছে যে ব্যবসা "
+            "প্রতিষ্ঠানের গুদামে সব পণ্য দ্রব্য মজুত আছে "
+            "এবং পণ্য দ্রব্যের মূল্যতালিকা সংযুক্ত করা হলো। "
+            "He did a deal with the buyer yesterday. "
+            "She does a profit every month. "
+            "Please do a quotation for the full order "
+            "today.")
+        assert len(c.check(bad_doc)) >= 10, \
+            c.check(bad_doc)
+        good_doc = (
+            "বিষয়: পণ্যসরবরাহের প্রস্তাব। আমাদের "
+            "ব্যবসাপ্রতিষ্ঠান থেকে জানানো যাচ্ছে যে "
+            "ব্যবসাপ্রতিষ্ঠানের গুদামে সব পণ্যদ্রব্য মজুত "
+            "আছে এবং পণ্যদ্রব্যের মূল্যতালিকা সংযুক্ত করা "
+            "হলো। ব্যবসা ভালো চলছে এবং পণ্য নতুন এসেছে। "
+            "He made a deal with the buyer yesterday. "
+            "She makes a profit every month. "
+            "Please give a quotation for the full order "
+            "today. They do business with us.")
+        assert not c.check(good_doc), \
+            (good_doc, c.check(good_doc))
+        # Fresh unseen holdout.
+        for bad in (
+                "ব্যবসা প্রতিষ্ঠানটি নতুন।",
+                "পণ্য দ্রব্যে ছাড় আছে।",
+                "পণ্য দ্রব্যগুলো পাঠান।",
+                "They did a profit last year.",
+                "We are doing a deal now.",
+                "He did a quotation yesterday."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "ব্যবসা প্রতিষ্ঠানে কর্মী আছে।")
+            for s in i.suggestions]
+        assert "ব্যবসাপ্রতিষ্ঠানে" in sugs, sugs
+        for good in (
+                "ব্যবসাপ্রতিষ্ঠানটি নতুন।",
+                "পণ্যদ্রব্যে ছাড় আছে।",
+                "পণ্যদ্রব্যগুলো পাঠান।",
+                "They made a profit last year.",
+                "We are making a deal now.",
+                "He gave a quotation yesterday.",
+                "He did a deal check today.",
+                "She did a profit report review.",
+                "They did a quotation form check."):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
