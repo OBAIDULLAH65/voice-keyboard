@@ -18336,13 +18336,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                 or (nlow in ("her", "his", "my", "your", "their",
                              "our", "the")
                     and _alow in ("homework", "exercise",
-                                  "exercises"))) and not (
+                                  "exercises"))) and (
+                # round 54y: homework/exercise as noun
+                # modifier (homework kits) is correct;
+                # flag only when the next word shows
+                # homework is the object itself.
                 (_alow if nlow in ("homework", "exercise",
                                    "exercises")
                  else (tokens[idx + 3][0].lower()
                        if idx + 3 < len(tokens) else ""))
-                in ("easier", "harder", "possible", "fun",
-                    "interesting")):
+                in ("", "every", "each", "at", "in", "on",
+                    "for", "with", "before", "after",
+                    "quickly", "carefully", "alone",
+                    "together", "daily", "tonight",
+                    "today", "yesterday", "now", "first",
+                    "and", "but", "so", "when", "while",
+                    "then", "this", "last")):
             _fix = {"make": "do", "makes": "does", "made": "did",
                     "making": "doing"}[low]
             issues.append(_issue(start, end, w, "collocation",
@@ -20056,13 +20065,20 @@ def _rule_issues(text: str, tokens, strict: bool,
                     nlow in ("my", "his", "her", "their",
                              "your", "the") and _alow in (
                         "homework", "exercise",
-                        "exercises"))) and not (
+                        "exercises"))) and (
+                # round 54y: homework kits ঠিক (noun
+                # modifier); flag only object use.
                 (_alow if nlow in ("homework", "exercise",
                                    "exercises")
                  else (tokens[idx + 3][0].lower()
                        if idx + 3 < len(tokens) else ""))
-                in ("easier", "harder", "possible", "fun",
-                    "interesting")):
+                in ("", "every", "each", "at", "in", "on",
+                    "for", "with", "before", "after",
+                    "quickly", "carefully", "alone",
+                    "together", "daily", "tonight",
+                    "today", "yesterday", "now", "first",
+                    "and", "but", "so", "when", "while",
+                    "then", "this", "last")):
             _r22({"make": "do", "makes": "does",
                   "made": "did", "making": "doing"}[low],
                  kind="grammar")
@@ -61763,6 +61779,99 @@ def _teaching_23z_issues(text, tokens):
                          "of নয়।")
     # joined forms live in bn_extra; no _ok filter
     # here (it would kill নিজের ব্যক্তিগত redundancy).
+    # --- round 54y small.
+    # bn split joins মাঝরাত, মাঝদুপুর, মাঝসকাল,
+    # মাঝবিকেল, ভোরবেলা (+inflected; মাঝ পথে,
+    # মাঝ নদীতে আলাদা ঠিক).
+    # en make the shopping/washing up -> do;
+    # do a lot of/some progress -> make (progress
+    # reports, shopping list, washing machine,
+    # homework kits ঠিক -- FP guards).
+    _join54y = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মাঝ", "রাত", "মাঝরাত"),
+        ("মাঝ", "রাতে", "মাঝরাতে"),
+        ("মাঝ", "দুপুর", "মাঝদুপুর"),
+        ("মাঝ", "দুপুরে", "মাঝদুপুরে"),
+        ("মাঝ", "সকাল", "মাঝসকাল"),
+        ("মাঝ", "সকালে", "মাঝসকালে"),
+        ("মাঝ", "বিকেল", "মাঝবিকেল"),
+        ("মাঝ", "বিকেলে", "মাঝবিকেলে"),
+        ("ভোর", "বেলা", "ভোরবেলা"),
+        ("ভোর", "বেলায়", "ভোরবেলায়"),
+        )}
+    _mk54y = {"make": "do", "makes": "does",
+              "made": "did", "making": "doing"}
+    _do54y = {"do": "make", "does": "makes",
+              "did": "made", "doing": "making"}
+    _keep54y = {"every", "each", "at", "in", "on",
+                "for", "with", "before", "after",
+                "quickly", "carefully", "alone",
+                "together", "daily", "tonight",
+                "today", "yesterday", "now", "first",
+                "and", "but", "so", "this", "last",
+                "toward", "towards", "recently",
+                "lately", "when", "while", "then"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54y = _join54y.get((_bnw[i-1], _bnw[i]))
+            if _j54y:
+                _st54y = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54y]
+                _flag46t(i-1, _j54y,
+                         _j54y + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54y + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx54y = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if _lw[i] in _mk54y and _nx54y[:2] == \
+                    ["the", "shopping"] and (
+                    len(_nx54y) < 3
+                    or _nx54y[2] in _keep54y):
+                _flag46t(i, _mk54y[_lw[i]],
+                         "do the shopping হয়; "
+                         "make নয়।")
+            elif _lw[i] in _mk54y and _nx54y[:3] == \
+                    ["the", "washing", "up"]:
+                _flag46t(i, _mk54y[_lw[i]],
+                         "do the washing up হয়; "
+                         "make নয়।")
+            elif _lw[i] in _do54y and (
+                    _nx54y[:3] == ["a", "lot", "of"]
+                    or _nx54y[:2] == ["lots", "of"]
+                    or _nx54y[:1] in (["some"], ["much"],
+                                      ["great"], ["good"],
+                                      ["real"], ["steady"])):
+                _off54y = 3 if _nx54y[:3] == \
+                    ["a", "lot", "of"] else \
+                    2 if _nx54y[:2] == ["lots", "of"] \
+                    else 1
+                if len(_nx54y) > _off54y and \
+                        _nx54y[_off54y] == "progress" \
+                        and (len(_nx54y) <= _off54y + 1
+                             or _nx54y[_off54y + 1]
+                             in _keep54y):
+                    _flag46t(i, _do54y[_lw[i]],
+                             "make progress হয়; "
+                             "do নয়।")
+            # FP guard: homework/progress as noun
+            # modifier (homework kits, progress
+            # reports) is correct -- drop the
+            # make/do collocation flag on the verb.
+            if _lw[i] in list(_mk54y) + list(_do54y):
+                for _k54y, _w54y in enumerate(_nx54y[:4]):
+                    if _w54y in ("homework", "progress"):
+                        _aft54y = _nx54y[_k54y + 1] \
+                            if len(_nx54y) > _k54y + 1 \
+                            else ""
+                        if _aft54y and _aft54y \
+                                not in _keep54y:
+                            issues[:] = [
+                                x for x in issues
+                                if x.start != st]
+                        break
 
 
     return issues

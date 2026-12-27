@@ -39261,3 +39261,56 @@ def test_round54x_personal_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54y_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "মাঝ রাত জেগে ছিলাম।",
+                "মাঝ রাতে ঘুম ভাঙল।",
+                "মাঝ দুপুর রোদে হাঁটলাম।",
+                "মাঝ দুপুরে খেলাম।",
+                "মাঝ সকাল এলাম।",
+                "মাঝ সকালে এলাম।",
+                "মাঝ বিকেল গেলাম।",
+                "মাঝ বিকেলে গেলাম।",
+                "ভোর বেলা উঠলাম।",
+                "ভোর বেলায় হাঁটলাম।",
+                "I made the shopping yesterday.",
+                "She makes the shopping on Fridays.",
+                "She made the washing up after dinner.",
+                "He did a lot of progress in English.",
+                "She does some progress every week.",
+                "They did lots of progress this year.",
+                "She makes homework every day."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মাঝ রাত জেগে ছিলাম।")
+                for s in i.suggestions]
+        assert "মাঝরাত" in sugs, sugs
+        for good in (
+                "মাঝরাত জেগে ছিলাম।",
+                "মাঝরাতে ঘুম ভাঙল।",
+                "মাঝদুপুর রোদে হাঁটলাম।",
+                "মাঝদুপুরে খেলাম।",
+                "মাঝসকাল এলাম।",
+                "মাঝসকালে এলাম।",
+                "মাঝবিকেল গেলাম।",
+                "মাঝবিকেলে গেলাম।",
+                "ভোরবেলা উঠলাম।",
+                "ভোরবেলায় হাঁটলাম।",
+                "মাঝ পথে থামলাম।",
+                "মাঝ নদীতে নৌকা ভাসে।",
+                "ভোর হলো বেলা বাড়ল।",
+                "I did the shopping yesterday.",
+                "I made the shopping list yesterday.",
+                "She did the washing up after dinner.",
+                "She made the washing machine work.",
+                "He made a lot of progress in English.",
+                "She did some progress reports.",
+                "The factory makes homework kits.",
+                "She does homework every day."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
