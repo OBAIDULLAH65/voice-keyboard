@@ -62240,6 +62240,54 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _work55d[_lw[i]],
                          "work a " + _nx55d[1] +
                          " shift হয়; make নয়।")
+    # --- round 55e small.
+    # bn split joins মিলনায়তন, শ্রেণিকক্ষ,
+    # পরীক্ষাকক্ষ, অপেক্ষাকক্ষ (+inflected;
+    # মিলন হবে, শ্রেণি শিক্ষক, পরীক্ষা শুরু,
+    # অপেক্ষা করুন আলাদা ঠিক).
+    # en do a/an enquiry/inquiry/request/offer
+    # -> make (request form, offer letter ঠিক).
+    _join55e = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মিলন", "আয়তন", "মিলনায়তন"),
+        ("মিলন", "আয়তনে", "মিলনায়তনে"),
+        ("মিলন", "আয়তনের", "মিলনায়তনের"),
+        ("শ্রেণি", "কক্ষ", "শ্রেণিকক্ষ"),
+        ("শ্রেণি", "কক্ষে", "শ্রেণিকক্ষে"),
+        ("শ্রেণি", "কক্ষের", "শ্রেণিকক্ষের"),
+        ("পরীক্ষা", "কক্ষ", "পরীক্ষাকক্ষ"),
+        ("পরীক্ষা", "কক্ষে", "পরীক্ষাকক্ষে"),
+        ("পরীক্ষা", "কক্ষের", "পরীক্ষাকক্ষের"),
+        ("অপেক্ষা", "কক্ষ", "অপেক্ষাকক্ষ"),
+        ("অপেক্ষা", "কক্ষে", "অপেক্ষাকক্ষে"),
+        ("অপেক্ষা", "কক্ষের", "অপেক্ষাকক্ষের"),
+        )}
+    _do55e = {"do": "make", "does": "makes",
+              "did": "made", "doing": "making"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55e = _join55e.get((_bnw[i-1], _bnw[i]))
+            if _j55e:
+                _st55e = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55e]
+                _flag46t(i-1, _j55e,
+                         _j55e + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55e + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55e = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55e) >= 2 and \
+                    _nx55e[0] in ("a", "an") and \
+                    (len(_nx55e) <= 2 or
+                     _nx55e[2] in _keep55c) and \
+                    _lw[i] in _do55e and \
+                    _nx55e[1] in ("enquiry", "inquiry",
+                                  "request", "offer"):
+                _flag46t(i, _do55e[_lw[i]],
+                         "make a/an " + _nx55e[1] +
+                         " হয়; do নয়।")
 
     return issues
 

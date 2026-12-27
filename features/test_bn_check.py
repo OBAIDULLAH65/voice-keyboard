@@ -19785,7 +19785,7 @@ def test_round40s_education_bigwriting_cycle3():
                 "করতে আজ্ঞা হয়। বিনীত, আপনার অনুগত শিক্ষার্থী।",
                 "বিজ্ঞপ্তি: আগামী সোমবার থেকে বার্ষিক পরীক্ষা "
                 "শুরু হবে। সকল শিক্ষার্থীকে নির্ধারিত সময়ে "
-                "পরীক্ষা কক্ষে উপস্থিত থাকতে হবে। উত্তরপত্রে "
+                "পরীক্ষাকক্ষে উপস্থিত থাকতে হবে। উত্তরপত্রে "
                 "রোল নম্বর স্পষ্টভাবে লিখতে হবে। মার্কশিটে "
                 "প্রাপ্ত নম্বর উল্লেখ থাকবে এবং মার্কশিটের "
                 "একটি কপি অভিভাবককে দেওয়া হবে।",
@@ -39597,6 +39597,48 @@ def test_round55d_factory_cycle22():
                 "He made a night shift plan.",
                 "They did a delivery check.",
                 "She made a wages sheet."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round55e_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "মিলন আয়তনে সভা হবে।",
+                "শ্রেণি কক্ষে ছাত্ররা বসে।",
+                "শ্রেণি কক্ষের দরজা খোলা।",
+                "পরীক্ষা কক্ষে সবাই চুপ।",
+                "অপেক্ষা কক্ষে বসুন।",
+                "অপেক্ষা কক্ষের সামনে দাঁড়ান।",
+                "She does an enquiry today.",
+                "He did an inquiry yesterday.",
+                "They did a request today.",
+                "He did an offer today."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শ্রেণি কক্ষে ছাত্ররা বসে।")
+            for s in i.suggestions]
+        assert "শ্রেণিকক্ষে" in sugs, sugs
+        for good in (
+                "মিলনায়তনে সভা হবে।",
+                "শ্রেণিকক্ষে ছাত্ররা বসে।",
+                "শ্রেণিকক্ষের দরজা খোলা।",
+                "পরীক্ষাকক্ষে সবাই চুপ।",
+                "অপেক্ষাকক্ষে বসুন।",
+                "অপেক্ষাকক্ষের সামনে দাঁড়ান।",
+                "মিলন হবে কাল।",
+                "শ্রেণি শিক্ষক এলেন।",
+                "পরীক্ষা শুরু হবে।",
+                "অপেক্ষা করুন।",
+                "She makes an enquiry today.",
+                "He made an inquiry yesterday.",
+                "They made a request today.",
+                "He made an offer today.",
+                "They did a request form check.",
+                "She did an offer letter review."):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:
