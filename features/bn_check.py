@@ -30570,7 +30570,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _t(k, i=i):
             return (tokens[i+k]
                     if i+k < len(tokens) else None)
@@ -30667,7 +30667,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n42q(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _t42q(k, i=i):
             return (tokens[i+k]
                     if i+k < len(tokens) else None)
@@ -30825,7 +30825,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _t(k, i=i):
             return (tokens[i+k]
                     if i+k < len(tokens) else None)
@@ -30920,7 +30920,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _p(k, i=i):
             return (words[i-k].lower()
                     if i-k >= 0 else "")
@@ -31072,7 +31072,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _p(k, i=i):
             return (words[i-k].lower()
                     if i-k >= 0 else "")
@@ -31213,7 +31213,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _p(k, i=i):
             return (words[i-k].lower()
                     if i-k >= 0 else "")
@@ -31331,7 +31331,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _t(k, i=i):
             return (tokens[i+k]
                     if 0 <= i+k < len(tokens) else None)
@@ -31407,7 +31407,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _t(k, i=i):
             return (tokens[i+k]
                     if 0 <= i+k < len(tokens) else None)
@@ -31585,7 +31585,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _t(k, i=i):
             return (tokens[i+k]
                     if 0 <= i+k < len(tokens) else None)
@@ -31739,7 +31739,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _t(k, i=i):
             return (tokens[i+k]
                     if 0 <= i+k < len(tokens) else None)
@@ -31955,7 +31955,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -32014,7 +32014,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -32191,7 +32191,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -32348,7 +32348,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -32552,7 +32552,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -32675,7 +32675,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -32812,7 +32812,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -32940,7 +32940,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -33084,7 +33084,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -33266,7 +33266,7 @@ def _bn_en_extra_issues(text, tokens):
         low = w.lower()
         def _n(k, i=i):
             return (words[i+k].lower()
-                    if i+k < len(words) else "")
+                    if 0 <= i+k < len(words) else "")
         def _one(k, sug, expl, i=i):
             if 0 <= i+k < len(tokens):
                 t = tokens[i+k]
@@ -34539,6 +34539,14 @@ class BnEnChecker:
         issues += _teaching_24c_issues(text, tokens)
         issues += _teaching_24d_issues(text, tokens)
         issues += _teaching_24e_issues(text, tokens)
+        # Round 53m: imperative after a comma clause
+        # (According to the order, do it) is not a
+        # subject-verb error.
+        issues[:] = [x for x in issues
+                     if not (text[:x.start].rstrip()
+                             .endswith(",")
+                             and "Subject" in
+                             (x.explanation or ""))]
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -58806,6 +58814,101 @@ def _teaching_23z_issues(text, tokens):
                          if x.start != st]
             _flag46t(i, _s53l,
                      _s53l + " হয়।")
+
+    # --- round 53m office/govt cycle20 big-writing.
+    # bn split joins দপ্তরাদেশ, স্মারকলিপি,
+    # নিয়োগ/যোগদান/অব্যাহতি/প্রত্যায়ন/অনাপত্তি/
+    # অনুমতি/সনদ/প্রশংসা/ছাড় + পত্র, নথিপত্র
+    # (+inflected; সরকারি আদেশ, বদলির আদেশ,
+    # ছুটির আবেদন, অফিস কক্ষ আলাদা ঠিক).
+    # en avail the leave -> avail himself of
+    # (reflexive stays), intimate me -> inform me
+    # (intimate friend/details stay); imperative
+    # after comma (According to the order, do it)
+    # is not a subject-verb error; herewith
+    # sentence-start crash fixed in _n bounds.
+    _join53m = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দপ্তর", "আদেশ", "দপ্তরাদেশ"),
+        ("দপ্তর", "আদেশে", "দপ্তরাদেশে"),
+        ("স্মারক", "লিপি", "স্মারকলিপি"),
+        ("স্মারক", "লিপিতে", "স্মারকলিপিতে"),
+        ("নিয়োগ", "পত্র", "নিয়োগপত্র"),
+        ("নিয়োগ", "পত্রে", "নিয়োগপত্রে"),
+        ("নিয়োগ", "পত্রের", "নিয়োগপত্রের"),
+        ("যোগদান", "পত্র", "যোগদানপত্র"),
+        ("যোগদান", "পত্রে", "যোগদানপত্রে"),
+        ("অব্যাহতি", "পত্র", "অব্যাহতিপত্র"),
+        ("অব্যাহতি", "পত্রে", "অব্যাহতিপত্রে"),
+        ("প্রত্যায়ন", "পত্র", "প্রত্যায়নপত্র"),
+        ("প্রত্যায়ন", "পত্রে", "প্রত্যায়নপত্রে"),
+        ("অনাপত্তি", "পত্র", "অনাপত্তিপত্র"),
+        ("অনাপত্তি", "পত্রে", "অনাপত্তিপত্রে"),
+        ("অনুমতি", "পত্র", "অনুমতিপত্র"),
+        ("অনুমতি", "পত্রে", "অনুমতিপত্রে"),
+        ("সনদ", "পত্র", "সনদপত্র"),
+        ("সনদ", "পত্রে", "সনদপত্রে"),
+        ("প্রশংসা", "পত্র", "প্রশংসাপত্র"),
+        ("প্রশংসা", "পত্রে", "প্রশংসাপত্রে"),
+        ("ছাড়", "পত্র", "ছাড়পত্র"),
+        ("ছাড়", "পত্রে", "ছাড়পত্রে"),
+        ("নথি", "পত্র", "নথিপত্র"),
+        ("নথি", "পত্রে", "নথিপত্রে"),
+        ("নথি", "পত্রের", "নথিপত্রের"),
+        ("নিয়োগ", "পত্রটি", "নিয়োগপত্রটি"),
+        ("নথি", "পত্রটি", "নথিপত্রটি"))}
+    _avail53m = {"avail": "avail", "avails": "avails",
+                 "availed": "availed",
+                 "availing": "availing"}
+    _refl53m = {"he": "himself", "she": "herself",
+                "i": "myself", "we": "ourselves",
+                "they": "themselves",
+                "you": "yourself",
+                "please": "yourself",
+                "kindly": "yourself"}
+    _intim53m = {"intimate": "inform",
+                 "intimates": "informs",
+                 "intimated": "informed",
+                 "intimating": "informing"}
+    _obj53m = {"me", "us", "him", "her", "them",
+               "you", "the"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53m = _join53m.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53m:
+                _st53m = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53m]
+                _flag46t(i-1, _j53m,
+                         _j53m + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53m + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _n53m = _lw[i+1] if i + 1 < len(tokens) \
+                else ""
+            _p53m = _lw[i-1] if i else ""
+            if _lw[i] in _avail53m and _n53m in (
+                    "the", "a", "an", "this",
+                    "that") and _p53m in _refl53m:
+                _s53m = (_avail53m[_lw[i]] + " " +
+                         _refl53m[_p53m] + " of")
+                if w[:1].isupper():
+                    _s53m = _s53m.capitalize()
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, _s53m,
+                         "Avail oneself of হয়।")
+            elif _lw[i] in _intim53m and \
+                    _n53m in _obj53m:
+                _s53m = _intim53m[_lw[i]]
+                if w[:1].isupper():
+                    _s53m = _s53m.capitalize()
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, _s53m,
+                         _s53m + " হয়।")
 
     return issues
 
