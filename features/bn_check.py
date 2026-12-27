@@ -56586,6 +56586,110 @@ def _teaching_23z_issues(text, tokens):
                          lw.capitalize() + "-এর পরে "
                          "in ... আবার বলতে হয় না।")
 
+    # --- round 52i book/literature cycle18 big-writing:
+    # en in his/her young age -> at a young age (in his
+    # old age stays), in the ancient time -> in ancient
+    # times, story/novel begins/starts from a village
+    # -> in, Reading books make -> makes, novels/poems/
+    # stories books -> drop books (story books stays);
+    # bn এক জন -> একজন, নাটক/বই/গল্প টির join, জীবনী
+    # তে -> জীবনীতে, মহিলা লেখিকা/শিক্ষিকা redundancy
+    # drop মহিলা, তিনি ... ভালোবাসে/লেখে/পড়ে sentence-
+    # final -> ভালোবাসেন/লেখেন/পড়েন (তিনি পড়ে শোনালেন
+    # conjunctive stays).
+    _tiri52i = {_norm_bn(a): a + "টির" for a in (
+        "নাটক", "বই", "গল্প", "কবিতা", "উপন্যাস",
+        "চরিত্র", "লেখক", "কবি")}
+    _fem52i = {_norm_bn(a) for a in (
+        "লেখিকা", "শিক্ষিকা", "অভিনেত্রী", "গায়িকা",
+        "নায়িকা", "ছাত্রী", "কর্মী")}
+    _fem52i.discard(_norm_bn("কর্মী"))
+    _hon52i = {_norm_bn(a): b for a, b in (
+        ("ভালোবাসে", "ভালোবাসেন"), ("লেখে", "লেখেন"),
+        ("পড়ে", "পড়েন"), ("গায়", "গান"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw == "in" and nx in (
+                    "his", "her", "my", "their",
+                    "your", "our") and nx2 == "young" \
+                    and i+3 < len(words) and \
+                    _lw[i+3] == "age":
+                _flag46t(i, "at",
+                         "At a young age হয়।")
+                _flag46t(i+1, "a",
+                         "At a young age হয়।")
+            elif lw == "ancient" and nx == "time" and \
+                    pv in ("the", "in"):
+                if pv == "the":
+                    _flag46t(i-1, "",
+                             "In ancient times হয়।")
+                _flag46t(i+1, "times",
+                         "In ancient times হয়।")
+            elif lw in ("begins", "starts", "began",
+                        "started") and nx == "from" and \
+                    pv in ("story", "novel", "book",
+                           "tale", "play", "film") and \
+                    nx2 in ("a", "an", "the") and any(
+                        _lw[k] in (
+                            "village", "town", "city",
+                            "forest", "kingdom",
+                            "house", "school",
+                            "palace", "river",
+                            "mountain")
+                        for k in range(
+                            i+3, min(i+6, len(words)))):
+                _flag46t(i+1, "in",
+                         "গল্প শুরু বোঝাতে begins in "
+                         "হয়; from নয়।")
+            elif lw == "make" and i >= 2 and \
+                    _lw[i-2] in ("reading", "writing",
+                                 "telling", "listening") \
+                    and pv in ("books", "stories",
+                               "poems", "novels",
+                               "to"):
+                _flag46t(i, "makes",
+                         "Reading books makes হয় "
+                         "(একবচন subject)।")
+            elif lw == "books" and pv in (
+                    "novels", "poems", "stories",
+                    "dramas", "plays"):
+                _flag46t(i, "",
+                         pv.capitalize() + "-এর পরে "
+                         "books আবার নয়।")
+        elif lang == "bn" and i:
+            if _bnw[i] == _norm_bn("জন") and \
+                    _bnw[i-1] == _norm_bn("এক"):
+                _flag46t(i-1, "একজন",
+                         "একজন একসঙ্গে হয়।")
+                _flag46t(i, "", "একজন একসঙ্গে হয়।")
+            elif _bnw[i] == _norm_bn("টির") and \
+                    _bnw[i-1] in _tiri52i:
+                _j = _tiri52i[_bnw[i-1]]
+                _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
+                _flag46t(i, "", _j + " একসঙ্গে হয়।")
+            elif _bnw[i] == _norm_bn("তে") and \
+                    _bnw[i-1] == _norm_bn("জীবনী"):
+                _flag46t(i-1, "জীবনীতে",
+                         "জীবনীতে একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "জীবনীতে একসঙ্গে হয়।")
+            elif _bnw[i] in _fem52i and \
+                    _bnw[i-1] == _norm_bn("মহিলা"):
+                _flag46t(i-1, "",
+                         "লেখিকা/শিক্ষিকা বললেই মহিলা "
+                         "বোঝায়; মহিলা আবার নয়।")
+            elif _bnw[i] in _hon52i and \
+                    i == len(words) - 1 and any(
+                        _bnw[k] == _norm_bn("তিনি")
+                        for k in range(i)):
+                _flag46t(i, _hon52i[_bnw[i]],
+                         "তিনি-র সঙ্গে " +
+                         _hon52i[_bnw[i]] + " হয়।")
+
     return issues
 
 
