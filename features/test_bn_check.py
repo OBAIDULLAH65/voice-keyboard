@@ -39162,3 +39162,54 @@ def test_round54v_medical_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54w_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "রাস্তাটা উঁচু নিচু।",
+                "উঁচু নিচুতে হাঁটা কঠিন।",
+                "আশে পাশে কেউ নেই।",
+                "আশে পাশের বাড়ি খালি।",
+                "এখানে সেখানে খুঁজেছি।",
+                "যখন তখন ফোন করো না।",
+                "যখন তখনের কথা মনে নেই।",
+                "যেমন তেমন করে চলবে না।",
+                "ডান বাম দেখে রাস্তা পার হও।",
+                "ডান বামের দোকানটা বন্ধ।",
+                "I will make a walk in the park.",
+                "She made a swim in the pool.",
+                "He made a nap after lunch.",
+                "We made a rest under the tree.",
+                "Please make a visit to our office."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আশে পাশে কেউ নেই।")
+                for s in i.suggestions]
+        assert "আশেপাশে" in sugs, sugs
+        for good in (
+                "উঁচুনিচু রাস্তা।",
+                "উঁচুনিচুতে হাঁটা কঠিন।",
+                "আশেপাশে কেউ নেই।",
+                "আশেপাশের বাড়ি খালি।",
+                "এখানেসেখানে খুঁজেছি।",
+                "যখনতখন ফোন করো না।",
+                "যখনতখনের কথা মনে নেই।",
+                "যেমনতেমন করে চলবে না।",
+                "ডানবাম দেখে রাস্তা পার হও।",
+                "ডানবামের দোকানটা বন্ধ।",
+                "সে দিন শেষে রাত করে বাড়ি ফিরল।",
+                "সকাল হলো বিকাল গড়াল।",
+                "ছোট ছেলেটি বড় হয়েছে।",
+                "ডান হাত বাম হাত দুটোই কাজ করে।",
+                "I will take a walk in the park.",
+                "She took a swim in the pool.",
+                "He took a nap after lunch.",
+                "We took a rest under the tree.",
+                "Please pay a visit to our office.",
+                "Make a walking stick for him.",
+                "She made a swimming pool."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
