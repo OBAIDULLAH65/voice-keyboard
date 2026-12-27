@@ -34378,3 +34378,46 @@ def test_round51n_small():
                     (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51o_book_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "The novel is translated to English.",
+                "The book was translated to Bengali.",
+                "His poems were translated to French.",
+                "The story is set at a small village.",
+                "The novel is set at a town.",
+                "The play is set at the university.",
+                "He wrote a nice poetry yesterday.",
+                "She recited a beautiful poetry.",
+                "It is a short poetry about rain.",
+                "উপন্যাস-নভেলটি খুব জনপ্রিয়।",
+                "কবিতা-পোয়েম আবৃত্তি করল।",
+                "গল্প-স্টোরি শুনতে ভালো লাগে।"):
+            assert c.check(bad), bad
+        for good in (
+                "The novel is translated into English.",
+                "The letter was translated to the readers.",
+                "The story is set in a small village.",
+                "The alarm is set at dawn.",
+                "Dinner is set at the table.",
+                "He wrote a nice poem yesterday.",
+                "She reads a book of poetry.",
+                "It is a collection of poetry.",
+                "The story is based on a true story.",
+                "The book is a good book.",
+                "Please grant me leave for three "
+                "days leave.",
+                "উপন্যাসটি খুব জনপ্রিয়।",
+                "নভেল পড়তে ভালো লাগে।",
+                "কবিতা আবৃত্তি করল।",
+                "গল্প শুনতে ভালো লাগে।"):
+            if good.startswith("Please grant"):
+                assert c.check(good), good
+            else:
+                assert not c.check(good), \
+                    (good, c.check(good))
+    finally:
+        c.set_languages([])

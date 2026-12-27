@@ -36922,7 +36922,11 @@ def _teaching_23z_issues(text, tokens):
                 and (low in lowers[:i]
                      or (low == "exam"
                          and "examination"
-                         in lowers[:i])):
+                         in lowers[:i])) \
+                and not (_n(-2) in ("a", "an")
+                         and _n(-3) in (
+                             "is", "was", "on")):
+            # 51o FP fix: is a good book stays.
             _one(0, "", "শেষে আবার নয়।")
         if low in ("cheap", "costly") \
                 and "price" in lowers[:i]:
@@ -37348,7 +37352,13 @@ def _teaching_23z_issues(text, tokens):
                     for ch in ".!?।") \
                 and not any(
                     _iss.start == st
-                    for _iss in issues):
+                    for _iss in issues) \
+                and not (_n(-2) in ("a", "an")
+                         and _n(-3) in (
+                             "is", "was", "on")):
+            # 51o FP fix: based on a true story /
+            # is a good book — final noun is a real
+            # NP, not a trailing duplicate.
             _one(0, "", "শেষে আবার নয়।")
         if low == "by" and _n(-1) == "within":
             _one(0, "", "within tomorrow হয়।")
@@ -55012,6 +55022,71 @@ def _teaching_23z_issues(text, tokens):
                          "হয়; from school life নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51n
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51o book/literature cycle17
+    # big-writing: translated to + language -> into
+    # (translated to the readers stays); story/novel
+    # set at a village/town/city -> in (set at dawn,
+    # set at the table stay); a/an + adj + poetry
+    # -> poem (a book/collection of poetry stays);
+    # bn dup উপন্যাস-নভেল/কবিতা-পোয়েম/গল্প-স্টোরি.
+    # FP fix in 44i above: based on a true story /
+    # is a good book (real final NP) stays.
+    _bn_pairs51o = set()
+    for _a, _b in (("উপন্যাস", "নভেল"),
+                   ("কবিতা", "পোয়েম"),
+                   ("গল্প", "স্টোরি")):
+        _bn_pairs51o.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51o.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "translated" and nx == "to" \
+                    and nx2 in (
+                        "english", "bengali", "bangla",
+                        "hindi", "urdu", "arabic",
+                        "french", "german", "spanish",
+                        "russian", "chinese", "japanese",
+                        "korean", "italian", "portuguese",
+                        "persian", "turkish", "sanskrit"):
+                _flag46t(i+1, "into",
+                         "Translated into English "
+                         "হয়; translated to নয়।")
+            elif lw == "set" and nx == "at" and (
+                    (nx2 in ("a", "an", "the")
+                     and nx3 in (
+                         "village", "town", "city",
+                         "school", "college",
+                         "university", "hospital",
+                         "factory", "office"))
+                    or (nx2 in ("a", "an")
+                        and nx3 in (
+                            "small", "big", "remote",
+                            "quiet", "little")
+                        and i+4 < len(words)
+                        and _lw[i+4] in (
+                            "village", "town",
+                            "city"))):
+                _flag46t(i+1, "in",
+                         "The story is set in a "
+                         "village হয়; set at নয়।")
+            elif lw == "poetry" and pv not in (
+                    "of", "") and pv2 in ("a", "an"):
+                _flag46t(i, "poem",
+                         "A nice poem হয়; "
+                         "a poetry নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51o
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
