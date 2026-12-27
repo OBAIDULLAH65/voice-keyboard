@@ -33974,3 +33974,40 @@ def test_round51e_office_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51f_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He made a fault in the calculation.",
+                "She makes faults in her work.",
+                "Scarcely I entered than it rained.",
+                "Hardly he reached than we left.",
+                "Both of boys came.",
+                "Both of students passed.",
+                "He advised me for going.",
+                "She advised him for coming early.",
+                "ঘর-হাউস বড়।",
+                "হাউস-ঘর বড়।"):
+            assert c.check(bad), bad
+        for good in (
+                "It was my fault.",
+                "There is a fault in the machine.",
+                "He made a mistake.",
+                "Scarcely had I entered when it rained.",
+                "Hardly more than ten people came.",
+                "He is hardly better than before.",
+                "No sooner had he come than we left.",
+                "Both of the boys came.",
+                "Both of us came.",
+                "Both of my friends came.",
+                "He advised me to go.",
+                "She advised him against going.",
+                "Thank you for going.",
+                "ঘর বড়।",
+                "হাউস বড়।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

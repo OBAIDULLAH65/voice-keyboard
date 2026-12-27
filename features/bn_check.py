@@ -54193,6 +54193,98 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51f small: make a fault -> mistake
+    # (a fault in the machine, my fault, find fault
+    # stay); scarcely/hardly ... than -> when (hardly
+    # more/better than, no sooner...than stay); both
+    # of + bare plural -> both of the (both of us/my
+    # friends stay); advised me for going -> to go
+    # (advised against going, thank you for going
+    # stay); bn dup ঘর-হাউস.
+    _bn_pairs51f = set()
+    for _a, _b in (("ঘর", "হাউস"),):
+        _bn_pairs51f.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51f.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        if lang == "en":
+            if lw in ("make", "makes", "made",
+                      "making") and (
+                    nx in ("fault", "faults")
+                    or (nx in ("a", "an", "many",
+                               "several", "some",
+                               "few", "two", "three")
+                        and nx2 in ("fault",
+                                    "faults"))):
+                _j51f = i+1 if nx in (
+                    "fault", "faults") else i+2
+                _flag46t(_j51f,
+                         "mistakes" if _lw[_j51f]
+                         == "faults" else "mistake",
+                         "Make a mistake হয়; "
+                         "make a fault নয়।")
+            elif lw in ("scarcely", "hardly") and \
+                    nx not in ("ever", "any", "anyone",
+                               "anything", "more",
+                               "less"):
+                for _j in range(i+1,
+                                min(i+9, len(words))):
+                    if _lw[_j] == "when":
+                        break
+                    if _lw[_j] == "than":
+                        if _lw[_j-1] not in (
+                                "more", "less",
+                                "better", "worse",
+                                "rather", "other"):
+                            _flag46t(
+                                _j, "when",
+                                "Scarcely/hardly ... "
+                                "when হয়; than নয়।")
+                        break
+            elif lw == "both" and nx == "of" and \
+                    len(nx2) > 3 and \
+                    nx2.endswith("s") and not \
+                    nx2.endswith(("ss", "us", "is")) \
+                    and nx2 not in (
+                        "these", "those", "this",
+                        "that", "ours", "yours",
+                        "theirs", "hers"):
+                _flag46t(i+1, "of the",
+                         "Both of the boys হয়; "
+                         "both of boys নয়।")
+            elif lw in ("advise", "advises",
+                        "advised", "advising") and \
+                    nx in ("me", "him", "her", "us",
+                           "them", "you") and \
+                    nx2 == "for" and i+3 < len(words) \
+                    and _lw[i+3].endswith("ing"):
+                _stem51f = _lw[i+3][:-3]
+                _base51f = ""
+                for _cand51f in (
+                        _stem51f, _stem51f + "e",
+                        _stem51f[:-1],
+                        _stem51f[:-1] + "e"):
+                    if _cand51f in _EN_BASE_VERBS \
+                            or _cand51f in EN_VERBS:
+                        _base51f = _cand51f
+                        break
+                if _base51f:
+                    _flag46t(i+2, "to",
+                             "Advised me to go হয়; "
+                             "for going নয়।")
+                    _flag46t(i+3, _base51f,
+                             "Advised me to go হয়; "
+                             "for going নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51f
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
