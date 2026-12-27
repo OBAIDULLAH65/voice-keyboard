@@ -1895,6 +1895,23 @@ class SpellChecker:
                         if _direct(_st) or self.freq_rank.get(
                                 _st, 99999) < 20000:
                             return True
+                # Round 52j FP: short known stem + সমূহ (বইসমূহ,
+                # ফলসমূহ, জনসমূহ) and case suffix after সমূহ
+                # (বইসমূহের, ছাত্রসমূহকে, নিয়মসমূহে) are
+                # correct; stem must itself be direct-known.
+                _sm = _norm_bn("সমূহ")
+                _core52j = w
+                for _cs in ("এর", "কে", "তে", "য়", "ে"):
+                    _cs = _norm_bn(_cs)
+                    if _core52j.endswith(_cs) and \
+                            _core52j[:-len(_cs)].endswith(_sm):
+                        _core52j = _core52j[:-len(_cs)]
+                        break
+                if _core52j.endswith(_sm) and \
+                        len(_core52j) > len(_sm):
+                    _st = _core52j[:-len(_sm)]
+                    if _direct(_st):
+                        return True
             if self.lang == "en":
                 # British spellings derived from the US dictionary
                 # form (Bangladesh follows British English):
@@ -16567,6 +16584,14 @@ def _rule_issues(text: str, tokens, strict: bool,
                                  "en", ["bored"],
                                  severity="warning"))
         if nxt is None:
+            # Round 52j: sentence-final have/has/had + past
+            # (He has came. / She has went.) — the participle
+            # rule below never sees the final token.
+            if low in EN_PARTICIPLE and prev is not None and \
+                    prev[0].lower() in ("have", "has", "had"):
+                issues.append(_issue(
+                    start, end, w, "tense", "en",
+                    [EN_PARTICIPLE[low]]))
             continue
         nlow = nxt[0].lower()
         # a/an agreement
@@ -34026,8 +34051,16 @@ def _bn_en_extra_issues(text, tokens):
                 and j + 2 < i
                 and words[j+1].lower() == "well"
                 and words[j+2].lower() == "as"
-                and j >= 1 and words[j-1].lower() in (
-                    "he", "she", "it", "i")
+                and j >= 1 and (
+                    words[j-1].lower() in (
+                        "he", "she", "it", "i")
+                    # Round 52j: singular noun head too
+                    # (the teacher as well as the students
+                    # were -> was); plural head stays.
+                    or (not words[j-1].lower().endswith("s")
+                        and words[j-1].lower() not in (
+                            "we", "they", "you", "the", "a",
+                            "an", "and", "but")))
                 for j in range(len(words))):
             _one(0, {"were": "was", "are": "is",
                      "have": "has"}[low],
@@ -42437,7 +42470,18 @@ def _teaching_23z_issues(text, tokens):
                     and _low45u[i - 3] in (
                         "for", "in", "on", "about")
                     and not _low45u[
-                        i - 4].endswith("s")):
+                        i - 4].endswith("s")) \
+                and not any(
+                    # round 52j FP: singular head + as well
+                    # as + plural + was/is is correct (the
+                    # teacher as well as the students was).
+                    _low45u[_j52j:_j52j + 3] == [
+                        "as", "well", "as"]
+                    and _j52j >= 1
+                    and not _low45u[_j52j - 1].endswith("s")
+                    and _low45u[_j52j - 1] not in (
+                        "we", "they", "you")
+                    for _j52j in range(max(1, i - 6), i)):
             _one45u("are" if lw == "is" else "were",
                     "Plural subject takes are/were.")
         elif lp in ("will", "shall") \
@@ -56283,7 +56327,13 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "", "tomorrow হয়।")
             elif lw == "previous" and nx == "day" \
                     and pv not in ("the", "a", "on",
-                                   "that"):
+                                   "that") \
+                    and not (i + 2 < len(words)
+                             and _lw[i + 2] in (
+                                 # 52j FP: previous day
+                                 # closing/opening price
+                                 # (day as modifier)
+                                 "closing", "opening")):
                 _flag46t(i, "the previous",
                          "The previous day হয়।")
         elif lang == "bn" and i:
@@ -56334,7 +56384,15 @@ def _teaching_23z_issues(text, tokens):
                         "her", "their", "our", "your",
                         "ssc", "hsc", "admission",
                         "final", "board")
-                        for k in range(i+1, j))):
+                        for k in range(i+1, j))
+                    # 52j FP: gave his exam paper to the
+                    # teacher / gave the exam to the
+                    # students (handing over / setting)
+                    and not (j + 1 < len(words)
+                             and _lw[j + 1] in (
+                                 "paper", "papers",
+                                 "script", "scripts",
+                                 "to"))):
                 _flag46t(i, _give52e[lw],
                          "পরীক্ষা দেওয়া অর্থে take an "
                          "exam হয়; give নয়।")
@@ -56354,7 +56412,10 @@ def _teaching_23z_issues(text, tokens):
                          "Took attendance হয়; the নয়।")
         elif lang == "bn" and i:
             if _bnw[i] in _chatra52e and \
-                    _bnw[i-1] == _norm_bn("ছাত্র"):
+                    _bnw[i-1] == _norm_bn("ছাত্র") \
+                    and "-" not in text[
+                        tokens[i-1][2]:st]:
+                # 52j FP: hyphenated ছাত্র-ছাত্রী is correct
                 _j = _chatra52e[_bnw[i]]
                 _flag46t(i-1, _j, _j + " একসঙ্গে হয়।")
                 _flag46t(i, "", _j + " একসঙ্গে হয়।")
