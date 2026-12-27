@@ -37423,3 +37423,75 @@ def test_round53n_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53o_factory_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "কর্ম বিরতি চলছে।",
+                "কর্ম বিরতিতে খাবার খেল।",
+                "কর্ম বিরতির সময় শেষ।",
+                "ধর্ম ঘট ডাকা হয়েছে।",
+                "ধর্ম ঘটে কারখানা বন্ধ।",
+                "ধর্ম ঘটের কারণ জানাও।",
+                "কর্ম পরিবেশ ভালো নয়।",
+                "কর্ম পরিবেশে উন্নতি চাই।",
+                "কর্ম স্থলে হাজির হও।",
+                "কর্ম স্থলের নিয়ম মানো।",
+                "অগ্নি নির্বাপক যন্ত্র রাখো।",
+                "মান নিয়ন্ত্রণ বিভাগ আছে।",
+                "শ্রম বাজারে চাপ আছে।",
+                "শ্রম বাজারের অবস্থা খারাপ।",
+                "উৎপাদন শীলতা বাড়াতে হবে।",
+                "কর্ম দিবস আট ঘণ্টা।",
+                "The salary will give tomorrow.",
+                "Wages is paid monthly.",
+                "Overtime will pay next week.",
+                "Production are low today.",
+                "The bonus will give before Eid.",
+                "Workers must report duty at eight.",
+                "Leave will grant by the manager.",
+                "Salary is giving on the tenth.",
+                "Allowance will pay monthly.",
+                "Wages will give on Sunday."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "কর্ম বিরতিতে খাবার খেল।")
+            for s in i.suggestions]
+        assert "কর্মবিরতিতে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "The salary will give tomorrow.")
+            for s in i.suggestions]
+        assert "be given" in sugs, sugs
+        for good in (
+                "কর্মবিরতি চলছে।",
+                "ধর্মঘট ডাকা হয়েছে।",
+                "কর্মপরিবেশ ভালো নয়।",
+                "কর্মস্থলে হাজির হও।",
+                "অগ্নিনির্বাপক যন্ত্র রাখো।",
+                "মাননিয়ন্ত্রণ বিভাগ আছে।",
+                "শ্রমবাজারে চাপ আছে।",
+                "উৎপাদনশীলতা বাড়াতে হবে।",
+                "কর্মদিবস আট ঘণ্টা।",
+                "শ্রম আইন মানতে হবে।",
+                "বেতন ভাতা বাড়ল।",
+                "হাজিরা খাতায় সই করো।",
+                "শ্রমিক ইউনিয়ন সভা করল।",
+                "নিরাপত্তা সরঞ্জাম পরো।",
+                "ধর্ম পালন করো।",
+                "মান রাখতে হবে।",
+                "The salary will be given tomorrow.",
+                "Wages are paid monthly.",
+                "Overtime will be paid next week.",
+                "Production is low today.",
+                "Workers must report for duty at eight.",
+                "He was absent from duty yesterday.",
+                "The manager will give the salary.",
+                "She is giving a speech.",
+                "Report to the supervisor.",
+                "I will pay the bill."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
