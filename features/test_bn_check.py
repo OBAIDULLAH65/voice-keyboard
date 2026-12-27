@@ -39104,3 +39104,61 @@ def test_round54t_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54v_medical_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "ডাক্তার খানায় যান।",
+                "ডাক্তার খানার সামনে ভিড়।",
+                "স্বাস্থ্য বিধি মেনে চলুন।",
+                "স্বাস্থ্য বিধির কথা জানুন।",
+                "রোগ জীবাণু ছড়ায়।",
+                "রোগ জীবাণুর সংক্রমণ।",
+                "রক্ত দান করুন।",
+                "রক্ত দানের উপকার অনেক।",
+                "রক্ত দানে জীবন বাঁচে।",
+                "মৃত্যু সনদ দেওয়া হলো।",
+                "মৃত্যু সনদের কপি লাগবে।",
+                "জন্ম সনদ লাগবে।",
+                "জন্ম সনদের কপি দিন।",
+                "চিকিৎসা বিজ্ঞান পড়ি।",
+                "চিকিৎসা বিজ্ঞানের ছাত্র।",
+                "বহির বিভাগ খোলা আছে।",
+                "বহির বিভাগে রোগী দেখা হয়।",
+                "বহির বিভাগের রোগী এসেছেন।",
+                "Please make a blood test tomorrow.",
+                "They made a urine test yesterday.",
+                "He makes a medical test yearly.",
+                "They had an urine test yesterday."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রক্ত দান করুন।")
+                for s in i.suggestions]
+        assert "রক্তদান" in sugs, sugs
+        for good in (
+                "ডাক্তারখানায় যান।",
+                "স্বাস্থ্যবিধি মেনে চলুন।",
+                "রোগজীবাণু ছড়ায়।",
+                "রক্তদান করুন।",
+                "রক্তদানে জীবন বাঁচে।",
+                "মৃত্যুসনদ দেওয়া হলো।",
+                "মৃত্যুসনদের কপি লাগবে।",
+                "জন্মসনদ লাগবে।",
+                "চিকিৎসাবিজ্ঞান পড়ি।",
+                "বহির্বিভাগে রোগী দেখা হয়।",
+                "হাসপাতাল কর্তৃপক্ষ জানিয়েছে।",
+                "জরুরি বিভাগ খোলা আছে।",
+                "টিকা কার্ড সঙ্গে আনুন।",
+                "মানসিক স্বাস্থ্য ভালো আছে।",
+                "ডাক্তার রোগী দেখছেন।",
+                "রক্ত দিলেন তিনি।",
+                "Have a blood test tomorrow.",
+                "They had a urine test yesterday.",
+                "They made a blood test plan.",
+                "Take medicine after meals.",
+                "Make an appointment with the doctor."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

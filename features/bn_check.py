@@ -16664,7 +16664,7 @@ def _rule_issues(text: str, tokens, strict: bool,
             vowel_sound = nlow[:1] in "aeiou" and not nlow.startswith(
                 ("univ", "union", "uniq", "unit", "unif", "unisex",
                  "unison", "unilater", "use", "usu", "euro", "util", "utensil",
-                 "one", "once"))
+                 "urin", "one", "once"))
             if nlow.startswith(("hour", "honest", "heir", "honour",
                                 "honor")):
                 vowel_sound = True
@@ -61575,6 +61575,69 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "",
                      "মৃত আর মারা গেছেন একসঙ্গে "
                      "বাড়তি।")
+    # --- round 54v medical cycle21 big-writing.
+    # bn split joins ডাক্তারখানায়/র, স্বাস্থ্যবিধি,
+    # রোগজীবাণু, রক্তদান, মৃত্যুসনদ, জন্মসনদ,
+    # চিকিৎসাবিজ্ঞান, বহির্বিভাগ (+inflected;
+    # হাসপাতাল কর্তৃপক্ষ, জরুরি বিভাগ, টিকা কার্ড,
+    # মানসিক স্বাস্থ্য আলাদা ঠিক).
+    # en make a blood/urine/medical test
+    # -> have (test run/plan ঠিক).
+    _join54v = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ডাক্তার", "খানায়", "ডাক্তারখানায়"),
+        ("ডাক্তার", "খানার", "ডাক্তারখানার"),
+        ("স্বাস্থ্য", "বিধি", "স্বাস্থ্যবিধি"),
+        ("স্বাস্থ্য", "বিধির", "স্বাস্থ্যবিধির"),
+        ("রোগ", "জীবাণু", "রোগজীবাণু"),
+        ("রোগ", "জীবাণুর", "রোগজীবাণুর"),
+        ("রক্ত", "দান", "রক্তদান"),
+        ("রক্ত", "দানের", "রক্তদানের"),
+        ("রক্ত", "দানে", "রক্তদানে"),
+        ("মৃত্যু", "সনদ", "মৃত্যুসনদ"),
+        ("মৃত্যু", "সনদের", "মৃত্যুসনদের"),
+        ("জন্ম", "সনদ", "জন্মসনদ"),
+        ("জন্ম", "সনদের", "জন্মসনদের"),
+        ("চিকিৎসা", "বিজ্ঞান", "চিকিৎসাবিজ্ঞান"),
+        ("চিকিৎসা", "বিজ্ঞানের", "চিকিৎসাবিজ্ঞানের"),
+        ("বহির", "বিভাগ", "বহির্বিভাগ"),
+        ("বহির", "বিভাগে", "বহির্বিভাগে"),
+        ("বহির", "বিভাগের", "বহির্বিভাগের"),
+        )}
+    _have54v = {"make": "have", "makes": "has",
+                "made": "had", "making": "having"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54v = _join54v.get((_bnw[i-1], _bnw[i]))
+            if _j54v:
+                _st54v = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54v]
+                _flag46t(i-1, _j54v,
+                         _j54v + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54v + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _have54v:
+            _nx54v = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if _nx54v[:1] in (["a"], ["an"]) and \
+                    len(_nx54v) >= 3 and _nx54v[1] in (
+                    "blood", "urine", "medical") and \
+                    _nx54v[2] == "test" and (
+                    len(_nx54v) < 4 or _nx54v[3]
+                    not in ("run", "plan")):
+                _rep54v = _have54v[_lw[i]]
+                if w[:1].isupper():
+                    _rep54v = _rep54v.capitalize()
+                _flag46t(i, _rep54v,
+                         "have a blood test হয়; "
+                         "make নয়।")
+    _ok54v = {_norm_bn(x) for x in ("ডাক্তারখানায়", "ডাক্তারখানার", "স্বাস্থ্যবিধি", "স্বাস্থ্যবিধির", "রোগজীবাণু", "রোগজীবাণুর", "রক্তদান", "রক্তদানের", "রক্তদানে", "মৃত্যুসনদ", "মৃত্যুসনদের", "জন্মসনদ", "জন্মসনদের", "চিকিৎসাবিজ্ঞান", "চিকিৎসাবিজ্ঞানের", "বহির্বিভাগ", "বহির্বিভাগে", "বহির্বিভাগের")}
+    _okst54v = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54v}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54v]
 
 
     return issues
