@@ -38509,3 +38509,38 @@ def test_round54f_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round54g_office_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "আবেদন পত্রটি জমা দিন।",
+                "আবেদন পত্রের কপি দিন।",
+                "সভা কক্ষে মিটিং হবে।",
+                "সভা কক্ষটি বড়।",
+                "কাগজ পত্র সঙ্গে আনুন।",
+                "কাগজ পত্রগুলো আনুন।",
+                "আদেশ পত্রটি জারি হয়েছে।",
+                "আদেশ পত্রে সই আছে।",
+                "He would to sign the letter.",
+                "They would to attend the meeting."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "আবেদন পত্রটি জমা দিন।")
+                for s in i.suggestions]
+        assert "আবেদনপত্রটি" in sugs, sugs
+        for good in (
+                "আবেদনপত্রটি জমা দিন।",
+                "সভাকক্ষে মিটিং হবে।",
+                "কাগজপত্র সঙ্গে আনুন।",
+                "আদেশপত্রটি জারি হয়েছে।",
+                "সরকারি অফিসে যান।",
+                "ছুটির দরখাস্ত জমা দিন।",
+                "He would sign the letter.",
+                "She has the will to sign it.",
+                "A strong will to win matters.",
+                "The will to live is strong."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

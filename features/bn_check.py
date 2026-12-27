@@ -34539,6 +34539,19 @@ class BnEnChecker:
         issues += _teaching_24c_issues(text, tokens)
         issues += _teaching_24d_issues(text, tokens)
         issues += _teaching_24e_issues(text, tokens)
+        # Round 54g: noun will (the/strong will to win)
+        # is correct; drop modal-will flags on it.
+        _lw54g = [t[0].lower() for t in tokens]
+        _st54g = {tokens[i+1][1]
+                  for i in range(1, len(tokens) - 2)
+                  if _lw54g[i] == "will"
+                  and _lw54g[i-1] in (
+                      "the", "a", "an", "strong",
+                      "great", "iron", "free", "own")
+                  and _lw54g[i+1] == "to"}
+        if _st54g:
+            issues[:] = [x for x in issues
+                         if x.start not in _st54g]
         # Round 53m: imperative after a comma clause
         # (According to the order, do it) is not a
         # subject-verb error.
@@ -60481,6 +60494,61 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54f}
     issues[:] = [x for x in issues
                  if x.start not in _okst54f]
+    # --- round 54g office/govt cycle21 big-writing.
+    # bn split joins আবেদন/কাগজ/আদেশ+পত্র, সভা+কক্ষ
+    # (+inflected; সরকারি অফিস, ছুটির দরখাস্ত আলাদা ঠিক).
+    # en would to + verb -> would + verb; FP fix noun
+    # will (the/strong will to win ঠিক).
+    _join54g = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("আবেদন", "পত্র", "আবেদনপত্র"),
+        ("আবেদন", "পত্রটি", "আবেদনপত্রটি"),
+        ("আবেদন", "পত্রের", "আবেদনপত্রের"),
+        ("আবেদন", "পত্রে", "আবেদনপত্রে"),
+        ("সভা", "কক্ষ", "সভাকক্ষ"),
+        ("সভা", "কক্ষে", "সভাকক্ষে"),
+        ("সভা", "কক্ষটি", "সভাকক্ষটি"),
+        ("সভা", "কক্ষের", "সভাকক্ষের"),
+        ("কাগজ", "পত্র", "কাগজপত্র"),
+        ("কাগজ", "পত্রগুলো", "কাগজপত্রগুলো"),
+        ("কাগজ", "পত্রের", "কাগজপত্রের"),
+        ("আদেশ", "পত্র", "আদেশপত্র"),
+        ("আদেশ", "পত্রটি", "আদেশপত্রটি"),
+        ("আদেশ", "পত্রে", "আদেশপত্রে"),
+        ("আদেশ", "পত্রের", "আদেশপত্রের"),)}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54g = _join54g.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54g:
+                _st54g = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54g]
+                _flag46t(i-1, _j54g,
+                         _j54g + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54g + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "would" and \
+                i + 2 < len(tokens) and \
+                _lw[i+1] == "to":
+            _flag46t(i+1, "",
+                     "would to নয়, would + verb হয়।")
+        elif lang == "en" and _lw[i] == "will" and i and \
+                _lw[i-1] in ("the", "a", "an", "strong",
+                             "great", "iron", "free",
+                             "own") and \
+                i + 2 < len(tokens) and \
+                _lw[i+1] == "to":
+            _st54g = {tokens[i+1][1], tokens[i+2][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st54g]
+    _ok54g = {_norm_bn(x) for x in ("আবেদনপত্র", "আবেদনপত্রটি", "আবেদনপত্রের", "আবেদনপত্রে", "সভাকক্ষ", "সভাকক্ষে", "সভাকক্ষটি", "সভাকক্ষের", "কাগজপত্র", "কাগজপত্রগুলো", "কাগজপত্রের", "আদেশপত্র", "আদেশপত্রটি", "আদেশপত্রে", "আদেশপত্রের")}
+    _okst54g = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54g}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54g]
 
     return issues
 
