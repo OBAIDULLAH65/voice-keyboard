@@ -11793,6 +11793,26 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "বলিলে", "দেখিলে", "যাইলে", "খাইলে",
                         "করিতে", "থাকিতে", "যাইতে", "আসিতে")}:
                     break
+                # Round 52a: a চলিত conditional -লে clause
+                # likewise ends the pronoun's clause: the
+                # main-clause subject is often implicit আমি
+                # (তুমি এলে খুব খুশি হব, আপনি দিলে নেব was
+                # হব->হবে / নেব->নেবে FP). A pronoun after
+                # the conditional still counts (তুমি এলে সে
+                # খুশি হব flags). Closed common-verb list.
+                if tw in {_norm_bn(x) for x in (
+                        "এলে", "করলে", "দিলে", "হলে", "গেলে",
+                        "বললে", "আসলে", "দেখলে", "শুনলে",
+                        "পড়লে", "লিখলে", "থাকলে", "পারলে",
+                        "চাইলে", "পেলে", "নিলে", "কিনলে",
+                        "বসলে", "উঠলে", "চললে", "ফিরলে",
+                        "জানলে", "বুঝলে", "শিখলে", "মানলে",
+                        "ভাবলে", "ধরলে", "রাখলে", "ডাকলে",
+                        "ছাড়লে", "খেললে", "খেলে", "ঘুমালে",
+                        "হাসলে", "কাঁদলে", "মরলে", "জিতলে",
+                        "হারলে", "ভুললে", "রাঁধলে", "আঁকলে",
+                        "বাঁচলে", "শুইলে", "নামলে", "থামলে")}:
+                    break
                 # Round 41v: conjunction + a new subject
                 # starts a new clause (তিনি আসেননি কিন্তু কাজ
                 # হলো clean); verb right after the
@@ -11958,7 +11978,7 @@ def _rule_issues(text: str, tokens, strict: bool,
                                 "পারব", "পারবে", "পারবেন")}:
                     fix = None
                 if nw in {_norm_bn(x) for x in (
-                        "করলে", "দিলে", "হলে", "গেলে", "বললে",
+                        "এলে", "করলে", "দিলে", "হলে", "গেলে", "বললে",
                         "আসলে", "দেখলে", "শুনলে", "পড়লে",
                         "লিখলে", "থাকলে", "পারলে", "চাইলে",
                         "পেলে", "নিলে", "কিনলে", "বসলে",
@@ -55988,6 +56008,78 @@ def _teaching_23z_issues(text, tokens):
         elif lang == "bn" and i and "-" in \
                 text[tokens[i-1][2]:st] and any(
                 (_x, _y) in _bn_pairs51z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 52a factory/textile cycle18 big-writing
+    # maintenance/repair works -> work (steel/water works
+    # the plant stays); finger print + machine/scanner
+    # -> fingerprint; will be / is holiday -> a holiday
+    # (holiday season/time stays); are/were advice to ->
+    # advised (this is advice stays); modal + be + carry/
+    # change/wear/follow/obey -> carried/changed/... in
+    # listed slots (there will be change stays); bn dup
+    # মজুরি-স্যালারি. FP fix in pronoun search above:
+    # conditional -লে clause (তুমি এলে খুশি হব clean).
+    _bn_pairs52a = set()
+    for _a, _b in (("মজুরি", "স্যালারি"),):
+        _bn_pairs52a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs52a.add((_norm_bn(_b), _norm_bn(_a)))
+    _be52a = {
+        "carry": ("carried", ("at", "with", "by",
+                              "always", "")),
+        "change": ("changed", ("from",)),
+        "wear": ("worn", ("at", "inside", "during",
+                          "by")),
+        "follow": ("followed", ("by", "at")),
+        "obey": ("obeyed", ("by", "at"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw == "works" and pv in (
+                    "maintenance", "repair",
+                    "renovation", "painting"):
+                _flag46t(i, "work",
+                         "Maintenance work হয়; "
+                         "maintenance works নয়।")
+            elif lw == "print" and pv == "finger" \
+                    and nx in ("machine", "scanner",
+                               "device", "system",
+                               "attendance", "record",
+                               "records"):
+                _flag46t(i-1, "fingerprint",
+                         "Fingerprint একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "Fingerprint একসঙ্গে হয়।")
+            elif lw == "holiday" and pv in (
+                    "be", "is", "was") and nx in (
+                    "", "tomorrow", "today", "for",
+                    "on") and pv2 not in ("a", "the"):
+                _flag46t(i, "a holiday",
+                         "Will be a holiday হয়; "
+                         "a লাগবে।")
+            elif lw == "advice" and pv in (
+                    "are", "were") and nx == "to":
+                _flag46t(i, "advised",
+                         "Are advised to হয়; "
+                         "are advice নয়।")
+            elif lw in _be52a and pv == "be" and pv2 in (
+                    "will", "shall", "must", "should",
+                    "can", "may") and pv3 != "there" \
+                    and nx in _be52a[lw][1]:
+                _flag46t(i, _be52a[lw][0],
+                         "Be-এর পরে past participle "
+                         "হয়।")
+        elif lang == "bn" and i and "-" in \
+                text[tokens[i-1][2]:st] and any(
+                (_x, _y) in _bn_pairs52a
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",

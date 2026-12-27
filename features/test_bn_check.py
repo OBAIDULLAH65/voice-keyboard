@@ -35037,3 +35037,87 @@ def test_round51z_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52a_factory_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "The factory will remain closed "
+                "for maintenance works.",
+                "Attendance will be taken by "
+                "finger print machine.",
+                "Tomorrow will be holiday for "
+                "all workers.",
+                "Workers are advice to wear "
+                "masks.",
+                "Identity card must be carry at "
+                "all times.",
+                "The shift will be change from "
+                "next week.",
+                "মজুরি-স্যালারি প্রতি মাসের দশ "
+                "তারিখে দেওয়া হয়।",
+                # fresh holdout variants
+                "Repair works will start on "
+                "Saturday.",
+                "Give your attendance on the "
+                "finger print scanner.",
+                "Friday is holiday.",
+                "All workers are advice to carry "
+                "identity cards.",
+                "Helmets must be wear inside the "
+                "factory.",
+                "Safety rules must be follow by "
+                "all workers.",
+                "Duty time will be change from "
+                "Monday.",
+                "স্যালারি-মজুরি একসঙ্গে দেওয়া "
+                "হবে।",
+                # agreement still flags without a
+                # conditional clause
+                "তুমি খুশি হব।",
+                "আপনি খুশি হব।",
+                "তুমি এলে সে খুশি হব।",
+                "আমি খুশি হবে।",
+                "সে খুশি হব।"):
+            assert c.check(bad), bad
+        for good in (
+                # FP fix: conditional -লে clause,
+                # implicit আমি main subject
+                "তুমি এলে খুব খুশি হব।",
+                "আপনি এলে খুশি হব।",
+                "আপনারা এলে খুশি হব।",
+                "তুমি দিলে নেব।",
+                "তুমি চাইলে দেব।",
+                "সে এলে যাব।",
+                "তুমি পড়লে শিখব।",
+                "আপনি এলে আমি যাব।",
+                "তুমি এলে সে খুশি হবে।",
+                "আমি খুশি হব।",
+                "The steel works will remain "
+                "closed on Friday.",
+                "The water works supplies the "
+                "whole town.",
+                "Attendance will be taken by "
+                "fingerprint machine.",
+                "Tomorrow will be a holiday for "
+                "all workers.",
+                "This is advice for all workers.",
+                "Identity card must be carried "
+                "at all times.",
+                "There will be change in the "
+                "duty schedule.",
+                "The shift will be changed from "
+                "next week.",
+                "মজুরি প্রতি মাসের দশ তারিখে "
+                "দেওয়া হয়।",
+                "সকল শ্রমিককে হাজিরা খাতায় "
+                "স্বাক্ষর করতে হবে।",
+                "All workers are requested to be "
+                "present at the gate at 8 am.",
+                "Overtime will be paid at double "
+                "rate."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
