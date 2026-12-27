@@ -53029,6 +53029,69 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 50r small: suffering cold/cough
+    # ->suffering from a cold (suffering cold
+    # weather, suffering from a cold stay);
+    # did a good/great work drop a (did good
+    # work, did a good job, a good work of
+    # charity stay); near to the school/me drop
+    # to (nearer/nearest to, close to, near to
+    # hand/the end stay); bn dup বাতাস-উইন্ড.
+    _bn_pairs50r = set()
+    for _a, _b in (("বাতাস", "উইন্ড"),):
+        _bn_pairs50r.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50r.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("suffering", "suffers",
+                      "suffer", "suffered") \
+                    and nx in ("cold", "cough") \
+                    and nx2 not in ("weather",
+                                    "wind", "winter",
+                                    "air", "water"):
+                _flag46t(i+1, "from a " + nx,
+                         "Suffering from a cold "
+                         "হয়।")
+            elif lw in ("did", "do", "does",
+                        "done", "doing") \
+                    and nx in ("a", "an") \
+                    and nx2 in ("good", "great",
+                                "noble", "fine",
+                                "excellent",
+                                "wonderful",
+                                "hard") \
+                    and nx3 == "work" \
+                    and (_lw[i+4] if i+4 < len(words)
+                         else "") != "of":
+                _flag46t(i+1, "",
+                         "Did good work হয়; "
+                         "a নয়।")
+            elif lw == "near" and nx == "to" \
+                    and nx2 in ("the", "a", "an",
+                                "my", "his", "her",
+                                "their", "our",
+                                "your", "me", "him",
+                                "us", "them", "it",
+                                "this", "that") \
+                    and nx3 not in ("end", "hand",
+                                    "tears", "death",
+                                    "completion",
+                                    "perfection"):
+                _flag46t(i+1, "",
+                         "Near the school হয়; "
+                         "near to নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50r
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 

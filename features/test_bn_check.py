@@ -33234,3 +33234,44 @@ def test_round50q_education_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is suffering cold.",
+                "He is suffering cough.",
+                "She suffers cough at night.",
+                "He did a good work.",
+                "She has done a great work.",
+                "They are doing a noble work.",
+                "My house is near to the school.",
+                "He sat near to me.",
+                "Come near to us.",
+                "বাতাস-উইন্ড বইছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is suffering from a cold.",
+                "He suffered cold weather all winter.",
+                "He suffered a loss.",
+                "She suffered a bad cold.",
+                "He did good work.",
+                "She has done great work.",
+                "He did a good job.",
+                "A good work of art hangs here.",
+                "He did a good work of charity.",
+                "My house is near the school.",
+                "He sat near me.",
+                "He lives close to the school.",
+                "He is nearer to me than to you.",
+                "This is nearest to my heart.",
+                "Near to the end, he stopped.",
+                "The shop is near to hand.",
+                "She was near to tears.",
+                "বাতাস বইছে।",
+                "উইন্ড বইছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
