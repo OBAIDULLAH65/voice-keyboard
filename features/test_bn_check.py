@@ -33623,3 +33623,55 @@ def test_round50y_medical_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round50z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please make me a favour.",
+                "He made her a favor yesterday.",
+                "Make a favour for me please.",
+                "Could you make us a favour?",
+                "Tell me that where you live.",
+                "Show me that what you bought.",
+                "I don't know that where he is.",
+                "She asked me that when he "
+                "would come.",
+                "Ask him that why he came.",
+                "I am feeling boring today.",
+                "She is feeling boring in class.",
+                "I want a permission to go.",
+                "We need a permission for "
+                "the trip.",
+                "He is having headache.",
+                "I am having pain in my leg.",
+                "They are having pain in "
+                "their legs.",
+                "বরফ-আইস ঠান্ডা।",
+                "আইস-বরফ গলছে।"):
+            assert c.check(bad), bad
+        for good in (
+                "Do me a favour please.",
+                "He did her a favour.",
+                "Tell me where you live.",
+                "I don't know where he is.",
+                "He told me that he was ill.",
+                "She said that she was busy.",
+                "I know that he is honest.",
+                "I am feeling bored today.",
+                "The lecture was boring.",
+                "I find this book boring.",
+                "He gave me permission to go.",
+                "Please bring a permission slip.",
+                "With your permission, I will "
+                "leave.",
+                "He has a headache.",
+                "I have pain in my leg.",
+                "She is having lunch now.",
+                "আইস ঠান্ডা।",
+                "বরফ ঠান্ডা।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

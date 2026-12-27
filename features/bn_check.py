@@ -53715,6 +53715,88 @@ def _teaching_23z_issues(text, tokens):
                      "He has had diabetes since "
                      "2020 হয়; has নয়।")
 
+    # --- round 50z SMALL: make me a favour -> do
+    # me a favour (do me a favour stays); tell/show/
+    # ask/know that where -> drop that (told me that
+    # he was ill stays); feeling boring -> bored
+    # (lecture was boring stays); a permission ->
+    # permission (a permission slip stays); is having
+    # headache/pain -> has a headache / has pain;
+    # bn dup বরফ-আইস.
+    _bn_pairs50z = set()
+    for _a, _b in (("বরফ", "আইস"),):
+        _bn_pairs50z.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs50z.add((_norm_bn(_b), _norm_bn(_a)))
+    _make50z = {"make": "do", "makes": "does",
+                "made": "did", "making": "doing"}
+    _wh50z = ("where", "what", "when", "how",
+              "why", "who", "which", "whose")
+    _tell50z = ("tell", "told", "show", "showed",
+                "shown", "ask", "asked")
+    _ache50z = ("headache", "toothache",
+                "stomachache", "backache",
+                "earache")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i > 1 else ""
+        if lang == "en":
+            if lw in _make50z and (
+                    (nx in ("me", "him", "her",
+                            "us", "them", "you")
+                     and nx2 == "a" and nx3 in
+                     ("favour", "favor"))
+                    or (nx == "a" and nx2 in
+                        ("favour", "favor"))):
+                _flag46t(i, _make50z[lw],
+                         "Do me a favour হয়; "
+                         "make a favour নয়।")
+            elif lw == "that" and nx in _wh50z \
+                    and (pv in _tell50z
+                         or pv2 in _tell50z
+                         or (pv in ("know", "knows")
+                             and pv2 in (
+                                 "don't", "doesn't",
+                                 "didn't", "not",
+                                 "never"))):
+                _flag46t(i, "",
+                         "Tell me where you live "
+                         "হয়; that where নয়।")
+            elif lw == "feeling" and nx == "boring":
+                _flag46t(i+1, "bored",
+                         "I am feeling bored হয়; "
+                         "feeling boring নয়।")
+            elif lw in ("a", "an") \
+                    and nx == "permission" \
+                    and nx2 not in ("slip", "form",
+                                    "letter", "card",
+                                    "note"):
+                _flag46t(i, "",
+                         "I want permission হয়; "
+                         "a permission নয়।")
+            elif lw in ("am", "is", "are", "was",
+                        "were") and nx == "having" \
+                    and (nx2 in _ache50z
+                         or nx2 == "pain"):
+                _flag46t(i, "have" if lw in (
+                    "am", "are", "were") else "has",
+                    "He has a headache হয়; "
+                    "is having নয়।")
+                _flag46t(i+1, "a" if nx2 in
+                         _ache50z else "",
+                         "He has a headache হয়; "
+                         "is having নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs50z
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
