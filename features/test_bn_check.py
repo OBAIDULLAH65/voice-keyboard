@@ -36303,3 +36303,47 @@ def test_round52y_education_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52z_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "তিনি আত্ম হত্যা করেছেন।",
+                "তার আত্ম বিশ্বাস অনেক বেশি।",
+                "আত্ম সম্মান বজায় রাখো।",
+                "আত্ম রক্ষার জন্য প্রস্তুত থাকো।",
+                "তিনি আত্ম নির্ভর হতে চান।",
+                "আত্ম পরিচয় দাও।",
+                "তিনি আত্ম জীবনী লিখেছেন।",
+                "আত্ম ত্যাগ মহৎ গুণ।",
+                "আত্ম নিয়ন্ত্রণ শেখো।",
+                "দেশ স্ব নির্ভর হতে চায়।",
+                "My one friend lives in Dhaka.",
+                # fresh holdout variants
+                "আত্ম হত্যার খবর এসেছে।",
+                "আত্ম বিশ্বাসে এগিয়ে যাও।",
+                "আত্ম সমালোচনা দরকার।",
+                "স্ব নির্ভরতা বাড়াতে হবে।",
+                "His one brother is a doctor.",
+                "Her one classmate called me."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "তার আত্ম বিশ্বাস অনেক বেশি।")
+            for s in i.suggestions]
+        assert "আত্মবিশ্বাস" in sugs, sugs
+        for good in (
+                "আত্মহত্যা মহাপাপ।",
+                "তার আত্মবিশ্বাস আছে।",
+                "আত্মসম্মান বজায় রাখো।",
+                "তিনি আত্মজীবনী লিখেছেন।",
+                "দেশ স্বনির্ভর হতে চায়।",
+                "আত্মা অবিনশ্বর।",
+                "My two friends live in Dhaka.",
+                "One of my friends lives in Dhaka.",
+                "One friend of mine lives in Dhaka.",
+                "My friend lives in Dhaka."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
