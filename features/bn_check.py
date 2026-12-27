@@ -35011,6 +35011,20 @@ class BnEnChecker:
                 continue
             _kept50g.append(x)
         issues = _kept50g
+        # Round 52l: joined-word suggestion (একসাথে/
+        # অনেকক্ষণ) beats the rule pass's একের/ক্ষণে
+        # on the same span.
+        _join52l_sug = {"একসাথে", "একসঙ্গে",
+                        "অনেকক্ষণ", "কিছুক্ষণ",
+                        "ততক্ষণ", "যতক্ষণ"}
+        _join52l_starts = {
+            x.start for x in issues
+            if _join52l_sug & set(x.suggestions)}
+        if _join52l_starts:
+            issues = [x for x in issues
+                      if x.start not in _join52l_starts
+                      or _join52l_sug
+                      & set(x.suggestions)]
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -56805,6 +56819,38 @@ def _teaching_23z_issues(text, tokens):
                          _j52k + " একসঙ্গে হয়।")
                 _flag46t(i, "",
                          _j52k + " একসঙ্গে হয়।")
+
+    # --- round 52l small: bn split joins এক সাথে/
+    # এক সঙ্গে, অনেক/কিছু/তত/যত ক্ষণ (spelling pass
+    # suggested একের/ক্ষণে — wrong); en ill of ->
+    # with (ill from already caught, ill with stays).
+    _join52l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("এক", "সাথে", "একসাথে"),
+        ("এক", "সঙ্গে", "একসঙ্গে"),
+        ("অনেক", "ক্ষণ", "অনেকক্ষণ"),
+        ("কিছু", "ক্ষণ", "কিছুক্ষণ"),
+        ("তত", "ক্ষণ", "ততক্ষণ"),
+        ("যত", "ক্ষণ", "যতক্ষণ"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and i and _lw[i] == "of" \
+                and _lw[i-1] == "ill":
+            _flag46t(i, "with",
+                     "Ill with fever হয়।")
+        elif lang == "bn" and i:
+            _j52l = _join52l.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52l:
+                # spelling pass already flagged এক/
+                # ক্ষণ with একের/ক্ষণে; replace it
+                # with the joined-word suggestion.
+                _st52l = tokens[i-1][1]
+                issues[:] = [x for x in issues
+                             if x.start != _st52l]
+                _flag46t(i-1, _j52l,
+                         _j52l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52l + " একসঙ্গে হয়।")
 
     return issues
 

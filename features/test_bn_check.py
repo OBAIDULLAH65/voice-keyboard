@@ -35602,3 +35602,45 @@ def test_round52k_legal_cycle18():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52l_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "তারা এক সাথে বসেছে।",
+                "সবাই এক সঙ্গে এসেছে।",
+                "সে অনেক ক্ষণ দাঁড়িয়ে ছিল।",
+                "কিছু ক্ষণ অপেক্ষা করো।",
+                "তত ক্ষণ আমি থাকব।",
+                "যত ক্ষণ বৃষ্টি হবে তত ক্ষণ থাকো।",
+                "He is ill of fever.",
+                # fresh holdout variants
+                "ছাত্ররা এক সাথে মাঠে গেছে।",
+                "তারা এক সঙ্গে কাজ করে।",
+                "সে কিছু ক্ষণ চুপ ছিল।",
+                "She fell ill of fever."):
+            assert c.check(bad), bad
+        # join suggestion must be the joined word,
+        # not একের/ক্ষণে from the spelling pass
+        sugs = [s for i in c.check("তারা এক সাথে বসেছে।")
+                for s in i.suggestions]
+        assert "একসাথে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "সে অনেক ক্ষণ দাঁড়িয়ে ছিল।")
+            for s in i.suggestions]
+        assert "অনেকক্ষণ" in sugs, sugs
+        for good in (
+                "তারা একসাথে বসেছে।",
+                "সবাই একসঙ্গে এসেছে।",
+                "সে অনেকক্ষণ দাঁড়িয়ে ছিল।",
+                "কিছুক্ষণ অপেক্ষা করো।",
+                "ততক্ষণ আমি থাকব।",
+                "যতক্ষণ বৃষ্টি হবে ততক্ষণ থাকো।",
+                "He is ill with fever.",
+                "She fell ill yesterday.",
+                "সে একবার গিয়েছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
