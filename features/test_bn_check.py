@@ -34103,3 +34103,44 @@ def test_round51h_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51i_business_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please reply at your earliest "
+                "convenient.",
+                "The total amount is five lakhs only.",
+                "The total is ten crores taka.",
+                "Our price is very competitive than "
+                "others.",
+                "Our quality is very good than theirs.",
+                "Pay 50% now and rest after shipment.",
+                "We hope to build a long term business "
+                "relation with you.",
+                "দাম-প্রাইস বেশি।",
+                "ব্যবসা-বিজনেস ভালো।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please reply at your earliest "
+                "convenience.",
+                "Lakhs of people attended.",
+                "The total is ten crore taka.",
+                "Our quality is very good.",
+                "It costs more than theirs.",
+                "Pay 50% now and the rest after "
+                "shipment.",
+                "Rest assured, we will deliver.",
+                "We want a long business relationship "
+                "with you.",
+                "In relation to your letter, we agree.",
+                "The price of the goods is high.",
+                "The quality of the products is good.",
+                "The goods are ready.",
+                "দাম বেশি।",
+                "ব্যবসা ভালো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
