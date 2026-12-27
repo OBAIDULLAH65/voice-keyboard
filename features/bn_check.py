@@ -58279,6 +58279,129 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, _s53f,
                      _s53f + " আলাদা হয়।")
 
+    # --- round 53g medical cycle19 big-writing.
+    # bn split joins চিকিৎসা/ব্যবস্থা/ছাড়পত্র,
+    # বহির্বিভাগ, রোগনির্ণয়, জীবাণুনাশক,
+    # টিকাদান, পুষ্টিহীনতা, রক্তশূন্যতা/ক্ষরণ,
+    # হাসপাতাল, স্বাস্থ্যসেবা, মাতৃসদন,
+    # দন্তচিকিৎসা, হৃদরোগ, অস্ত্রোপচার
+    # (+inflected; রক্ত পরীক্ষা, জরুরি বিভাগ,
+    # স্বাস্থ্য পরীক্ষা আলাদা ঠিক).
+    # en apply ointment on->to, pain in chest
+    # ->in the chest, immune from disease->to
+    # (immune from prosecution stays), needs
+    # a blood->blood (a blood test stays),
+    # weak in health->in poor health.
+    _join53g = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("চিকিৎসা", "পত্র", "চিকিৎসাপত্র"),
+        ("চিকিৎসা", "পত্রে", "চিকিৎসাপত্রে"),
+        ("ব্যবস্থা", "পত্র", "ব্যবস্থাপত্র"),
+        ("ব্যবস্থা", "পত্রে", "ব্যবস্থাপত্রে"),
+        ("বহিঃ", "বিভাগ", "বহির্বিভাগ"),
+        ("বহিঃ", "বিভাগে", "বহির্বিভাগে"),
+        ("রোগ", "নির্ণয়", "রোগনির্ণয়"),
+        ("রোগ", "নির্ণয়ে", "রোগনির্ণয়ে"),
+        ("জীবাণু", "নাশক", "জীবাণুনাশক"),
+        ("টিকা", "দান", "টিকাদান"),
+        ("টিকা", "দানে", "টিকাদানে"),
+        ("পুষ্টি", "হীনতা", "পুষ্টিহীনতা"),
+        ("পুষ্টি", "হীনতায়", "পুষ্টিহীনতায়"),
+        ("রক্ত", "শূন্যতা", "রক্তশূন্যতা"),
+        ("রক্ত", "শূন্যতায়", "রক্তশূন্যতায়"),
+        ("রক্ত", "ক্ষরণ", "রক্তক্ষরণ"),
+        ("রক্ত", "ক্ষরণে", "রক্তক্ষরণে"),
+        ("হাস", "পাতাল", "হাসপাতাল"),
+        ("হাস", "পাতালে", "হাসপাতালে"),
+        ("ছাড়", "পত্র", "ছাড়পত্র"),
+        ("ছাড়", "পত্রে", "ছাড়পত্রে"),
+        ("স্বাস্থ্য", "সেবা", "স্বাস্থ্যসেবা"),
+        ("স্বাস্থ্য", "সেবায়", "স্বাস্থ্যসেবায়"),
+        ("মাতৃ", "সদন", "মাতৃসদন"),
+        ("মাতৃ", "সদনে", "মাতৃসদনে"),
+        ("দন্ত", "চিকিৎসা", "দন্তচিকিৎসা"),
+        ("দন্ত", "চিকিৎসায়", "দন্তচিকিৎসায়"),
+        ("হৃদ", "রোগ", "হৃদরোগ"),
+        ("হৃদ", "রোগে", "হৃদরোগে"),
+        ("অস্ত্র", "পচার", "অস্ত্রোপচার"),
+        ("অস্ত্র", "পচারে", "অস্ত্রোপচারে"),
+        ("চিকিৎসা", "পত্রটি", "চিকিৎসাপত্রটি"),
+        ("ব্যবস্থা", "পত্রটি", "ব্যবস্থাপত্রটি"),
+        ("ছাড়", "পত্রটি", "ছাড়পত্রটি"),
+        ("হাস", "পাতালের", "হাসপাতালের"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53g = _join53g.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53g:
+                _st53g = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53g]
+                _flag46t(i-1, _j53g,
+                         _j53g + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53g + " একসঙ্গে হয়।")
+        elif lang == "en" and i:
+            _prev53g = _lw[i-1]
+            _next53g = (_lw[i+1]
+                        if i + 1 < len(tokens)
+                        else "")
+            if _lw[i] == "on" and _prev53g in (
+                    "ointment", "cream", "lotion",
+                    "balm", "gel") and any(
+                    _lw[j] in ("apply", "applying",
+                               "applied", "applies")
+                    for j in range(max(0, i-3), i)):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, "to",
+                         "Apply to হয়।")
+            elif _prev53g == "in" and i >= 2 \
+                    and _lw[i-2] == "pain" and \
+                    _lw[i] in ("chest", "back",
+                               "stomach", "abdomen",
+                               "throat", "leg", "arm",
+                               "knee", "shoulder"):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, "the " + _lw[i],
+                         "Pain in the হয়।")
+            elif _lw[i] == "from" and \
+                    _prev53g == "immune" and \
+                    _next53g in ("disease", "virus",
+                                 "infection",
+                                 "illness"):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, "to",
+                         "Immune to হয়।")
+            elif _lw[i] == "a" and _prev53g in (
+                    "needs", "need", "needed",
+                    "requires", "require") and \
+                    _next53g == "blood" and (
+                    i + 2 >= len(tokens) or
+                    _lw[i+2] not in (
+                        "test", "donor", "sample",
+                        "report", "transfusion")):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, "",
+                         "Needs blood হয়।")
+            elif _lw[i] == "health" and \
+                    _prev53g == "in" and i >= 2 \
+                    and _lw[i-2] == "weak":
+                _st53g = {tokens[i-2][1],
+                          tokens[i-1][1], st}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53g]
+                _flag46t(i-2, "in poor health",
+                         "In poor health হয়।")
+                _flag46t(i-1, "",
+                         "In poor health হয়।")
+                _flag46t(i, "",
+                         "In poor health হয়।")
+
     return issues
 
 
