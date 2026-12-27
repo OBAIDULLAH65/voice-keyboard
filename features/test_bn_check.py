@@ -37495,3 +37495,87 @@ def test_round53o_factory_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53p_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "সকাল সন্ধ্যা পড়ে।",
+                "সকাল সন্ধ্যায় পড়ে।",
+                "রাত দিন পরিশ্রম করে।",
+                "রাত দিনের হিসাব রাখো।",
+                "হাট বাজারে গেল।",
+                "হাট বাজারের দাম বেশি।",
+                "মাঠ ঘাট শুকনো।",
+                "মাঠ ঘাটে পানি জমেছে।",
+                "নদী নালা ভরে গেছে।",
+                "নদী নালার পানি বাড়ল।",
+                "গাছ পালা সবুজ।",
+                "গাছ পালার ছায়া আছে।",
+                "পশু পাখি ডাকে।",
+                "পশু পাখির খাবার দাও।",
+                "জীব জন্তু আছে।",
+                "জীব জন্তুর যত্ন নাও।",
+                "ঘর বাড়ি ভাঙল।",
+                "ঘর বাড়ির কাজ শেষ।",
+                "Please speedup the work.",
+                "Please slowdown the car.",
+                "Please turnout the light.",
+                "Please turnoff the fan.",
+                "Please lineup here.",
+                "Please breakout of prison.",
+                "Please breakdown the cost.",
+                "Please sitdown here.",
+                "Please standup now.",
+                "Please fillin the form.",
+                "Please fillout the form.",
+                "Turnoff the light please."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "হাট বাজারে গেল।")
+            for s in i.suggestions]
+        assert "হাটবাজারে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Please speedup the work.")
+            for s in i.suggestions]
+        assert "speed up" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Please sitdown here.")
+            for s in i.suggestions]
+        assert "sit down" in sugs, sugs
+        for good in (
+                "সকালসন্ধ্যা পড়ে।",
+                "রাতদিন পরিশ্রম করে।",
+                "হাটবাজারে গেল।",
+                "মাঠঘাট শুকনো।",
+                "নদীনালা ভরে গেছে।",
+                "গাছপালা সবুজ।",
+                "পশুপাখি ডাকে।",
+                "জীবজন্তু আছে।",
+                "ঘরবাড়ি ভাঙল।",
+                "ভাই বোন এল।",
+                "মা বাবা এলেন।",
+                "মাটি পানি দরকার।",
+                "ফুল ফল আছে।",
+                "সকাল বেলা পড়ে।",
+                "রাত জেগে পড়ে।",
+                "Please speed up the work.",
+                "Please slow down the car.",
+                "Please turn out the light.",
+                "Please turn off the fan.",
+                "Please line up here.",
+                "Please break out of prison.",
+                "Please break down the cost.",
+                "Please sit down here.",
+                "Please stand up now.",
+                "Please fill in the form.",
+                "Please fill out the form.",
+                "The turnout was high.",
+                "The breakdown was sudden.",
+                "A slowdown is expected.",
+                "Standup comedy is popular."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

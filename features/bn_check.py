@@ -59069,6 +59069,88 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "given",
                          "is given হয়।")
 
+    # --- round 53p small.
+    # bn dvandva split joins সকালসন্ধ্যা,
+    # রাতদিন, হাটবাজার, মাঠঘাট, নদীনালা,
+    # গাছপালা, পশুপাখি, জীবজন্তু, ঘরবাড়ি
+    # (+inflected; ভাই বোন, মা বাবা, মাটি
+    # পানি, ফুল ফল আলাদা ঠিক).
+    # en fused verb speedup/slowdown/turnout/
+    # turnoff/lineup/breakout/breakdown/
+    # sitdown/standup/fillin/fillout -> split
+    # when complement follows (noun uses stay:
+    # turnout was, breakdown was, standup
+    # comedy).
+    _join53p = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সকাল", "সন্ধ্যা", "সকালসন্ধ্যা"),
+        ("সকাল", "সন্ধ্যায়", "সকালসন্ধ্যায়"),
+        ("রাত", "দিন", "রাতদিন"),
+        ("রাত", "দিনের", "রাতদিনের"),
+        ("হাট", "বাজার", "হাটবাজার"),
+        ("হাট", "বাজারে", "হাটবাজারে"),
+        ("হাট", "বাজারের", "হাটবাজারের"),
+        ("মাঠ", "ঘাট", "মাঠঘাট"),
+        ("মাঠ", "ঘাটে", "মাঠঘাটে"),
+        ("নদী", "নালা", "নদীনালা"),
+        ("নদী", "নালার", "নদীনালার"),
+        ("গাছ", "পালা", "গাছপালা"),
+        ("গাছ", "পালার", "গাছপালার"),
+        ("পশু", "পাখি", "পশুপাখি"),
+        ("পশু", "পাখির", "পশুপাখির"),
+        ("জীব", "জন্তু", "জীবজন্তু"),
+        ("জীব", "জন্তুর", "জীবজন্তুর"),
+        ("ঘর", "বাড়ি", "ঘরবাড়ি"),
+        ("ঘর", "বাড়ির", "ঘরবাড়ির"),)}
+    _split53p = {"speedup": "speed up",
+                 "slowdown": "slow down",
+                 "turnout": "turn out",
+                 "turnoff": "turn off",
+                 "lineup": "line up",
+                 "breakout": "break out",
+                 "breakdown": "break down",
+                 "sitdown": "sit down",
+                 "standup": "stand up",
+                 "fillin": "fill in",
+                 "fillout": "fill out"}
+    _next53p = {"the", "a", "an", "your", "my",
+                "his", "her", "for", "this",
+                "that", "it", "them", "him",
+                "here", "now", "of", "please"}
+    _nounprev53p = {"a", "an", "the", "this",
+                    "that", "my", "your", "his",
+                    "her", "their", "our"}
+    _nounnext53p = {"comedy", "comedian",
+                    "strike", "dinner", "was",
+                    "is", "were", "are"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53p = _join53p.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53p:
+                _st53p = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53p]
+                _flag46t(i-1, _j53p,
+                         _j53p + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53p + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53p and \
+                i + 1 < len(tokens) and \
+                _lw[i+1] in _next53p and \
+                _lw[i+1] not in _nounnext53p and \
+                (not i or _lw[i-1]
+                 not in _nounprev53p):
+            _s53p = _split53p[_lw[i]]
+            if w[:1].isupper():
+                _s53p = _s53p.capitalize()
+            issues[:] = [x for x in issues
+                         if x.start != st]
+            _flag46t(i, _s53p,
+                     _s53p + " হয়।")
+
     return issues
 
 
