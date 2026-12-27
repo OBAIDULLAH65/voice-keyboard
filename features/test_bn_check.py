@@ -33675,3 +33675,62 @@ def test_round50z_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51a_personal_cycle16():
+    c = get_checker()
+    try:
+        for bad in (
+                "Working experience: two years.",
+                "He has working experience in "
+                "sales.",
+                "I am hard working person.",
+                "I am honest and sincere "
+                "person.",
+                "She is good student.",
+                "He is kind man.",
+                "Your most obediently, Rahim.",
+                "Your sincerely, Karim.",
+                "Your faithfully",
+                "Send me a mail tomorrow.",
+                "I received a mail yesterday.",
+                "শুভেচ্ছা-গ্রিটিংস জানাই।",
+                "গ্রিটিংস-শুভেচ্ছা জানাই।"):
+            assert c.check(bad), bad
+        for good in (
+                "I wish you a very happy "
+                "birthday.",
+                "Wish you were here.",
+                "I wish you all the best.",
+                "Work experience: two years.",
+                "I have two years of work "
+                "experience.",
+                "I am a hard-working person.",
+                "I am an honest and sincere "
+                "person.",
+                "She is a good student.",
+                "I am honest.",
+                "They are good students.",
+                "Yours most obediently, Rahim.",
+                "Yours sincerely, Karim.",
+                "Your truly amazing friend "
+                "called.",
+                "Send me an email tomorrow.",
+                "The mail carrier came today.",
+                "Please send a mail order form.",
+                "গ্রিটিংস জানাই।",
+                "শুভেচ্ছা জানাই।",
+                "Dear Rahim, I hope you are "
+                "well. Thank you for your "
+                "letter. Please give my "
+                "regards to your parents. "
+                "Yours sincerely, Karim.",
+                "প্রিয় বন্ধু, আশা করি তুমি ভালো "
+                "আছো। তোমার চিঠি পেয়ে খুব খুশি "
+                "হলাম। তোমার বাবা-মাকে আমার "
+                "সালাম দিও। ইতি, তোমার বন্ধু "
+                "করিম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

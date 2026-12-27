@@ -53797,6 +53797,101 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51a PERSONAL cycle16 big-writing:
+    # CV working
+    # experience -> work experience (years working
+    # experience handled earlier); I am honest
+    # person -> am an honest person; letter closing
+    # Your sincerely/most obediently -> Yours
+    # (your truly amazing friend stays); a mail ->
+    # an email (a mail carrier stays); bn dup
+    # শুভেচ্ছা-গ্রিটিংস.
+    _bn_pairs51a = set()
+    for _a, _b in (("শুভেচ্ছা", "গ্রিটিংস"),):
+        _bn_pairs51a.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51a.add((_norm_bn(_b), _norm_bn(_a)))
+    _adj51a = ("honest", "sincere", "good", "kind",
+               "polite", "dedicated", "responsible",
+               "punctual", "confident", "friendly",
+               "helpful", "hardworking", "diligent",
+               "obedient", "loyal", "active",
+               "experienced", "qualified", "skilled",
+               "young", "old", "great", "nice",
+               "gentle", "humble", "cheerful")
+    _noun51a = ("person", "man", "woman", "boy",
+                "girl", "student", "teacher",
+                "worker", "employee", "engineer",
+                "doctor", "officer", "leader",
+                "friend", "lady", "gentleman",
+                "candidate", "graduate", "player",
+                "writer", "singer", "farmer")
+    _close51a = ("sincerely", "faithfully",
+                 "obediently", "truly")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        pv = _lw[i-1] if i else ""
+        _sent51a = i == 0 or any(
+            ch in ".!?\n" for ch in text[
+                tokens[i-1][2]:st])
+        if lang == "en":
+            if lw == "working" \
+                    and nx == "experience" \
+                    and pv not in ("years", "year"):
+                _flag46t(i, "work",
+                         "Work experience হয়; "
+                         "working experience নয়।")
+            elif lw in ("am", "is", "are", "was",
+                        "were") and (
+                    (nx == "hard" and nx2 == "working"
+                     and nx3 in _noun51a)
+                    or (nx in _adj51a
+                        and nx2 in _noun51a)
+                    or (nx in _adj51a and nx2 == "and"
+                        and nx3 in _adj51a
+                        and i+4 < len(words)
+                        and _lw[i+4] in _noun51a)):
+                _flag46t(i, lw + (" an" if nx[0]
+                                  in "aeiou"
+                                  else " a"),
+                         "I am an honest person "
+                         "হয়; a/an বাদ পড়েছে।")
+            elif lw == "your" and (
+                    (nx in _close51a and (
+                        i+2 == len(words) or (
+                            i+3 == len(words)
+                            and words[i+2][:1]
+                            .isupper())))
+                    or (nx == "most"
+                        and nx2 in _close51a and (
+                            i+3 == len(words) or (
+                                i+4 == len(words)
+                                and words[i+3][:1]
+                                .isupper())))):
+                _flag46t(i, "Yours",
+                         "Yours sincerely হয়; "
+                         "Your sincerely নয়।")
+            elif lw == "a" and nx == "mail" \
+                    and nx2 not in (
+                        "carrier", "truck", "box",
+                        "bag", "room", "service",
+                        "order", "train", "van"):
+                _flag46t(i, "an",
+                         "Send me an email হয়; "
+                         "a mail নয়।")
+                _flag46t(i+1, "email",
+                         "Send me an email হয়; "
+                         "a mail নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51a
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
