@@ -38089,3 +38089,61 @@ def test_round53x_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53y_legal_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "আইন শৃঙ্খলা রক্ষা করুন।",
+                "আইন শৃঙ্খলার অবনতি হয়েছে।",
+                "আইন সভায় বিল পাস হলো।",
+                "বিধি বদ্ধ নিয়ম মানুন।",
+                "মামলাটি বিচার অধীন আছে।",
+                "তদন্ত অধীন বিষয়টি দেখুন।",
+                "তিনি সাক্ষ্য দান করলেন।",
+                "জবান বন্দি নেওয়া হলো।",
+                "আসামি পক্ষের আইনজীবী এলেন।",
+                "সরকার পক্ষ আপিল করল।",
+                "রাষ্ট্র পক্ষের সাক্ষী এলেন।",
+                "প্রতি পক্ষ জবাব দিল।",
+                "তিনি দণ্ড প্রাপ্ত হলেন।",
+                "খালাস প্রাপ্ত ব্যক্তি মুক্তি পেলেন।",
+                "জামিন প্রাপ্ত আসামি হাজির হলো।",
+                "আটক আদেশ জারি হলো।",
+                "নিষেধ আজ্ঞা জারি করা হলো।",
+                "স্থগিত আদেশ দেওয়া হলো।",
+                "আইন অনুগ ব্যবস্থা নিন।",
+                "He appealed to the verdict.",
+                "She will appeal to the order.",
+                "They appealed to the judgment.",
+                "The case was filed in the accused.",
+                "A complaint was filed in the defendant."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আইন শৃঙ্খলা রক্ষা করুন।")
+                for s in i.suggestions]
+        assert "আইনশৃঙ্খলা" in sugs, sugs
+        sugs = [s for i in c.check("He appealed to the verdict.")
+                for s in i.suggestions]
+        assert "against" in sugs, sugs
+        for good in (
+                "আইনশৃঙ্খলা রক্ষা করুন।",
+                "আইনসভায় বিল পাস হলো।",
+                "বিচারাধীন মামলা।",
+                "সাক্ষ্যদান করলেন।",
+                "জবানবন্দি নেওয়া হলো।",
+                "আসামিপক্ষের আইনজীবী এলেন।",
+                "প্রতিপক্ষ জবাব দিল।",
+                "নিষেধাজ্ঞা জারি করা হলো।",
+                "স্থগিতাদেশ দেওয়া হলো।",
+                "আইনানুগ ব্যবস্থা নিন।",
+                "আইনি নোটিশ পাঠানো হলো।",
+                "আদালতের আদেশ মানুন।",
+                "He appealed against the verdict.",
+                "She appealed to the court.",
+                "The case was filed against the accused.",
+                "The case was filed in court."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
