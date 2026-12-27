@@ -38790,3 +38790,44 @@ def test_round54m_education_cycle21():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round54n_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "গলা ব্যথা হচ্ছে।",
+                "গলা ব্যথায় ভুগছি।",
+                "কান ব্যথা করছে।",
+                "চোখ ব্যথা করছে।",
+                "ঘাড় ব্যথায় ভুগছি।",
+                "পিঠ ব্যথা করছে।",
+                "মাথা ব্যথার ওষুধ।",
+                "পেট ব্যথার ওষুধ।",
+                "দাঁত ব্যথার চিকিৎসা।",
+                "He made a question to me.",
+                "Make a question, please.",
+                "She makes a question every day."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "গলা ব্যথা হচ্ছে।")
+                for s in i.suggestions]
+        assert "গলাব্যথা" in sugs, sugs
+        for good in (
+                "গলাব্যথা হচ্ছে।",
+                "গলাব্যথায় ভুগছি।",
+                "কানব্যথা করছে।",
+                "চোখব্যথা করছে।",
+                "ঘাড়ব্যথায় ভুগছি।",
+                "পিঠব্যথা করছে।",
+                "মাথাব্যথার ওষুধ।",
+                "পেটব্যথার ওষুধ।",
+                "মাথা ঘুরছে, ব্যথা নেই।",
+                "He asked a question.",
+                "The teacher made a question paper.",
+                "She made a picture frame.",
+                "Make a picture of it in your mind.",
+                "She made a picture book."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
