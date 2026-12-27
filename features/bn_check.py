@@ -34597,6 +34597,44 @@ class BnEnChecker:
                              and x.word in
                              ("বাস", "ট্রাক", "জাহাজ",
                               "নৌকা", "গাড়ি", "যান"))]
+        # Round 53x: মারা গেছেন/গেলেন (died, honorific)
+        # is correct; মারা here is not মা+রা.
+        _next53x = {tokens[_i][1]: tokens[_i + 1][0]
+                    for _i in range(len(tokens) - 1)}
+        issues[:] = [x for x in issues
+                     if not (x.word == "মারা"
+                             and _next53x.get(
+                                 x.start, "") in
+                             ("গেছেন", "গেছে", "গেলেন",
+                              "গেল", "যান", "যায়"))]
+        # Round 53x: noun an/the order/request for X
+        # is correct (verb ordered for X still caught).
+        _ctx53x = {}
+        for _i in range(2, len(tokens)):
+            _ctx53x[tokens[_i][1]] = (
+                tokens[_i - 2][0].lower(),
+                tokens[_i - 1][0].lower(),
+                tokens[_i][0].lower())
+        issues[:] = [x for x in issues
+                     if not (x.word.strip() == "for"
+                             and _ctx53x.get(
+                                 x.start + 1,
+                                 _ctx53x.get(x.start,
+                                             ("", "", "")))
+                             [1:] == ("order", "for")
+                             or x.word.strip() == "for"
+                             and _ctx53x.get(
+                                 x.start + 1,
+                                 _ctx53x.get(x.start,
+                                             ("", "", "")))
+                             [1:] == ("request", "for"))
+                     or _ctx53x.get(
+                         x.start + 1,
+                         _ctx53x.get(x.start,
+                                     ("", "", "")))[0]
+                     not in ("a", "an", "the", "this",
+                             "that", "my", "his", "her",
+                             "their", "our", "your")]
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -59777,6 +59815,78 @@ def _teaching_23z_issues(text, tokens):
                                  if x.start != st]
                     _flag46t(i, "in",
                              "in chapter হয়।")
+
+    # --- round 53x small.
+    # bn nature split joins ঝড়বৃষ্টি, বজ্রপাত,
+    # শিলাবৃষ্টি, তাপপ্রবাহ, শৈত্যপ্রবাহ, ঘূর্ণিঝড়,
+    # ভূমিকম্প, দাবানল, বন্যপ্রাণী, পরিবেশদূষণ
+    # (+inflected; আবহাওয়া বার্তা, বৃষ্টির পানি,
+    # বন্যা পরিস্থিতি আলাদা ঠিক).
+    # FP fixes: মারা গেছেন/গেছে (died) never
+    # flagged; noun an/the order/request for X
+    # stays (verb ordered for X still caught).
+    _join53x = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ঝড়", "বৃষ্টি", "ঝড়বৃষ্টি"),
+        ("ঝড়", "বৃষ্টিতে", "ঝড়বৃষ্টিতে"),
+        ("ঝড়", "বৃষ্টির", "ঝড়বৃষ্টির"),
+        ("বজ্র", "পাত", "বজ্রপাত"),
+        ("বজ্র", "পাতে", "বজ্রপাতে"),
+        ("বজ্র", "পাতের", "বজ্রপাতের"),
+        ("শিলা", "বৃষ্টি", "শিলাবৃষ্টি"),
+        ("শিলা", "বৃষ্টিতে", "শিলাবৃষ্টিতে"),
+        ("তাপ", "প্রবাহ", "তাপপ্রবাহ"),
+        ("তাপ", "প্রবাহে", "তাপপ্রবাহে"),
+        ("তাপ", "প্রবাহের", "তাপপ্রবাহের"),
+        ("শৈত্য", "প্রবাহ", "শৈত্যপ্রবাহ"),
+        ("শৈত্য", "প্রবাহে", "শৈত্যপ্রবাহে"),
+        ("ঘূর্ণি", "ঝড়", "ঘূর্ণিঝড়"),
+        ("ঘূর্ণি", "ঝড়ে", "ঘূর্ণিঝড়ে"),
+        ("ঘূর্ণি", "ঝড়ের", "ঘূর্ণিঝড়ের"),
+        ("ভূমি", "কম্প", "ভূমিকম্প"),
+        ("ভূমি", "কম্পে", "ভূমিকম্পে"),
+        ("ভূমি", "কম্পের", "ভূমিকম্পের"),
+        ("দাবা", "নল", "দাবানল"),
+        ("দাবা", "নলে", "দাবানলে"),
+        ("বন্য", "প্রাণী", "বন্যপ্রাণী"),
+        ("বন্য", "প্রাণীর", "বন্যপ্রাণীর"),
+        ("বন্য", "প্রাণীকে", "বন্যপ্রাণীকে"),
+        ("পরিবেশ", "দূষণ", "পরিবেশদূষণ"),
+        ("পরিবেশ", "দূষণের", "পরিবেশদূষণের"),
+        ("পরিবেশ", "দূষণে", "পরিবেশদূষণে"),)}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53x = _join53x.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53x:
+                _st53x = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53x]
+                _flag46t(i-1, _j53x,
+                         _j53x + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53x + " একসঙ্গে হয়।")
+            if _bnw[i-1] == _norm_bn("মারা") and \
+                    _bnw[i] in {
+                        _norm_bn(x) for x in (
+                            "গেছেন", "গেছে", "গেলেন",
+                            "গেল", "যান", "যায়")}:
+                issues[:] = [x for x in issues
+                             if not (x.start ==
+                                     tokens[i-1][1]
+                                     and x.word ==
+                                     "মারা")]
+        elif lang == "en" and i >= 2 and \
+                _lw[i] == "for" and \
+                _lw[i-1] in ("order", "request") and \
+                _lw[i-2] in ("a", "an", "the",
+                             "this", "that", "my",
+                             "his", "her", "their",
+                             "our", "your"):
+            issues[:] = [x for x in issues
+                         if x.start != st - 1
+                         and x.start != st]
 
     return issues
 
