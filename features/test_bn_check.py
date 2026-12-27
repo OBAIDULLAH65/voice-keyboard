@@ -39699,3 +39699,57 @@ def test_round55f_business_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55g_small():
+    c = get_checker()
+    try:
+        # Final big test: family letter.
+        bad_doc = (
+            "প্রিয় মা, আমি শ্বশুর বাড়িতে ভালো আছি। "
+            "আগামী সপ্তাহে মামা বাড়ি যাব এবং নানা "
+            "বাড়ির সবার সঙ্গে দেখা করব। দাদা বাড়িটা "
+            "মেরামত করা হয়েছে। The children did a mess "
+            "in the room. He did a fortune in business. "
+            "Please do a list today. She did a copy "
+            "yesterday.")
+        assert len(c.check(bad_doc)) >= 10, \
+            c.check(bad_doc)
+        good_doc = (
+            "প্রিয় মা, আমি শ্বশুরবাড়িতে ভালো আছি। "
+            "আগামী সপ্তাহে মামাবাড়ি যাব এবং নানাবাড়ির "
+            "সবার সঙ্গে দেখা করব। দাদাবাড়িটা মেরামত "
+            "করা হয়েছে। মামা কাল বাড়ি যাবেন। The children made a mess in "
+            "the room. He made a fortune in business. "
+            "Please make a list today. She made a copy "
+            "yesterday. They do the work daily.")
+        assert not c.check(good_doc), \
+            (good_doc, c.check(good_doc))
+        # Fresh unseen holdout.
+        for bad in (
+                "শ্বশুর বাড়ি দূরে।",
+                "মামা বাড়িতে উৎসব।",
+                "নানা বাড়ি যাব।",
+                "দাদা বাড়ির বাগান বড়।",
+                "They are doing a mess now.",
+                "She does a list every day.",
+                "He did a copy last week."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শ্বশুর বাড়িতে থাকি।")
+            for s in i.suggestions]
+        assert "শ্বশুরবাড়িতে" in sugs, sugs
+        for good in (
+                "শ্বশুরবাড়ি দূরে।",
+                "মামাবাড়িতে উৎসব।",
+                "নানাবাড়ি যাব।",
+                "দাদাবাড়ির বাগান বড়।",
+                "They are making a mess now.",
+                "She makes a list every day.",
+                "He made a copy last week.",
+                "He did a mess check today.",
+                "She did a list form check."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
