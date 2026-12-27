@@ -60616,6 +60616,53 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54h}
     issues[:] = [x for x in issues
                  if x.start not in _okst54h]
+    # --- round 54i factory/textile cycle21 big-writing.
+    # bn split joins হাজিরা+খাতা, বেতন/মজুরি/সতর্কীকরণ+পত্র
+    # (+inflected; নিরাপত্তা নির্দেশনা, সেলাই মেশিন আলাদা ঠিক).
+    # en comply to -> comply with; avail leave -> take leave.
+    _join54i = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হাজিরা", "খাতা", "হাজিরাখাতা"),
+        ("হাজিরা", "খাতায়", "হাজিরাখাতায়"),
+        ("হাজিরা", "খাতার", "হাজিরাখাতার"),
+        ("বেতন", "পত্র", "বেতনপত্র"),
+        ("বেতন", "পত্রের", "বেতনপত্রের"),
+        ("বেতন", "পত্রটি", "বেতনপত্রটি"),
+        ("মজুরি", "পত্র", "মজুরিপত্র"),
+        ("মজুরি", "পত্রের", "মজুরিপত্রের"),
+        ("সতর্কীকরণ", "পত্র", "সতর্কীকরণপত্র"),
+        ("সতর্কীকরণ", "পত্রটি", "সতর্কীকরণপত্রটি"),
+        )}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54i = _join54i.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54i:
+                _st54i = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54i]
+                _flag46t(i-1, _j54i,
+                         _j54i + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54i + " একসঙ্গে হয়।")
+        elif lang == "en" and i and \
+                i + 1 < len(tokens) and \
+                _lw[i] == "comply" and \
+                _lw[i+1] == "to":
+            _flag46t(i+1, "with",
+                     "comply to নয়, comply with হয়।")
+        elif lang == "en" and i + 1 < len(tokens) and \
+                _lw[i] == "avail" and \
+                _lw[i+1] == "leave":
+            _flag46t(i, "take",
+                     "avail leave নয়, take leave হয়।")
+    _ok54i = {_norm_bn(x) for x in ("হাজিরাখাতা", "হাজিরাখাতায়", "হাজিরাখাতার", "বেতনপত্র", "বেতনপত্রের", "বেতনপত্রটি", "মজুরিপত্র", "মজুরিপত্রের", "সতর্কীকরণপত্র", "সতর্কীকরণপত্রটি")}
+    _okst54i = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54i}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54i]
 
     return issues
 
