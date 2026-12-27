@@ -34272,3 +34272,64 @@ def test_round51l_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51m_newspaper_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "The driver lost control over the vehicle.",
+                "She loses control over the car easily.",
+                "A speedy truck hit the rickshaw.",
+                "The speedy bus overturned.",
+                "The bus collided head on with a truck.",
+                "It was a head on collision.",
+                "According to source, the meeting was cancelled.",
+                "According to source the prices rose.",
+                "The accident happened due to over speed.",
+                "He told to the journalists that he was innocent.",
+                "She told to me the whole story.",
+                "The news spread like a wild fire.",
+                "Water is flowing above danger level.",
+                "The river fell below danger level.",
+                "Condition of the injured is critical.",
+                "He was hurt. Condition of the patient was critical.",
+                "শিরোনাম-হেডলাইন পড়লাম।"):
+            assert c.check(bad), bad
+        for good in (
+                "The driver lost control of the vehicle.",
+                "He has control over the vehicle.",
+                "A speeding truck hit the rickshaw.",
+                "We wish him a speedy recovery.",
+                "The bus collided head-on with a truck.",
+                "According to sources, the meeting was cancelled.",
+                "According to a source, the meeting was cancelled.",
+                "He was driving over the speed limit.",
+                "He told the journalists that he was innocent.",
+                "He was told to leave the room.",
+                "The news spread like wildfire.",
+                "Water is flowing above the danger level.",
+                "The condition of the injured is critical.",
+                "His condition is critical.",
+                "The injured were admitted in the intensive care unit.",
+                "The injured were admitted in the hospital.",
+                "শিরোনাম পড়লাম।",
+                "হেডলাইন পড়লাম।",
+                "At least three people were injured in a fire "
+                "at a market last night. According to the "
+                "police, the fire broke out at about 11pm. "
+                "Eyewitnesses said the flames spread quickly. "
+                "The injured were admitted to hospital, and "
+                "their condition is stable. Firefighters "
+                "brought the blaze under control after two "
+                "hours.",
+                "গতকাল রাতে বাজারে আগুন লাগে। পুলিশ জানিয়েছে, "
+                "আগুনে তিনজন আহত হয়েছেন। আহতদের হাসপাতালে "
+                "ভর্তি করা হয়েছে। তাদের অবস্থা স্থিতিশীল।"):
+            if good == "The injured were admitted in the hospital.":
+                assert c.check(good), good
+            else:
+                assert not c.check(good), \
+                    (good, c.check(good))
+    finally:
+        c.set_languages([])

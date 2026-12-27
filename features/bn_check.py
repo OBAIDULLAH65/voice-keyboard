@@ -38228,7 +38228,10 @@ def _teaching_23z_issues(text, tokens):
                  "admission is going on হয়।")
         if low == "in" and prev in (
                 "admitted", "admit", "admits") \
-                and _n(1) in ("the", "a", "this"):
+                and _n(1) in ("the", "a", "this") \
+                and not any(_n(k) in (
+                    "unit", "room", "cabin", "section")
+                    for k in (2, 3, 4, 5)):
             _one(0, "to", "admitted to হয়।")
         if low == "about" and prev in (
                 "students", "student", "us", "me",
@@ -40514,7 +40517,11 @@ def _teaching_23z_issues(text, tokens):
                 for x in words[max(0, i - 4):i]) and \
                 nxt in ("class", "school", "college",
                         "university", "this", "that",
-                        "the", "your", "our", "my"):
+                        "the", "your", "our", "my") \
+                and not any(
+                    x.lower() in ("unit", "room",
+                                  "cabin", "section")
+                    for x in words[i+1:i+6]):
             _one45i("to", "admit someone to a school হয়।")
         elif lw == "the" and lp == "in" and \
                 nxt == "class" and nxt2 in (
@@ -54792,6 +54799,136 @@ def _teaching_23z_issues(text, tokens):
                          "happy নয়।")
         elif lang == "bn" and i and any(
                 (_x, _y) in _bn_pairs51l
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
+    # --- round 51m newspaper/media cycle17: lost
+    # control over->of (has control over stays);
+    # speedy truck->speeding (speedy recovery stays);
+    # collided head on->head-on; according to
+    # source,->sources (a source stays); over speed
+    # ->overspeeding (over the speed limit stays);
+    # told to the journalists/me drop to (was told
+    # to leave stays); like a wild fire->wildfire;
+    # above danger level->above the danger level;
+    # sentence-initial Condition of the injured is
+    # ->The condition; bn dup শিরোনাম-হেডলাইন.
+    # FP fix above: admitted in the intensive care
+    # unit/room stays (admitted in the hospital
+    # still caught).
+    _bn_pairs51m = set()
+    for _a, _b in (("শিরোনাম", "হেডলাইন"),):
+        _bn_pairs51m.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51m.add((_norm_bn(_b), _norm_bn(_a)))
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw in ("lost", "lose", "loses",
+                      "losing") and nx == "control" \
+                    and nx2 == "over":
+                _flag46t(i+2, "of",
+                         "Lost control of হয়; "
+                         "control over নয়।")
+            elif lw == "speedy" and nx in (
+                    "truck", "bus", "car", "vehicle",
+                    "motorcycle", "train", "boat",
+                    "launch", "pickup", "van"):
+                _flag46t(i, "speeding",
+                         "Speeding truck হয়; "
+                         "speedy truck নয়।")
+            elif lw == "head" and nx == "on" \
+                    and "-" not in text[
+                        tokens[i][2]:tokens[i+1][1]] \
+                    and (
+                    pv in ("collided", "crashed",
+                           "collision", "crash")
+                    or nx2 in ("collision", "crash",
+                               "with")):
+                _flag46t(i, "head-on",
+                         "Head-on collision হয়; "
+                         "head on নয়।")
+                _flag46t(i+1, "",
+                         "Head-on collision হয়; "
+                         "head on নয়।")
+            elif lw == "according" and nx == "to" \
+                    and nx2 == "source" and (
+                    nx3 in ("", "was", "said",
+                            "told", "reported",
+                            "the", "this", "it",
+                            "he", "she", "they")
+                    or (i+2 < len(tokens) and text[
+                        tokens[i+2][2]:
+                        tokens[i+2][2]+1] in ",.;")):
+                _flag46t(i+2, "sources",
+                         "According to sources হয়; "
+                         "source নয়।")
+            elif lw == "over" and nx == "speed" \
+                    and nx2 not in ("limit", "limits"):
+                _flag46t(i, "",
+                         "Overspeeding হয়; "
+                         "over speed নয়।")
+                _flag46t(i+1, "overspeeding",
+                         "Overspeeding হয়; "
+                         "over speed নয়।")
+            elif lw == "told" and nx == "to" \
+                    and pv not in ("was", "were",
+                                   "been", "be",
+                                   "is", "are") and (
+                    nx2 in ("me", "us", "him",
+                            "her", "them", "you")
+                    or (nx2 in ("the", "a", "an")
+                        and nx3 in (
+                            "journalists",
+                            "journalist",
+                            "reporters",
+                            "reporter", "police",
+                            "students", "crowd",
+                            "audience", "people",
+                            "workers", "officials",
+                            "media", "man",
+                            "woman"))):
+                _flag46t(i+1, "",
+                         "Told the journalists হয়; "
+                         "told to নয়।")
+            elif lw == "wild" and pv == "a" \
+                    and nx == "fire" and i >= 2 \
+                    and _lw[i-2] == "like":
+                _flag46t(i, "wildfire",
+                         "Like wildfire হয়; "
+                         "wild fire নয়।")
+                _flag46t(i+1, "",
+                         "Like wildfire হয়; "
+                         "wild fire নয়।")
+            elif lw in ("above", "below") \
+                    and nx == "danger" \
+                    and nx2 == "level":
+                _flag46t(i+1, "the danger",
+                         "Above the danger level "
+                         "হয়।")
+            elif lw == "condition" and nx == "of" \
+                    and nx2 == "the" and (
+                    i == 0 or text[:st].rstrip()[-1:]
+                    in ".!?\n") and not any(
+                        x in ("the", "a", "an",
+                              "his", "her", "their")
+                        for x in _lw[max(0, i-3):i]) \
+                    and any(x in ("is", "are",
+                                   "was", "were")
+                            for x in _lw[i+1:i+7]):
+                _flag46t(i, "The condition"
+                         if w[:1].isupper()
+                         else "the condition",
+                         "The condition of the "
+                         "injured হয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51m
                 for _x in _forms47q(_bnw[i-1])
                 for _y in _forms47q(_bnw[i])):
             _flag46t(i, "",
