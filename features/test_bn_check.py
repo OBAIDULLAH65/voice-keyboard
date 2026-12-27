@@ -36015,3 +36015,51 @@ def test_round52t_small_joins():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52u_factory_cycle19():
+    c = get_checker()
+    try:
+        for bad in (
+                "মাতৃত্ব কালীন ছুটি দেওয়া হবে।",
+                "কর্ম ঘণ্টা আট ঘণ্টা।",
+                "ওভার টাইম করতে হবে।",
+                "Workers are advised not to smoking inside.",
+                "Please do not smoking here.",
+                "The buyer will visit factory tomorrow.",
+                "All workers should be present in time.",
+                "Late comers will not be allowed.",
+                # fresh holdout variants
+                "পিতৃত্ব কালীন ছুটি পেয়েছেন।",
+                "ওভার টাইমের টাকা পেয়েছি।",
+                "কর্ম ঘণ্টার হিসাব রাখা হয়।",
+                "Workers are requested not to entering the floor.",
+                "He was advised not to going there.",
+                "We will visit office tomorrow.",
+                "Late comers must report to the office."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "ওভার টাইম করতে হবে।")
+            for s in i.suggestions]
+        assert "ওভারটাইম" in sugs, sugs
+        for good in (
+                "মাতৃত্বকালীন ছুটি দেওয়া হবে।",
+                "কর্মঘণ্টা আট ঘণ্টা।",
+                "ওভারটাইম করতে হবে।",
+                "ওভারটাইমের টাকা পেয়েছি।",
+                "হাজিরা বোনাস দেওয়া হবে।",
+                "ঈদ বোনাস পেয়েছি।",
+                "নিয়োগ বিজ্ঞপ্তি প্রকাশ করা হয়েছে।",
+                "কারখানা কর্তৃপক্ষ জানিয়েছে।",
+                "Workers are advised not to smoke inside.",
+                "He was advised not to go there.",
+                "The buyer will visit the factory tomorrow.",
+                "We will visit Dhaka tomorrow.",
+                "Workers should be present on time.",
+                "Please arrive in time for the meeting.",
+                "He came in time to catch the train.",
+                "Latecomers will not be allowed to enter."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -57252,6 +57252,79 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          _j52t + " একসঙ্গে হয়।")
 
+    # --- round 52u factory/textile cycle19
+    # big-writing: bn split joins মাতৃত্ব/পিতৃত্ব
+    # কালীন, কর্ম ঘণ্টা, ওভার টাইম (+inflected;
+    # হাজিরা বোনাস/ঈদ বোনাস/নিয়োগ বিজ্ঞপ্তি/
+    # কারখানা কর্তৃপক্ষ আলাদাই ঠিক). en: not to +
+    # -ing -> base, do not + -ing -> base;
+    # visit + factory/office -> the factory/office
+    # (visit Dhaka stays); be present in time ->
+    # on time (arrive/come in time stays);
+    # late comers -> latecomers.
+    _base52u = {
+        "smoking": "smoke", "entering": "enter",
+        "going": "go", "using": "use",
+        "wearing": "wear", "running": "run",
+        "sitting": "sit", "standing": "stand",
+        "sleeping": "sleep", "eating": "eat",
+        "drinking": "drink", "playing": "play",
+        "talking": "talk", "leaving": "leave",
+        "coming": "come", "working": "work",
+        "touching": "touch", "opening": "open",
+        "closing": "close", "crossing": "cross"}
+    _join52u = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মাতৃত্ব", "কালীন", "মাতৃত্বকালীন"),
+        ("পিতৃত্ব", "কালীন", "পিতৃত্বকালীন"),
+        ("কর্ম", "ঘণ্টা", "কর্মঘণ্টা"),
+        ("কর্ম", "ঘণ্টার", "কর্মঘণ্টার"),
+        ("ওভার", "টাইম", "ওভারটাইম"),
+        ("ওভার", "টাইমে", "ওভারটাইমে"),
+        ("ওভার", "টাইমের", "ওভারটাইমের"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and i >= 1:
+            if i >= 2 and _lw[i] in _base52u and \
+                    _lw[i-1] == "to" and \
+                    _lw[i-2] == "not":
+                _flag46t(i, _base52u[_lw[i]],
+                         "Not to + মূল verb হয়।")
+            elif i >= 2 and _lw[i] in _base52u and \
+                    _lw[i-1] == "not" and \
+                    _lw[i-2] in ("do", "does"):
+                _flag46t(i, _base52u[_lw[i]],
+                         "Do not + মূল verb হয়।")
+            elif i >= 2 and _lw[i] in ("factory", "office") \
+                    and _lw[i-1] in (
+                        "visit", "visits", "visited",
+                        "visiting"):
+                _flag46t(i, "the " + _lw[i],
+                         "Visit the " + _lw[i] +
+                         " হয়।")
+            elif i >= 2 and _lw[i] == "time" and \
+                    _lw[i-1] == "in" and \
+                    _lw[i-2] == "present":
+                _flag46t(i-1, "on",
+                         "Present on time হয়।")
+            elif _lw[i] == "comers" and \
+                    _lw[i-1] == "late":
+                _flag46t(i-1, "latecomers",
+                         "Latecomers একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "Latecomers একসঙ্গে হয়।")
+        elif lang == "bn" and i:
+            _j52u = _join52u.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j52u:
+                _st52u = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st52u]
+                _flag46t(i-1, _j52u,
+                         _j52u + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j52u + " একসঙ্গে হয়।")
+
     return issues
 
 
