@@ -62160,6 +62160,86 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _do55c[_lw[i]],
                          "make a/an " + _nx55c[1] +
                          " হয়; do নয়।")
+    # --- round 55d factory/textile cycle22 big-writing.
+    # bn split joins বেতনভাতা, ক্রয়াদেশ, চালানপত্র
+    # (+inflected; বেতন দেওয়া, ক্রয় করা, চালান সঙ্গে
+    # আলাদা ঠিক).
+    # en make overtime -> do, make a night/day shift
+    # -> work, do a shipment/delivery -> make,
+    # make wages/salary -> pay (overtime list, shift
+    # plan, delivery check, wages sheet ঠিক).
+    _join55d = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("বেতন", "ভাতা", "বেতনভাতা"),
+        ("বেতন", "ভাতার", "বেতনভাতার"),
+        ("বেতন", "ভাতায়", "বেতনভাতায়"),
+        ("ক্রয়", "আদেশ", "ক্রয়াদেশ"),
+        ("ক্রয়", "আদেশে", "ক্রয়াদেশে"),
+        ("ক্রয়", "আদেশের", "ক্রয়াদেশের"),
+        ("চালান", "পত্র", "চালানপত্র"),
+        ("চালান", "পত্রে", "চালানপত্রে"),
+        ("চালান", "পত্রের", "চালানপত্রের"),
+        )}
+    _make55d = {"make": "do", "makes": "does",
+                "made": "did", "making": "doing"}
+    _do55d = {"do": "make", "does": "makes",
+              "did": "made", "doing": "making"}
+    _pay55d = {"make": "pay", "makes": "pays",
+               "made": "paid", "making": "paying"}
+    _work55d = {"make": "work", "makes": "works",
+                "made": "worked", "making": "working"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55d = _join55d.get((_bnw[i-1], _bnw[i]))
+            if _j55d:
+                _st55d = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55d]
+                _flag46t(i-1, _j55d,
+                         _j55d + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55d + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55d = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if not _nx55d:
+                continue
+            _after55d = (len(_nx55d) <= 1 or
+                         _nx55d[1] in _keep55c)
+            if _lw[i] in _make55d and \
+                    _nx55d[0] == "overtime" and \
+                    _after55d:
+                _flag46t(i, _make55d[_lw[i]],
+                         "do overtime হয়; "
+                         "make overtime নয়।")
+            elif _lw[i] in _pay55d and \
+                    _nx55d[0] in ("wages", "salary") and \
+                    _after55d:
+                _flag46t(i, _pay55d[_lw[i]],
+                         "pay " + _nx55d[0] +
+                         " হয়; make নয়।")
+            elif len(_nx55d) >= 2 and \
+                    _nx55d[0] in ("a", "an") and \
+                    (len(_nx55d) <= 2 or
+                     _nx55d[2] in _keep55c) and \
+                    _lw[i] in _do55d and \
+                    _nx55d[1] in ("shipment",
+                                  "delivery"):
+                _flag46t(i, _do55d[_lw[i]],
+                         "make a " + _nx55d[1] +
+                         " হয়; do নয়।")
+            elif len(_nx55d) >= 3 and \
+                    _nx55d[0] in ("a", "an") and \
+                    _nx55d[1] in ("night", "day",
+                                   "morning",
+                                   "evening") and \
+                    _nx55d[2] == "shift" and \
+                    (len(_nx55d) <= 3 or
+                     _nx55d[3] in _keep55c) and \
+                    _lw[i] in _work55d:
+                _flag46t(i, _work55d[_lw[i]],
+                         "work a " + _nx55d[1] +
+                         " shift হয়; make নয়।")
 
     return issues
 
