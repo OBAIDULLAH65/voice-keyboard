@@ -34454,3 +34454,45 @@ def test_round51p_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51q_legal_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "She was exonerated from all charges.",
+                "A fine was imposed against him.",
+                "The penalty was imposed against "
+                "the company.",
+                "The court imposed a fine against "
+                "the accused.",
+                "He acted in violation to the "
+                "court order.",
+                "This is in violation to that rule.",
+                "A legal notice was sent against "
+                "the tenant.",
+                "The letter was sent against him "
+                "by the lawyer.",
+                "He sent a notice against his "
+                "neighbour.",
+                "উকিল-লইয়ার সাহেব এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "She was exonerated of all charges.",
+                "A fine was imposed on him.",
+                "Sanctions were imposed against "
+                "the country.",
+                "He acted in violation of the "
+                "court order.",
+                "A legal notice was sent to the "
+                "tenant.",
+                "Troops were sent against the enemy.",
+                "He sent a notice to his neighbour.",
+                "উকিল সাহেব এসেছেন।",
+                "লইয়ার সাহেব এসেছেন।",
+                "He was discharged from the hospital.",
+                "She was released from jail on bail."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
