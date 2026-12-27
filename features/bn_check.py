@@ -60549,6 +60549,73 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54g}
     issues[:] = [x for x in issues
                  if x.start not in _okst54g]
+    # --- round 54h small.
+    # bn split joins বই/খাতা/আসবাব/ওষুধ/হিসাব+পত্র,
+    # জামা+কাপড়, যন্ত্র+পাতি (+inflected; বই পড়ো,
+    # কাপড় ধোও আলাদা ঠিক).
+    # en be + suppose to -> supposed to; pronoun/be +
+    # use to -> used to (Did he use to ঠিক).
+    _join54h = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("বই", "পত্র", "বইপত্র"),
+        ("বই", "পত্রগুলো", "বইপত্রগুলো"),
+        ("বই", "পত্রের", "বইপত্রের"),
+        ("খাতা", "পত্র", "খাতাপত্র"),
+        ("খাতা", "পত্রগুলো", "খাতাপত্রগুলো"),
+        ("জামা", "কাপড়", "জামাকাপড়"),
+        ("জামা", "কাপড়গুলো", "জামাকাপড়গুলো"),
+        ("জামা", "কাপড়ের", "জামাকাপড়ের"),
+        ("আসবাব", "পত্র", "আসবাবপত্র"),
+        ("আসবাব", "পত্রের", "আসবাবপত্রের"),
+        ("আসবাব", "পত্রগুলো", "আসবাবপত্রগুলো"),
+        ("যন্ত্র", "পাতি", "যন্ত্রপাতি"),
+        ("যন্ত্র", "পাতিগুলো", "যন্ত্রপাতিগুলো"),
+        ("যন্ত্র", "পাতির", "যন্ত্রপাতির"),
+        ("ওষুধ", "পত্র", "ওষুধপত্র"),
+        ("হিসাব", "পত্র", "হিসাবপত্র"),
+        ("হিসাব", "পত্রের", "হিসাবপত্রের"),
+        )}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54h = _join54h.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54h:
+                _st54h = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54h]
+                _flag46t(i-1, _j54h,
+                         _j54h + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54h + " একসঙ্গে হয়।")
+        elif lang == "en" and i and \
+                i + 1 < len(tokens) and \
+                _lw[i+1] == "to" and \
+                _lw[i] == "suppose" and \
+                _lw[i-1] in ("is", "are", "was", "were",
+                             "am", "be", "been"):
+            _flag46t(i, "supposed",
+                     "suppose to নয়, supposed to হয়।")
+        elif lang == "en" and i and \
+                i + 1 < len(tokens) and \
+                _lw[i+1] == "to" and \
+                _lw[i] == "use" and \
+                _lw[i-1] in ("i", "he", "she", "they",
+                             "we", "you", "is", "are",
+                             "was", "were", "am") and \
+                not (i >= 2 and _lw[i-2] in
+                     ("did", "do", "does")):
+            _st54h = {tokens[i][1], tokens[i+1][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st54h]
+            _flag46t(i, "used",
+                     "use to নয়, used to হয়।")
+    _ok54h = {_norm_bn(x) for x in ("বইপত্র", "বইপত্রগুলো", "বইপত্রের", "খাতাপত্র", "খাতাপত্রগুলো", "জামাকাপড়", "জামাকাপড়গুলো", "জামাকাপড়ের", "আসবাবপত্র", "আসবাবপত্রের", "আসবাবপত্রগুলো", "যন্ত্রপাতি", "যন্ত্রপাতিগুলো", "যন্ত্রপাতির", "ওষুধপত্র", "হিসাবপত্র", "হিসাবপত্রের")}
+    _okst54h = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54h}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54h]
 
     return issues
 
