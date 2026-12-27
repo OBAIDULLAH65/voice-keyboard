@@ -38321,3 +38321,56 @@ def test_round54b_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54c_personal_cycle20():
+    c = get_checker()
+    try:
+        for bad in (
+                "প্রিয় জন আমার বন্ধু।",
+                "প্রিয় জনের চিঠি এসেছে।",
+                "প্রিয় জনকে জানালাম।",
+                "আপন জন কাছে থাকে।",
+                "আপন জনের কাছে গেলাম।",
+                "আপন জনকে জানালাম।",
+                "শুভ কামনা রইল।",
+                "শুভ কামনায় ভরে উঠুক।",
+                "শুভেচ্ছা পত্র পাঠালাম।",
+                "শুভেচ্ছা পত্রটি পাঠালাম।",
+                "স্নেহ ভাজন ছোট ভাই।",
+                "স্নেহ ভাজনকে লিখলাম।",
+                "প্রীতি ভাজন বন্ধু।",
+                "শ্রদ্ধা ভাজন শিক্ষক।",
+                "শ্রদ্ধা ভাজনের কাছে গেলাম।",
+                "Happy birthday for you.",
+                "Happy anniversary for you.",
+                "Merry Christmas for you all."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "প্রিয় জন আমার বন্ধু।")
+                for s in i.suggestions]
+        assert "প্রিয়জন" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Happy birthday for you.")
+                for s in i.suggestions]
+        assert "to" in sugs, sugs
+        for good in (
+                "প্রিয়জন আমার বন্ধু।",
+                "প্রিয়জনকে জানালাম।",
+                "আপনজন কাছে থাকে।",
+                "আপনজনের কাছে গেলাম।",
+                "শুভকামনা রইল।",
+                "শুভেচ্ছাপত্র পাঠালাম।",
+                "স্নেহভাজন ছোট ভাই।",
+                "প্রীতিভাজন বন্ধু।",
+                "শ্রদ্ধাভাজন শিক্ষক।",
+                "শুভ জন্মদিন তোমাকে।",
+                "প্রিয় বন্ধু, কেমন আছো?",
+                "দাওয়াতপত্র পাঠানো হয়েছে।",
+                "Happy birthday to you.",
+                "Best wishes for you.",
+                "Best wishes for your birthday."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
