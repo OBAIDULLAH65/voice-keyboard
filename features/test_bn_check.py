@@ -37916,3 +37916,78 @@ def test_round53u_newspaper_media_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53v_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "বিমান বন্দরে নামলাম।",
+                "বিমান বন্দরের গেট বড়।",
+                "রেল পথে গেলাম।",
+                "রেল পথের ধারে বাড়ি।",
+                "রেল গাড়ি এলো।",
+                "মহা সড়কে যানজট।",
+                "মহা সড়কের পাশে দোকান।",
+                "রাজ পথ বড়।",
+                "ফুট পাতে হাঁটলাম।",
+                "ফুট পাতের দোকান।",
+                "মোটর গাড়ি চলছে।",
+                "মাল গাড়ি এলো।",
+                "জল যান চলছে।",
+                "নৌ পথে গেলাম।",
+                "স্থল পথে এলাম।",
+                "আকাশ পথে উড়লাম।",
+                "যাত্রী বাহী বাস এলো।",
+                "পণ্য বাহী ট্রাক এলো।",
+                "Please dropoff the parcel here.",
+                "We will warmup before the match.",
+                "They cooldown after running.",
+                "Dust will buildup quickly.",
+                "He will situp straight.",
+                "She can pushup ten times.",
+                "He will signup today.",
+                "They will breakout soon.",
+                "He will breakdown crying.",
+                "Please warmup now.",
+                "We will cooldown later."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "বিমান বন্দরে নামলাম।")
+            for s in i.suggestions]
+        assert "বিমানবন্দরে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Please dropoff the parcel.")
+            for s in i.suggestions]
+        assert "drop off" in sugs, sugs
+        for good in (
+                "বিমানবন্দরে নামলাম।",
+                "বিমানবন্দরের গেট বড়।",
+                "রেলপথে গেলাম।",
+                "রেলগাড়ি এলো।",
+                "মহাসড়কে যানজট।",
+                "রাজপথ বড়।",
+                "ফুটপাতে হাঁটলাম।",
+                "মোটরগাড়ি চলছে।",
+                "মালগাড়ি এলো।",
+                "জলযান চলছে।",
+                "নৌপথে গেলাম।",
+                "স্থলপথে এলাম।",
+                "আকাশপথে উড়লাম।",
+                "যাত্রীবাহী বাস এলো।",
+                "পণ্যবাহী ট্রাক এলো।",
+                "রেল স্টেশনে গেলাম।",
+                "বাস স্ট্যান্ডে দাঁড়ালাম।",
+                "The dropoff point is here.",
+                "The warmup was short.",
+                "The cooldown period ended.",
+                "The buildup was slow.",
+                "He did a situp.",
+                "She did a pushup.",
+                "The signup form is ready.",
+                "Please drop off the parcel.",
+                "We will warm up first."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

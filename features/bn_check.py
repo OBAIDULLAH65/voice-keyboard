@@ -34587,6 +34587,16 @@ class BnEnChecker:
                              and x.word.endswith(
                                  ("ছেন", "লেন",
                                   "বেন", "ছিলেন")))]
+        # Round 53v: …বাহী + vehicle noun (যাত্রীবাহী
+        # বাস, পণ্যবাহী ট্রাক) is correct attributive
+        # use; বাস here is the vehicle, not a verb.
+        issues[:] = [x for x in issues
+                     if not (_prev53u.get(
+                                 x.start, "")
+                             .endswith("বাহী")
+                             and x.word in
+                             ("বাস", "ট্রাক", "জাহাজ",
+                              "নৌকা", "গাড়ি", "যান"))]
         # Orthographically impossible forms the suffix heuristic
         # used to wave through (একসঙ্গেে, তোমার, অামি, শক্;
         # English triple letters graciouss/brasss). Direct-known
@@ -59613,6 +59623,101 @@ def _teaching_23z_issues(text, tokens):
                     _lw[i+2] in _newsnoun53u:
                 issues[:] = [x for x in issues
                              if x.start != st]
+
+    # --- round 53v small.
+    # bn transport split joins বিমানবন্দর, রেলপথ,
+    # রেলগাড়ি, মহাসড়ক, রাজপথ, ফুটপাত, মোটরগাড়ি,
+    # মালগাড়ি, জলযান, নৌপথ, স্থলপথ, আকাশপথ,
+    # যাত্রীবাহী, পণ্যবাহী (+inflected; রেল স্টেশন,
+    # বাস স্ট্যান্ড আলাদা ঠিক).
+    # en fused verb dropoff/warmup/cooldown/buildup/
+    # situp/pushup + signup/breakout/breakdown in
+    # verb-prev context split (noun uses stay:
+    # warmup was, a situp, dropoff point).
+    _join53v = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("বিমান", "বন্দর", "বিমানবন্দর"),
+        ("বিমান", "বন্দরে", "বিমানবন্দরে"),
+        ("বিমান", "বন্দরের", "বিমানবন্দরের"),
+        ("রেল", "পথ", "রেলপথ"),
+        ("রেল", "পথে", "রেলপথে"),
+        ("রেল", "পথের", "রেলপথের"),
+        ("রেল", "গাড়ি", "রেলগাড়ি"),
+        ("রেল", "গাড়িতে", "রেলগাড়িতে"),
+        ("রেল", "গাড়ির", "রেলগাড়ির"),
+        ("মহা", "সড়ক", "মহাসড়ক"),
+        ("মহা", "সড়কে", "মহাসড়কে"),
+        ("মহা", "সড়কের", "মহাসড়কের"),
+        ("রাজ", "পথ", "রাজপথ"),
+        ("রাজ", "পথে", "রাজপথে"),
+        ("ফুট", "পাত", "ফুটপাত"),
+        ("ফুট", "পাতে", "ফুটপাতে"),
+        ("ফুট", "পাতের", "ফুটপাতের"),
+        ("মোটর", "গাড়ি", "মোটরগাড়ি"),
+        ("মোটর", "গাড়িতে", "মোটরগাড়িতে"),
+        ("মোটর", "গাড়ির", "মোটরগাড়ির"),
+        ("মাল", "গাড়ি", "মালগাড়ি"),
+        ("মাল", "গাড়িতে", "মালগাড়িতে"),
+        ("জল", "যান", "জলযান"),
+        ("জল", "যানে", "জলযানে"),
+        ("নৌ", "পথ", "নৌপথ"),
+        ("নৌ", "পথে", "নৌপথে"),
+        ("স্থল", "পথ", "স্থলপথ"),
+        ("স্থল", "পথে", "স্থলপথে"),
+        ("আকাশ", "পথ", "আকাশপথ"),
+        ("আকাশ", "পথে", "আকাশপথে"),
+        ("যাত্রী", "বাহী", "যাত্রীবাহী"),
+        ("পণ্য", "বাহী", "পণ্যবাহী"),)}
+    _split53v = {"dropoff": "drop off",
+                 "warmup": "warm up",
+                 "cooldown": "cool down",
+                 "buildup": "build up",
+                 "situp": "sit up",
+                 "pushup": "push up",
+                 "signup": "sign up",
+                 "breakout": "break out",
+                 "breakdown": "break down"}
+    _verbprev53v = {"please", "will", "must",
+                    "can", "should", "shall",
+                    "would", "to", "they",
+                    "we", "he", "she"}
+    _nounnext53v = {"point", "was", "is",
+                    "period", "page", "form",
+                    "rate", "artist"}
+    _nounprev53v = {"a", "an", "the", "this",
+                    "that", "my", "your", "his",
+                    "her", "their", "our"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53v = _join53v.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53v:
+                _st53v = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53v]
+                _flag46t(i-1, _j53v,
+                         _j53v + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53v + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] in _split53v:
+            _nx53v = (_lw[i+1]
+                      if i + 1 < len(tokens)
+                      else "")
+            _pv53v = _lw[i-1] if i else ""
+            if _nx53v in _nounnext53v or \
+                    _pv53v in _nounprev53v:
+                issues[:] = [x for x in issues
+                             if x.start != st]
+            elif _pv53v in _verbprev53v:
+                _s53v = _split53v[_lw[i]]
+                if w[:1].isupper():
+                    _s53v = _s53v.capitalize()
+                issues[:] = [x for x in issues
+                             if x.start != st]
+                _flag46t(i, _s53v,
+                         _s53v + " হয়।")
 
     return issues
 
