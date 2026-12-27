@@ -57846,6 +57846,114 @@ def _teaching_23z_issues(text, tokens):
                          "According to the "
                          "report হয়।")
 
+    # --- round 53b small
+    # bn split joins সর্ব সাধারণ/শেষ/প্রথম/
+    # ক্ষণ/দিকে/মোট, সহ পাঠী/কর্মী/যাত্রী/
+    # সভাপতি/মর্মিতা, প্রতি নিয়ত/হিংসা/
+    # বাদ/রোধ (+inflected; প্রতি বছর/মাসে,
+    # সহ কর্মকর্তা আলাদাই ঠিক). en split
+    # joins in the mean time -> meantime
+    # (Greenwich mean time stays), mean
+    # while -> meanwhile, never the less
+    # -> nevertheless, all most + everyone/
+    # everything/always/never -> almost,
+    # some how -> somehow (any way you
+    # like stays).
+    _join53b = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সর্ব", "সাধারণ", "সর্বসাধারণ"),
+        ("সর্ব", "সাধারণের", "সর্বসাধারণের"),
+        ("সর্ব", "শেষ", "সর্বশেষ"),
+        ("সর্ব", "শেষে", "সর্বশেষে"),
+        ("সর্ব", "প্রথম", "সর্বপ্রথম"),
+        ("সর্ব", "ক্ষণ", "সর্বক্ষণ"),
+        ("সর্ব", "দিকে", "সর্বদিকে"),
+        ("সর্ব", "মোট", "সর্বমোট"),
+        ("সহ", "পাঠী", "সহপাঠী"),
+        ("সহ", "পাঠীরা", "সহপাঠীরা"),
+        ("সহ", "কর্মী", "সহকর্মী"),
+        ("সহ", "কর্মীরা", "সহকর্মীরা"),
+        ("সহ", "যাত্রী", "সহযাত্রী"),
+        ("সহ", "সভাপতি", "সহসভাপতি"),
+        ("সহ", "মর্মিতা", "সহমর্মিতা"),
+        ("প্রতি", "নিয়ত", "প্রতিনিয়ত"),
+        ("প্রতি", "হিংসা", "প্রতিহিংসা"),
+        ("প্রতি", "বাদ", "প্রতিবাদ"),
+        ("প্রতি", "রোধ", "প্রতিরোধ"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53b = _join53b.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53b:
+                _st53b = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53b]
+                _flag46t(i-1, _j53b,
+                         _j53b + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53b + " একসঙ্গে হয়।")
+        elif lang == "en" and i:
+            if _lw[i] == "time" and \
+                    _lw[i-1] == "mean" and \
+                    i >= 3 and _lw[i-2] == "the" \
+                    and _lw[i-3] == "in":
+                _flag46t(i-1, "meantime",
+                         "In the meantime হয়।")
+                _flag46t(i, "",
+                         "In the meantime হয়।")
+            elif _lw[i] == "while" and \
+                    _lw[i-1] == "mean":
+                _cap53b = tokens[i-1][0][:1] \
+                    .isupper()
+                _flag46t(i-1,
+                         "Meanwhile"
+                         if _cap53b else
+                         "meanwhile",
+                         "Meanwhile একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "Meanwhile একসঙ্গে হয়।")
+            elif _lw[i] == "less" and i >= 2 \
+                    and _lw[i-1] == "the" \
+                    and _lw[i-2] == "never":
+                _cap53b = tokens[i-2][0][:1] \
+                    .isupper()
+                _flag46t(i-2,
+                         "Nevertheless"
+                         if _cap53b else
+                         "nevertheless",
+                         "Nevertheless একসঙ্গে হয়।")
+                _flag46t(i-1, "",
+                         "Nevertheless একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "Nevertheless একসঙ্গে হয়।")
+            elif _lw[i] == "most" and \
+                    _lw[i-1] == "all" and \
+                    i + 1 < len(tokens) and \
+                    _lw[i+1] in (
+                        "everyone", "everybody",
+                        "everything", "always",
+                        "never", "nobody",
+                        "daily", "certainly"):
+                _cap53b = tokens[i-1][0][:1] \
+                    .isupper()
+                _flag46t(i-1,
+                         "Almost"
+                         if _cap53b else "almost",
+                         "Almost একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "Almost একসঙ্গে হয়।")
+            elif _lw[i] == "how" and \
+                    _lw[i-1] == "some":
+                _cap53b = tokens[i-1][0][:1] \
+                    .isupper()
+                _flag46t(i-1,
+                         "Somehow"
+                         if _cap53b else "somehow",
+                         "Somehow একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "Somehow একসঙ্গে হয়।")
+
     return issues
 
 

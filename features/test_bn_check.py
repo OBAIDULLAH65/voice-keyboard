@@ -36446,3 +36446,66 @@ def test_round53a_newspaper_cycle19():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "সর্ব সাধারণের জন্য।",
+                "সর্ব শেষ খবর।",
+                "সর্ব শেষে বললেন।",
+                "সর্ব প্রথম তিনি এলেন।",
+                "সর্ব ক্ষণ মনে পড়ে।",
+                "সর্ব দিকে ছড়িয়ে আছে।",
+                "সর্ব মোট কত?",
+                "সহ পাঠী এসেছে।",
+                "সহ পাঠীরা এল।",
+                "সহ কর্মী বললেন।",
+                "সহ কর্মীরা এলেন।",
+                "সহ যাত্রী ঘুমাচ্ছেন।",
+                "সহ সভাপতি বললেন।",
+                "সহ মর্মিতা জানাই।",
+                "প্রতি নিয়ত ঘটে।",
+                "প্রতি হিংসা ভালো নয়।",
+                "প্রতি বাদ জানাই।",
+                "প্রতি রোধ করো।",
+                "In the mean time, wait.",
+                "Mean while he slept.",
+                "Never the less he came.",
+                "All most everyone came.",
+                "All most always late.",
+                "Some how he managed."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "সহ কর্মী বললেন।")
+            for s in i.suggestions]
+        assert "সহকর্মী" in sugs, sugs
+        for good in (
+                "সর্বসাধারণের জন্য।",
+                "সর্বশেষ খবর।",
+                "সর্বপ্রথম তিনি এলেন।",
+                "সর্বক্ষণ মনে পড়ে।",
+                "সর্বদিকে ছড়িয়ে আছে।",
+                "সর্বমোট কত?",
+                "সহপাঠী এসেছে।",
+                "সহকর্মীরা এলেন।",
+                "সহযাত্রী ঘুমাচ্ছেন।",
+                "সহসভাপতি বললেন।",
+                "সহমর্মিতা জানাই।",
+                "প্রতিনিয়ত ঘটে।",
+                "প্রতিহিংসা ভালো নয়।",
+                "প্রতিবাদ জানাই।",
+                "প্রতিরোধ করো।",
+                "প্রতি মাসে বেতন পাই।",
+                "In the meantime, wait.",
+                "Meanwhile he slept.",
+                "Nevertheless he came.",
+                "Almost everyone came.",
+                "Somehow he managed.",
+                "Any way you like.",
+                "Greenwich mean time is used."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
