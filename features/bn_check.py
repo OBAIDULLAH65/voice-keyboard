@@ -17545,8 +17545,18 @@ def _rule_issues(text: str, tokens, strict: bool,
                                      "en", [_cap(fix)]))
         if low in ("make", "made") and nlow == "a":
             after = tokens[idx + 2] if idx + 2 < len(tokens) else None
+            _after54n = [t[0].lower() for t in
+                         tokens[idx + 3:idx + 7]]
             if after is not None and after[0].lower() in (
-                    "photo", "picture"):
+                    "photo", "picture") and not (
+                    after[0].lower() == "picture" and (
+                        (_after54n and _after54n[0] in (
+                            "frame", "book", "album",
+                            "gallery", "story", "card"))
+                        or _after54n[:3] == ["in", "your",
+                                             "mind"]
+                        or _after54n[:4] == ["of", "it",
+                                             "in", "your"])):
                 fix = "took" if low == "made" else "take"
                 issues.append(_issue(start, end, w, "collocation",
                                      "en", [_cap(fix)],
@@ -60962,6 +60972,91 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54m}
     issues[:] = [x for x in issues
                  if x.start not in _okst54m]
+
+    # --- round 54n small.
+    # bn split joins গলাব্যথা, কানব্যথা, চোখব্যথা,
+    # ঘাড়ব্যথা, পিঠব্যথা + ব্যথার/ব্যথাটা inflected
+    # for 53t body parts (মাথা ঘুরছে, ব্যথা নেই ঠিক).
+    # en make a question -> ask (make a question
+    # paper ঠিক); FP fix made a picture frame/book,
+    # make a picture in your mind (old make->take
+    # picture rule over-flagged).
+    _join54n = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("গলা", "ব্যথা", "গলাব্যথা"),
+        ("গলা", "ব্যথায়", "গলাব্যথায়"),
+        ("গলা", "ব্যথার", "গলাব্যথার"),
+        ("কান", "ব্যথা", "কানব্যথা"),
+        ("কান", "ব্যথায়", "কানব্যথায়"),
+        ("চোখ", "ব্যথা", "চোখব্যথা"),
+        ("চোখ", "ব্যথায়", "চোখব্যথায়"),
+        ("ঘাড়", "ব্যথা", "ঘাড়ব্যথা"),
+        ("ঘাড়", "ব্যথায়", "ঘাড়ব্যথায়"),
+        ("পিঠ", "ব্যথা", "পিঠব্যথা"),
+        ("পিঠ", "ব্যথায়", "পিঠব্যথায়"),
+        ("মাথা", "ব্যথার", "মাথাব্যথার"),
+        ("মাথা", "ব্যথাটা", "মাথাব্যথাটা"),
+        ("পেট", "ব্যথার", "পেটব্যথার"),
+        ("দাঁত", "ব্যথার", "দাঁতব্যথার"),
+        ("বুক", "ব্যথার", "বুকব্যথার"),
+        ("কোমর", "ব্যথার", "কোমরব্যথার"),
+        ("কান", "ব্যথার", "কানব্যথার"),
+        ("চোখ", "ব্যথার", "চোখব্যথার"),
+        ("ঘাড়", "ব্যথার", "ঘাড়ব্যথার"),
+        ("পিঠ", "ব্যথার", "পিঠব্যথার"),
+        ("হাঁটু", "ব্যথার", "হাঁটুব্যথার"),
+        )}
+    _ask54n = {"make": "ask", "makes": "asks",
+               "made": "asked", "making": "asking"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54n = _join54n.get((_bnw[i-1], _bnw[i]))
+            if _j54n:
+                _st54n = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54n]
+                _flag46t(i-1, _j54n,
+                         _j54n + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54n + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx54n = (_lw[i+1]
+                      if i + 1 < len(tokens) else "")
+            _nx254n = (_lw[i+2]
+                       if i + 2 < len(tokens) else "")
+            _nx354n = (_lw[i+3]
+                       if i + 3 < len(tokens) else "")
+            if _lw[i] in _ask54n and _nx54n in (
+                    "a", "an", "the", "one") and \
+                    _nx254n == "question" and \
+                    _nx354n not in ("paper", "set",
+                                    "papers"):
+                _r54n = _ask54n[_lw[i]]
+                if w[:1].isupper():
+                    _r54n = _r54n.capitalize()
+                _flag46t(i, _r54n,
+                         "Ask a question হয়; "
+                         "make নয়।")
+            if _lw[i] in ("make", "makes", "made",
+                          "making") and _nx54n in (
+                    "a", "an", "the") and \
+                    _nx254n == "picture" and (
+                    _nx354n in ("frame", "book",
+                                 "album", "gallery",
+                                 "story", "card")
+                    or _lw[i+3:i+6] == ["in", "your",
+                                        "mind"]
+                    or _lw[i+3:i+7] == ["of", "it",
+                                        "in", "your"]):
+                issues[:] = [x for x in issues
+                             if x.start != st]
+    _ok54n = {_norm_bn(x) for x in ("গলাব্যথা", "গলাব্যথায়", "গলাব্যথার", "কানব্যথা", "কানব্যথায়", "চোখব্যথা", "চোখব্যথায়", "ঘাড়ব্যথা", "ঘাড়ব্যথায়", "পিঠব্যথা", "পিঠব্যথায়", "মাথাব্যথার", "মাথাব্যথাটা", "পেটব্যথার", "দাঁতব্যথার", "বুকব্যথার", "কোমরব্যথার", "কানব্যথার", "চোখব্যথার", "ঘাড়ব্যথার", "পিঠব্যথার", "হাঁটুব্যথার")}
+    _okst54n = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54n}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54n]
+
 
 
     return issues
