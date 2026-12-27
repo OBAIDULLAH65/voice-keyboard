@@ -54559,6 +54559,70 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51j small: famous in singing -> for
+    # (famous in Bangladesh stays); popular in the
+    # students/workers -> with (popular in the city
+    # stays); devoted for -> to; rude/polite for the
+    # customers/everyone -> to (rude for him to say
+    # stays); angry for him/her/them -> with (angry
+    # about the delay stays); bn dup বুক-চেস্ট/
+    # পেট-স্টমাক. Keen to learn is correct, not taught.
+    _bn_pairs51j = set()
+    for _a, _b in (("বুক", "চেস্ট"),
+                   ("পেট", "স্টমাক")):
+        _bn_pairs51j.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51j.add((_norm_bn(_b), _norm_bn(_a)))
+    _people51j = (
+        "students", "workers", "people", "children",
+        "fans", "customers", "teachers", "girls",
+        "boys", "women", "men", "youth", "villagers",
+        "readers", "viewers", "listeners", "players")
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "famous" and nx == "in" \
+                    and nx2.endswith("ing") \
+                    and len(nx2) > 4:
+                _flag46t(i+1, "for",
+                         "Famous for singing হয়; "
+                         "famous in singing নয়।")
+            elif lw == "popular" and nx == "in" \
+                    and nx2 == "the" \
+                    and nx3 in _people51j:
+                _flag46t(i+1, "with",
+                         "Popular with the students "
+                         "হয়; popular in the "
+                         "students নয়।")
+            elif lw == "devoted" and nx == "for":
+                _flag46t(i+1, "to",
+                         "Devoted to হয়; "
+                         "devoted for নয়।")
+            elif lw in ("rude", "polite") \
+                    and nx == "for" and (
+                        nx2 == "the"
+                        or nx2 in ("everyone",
+                                   "everybody",
+                                   "people")):
+                _flag46t(i+1, "to",
+                         lw.capitalize() + " to হয়; "
+                         + lw + " for নয়।")
+            elif lw == "angry" and nx == "for" \
+                    and nx2 in ("him", "her", "them",
+                                "me", "us", "you"):
+                _flag46t(i+1, "with",
+                         "Angry with him হয়; "
+                         "angry for him নয়।")
+        elif lang == "bn" and i and any(
+                (_x, _y) in _bn_pairs51j
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 

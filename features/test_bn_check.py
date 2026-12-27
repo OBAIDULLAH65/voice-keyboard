@@ -34144,3 +34144,39 @@ def test_round51i_business_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51j_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "He is famous in singing.",
+                "She is famous in dancing.",
+                "She is popular in the students.",
+                "He is popular in the workers.",
+                "She is devoted for her family.",
+                "He is devoted for his work.",
+                "She was rude for the customers.",
+                "He is polite for everyone.",
+                "I am angry for him.",
+                "She is angry for them.",
+                "বুক-চেস্ট ব্যথা।",
+                "পেট-স্টমাক ব্যথা।"):
+            assert c.check(bad), bad
+        for good in (
+                "He is famous in Bangladesh.",
+                "She is famous for singing.",
+                "She is popular in the city.",
+                "He is popular with the students.",
+                "She is devoted to her family.",
+                "It was rude for him to say that.",
+                "He is polite to everyone.",
+                "I am angry with him.",
+                "I am angry about the delay.",
+                "She is keen to learn music.",
+                "বুক ব্যথা।",
+                "চেস্ট ব্যথা।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
