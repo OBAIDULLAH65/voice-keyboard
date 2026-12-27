@@ -38263,3 +38263,61 @@ def test_round54a_medical_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54b_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "কৃষি ক্ষেত্রে উন্নতি হয়েছে।",
+                "কৃষি ক্ষেত্রের ফসল ভালো।",
+                "শিল্প কারখানা বন্ধ।",
+                "শিল্প কারখানায় কাজ হয়।",
+                "বাণিজ্য মেলা শুরু।",
+                "বাণিজ্য মেলায় যাব।",
+                "পশু পালন করা হয়।",
+                "পশু পালনে আয় হয়।",
+                "মৎস্য চাষ করা হয়।",
+                "মৎস্য চাষের পুকুর আছে।",
+                "ধান চাষ করা হয়।",
+                "ধান চাষে লাভ হয়।",
+                "সবজি চাষ করা হয়।",
+                "সবজি চাষের জমি আছে।",
+                "ফল বাগান আছে।",
+                "ফল বাগানে আম আছে।",
+                "মাছ চাষ করা হয়।",
+                "মাছ চাষের পুকুর আছে।",
+                "He will workout today.",
+                "We can hangout tomorrow.",
+                "Please checkin now.",
+                "She should wakeup early.",
+                "They will cleanup the room."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধান চাষ করা হয়।")
+                for s in i.suggestions]
+        assert "ধানচাষ" in sugs, sugs
+        sugs = [s for i in c.check(
+            "He will workout today.")
+                for s in i.suggestions]
+        assert "work out" in sugs, sugs
+        for good in (
+                "কৃষিক্ষেত্রে উন্নতি হয়েছে।",
+                "শিল্পকারখানা বন্ধ।",
+                "বাণিজ্যমেলা শুরু।",
+                "পশুপালন করা হয়।",
+                "মৎস্যচাষ করা হয়।",
+                "ধানচাষ করা হয়।",
+                "সবজিচাষ করা হয়।",
+                "ফলবাগান আছে।",
+                "মাছচাষ করা হয়।",
+                "মুরগির খামার আছে।",
+                "গরুর খামার আছে।",
+                "He will work out today.",
+                "The workout was hard.",
+                "Workout today was hard.",
+                "Please check in now.",
+                "She should wake up early."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
