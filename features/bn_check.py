@@ -50028,7 +50028,9 @@ def _teaching_23z_issues(text, tokens):
                          "Tell lies হয়; "
                          "talk lie নয়।")
             elif lw in _do48x and nx in ("a", "an") \
-                    and nx2 in ("favour", "favor"):
+                    and nx2 in ("favour", "favor") \
+                    and nx3 not in ("list", "card",
+                                    "book", "box"):
                 _flag46t(i, _do48x[lw].capitalize()
                          if w[:1].isupper()
                          else _do48x[lw],
@@ -54220,7 +54222,12 @@ def _teaching_23z_issues(text, tokens):
                      and nx2 == "a" and nx3 in
                      ("favour", "favor"))
                     or (nx == "a" and nx2 in
-                        ("favour", "favor"))):
+                        ("favour", "favor"))) and \
+                    nx3 not in ("list", "card",
+                                "book", "box") and \
+                    (_lw[i+4] if i+4 < len(words)
+                     else "") not in ("list", "card",
+                                      "book", "box"):
                 _flag46t(i, _make50z[lw],
                          "Do me a favour হয়; "
                          "make a favour নয়।")
@@ -61943,6 +61950,57 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i + 1, "in",
                          "believe in God হয়; "
                          "believe to নয়।")
+    # --- round 55a small.
+    # bn split joins সময়সূচি, সময়সীমা, দিনমজুর,
+    # কর্মদিবসে (+inflected; সময় মতো, কাজের দিন,
+    # দিনের বেলা আলাদা ঠিক).
+    # en do a fuss -> make a fuss (fuss-free job,
+    # made a fuss ঠিক).
+    _join55a = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সময়", "সূচি", "সময়সূচি"),
+        ("সময়", "সূচিতে", "সময়সূচিতে"),
+        ("সময়", "সূচির", "সময়সূচির"),
+        ("সময়", "সূচিটি", "সময়সূচিটি"),
+        ("সময়", "সীমা", "সময়সীমা"),
+        ("সময়", "সীমার", "সময়সীমার"),
+        ("সময়", "সীমায়", "সময়সীমায়"),
+        ("কর্ম", "দিবসে", "কর্মদিবসে"),
+        ("দিন", "মজুর", "দিনমজুর"),
+        ("দিন", "মজুরের", "দিনমজুরের"),
+        ("দিন", "মজুররা", "দিনমজুররা"),
+        ("দিন", "মজুরকে", "দিনমজুরকে"),
+        ("দিন", "মজুরদের", "দিনমজুরদের"),
+        )}
+    _do55a = {"do": "make", "does": "makes",
+              "did": "made", "doing": "making"}
+    _keep55a = {"every", "each", "at", "in", "on",
+                "for", "with", "before", "after",
+                "about", "over", "daily", "today",
+                "yesterday", "now", "and", "but",
+                "so", "this", "last", "when",
+                "while", "then", "together"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55a = _join55a.get((_bnw[i-1], _bnw[i]))
+            if _j55a:
+                _st55a = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55a]
+                _flag46t(i-1, _j55a,
+                         _j55a + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55a + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55a = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if _lw[i] in _do55a and _nx55a[:2] in (
+                    ["a", "fuss"], ["the", "fuss"]):
+                if len(_nx55a) <= 2 or \
+                        _nx55a[2] in _keep55a:
+                    _flag46t(i, _do55a[_lw[i]],
+                             "make a fuss হয়; "
+                             "do a fuss নয়।")
 
     return issues
 
