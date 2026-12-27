@@ -36347,3 +36347,102 @@ def test_round52z_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53a_newspaper_cycle19():
+    c = get_checker()
+    try:
+        for bad in (
+                "গণ মাধ্যম শক্তিশালী।",
+                "সংবাদ দাতা এসেছেন।",
+                "সংবাদ কর্মী আহত হয়েছেন।",
+                "উপ শিরোনাম দেওয়া হয়েছে।",
+                "উপ সম্পাদকীয় ছাপা হয়েছে।",
+                "ক্রোড় পত্র প্রকাশিত হয়েছে।",
+                "বিজ্ঞাপন দাতা খুশি।",
+                "জন সংযোগ কর্মকর্তা বললেন।",
+                "গণ যোগাযোগ বিভাগ আছে।",
+                "মত বিনিময় সভা হবে।",
+                "সংবাদ পাঠক খবর পড়লেন।",
+                "ধারা ভাষ্য শুনছি।",
+                "প্রত্যক্ষ দর্শী বললেন।",
+                "আলোক চিত্র তোলা হয়েছে।",
+                "স্থির চিত্র দেখানো হলো।",
+                "চিত্র গ্রাহক এসেছেন।",
+                "বার্তা কক্ষে কাজ চলছে।",
+                "সহ সম্পাদক লিখেছেন।",
+                "পাঠক প্রিয় পত্রিকা।",
+                "পৃষ্ঠ পোষক পাওয়া গেছে।",
+                "পুনঃ প্রচার হবে।",
+                "পুনঃ সম্প্রচার হবে কাল।",
+                "ক্যামেরা ম্যান ছবি তুললেন।",
+                "I read it on the newspaper.",
+                "Stay tune for more.",
+                "He posted it in Facebook.",
+                "Social medias are popular.",
+                "It is in the front page.",
+                "As per the newspaper, he won.",
+                "Turn on notification.",
+                "News paper is on the table.",
+                # fresh holdout variants
+                "গণ মাধ্যমে খবরটি এসেছে।",
+                "সংবাদ কর্মীরা আহত হয়েছেন।",
+                "মত বিনিময়ের পর সিদ্ধান্ত হলো।",
+                "ধারা ভাষ্যে বলা হলো।",
+                "প্রত্যক্ষ দর্শীরা জানালেন।",
+                "আলোক চিত্রী এসেছেন।",
+                "সহ সম্পাদকের লেখা ছাপা হয়েছে।",
+                "পৃষ্ঠ পোষকতায় অনুষ্ঠান হলো।",
+                "Please stay tune with us.",
+                "Uploaded in YouTube yesterday.",
+                "She shared it in WhatsApp.",
+                "The medias reported it.",
+                "Turn off notification.",
+                "As per the report, he won.",
+                "In the back page there is an ad.",
+                "News papers are here.",
+                "The ad was published on the newspaper."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "গণ মাধ্যম শক্তিশালী।")
+            for s in i.suggestions]
+        assert "গণমাধ্যম" in sugs, sugs
+        for good in (
+                "গণমাধ্যম শক্তিশালী।",
+                "সংবাদপত্র পড়ি।",
+                "সংবাদ মাধ্যম বদলেছে।",
+                "সাংবাদিক সম্মেলন হবে।",
+                "প্রেস বিজ্ঞপ্তি দেওয়া হয়েছে।",
+                "প্রধান সম্পাদক লিখেছেন।",
+                "বার্তা সম্পাদক আছেন।",
+                "বিশেষ প্রতিনিধি পাঠানো হয়েছে।",
+                "নিজস্ব প্রতিবেদক জানিয়েছেন।",
+                "খবরের কাগজ পড়ি।",
+                "দৈনিক পত্রিকা কিনলাম।",
+                "সরাসরি সম্প্রচার চলছে।",
+                "সামাজিক মাধ্যমে ছড়িয়েছে।",
+                "মতামত কলাম পড়লাম।",
+                "সম্পাদক সমীপে চিঠি।",
+                "পাঠকের চিঠি ছাপা হয়েছে।",
+                "তথ্য মন্ত্রণালয় জানিয়েছে।",
+                "বিশেষ সংখ্যা বেরিয়েছে।",
+                "প্রথম পাতায় খবরটি আছে।",
+                "উপশিরোনাম দেওয়া হয়েছে।",
+                "গণযোগাযোগ বিভাগ আছে।",
+                "পুনঃসম্প্রচার হবে।",
+                "I read it in the newspaper.",
+                "Dust is on the newspaper.",
+                "Stay tuned for more.",
+                "He posted it on Facebook.",
+                "Log in Facebook first.",
+                "Social media is popular.",
+                "It is on the front page.",
+                "According to the newspaper, he won.",
+                "As per your instruction, I came.",
+                "Turn on notifications.",
+                "A notification came.",
+                "The newspaper is on the table."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
