@@ -33860,3 +33860,117 @@ def test_round51c_religious_cycle16():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51d_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "Listen the song carefully.",
+                "I listen the radio in the "
+                "morning.",
+                "Please listen my speech.",
+                "Listen his lecture attentively.",
+                "Hear to me please.",
+                "Can you hear to me?",
+                "She hears to the news.",
+                "Watch at the board.",
+                "He watched at TV last night.",
+                "They watch at the game.",
+                "See to the sky.",
+                "She saw to the moon.",
+                "I saw to a bird.",
+                "Please lend a book from the "
+                "library.",
+                "She lent some money from the "
+                "bank.",
+                "He lends books from the "
+                "library.",
+                "He lent a loan from the office.",
+                "খেলা-ক্রীড়া ভালো।",
+                "ক্রীড়া-খেলা ভালো।",
+                "মন-চিত্ত শান্ত।",
+                "চিত্ত-মন শান্ত।"):
+            assert c.check(bad), bad
+        for good in (
+                "Listen to the song carefully.",
+                "I listen to the radio in the "
+                "morning.",
+                "Listen carefully to the "
+                "teacher.",
+                "Listen! Someone is coming.",
+                "Listen, the train is coming.",
+                "Hear me please.",
+                "I hear a noise outside.",
+                "Can you hear me?",
+                "Watch the board.",
+                "Watch out for cars.",
+                "Watch over the children.",
+                "See the sky.",
+                "See you tomorrow.",
+                "I will see to it.",
+                "See to your work.",
+                "See to this matter please.",
+                "Can you lend me your pen?",
+                "He lent a book to me.",
+                "He lent a book from his "
+                "collection.",
+                "I will borrow a book from the "
+                "library.",
+                "She borrowed some money from "
+                "the bank.",
+                "খেলা ভালো।",
+                "ক্রীড়া ভালো।",
+                "মন শান্ত।",
+                "চিত্ত শান্ত।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round51e_office_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "The file was sent to the higher "
+                "authority for approve.",
+                "The file is sent for sign.",
+                "Please send it for verify.",
+                "The papers were submitted for "
+                "certify.",
+                "This order will take effect from "
+                "immediate.",
+                "It will be effective from immediate.",
+                "She was promoted as senior officer.",
+                "He was promoted as manager last year.",
+                "নিয়োগ-অ্যাপয়েন্টমেন্ট দেওয়া হলো।",
+                "অ্যাপয়েন্টমেন্ট-নিয়োগ দেওয়া হলো।"):
+            assert c.check(bad), bad
+        for good in (
+                "The file was sent to the higher "
+                "authority for approval.",
+                "Sent for approval.",
+                "Look for signs of rain.",
+                "Search for sign of life.",
+                "With immediate effect, he is "
+                "transferred.",
+                "This order will take effect "
+                "immediately.",
+                "He comes from immediate family.",
+                "He was promoted to senior officer.",
+                "He has been appointed as a clerk "
+                "in this office.",
+                "The tender will be opened in the "
+                "presence of the bidders.",
+                "The children opened their presents "
+                "on Eid.",
+                "নিয়োগ দেওয়া হলো।",
+                "অ্যাপয়েন্টমেন্ট দেওয়া হলো।",
+                "সভাটি আগামী সোমবার অনুষ্ঠিত হবে। "
+                "সকল কর্মকর্তাকে সভায় উপস্থিত থাকার "
+                "জন্য অনুরোধ করা হলো।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
