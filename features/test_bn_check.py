@@ -35733,3 +35733,61 @@ def test_round52n_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52o_personal_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "I am responsible to manage the team.",
+                "Please RSVP please by Friday.",
+                "দাওয়াত পত্র পাঠানো হয়েছে।",
+                "নিমন্ত্রণ পত্র হাতে পেয়েছি।",
+                "আমন্ত্রণ পত্র পাঠালাম।",
+                "আজ আমার জন্ম দিন।",
+                "বিয়ে বাড়িতে যাবো কাল।",
+                "শুভেচ্ছা বার্তা পাঠিয়েছি।",
+                # fresh holdout variants
+                "She is responsible for handle the accounts.",
+                "He is responsible to supervise the staff.",
+                "I am interested to apply for the post.",
+                "We are interested to join the programme.",
+                "দাওয়াত পত্রে নাম লেখা আছে।",
+                "আমন্ত্রণ পত্রটি পেয়েছি।",
+                "অভিনন্দন পত্র দেওয়া হলো।",
+                "জন্ম দিনে কেক কাটা হবে।",
+                "জন্ম দিনের শুভেচ্ছা নিও।",
+                "বিয়ে বাড়ির সামনে ভিড়।",
+                "শুভেচ্ছা বার্তায় ধন্যবাদ জানালাম।"):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "I am responsible to manage the team.")
+            for s in i.suggestions]
+        assert "managing" in sugs, sugs
+        sugs = [s for i in c.check(
+            "আজ আমার জন্ম দিন।")
+            for s in i.suggestions]
+        assert "জন্মদিন" in sugs, sugs
+        for good in (
+                "I am responsible for managing the team.",
+                "He is responsible to the manager.",
+                "She is responsible for the accounts.",
+                "I am interested in applying for the post.",
+                "I am interested to know the result.",
+                "Please RSVP by Friday.",
+                "RSVP by Friday, please.",
+                "দাওয়াতপত্র পাঠানো হয়েছে।",
+                "আজ আমার জন্মদিন।",
+                "শুভ জন্মদিন তোমাকে।",
+                "বিয়েবাড়িতে যাবো কাল।",
+                "বিয়ের বাড়ি অনেক দূরে।",
+                "শুভেচ্ছাবার্তা পাঠিয়েছি।",
+                "শুভেচ্ছা জানাই তোমাকে।",
+                "দাওয়াত দিলাম সবাইকে।",
+                "জন্ম তারিখ লিখুন।",
+                "প্রিয় বন্ধু, আশা করি ভালো আছো।",
+                "ইতি, তোমারই বন্ধু।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
