@@ -55676,6 +55676,115 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51x small
+    # be/feel proud about -> proud of (talked about
+    # stays); glance/stare + object -> glance/stare
+    # at + object (glanced through/over stays);
+    # sentence-initial Which + noun + pronoun + verb
+    # + ? -> Which noun do/does pronoun verb
+    # (Which book you want is not clear stays);
+    # asked/tell why did I + verb -> why I + past
+    # (he/she/you already caught; direct Why did I
+    # come? stays); bn dup মোবাইল-ফোন.
+    _bn_pairs51x = set()
+    for _a, _b in (("মোবাইল", "ফোন"),):
+        _bn_pairs51x.add((_norm_bn(_a), _norm_bn(_b)))
+        _bn_pairs51x.add((_norm_bn(_b), _norm_bn(_a)))
+    _past51x = {
+        "come": "came", "go": "went", "say": "said",
+        "do": "did", "leave": "left", "cry": "cried",
+        "arrive": "arrived", "fail": "failed",
+        "miss": "missed", "stay": "stayed",
+        "call": "called", "write": "wrote",
+        "speak": "spoke", "take": "took",
+        "give": "gave", "make": "made", "see": "saw",
+        "eat": "ate", "run": "ran", "sing": "sang",
+        "bring": "brought", "buy": "bought",
+        "think": "thought", "teach": "taught",
+        "sleep": "slept", "forget": "forgot",
+        "lose": "lost", "win": "won", "meet": "met",
+        "pay": "paid", "send": "sent",
+        "build": "built", "know": "knew",
+        "feel": "felt", "keep": "kept",
+        "fall": "fell", "stand": "stood",
+        "sit": "sat", "work": "worked",
+        "play": "played", "study": "studied",
+        "help": "helped", "wait": "waited",
+        "start": "started", "stop": "stopped",
+        "open": "opened", "close": "closed",
+        "happen": "happened", "die": "died",
+        "marry": "married", "resign": "resigned",
+        "join": "joined", "apply": "applied",
+        "attend": "attended", "pass": "passed"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        nx2 = _lw[i+2] if i+2 < len(words) else ""
+        nx3 = _lw[i+3] if i+3 < len(words) else ""
+        if lang == "en":
+            if lw == "proud" and nx == "about" \
+                    and pv in ("am", "is", "are",
+                               "was", "were", "be",
+                               "been", "feel",
+                               "feels", "felt"):
+                _flag46t(i+1, "of",
+                         "Proud of his son হয়; "
+                         "proud about নয়।")
+            elif lw in ("glance", "glances",
+                        "glanced", "glancing",
+                        "stare", "stares", "stared",
+                        "staring") and nx in (
+                    "me", "him", "her", "them",
+                    "us", "you", "the", "a", "an",
+                    "this", "that", "my", "his",
+                    "their", "our", "your"):
+                _flag46t(i, w + " at",
+                         "Glanced at her / stared "
+                         "at him হয়; at লাগবে।")
+            elif lw == "which" and i == 0 and nx \
+                    and nx not in ("of", "is",
+                                   "are", "was",
+                                   "were", "do",
+                                   "does", "did") \
+                    and nx2 in ("you", "he", "she",
+                                "they", "we") \
+                    and nx3 and nx3 not in (
+                        "is", "are", "was", "were") \
+                    and text.strip().endswith("?"):
+                _flag46t(i+2, ("does " if nx2 in
+                               ("he", "she")
+                               else "do ") + nx2,
+                         "Which book do you want? "
+                         "হয়; which book you want "
+                         "নয়।")
+            elif lw == "why" and nx == "did" \
+                    and nx2 == "i" \
+                    and nx3 in _past51x and (
+                    pv in ("asked", "ask", "asks",
+                           "tell", "told", "wonder",
+                           "wondered", "know", "knew")
+                    or (pv in ("me", "us", "him",
+                               "her", "them")
+                        and pv2 in ("tell", "told",
+                                    "asked"))):
+                _flag46t(i, "why I",
+                         "Asked why I came হয়; "
+                         "why did I come নয়।")
+                _flag46t(i+1, "", "Did বাদ যাবে।")
+                _flag46t(i+2, "", "I আগে আসবে।")
+                _flag46t(i+3, _past51x[nx3],
+                         "Past form হয়।")
+        elif lang == "bn" and i and "-" in \
+                text[tokens[i-1][2]:st] and any(
+                (_x, _y) in _bn_pairs51x
+                for _x in _forms47q(_bnw[i-1])
+                for _y in _forms47q(_bnw[i])):
+            _flag46t(i, "",
+                     "একই অর্থ আবার বলা হয়েছে; "
+                     "একটি রাখুন।")
+
     return issues
 
 
