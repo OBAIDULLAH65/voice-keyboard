@@ -36509,3 +36509,70 @@ def test_round53b_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53c_book_cycle19():
+    c = get_checker()
+    try:
+        for bad in (
+                "নাট্য কার এসেছেন।",
+                "নাট্য কারের নাটক।",
+                "রূপ কথা শুনলাম।",
+                "লোক কথা পড়লাম।",
+                "লোক গাথা গাইলেন।",
+                "অনু বাদক বললেন।",
+                "গ্রন্থ কার এলেন।",
+                "গ্রন্থা গারে বই আছে।",
+                "পাণ্ডু লিপি পাওয়া গেছে।",
+                "পাণ্ডু লিপিতে লেখা।",
+                "কাহিনি কার বললেন।",
+                "চরিত্র চিত্রণ ভালো।",
+                "সাহিত্য চর্চা করেন।",
+                "আমি শিশু সাহিত্য পড়ি।",
+                "গল্প কার এলেন।",
+                "প্রবন্ধ কার বললেন।",
+                "জীবনী কার এলেন।",
+                "রচনা বলি প্রকাশিত হলো।",
+                "She writes poem every day.",
+                "He reads novel daily.",
+                "This book contains ten chapter.",
+                "The novel has 200 page.",
+                "She wrote three poem.",
+                "It contains 12 story.",
+                "The book has five part.",
+                "There are ten chapter in the book."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "গ্রন্থা গারে বই আছে।")
+            for s in i.suggestions]
+        assert "গ্রন্থাগারে" in sugs, sugs
+        for good in (
+                "নাট্যকার এসেছেন।",
+                "রূপকথা শুনলাম।",
+                "লোককথা পড়লাম।",
+                "লোকগাথা গাইলেন।",
+                "অনুবাদক বললেন।",
+                "গ্রন্থকার এলেন।",
+                "গ্রন্থাগারে বই আছে।",
+                "পাণ্ডুলিপি পাওয়া গেছে।",
+                "কাহিনিকার বললেন।",
+                "চরিত্রচিত্রণ ভালো।",
+                "সাহিত্যচর্চা করেন।",
+                "আমি শিশুসাহিত্য পড়ি।",
+                "গল্পকার এলেন।",
+                "রচনাবলি প্রকাশিত হলো।",
+                "ছোট গল্প পড়লাম।",
+                "কবিতা আবৃত্তি করলেন।",
+                "She writes poems every day.",
+                "He reads novels daily.",
+                "This book contains ten chapters.",
+                "The novel has 200 pages.",
+                "A 200 page book.",
+                "She wrote three poems.",
+                "It contains 12 stories.",
+                "Read chapter two of the book.",
+                "One chapter is enough."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

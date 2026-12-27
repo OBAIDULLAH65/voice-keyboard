@@ -57954,6 +57954,98 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, "",
                          "Somehow একসঙ্গে হয়।")
 
+    # --- round 53c book/literature cycle19
+    # big-writing. bn split joins নাট্য কার,
+    # রূপ/লোক কথা, লোক গাথা, অনু বাদক,
+    # গ্রন্থ কার, গ্রন্থা গার, পাণ্ডু লিপি,
+    # কাহিনি কার, চরিত্র চিত্রণ, সাহিত্য
+    # চর্চা, শিশু সাহিত্য, গল্প/প্রবন্ধ/
+    # জীবনী কার, রচনা বলি (+inflected;
+    # ছোট গল্প, কবিতা আবৃত্তি আলাদা ঠিক).
+    # en number>1 + singular book noun ->
+    # plural (ten chapter/story, 200 page;
+    # adjective use 200 page book stays),
+    # writes/reads/composes + bare poem/
+    # novel/essay -> plural.
+    _join53c = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("নাট্য", "কার", "নাট্যকার"),
+        ("নাট্য", "কারের", "নাট্যকারের"),
+        ("রূপ", "কথা", "রূপকথা"),
+        ("রূপ", "কথার", "রূপকথার"),
+        ("লোক", "কথা", "লোককথা"),
+        ("লোক", "কথার", "লোককথার"),
+        ("লোক", "গাথা", "লোকগাথা"),
+        ("অনু", "বাদক", "অনুবাদক"),
+        ("অনু", "বাদকের", "অনুবাদকের"),
+        ("গ্রন্থ", "কার", "গ্রন্থকার"),
+        ("গ্রন্থা", "গার", "গ্রন্থাগার"),
+        ("গ্রন্থা", "গারে", "গ্রন্থাগারে"),
+        ("গ্রন্থা", "গারের", "গ্রন্থাগারের"),
+        ("পাণ্ডু", "লিপি", "পাণ্ডুলিপি"),
+        ("পাণ্ডু", "লিপিতে", "পাণ্ডুলিপিতে"),
+        ("পাণ্ডু", "লিপির", "পাণ্ডুলিপির"),
+        ("কাহিনি", "কার", "কাহিনিকার"),
+        ("চরিত্র", "চিত্রণ", "চরিত্রচিত্রণ"),
+        ("সাহিত্য", "চর্চা", "সাহিত্যচর্চা"),
+        ("শিশু", "সাহিত্য", "শিশুসাহিত্য"),
+        ("গল্প", "কার", "গল্পকার"),
+        ("প্রবন্ধ", "কার", "প্রবন্ধকার"),
+        ("জীবনী", "কার", "জীবনীকার"),
+        ("রচনা", "বলি", "রচনাবলি"))}
+    _pl53c = {"chapter": "chapters",
+              "poem": "poems",
+              "story": "stories",
+              "page": "pages",
+              "part": "parts",
+              "novel": "novels",
+              "essay": "essays",
+              "volume": "volumes",
+              "edition": "editions"}
+    _num53c = {"two", "three", "four", "five",
+               "six", "seven", "eight", "nine",
+               "ten", "eleven", "twelve",
+               "fifteen", "twenty", "thirty",
+               "forty", "fifty", "hundred"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j53c = _join53c.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j53c:
+                _st53c = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st53c]
+                _flag46t(i-1, _j53c,
+                         _j53c + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j53c + " একসঙ্গে হয়।")
+        elif lang == "en" and i and \
+                _lw[i] in _pl53c:
+            _prev53c = _lw[i-1]
+            _next53c = (_lw[i+1]
+                        if i + 1 < len(tokens)
+                        else "")
+            _dig53c = re.search(
+                r"(\d+)\s*$", text[:st])
+            if (_prev53c in _num53c or
+                    (_dig53c and
+                     int(_dig53c.group(1)) > 1)) and \
+                    _next53c in (
+                        "", "in", "of", "and",
+                        "are", "is", "were", "was"):
+                _flag46t(i, _pl53c[_lw[i]],
+                         "সংখ্যার পরে বহুবচন হয় ("
+                         + _pl53c[_lw[i]] + ")।")
+            elif _prev53c in (
+                    "writes", "reads",
+                    "composes") and _lw[i] in (
+                    "poem", "novel", "essay") \
+                    and _next53c != "after":
+                _flag46t(i, _pl53c[_lw[i]],
+                         "সাধারণ অর্থে বহুবচন হয় ("
+                         + _pl53c[_lw[i]] + ")।")
+
     return issues
 
 
