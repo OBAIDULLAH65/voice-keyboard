@@ -39494,3 +39494,60 @@ def test_round55b_office_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55c_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "কান্না কাটি করো না।",
+                "কান্না কাটির শব্দ এলো।",
+                "দৌড় ঝাঁপ করো না।",
+                "দৌড় ঝাঁপে ব্যথা পেলো।",
+                "হাঁটা চলা শেষ হলো।",
+                "হাঁটা চলায় কষ্ট হয়।",
+                "বেচা কেনা ভালো চলছে।",
+                "বেচা কেনায় লাভ হলো।",
+                "ঘুম পাড়ানি গান শোনাও।",
+                "She did a suggestion yesterday.",
+                "He does a comment daily.",
+                "They did an attempt yesterday.",
+                "He does a choice daily.",
+                "She did a booking yesterday.",
+                "They do a reservation every week."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "কান্না কাটি করো না।")
+            for s in i.suggestions]
+        assert "কান্নাকাটি" in sugs, sugs
+        for good in (
+                "কান্নাকাটি করো না।",
+                "কান্নাকাটির শব্দ এলো।",
+                "দৌড়ঝাঁপ করো না।",
+                "দৌড়ঝাঁপে ব্যথা পেলো।",
+                "হাঁটাচলা শেষ হলো।",
+                "হাঁটাচলায় কষ্ট হয়।",
+                "বেচাকেনা ভালো চলছে।",
+                "বেচাকেনায় লাভ হলো।",
+                "ঘুমপাড়ানি গান শোনাও।",
+                "কান্না থামাও এখন।",
+                "দৌড় দাও এখন।",
+                "হাঁটা শেষ হলো।",
+                "বেচা শেষ হলো।",
+                "ঘুম পাড়াও শিশুকে।",
+                "She made a suggestion yesterday.",
+                "He made a comment on it.",
+                "They made an attempt yesterday.",
+                "He made a choice daily.",
+                "She made a booking yesterday.",
+                "They made a reservation today.",
+                "She made a suggestion box.",
+                "He made a comment section.",
+                "They made an attempt record.",
+                "He made a booking form.",
+                "She made a reservation list.",
+                "He made a choice board."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
