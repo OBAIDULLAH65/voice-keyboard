@@ -62288,6 +62288,59 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _do55e[_lw[i]],
                          "make a/an " + _nx55e[1] +
                          " হয়; do নয়।")
+    # --- round 55f business cycle22 big-writing.
+    # bn split joins ব্যবসাপ্রতিষ্ঠান, পণ্যদ্রব্য
+    # (+inflected; ব্যবসা ভালো, পণ্য নতুন আলাদা
+    # ঠিক). en do a deal/profit -> make,
+    # do a quotation -> give (deal check,
+    # profit report, quotation form ঠিক).
+    _join55f = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ব্যবসা", "প্রতিষ্ঠান", "ব্যবসাপ্রতিষ্ঠান"),
+        ("ব্যবসা", "প্রতিষ্ঠানে", "ব্যবসাপ্রতিষ্ঠানে"),
+        ("ব্যবসা", "প্রতিষ্ঠানের", "ব্যবসাপ্রতিষ্ঠানের"),
+        ("ব্যবসা", "প্রতিষ্ঠানটি", "ব্যবসাপ্রতিষ্ঠানটি"),
+        ("পণ্য", "দ্রব্য", "পণ্যদ্রব্য"),
+        ("পণ্য", "দ্রব্যের", "পণ্যদ্রব্যের"),
+        ("পণ্য", "দ্রব্যে", "পণ্যদ্রব্যে"),
+        ("পণ্য", "দ্রব্যগুলো", "পণ্যদ্রব্যগুলো"),
+        )}
+    _do55f = {"do": {"deal": "make",
+                      "profit": "make",
+                      "quotation": "give"},
+              "does": {"deal": "makes",
+                       "profit": "makes",
+                       "quotation": "gives"},
+              "did": {"deal": "made",
+                      "profit": "made",
+                      "quotation": "gave"},
+              "doing": {"deal": "making",
+                        "profit": "making",
+                        "quotation": "giving"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55f = _join55f.get((_bnw[i-1], _bnw[i]))
+            if _j55f:
+                _st55f = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55f]
+                _flag46t(i-1, _j55f,
+                         _j55f + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55f + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55f = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55f) >= 2 and \
+                    _nx55f[0] in ("a", "an") and \
+                    (len(_nx55f) <= 2 or
+                     _nx55f[2] in _keep55c) and \
+                    _lw[i] in _do55f and \
+                    _nx55f[1] in _do55f[_lw[i]]:
+                _v55f = _do55f[_lw[i]][_nx55f[1]]
+                _flag46t(i, _v55f,
+                         _v55f + " a " + _nx55f[1] +
+                         " হয়; do নয়।")
 
     return issues
 
