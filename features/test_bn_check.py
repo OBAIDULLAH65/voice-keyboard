@@ -37647,3 +37647,80 @@ def test_round53q_business_cycle20():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round53r_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "রান্না ঘরে আগুন জ্বলছে।",
+                "রান্না ঘরটি বড়।",
+                "অতিথি শালায় থাকলাম।",
+                "পাঠ শালায় পড়ি।",
+                "ধর্ম শালায় আশ্রয় পেল।",
+                "বিদ্যা লয়ে যাই।",
+                "মহা বিদ্যালয়ে ভর্তি হলাম।",
+                "বিশ্ব বিদ্যালয়ে পড়ি।",
+                "জাদু ঘরে গেলাম।",
+                "চিড়িয়া খানায় বাঘ আছে।",
+                "ডাক ঘরে চিঠি দিলাম।",
+                "কার খানায় কাজ করি।",
+                "ছাপা খানায় বই ছাপা হয়।",
+                "মুদি খানা থেকে কিনলাম।",
+                "শয়ন কক্ষে ঘুমাই।",
+                # fresh holdout inflected
+                "রান্না ঘরের দরজা খোলা।",
+                "বিশ্ব বিদ্যালয়ের ছাত্র সে।",
+                "কার খানার মালিক এলেন।",
+                "ডাক ঘরের সামনে ভিড়।",
+                "Please workout every morning.",
+                "They hangout at the park.",
+                "We chillout at home.",
+                "Please handout the papers.",
+                "He will tryout for the team.",
+                "Workers walkout of the meeting.",
+                "Please lookout for cars.",
+                "She will dropout of school.",
+                "They sellout the tickets quickly.",
+                "The company will buyout the rival.",
+                # fresh holdout en
+                "Please workout daily.",
+                "They hangout together.",
+                "Please handout the forms now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "বিশ্ব বিদ্যালয়ে পড়ি।")
+            for s in i.suggestions]
+        assert "বিশ্ববিদ্যালয়ে" in sugs, sugs
+        sugs = [s for i in c.check(
+            "Please workout every morning.")
+            for s in i.suggestions]
+        assert "work out" in sugs, sugs
+        for good in (
+                "রান্নাঘরে আগুন জ্বলছে।",
+                "অতিথিশালায় থাকলাম।",
+                "পাঠশালায় পড়ি।",
+                "ধর্মশালায় আশ্রয় পেল।",
+                "বিদ্যালয়ে যাই।",
+                "মহাবিদ্যালয়ে ভর্তি হলাম।",
+                "বিশ্ববিদ্যালয়ে পড়ি।",
+                "জাদুঘরে গেলাম।",
+                "চিড়িয়াখানায় বাঘ আছে।",
+                "ডাকঘরে চিঠি দিলাম।",
+                "কারখানায় কাজ করি।",
+                "ছাপাখানায় বই ছাপা হয়।",
+                "মুদিখানা থেকে কিনলাম।",
+                "শয়নকক্ষে ঘুমাই।",
+                "Please work out every morning.",
+                "The workout was hard.",
+                "A hangout spot is nearby.",
+                "Please hand out the papers.",
+                "The handout was useful.",
+                "Lookout duty is hard.",
+                "The dropout rate fell.",
+                "A sellout crowd came.",
+                "Please look out for cars."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
