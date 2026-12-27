@@ -35461,3 +35461,50 @@ def test_round52h_small_fp():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round52i_book_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "The poet has written this poem in his young age.",
+                "In the ancient time, people believed in many gods.",
+                "The story begins from a small village.",
+                "Reading books make us wise.",
+                "He is the writer of many famous novels books.",
+                "তিনি এক জন বিখ্যাত কবি ছিলেন।",
+                "নাটক টির মঞ্চায়ন আগামীকাল হবে।",
+                "লেখক জীবনী তে অনেক কথা লিখেছেন।",
+                "উপন্যাসটির লেখক একজন মহিলা লেখিকা।",
+                "তিনি বই পড়তে ভালোবাসে।",
+                # fresh holdout variants
+                "She wrote her first poem in her young age.",
+                "In ancient time, kings ruled the land.",
+                "The novel starts from a big city.",
+                "Writing poems make her happy.",
+                "She has published many stories books.",
+                "এক জন লোক এসেছে।",
+                "বই টির দাম কত?",
+                "তিনি গল্প লেখে।"):
+            assert c.check(bad), bad
+        for good in (
+                "He died in his old age.",
+                "She became famous at a young age.",
+                "In ancient times, people believed in many gods.",
+                "The story begins in a small village.",
+                "The train starts from Dhaka station.",
+                "Reading books makes us wise.",
+                "Reading makes us wise.",
+                "She is fond of reading story books.",
+                "The book consists of ten chapters in total.",
+                "তিনি একজন বিখ্যাত কবি ছিলেন।",
+                "নাটকটির মঞ্চায়ন আগামীকাল হবে।",
+                "জীবনীতে তিনি অনেক কথা লিখেছেন।",
+                "উপন্যাসটির লেখিকা একজন মহিলা।",
+                "তিনি বই পড়তে ভালোবাসেন।",
+                "তিনি পড়ে শোনালেন।",
+                "ঋষির স্মৃতি ও কৃষির কথা বইতে আছে।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
