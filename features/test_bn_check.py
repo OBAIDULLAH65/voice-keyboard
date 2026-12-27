@@ -34660,3 +34660,58 @@ def test_round51t_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51u_personal_cycle17():
+    c = get_checker()
+    try:
+        for bad in (
+                "Please come in my birthday party.",
+                "We will be happy if you come in "
+                "our programme.",
+                "He came in the party yesterday.",
+                "Please accept my heartfelt thank.",
+                "Many thank for your wishes.",
+                "He sent me invitation card.",
+                "I received invitation from her.",
+                "My sister marriage ceremony is "
+                "tomorrow.",
+                "My mother birthday is on Sunday.",
+                "অতিথি-গেস্ট এসেছেন।",
+                "আত্মীয়-রিলেটিভ এসেছেন।",
+                # fresh holdout variants
+                "She will come in the programme "
+                "tomorrow.",
+                "They came in our wedding ceremony.",
+                "Heartfelt thank to all of you.",
+                "Sincere thank for your gift.",
+                "She gave invitation to everyone.",
+                "His father death anniversary is "
+                "today.",
+                "Her daughter wedding is in June.",
+                "গেস্ট-অতিথি এসেছেন।"):
+            assert c.check(bad), bad
+        for good in (
+                "Please come to my birthday party.",
+                "Please come in and sit down.",
+                "He came in through the door.",
+                "She came in first in the race.",
+                "Please accept my heartfelt thanks.",
+                "Many thanks for your wishes.",
+                "He sent me an invitation card.",
+                "The invitation card is ready.",
+                "My sister's marriage ceremony is "
+                "tomorrow.",
+                "My mother's birthday is on Sunday.",
+                "অতিথি এসেছেন।",
+                "গেস্ট এসেছেন।",
+                "Dear friend, please come to my "
+                "birthday party tomorrow. Many "
+                "thanks for your wishes.",
+                "প্রিয় বন্ধু, আগামীকাল আমার "
+                "জন্মদিনের অনুষ্ঠানে এসো। অতিথিরা "
+                "আসবেন।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
