@@ -55785,6 +55785,118 @@ def _teaching_23z_issues(text, tokens):
                      "একই অর্থ আবার বলা হয়েছে; "
                      "একটি রাখুন।")
 
+    # --- round 51y office/govt cycle18 big-writing
+    # en state you that -> state that; beg to stated
+    # -> beg to state; will highly obliged -> will be
+    # highly obliged; Copy forward for -> forwarded;
+    # with affect from -> effect; quotation are ->
+    # quotations; as soon as possibly -> possible;
+    # above mention officer -> above mentioned; in
+    # due courses -> course; necessary actions may
+    # -> action; your kind considerations ->
+    # consideration. bn ekanto onugoto-o -> onugoto,
+    # adesh krome -> adeshkrome, nimno swakkhor-
+    # kari join, kortripokkher maddhom abedon ->
+    # maddhome. Guards: state your name, will highly
+    # appreciate, mentioned above, due course, kind
+    # consideration, maddhom hisebe.
+    _beg51y = {"stated": "state", "informed": "inform",
+               "requested": "request",
+               "submitted": "submit",
+               "reported": "report", "prayed": "pray"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        lw = _lw[i]
+        pv = _lw[i-1] if i else ""
+        pv2 = _lw[i-2] if i >= 2 else ""
+        pv3 = _lw[i-3] if i >= 3 else ""
+        nx = _lw[i+1] if i+1 < len(words) else ""
+        if lang == "en":
+            if lw in ("you", "him", "her", "them",
+                      "us") and pv in (
+                    "state", "states") and nx == "that":
+                _flag46t(i, "",
+                         "State that হয়; state you "
+                         "that নয়।")
+            elif lw in _beg51y and pv == "to" \
+                    and pv2 == "beg":
+                _flag46t(i, _beg51y[lw],
+                         "Beg to state/inform হয়; "
+                         "past form নয়।")
+            elif lw in ("obliged", "grateful",
+                        "thankful") and pv in (
+                    "highly", "much", "ever") \
+                    and pv2 in ("will", "shall"):
+                _flag46t(i-2, words[i-2] + " be",
+                         "Will be highly obliged হয়; "
+                         "be লাগবে।")
+            elif lw == "forward" and pv == "copy" \
+                    and nx == "for" and (i == 1 or
+                    text[:tokens[i-1][1]].rstrip()
+                    .endswith((".", "।", "\n"))):
+                _flag46t(i, "forwarded",
+                         "Copy forwarded for "
+                         "information হয়।")
+            elif lw == "affect" and nx == "from" \
+                    and pv in ("with", "take", "takes",
+                               "took", "taking"):
+                _flag46t(i, "effect",
+                         "With effect from হয়; "
+                         "affect নয়।")
+            elif lw in ("quotation", "application") \
+                    and nx in ("are", "were"):
+                _flag46t(i, lw + "s",
+                         "Quotations/applications are "
+                         "invited হয়।")
+            elif lw == "possibly" and pv == "as" \
+                    and pv2 == "soon" and pv3 == "as":
+                _flag46t(i, "possible",
+                         "As soon as possible হয়।")
+            elif lw == "mention" and pv == "above" \
+                    and nx:
+                _flag46t(i, "mentioned",
+                         "Above mentioned officer হয়।")
+            elif lw == "courses" and pv == "due" \
+                    and pv2 == "in":
+                _flag46t(i, "course",
+                         "In due course হয়।")
+            elif lw == "actions" and pv == "necessary" \
+                    and nx == "may":
+                _flag46t(i, "action",
+                         "Necessary action may please "
+                         "be taken হয়।")
+            elif lw == "considerations" \
+                    and pv == "kind" and pv2 == "your":
+                _flag46t(i, "consideration",
+                         "For your kind consideration "
+                         "হয়।")
+        elif lang == "bn":
+            bw = _bnw[i]
+            pb = _bnw[i-1] if i else ""
+            nb = _bnw[i+1] if i+1 < len(words) else ""
+            if bw == _norm_bn("অনুগতো") and pb == \
+                    _norm_bn("একান্ত"):
+                _flag46t(i, "অনুগত",
+                         "একান্ত অনুগত হয়; অনুগতো নয়।")
+            elif bw == _norm_bn("ক্রমে") and pb == \
+                    _norm_bn("আদেশ"):
+                _flag46t(i-1, "আদেশক্রমে",
+                         "আদেশক্রমে একসঙ্গে হয়।")
+                _flag46t(i, "", "আদেশক্রমে একসঙ্গে হয়।")
+            elif bw == _norm_bn("স্বাক্ষরকারী") and \
+                    pb == _norm_bn("নিম্ন"):
+                _flag46t(i-1, "নিম্নস্বাক্ষরকারী",
+                         "নিম্নস্বাক্ষরকারী একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         "নিম্নস্বাক্ষরকারী একসঙ্গে হয়।")
+            elif bw == _norm_bn("মাধ্যম") and pb == \
+                    _norm_bn("কর্তৃপক্ষের") and nb in (
+                    _norm_bn("আবেদন"),
+                    _norm_bn("জমা"),
+                    _norm_bn("প্রেরণ"),
+                    _norm_bn("যোগাযোগ")):
+                _flag46t(i, "মাধ্যমে",
+                         "কর্তৃপক্ষের মাধ্যমে আবেদন হয়।")
+
     return issues
 
 

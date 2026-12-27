@@ -34903,3 +34903,89 @@ def test_round51x_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51y_office_cycle18():
+    c = get_checker()
+    try:
+        for bad in (
+                "With due respect I beg to state you "
+                "that I am ill.",
+                "I beg to stated that I could not "
+                "attend the office.",
+                "I will highly obliged to you.",
+                "Copy forward for information and "
+                "necessary action.",
+                "The order will take effect with "
+                "affect from 1 July.",
+                "Sealed quotation are invited from "
+                "reputed firms.",
+                "Please do it as soon as possibly.",
+                "The above mention officer will "
+                "supervise the work.",
+                "In due courses, the file will be "
+                "sent.",
+                "Necessary actions may please be "
+                "taken.",
+                "For favour of your kind "
+                "considerations, the file is "
+                "submitted.",
+                "আপনার একান্ত অনুগতো, রহিম উদ্দিন।",
+                "আদেশ ক্রমে জানানো যাচ্ছে যে অফিস "
+                "বন্ধ থাকবে।",
+                "নিম্ন স্বাক্ষরকারী আদেশক্রমে "
+                "জানাচ্ছেন।",
+                "যথাযথ কর্তৃপক্ষের মাধ্যম আবেদন "
+                "করুন।",
+                # fresh holdout variants
+                "We beg to state them that the "
+                "report is ready.",
+                "We shall ever grateful to you.",
+                "Application are invited for the "
+                "post.",
+                "কর্তৃপক্ষের মাধ্যম জমা দিন।"):
+            assert c.check(bad), bad
+        for good in (
+                "I beg to inform you that the office "
+                "will remain closed tomorrow.",
+                "Please state your name and address "
+                "clearly.",
+                "I will highly appreciate your kind "
+                "help.",
+                "I shall be highly obliged to you.",
+                "The order takes effect from 1 July.",
+                "Quotations are invited from reputed "
+                "firms.",
+                "Please reply as soon as possible.",
+                "The officer mentioned above will "
+                "supervise.",
+                "In due course, the file will be "
+                "sent.",
+                "Necessary action may please be "
+                "taken.",
+                "Submitted for your kind "
+                "consideration and orders.",
+                "Copy forwarded for information and "
+                "necessary action.",
+                "Please copy forward the mail to "
+                "all officers.",
+                "আপনার একান্ত অনুগত, রহিম উদ্দিন।",
+                "আদেশক্রমে জানানো যাচ্ছে যে আগামী "
+                "শুক্রবার অফিস বন্ধ থাকবে। সদয় "
+                "অবগতির জন্য অনুলিপি সকল বিভাগীয় "
+                "প্রধানের নিকট পাঠানো হলো। "
+                "স্বাক্ষরিত, উপসচিব।",
+                "নিম্নস্বাক্ষরকারী জানাচ্ছেন যে সভা "
+                "হবে।",
+                "যথাযথ কর্তৃপক্ষের মাধ্যমে আবেদন "
+                "করুন।",
+                "বাংলা শিক্ষার মাধ্যম হিসেবে "
+                "ব্যবহৃত হয়।",
+                "মহোদয়, বিনীত নিবেদন এই যে আমি "
+                "অসুস্থ। তিন দিনের ছুটি মঞ্জুরের "
+                "জন্য অনুরোধ জানাচ্ছি। আপনার "
+                "একান্ত অনুগত, রহিম।"):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
