@@ -34612,3 +34612,51 @@ def test_round51s_medical_cycle17():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round51t_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "She is much intelligent.",
+                "She is much clever.",
+                "They are much friendly.",
+                "She is much kind.",
+                "He is much tall.",
+                "I will do it in sometime.",
+                "He bought two breads.",
+                "She needs three soaps.",
+                "বাতি-লাইট জ্বালাও।",
+                # fresh holdout variants
+                "He is much brave.",
+                "She is much wise.",
+                "He is much smart.",
+                "She is much lazy.",
+                "He is much helpful.",
+                "It is much simple.",
+                "Call me in sometime.",
+                "She bought five breads.",
+                "He needs four soaps.",
+                "লাইট-বাতি জ্বালাও।"):
+            assert c.check(bad), bad
+        for good in (
+                "She is very intelligent.",
+                "He is much stronger than me.",
+                "She is much loved by all.",
+                "He is much respected here.",
+                "Thank you very much indeed.",
+                "He will come sometime in June.",
+                "I will come sometime.",
+                "He bought two loaves of bread.",
+                "She needs three bars of soap.",
+                "Please give me two teas.",
+                "She ordered two coffees.",
+                "বাতি জ্বালাও।",
+                "লাইট জ্বালাও।",
+                "She is very kind and helpful. "
+                "He bought two loaves of bread. "
+                "I will call you sometime."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
