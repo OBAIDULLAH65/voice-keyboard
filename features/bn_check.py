@@ -60357,6 +60357,68 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54d}
     issues[:] = [x for x in issues
                  if x.start not in _okst54d]
+    # --- round 54e religious cycle20 big-writing.
+    # bn split joins ধর্মপ্রচার/শিক্ষা/গ্রন্থ,
+    # দোয়া/মিলাদমাহফিল (+inflected; ওয়াজ মাহফিল,
+    # মসজিদ কমিটি আলাদা ঠিক; FP fix নামাজঘর).
+    # en for pray -> prayer; pray for Allah/God
+    # -> to (pray for me stays).
+    _join54e = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ধর্ম", "প্রচার", "ধর্মপ্রচার"),
+        ("ধর্ম", "প্রচারের", "ধর্মপ্রচারের"),
+        ("ধর্ম", "প্রচারে", "ধর্মপ্রচারে"),
+        ("ধর্ম", "শিক্ষা", "ধর্মশিক্ষা"),
+        ("ধর্ম", "শিক্ষার", "ধর্মশিক্ষার"),
+        ("ধর্ম", "শিক্ষায়", "ধর্মশিক্ষায়"),
+        ("ধর্ম", "গ্রন্থ", "ধর্মগ্রন্থ"),
+        ("ধর্ম", "গ্রন্থটি", "ধর্মগ্রন্থটি"),
+        ("ধর্ম", "গ্রন্থের", "ধর্মগ্রন্থের"),
+        ("দোয়া", "মাহফিল", "দোয়ামাহফিল"),
+        ("দোয়া", "মাহফিলে", "দোয়ামাহফিলে"),
+        ("দোয়া", "মাহফিলের", "দোয়ামাহফিলের"),
+        ("মিলাদ", "মাহফিল", "মিলাদমাহফিল"),
+        ("মিলাদ", "মাহফিলে", "মিলাদমাহফিলে"),
+        ("মিলাদ", "মাহফিলের", "মিলাদমাহফিলের"),)}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54e = _join54e.get(
+                (_bnw[i-1], _bnw[i]))
+            if _j54e:
+                _st54e = {tokens[i-1][1],
+                          tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54e]
+                _flag46t(i-1, _j54e,
+                         _j54e + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54e + " একসঙ্গে হয়।")
+        elif lang == "en" and \
+                _lw[i] == "for" and \
+                i + 1 < len(tokens) and \
+                _lw[i+1] == "pray":
+            _flag46t(i+1, "prayer",
+                     "for prayer হয়।")
+        elif lang == "en" and \
+                _lw[i] in ("pray", "prayed",
+                           "praying") and \
+                i + 2 < len(tokens) and \
+                _lw[i+1] == "for" and \
+                _lw[i+2] in ("allah", "god"):
+            _flag46t(i+1, "to",
+                     "pray to Allah/God হয়।")
+    _ok54e = {_norm_bn(x) for x in (
+        "ধর্মপ্রচার", "ধর্মপ্রচারের",
+        "ধর্মশিক্ষা", "ধর্মশিক্ষার",
+        "ধর্মগ্রন্থ", "ধর্মগ্রন্থটি",
+        "দোয়ামাহফিল", "দোয়ামাহফিলে",
+        "মিলাদমাহফিল", "মিলাদমাহফিলে",
+        "নামাজঘর", "নামাজঘরে")}
+    _okst54e = {tokens[i][1]
+                for i in range(len(tokens))
+                if _bnw[i] in _ok54e}
+    issues[:] = [x for x in issues
+                 if x.start not in _okst54e]
 
     return issues
 
