@@ -34627,6 +34627,12 @@ class BnEnChecker:
         issues += _teaching_24c_issues(text, tokens)
         issues += _teaching_24d_issues(text, tokens)
         issues += _teaching_24e_issues(text, tokens)
+        # Round 54x: কারও/কারো is already genitive;
+        # never flag it as কারওের (তথ্য কারও সঙ্গে ঠিক).
+        issues[:] = [x for x in issues
+                     if _norm_bn(x.word or "")
+                     not in (_norm_bn("কারও"),
+                             _norm_bn("কারো"))]
         # Round 54g: noun will (the/strong will to win)
         # is correct; drop modal-will flags on it.
         _lw54g = [t[0].lower() for t in tokens]
@@ -61694,6 +61700,69 @@ def _teaching_23z_issues(text, tokens):
                 if _bnw[i] in _ok54w}
     issues[:] = [x for x in issues
                  if x.start not in _okst54w]
+    # --- round 54x personal cycle21 big-writing.
+    # bn split joins পরিচয়পত্র, ব্যক্তিগত,
+    # কর্মঅভিজ্ঞতা, দিনলিপি (+inflected; পরিচয়
+    # হলো পত্র, দিন গেল লিপি আলাদা ঠিক).
+    # en feel myself happy -> feel happy;
+    # prides herself of -> on (feel myself
+    # slipping ঠিক).
+    _join54x = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পরিচয়", "পত্র", "পরিচয়পত্র"),
+        ("পরিচয়", "পত্রের", "পরিচয়পত্রের"),
+        ("পরিচয়", "পত্রে", "পরিচয়পত্রে"),
+        ("পরিচয়", "পত্রটি", "পরিচয়পত্রটি"),
+        ("ব্যক্তি", "গত", "ব্যক্তিগত"),
+        ("কর্ম", "অভিজ্ঞতা", "কর্মঅভিজ্ঞতা"),
+        ("কর্ম", "অভিজ্ঞতার", "কর্মঅভিজ্ঞতার"),
+        ("দিন", "লিপি", "দিনলিপি"),
+        ("দিন", "লিপিতে", "দিনলিপিতে"),
+        ("দিন", "লিপির", "দিনলিপির"),
+        )}
+    _refl54x = {"myself", "yourself", "himself",
+                "herself", "itself", "ourselves",
+                "yourselves", "themselves"}
+    _adj54x = {"happy", "sad", "tired", "better",
+               "well", "sick", "proud", "lonely",
+               "angry", "nervous", "relaxed",
+               "comfortable", "guilty", "sorry"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j54x = _join54x.get((_bnw[i-1], _bnw[i]))
+            if _j54x:
+                _st54x = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st54x]
+                _flag46t(i-1, _j54x,
+                         _j54x + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j54x + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx54x = [_lw[j] for j in range(
+                i + 1, min(i + 5, len(tokens)))]
+            if _lw[i] in ("feel", "feels", "felt",
+                          "feeling") and _nx54x[:1] \
+                    and _nx54x[0] in _refl54x:
+                _rest54x = [x for x in _nx54x[1:]
+                            if x in ("very", "so",
+                                     "quite", "really")]
+                _ai54x = 1 + len(_rest54x)
+                if len(_nx54x) > _ai54x and \
+                        _nx54x[_ai54x] in _adj54x:
+                    _flag46t(i + 1, "",
+                             "feel-এর পর reflexive "
+                             "লাগে না।")
+            elif _lw[i] in ("pride", "prides",
+                            "prided", "priding") \
+                    and len(_nx54x) >= 2 \
+                    and _nx54x[0] in _refl54x \
+                    and _nx54x[1] == "of":
+                _flag46t(i + 2, "on",
+                         "pride oneself on হয়; "
+                         "of নয়।")
+    # joined forms live in bn_extra; no _ok filter
+    # here (it would kill নিজের ব্যক্তিগত redundancy).
 
 
     return issues

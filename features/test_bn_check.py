@@ -39213,3 +39213,51 @@ def test_round54w_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round54x_personal_cycle21():
+    c = get_checker()
+    try:
+        for bad in (
+                "পরিচয় পত্র সঙ্গে আনবেন।",
+                "পরিচয় পত্রের কপি দিন।",
+                "পরিচয় পত্রে নাম ঠিক আছে।",
+                "ব্যক্তি গত তথ্য কাউকে দেবেন না।",
+                "কর্ম অভিজ্ঞতা পাঁচ বছর।",
+                "কর্ম অভিজ্ঞতার বিবরণ দিন।",
+                "দিন লিপি লিখি প্রতিদিন।",
+                "দিন লিপিতে সব লিখে রাখি।",
+                "পরিচয় পত্রটি হারিয়ে গেছে।",
+                "দিন লিপির পাতা ছিঁড়ে গেছে।",
+                "I feel myself very happy today.",
+                "She felt herself tired after the journey.",
+                "She prides herself of her cooking.",
+                "He prided himself of his honesty."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পরিচয় পত্র সঙ্গে আনবেন।")
+                for s in i.suggestions]
+        assert "পরিচয়পত্র" in sugs, sugs
+        for good in (
+                "পরিচয়পত্র সঙ্গে আনবেন।",
+                "পরিচয়পত্রের কপি দিন।",
+                "পরিচয়পত্রে নাম ঠিক আছে।",
+                "ব্যক্তিগত তথ্য কাউকে দেবেন না।",
+                "কর্মঅভিজ্ঞতা পাঁচ বছর।",
+                "কর্মঅভিজ্ঞতার বিবরণ দিন।",
+                "দিনলিপি লিখি প্রতিদিন।",
+                "দিনলিপিতে সব লিখে রাখি।",
+                "পরিচয় হলো পত্র লিখে।",
+                "দিন গেল লিপি রইল।",
+                "শিক্ষাগত যোগ্যতা স্নাতক।",
+                "ব্যক্তিগত তথ্য কারও সঙ্গে ভাগ কোরো না।",
+                "পরিচয়পত্রটি হারিয়ে গেছে।",
+                "দিনলিপির পাতা ছিঁড়ে গেছে।",
+                "I feel very happy today.",
+                "She felt tired after the journey.",
+                "She prides herself on her cooking.",
+                "He prided himself on his honesty.",
+                "I feel myself slipping on the ice."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
