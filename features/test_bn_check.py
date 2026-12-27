@@ -39427,3 +39427,70 @@ def test_round55a_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55b_office_cycle22():
+    c = get_checker()
+    try:
+        for bad in (
+                "দায়িত্ব প্রাপ্ত কর্মকর্তা এলেন।",
+                "দায়িত্ব প্রাপ্তকে ডাকুন।",
+                "দায়িত্ব প্রাপ্তদের ডাকুন।",
+                "ভার প্রাপ্ত কর্মকর্তা এলেন।",
+                "ভার প্রাপ্তের আদেশ এলো।",
+                "সভা পতি বললেন।",
+                "সভা পতির কাছে যান।",
+                "সভা পতিকে ডাকুন।",
+                "সভা পতিরা এলেন।",
+                "প্রত্যয়ন পত্র লাগবে।",
+                "প্রত্যয়ন পত্রটি দেখুন।",
+                "প্রত্যয়ন পত্রে লেখা আছে।",
+                "He did an application for leave.",
+                "They do an application every year.",
+                "They did a report on it.",
+                "He does a report daily.",
+                "He made a signature on the paper.",
+                "She did a signature there.",
+                "We made a meeting yesterday.",
+                "They do a meeting every week.",
+                "She did an approval yesterday.",
+                "He does an approval daily."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "প্রত্যয়ন পত্র লাগবে।")
+            for s in i.suggestions]
+        assert "প্রত্যয়নপত্র" in sugs, sugs
+        for good in (
+                "দায়িত্বপ্রাপ্ত কর্মকর্তা এলেন।",
+                "দায়িত্বপ্রাপ্তকে ডাকুন।",
+                "দায়িত্বপ্রাপ্তদের ডাকুন।",
+                "ভারপ্রাপ্ত কর্মকর্তা এলেন।",
+                "ভারপ্রাপ্তের আদেশ এলো।",
+                "সভাপতি বললেন।",
+                "সভাপতির কাছে যান।",
+                "সভাপতিকে ডাকুন।",
+                "সভাপতিরা এলেন।",
+                "প্রত্যয়নপত্র লাগবে।",
+                "প্রত্যয়নপত্রটি দেখুন।",
+                "প্রত্যয়নপত্রে লেখা আছে।",
+                "সরকারি আদেশ এলো।",
+                "অফিস আদেশ দেখুন।",
+                "ছুটির আবেদন দিন।",
+                "স্মারক নম্বর লিখুন।",
+                "সহকারী পরিচালক এলেন।",
+                "সাধারণ সম্পাদক বললেন।",
+                "He made an application for leave.",
+                "She made a report on it.",
+                "He signed the paper.",
+                "We held a meeting yesterday.",
+                "She gave approval for the file.",
+                "He made a signature dish.",
+                "We made a meeting point there.",
+                "She did a report card for him.",
+                "Do an application form today.",
+                "He did an approval process check.",
+                "Do the paperwork today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

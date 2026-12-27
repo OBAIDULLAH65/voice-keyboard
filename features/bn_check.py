@@ -62001,6 +62001,104 @@ def _teaching_23z_issues(text, tokens):
                     _flag46t(i, _do55a[_lw[i]],
                              "make a fuss হয়; "
                              "do a fuss নয়।")
+    # --- round 55b office/govt cycle22 big-writing.
+    # bn split joins দায়িত্বপ্রাপ্ত, ভারপ্রাপ্ত,
+    # সভাপতি, প্রত্যয়নপত্র (+inflected; সরকারি আদেশ,
+    # অফিস আদেশ, ছুটির আবেদন, স্মারক নম্বর,
+    # সহকারী পরিচালক, সাধারণ সম্পাদক আলাদা ঠিক).
+    # en do an application/report -> make;
+    # make/do a signature -> sign;
+    # make/do a meeting -> hold;
+    # do an approval -> give approval
+    # (made an application/report, held a meeting,
+    # signed the paper, report card, meeting point,
+    # signature dish, approval process ঠিক).
+    _join55b = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দায়িত্ব", "প্রাপ্ত", "দায়িত্বপ্রাপ্ত"),
+        ("দায়িত্ব", "প্রাপ্তকে", "দায়িত্বপ্রাপ্তকে"),
+        ("দায়িত্ব", "প্রাপ্তের", "দায়িত্বপ্রাপ্তের"),
+        ("দায়িত্ব", "প্রাপ্তদের", "দায়িত্বপ্রাপ্তদের"),
+        ("ভার", "প্রাপ্ত", "ভারপ্রাপ্ত"),
+        ("ভার", "প্রাপ্তকে", "ভারপ্রাপ্তকে"),
+        ("ভার", "প্রাপ্তের", "ভারপ্রাপ্তের"),
+        ("সভা", "পতি", "সভাপতি"),
+        ("সভা", "পতির", "সভাপতির"),
+        ("সভা", "পতিকে", "সভাপতিকে"),
+        ("সভা", "পতিরা", "সভাপতিরা"),
+        ("প্রত্যয়ন", "পত্র", "প্রত্যয়নপত্র"),
+        ("প্রত্যয়ন", "পত্রটি", "প্রত্যয়নপত্রটি"),
+        ("প্রত্যয়ন", "পত্রে", "প্রত্যয়নপত্রে"),
+        ("প্রত্যয়ন", "পত্রের", "প্রত্যয়নপত্রের"),
+        )}
+    _do55b = {"do": "make", "does": "makes",
+              "did": "made", "doing": "making"}
+    _sign55b = {"make": "sign", "makes": "signs",
+                "made": "signed",
+                "making": "signing",
+                "do": "sign", "does": "signs",
+                "did": "signed", "doing": "signing"}
+    _hold55b = {"make": "hold", "makes": "holds",
+                "made": "held", "making": "holding",
+                "do": "hold", "does": "holds",
+                "did": "held", "doing": "holding"}
+    _give55b = {"do": "give", "does": "gives",
+                "did": "gave", "doing": "giving"}
+    _keep55b = {"every", "each", "at", "in", "on",
+                "for", "with", "before", "after",
+                "about", "over", "daily", "today",
+                "yesterday", "now", "and", "but",
+                "so", "this", "last", "when",
+                "while", "then", "together", "to",
+                "from", "by", "tomorrow", "there",
+                "here", "please"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55b = _join55b.get((_bnw[i-1], _bnw[i]))
+            if _j55b:
+                _st55b = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55b]
+                _flag46t(i-1, _j55b,
+                         _j55b + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55b + " একসঙ্গে হয়।")
+        elif lang == "en":
+            _nx55b = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55b) >= 2 and \
+                    _nx55b[0] in ("a", "an") and \
+                    (len(_nx55b) <= 2 or
+                     _nx55b[2] in _keep55b):
+                if _lw[i] in _do55b and _nx55b[1] in (
+                        "application", "report"):
+                    _flag46t(i, _do55b[_lw[i]],
+                             "make an application/"
+                             "a report হয়; do নয়।")
+                elif _lw[i] in _sign55b and \
+                        _nx55b[1] == "signature":
+                    _flag46t(i, _sign55b[_lw[i]],
+                             "sign হয়; make/do a "
+                             "signature নয়।")
+                    _flag46t(i + 1, "",
+                             "sign হয়; make/do a "
+                             "signature নয়।")
+                    _flag46t(i + 2, "",
+                             "sign হয়; make/do a "
+                             "signature নয়।")
+                elif _lw[i] in _hold55b and \
+                        _nx55b[1] == "meeting":
+                    _flag46t(i, _hold55b[_lw[i]],
+                             "hold a meeting হয়; "
+                             "make/do নয়।")
+                elif _lw[i] in _give55b and \
+                        _nx55b[1] == "approval":
+                    _flag46t(i, _give55b[_lw[i]],
+                             "give approval হয়; "
+                             "do an approval নয়।")
+                    _flag46t(i + 1, "",
+                             "give approval হয়; "
+                             "do an approval নয়।")
 
     return issues
 
