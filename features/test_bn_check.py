@@ -41421,3 +41421,72 @@ def test_round56e_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56f_book_cycle23():
+    c = get_checker()
+    try:
+        for bad in (
+                "কবিতা গ্রন্থ পড়ুন।",
+                "কবিতা গ্রন্থের কথা বলুন।",
+                "কবিতা গ্রন্থকে রাখুন।",
+                "নাট্য গ্রন্থ পড়ুন।",
+                "নাট্য গ্রন্থের কথা বলুন।",
+                "নাট্য গ্রন্থকে রাখুন।",
+                "শিশু গ্রন্থ পড়ুন।",
+                "শিশু গ্রন্থের কথা বলুন।",
+                "শিশু গ্রন্থকে রাখুন।",
+                "ইতিহাস গ্রন্থ পড়ুন।",
+                "ইতিহাস গ্রন্থের কথা বলুন।",
+                "ইতিহাস গ্রন্থকে রাখুন।",
+                "ছড়া গ্রন্থ পড়ুন।",
+                "ছড়া গ্রন্থের কথা বলুন।",
+                "ছড়া গ্রন্থকে রাখুন।",
+                "Please do a novel today.",
+                "She does a poem daily.",
+                "They did a chapter yesterday.",
+                "They are doing a novel now.",):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কবিতা গ্রন্থ পড়ুন।")
+                for s in i.suggestions]
+        assert "কবিতাগ্রন্থ" in sugs, sugs
+        # final big test: book/literature doc
+        doc = "কবিতা গ্রন্থের কথা বলুন। নাট্য গ্রন্থের কথা বলুন। শিশু গ্রন্থের কথা বলুন। ইতিহাস গ্রন্থের কথা বলুন। ছড়া গ্রন্থের কথা বলুন। Please do a novel today. She does a poem daily. They did a chapter yesterday."
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = "কবিতাগ্রন্থের কথা বলুন। নাট্যগ্রন্থের কথা বলুন। শিশুগ্রন্থের কথা বলুন। ইতিহাসগ্রন্থের কথা বলুন। ছড়াগ্রন্থের কথা বলুন। Please write a novel today. She writes a poem daily. They wrote a chapter yesterday."
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "কবিতা গ্রন্থ দেখুন।",
+                "নাট্য গ্রন্থ দেখুন।",
+                "শিশু গ্রন্থ দেখুন।",
+                "ইতিহাস গ্রন্থ দেখুন।",
+                "ছড়া গ্রন্থ দেখুন।",
+                "I did a poem yesterday.",
+                "He does a chapter daily.",):
+            assert c.check(bad), bad
+        for good in (
+                "কবিতাগ্রন্থ পড়ুন।",
+                "কবিতাগ্রন্থকে রাখুন।",
+                "নাট্যগ্রন্থ পড়ুন।",
+                "নাট্যগ্রন্থকে রাখুন।",
+                "শিশুগ্রন্থ পড়ুন।",
+                "শিশুগ্রন্থকে রাখুন।",
+                "ইতিহাসগ্রন্থ পড়ুন।",
+                "ইতিহাসগ্রন্থকে রাখুন।",
+                "ছড়াগ্রন্থ পড়ুন।",
+                "ছড়াগ্রন্থকে রাখুন।",
+                "কবিতা পড়ুন।",
+                "নাট্য দেখুন।",
+                "শিশু খেলে।",
+                "ইতিহাস পড়ুন।",
+                "ছড়া পড়ুন।",
+                "গ্রন্থ পড়ুন।",
+                "Write a novel today.",
+                "Do homework today.",
+                "Do a novel list today.",
+                "Do a poem check today.",):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
