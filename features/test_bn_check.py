@@ -42012,3 +42012,24 @@ def test_round57b_legal_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round57c_small():
+    c = get_checker()
+    try:
+        for bad in ('রাত্রি বেলা এসো।', 'চাঁদ রাত এসেছে।', 'ভোর রাত হয়েছে।', 'নিশি রাত গভীর।', 'শেষ রাত এসেছে।', 'He does a scene daily.', 'She did a commotion yesterday.', 'They are doing a scene now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চাঁদ রাত এসেছে।")
+                for s in i.suggestions]
+        assert "চাঁদরাত" in sugs, sugs
+        doc = 'রাত্রি বেলা এসো। চাঁদ রাত এসেছে। ভোর রাত হয়েছে। নিশি রাত গভীর। শেষ রাত এসেছে। He does a scene daily. She did a commotion yesterday. They are doing a scene now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রাত্রিবেলা এসো। চাঁদরাত এসেছে। ভোররাত হয়েছে। নিশিরাত গভীর। শেষরাত এসেছে। He makes a scene daily. She made a commotion yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রাত্রি বেলার কথা।', 'চাঁদ রাতের কথা।', 'ভোর রাতের কথা।', 'নিশি রাতের কথা।', 'শেষ রাতের কথা।', 'I did a scene yesterday.', 'He does a commotion daily.'):
+            assert c.check(bad), bad
+        for good in ('রাত্রিবেলা এসো।', 'চাঁদরাত এসেছে।', 'ভোররাত হয়েছে।', 'নিশিরাত গভীর।', 'শেষরাত এসেছে।', 'রাত্রি গভীর।', 'চাঁদ উঠেছে।', 'ভোর হয়েছে।', 'শেষ হয়েছে।', 'রাত গভীর।', 'বেলা শেষ।', 'He makes a scene daily.', 'She made a commotion yesterday.', 'The scene report is ready.', 'The commotion notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
