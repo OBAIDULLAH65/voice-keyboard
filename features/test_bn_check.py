@@ -40787,3 +40787,82 @@ def test_round55w_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55x_factory_textile_cycle23():
+    c = get_checker()
+    try:
+        for bad in (
+                "মজুরি বৃদ্ধি হয়েছে।",
+                "মজুরি বৃদ্ধির দাবি উঠেছে।",
+                "বস্ত্র শিল্প বড়।",
+                "বস্ত্র শিল্পে শ্রমিক বেশি।",
+                "পোশাক শিল্প বড়।",
+                "পোশাক শিল্পে রপ্তানি বাড়ে।",
+                "বেতন কাঠামো নতুন।",
+                "বেতন কাঠামোয় বদল এসেছে।",
+                "তাঁত শিল্প পুরোনো।",
+                "তাঁত শিল্পে তাঁতিরা কাজ করেন।",
+                "কর্ম সংস্থান বাড়ছে।",
+                "কর্ম সংস্থানের সুযোগ বাড়ছে।",
+                "Workers did a strike yesterday.",
+                "Please do a protest today.",
+                "She does a strike daily.",
+                "They are doing a protest now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মজুরি বৃদ্ধি হয়েছে।")
+                for s in i.suggestions]
+        assert "মজুরিবৃদ্ধি" in sugs, sugs
+        # final big test: factory / textile notice
+        doc = ("সকল শ্রমিকের অবগতির জন্য জানানো "
+               "যাচ্ছে যে মজুরি বৃদ্ধির সিদ্ধান্ত "
+               "হয়েছে। বস্ত্র শিল্পে ও পোশাক "
+               "শিল্পে বেতন কাঠামোয় বদল আসবে। "
+               "তাঁত শিল্পে কর্ম সংস্থানের "
+               "সুযোগ বাড়াতে হবে। "
+               "Workers did a strike yesterday. "
+               "Please do a protest today. "
+               "She does a strike daily.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("সকল শ্রমিকের অবগতির জন্য জানানো "
+                    "যাচ্ছে যে মজুরিবৃদ্ধির সিদ্ধান্ত "
+                    "হয়েছে। বস্ত্রশিল্পে ও পোশাকশিল্পে "
+                    "বেতনকাঠামোয় বদল আসবে। "
+                    "তাঁতশিল্পে কর্মসংস্থানের "
+                    "সুযোগ বাড়াতে হবে। "
+                    "Workers held a strike yesterday. "
+                    "Please hold a protest today. "
+                    "She holds a strike daily.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "মজুরি বৃদ্ধি চাই।",
+                "পোশাক শিল্পে চাকরি পেয়েছি।",
+                "বেতন কাঠামো জানুন।",
+                "I did a protest yesterday.",
+                "He does a strike daily."):
+            assert c.check(bad), bad
+        for good in (
+                "মজুরিবৃদ্ধি হয়েছে।",
+                "বস্ত্রশিল্প বড়।",
+                "পোশাকশিল্প বড়।",
+                "বেতনকাঠামো নতুন।",
+                "তাঁতশিল্প পুরোনো।",
+                "কর্মসংস্থান বাড়ছে।",
+                "মজুরি পেয়েছি।",
+                "বৃদ্ধি পেয়েছে।",
+                "বস্ত্র কিনুন।",
+                "পোশাক পরুন।",
+                "বেতন পেয়েছি।",
+                "কাঠামো শক্ত।",
+                "তাঁত চালান।",
+                "সংস্থান আছে।",
+                "আমদানি রপ্তানি বেড়েছে।",
+                "Hold a strike today.",
+                "Hold a protest today.",
+                "Do a strike check today.",
+                "Do a protest list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
