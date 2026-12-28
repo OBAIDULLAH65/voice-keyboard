@@ -41952,3 +41952,23 @@ def test_round56y_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56z_book_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('মহা কাব্য পড়ি।', 'ছন্দ শাস্ত্র পড়ি।', 'অলংকার শাস্ত্র পড়ি।', 'গদ্য সাহিত্য পড়ি।', 'পদ্য সাহিত্য পড়ি।', 'She does a reading daily.', 'They did a narration yesterday.', 'He is doing a reading now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মহা কাব্য পড়ি।")
+                for s in i.suggestions]
+        assert "মহাকাব্য" in sugs, sugs
+        doc = 'মহা কাব্য পড়ি। ছন্দ শাস্ত্র পড়ি। অলংকার শাস্ত্র পড়ি। গদ্য সাহিত্য পড়ি। পদ্য সাহিত্য পড়ি। She does a reading daily. They did a narration yesterday. He is doing a reading now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মহাকাব্য পড়ি। ছন্দশাস্ত্র পড়ি। অলংকারশাস্ত্র পড়ি। গদ্যসাহিত্য পড়ি। পদ্যসাহিত্য পড়ি। She gives a reading daily. They gave a narration yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মহা কাব্যের গল্প।', 'ছন্দ শাস্ত্রের নিয়ম।', 'অলংকার শাস্ত্রের নিয়ম।', 'গদ্য সাহিত্যের ইতিহাস।', 'পদ্য সাহিত্যের ইতিহাস।', 'I did a reading yesterday.', 'He does a narration daily.'):
+            assert c.check(bad), bad
+        for good in ('মহাকাব্য পড়ি।', 'ছন্দশাস্ত্র পড়ি।', 'অলংকারশাস্ত্র পড়ি।', 'গদ্যসাহিত্য পড়ি।', 'পদ্যসাহিত্য পড়ি।', 'মহা আছে।', 'কাব্য আছে।', 'ছন্দ আছে।', 'শাস্ত্র আছে।', 'অলংকার আছে।', 'গদ্য আছে।', 'পদ্য আছে।', 'সাহিত্য আছে।', 'She gives a reading daily.', 'They gave a narration yesterday.', 'The reading report is ready.', 'The narration notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
