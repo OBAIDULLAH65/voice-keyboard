@@ -64554,6 +64554,60 @@ def _teaching_23z_issues(text, tokens):
                          _v56t + " " + _nx56t[0] +
                          " " + _nx56t[1] + " হয়।")
 
+    # --- round 56u small.
+    # bn split joins দেওয়ালঘড়ি, সাগরনদী,
+    # ধুলাবালি, মেঘবৃষ্টি, চাঁদতারা
+    # (+inflected, joined forms bn_extra;
+    # অংশগুলো আলাদা ঠিক).
+    # en do a performance/demonstration/
+    # recitation->give.
+    _join56u = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দেওয়াল", "ঘড়ি", "দেওয়ালঘড়ি"),
+        ("দেওয়াল", "ঘড়ির", "দেওয়ালঘড়ির"),
+        ("সাগর", "নদী", "সাগরনদী"),
+        ("সাগর", "নদীর", "সাগরনদীর"),
+        ("ধুলা", "বালি", "ধুলাবালি"),
+        ("ধুলা", "বালির", "ধুলাবালির"),
+        ("মেঘ", "বৃষ্টি", "মেঘবৃষ্টি"),
+        ("মেঘ", "বৃষ্টির", "মেঘবৃষ্টির"),
+        ("চাঁদ", "তারা", "চাঁদতারা"),
+        ("চাঁদ", "তারার", "চাঁদতারার"),
+        )}
+    _verb56u = {
+        "performance": {"do": "give", "does": "gives",
+                 "did": "gave", "doing": "giving"},
+        "demonstration": {"do": "give",
+                 "does": "gives", "did": "gave",
+                 "doing": "giving"},
+        "recitation": {"do": "give", "does": "gives",
+                 "did": "gave", "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56u = _join56u.get((_bnw[i-1], _bnw[i]))
+            if _j56u:
+                _st56u = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56u]
+                _flag46t(i-1, _j56u,
+                         _j56u + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56u + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56u = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56u) >= 2 and \
+                    _nx56u[0] in ("a", "an") and \
+                    _nx56u[1] in _verb56u and (
+                    len(_nx56u) <= 2 or
+                    _nx56u[2] in _keep55c):
+                _v56u = _verb56u[_nx56u[1]][_lw[i]]
+                _flag46t(i, _v56u,
+                         _v56u + " " + _nx56u[0] +
+                         " " + _nx56u[1] + " হয়।")
+
     return issues
 
 

@@ -41851,3 +41851,23 @@ def test_round56t_business_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56u_small():
+    c = get_checker()
+    try:
+        for bad in ('দেওয়াল ঘড়ি চলছে।', 'সাগর নদী আছে।', 'ধুলা বালি উড়ছে।', 'মেঘ বৃষ্টি আসছে।', 'চাঁদ তারা উঠেছে।', 'Please do a performance today.', 'She does a demonstration daily.', 'They did a recitation yesterday.', 'He is doing a performance now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("দেওয়াল ঘড়ি চলছে।")
+                for s in i.suggestions]
+        assert "দেওয়ালঘড়ি" in sugs, sugs
+        doc = 'দেওয়াল ঘড়ি চলছে। সাগর নদী আছে। ধুলা বালি উড়ছে। মেঘ বৃষ্টি আসছে। চাঁদ তারা উঠেছে। Please do a performance today. She does a demonstration daily. They did a recitation yesterday. He is doing a performance now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'দেওয়ালঘড়ি চলছে। সাগরনদী আছে। ধুলাবালি উড়ছে। মেঘবৃষ্টি আসছে। চাঁদতারা উঠেছে। Please give a performance today. She gives a demonstration daily. They gave a recitation yesterday. He gives a performance daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('দেওয়াল ঘড়ির কাঁটা।', 'সাগর নদীর পানি।', 'ধুলা বালির ঝড়।', 'মেঘ বৃষ্টির দিন।', 'চাঁদ তারার আলো।', 'I did a demonstration yesterday.', 'He does a recitation daily.'):
+            assert c.check(bad), bad
+        for good in ('দেওয়ালঘড়ি চলছে।', 'সাগরনদী আছে।', 'ধুলাবালি উড়ছে।', 'মেঘবৃষ্টি আসছে।', 'চাঁদতারা উঠেছে।', 'দেওয়াল ঠিক আছে।', 'ঘড়ি চলছে।', 'সাগর আছে।', 'নদী বড়।', 'ধুলা উড়ছে।', 'বালি আছে।', 'মেঘ জমেছে।', 'বৃষ্টি পড়ছে।', 'চাঁদ উঠেছে।', 'তারা জ্বলছে।', 'Please give a performance today.', 'She gives a demonstration daily.', 'They gave a recitation yesterday.', 'The performance list is ready.', 'The demonstration report is ready.', 'The recitation notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
