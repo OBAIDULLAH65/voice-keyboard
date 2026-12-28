@@ -64337,6 +64337,60 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v56p,
                          _v56p + " " + _nx56p[0] +
                          " " + _nx56p[1] + " হয়।")
+    # --- round 56q small.
+    # bn split joins হাতেকলমে, এদিকওদিক,
+    # যেখানেসেখানে, সুখশান্তি, বিদ্যাবুদ্ধি
+    # (+inflected, joined forms bn_extra;
+    # হাত/কলম/এদিক/ওদিক/যেখানে/সেখানে/
+    # সুখ/শান্তি/বিদ্যা/বুদ্ধি আলাদা ঠিক).
+    # en do a contribution/deposit/purchase->make.
+    _join56q = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হাতে", "কলমে", "হাতেকলমে"),
+        ("হাতে", "কলমের", "হাতেকলমের"),
+        ("এদিক", "ওদিক", "এদিকওদিক"),
+        ("এদিক", "ওদিকে", "এদিকওদিকে"),
+        ("যেখানে", "সেখানে", "যেখানেসেখানে"),
+        ("যেখানে", "সেখানেই", "যেখানেসেখানেই"),
+        ("সুখ", "শান্তি", "সুখশান্তি"),
+        ("সুখ", "শান্তির", "সুখশান্তির"),
+        ("সুখ", "শান্তিতে", "সুখশান্তিতে"),
+        ("বিদ্যা", "বুদ্ধি", "বিদ্যাবুদ্ধি"),
+        ("বিদ্যা", "বুদ্ধির", "বিদ্যাবুদ্ধির"),
+        ("বিদ্যা", "বুদ্ধিতে", "বিদ্যাবুদ্ধিতে"),
+        )}
+    _verb56q = {
+        "contribution": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "deposit": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "purchase": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56q = _join56q.get((_bnw[i-1], _bnw[i]))
+            if _j56q:
+                _st56q = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56q]
+                _flag46t(i-1, _j56q,
+                         _j56q + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56q + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56q = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56q) >= 2 and \
+                    _nx56q[0] in ("a", "an") and \
+                    _nx56q[1] in _verb56q and (
+                    len(_nx56q) <= 2 or
+                    _nx56q[2] in _keep55c):
+                _v56q = _verb56q[_nx56q[1]][_lw[i]]
+                _flag46t(i, _v56q,
+                         _v56q + " " + _nx56q[0] +
+                         " " + _nx56q[1] + " হয়।")
 
     return issues
 

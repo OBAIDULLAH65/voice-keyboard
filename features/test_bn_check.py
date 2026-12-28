@@ -41765,3 +41765,26 @@ def test_round56p_office_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round56q_small():
+    c = get_checker()
+    try:
+        for bad in ('হাতে কলমে শেখান।', 'এদিক ওদিক তাকান।', 'যেখানে সেখানে ফেলবেন না।', 'সুখ শান্তি চাই।', 'বিদ্যা বুদ্ধি আছে।', 'Please do a contribution today.', 'She does a deposit daily.', 'They did a purchase yesterday.', 'He is doing a contribution now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হাতে কলমে শেখান।")
+                for s in i.suggestions]
+        assert "হাতেকলমে" in sugs, sugs
+        # final big test: village learning/life doc
+        doc = 'হাতে কলমে শেখান। এদিক ওদিক তাকান। যেখানে সেখানে ফেলবেন না। সুখ শান্তি চাই। বিদ্যা বুদ্ধি আছে। Please do a contribution today. She does a deposit daily. They did a purchase yesterday. He is doing a contribution now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাতেকলমে শেখান। এদিকওদিক তাকান। যেখানেসেখানে ফেলবেন না। সুখশান্তি চাই। বিদ্যাবুদ্ধি আছে। Please make a contribution today. She makes a deposit daily. They made a purchase yesterday. He makes a contribution daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('এদিক ওদিকে তাকান।', 'যেখানে সেখানেই যাব।', 'সুখ শান্তির খোঁজ।', 'সুখ শান্তিতে থাকুন।', 'বিদ্যা বুদ্ধির জোর।', 'I did a deposit yesterday.', 'He does a purchase daily.'):
+            assert c.check(bad), bad
+        for good in ('হাতেকলমে শেখান।', 'এদিকওদিক তাকান।', 'যেখানেসেখানে ফেলবেন না।', 'সুখশান্তি চাই।', 'বিদ্যাবুদ্ধি আছে।', 'হাত ধরুন।', 'কলম ধরুন।', 'এদিক আসুন।', 'ওদিক যান।', 'যেখানে যাব।', 'সেখানে থাকব।', 'সুখ চাই।', 'শান্তি চাই।', 'বিদ্যা শিখুন।', 'বুদ্ধি আছে।', 'Please make a contribution today.', 'She makes a deposit daily.', 'They made a purchase yesterday.', 'The contribution list is ready.', 'The deposit check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
