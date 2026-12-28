@@ -40715,3 +40715,75 @@ def test_round55v_office_govt_cycle23():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55w_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "চাল চলন ভালো।",
+                "চাল চলনে মন দাও।",
+                "আচার আচরণ ভালো।",
+                "আচার আচরণে ভদ্রতা থাকে।",
+                "রীতি নীতি মেনে চলো।",
+                "রীতি নীতির কথা বলো।",
+                "চিন্তা ভাবনা করো।",
+                "চিন্তা ভাবনায় ডুবে আছি।",
+                "ভাব ভঙ্গি সুন্দর।",
+                "ভাব ভঙ্গিতে বোঝা যায়।",
+                "সাজ সজ্জা শেষ।",
+                "সাজ সজ্জায় ঘর ভরেছে।",
+                "Please do a letter today.",
+                "He did an email yesterday.",
+                "She does a letter daily.",
+                "They are doing an email now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চাল চলন ভালো।")
+                for s in i.suggestions]
+        assert "চালচলন" in sugs, sugs
+        # final big test: conduct / letter document
+        doc = ("আচার আচরণ ও চাল চলনে "
+               "রীতি নীতি মেনে চলতে হয়। "
+               "চিন্তা ভাবনায় ভাব ভঙ্গি বদলায়। "
+               "সাজ সজ্জায় ঘর সাজানো হয়েছে। "
+               "Please do a letter today. "
+               "He did an email yesterday. "
+               "She does a letter daily.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("আচারআচরণ ও চালচলনে "
+                    "রীতিনীতি মেনে চলতে হয়। "
+                    "চিন্তাভাবনায় ভাবভঙ্গি বদলায়। "
+                    "সাজসজ্জায় ঘর সাজানো হয়েছে। "
+                    "Please write a letter today. "
+                    "He sent an email yesterday. "
+                    "She writes a letter daily.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "চাল চলন শেখো।",
+                "রীতি নীতি জানো।",
+                "চিন্তা ভাবনা শেষ করো।",
+                "I did a letter yesterday.",
+                "He does an email daily."):
+            assert c.check(bad), bad
+        for good in (
+                "চালচলন ভালো।",
+                "আচারআচরণ ভালো।",
+                "রীতিনীতি মেনে চলো।",
+                "চিন্তাভাবনা করো।",
+                "ভাবভঙ্গি সুন্দর।",
+                "সাজসজ্জা শেষ।",
+                "আচার খাই।",
+                "আচরণ ভালো।",
+                "চিন্তা করো।",
+                "ভাবনা শেষ।",
+                "সাজ শেষ।",
+                "সজ্জা সুন্দর।",
+                "Write a letter today.",
+                "Send an email today.",
+                "Do a letter list today.",
+                "Do an email check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
