@@ -41652,3 +41652,25 @@ def test_round56k_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56l_personal_cycle23():
+    c = get_checker()
+    try:
+        for bad in ('প্রেম পত্র দেখুন।', 'প্রেম পত্রে দেখুন।', 'প্রেম পত্রের দেখুন।', 'Please do a celebration today.', 'She does a party daily.', 'They did a greeting yesterday.', 'He is doing a celebration now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("প্রেম পত্র দেখুন।")
+                for s in i.suggestions]
+        assert "প্রেমপত্র" in sugs, sugs
+        # final big test: personal letter doc
+        doc = 'প্রিয় বন্ধু, হাসি মুখে তোমাকে লিখছি। জন্ম তারিখ লিখুন। প্রেম পত্রে সব কথা ছিল। প্রেম পত্র পড়লাম। প্রেম পত্রের কথা মনে আছে। Please do a celebration today. She does a party daily. They did a greeting yesterday. He is doing a celebration now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রিয় বন্ধু, হাসি মুখে তোমাকে লিখছি। জন্ম তারিখ লিখুন। প্রেমপত্রে সব কথা ছিল। প্রেমপত্র পড়লাম। প্রেমপত্রের কথা মনে আছে। Please have a celebration today. She has a party daily. They sent a greeting yesterday. He has a celebration now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('প্রেম পত্র এসেছে।', 'প্রেম পত্রে লিখেছি।', 'I did a party yesterday.', 'He does a greeting daily.', 'We did a celebration together.'):
+            assert c.check(bad), bad
+        for good in ('হাসিমুখ দেখুন।', 'হাসিমুখে দেখুন।', 'হাসিমুখের দেখুন।', 'জন্মতারিখ দেখুন।', 'জন্মতারিখে দেখুন।', 'জন্মতারিখের দেখুন।', 'প্রেমপত্র দেখুন।', 'প্রেমপত্রে দেখুন।', 'প্রেমপত্রের দেখুন।', 'হাসি মুখে এলো।', 'জন্ম তারিখ লিখুন।', 'হাসি পাচ্ছে।', 'মুখ দেখুন।', 'জন্ম হয়েছে।', 'তারিখ দেখুন।', 'প্রেম আছে।', 'পত্র পড়ুন।', 'Please have a party today.', 'She sends a greeting daily.', 'They had a celebration yesterday.', 'The party list is ready.', 'The greeting check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
