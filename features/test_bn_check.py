@@ -42093,3 +42093,27 @@ def test_round57f_personal_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round57g_small():
+    c = get_checker()
+    try:
+        for bad in ('সূর্য গ্রহণ আছে।', 'চন্দ্র গ্রহণ আছে।', 'পাহাড় চূড়া আছে।', 'মেঘ মালা আছে।', 'আম বাগান আছে।', 'She did a pledge yesterday.', 'He does a commitment daily.', 'They are doing a pledge now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সূর্য গ্রহণ আছে।")
+                for s in i.suggestions]
+        assert "সূর্যগ্রহণ" in sugs, sugs
+        sugs = [s for i in c.check("সাধ ভক্ষণের কথা।")
+                for s in i.suggestions]
+        assert "সাধভক্ষণের" in sugs, sugs
+        doc = 'আজ সূর্য গ্রহণে সবাই তাকাল। কাল চন্দ্র গ্রহণে চাঁদ ঢাকবে। পাহাড় চূড়ায় বরফ জমেছে। মেঘ মালার ছায়া পড়ল। আম বাগানে আম পেকেছে। She did a pledge yesterday. He does a commitment daily. They are doing a pledge now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আজ সূর্যগ্রহণে সবাই তাকাল। কাল চন্দ্রগ্রহণে চাঁদ ঢাকবে। পাহাড়চূড়ায় বরফ জমেছে। মেঘমালার ছায়া পড়ল। আমবাগানে আম পেকেছে। She made a pledge yesterday. He makes a commitment daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সূর্য গ্রহণে তাকালাম।', 'চন্দ্র গ্রহণে তাকালাম।', 'পাহাড় চূড়ায় উঠলাম।', 'মেঘ মালার ছায়া।', 'আম বাগানে গেলাম।', 'I did a commitment yesterday.', 'He does a pledge daily.'):
+            assert c.check(bad), bad
+        for good in ('সূর্যগ্রহণ আছে।', 'চন্দ্রগ্রহণ আছে।', 'পাহাড়চূড়া আছে।', 'মেঘমালা আছে।', 'আমবাগান আছে।', 'সূর্য আছে।', 'গ্রহণ আছে।', 'চন্দ্র আছে।', 'পাহাড় আছে।', 'চূড়া আছে।', 'মেঘ আছে।', 'মালা আছে।', 'আম আছে।', 'বাগান আছে।', 'She made a pledge yesterday.', 'He makes a commitment daily.', 'The pledge report is ready.', 'The commitment notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

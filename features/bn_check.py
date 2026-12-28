@@ -65146,7 +65146,7 @@ def _teaching_23z_issues(text, tokens):
         ("অন্ন", "প্রাশন", "অন্নপ্রাশন"),
         ("অন্ন", "প্রাশনে", "অন্নপ্রাশনে"),
         ("সাধ", "ভক্ষণ", "সাধভক্ষণ"),
-        ("সাধ", "ভক্ষণের", "সাধভক্ষণেরর"),
+        ("সাধ", "ভক্ষণের", "সাধভক্ষণের"),
         ("ডাক", "পিয়ন", "ডাকপিয়ন"),
         ("ডাক", "পিয়নকে", "ডাকপিয়নকে"),
         )}
@@ -65182,6 +65182,57 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v57f,
                          _v57f + " " + _nx57f[0] +
                          " " + _nx57f[1] + " হয়।")
+    # --- round 57g small.
+    # bn split joins সূর্যগ্রহণ, চন্দ্রগ্রহণ,
+    # পাহাড়চূড়া, মেঘমালা, আমবাগান
+    # (+inflected, joined forms bn_extra;
+    # অংশগুলো আলাদা ঠিক).
+    # en do a pledge/commitment->make.
+    _join57g = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সূর্য", "গ্রহণ", "সূর্যগ্রহণ"),
+        ("সূর্য", "গ্রহণে", "সূর্যগ্রহণে"),
+        ("চন্দ্র", "গ্রহণ", "চন্দ্রগ্রহণ"),
+        ("চন্দ্র", "গ্রহণে", "চন্দ্রগ্রহণে"),
+        ("পাহাড়", "চূড়া", "পাহাড়চূড়া"),
+        ("পাহাড়", "চূড়ায়", "পাহাড়চূড়ায়"),
+        ("মেঘ", "মালা", "মেঘমালা"),
+        ("মেঘ", "মালার", "মেঘমালার"),
+        ("আম", "বাগান", "আমবাগান"),
+        ("আম", "বাগানে", "আমবাগানে"),
+        )}
+    _verb57g = {
+        "pledge": {"do": "make",
+                   "does": "makes", "did": "made",
+                   "doing": "making"},
+        "commitment": {"do": "make",
+                       "does": "makes", "did": "made",
+                       "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57g = _join57g.get((_bnw[i-1], _bnw[i]))
+            if _j57g:
+                _st57g = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57g]
+                _flag46t(i-1, _j57g,
+                         _j57g + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57g + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57g = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57g) >= 2 and \
+                    _nx57g[0] in ("a", "an") and \
+                    _nx57g[1] in _verb57g and (
+                    len(_nx57g) <= 2 or
+                    _nx57g[2] in _keep55c):
+                _v57g = _verb57g[_nx57g[1]][_lw[i]]
+                _flag46t(i, _v57g,
+                         _v57g + " " + _nx57g[0] +
+                         " " + _nx57g[1] + " হয়।")
 
 
     return issues
