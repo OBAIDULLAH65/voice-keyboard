@@ -41811,3 +41811,23 @@ def test_round56r_factory_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56s_small():
+    c = get_checker()
+    try:
+        for bad in ('হাত ব্যথা করছে।', 'আঙুল ব্যথা করছে।', 'গাঁট ব্যথা করছে।', 'পেশী ব্যথা করছে।', 'কব্জি ব্যথা করছে।', 'Please do an experiment today.', 'She does an assessment daily.', 'They did an evaluation yesterday.', 'He is doing an experiment now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হাত ব্যথা করছে।")
+                for s in i.suggestions]
+        assert "হাতব্যথা" in sugs, sugs
+        doc = 'হাত ব্যথা করছে। আঙুল ব্যথা করছে। গাঁট ব্যথা করছে। পেশী ব্যথা করছে। কব্জি ব্যথা করছে। Please do an experiment today. She does an assessment daily. They did an evaluation yesterday. He is doing an experiment now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাতব্যথা করছে। আঙুলব্যথা করছে। গাঁটব্যথা করছে। পেশীব্যথা করছে। কব্জিব্যথা করছে। Please conduct an experiment today. She conducts an assessment daily. They conducted an evaluation yesterday. He conducts an experiment daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হাত ব্যথার ওষুধ।', 'আঙুল ব্যথার কারণ।', 'গাঁট ব্যথার চিকিৎসা।', 'পেশী ব্যথার বিশ্রাম।', 'কব্জি ব্যথার মলম।', 'I did an assessment yesterday.', 'He does an evaluation daily.'):
+            assert c.check(bad), bad
+        for good in ('হাতব্যথা করছে।', 'আঙুলব্যথা করছে।', 'গাঁটব্যথা করছে।', 'পেশীব্যথা করছে।', 'কব্জিব্যথা করছে।', 'হাত ভালো আছে।', 'আঙুল নাড়ুন।', 'গাঁট শক্ত।', 'পেশী শক্ত।', 'কব্জি ভালো আছে।', 'ব্যথা কমেছে।', 'Please conduct an experiment today.', 'She conducts an assessment daily.', 'They conducted an evaluation yesterday.', 'The experiment list is ready.', 'The assessment check is done.', 'The evaluation report is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
