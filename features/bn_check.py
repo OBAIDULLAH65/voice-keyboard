@@ -64166,6 +64166,62 @@ def _teaching_23z_issues(text, tokens):
                          _v56m + " " + _nx56m[0] +
                          " " + _nx56m[1] + " হয়।")
 
+    # --- round 56n religious cycle23 big-writing.
+    # bn split joins দানখয়রাত, মসজিদমাদ্রাসা,
+    # আলেমওলামা, হালালহারাম, দ্বীনদুনিয়া
+    # (+inflected, joined forms bn_extra;
+    # দান/খয়রাত/মসজিদ/মাদ্রাসা/আলেম/ওলামা/
+    # হালাল/হারাম/দ্বীন/দুনিয়া আলাদা ঠিক).
+    # en do a donation/pilgrimage/sacrifice->make.
+    _join56n = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দান", "খয়রাত", "দানখয়রাত"),
+        ("দান", "খয়রাতের", "দানখয়রাতের"),
+        ("মসজিদ", "মাদ্রাসা", "মসজিদমাদ্রাসা"),
+        ("মসজিদ", "মাদ্রাসায়", "মসজিদমাদ্রাসায়"),
+        ("মসজিদ", "মাদ্রাসার", "মসজিদমাদ্রাসার"),
+        ("আলেম", "ওলামা", "আলেমওলামা"),
+        ("আলেম", "ওলামাকে", "আলেমওলামাকে"),
+        ("আলেম", "ওলামার", "আলেমওলামার"),
+        ("হালাল", "হারাম", "হালালহারাম"),
+        ("হালাল", "হারামের", "হালালহারামের"),
+        ("দ্বীন", "দুনিয়া", "দ্বীনদুনিয়া"),
+        ("দ্বীন", "দুনিয়ার", "দ্বীনদুনিয়ার"),
+        ("দ্বীন", "দুনিয়ায়", "দ্বীনদুনিয়ায়"),
+        )}
+    _verb56n = {
+        "donation": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "pilgrimage": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "sacrifice": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56n = _join56n.get((_bnw[i-1], _bnw[i]))
+            if _j56n:
+                _st56n = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56n]
+                _flag46t(i-1, _j56n,
+                         _j56n + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56n + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56n = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56n) >= 2 and \
+                    _nx56n[0] in ("a", "an") and \
+                    _nx56n[1] in _verb56n and (
+                    len(_nx56n) <= 2 or
+                    _nx56n[2] in _keep55c):
+                _v56n = _verb56n[_nx56n[1]][_lw[i]]
+                _flag46t(i, _v56n,
+                         _v56n + " " + _nx56n[0] +
+                         " " + _nx56n[1] + " হয়।")
+
     return issues
 
 
