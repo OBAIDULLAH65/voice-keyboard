@@ -62943,6 +62943,63 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55q,
                          _v55q + " " + _nx55q[0] +
                          " " + _nx55q[1] + " হয়।")
+    # --- round 55r personal cycle22 big-writing.
+    # bn split joins দয়ামায়া, দেখাসাক্ষাৎ,
+    # শ্রদ্ধাভক্তি, কুশলবিনিময়,
+    # আলাপআলোচনা, রাগঅভিমান
+    # (+inflected; দয়া করুন, দেখা হলো,
+    # শ্রদ্ধা জানাই, কুশল জিজ্ঞেস, আলাপ হলো,
+    # রাগ হলো আলাদা ঠিক).
+    # en do a wish->make, do a hug/kiss->give
+    # (wish list, hug check ঠিক).
+    _join55r = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দয়া", "মায়া", "দয়ামায়া"),
+        ("দয়া", "মায়ায়", "দয়ামায়ায়"),
+        ("দয়া", "মায়ার", "দয়ামায়ার"),
+        ("দেখা", "সাক্ষাৎ", "দেখাসাক্ষাৎ"),
+        ("দেখা", "সাক্ষাতে", "দেখাসাক্ষাতে"),
+        ("শ্রদ্ধা", "ভক্তি", "শ্রদ্ধাভক্তি"),
+        ("শ্রদ্ধা", "ভক্তিতে", "শ্রদ্ধাভক্তিতে"),
+        ("কুশল", "বিনিময়", "কুশলবিনিময়"),
+        ("কুশল", "বিনিময়ে", "কুশলবিনিময়ে"),
+        ("আলাপ", "আলোচনা", "আলাপআলোচনা"),
+        ("আলাপ", "আলোচনায়", "আলাপআলোচনায়"),
+        ("রাগ", "অভিমান", "রাগঅভিমান"),
+        ("রাগ", "অভিমানে", "রাগঅভিমানে"),
+        )}
+    _verb55r = {
+        "wish": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "hug": {"do": "give", "does": "gives",
+                "did": "gave", "doing": "giving"},
+        "kiss": {"do": "give", "does": "gives",
+                 "did": "gave", "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55r = _join55r.get((_bnw[i-1], _bnw[i]))
+            if _j55r:
+                _st55r = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55r]
+                _flag46t(i-1, _j55r,
+                         _j55r + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55r + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55r = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55r) >= 2 and \
+                    _nx55r[0] in ("a", "an") and \
+                    _nx55r[1] in _verb55r and (
+                    len(_nx55r) <= 2 or
+                    _nx55r[2] in _keep55c):
+                _v55r = _verb55r[_nx55r[1]][_lw[i]]
+                _flag46t(i, _v55r,
+                         _v55r + " " + _nx55r[0] +
+                         " " + _nx55r[1] + " হয়।")
 
     return issues
 
