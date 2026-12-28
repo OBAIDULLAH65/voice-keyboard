@@ -41911,3 +41911,23 @@ def test_round56w_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56x_newspaper_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('শিরো নাম দিন।', 'সম্প্রচার মাধ্যম ভালো।', 'মুদ্রণ মাধ্যম পুরনো।', 'সংবাদ কক্ষ খোলা।', 'প্রচার মাধ্যমের খবর।', 'Please do a broadcast today.', 'She does a commentary daily.', 'They did a bulletin yesterday.', 'He is doing a broadcast now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শিরো নাম দিন।")
+                for s in i.suggestions]
+        assert "শিরোনাম" in sugs, sugs
+        doc = 'শিরো নাম দিন। সম্প্রচার মাধ্যম ভালো। মুদ্রণ মাধ্যম পুরনো। সংবাদ কক্ষ খোলা। প্রচার মাধ্যমের খবর। Please do a broadcast today. She does a commentary daily. They did a bulletin yesterday. He is doing a broadcast now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'শিরোনাম দিন। সম্প্রচারমাধ্যম ভালো। মুদ্রণমাধ্যম পুরনো। সংবাদকক্ষ খোলা। প্রচারমাধ্যমের খবর। Please give a broadcast today. She gives a commentary daily. They issued a bulletin yesterday. He gives a broadcast daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শিরো নামের লেখা।', 'সম্প্রচার মাধ্যমের খবর।', 'মুদ্রণ মাধ্যমের খবর।', 'সংবাদ কক্ষের খবর।', 'সংবাদ কক্ষে বসুন।', 'I did a commentary yesterday.', 'He does a bulletin daily.'):
+            assert c.check(bad), bad
+        for good in ('শিরোনাম দিন।', 'সম্প্রচারমাধ্যম ভালো।', 'মুদ্রণমাধ্যম পুরনো।', 'সংবাদকক্ষ খোলা।', 'নাম আছে।', 'সম্প্রচার আছে।', 'মুদ্রণ আছে।', 'সংবাদ আছে।', 'কক্ষ আছে।', 'মাধ্যম আছে।', 'প্রচার আছে।', 'Please give a broadcast today.', 'She gives a commentary daily.', 'They issued a bulletin yesterday.', 'The broadcast list is ready.', 'The commentary report is ready.', 'The bulletin notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
