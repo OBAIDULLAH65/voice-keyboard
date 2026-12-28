@@ -41891,3 +41891,23 @@ def test_round56v_education_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56w_small():
+    c = get_checker()
+    try:
+        for bad in ('মোম বাতি জ্বলছে।', 'ধূপ কাঠি জ্বলছে।', 'আগর বাতি জ্বলছে।', 'পাট কাঠি আছে।', 'খড় কুটো আছে।', 'Please do a homily today.', 'She does a recital daily.', 'They did a concert yesterday.', 'He is doing a homily now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মোম বাতি জ্বলছে।")
+                for s in i.suggestions]
+        assert "মোমবাতি" in sugs, sugs
+        doc = 'মোম বাতি জ্বলছে। ধূপ কাঠি জ্বলছে। আগর বাতি জ্বলছে। পাট কাঠি আছে। খড় কুটো আছে। Please do a homily today. She does a recital daily. They did a concert yesterday. He is doing a homily now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মোমবাতি জ্বলছে। ধূপকাঠি জ্বলছে। আগরবাতি জ্বলছে। পাটকাঠি আছে। খড়কুটো আছে। Please give a homily today. She gives a recital daily. They gave a concert yesterday. He gives a homily daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মোম বাতির আলো।', 'ধূপ কাঠির গন্ধ।', 'আগর বাতির গন্ধ।', 'পাট কাঠির বেড়া।', 'খড় কুটোর স্তূপ।', 'I did a recital yesterday.', 'He does a concert daily.'):
+            assert c.check(bad), bad
+        for good in ('মোমবাতি জ্বলছে।', 'ধূপকাঠি জ্বলছে।', 'আগরবাতি জ্বলছে।', 'পাটকাঠি আছে।', 'খড়কুটো আছে।', 'মোম আছে।', 'বাতি জ্বলছে।', 'ধূপ আছে।', 'কাঠি আছে।', 'আগর আছে।', 'পাট আছে।', 'খড় আছে।', 'কুটো আছে।', 'Please give a homily today.', 'She gives a recital daily.', 'They gave a concert yesterday.', 'The homily list is ready.', 'The recital report is ready.', 'The concert notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
