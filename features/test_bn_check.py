@@ -40946,3 +40946,80 @@ def test_round55y_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55z_business_cycle23():
+    c = get_checker()
+    try:
+        for bad in (
+                "পণ্য সামগ্রী আছে।",
+                "পণ্য সামগ্রীর তালিকা দেখুন।",
+                "দাম দর ঠিক করুন।",
+                "দাম দরের হিসাব রাখুন।",
+                "মূল্য নির্ধারণ করুন।",
+                "মূল্য নির্ধারণের নীতি মানুন।",
+                "হিসাব নিকাশ রাখুন।",
+                "হিসাব নিকাশের খাতা দেখুন।",
+                "বিপণন কৌশল ভালো।",
+                "বিপণন কৌশলের পরিকল্পনা করুন।",
+                "Please do a discount today.",
+                "She does a refund daily.",
+                "They did a discount yesterday.",
+                "They are doing a refund now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পণ্য সামগ্রী আছে।")
+                for s in i.suggestions]
+        assert "পণ্যসামগ্রী" in sugs, sugs
+        # final big test: business proposal / quotation letter
+        doc = ("সম্মানিত গ্রাহক, আমাদের পণ্য "
+               "সামগ্রীর তালিকা পাঠানো হলো। দাম "
+               "দরের বিষয়ে মূল্য নির্ধারণের "
+               "নীতি মানা হবে এবং হিসাব "
+               "নিকাশের খাতা খোলা থাকবে। "
+               "বিপণন কৌশলের পরিকল্পনা অনুযায়ী "
+               "Please do a discount today. "
+               "She does a refund daily. "
+               "They did a discount yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("সম্মানিত গ্রাহক, আমাদের "
+                    "পণ্যসামগ্রীর তালিকা পাঠানো হলো। "
+                    "দামদরের বিষয়ে মূল্যনির্ধারণের "
+                    "নীতি মানা হবে এবং হিসাবনিকাশের "
+                    "খাতা খোলা থাকবে। বিপণনকৌশলের "
+                    "পরিকল্পনা অনুযায়ী "
+                    "Please give a discount today. "
+                    "She gives a refund daily. "
+                    "They gave a discount yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "পণ্য সামগ্রী কিনেছি।",
+                "দাম দর জানুন।",
+                "হিসাব নিকাশ শেষ করুন।",
+                "I did a refund yesterday.",
+                "He does a discount daily."):
+            assert c.check(bad), bad
+        for good in (
+                "পণ্যসামগ্রী আছে।",
+                "দামদর ঠিক করুন।",
+                "মূল্যনির্ধারণ করুন।",
+                "হিসাবনিকাশ রাখুন।",
+                "বিপণনকৌশল ভালো।",
+                "পণ্য নতুন।",
+                "সামগ্রী আছে।",
+                "দাম বেশি।",
+                "দর জানুন।",
+                "মূল্য কম।",
+                "নির্ধারণ করুন।",
+                "হিসাব রাখুন।",
+                "নিকাশ শেষ।",
+                "বিপণন ভালো।",
+                "কৌশল ঠিক।",
+                "Give a discount today.",
+                "Give a refund today.",
+                "Do a discount check today.",
+                "Do a refund list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
