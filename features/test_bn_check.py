@@ -41630,3 +41630,25 @@ def test_round56j_medical_cycle23():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56k_small():
+    c = get_checker()
+    try:
+        for bad in ('আলো আঁধার দেখুন।', 'আলো আঁধারে দেখুন।', 'আলো আঁধারের দেখুন।', 'জল স্থল দেখুন।', 'জল স্থলে দেখুন।', 'জল স্থলের দেখুন।', 'Please make a tour today.', 'She makes an excursion daily.', 'They made a voyage yesterday.', 'He is making a holiday now.', 'She makes a vacation daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জল স্থল দেখুন।")
+                for s in i.suggestions]
+        assert "জলস্থল" in sugs, sugs
+        # final big test: travel doc
+        doc = 'আলো আঁধারে পথ চলা কঠিন। জল স্থলে প্রাণী আছে। জল স্থলের ভাগ জানুন। আলো আঁধারের খেলা দেখুন। Please make a tour today. She makes an excursion daily. They made a voyage yesterday. He is making a holiday now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আলোআঁধারে পথ চলা কঠিন। জলস্থলে প্রাণী আছে। জলস্থলের ভাগ জানুন। আলোআঁধারের খেলা দেখুন। মাবাবাকে সম্মান করুন। Please take a tour today. She takes an excursion daily. They took a voyage yesterday. He takes a holiday now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('আলো আঁধার মিলেছে।', 'জল স্থল ভাগ হয়েছে।', 'I made a tour yesterday.', 'He makes a vacation plan.', 'We made an excursion together.'):
+            assert c.check(bad), bad
+        for good in ('আলোআঁধার দেখুন।', 'আলোআঁধারে দেখুন।', 'আলোআঁধারের দেখুন।', 'জলস্থল দেখুন।', 'জলস্থলে দেখুন।', 'জলস্থলের দেখুন।', 'মাবাবা দেখুন।', 'মাবাবাকে দেখুন।', 'মাবাবার দেখুন।', 'মা বাবা এলেন।', 'আলো জ্বলছে।', 'আঁধার নামল।', 'জল আছে।', 'স্থল ভাগ।', 'Please take a tour today.', 'She takes a vacation daily.', 'They took a voyage yesterday.', 'The tour list is ready.', 'The holiday check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
