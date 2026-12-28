@@ -41696,3 +41696,26 @@ def test_round56m_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round56n_religious_cycle23():
+    c = get_checker()
+    try:
+        for bad in ('দান খয়রাত করুন।', 'মসজিদ মাদ্রাসায় যান।', 'আলেম ওলামাকে ডাকুন।', 'হালাল হারামের বিধান জানুন।', 'দ্বীন দুনিয়ার কথা বলুন।', 'Please do a donation today.', 'She does a pilgrimage yearly.', 'They did a sacrifice yesterday.', 'He is doing a donation now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("দান খয়রাত করুন।")
+                for s in i.suggestions]
+        assert "দানখয়রাত" in sugs, sugs
+        # final big test: mosque notice / waz doc
+        doc = 'মসজিদ মাদ্রাসায় ওয়াজ হবে। আলেম ওলামাকে দাওয়াত দিন। দান খয়রাত করুন। হালাল হারামের বিধান জানুন। দ্বীন দুনিয়ার কথা শুনুন। Please do a donation today. She does a pilgrimage yearly. They did a sacrifice yesterday. He is doing a donation now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মসজিদমাদ্রাসায় ওয়াজ হবে। আলেমওলামাকে দাওয়াত দিন। দানখয়রাত করুন। হালালহারামের বিধান জানুন। দ্বীনদুনিয়ার কথা শুনুন। Please make a donation today. She makes a pilgrimage yearly. They made a sacrifice yesterday. He makes a donation daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('দান খয়রাতের কথা।', 'মসজিদ মাদ্রাসার ছাত্র।', 'আলেম ওলামার বক্তব্য।', 'হালাল হারাম জানুন।', 'দ্বীন দুনিয়ায় থাকুন।', 'I did a pilgrimage yesterday.', 'He does a sacrifice yearly.'):
+            assert c.check(bad), bad
+        for good in ('দানখয়রাত করুন।', 'মসজিদমাদ্রাসা দেখুন।', 'আলেমওলামা এলেন।', 'হালালহারাম জানুন।', 'দ্বীনদুনিয়া জানুন।', 'দান করুন।', 'খয়রাত করুন।', 'মসজিদ দেখুন।', 'মাদ্রাসা দেখুন।', 'আলেম এলেন।', 'ওলামা এলেন।', 'হালাল খাবার।', 'হারাম কাজ।', 'দ্বীন জানুন।', 'দুনিয়া জানুন।', 'Please make a donation today.', 'She makes a pilgrimage yearly.', 'They made a sacrifice yesterday.', 'The donation list is ready.', 'The pilgrimage check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
