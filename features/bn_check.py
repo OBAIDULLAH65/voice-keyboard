@@ -64111,6 +64111,61 @@ def _teaching_23z_issues(text, tokens):
                          _v56l + " " + _nx56l[0] +
                          " " + _nx56l[1] + " হয়।")
 
+    # --- round 56m small.
+    # bn split joins ধনদৌলত, পাড়ামহল্লা,
+    # শহরবন্দর, মাঠময়দান, লোকজন
+    # (+inflected, joined forms bn_extra;
+    # ধন/দৌলত/পাড়া/মহল্লা/শহর/বন্দর/মাঠ/
+    # ময়দান/লোক আলাদা ঠিক). en do a
+    # swim->have, do a game->play.
+    _join56m = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ধন", "দৌলত", "ধনদৌলত"),
+        ("ধন", "দৌলতের", "ধনদৌলতের"),
+        ("পাড়া", "মহল্লা", "পাড়ামহল্লা"),
+        ("পাড়া", "মহল্লায়", "পাড়ামহল্লায়"),
+        ("পাড়া", "মহল্লার", "পাড়ামহল্লার"),
+        ("শহর", "বন্দর", "শহরবন্দর"),
+        ("শহর", "বন্দরে", "শহরবন্দরে"),
+        ("শহর", "বন্দরের", "শহরবন্দরের"),
+        ("মাঠ", "ময়দান", "মাঠময়দান"),
+        ("মাঠ", "ময়দানে", "মাঠময়দানে"),
+        ("মাঠ", "ময়দানের", "মাঠময়দানের"),
+        ("লোক", "জন", "লোকজন"),
+        ("লোক", "জনের", "লোকজনের"),
+        ("লোক", "জনকে", "লোকজনকে"),
+        )}
+    _verb56m = {
+        "swim": {"do": "have", "does": "has",
+                 "did": "had", "doing": "having"},
+        "game": {"do": "play", "does": "plays",
+                 "did": "played", "doing": "playing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56m = _join56m.get((_bnw[i-1], _bnw[i]))
+            if _j56m:
+                _st56m = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56m]
+                _flag46t(i-1, _j56m,
+                         _j56m + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56m + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56m = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56m) >= 2 and \
+                    _nx56m[0] in ("a", "an") and \
+                    _nx56m[1] in _verb56m and (
+                    len(_nx56m) <= 2 or
+                    _nx56m[2] in _keep55c):
+                _v56m = _verb56m[_nx56m[1]][_lw[i]]
+                _flag46t(i, _v56m,
+                         _v56m + " " + _nx56m[0] +
+                         " " + _nx56m[1] + " হয়।")
+
     return issues
 
 
