@@ -40404,3 +40404,73 @@ def test_round55r_personal_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55s_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "শীত গ্রীষ্ম আছে।",
+                "শীত গ্রীষ্মে কষ্ট হয়।",
+                "আকাশ বাতাস ভালো।",
+                "আকাশ বাতাসে মন ভরে।",
+                "চন্দ্র সূর্য আছে।",
+                "গ্রহ নক্ষত্র আছে।",
+                "গরু ছাগল চরে।",
+                "Please do a smile for me.",
+                "She did a laugh yesterday.",
+                "Please do a dance now.",
+                "He does a song daily."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শীত গ্রীষ্ম আছে।")
+            for s in i.suggestions]
+        assert "শীতগ্রীষ্ম" in sugs, sugs
+        # final big test: village description doc
+        doc = ("আমাদের গ্রামে শীত গ্রীষ্ম দুটোই তীব্র। "
+               "আকাশ বাতাসে পাখি ওড়ে, চন্দ্র সূর্যের "
+               "আলো পড়ে। গ্রহ নক্ষত্রের কথা বইয়ে আছে। "
+               "মাঠে গরু ছাগলের দল চরে। "
+               "Please do a smile and do a dance. "
+               "She did a laugh and he does a song.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("আমাদের গ্রামে শীতগ্রীষ্ম দুটোই তীব্র। "
+                    "আকাশবাতাসে পাখি ওড়ে, চন্দ্রসূর্যের "
+                    "আলো পড়ে। গ্রহনক্ষত্রের কথা বইয়ে আছে। "
+                    "মাঠে গরুছাগলের দল চরে। "
+                    "Please give a smile and have a dance. "
+                    "She had a laugh and he sings a song.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "চন্দ্র সূর্যের আলো।",
+                "গ্রহ নক্ষত্রের গতি।",
+                "গরু ছাগলের খাবার।",
+                "I did a smile yesterday.",
+                "He is doing a song now."):
+            assert c.check(bad), bad
+        for good in (
+                "শীতগ্রীষ্ম আছে।",
+                "আকাশবাতাস ভালো।",
+                "চন্দ্রসূর্য আছে।",
+                "গ্রহনক্ষত্র আছে।",
+                "গরুছাগল চরে।",
+                "শীত পড়েছে।",
+                "গ্রীষ্ম এসেছে।",
+                "আকাশ নীল।",
+                "বাতাস বইছে।",
+                "চন্দ্র উঠেছে।",
+                "সূর্য উঠেছে।",
+                "গ্রহ ঘোরে।",
+                "নক্ষত্র জ্বলে।",
+                "গরু চরে।",
+                "ছাগল চরে।",
+                "Give a smile today.",
+                "Have a laugh today.",
+                "Sing a song today.",
+                "Do a smile list today.",
+                "Do a song list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

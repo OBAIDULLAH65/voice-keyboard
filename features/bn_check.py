@@ -63000,6 +63000,60 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55r,
                          _v55r + " " + _nx55r[0] +
                          " " + _nx55r[1] + " হয়।")
+    # --- round 55s small.
+    # bn split joins শীতগ্রীষ্ম, আকাশবাতাস,
+    # চন্দ্রসূর্য, গ্রহনক্ষত্র, গরুছাগল
+    # (+inflected; শীত পড়েছে, আকাশ নীল,
+    # চন্দ্র উঠেছে, গ্রহ ঘোরে, গরু চরে আলাদা ঠিক).
+    # en do a smile->give, do a laugh/dance->have,
+    # do a song->sing (smile list, song list ঠিক).
+    _join55s = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শীত", "গ্রীষ্ম", "শীতগ্রীষ্ম"),
+        ("শীত", "গ্রীষ্মে", "শীতগ্রীষ্মে"),
+        ("আকাশ", "বাতাস", "আকাশবাতাস"),
+        ("আকাশ", "বাতাসে", "আকাশবাতাসে"),
+        ("চন্দ্র", "সূর্য", "চন্দ্রসূর্য"),
+        ("চন্দ্র", "সূর্যের", "চন্দ্রসূর্যের"),
+        ("গ্রহ", "নক্ষত্র", "গ্রহনক্ষত্র"),
+        ("গ্রহ", "নক্ষত্রের", "গ্রহনক্ষত্রের"),
+        ("গরু", "ছাগল", "গরুছাগল"),
+        ("গরু", "ছাগলের", "গরুছাগলের"),
+        )}
+    _verb55s = {
+        "smile": {"do": "give", "does": "gives",
+                  "did": "gave", "doing": "giving"},
+        "laugh": {"do": "have", "does": "has",
+                  "did": "had", "doing": "having"},
+        "dance": {"do": "have", "does": "has",
+                  "did": "had", "doing": "having"},
+        "song": {"do": "sing", "does": "sings",
+                 "did": "sang", "doing": "singing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55s = _join55s.get((_bnw[i-1], _bnw[i]))
+            if _j55s:
+                _st55s = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55s]
+                _flag46t(i-1, _j55s,
+                         _j55s + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55s + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55s = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55s) >= 2 and \
+                    _nx55s[0] in ("a", "an") and \
+                    _nx55s[1] in _verb55s and (
+                    len(_nx55s) <= 2 or
+                    _nx55s[2] in _keep55c):
+                _v55s = _verb55s[_nx55s[1]][_lw[i]]
+                _flag46t(i, _v55s,
+                         _v55s + " " + _nx55s[0] +
+                         " " + _nx55s[1] + " হয়।")
 
     return issues
 
