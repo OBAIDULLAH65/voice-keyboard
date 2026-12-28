@@ -63960,6 +63960,66 @@ def _teaching_23z_issues(text, tokens):
                          " " + _nx56i[1] + " হয়।")
 
 
+
+    # --- round 56j medical cycle23 big-writing.
+    # bn split joins খাদ্যবিষক্রিয়া, পানিবাহিত,
+    # বায়ুবাহিত, জন্মনিয়ন্ত্রণ,
+    # গর্ভধারণ (+inflected; parts আলাদা ঠিক).
+    # en make a checkup/vaccination/operation/
+    # surgery->have (checkup list ঠিক).
+    _join56j = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("খাদ্য", "বিষক্রিয়া", "খাদ্যবিষক্রিয়া"),
+        ("খাদ্য", "বিষক্রিয়ায়", "খাদ্যবিষক্রিয়ায়"),
+        ("খাদ্য", "বিষক্রিয়ার", "খাদ্যবিষক্রিয়ার"),
+        ("পানি", "বাহিত", "পানিবাহিত"),
+        ("পানি", "বাহিতের", "পানিবাহিতের"),
+        ("বায়ু", "বাহিত", "বায়ুবাহিত"),
+        ("বায়ু", "বাহিতের", "বায়ুবাহিতের"),
+        ("জন্ম", "নিয়ন্ত্রণ", "জন্মনিয়ন্ত্রণ"),
+        ("জন্ম", "নিয়ন্ত্রণের", "জন্মনিয়ন্ত্রণের"),
+        ("জন্ম", "নিয়ন্ত্রণে", "জন্মনিয়ন্ত্রণে"),
+        ("গর্ভ", "ধারণ", "গর্ভধারণ"),
+        ("গর্ভ", "ধারণের", "গর্ভধারণের"),
+        ("গর্ভ", "ধারণে", "গর্ভধারণে"),
+        )}
+    _verb56j = {
+        "checkup": {"make": "have", "makes": "has",
+                    "made": "had", "making": "having"},
+        "vaccination": {"make": "have",
+                        "makes": "has", "made": "had",
+                        "making": "having"},
+        "operation": {"make": "have", "makes": "has",
+                      "made": "had",
+                      "making": "having"},
+        "surgery": {"make": "have", "makes": "has",
+                    "made": "had", "making": "having"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56j = _join56j.get((_bnw[i-1], _bnw[i]))
+            if _j56j:
+                _st56j = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56j]
+                _flag46t(i-1, _j56j,
+                         _j56j + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56j + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx56j = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56j) >= 2 and \
+                    _nx56j[0] in ("a", "an") and \
+                    _nx56j[1] in _verb56j and (
+                    len(_nx56j) <= 2 or
+                    _nx56j[2] in _keep55c):
+                _v56j = _verb56j[_nx56j[1]][_lw[i]]
+                _flag46t(i, _v56j,
+                         _v56j + " " + _nx56j[0] +
+                         " " + _nx56j[1] + " হয়।")
+
     return issues
 
 
