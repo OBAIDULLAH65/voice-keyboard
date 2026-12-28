@@ -64447,6 +64447,58 @@ def _teaching_23z_issues(text, tokens):
                          _v56r + " " + _nx56r[0] +
                          " " + _nx56r[1] + " হয়।")
 
+    # --- round 56s small.
+    # bn split joins হাতব্যথা, আঙুলব্যথা,
+    # গাঁটব্যথা, পেশীব্যথা, কব্জিব্যথা
+    # (+inflected, joined forms bn_extra;
+    # হাত/আঙুল/গাঁট/পেশী/কব্জি/ব্যথা আলাদা ঠিক).
+    # en do an experiment/assessment/evaluation->conduct.
+    _join56s = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হাত", "ব্যথা", "হাতব্যথা"),
+        ("হাত", "ব্যথার", "হাতব্যথার"),
+        ("আঙুল", "ব্যথা", "আঙুলব্যথা"),
+        ("আঙুল", "ব্যথার", "আঙুলব্যথার"),
+        ("গাঁট", "ব্যথা", "গাঁটব্যথা"),
+        ("গাঁট", "ব্যথার", "গাঁটব্যথার"),
+        ("পেশী", "ব্যথা", "পেশীব্যথা"),
+        ("পেশী", "ব্যথার", "পেশীব্যথার"),
+        ("কব্জি", "ব্যথা", "কব্জিব্যথা"),
+        ("কব্জি", "ব্যথার", "কব্জিব্যথার"),
+        )}
+    _verb56s = {
+        "experiment": {"do": "conduct", "does": "conducts",
+                 "did": "conducted", "doing": "conducting"},
+        "assessment": {"do": "conduct", "does": "conducts",
+                 "did": "conducted", "doing": "conducting"},
+        "evaluation": {"do": "conduct", "does": "conducts",
+                 "did": "conducted", "doing": "conducting"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56s = _join56s.get((_bnw[i-1], _bnw[i]))
+            if _j56s:
+                _st56s = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56s]
+                _flag46t(i-1, _j56s,
+                         _j56s + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56s + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56s = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56s) >= 2 and \
+                    _nx56s[0] in ("a", "an") and \
+                    _nx56s[1] in _verb56s and (
+                    len(_nx56s) <= 2 or
+                    _nx56s[2] in _keep55c):
+                _v56s = _verb56s[_nx56s[1]][_lw[i]]
+                _flag46t(i, _v56s,
+                         _v56s + " " + _nx56s[0] +
+                         " " + _nx56s[1] + " হয়।")
+
     return issues
 
 
@@ -64648,6 +64700,7 @@ def _teaching_24e_issues(text, tokens):
                 severity="warning",
                 explanation="শত শত-এর পরে একবচন বসে "
                             "(শত শত কর্মী)।"))
+
     return issues
 
 def _load_extra(name: str) -> set[str]:
