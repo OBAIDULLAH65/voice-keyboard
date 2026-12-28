@@ -42157,3 +42157,23 @@ def test_round57i_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57j_office_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('কর্ম কর্তা আছে।', 'পদ উন্নতি আছে।', 'পরি পত্র আছে।', 'ছুটি পত্র আছে।', 'বদলি পত্র আছে।', 'He does a transfer daily.', 'She did a tenure yesterday.', 'They are doing a transfer now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কর্ম কর্তা আছে।")
+                for s in i.suggestions]
+        assert "কর্মকর্তা" in sugs, sugs
+        doc = 'অফিস আদেশ: কর্ম কর্তার পদ উন্নতির পরি পত্রে ছুটি পত্র ও বদলি পত্রের কথা আছে। কর্ম কর্তা পরি পত্রে সই করবেন। He does a transfer daily. She did a tenure yesterday. They are doing a transfer now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'অফিস আদেশ: কর্মকর্তার পদোন্নতির পরিপত্রে ছুটিপত্র ও বদলিপত্রের কথা আছে। কর্মকর্তা পরিপত্রে সই করবেন। He makes a transfer daily. She served a tenure yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কর্ম কর্তার গেলাম।', 'পদ উন্নতির গেলাম।', 'পরি পত্রে গেলাম।', 'ছুটি পত্রে গেলাম।', 'বদলি পত্রে গেলাম।', 'I did a transfer yesterday.', 'He does a tenure daily.'):
+            assert c.check(bad), bad
+        for good in ('কর্মকর্তা আছে।', 'পদোন্নতি আছে।', 'পরিপত্র আছে।', 'ছুটিপত্র আছে।', 'বদলিপত্র আছে।', 'কর্ম আছে।', 'কর্তা আছে।', 'পদ আছে।', 'উন্নতি আছে।', 'পরি আছে।', 'পত্র আছে।', 'ছুটি আছে।', 'বদলি আছে।', 'He makes a transfer daily.', 'She served a tenure yesterday.', 'The transfer report is ready.', 'The tenure notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
