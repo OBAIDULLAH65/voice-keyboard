@@ -42117,3 +42117,23 @@ def test_round57g_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57h_religious_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('ধর্ম উপদেশ আছে।', 'ধর্ম অনুষ্ঠান আছে।', 'প্রার্থনা সভা আছে।', 'আত্ম শুদ্ধি আছে।', 'মানব সেবা আছে।', 'He does a confession daily.', 'She did a ritual yesterday.', 'They are doing a confession now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধর্ম উপদেশ আছে।")
+                for s in i.suggestions]
+        assert "ধর্মোপদেশ" in sugs, sugs
+        doc = 'মসজিদের নোটিশ: শুক্রবার ধর্ম উপদেশে সবাই আসুন। ধর্ম অনুষ্ঠানে এলাকার মানুষ জড়ো হবেন। প্রার্থনা সভায় অসুস্থদের জন্য দোয়া হবে। আত্ম শুদ্ধির কথা বলা হবে। মানব সেবায় সবাই এগিয়ে আসুন। He does a confession daily. She did a ritual yesterday. They are doing a confession now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মসজিদের নোটিশ: শুক্রবার ধর্মোপদেশে সবাই আসুন। ধর্মানুষ্ঠানে এলাকার মানুষ জড়ো হবেন। প্রার্থনাসভায় অসুস্থদের জন্য দোয়া হবে। আত্মশুদ্ধির কথা বলা হবে। মানবসেবায় সবাই এগিয়ে আসুন। He makes a confession daily. She performed a ritual yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ধর্ম উপদেশে গেলাম।', 'ধর্ম অনুষ্ঠানে গেলাম।', 'প্রার্থনা সভায় গেলাম।', 'আত্ম শুদ্ধির কথা।', 'মানব সেবায় গেলাম।', 'I did a confession yesterday.', 'He does a ritual daily.'):
+            assert c.check(bad), bad
+        for good in ('ধর্মোপদেশ আছে।', 'ধর্মানুষ্ঠান আছে।', 'প্রার্থনাসভা আছে।', 'আত্মশুদ্ধি আছে।', 'মানবসেবা আছে।', 'ধর্ম আছে।', 'উপদেশ আছে।', 'অনুষ্ঠান আছে।', 'প্রার্থনা আছে।', 'সভা আছে।', 'আত্ম আছে।', 'শুদ্ধি আছে।', 'মানব আছে।', 'সেবা আছে।', 'He makes a confession daily.', 'She performed a ritual yesterday.', 'The confession report is ready.', 'The ritual notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
