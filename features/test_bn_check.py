@@ -41931,3 +41931,24 @@ def test_round56x_newspaper_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round56y_small():
+    c = get_checker()
+    try:
+        for bad in ('ভাঁড়ার ঘর খোলা।', 'ঠাকুর ঘর খোলা।', 'বন ফুল সুন্দর।', 'মাছ রাঙা সুন্দর।', 'কাঠ ঠোকরা সুন্দর।', 'She does a keynote daily.', 'They did an address yesterday.', 'He is doing a keynote now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ভাঁড়ার ঘর খোলা।")
+                for s in i.suggestions]
+        assert "ভাঁড়ারঘর" in sugs, sugs
+        doc = 'ভাঁড়ার ঘর খোলা। ঠাকুর ঘর খোলা। বন ফুল সুন্দর। মাছ রাঙা সুন্দর। কাঠ ঠোকরা সুন্দর। She does a keynote daily. They did an address yesterday. He is doing a keynote now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ভাঁড়ারঘর খোলা। ঠাকুরঘর খোলা। বনফুল সুন্দর। মাছরাঙা সুন্দর। কাঠঠোকরা সুন্দর। She gives a keynote daily. They gave an address yesterday. He gives a keynote daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ভাঁড়ার ঘরের চাবি।', 'ঠাকুর ঘরের দরজা।', 'বন ফুলের গন্ধ।', 'মাছ রাঙার রং।', 'কাঠ ঠোকরার ঠোঁট।', 'I did a keynote yesterday.', 'He does an address daily.'):
+            assert c.check(bad), bad
+        for good in ('ভাঁড়ারঘর খোলা।', 'ঠাকুরঘর খোলা।', 'বনফুল সুন্দর।', 'মাছরাঙা সুন্দর।', 'কাঠঠোকরা সুন্দর।', 'ভাঁড়ার আছে।', 'ঠাকুর আছে।', 'বন আছে।', 'ফুল আছে।', 'মাছ আছে।', 'রাঙা আছে।', 'কাঠ আছে।', 'ঘর আছে।', 'She gives a keynote daily.', 'They gave an address yesterday.', 'The keynote report is ready.', 'The address notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
