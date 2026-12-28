@@ -62878,6 +62878,71 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55p,
                          _v55p + " " + _nx55p[0] +
                          " " + _nx55p[1] + " হয়।")
+    # --- round 55q small.
+    # bn split joins জলপথ, নদীপথ,
+    # কর্মক্ষেত্র, কর্মসূচি, খাদ্যশস্য,
+    # নৌবন্দর, স্থলবন্দর (+inflected;
+    # জল পরিষ্কার, নদী বড়, কর্ম ভালো,
+    # সূচি তৈরি, খাদ্য ভালো, বন্দর ব্যস্ত
+    # আলাদা ঠিক).
+    # en do a payment/appointment/loss->make
+    # (payment check, appointment list ঠিক).
+    _join55q = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("জল", "পথ", "জলপথ"),
+        ("জল", "পথে", "জলপথে"),
+        ("জল", "পথের", "জলপথের"),
+        ("নদী", "পথ", "নদীপথ"),
+        ("নদী", "পথে", "নদীপথে"),
+        ("নদী", "পথের", "নদীপথের"),
+        ("কর্ম", "ক্ষেত্র", "কর্মক্ষেত্র"),
+        ("কর্ম", "ক্ষেত্রে", "কর্মক্ষেত্রে"),
+        ("কর্ম", "ক্ষেত্রের", "কর্মক্ষেত্রের"),
+        ("কর্ম", "সূচি", "কর্মসূচি"),
+        ("কর্ম", "সূচিতে", "কর্মসূচিতে"),
+        ("কর্ম", "সূচির", "কর্মসূচির"),
+        ("খাদ্য", "শস্য", "খাদ্যশস্য"),
+        ("খাদ্য", "শস্যের", "খাদ্যশস্যের"),
+        ("খাদ্য", "শস্যে", "খাদ্যশস্যে"),
+        ("নৌ", "বন্দর", "নৌবন্দর"),
+        ("নৌ", "বন্দরে", "নৌবন্দরে"),
+        ("নৌ", "বন্দরের", "নৌবন্দরের"),
+        ("স্থল", "বন্দর", "স্থলবন্দর"),
+        ("স্থল", "বন্দরে", "স্থলবন্দরে"),
+        ("স্থল", "বন্দরের", "স্থলবন্দরের"),
+        )}
+    _verb55q = {
+        "payment": {"do": "make", "does": "makes",
+                    "did": "made", "doing": "making"},
+        "appointment": {"do": "make", "does": "makes",
+                        "did": "made", "doing": "making"},
+        "loss": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55q = _join55q.get((_bnw[i-1], _bnw[i]))
+            if _j55q:
+                _st55q = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55q]
+                _flag46t(i-1, _j55q,
+                         _j55q + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55q + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55q = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55q) >= 2 and \
+                    _nx55q[0] in ("a", "an") and \
+                    _nx55q[1] in _verb55q and (
+                    len(_nx55q) <= 2 or
+                    _nx55q[2] in _keep55c):
+                _v55q = _verb55q[_nx55q[1]][_lw[i]]
+                _flag46t(i, _v55q,
+                         _v55q + " " + _nx55q[0] +
+                         " " + _nx55q[1] + " হয়।")
 
     return issues
 

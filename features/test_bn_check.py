@@ -40251,3 +40251,81 @@ def test_round55p_medical_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55q_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "জল পথ খোলা।",
+                "জল পথে গেলাম।",
+                "নদী পথ খোলা।",
+                "নদী পথে নৌকা চলে।",
+                "কর্ম ক্ষেত্র বড়।",
+                "কর্ম ক্ষেত্রে গেলাম।",
+                "কর্ম সূচি তৈরি।",
+                "কর্ম সূচিতে আছে।",
+                "খাদ্য শস্য মজুত।",
+                "খাদ্য শস্যের দাম বাড়ল।",
+                "নৌ বন্দর ব্যস্ত।",
+                "নৌ বন্দরে জাহাজ।",
+                "স্থল বন্দর ব্যস্ত।",
+                "স্থল বন্দরে ট্রাক।",
+                "He did a payment yesterday.",
+                "She did an appointment today.",
+                "He did a loss last year.",
+                "She does a payment daily.",
+                "He is doing a payment now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "কর্ম ক্ষেত্র বড়।")
+            for s in i.suggestions]
+        assert "কর্মক্ষেত্র" in sugs, sugs
+        # final big test: transport notice, planted classes
+        doc = ("পরিবহন বিজ্ঞপ্তি। জল পথে ও নদী পথে "
+               "নৌ বন্দর থেকে জাহাজ ছাড়বে। স্থল বন্দরে "
+               "খাদ্য শস্য পৌঁছাবে। কর্ম ক্ষেত্রের "
+               "কর্ম সূচি জানানো হলো। "
+               "He did a payment and did an appointment. "
+               "The shop did a loss last year.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("পরিবহন বিজ্ঞপ্তি। জলপথে ও নদীপথে "
+                    "নৌবন্দর থেকে জাহাজ ছাড়বে। স্থলবন্দরে "
+                    "খাদ্যশস্য পৌঁছাবে। কর্মক্ষেত্রের "
+                    "কর্মসূচি জানানো হলো। "
+                    "He made a payment and made an appointment. "
+                    "The shop made a loss last year.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "জল পথের মানচিত্র দেখুন।",
+                "নদী পথের ধারে গ্রাম।",
+                "কর্ম ক্ষেত্রের নিয়ম মানুন।",
+                "কর্ম সূচির তালিকা টাঙানো হলো।",
+                "খাদ্য শস্যে ভেজাল আছে।",
+                "নৌ বন্দরের কাজ চলছে।",
+                "স্থল বন্দরের গেট খোলা।",
+                "They did a payment together."):
+            assert c.check(bad), bad
+        for good in (
+                "জলপথ খোলা।",
+                "নদীপথ খোলা।",
+                "কর্মক্ষেত্র বড়।",
+                "কর্মসূচি তৈরি।",
+                "খাদ্যশস্য মজুত।",
+                "নৌবন্দর ব্যস্ত।",
+                "স্থলবন্দর ব্যস্ত।",
+                "জল পরিষ্কার।",
+                "নদী বড়।",
+                "কর্ম ভালো।",
+                "সূচি তৈরি।",
+                "খাদ্য ভালো।",
+                "বন্দর ব্যস্ত।",
+                "He made a payment yesterday.",
+                "She made an appointment today.",
+                "He did a payment check today.",
+                "She did an appointment list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
