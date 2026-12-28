@@ -62555,6 +62555,60 @@ def _teaching_23z_issues(text, tokens):
                          _mk55j[_lw[i]] + " " +
                          _nx55j[0] + " " + _nx55j[1] +
                          " হয়; make নয়।")
+    # --- round 55k small.
+    # bn split joins প্রেক্ষাগৃহ, নাট্যমঞ্চ,
+    # হস্তশিল্প (+inflected; মঞ্চ সাজানো,
+    # শিল্প সুন্দর, গৃহ নতুন আলাদা ঠিক).
+    # en do a picnic->have, do a journey/
+    # trip/walk->take, do a visit->pay
+    # (picnic spot, walk plan ঠিক).
+    _join55k = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("প্রেক্ষা", "গৃহ", "প্রেক্ষাগৃহ"),
+        ("প্রেক্ষা", "গৃহে", "প্রেক্ষাগৃহে"),
+        ("প্রেক্ষা", "গৃহের", "প্রেক্ষাগৃহের"),
+        ("নাট্য", "মঞ্চ", "নাট্যমঞ্চ"),
+        ("নাট্য", "মঞ্চে", "নাট্যমঞ্চে"),
+        ("নাট্য", "মঞ্চের", "নাট্যমঞ্চের"),
+        ("হস্ত", "শিল্প", "হস্তশিল্প"),
+        ("হস্ত", "শিল্পের", "হস্তশিল্পের"),
+        ("হস্ত", "শিল্পে", "হস্তশিল্পে"),
+        )}
+    _do55k = {"picnic": {"do": "have", "does": "has",
+                         "did": "had", "doing": "having"},
+              "journey": {"do": "take", "does": "takes",
+                          "did": "took", "doing": "taking"},
+              "trip": {"do": "take", "does": "takes",
+                       "did": "took", "doing": "taking"},
+              "walk": {"do": "take", "does": "takes",
+                       "did": "took", "doing": "taking"},
+              "visit": {"do": "pay", "does": "pays",
+                        "did": "paid", "doing": "paying"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55k = _join55k.get((_bnw[i-1], _bnw[i]))
+            if _j55k:
+                _st55k = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55k]
+                _flag46t(i-1, _j55k,
+                         _j55k + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55k + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55k = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55k) >= 2 and \
+                    _nx55k[0] in ("a", "an") and \
+                    _nx55k[1] in _do55k and (
+                    len(_nx55k) <= 2 or
+                    _nx55k[2] in _keep55c):
+                _v55k = _do55k[_nx55k[1]][_lw[i]]
+                _flag46t(i, _v55k,
+                         _v55k + " " + _nx55k[0] +
+                         " " + _nx55k[1] +
+                         " হয়; do নয়।")
 
     return issues
 
