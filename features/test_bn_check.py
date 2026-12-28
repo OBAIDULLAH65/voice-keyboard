@@ -41490,3 +41490,76 @@ def test_round56f_book_cycle23():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56g_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "দেব দেবী এলেন।",
+                "দেব দেবীর কথা বলুন।",
+                "দেব দেবীকে ডাকুন।",
+                "পুত্র কন্যা এলো।",
+                "পুত্র কন্যার কথা বলুন।",
+                "পুত্র কন্যাকে ডাকুন।",
+                "নাতি নাতনি এলো।",
+                "নাতি নাতনির কথা বলুন।",
+                "নাতি নাতনিকে ডাকুন।",
+                "শ্বশুর শাশুড়ি এলেন।",
+                "শ্বশুর শাশুড়ির কথা বলুন।",
+                "শ্বশুর শাশুড়িকে ডাকুন।",
+                "খালা খালু এলেন।",
+                "খালা খালুর কথা বলুন।",
+                "খালা খালুকে ডাকুন।",
+                "Please do a goal today.",
+                "She does a trophy daily.",
+                "They did a victory yesterday.",
+                "They are doing a goal now.",):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("দেব দেবী এলেন।")
+                for s in i.suggestions]
+        assert "দেবদেবী" in sugs, sugs
+        # final big test: family-gathering doc
+        doc = "দেব দেবীর কথা বলুন। পুত্র কন্যার কথা বলুন। নাতি নাতনির কথা বলুন। শ্বশুর শাশুড়ির কথা বলুন। খালা খালুর কথা বলুন। Please do a goal today. She does a trophy daily. They did a victory yesterday."
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = "দেবদেবীর কথা বলুন। পুত্রকন্যার কথা বলুন। নাতিনাতনির কথা বলুন। শ্বশুরশাশুড়ির কথা বলুন। খালাখালুর কথা বলুন। Please score a goal today. She wins a trophy daily. They won a victory yesterday."
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "দেব দেবী দেখুন।",
+                "পুত্র কন্যা দেখুন।",
+                "নাতি নাতনি দেখুন।",
+                "শ্বশুর শাশুড়ি দেখুন।",
+                "খালা খালু দেখুন।",
+                "I did a goal yesterday.",
+                "He does a victory daily.",):
+            assert c.check(bad), bad
+        for good in (
+                "দেবদেবী এলেন।",
+                "দেবদেবীকে ডাকুন।",
+                "পুত্রকন্যা এলো।",
+                "পুত্রকন্যাকে ডাকুন।",
+                "নাতিনাতনি এলো।",
+                "নাতিনাতনিকে ডাকুন।",
+                "শ্বশুরশাশুড়ি এলেন।",
+                "শ্বশুরশাশুড়িকে ডাকুন।",
+                "খালাখালু এলেন।",
+                "খালাখালুকে ডাকুন।",
+                "দেব এলেন।",
+                "দেবী এলেন।",
+                "পুত্র এলো।",
+                "কন্যা এলো।",
+                "নাতি এলো।",
+                "নাতনি এলো।",
+                "শ্বশুর এলেন।",
+                "শাশুড়ি এলেন।",
+                "খালা এলেন।",
+                "খালু এলেন।",
+                "Score a goal today.",
+                "Do homework today.",
+                "Do a goal list today.",
+                "Do a trophy check today.",):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
