@@ -63330,6 +63330,62 @@ def _teaching_23z_issues(text, tokens):
                          _v55x + " " + _nx55x[0] +
                          " " + _nx55x[1] + " হয়।")
 
+    # --- round 55y small.
+    # bn split joins জমিজমা, মানসম্মান,
+    # আশাভরসা, দুঃখকষ্ট, প্রেমভালোবাসা,
+    # ভয়ভীতি (+inflected; জমি কিনুন,
+    # জমা রাখুন, মান রাখুন, সম্মান করুন,
+    # আশা রাখুন, ভরসা রাখুন, দুঃখ পেয়েছি,
+    # কষ্ট হয়েছে, প্রেম হয়েছে, ভালোবাসা আছে,
+    # ভয় পেয়েছি, ভীতি আছে আলাদা ঠিক).
+    # en do a presentation->give
+    # (presentation check ঠিক).
+    _join55y = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("জমি", "জমা", "জমিজমা"),
+        ("জমি", "জমার", "জমিজমার"),
+        ("মান", "সম্মান", "মানসম্মান"),
+        ("মান", "সম্মানের", "মানসম্মানের"),
+        ("আশা", "ভরসা", "আশাভরসা"),
+        ("আশা", "ভরসায়", "আশাভরসায়"),
+        ("দুঃখ", "কষ্ট", "দুঃখকষ্ট"),
+        ("দুঃখ", "কষ্টে", "দুঃখকষ্টে"),
+        ("প্রেম", "ভালোবাসা", "প্রেমভালোবাসা"),
+        ("প্রেম", "ভালোবাসার", "প্রেমভালোবাসার"),
+        ("ভয়", "ভীতি", "ভয়ভীতি"),
+        ("ভয়", "ভীতির", "ভয়ভীতির"),
+        )}
+    _verb55y = {
+        "presentation": {"do": "give",
+                         "does": "gives",
+                         "did": "gave",
+                         "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55y = _join55y.get((_bnw[i-1], _bnw[i]))
+            if _j55y:
+                _st55y = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55y]
+                _flag46t(i-1, _j55y,
+                         _j55y + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55y + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55y = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55y) >= 2 and \
+                    _nx55y[0] in ("a", "an") and \
+                    _nx55y[1] in _verb55y and (
+                    len(_nx55y) <= 2 or
+                    _nx55y[2] in _keep55c):
+                _v55y = _verb55y[_nx55y[1]][_lw[i]]
+                _flag46t(i, _v55y,
+                         _v55y + " " + _nx55y[0] +
+                         " " + _nx55y[1] + " হয়।")
+
     return issues
 
 

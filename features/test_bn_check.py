@@ -40866,3 +40866,83 @@ def test_round55x_factory_textile_cycle23():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55y_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "জমি জমা আছে।",
+                "জমি জমার দাম বেশি।",
+                "মান সম্মান আছে।",
+                "মান সম্মানের প্রশ্ন।",
+                "আশা ভরসা আছে।",
+                "আশা ভরসায় বেঁচে আছি।",
+                "দুঃখ কষ্ট আছে।",
+                "দুঃখ কষ্টে দিন কাটে।",
+                "প্রেম ভালোবাসা আছে।",
+                "প্রেম ভালোবাসার গল্প।",
+                "ভয় ভীতি আছে।",
+                "ভয় ভীতির পরিবেশ।",
+                "Please do a presentation today.",
+                "She does a presentation daily.",
+                "They did a presentation yesterday.",
+                "They are doing a presentation now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জমি জমা আছে।")
+                for s in i.suggestions]
+        assert "জমিজমা" in sugs, sugs
+        # final big test: life / values document
+        doc = ("জমি জমার দাম বাড়লেও মান "
+               "সম্মানের প্রশ্ন সবার আগে। "
+               "আশা ভরসায় মানুষ বাঁচে, দুঃখ "
+               "কষ্টে দিন কাটলেও প্রেম "
+               "ভালোবাসার টান থাকে। ভয় "
+               "ভীতির পরিবেশ দূর করতে হবে। "
+               "Please do a presentation today. "
+               "She does a presentation daily. "
+               "They did a presentation yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("জমিজমার দাম বাড়লেও মানসম্মানের "
+                    "প্রশ্ন সবার আগে। আশাভরসায় "
+                    "মানুষ বাঁচে, দুঃখকষ্টে দিন "
+                    "কাটলেও প্রেমভালোবাসার টান "
+                    "থাকে। ভয়ভীতির পরিবেশ দূর "
+                    "করতে হবে। "
+                    "Please give a presentation today. "
+                    "She gives a presentation daily. "
+                    "They gave a presentation yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "জমি জমা কিনেছি।",
+                "মান সম্মান রাখুন।",
+                "আশা ভরসা রাখুন।",
+                "I did a presentation yesterday.",
+                "He does a presentation daily."):
+            assert c.check(bad), bad
+        for good in (
+                "জমিজমা আছে।",
+                "মানসম্মান আছে।",
+                "আশাভরসা আছে।",
+                "দুঃখকষ্ট আছে।",
+                "প্রেমভালোবাসা আছে।",
+                "ভয়ভীতি আছে।",
+                "জমি কিনুন।",
+                "জমা রাখুন।",
+                "মান রাখুন।",
+                "সম্মান করুন।",
+                "আশা রাখুন।",
+                "ভরসা রাখুন।",
+                "দুঃখ পেয়েছি।",
+                "কষ্ট হয়েছে।",
+                "প্রেম হয়েছে।",
+                "ভালোবাসা আছে।",
+                "ভয় পেয়েছি।",
+                "ভীতি আছে।",
+                "Give a presentation today.",
+                "Do a presentation check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
