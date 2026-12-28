@@ -41972,3 +41972,23 @@ def test_round56z_book_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57a_small():
+    c = get_checker()
+    try:
+        for bad in ('পকেট ঘড়ি আছে।', 'দেয়াল ঘড়ি আছে।', 'পান পাতা আছে।', 'শাল পাতা আছে।', 'কলা পাতা আছে।', 'She does a debriefing daily.', 'They did a symposium yesterday.', 'He is doing a debriefing now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পকেট ঘড়ি আছে।")
+                for s in i.suggestions]
+        assert "পকেটঘড়ি" in sugs, sugs
+        doc = 'পকেট ঘড়ি আছে। দেয়াল ঘড়ি আছে। পান পাতা আছে। শাল পাতা আছে। কলা পাতা আছে। She does a debriefing daily. They did a symposium yesterday. He is doing a debriefing now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'পকেটঘড়ি আছে। দেয়ালঘড়ি আছে। পানপাতা আছে। শালপাতা আছে। কলাপাতা আছে। She gives a debriefing daily. They held a symposium yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পকেট ঘড়ির দাম বেশি।', 'দেয়াল ঘড়ির দাম বেশি।', 'পান পাতার রং সবুজ।', 'শাল পাতার রং সবুজ।', 'কলা পাতার রং সবুজ।', 'I did a debriefing yesterday.', 'He does a symposium daily.'):
+            assert c.check(bad), bad
+        for good in ('পকেটঘড়ি আছে।', 'দেয়ালঘড়ি আছে।', 'পানপাতা আছে।', 'শালপাতা আছে।', 'কলাপাতা আছে।', 'পকেট আছে।', 'ঘড়ি আছে।', 'পান আছে।', 'পাতা আছে।', 'শাল আছে।', 'কলা আছে।', 'দেয়াল আছে।', 'She gives a debriefing daily.', 'They held a symposium yesterday.', 'The debriefing report is ready.', 'The symposium notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
