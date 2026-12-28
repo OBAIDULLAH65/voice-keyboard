@@ -41585,3 +41585,26 @@ def test_round56h_legal_cycle23():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round56i_small():
+    c = get_checker()
+    try:
+        for bad in ('সেতু বন্ধন দেখুন।', 'সেতু বন্ধনের দেখুন।', 'সেতু বন্ধনে দেখুন।', 'দর্শন আর্থী দেখুন।', 'দর্শন আর্থীর দেখুন।', 'দর্শন আর্থীকে দেখুন।', 'যান জট দেখুন।', 'যান জটের দেখুন।', 'যান জটে দেখুন।', 'পথ চারী দেখুন।', 'পথ চারীর দেখুন।', 'পথ চারীকে দেখুন।', 'Please do a tour today.', 'She does an excursion daily.', 'They did a voyage yesterday.', 'They are doing a tour now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সেতু বন্ধন এলাম।")
+                for s in i.suggestions]
+        assert "সেতুবন্ধন" in sugs, sugs
+        # final big test: travel notice doc
+        doc = 'সেতু বন্ধনের সামনে যান জট হয়েছে। দর্শন আর্থীর ও পথ চারীর ভিড়। Please do a tour today. She does an excursion daily. They did a voyage yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সেতুবন্ধনের সামনে যানজট হয়েছে। দর্শনার্থীর ও পথচারীর ভিড়। Please take a tour today. She takes an excursion daily. They took a voyage yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('সেতু বন্ধনে যাব।', 'দর্শন আর্থী এলেন।', 'যান জটে পড়েছি।', 'পথ চারী হাঁটছেন।', 'I did a tour yesterday.', 'He does an excursion daily.'):
+            assert c.check(bad), bad
+        for good in ('সেতুবন্ধন দেখুন।', 'সেতুবন্ধনের দেখুন।', 'সেতুবন্ধনে দেখুন।', 'রেল স্টেশনে গেলাম।', 'দর্শনার্থী দেখুন।', 'দর্শনার্থীর দেখুন।', 'দর্শনার্থীকে দেখুন।', 'বাস স্ট্যান্ডে দাঁড়ালাম।', 'যানজট দেখুন।', 'যানজটের দেখুন।', 'যানজটে দেখুন।', 'পথচারী দেখুন।', 'পথচারীর দেখুন।', 'পথচারীকে দেখুন।', 'সেতু দেখুন।', 'বন্ধন দেখুন।', 'দর্শন করুন।', 'যান চলছে।', 'জট পাকিয়েছে।', 'পথ চলুন।', 'চারী দেখুন।', 'Please take a tour today.', 'She takes an excursion daily.', 'They took a voyage yesterday.', 'The tour list is ready.', 'The voyage check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
