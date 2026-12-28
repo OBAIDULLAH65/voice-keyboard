@@ -41103,3 +41103,83 @@ def test_round56a_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56b_education_cycle23():
+    c = get_checker()
+    try:
+        for bad in (
+                "গুরু শিষ্য এলেন।",
+                "গুরু শিষ্যের সম্পর্ক ভালো।",
+                "গুরু শিষ্যকে ডাকুন।",
+                "শিক্ষা দীক্ষা ভালো।",
+                "শিক্ষা দীক্ষায় এগিয়ে যান।",
+                "শিক্ষা দীক্ষার মান বাড়ান।",
+                "জ্ঞান বিজ্ঞান বাড়ে।",
+                "জ্ঞান বিজ্ঞানে আগ্রহ বাড়ান।",
+                "জ্ঞান বিজ্ঞানের বই পড়ুন।",
+                "সাহিত্য সংস্কৃতি পড়ুন।",
+                "সাহিত্য সংস্কৃতিতে মন দিন।",
+                "সাহিত্য সংস্কৃতির অনুষ্ঠান হবে।",
+                "নোট বই কিনুন।",
+                "নোট বইয়ে লিখুন।",
+                "নোট বইয়ের পাতা শেষ।",
+                "Please do a scholarship today.",
+                "She does a scholarship daily.",
+                "They did a scholarship yesterday.",
+                "They are doing a scholarship now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("গুরু শিষ্য এলেন।")
+                for s in i.suggestions]
+        assert "গুরুশিষ্য" in sugs, sugs
+        # final big test: school notice / essay doc
+        doc = ("বিদ্যালয়ে গুরু শিষ্যের সম্পর্ক "
+               "ভালো রাখুন। শিক্ষা দীক্ষার মান "
+               "বাড়াতে জ্ঞান বিজ্ঞানের বই পড়ুন। "
+               "সাহিত্য সংস্কৃতির অনুষ্ঠান হবে। "
+               "নোট বইয়ে প্রতিদিন লিখুন। "
+               "Please do a scholarship today. "
+               "She does a scholarship daily. "
+               "They did a scholarship yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("বিদ্যালয়ে গুরুশিষ্যের সম্পর্ক "
+                    "ভালো রাখুন। শিক্ষাদীক্ষার মান "
+                    "বাড়াতে জ্ঞানবিজ্ঞানের বই পড়ুন। "
+                    "সাহিত্যসংস্কৃতির অনুষ্ঠান হবে। "
+                    "নোটবইয়ে প্রতিদিন লিখুন। "
+                    "Please get a scholarship today. "
+                    "She gets a scholarship daily. "
+                    "They got a scholarship yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "গুরু শিষ্য বসুন।",
+                "শিক্ষা দীক্ষা দরকার।",
+                "জ্ঞান বিজ্ঞান শিখুন।",
+                "I did a scholarship yesterday.",
+                "He does a scholarship daily."):
+            assert c.check(bad), bad
+        for good in (
+                "গুরুশিষ্য এলেন।",
+                "শিক্ষাদীক্ষা ভালো।",
+                "জ্ঞানবিজ্ঞান বাড়ে।",
+                "সাহিত্যসংস্কৃতি পড়ুন।",
+                "নোটবই কিনুন।",
+                "গুরু এলেন।",
+                "শিষ্য এলো।",
+                "শিক্ষা ভালো।",
+                "দীক্ষা নিলেন।",
+                "জ্ঞান বাড়ে।",
+                "বিজ্ঞান পড়ি।",
+                "সাহিত্য পড়ি।",
+                "সংস্কৃতি জানি।",
+                "নোট লিখি।",
+                "বই পড়ি।",
+                "Get a scholarship today.",
+                "Do homework today.",
+                "Do an exam today.",
+                "Do a scholarship list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
