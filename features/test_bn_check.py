@@ -40560,3 +40560,78 @@ def test_round55t_religious_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55u_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "জন্ম মৃত্যু সত্য।",
+                "জন্ম মৃত্যুর কথা ভাবি।",
+                "আগে পরে ভাবো।",
+                "আগে পরের কথা ভাবো।",
+                "কাছে দূরে সবাই এসো।",
+                "কাছে দূরের মানুষ এসো।",
+                "আশা নিরাশা জীবনে থাকে।",
+                "আশা নিরাশার দোলায় দুলি।",
+                "মুখ চোখ ধুয়ে এসো।",
+                "মুখ চোখের যত্ন নাও।",
+                "Please do a break today.",
+                "She is doing a rest now.",
+                "He did a look yesterday.",
+                "He does a break daily."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "আশা নিরাশা জীবনে থাকে।")
+            for s in i.suggestions]
+        assert "আশানিরাশা" in sugs, sugs
+        # final big test: life-reflection writing
+        doc = ("জীবনের কথা ভাবি। জন্ম মৃত্যুর কথা মনে পড়ে। "
+               "আগে পরের হিসাব মেলাই, আশা নিরাশার দোলায় দুলি। "
+               "কাছে দূরের মানুষের কথা ভাবি। "
+               "মুখ চোখ ধুয়ে বসি। "
+               "Please do a break today. "
+               "She is doing a rest now. "
+               "He did a look yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("জীবনের কথা ভাবি। জন্মমৃত্যুর কথা মনে পড়ে। "
+                    "আগেপরের হিসাব মেলাই, আশানিরাশার দোলায় দুলি। "
+                    "কাছেদূরের মানুষের কথা ভাবি। "
+                    "মুখচোখ ধুয়ে বসি। "
+                    "Please take a break today. "
+                    "She has a rest now. "
+                    "He had a look yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "জন্ম মৃত্যু চক্র চলে।",
+                "আগে পরে সব বলো।",
+                "কাছে দূরে খবর পৌঁছল।",
+                "I did a rest yesterday.",
+                "He does a look daily."):
+            assert c.check(bad), bad
+        for good in (
+                "জন্মমৃত্যু সত্য।",
+                "আগেপরে ভাবো।",
+                "কাছেদূরে সবাই এসো।",
+                "আশানিরাশা জীবনে থাকে।",
+                "মুখচোখ ধুয়ে এসো।",
+                "জন্ম হলো।",
+                "মৃত্যু সত্য।",
+                "আগে এসো।",
+                "পরে যাও।",
+                "কাছে এসো।",
+                "দূরে যাও।",
+                "আশা রাখো।",
+                "নিরাশা দূর করো।",
+                "মুখ ধুয়ে এসো।",
+                "চোখ খোলো।",
+                "Take a break today.",
+                "Have a rest today.",
+                "Have a look today.",
+                "Do a break list today.",
+                "Do a rest list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
