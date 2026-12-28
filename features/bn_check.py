@@ -62819,6 +62819,65 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55o,
                          _v55o + " " + _nx55o[0] +
                          " " + _nx55o[1] + " হয়।")
+    # --- round 55p medical cycle22 big-writing.
+    # bn split joins টিকাকেন্দ্র, নবজাতক,
+    # সেবাযত্ন, রোগব্যাধি, শল্যচিকিৎসা
+    # (+inflected; টিকা দেওয়া, নব বছর,
+    # সেবা পেলাম, যত্ন নিন, রোগ সারল,
+    # চিকিৎসা চলছে আলাদা ঠিক).
+    # en do a diagnosis->make, do a
+    # prescription->write, do a vaccine->get
+    # (diagnosis check, prescription list ঠিক).
+    _join55p = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("টিকা", "কেন্দ্র", "টিকাকেন্দ্র"),
+        ("টিকা", "কেন্দ্রে", "টিকাকেন্দ্রে"),
+        ("টিকা", "কেন্দ্রের", "টিকাকেন্দ্রের"),
+        ("নব", "জাতক", "নবজাতক"),
+        ("নব", "জাতকের", "নবজাতকের"),
+        ("নব", "জাতককে", "নবজাতককে"),
+        ("সেবা", "যত্ন", "সেবাযত্ন"),
+        ("সেবা", "যত্নে", "সেবাযত্নে"),
+        ("সেবা", "যত্নের", "সেবাযত্নের"),
+        ("রোগ", "ব্যাধি", "রোগব্যাধি"),
+        ("রোগ", "ব্যাধির", "রোগব্যাধির"),
+        ("রোগ", "ব্যাধিতে", "রোগব্যাধিতে"),
+        ("শল্য", "চিকিৎসা", "শল্যচিকিৎসা"),
+        ("শল্য", "চিকিৎসায়", "শল্যচিকিৎসায়"),
+        ("শল্য", "চিকিৎসার", "শল্যচিকিৎসার"),
+        )}
+    _verb55p = {
+        "diagnosis": {"do": "make", "does": "makes",
+                      "did": "made", "doing": "making"},
+        "prescription": {"do": "write", "does": "writes",
+                         "did": "wrote", "doing": "writing"},
+        "vaccine": {"do": "get", "does": "gets",
+                    "did": "got", "doing": "getting"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55p = _join55p.get((_bnw[i-1], _bnw[i]))
+            if _j55p:
+                _st55p = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55p]
+                _flag46t(i-1, _j55p,
+                         _j55p + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55p + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55p = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55p) >= 2 and \
+                    _nx55p[0] in ("a", "an") and \
+                    _nx55p[1] in _verb55p and (
+                    len(_nx55p) <= 2 or
+                    _nx55p[2] in _keep55c):
+                _v55p = _verb55p[_nx55p[1]][_lw[i]]
+                _flag46t(i, _v55p,
+                         _v55p + " " + _nx55p[0] +
+                         " " + _nx55p[1] + " হয়।")
 
     return issues
 
