@@ -63443,6 +63443,67 @@ def _teaching_23z_issues(text, tokens):
                          _v55z + " " + _nx55z[0] +
                          " " + _nx55z[1] + " হয়।")
 
+    # --- round 56a small.
+    # bn split joins পথঘাট, খালবিল, বনজঙ্গল,
+    # পাহাড়পর্বত, পূজাপার্বণ (+inflected;
+    # পথ ভালো, ঘাট আছে, খাল বড়, বিল শুকনো,
+    # বন সবুজ, জঙ্গল ঘন, পাহাড় উঁচু, পর্বত বড়,
+    # পূজা হচ্ছে, পার্বণ এলো আলাদা ঠিক).
+    # en do a seat/chance->take
+    # (seat check, chance list ঠিক).
+    _join56a = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পথ", "ঘাট", "পথঘাট"),
+        ("পথ", "ঘাটে", "পথঘাটে"),
+        ("পথ", "ঘাটের", "পথঘাটের"),
+        ("খাল", "বিল", "খালবিল"),
+        ("খাল", "বিলে", "খালবিলে"),
+        ("খাল", "বিলের", "খালবিলের"),
+        ("বন", "জঙ্গল", "বনজঙ্গল"),
+        ("বন", "জঙ্গলে", "বনজঙ্গলে"),
+        ("বন", "জঙ্গলের", "বনজঙ্গলের"),
+        ("পাহাড়", "পর্বত", "পাহাড়পর্বত"),
+        ("পাহাড়", "পর্বতে", "পাহাড়পর্বতে"),
+        ("পাহাড়", "পর্বতের", "পাহাড়পর্বতের"),
+        ("পূজা", "পার্বণ", "পূজাপার্বণ"),
+        ("পূজা", "পার্বণে", "পূজাপার্বণে"),
+        ("পূজা", "পার্বণের", "পূজাপার্বণের"),
+        )}
+    _verb56a = {
+        "seat": {"do": "take",
+                 "does": "takes",
+                 "did": "took",
+                 "doing": "taking"},
+        "chance": {"do": "take",
+                   "does": "takes",
+                   "did": "took",
+                   "doing": "taking"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56a = _join56a.get((_bnw[i-1], _bnw[i]))
+            if _j56a:
+                _st56a = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56a]
+                _flag46t(i-1, _j56a,
+                         _j56a + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56a + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56a = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56a) >= 2 and \
+                    _nx56a[0] in ("a", "an") and \
+                    _nx56a[1] in _verb56a and (
+                    len(_nx56a) <= 2 or
+                    _nx56a[2] in _keep55c):
+                _v56a = _verb56a[_nx56a[1]][_lw[i]]
+                _flag46t(i, _v56a,
+                         _v56a + " " + _nx56a[0] +
+                         " " + _nx56a[1] + " হয়।")
+
     return issues
 
 
