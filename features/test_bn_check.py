@@ -41871,3 +41871,23 @@ def test_round56u_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56v_education_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('ছাত্র বৃত্তি পেয়েছে।', 'বই পোকা আছে।', 'অধ্যয়ন কক্ষ খোলা।', 'পাঠ কক্ষ বড়।', 'ছাত্রী নিবাস আছে।', 'Please do a tutorial today.', 'She does a webinar daily.', 'They did a masterclass yesterday.', 'He is doing a tutorial now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ছাত্র বৃত্তি পেয়েছে।")
+                for s in i.suggestions]
+        assert "ছাত্রবৃত্তি" in sugs, sugs
+        doc = 'বিষয়: শিক্ষা নোটিশ। ছাত্র বৃত্তি পেয়েছে। বই পোকা আছে। অধ্যয়ন কক্ষ খোলা। পাঠ কক্ষ বড়। ছাত্রী নিবাস আছে। Please do a tutorial today. She does a webinar daily. They did a masterclass yesterday. He is doing a tutorial now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বিষয়: শিক্ষা নোটিশ। ছাত্রবৃত্তি পেয়েছে। বইপোকা আছে। অধ্যয়নকক্ষ খোলা। পাঠকক্ষ বড়। ছাত্রীনিবাস আছে। Please give a tutorial today. She gives a webinar daily. They gave a masterclass yesterday. He gives a tutorial daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ছাত্র বৃত্তির টাকা।', 'বই পোকার গল্প।', 'অধ্যয়ন কক্ষের দরজা।', 'পাঠ কক্ষের বই।', 'ছাত্রী নিবাসের ঠিকানা।', 'I did a webinar yesterday.', 'He does a masterclass daily.'):
+            assert c.check(bad), bad
+        for good in ('ছাত্রবৃত্তি পেয়েছে।', 'বইপোকা আছে।', 'অধ্যয়নকক্ষ খোলা।', 'পাঠকক্ষ বড়।', 'ছাত্রীনিবাস আছে।', 'ছাত্র এসেছে।', 'বৃত্তি পেয়েছে।', 'বই ভালো।', 'পোকা আছে।', 'অধ্যয়ন চলছে।', 'কক্ষ বড়।', 'পাঠ চলছে।', 'ছাত্রী এসেছে।', 'নিবাস আছে।', 'Please give a tutorial today.', 'She gives a webinar daily.', 'They gave a masterclass yesterday.', 'The tutorial list is ready.', 'The webinar report is ready.', 'The masterclass notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
