@@ -40329,3 +40329,78 @@ def test_round55q_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55r_personal_cycle22():
+    c = get_checker()
+    try:
+        for bad in (
+                "দয়া মায়া রইল।",
+                "দয়া মায়ায় ভরা মন।",
+                "দেখা সাক্ষাৎ হলো।",
+                "দেখা সাক্ষাতে খুশি হলাম।",
+                "শ্রদ্ধা ভক্তি রইল।",
+                "কুশল বিনিময় হলো।",
+                "কুশল বিনিময়ে সময় কাটল।",
+                "আলাপ আলোচনা চলছে।",
+                "আলাপ আলোচনায় ঠিক হলো।",
+                "রাগ অভিমান রইল।",
+                "Please do a wish for me.",
+                "She does a wish daily.",
+                "He is doing a wish now.",
+                "Please do a hug for me.",
+                "She did a kiss yesterday."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "কুশল বিনিময় হলো।")
+            for s in i.suggestions]
+        assert "কুশলবিনিময়" in sugs, sugs
+        # final big test: personal letter, planted classes
+        doc = ("প্রিয় বন্ধু, অনেক দিন দেখা সাক্ষাৎ হয়নি। "
+               "তোমার দয়া মায়া মনে পড়ে। বড়দের প্রতি "
+               "শ্রদ্ধা ভক্তি রেখো। কুশল বিনিময়ে চিঠি "
+               "শেষ করছি। আলাপ আলোচনায় সব ঠিক হবে, "
+               "রাগ অভিমান রেখো না। "
+               "Please do a wish for me and do a hug. "
+               "She did a kiss yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("প্রিয় বন্ধু, অনেক দিন দেখাসাক্ষাৎ হয়নি। "
+                    "তোমার দয়ামায়া মনে পড়ে। বড়দের প্রতি "
+                    "শ্রদ্ধাভক্তি রেখো। কুশলবিনিময়ে চিঠি "
+                    "শেষ করছি। আলাপআলোচনায় সব ঠিক হবে, "
+                    "রাগঅভিমান রেখো না। "
+                    "Please make a wish for me and give a hug. "
+                    "She gave a kiss yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "দয়া মায়ার কথা শুনলাম।",
+                "শ্রদ্ধা ভক্তিতে প্রণাম জানাই।",
+                "রাগ অভিমানে কথা বন্ধ।",
+                "I did a wish yesterday.",
+                "He does a hug daily."):
+            assert c.check(bad), bad
+        for good in (
+                "দয়ামায়া রইল।",
+                "দেখাসাক্ষাৎ হলো।",
+                "শ্রদ্ধাভক্তি রইল।",
+                "কুশলবিনিময় হলো।",
+                "আলাপআলোচনা চলছে।",
+                "রাগঅভিমান রইল।",
+                "দয়া করুন।",
+                "মায়া লাগে।",
+                "দেখা হলো।",
+                "সাক্ষাৎ হলো।",
+                "শ্রদ্ধা জানাই।",
+                "ভক্তি আছে।",
+                "কুশল জিজ্ঞেস করলাম।",
+                "আলাপ হলো।",
+                "রাগ হলো।",
+                "Make a wish today.",
+                "Give a hug today.",
+                "Do a wish list today.",
+                "Do a hug check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
