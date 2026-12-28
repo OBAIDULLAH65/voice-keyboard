@@ -41563,3 +41563,25 @@ def test_round56g_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56h_legal_cycle23():
+    c = get_checker()
+    try:
+        for bad in ('অভিযোগ কারী দেখুন।', 'অভিযোগ কারীর দেখুন।', 'অভিযোগ কারীকে দেখুন।', 'সাক্ষ্য দাতা দেখুন।', 'সাক্ষ্য দাতার দেখুন।', 'সাক্ষ্য দাতাকে দেখুন।', 'ক্ষতি পূরণ দেখুন।', 'ক্ষতি পূরণের দেখুন।', 'ক্ষতি পূরণকে দেখুন।', 'বিচার আলয় দেখুন।', 'বিচার আলয়ের দেখুন।', 'বিচার আলয়ে দেখুন।', 'Please do a verdict today.', 'She does a judgement daily.', 'They did a ruling yesterday.', 'They are doing a verdict now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("অভিযোগ কারী এলেন।")
+                for s in i.suggestions]
+        assert "অভিযোগকারী" in sugs, sugs
+        # final big test: legal notice doc
+        doc = 'অভিযোগ কারীর কথা শুনুন। সাক্ষ্য দাতার কথা শুনুন। ক্ষতি পূরণের দাবি করুন। বিচার আলয়ের নোটিশ দেখুন। Please do a verdict today. She does a judgement daily. They did a ruling yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'অভিযোগকারীর কথা শুনুন। সাক্ষ্যদাতার কথা শুনুন। ক্ষতিপূরণের দাবি করুন। বিচারালয়ের নোটিশ দেখুন। Please give a verdict today. She gives a judgement daily. They gave a ruling yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('অভিযোগ কারী এলেন।', 'সাক্ষ্য দাতা এলেন।', 'ক্ষতি পূরণ চাই।', 'বিচার আলয় খুলেছে।', 'I did a verdict yesterday.', 'He does a ruling daily.'):
+            assert c.check(bad), bad
+        for good in ('অভিযোগকারী দেখুন।', 'অভিযোগকারীর দেখুন।', 'অভিযোগকারীকে দেখুন।', 'সাক্ষ্যদাতা দেখুন।', 'সাক্ষ্যদাতার দেখুন।', 'সাক্ষ্যদাতাকে দেখুন।', 'ক্ষতিপূরণ দেখুন।', 'ক্ষতিপূরণের দেখুন।', 'ক্ষতিপূরণকে দেখুন।', 'বিচারালয় দেখুন।', 'বিচারালয়ের দেখুন।', 'বিচারালয়ে দেখুন।', 'অভিযোগ শুনুন।', 'সাক্ষ্য দিন।', 'ক্ষতি হয়েছে।', 'বিচার চলছে।', 'কারী দেখুন।', 'দাতা এলেন।', 'পূরণ করুন।', 'আলয় খুলেছে।', 'Please give a verdict today.', 'She gives a judgement daily.', 'They gave a ruling yesterday.', 'The verdict list is ready.', 'The ruling check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
