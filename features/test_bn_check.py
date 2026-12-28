@@ -42033,3 +42033,23 @@ def test_round57c_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57d_medical_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('স্নায়ু রোগ আছে।', 'মূত্র নালি আছে।', 'অস্থি মজ্জা আছে।', 'মেরু দণ্ড আছে।', 'কণ্ঠ নালি আছে।', 'He does a recovery daily.', 'She did a prognosis yesterday.', 'They are doing a recovery now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("স্নায়ু রোগ আছে।")
+                for s in i.suggestions]
+        assert "স্নায়ুরোগ" in sugs, sugs
+        doc = 'হাসপাতাল নোটিশ: স্নায়ু রোগের চিকিৎসা চলছে। মূত্র নালির পরীক্ষা হবে। অস্থি মজ্জার রিপোর্ট এসেছে। মেরু দণ্ডের ব্যথা আছে। কণ্ঠ নালির সমস্যা আছে। He does a recovery daily. She did a prognosis yesterday. They are doing a recovery now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাসপাতাল নোটিশ: স্নায়ুরোগের চিকিৎসা চলছে। মূত্রনালির পরীক্ষা হবে। অস্থিমজ্জার রিপোর্ট এসেছে। মেরুদণ্ডের ব্যথা আছে। কণ্ঠনালির সমস্যা আছে। He makes a recovery daily. She made a prognosis yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('স্নায়ু রোগের কথা।', 'মূত্র নালির কথা।', 'অস্থি মজ্জার কথা।', 'মেরু দণ্ডের কথা।', 'কণ্ঠ নালির কথা।', 'I did a recovery yesterday.', 'He does a prognosis daily.'):
+            assert c.check(bad), bad
+        for good in ('স্নায়ুরোগ আছে।', 'মূত্রনালি আছে।', 'অস্থিমজ্জা আছে।', 'মেরুদণ্ড আছে।', 'কণ্ঠনালি আছে।', 'স্নায়ু আছে।', 'মূত্র আছে।', 'অস্থি আছে।', 'মেরু আছে।', 'কণ্ঠ আছে।', 'রোগ আছে।', 'নালি আছে।', 'মজ্জা আছে।', 'দণ্ড আছে।', 'He makes a recovery daily.', 'She made a prognosis yesterday.', 'The recovery report is ready.', 'The prognosis notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
