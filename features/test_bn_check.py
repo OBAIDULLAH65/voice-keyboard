@@ -41992,3 +41992,23 @@ def test_round57a_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57b_legal_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('কারা বন্দি আছে।', 'কারা রক্ষী আছে।', 'বিচার বিভাগ আছে।', 'সমন জারি আছে।', 'নোটিশ জারি আছে।', 'She does a pleading daily.', 'They did an affidavit yesterday.', 'He is doing a pleading now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কারা বন্দি আছে।")
+                for s in i.suggestions]
+        assert "কারাবন্দি" in sugs, sugs
+        doc = 'কারা বন্দি আছে। কারা রক্ষী আছে। বিচার বিভাগ আছে। সমন জারি আছে। নোটিশ জারি আছে। She does a pleading daily. They did an affidavit yesterday. He is doing a pleading now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'কারাবন্দি আছে। কারারক্ষী আছে। বিচারবিভাগ আছে। সমনজারি আছে। নোটিশজারি আছে। She files a pleading daily. They swore an affidavit yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কারা বন্দির কথা।', 'কারা রক্ষীর কথা।', 'বিচার বিভাগের কথা।', 'সমন জারির কথা।', 'নোটিশ জারির কথা।', 'I did a pleading yesterday.', 'He does an affidavit daily.'):
+            assert c.check(bad), bad
+        for good in ('কারাবন্দি আছে।', 'কারারক্ষী আছে।', 'বিচারবিভাগ আছে।', 'সমনজারি আছে।', 'নোটিশজারি আছে।', 'কারা আছে।', 'বন্দি আছে।', 'রক্ষী আছে।', 'বিচার আছে।', 'বিভাগ আছে।', 'সমন আছে।', 'জারি আছে।', 'নোটিশ আছে।', 'She files a pleading daily.', 'They swore an affidavit yesterday.', 'The pleading report is ready.', 'The affidavit notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
