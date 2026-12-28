@@ -41335,3 +41335,89 @@ def test_round56d_newspaper_cycle23():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56e_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "মাতা পিতা এলেন।",
+                "মাতা পিতার কথা শুনুন।",
+                "মাতা পিতাকে ডাকুন।",
+                "দাদা দাদি এলেন।",
+                "দাদা দাদির বাড়ি যাই।",
+                "দাদা দাদিকে ডাকুন।",
+                "নানা নানি এলেন।",
+                "নানা নানির বাড়ি যাই।",
+                "নানা নানিকে ডাকুন।",
+                "চাচা চাচি এলেন।",
+                "চাচা চাচির বাড়ি যাই।",
+                "চাচা চাচিকে ডাকুন।",
+                "মামা মামি এলেন।",
+                "মামা মামির বাড়ি যাই।",
+                "মামা মামিকে ডাকুন।",
+                "Please do a nap today.",
+                "She does a breath daily.",
+                "They did a risk yesterday.",
+                "They are doing a nap now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মাতা পিতা এলেন।")
+                for s in i.suggestions]
+        assert "মাতাপিতা" in sugs, sugs
+        # final big test: family gathering doc
+        doc = ("আজ মাতা পিতার কথা শুনুন। "
+               "দাদা দাদির বাড়ি যাই। "
+               "নানা নানির বাড়ি যাই। "
+               "চাচা চাচির বাড়ি যাই। "
+               "মামা মামির বাড়ি যাই। "
+               "Please do a nap today. "
+               "She does a breath daily. "
+               "They did a risk yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("আজ মাতাপিতার কথা শুনুন। "
+                    "দাদাদাদির বাড়ি যাই। "
+                    "নানানানির বাড়ি যাই। "
+                    "চাচাচাচির বাড়ি যাই। "
+                    "মামামামির বাড়ি যাই। "
+                    "Please take a nap today. "
+                    "She takes a breath daily. "
+                    "They took a risk yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "মাতা পিতা বসুন।",
+                "দাদা দাদি বসুন।",
+                "নানা নানি বসুন।",
+                "চাচা চাচি বসুন।",
+                "মামা মামি বসুন।",
+                "I did a nap yesterday.",
+                "He does a risk daily."):
+            assert c.check(bad), bad
+        for good in (
+                "মাতাপিতা এলেন।",
+                "দাদাদাদি এলেন।",
+                "দাদাদাদিকে ডাকুন।",
+                "নানানানি এলেন।",
+                "নানানানিকে ডাকুন।",
+                "চাচাচাচি এলেন।",
+                "চাচাচাচিকে ডাকুন।",
+                "মামামামি এলেন।",
+                "মামামামিকে ডাকুন।",
+                "মাতা এলেন।",
+                "পিতা এলেন।",
+                "দাদা এলেন।",
+                "দাদি এলেন।",
+                "নানা এলেন।",
+                "নানি এলেন।",
+                "চাচা এলেন।",
+                "চাচি এলেন।",
+                "মামা এলেন।",
+                "মামি এলেন।",
+                "Take a nap today.",
+                "Do homework today.",
+                "Do a nap list today.",
+                "Do a breath check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
