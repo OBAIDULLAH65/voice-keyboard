@@ -42073,3 +42073,23 @@ def test_round57e_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57f_personal_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('জন্ম উৎসব আছে।', 'বিবাহ উৎসব আছে।', 'অন্ন প্রাশন আছে।', 'সাধ ভক্ষণ আছে।', 'ডাক পিয়ন এল।', 'He does a toast daily.', 'She did a vow yesterday.', 'They are doing a toast now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জন্ম উৎসব আছে।")
+                for s in i.suggestions]
+        assert "জন্মোৎসব" in sugs, sugs
+        doc = 'প্রিয় বন্ধু, জন্ম উৎসবে তোমাকে ডাকছি। বিবাহ উৎসবে সবাই আসবে। অন্ন প্রাশনে শিশুটি বসবে। সাধ ভক্ষণের মা খুশি হলেন। ডাক পিয়নকে চিঠিটা দিলাম। He does a toast daily. She did a vow yesterday. They are doing a toast now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রিয় বন্ধু, জন্মোৎসবে তোমাকে ডাকছি। বিবাহোৎসবে সবাই আসবে। অন্নপ্রাশনে শিশুটি বসবে। সাধভক্ষণের মা খুশি হলেন। ডাকপিয়নকে চিঠিটা দিলাম। He makes a toast daily. She made a vow yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জন্ম উৎসবে গেলাম।', 'বিবাহ উৎসবে গেলাম।', 'অন্ন প্রাশনে গেলাম।', 'সাধ ভক্ষণের গেলাম।', 'ডাক পিয়নকে ডাকলাম।', 'I did a toast yesterday.', 'He does a vow daily.'):
+            assert c.check(bad), bad
+        for good in ('জন্মোৎসব আছে।', 'বিবাহোৎসব আছে।', 'অন্নপ্রাশন আছে।', 'সাধভক্ষণ আছে।', 'ডাকপিয়ন এল।', 'জন্ম আছে।', 'উৎসব আছে।', 'বিবাহ আছে।', 'অন্ন আছে।', 'সাধ আছে।', 'ডাক আছে।', 'পিয়ন আছে।', 'He makes a toast daily.', 'She made a vow yesterday.', 'The toast report is ready.', 'The vow notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
