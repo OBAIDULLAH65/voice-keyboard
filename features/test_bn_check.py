@@ -40186,3 +40186,68 @@ def test_round55o_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55p_medical_cycle22():
+    c = get_checker()
+    try:
+        for bad in (
+                "টিকা কেন্দ্র খোলা।",
+                "টিকা কেন্দ্রে গেলাম।",
+                "টিকা কেন্দ্রের দরজা খোলা।",
+                "নব জাতক সুস্থ আছে।",
+                "নব জাতকের ওজন ঠিক আছে।",
+                "নব জাতককে দেখলাম।",
+                "সেবা যত্ন ভালো।",
+                "সেবা যত্নে রোগী সুস্থ।",
+                "সেবা যত্নের মান ভালো।",
+                "রোগ ব্যাধি বাড়ছে।",
+                "রোগ ব্যাধির চিকিৎসা চলছে।",
+                "রোগ ব্যাধিতে ভুগছেন।",
+                "শল্য চিকিৎসা হলো।",
+                "শল্য চিকিৎসায় সুস্থ হলেন।",
+                "শল্য চিকিৎসার পর বিশ্রাম নিন।",
+                "The doctor did a diagnosis yesterday.",
+                "She did a prescription for him.",
+                "He did a vaccine today.",
+                "The doctor does a diagnosis daily.",
+                "She is doing a prescription now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শল্য চিকিৎসা হলো।")
+            for s in i.suggestions]
+        assert "শল্যচিকিৎসা" in sugs, sugs
+        # final big test: hospital notice, planted classes
+        doc = ("হাসপাতাল বিজ্ঞপ্তি। টিকা কেন্দ্রে নব জাতকের "
+               "সেবা যত্ন দেওয়া হয়। রোগ ব্যাধির জন্য "
+               "শল্য চিকিৎসার ব্যবস্থা আছে। "
+               "The doctor did a diagnosis and "
+               "did a prescription. He did a vaccine today.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("হাসপাতাল বিজ্ঞপ্তি। টিকাকেন্দ্রে নবজাতকের "
+                    "সেবাযত্ন দেওয়া হয়। রোগব্যাধির জন্য "
+                    "শল্যচিকিৎসার ব্যবস্থা আছে। "
+                    "The doctor made a diagnosis and "
+                    "wrote a prescription. He got a vaccine today.")
+        assert not c.check(good_doc), c.check(good_doc)
+        for good in (
+                "টিকাকেন্দ্র খোলা।",
+                "নবজাতক সুস্থ আছে।",
+                "সেবাযত্ন ভালো।",
+                "রোগব্যাধি বাড়ছে।",
+                "শল্যচিকিৎসা হলো।",
+                "টিকা দেওয়া হলো।",
+                "নব বছর এলো।",
+                "সেবা পেলাম।",
+                "যত্ন নিন।",
+                "রোগ সারল।",
+                "চিকিৎসা চলছে।",
+                "The doctor made a diagnosis yesterday.",
+                "She wrote a prescription for him.",
+                "He got a vaccine today.",
+                "She did a diagnosis check today.",
+                "He did a prescription list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
