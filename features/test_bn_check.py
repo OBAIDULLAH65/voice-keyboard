@@ -36707,7 +36707,7 @@ def test_round53e_legal_cycle19():
                 "হাজতবাস করতে হয়েছে।",
                 "জব্দতালিকা তৈরি করা হয়েছে।",
                 "মালখানায় রাখা হয়েছে।",
-                "সাক্ষ্য প্রমাণ উপস্থাপন করা হয়েছে।",
+                "সাক্ষ্যপ্রমাণ উপস্থাপন করা হয়েছে।",
                 "গ্রেপ্তারি পরোয়ানা জারি হয়েছে।",
                 "This is a breach of contract.",
                 "She pleaded guilty to fraud.",
@@ -40083,6 +40083,54 @@ def test_round55m_small():
                 "She took a shower yesterday.",
                 "He has a dream daily.",
                 "She did a shower list check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round55n_legal_cycle22():
+    c = get_checker()
+    try:
+        for bad in (
+                "সাক্ষ্য প্রমাণ হাজির করুন।",
+                "সাক্ষ্য প্রমাণের ভিত্তিতে রায় হলো।",
+                "সাক্ষ্য প্রমাণে ভুল আছে।",
+                "কারা গার থেকে মুক্তি পেলেন।",
+                "কারা গারে বন্দি আছেন।",
+                "কারা গারের ফটক বন্ধ।",
+                "অভিযোগ পত্রে স্বাক্ষর করুন।",
+                "বিচার কার্যে বাধা দেবেন না।",
+                "বিচার কার্যের সুবিধার্থে তারিখ বদল হলো।",
+                "They did a lawsuit against the company.",
+                "She did an appeal to the court.",
+                "He did a contract with us.",
+                "He does a lawsuit every year.",
+                "They are doing an appeal now.",
+                "She does a contract today."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "সাক্ষ্য প্রমাণ হাজির করুন।")
+            for s in i.suggestions]
+        assert "সাক্ষ্যপ্রমাণ" in sugs, sugs
+        for good in (
+                "সাক্ষ্যপ্রমাণ হাজির করুন।",
+                "সাক্ষ্যপ্রমাণের ভিত্তিতে রায় হলো।",
+                "কারাগার থেকে মুক্তি পেলেন।",
+                "কারাগারে বন্দি আছেন।",
+                "অভিযোগপত্রে স্বাক্ষর করুন।",
+                "বিচারকার্যে বাধা দেবেন না।",
+                "সাক্ষ্য দিলেন তিনি।",
+                "প্রমাণ হাজির করুন।",
+                "কারা কর্তৃপক্ষ জানাল।",
+                "অভিযোগ শুনুন মন দিয়ে।",
+                "বিচার পেলেন তিনি।",
+                "They filed a lawsuit against the company.",
+                "She filed an appeal with the court.",
+                "He signed a contract with us.",
+                "She made a will yesterday.",
+                "He did a contract law course.",
+                "They did a lawsuit check today."):
             assert not c.check(good), \
                 (good, c.check(good))
     finally:

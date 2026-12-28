@@ -62134,7 +62134,8 @@ def _teaching_23z_issues(text, tokens):
                 "while", "then", "together", "to",
                 "from", "by", "tomorrow", "there",
                 "here", "please", "now", "weekly",
-                "monthly", "yearly", "regularly"}
+                "monthly", "yearly", "regularly",
+                "against"}
     for i, (w, st, en, lang) in enumerate(tokens):
         if lang == "bn" and i:
             _j55c = _join55c.get((_bnw[i-1], _bnw[i]))
@@ -62711,6 +62712,60 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55m,
                          _v55m + " " + _nx55m[0] +
                          " " + _nx55m[1] + " হয়।")
+    # --- round 55n legal cycle22.
+    # bn split joins সাক্ষ্যপ্রমাণ, কারাগার,
+    # অভিযোগপত্রে, বিচারকার্যে (+inflected;
+    # সাক্ষ্য দিলেন, প্রমাণ হাজির, কারা
+    # কর্তৃপক্ষ, অভিযোগ শুনুন, বিচার পেলেন
+    # আলাদা ঠিক).
+    # en do a lawsuit/appeal->file,
+    # do a contract->sign (lawsuit check,
+    # contract law, make a will ঠিক).
+    _join55n = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সাক্ষ্য", "প্রমাণ", "সাক্ষ্যপ্রমাণ"),
+        ("সাক্ষ্য", "প্রমাণের", "সাক্ষ্যপ্রমাণের"),
+        ("সাক্ষ্য", "প্রমাণে", "সাক্ষ্যপ্রমাণে"),
+        ("কারা", "গার", "কারাগার"),
+        ("কারা", "গারে", "কারাগারে"),
+        ("কারা", "গারের", "কারাগারের"),
+        ("অভিযোগ", "পত্রে", "অভিযোগপত্রে"),
+        ("বিচার", "কার্যে", "বিচারকার্যে"),
+        ("বিচার", "কার্যের", "বিচারকার্যের"),
+        )}
+    _verb55n = {"lawsuit": {"do": "file",
+                    "does": "files", "did": "filed",
+                    "doing": "filing"},
+                "appeal": {"do": "file",
+                    "does": "files", "did": "filed",
+                    "doing": "filing"},
+                "contract": {"do": "sign",
+                    "does": "signs", "did": "signed",
+                    "doing": "signing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55n = _join55n.get((_bnw[i-1], _bnw[i]))
+            if _j55n:
+                _st55n = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55n]
+                _flag46t(i-1, _j55n,
+                         _j55n + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55n + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55n = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55n) >= 2 and \
+                    _nx55n[0] in ("a", "an") and \
+                    _nx55n[1] in _verb55n and (
+                    len(_nx55n) <= 2 or
+                    _nx55n[2] in _keep55c):
+                _v55n = _verb55n[_nx55n[1]][_lw[i]]
+                _flag46t(i, _v55n,
+                         _v55n + " " + _nx55n[0] +
+                         " " + _nx55n[1] + " হয়।")
 
     return issues
 
