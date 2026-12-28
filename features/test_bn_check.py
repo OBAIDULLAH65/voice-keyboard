@@ -42197,3 +42197,23 @@ def test_round57k_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57l_factory_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('শ্রমিক নেতা আছে।', 'কারখানা মালিক আছে।', 'শ্রমিক সংগঠন আছে।', 'নিরাপত্তা পোশাক আছে।', 'ওভারটাইম ভাতা আছে।', 'He does a rally monthly.', 'Workers did a walkout yesterday.', 'They are doing a rally now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রমিক নেতা আছে।")
+                for s in i.suggestions]
+        assert "শ্রমিকনেতা" in sugs, sugs
+        doc = 'কারখানার নোটিশ: শ্রমিক নেতার সঙ্গে কারখানা মালিকদের সভা হবে। শ্রমিক সংগঠনে নিরাপত্তা পোশাকে কাজের নির্দেশ দেওয়া হয়েছে। ওভারটাইম ভাতার হিসাব শ্রমিক নেতা যাচাই করবেন। কারখানা মালিক ও শ্রমিক সংগঠন একমত হয়েছে। He does a rally monthly. Workers did a walkout yesterday. They are doing a rally now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'কারখানার নোটিশ: শ্রমিকনেতার সঙ্গে কারখানামালিকদের সভা হবে। শ্রমিকসংগঠনে নিরাপত্তাপোশাকে কাজের নির্দেশ দেওয়া হয়েছে। ওভারটাইমভাতার হিসাব শ্রমিকনেতা যাচাই করবেন। কারখানামালিক ও শ্রমিকসংগঠন একমত হয়েছে। He holds a rally monthly. Workers staged a walkout yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শ্রমিক নেতার কথা শুনুন।', 'কারখানা মালিকদের সভা আছে।', 'শ্রমিক সংগঠনে যোগ দিন।', 'নিরাপত্তা পোশাকে কাজ করুন।', 'ওভারটাইম ভাতার হিসাব দিন।', 'I did a rally yesterday.', 'He does a walkout monthly.'):
+            assert c.check(bad), bad
+        for good in ('শ্রমিকনেতা আছে।', 'কারখানামালিক আছে।', 'শ্রমিকসংগঠন আছে।', 'নিরাপত্তাপোশাক আছে।', 'ওভারটাইমভাতা আছে।', 'শ্রমিক আছে।', 'নেতা আছে।', 'কারখানা আছে।', 'মালিক আছে।', 'সংগঠন আছে।', 'নিরাপত্তা আছে।', 'পোশাক আছে।', 'ভাতা আছে।', 'He holds a rally monthly.', 'Workers staged a walkout yesterday.', 'The rally notice is ready.', 'The walkout notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

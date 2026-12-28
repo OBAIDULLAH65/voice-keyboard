@@ -65437,6 +65437,57 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v57k,
                          _v57k + " " + _nx57k[0] +
                          " " + _nx57k[1] + " হয়।")
+    # --- round 57l factory/textile cycle25 big-writing.
+    # bn split joins শ্রমিকনেতা, কারখানামালিক,
+    # শ্রমিকসংগঠন, নিরাপত্তাপোশাক, ওভারটাইমভাতা
+    # (+inflected, joined forms bn_extra;
+    # অংশগুলো আলাদা ঠিক).
+    # en do a rally->hold, do a walkout->stage.
+    _join57l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শ্রমিক", "নেতা", "শ্রমিকনেতা"),
+        ("শ্রমিক", "নেতার", "শ্রমিকনেতার"),
+        ("কারখানা", "মালিক", "কারখানামালিক"),
+        ("কারখানা", "মালিকদের", "কারখানামালিকদের"),
+        ("শ্রমিক", "সংগঠন", "শ্রমিকসংগঠন"),
+        ("শ্রমিক", "সংগঠনে", "শ্রমিকসংগঠনে"),
+        ("নিরাপত্তা", "পোশাক", "নিরাপত্তাপোশাক"),
+        ("নিরাপত্তা", "পোশাকে", "নিরাপত্তাপোশাকে"),
+        ("ওভারটাইম", "ভাতা", "ওভারটাইমভাতা"),
+        ("ওভারটাইম", "ভাতার", "ওভারটাইমভাতার"),
+        )}
+    _verb57l = {
+        "rally": {"do": "hold",
+                  "does": "holds", "did": "held",
+                  "doing": "holding"},
+        "walkout": {"do": "stage",
+                    "does": "stages", "did": "staged",
+                    "doing": "staging"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57l = _join57l.get((_bnw[i-1], _bnw[i]))
+            if _j57l:
+                _st57l = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57l]
+                _flag46t(i-1, _j57l,
+                         _j57l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57l + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57l = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57l) >= 2 and \
+                    _nx57l[0] in ("a", "an") and \
+                    _nx57l[1] in _verb57l and (
+                    len(_nx57l) <= 2 or
+                    _nx57l[2] in _keep55c):
+                _v57l = _verb57l[_nx57l[1]][_lw[i]]
+                _flag46t(i, _v57l,
+                         _v57l + " " + _nx57l[0] +
+                         " " + _nx57l[1] + " হয়।")
 
 
     return issues
