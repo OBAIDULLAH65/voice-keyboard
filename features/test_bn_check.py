@@ -41183,3 +41183,83 @@ def test_round56b_education_cycle23():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56c_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "রাজা রানী এলেন।",
+                "রাজা রানীর প্রাসাদ বড়।",
+                "রাজা রানীকে ডাকুন।",
+                "নর নারী এলেন।",
+                "নর নারীর অধিকার সমান।",
+                "নর নারীকে সম্মান করুন।",
+                "যুবক যুবতী এলেন।",
+                "যুবক যুবতীর দল তৈরি।",
+                "যুবক যুবতীকে ডাকুন।",
+                "কৃষক শ্রমিক এলেন।",
+                "কৃষক শ্রমিকের দাবি মানুন।",
+                "কৃষক শ্রমিককে সাহায্য করুন।",
+                "ক্রেতা বিক্রেতা এলেন।",
+                "ক্রেতা বিক্রেতার সম্পর্ক ভালো।",
+                "ক্রেতা বিক্রেতাকে ডাকুন।",
+                "Please do a prize today.",
+                "She does a medal daily.",
+                "They did a prize yesterday.",
+                "They are doing a medal now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রাজা রানী এলেন।")
+                for s in i.suggestions]
+        assert "রাজারানী" in sugs, sugs
+        # final big test: village fair / people doc
+        doc = ("মেলায় রাজা রানীর গল্প শোনানো "
+               "হবে। নর নারীর অধিকার নিয়ে "
+               "যুবক যুবতীর দল কাজ করবে। "
+               "কৃষক শ্রমিকের দাবি শুনুন। "
+               "ক্রেতা বিক্রেতার সম্পর্ক ভালো "
+               "রাখুন। Please do a prize today. "
+               "She does a medal daily. "
+               "They did a prize yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("মেলায় রাজারানীর গল্প শোনানো "
+                    "হবে। নরনারীর অধিকার নিয়ে "
+                    "যুবকযুবতীর দল কাজ করবে। "
+                    "কৃষকশ্রমিকের দাবি শুনুন। "
+                    "ক্রেতাবিক্রেতার সম্পর্ক ভালো "
+                    "রাখুন। Please win a prize today. "
+                    "She wins a medal daily. "
+                    "They won a prize yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "রাজা রানী বসুন।",
+                "নর নারী আসুন।",
+                "যুবক যুবতী খেলুন।",
+                "I did a medal yesterday.",
+                "He does a prize daily."):
+            assert c.check(bad), bad
+        for good in (
+                "রাজারানী এলেন।",
+                "নরনারী এলেন।",
+                "যুবকযুবতী এলেন।",
+                "কৃষকশ্রমিক এলেন।",
+                "ক্রেতাবিক্রেতা এলেন।",
+                "রাজা এলেন।",
+                "রানী এলেন।",
+                "নর এলো।",
+                "নারী এলেন।",
+                "যুবক এলো।",
+                "যুবতী এলেন।",
+                "কৃষক মাঠে।",
+                "শ্রমিক কাজে।",
+                "ক্রেতা এলেন।",
+                "বিক্রেতা এলেন।",
+                "Win a prize today.",
+                "Do homework today.",
+                "Do a prize list today.",
+                "Do a medal check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
