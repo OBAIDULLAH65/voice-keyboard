@@ -62661,6 +62661,56 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55l,
                          _v55l + " " + _nx55l[0] +
                          " " + _nx55l[1] + " হয়।")
+    # --- round 55m small.
+    # bn split joins season+কালে/কালের/কালটা:
+    # শীতকালে, গ্রীষ্মকালে, বর্ষাকালে,
+    # হেমন্তকালে, শরৎকালে, বসন্তকালে
+    # (bare কাল excluded: শীত কাল থেকে
+    # বাড়বে = from tomorrow, আলাদা ঠিক;
+    # শীত এসেছে, বর্ষা নামল আলাদা ঠিক).
+    # en do a bath/shower->take,
+    # do a dream->have
+    # (bath check, shower list, dream
+    # book ঠিক).
+    _join55m = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        (s, k, s + k)
+        for s in ("শীত", "গ্রীষ্ম", "বর্ষা",
+                  "হেমন্ত", "শরৎ", "বসন্ত")
+        for k in ("কালে", "কালের", "কালটা"))}
+    _verb55m = {"bath": {"do": "take",
+                    "does": "takes", "did": "took",
+                    "doing": "taking"},
+                "shower": {"do": "take",
+                    "does": "takes", "did": "took",
+                    "doing": "taking"},
+                "dream": {"do": "have",
+                    "does": "has", "did": "had",
+                    "doing": "having"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55m = _join55m.get((_bnw[i-1], _bnw[i]))
+            if _j55m:
+                _st55m = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55m]
+                _flag46t(i-1, _j55m,
+                         _j55m + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55m + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55m = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55m) >= 2 and \
+                    _nx55m[0] in ("a", "an") and \
+                    _nx55m[1] in _verb55m and (
+                    len(_nx55m) <= 2 or
+                    _nx55m[2] in _keep55c):
+                _v55m = _verb55m[_nx55m[1]][_lw[i]]
+                _flag46t(i, _v55m,
+                         _v55m + " " + _nx55m[0] +
+                         " " + _nx55m[1] + " হয়।")
 
     return issues
 

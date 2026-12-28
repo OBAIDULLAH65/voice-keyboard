@@ -40032,3 +40032,58 @@ def test_round55l_book_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55m_small():
+    c = get_checker()
+    try:
+        # Final big test: seasonal notice / letter.
+        bad_doc = (
+            "শীত কালে ঠান্ডা বেশি পড়ে। "
+            "গ্রীষ্ম কালের গরমে কষ্ট হয়। "
+            "বর্ষা কালে বৃষ্টি নামে। "
+            "বসন্ত কালের ফুল ফোটে। "
+            "He did a bath yesterday. "
+            "She does a shower daily. "
+            "He did a dream yesterday.")
+        assert len(c.check(bad_doc)) >= 10, \
+            c.check(bad_doc)
+        good_doc = (
+            "শীতকালে ঠান্ডা বেশি পড়ে। "
+            "গ্রীষ্মকালের গরমে কষ্ট হয়। "
+            "বর্ষাকালে বৃষ্টি নামে। "
+            "বসন্তকালের ফুল ফোটে। "
+            "শীত কাল থেকে বাড়বে। "
+            "শীত এসেছে। বর্ষা নামল। "
+            "He took a bath yesterday. "
+            "She takes a shower daily. "
+            "He had a dream yesterday. "
+            "He did a bath check today. "
+            "She did a dream book check today.")
+        assert not c.check(good_doc), \
+            (good_doc, c.check(good_doc))
+        # Fresh unseen holdout.
+        for bad in (
+                "হেমন্ত কালে ফসল ওঠে।",
+                "শরৎ কালের আকাশ পরিষ্কার।",
+                "শীত কালটা এবার লম্বা।",
+                "They do a bath weekly.",
+                "She did a shower yesterday.",
+                "He does a dream daily."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "শীত কালে যাব।")
+            for s in i.suggestions]
+        assert "শীতকালে" in sugs, sugs
+        for good in (
+                "হেমন্তকালে ফসল ওঠে।",
+                "শরৎকালের আকাশ পরিষ্কার।",
+                "শীতকালটা এবার লম্বা।",
+                "They take a bath weekly.",
+                "She took a shower yesterday.",
+                "He has a dream daily.",
+                "She did a shower list check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
