@@ -41788,3 +41788,26 @@ def test_round56q_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round56r_factory_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('শ্রমিক কর্মচারী সবাই আসুন।', 'ছুটি ছাঁটা মঞ্জুর।', 'হাজিরা গরহাজিরা বাড়ছে।', 'লাভ লোকসান হিসাব করুন।', 'কাঁচা মাল এসেছে।', 'Please do an inspection today.', 'She does an audit daily.', 'They did a survey yesterday.', 'He is doing an inspection now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রমিক কর্মচারী সবাই আসুন।")
+                for s in i.suggestions]
+        assert "শ্রমিককর্মচারী" in sugs, sugs
+        # final big test: factory notice doc
+        doc = 'শ্রমিক কর্মচারী সবাই আসুন। ছুটি ছাঁটা মঞ্জুর। হাজিরা গরহাজিরা বাড়ছে। লাভ লোকসান হিসাব করুন। কাঁচা মাল এসেছে। Please do an inspection today. She does an audit daily. They did a survey yesterday. He is doing an inspection now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'শ্রমিককর্মচারী সবাই আসুন। ছুটিছাঁটা মঞ্জুর। হাজিরাগরহাজিরা বাড়ছে। লাভলোকসান হিসাব করুন। কাঁচামাল এসেছে। Please conduct an inspection today. She conducts an audit daily. They conducted a survey yesterday. He conducts an inspection daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('শ্রমিক কর্মচারীরা আসুন।', 'ছুটি ছাঁটার তালিকা।', 'হাজিরা গরহাজিরার হিসাব।', 'লাভ লোকসানের খাতা।', 'কাঁচা মালের দাম।', 'I did an audit yesterday.', 'He does a survey daily.'):
+            assert c.check(bad), bad
+        for good in ('শ্রমিককর্মচারী সবাই আসুন।', 'ছুটিছাঁটা মঞ্জুর।', 'হাজিরাগরহাজিরা বাড়ছে।', 'লাভলোকসান হিসাব করুন।', 'কাঁচামাল এসেছে।', 'শ্রমিক আসুন।', 'কর্মচারী আসুন।', 'ছুটি মঞ্জুর।', 'হাজিরা ঠিক আছে।', 'গরহাজিরা কমেছে।', 'লাভ হয়েছে।', 'লোকসান হয়েছে।', 'কাঁচা ফল।', 'মাল এসেছে।', 'Please conduct an inspection today.', 'She conducts an audit daily.', 'They conducted a survey yesterday.', 'The inspection list is ready.', 'The audit check is done.', 'The survey report is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
