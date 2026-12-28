@@ -42177,3 +42177,23 @@ def test_round57j_office_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57k_small():
+    c = get_checker()
+    try:
+        for bad in ('মাছ বাজার আছে।', 'সবজি বাজার আছে।', 'ধান ক্ষেত আছে।', 'গম ক্ষেত আছে।', 'পাট ক্ষেত আছে।', 'He does a dive daily.', 'She did a lap yesterday.', 'They are doing a dive now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মাছ বাজার আছে।")
+                for s in i.suggestions]
+        assert "মাছবাজার" in sugs, sugs
+        doc = 'সকালে মাছ বাজারে ও সবজি বাজারে ভিড় ছিল। ধান ক্ষেতে, গম ক্ষেতে ও পাট ক্ষেতে কাজ চলছে। মাছ বাজার থেকে সবজি বাজার কাছে। He does a dive daily. She did a lap yesterday. They are doing a dive now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সকালে মাছবাজারে ও সবজিবাজারে ভিড় ছিল। ধানক্ষেতে, গমক্ষেতে ও পাটক্ষেতে কাজ চলছে। মাছবাজার থেকে সবজিবাজার কাছে। He takes a dive daily. She swam a lap yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মাছ বাজারে গেলাম।', 'সবজি বাজারে গেলাম।', 'ধান ক্ষেতে গেলাম।', 'গম ক্ষেতে গেলাম।', 'পাট ক্ষেতে গেলাম।', 'I did a dive yesterday.', 'He does a lap daily.'):
+            assert c.check(bad), bad
+        for good in ('মাছবাজার আছে।', 'সবজিবাজার আছে।', 'ধানক্ষেত আছে।', 'গমক্ষেত আছে।', 'পাটক্ষেত আছে।', 'মাছ আছে।', 'বাজার আছে।', 'সবজি আছে।', 'ধান আছে।', 'ক্ষেত আছে।', 'গম আছে।', 'পাট আছে।', 'He takes a dive daily.', 'She swam a lap yesterday.', 'The dive report is ready.', 'The lap notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
