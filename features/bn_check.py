@@ -64222,6 +64222,64 @@ def _teaching_23z_issues(text, tokens):
                          _v56n + " " + _nx56n[0] +
                          " " + _nx56n[1] + " হয়।")
 
+    # --- round 56o small.
+    # bn split joins পিতামাতা, লতাপাতা,
+    # হীরামুক্তা, অন্নবস্ত্র, ফলফুল
+    # (+inflected, joined forms bn_extra —
+    # পিতামাতাকে/ফলফুলের FP fix;
+    # পিতা/মাতা/লতা/পাতা/হীরা/মুক্তা/
+    # অন্ন/বস্ত্র/ফল/ফুল আলাদা ঠিক).
+    # en do a bow/gesture/sign->make.
+    _join56o = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পিতা", "মাতা", "পিতামাতা"),
+        ("পিতা", "মাতাকে", "পিতামাতাকে"),
+        ("পিতা", "মাতার", "পিতামাতার"),
+        ("লতা", "পাতা", "লতাপাতা"),
+        ("লতা", "পাতায়", "লতাপাতায়"),
+        ("লতা", "পাতার", "লতাপাতার"),
+        ("হীরা", "মুক্তা", "হীরামুক্তা"),
+        ("হীরা", "মুক্তার", "হীরামুক্তার"),
+        ("অন্ন", "বস্ত্র", "অন্নবস্ত্র"),
+        ("অন্ন", "বস্ত্রের", "অন্নবস্ত্রের"),
+        ("অন্ন", "বস্ত্রে", "অন্নবস্ত্রে"),
+        ("ফল", "ফুল", "ফলফুল"),
+        ("ফল", "ফুলের", "ফলফুলের"),
+        ("ফল", "ফুলে", "ফলফুলে"),
+        )}
+    _verb56o = {
+        "bow": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "gesture": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "sign": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56o = _join56o.get((_bnw[i-1], _bnw[i]))
+            if _j56o:
+                _st56o = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56o]
+                _flag46t(i-1, _j56o,
+                         _j56o + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56o + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56o = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56o) >= 2 and \
+                    _nx56o[0] in ("a", "an") and \
+                    _nx56o[1] in _verb56o and (
+                    len(_nx56o) <= 2 or
+                    _nx56o[2] in _keep55c):
+                _v56o = _verb56o[_nx56o[1]][_lw[i]]
+                _flag46t(i, _v56o,
+                         _v56o + " " + _nx56o[0] +
+                         " " + _nx56o[1] + " হয়।")
+
     return issues
 
 

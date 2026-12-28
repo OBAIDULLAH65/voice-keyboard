@@ -41719,3 +41719,26 @@ def test_round56n_religious_cycle23():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round56o_small():
+    c = get_checker()
+    try:
+        for bad in ('পিতা মাতাকে ডাকুন।', 'লতা পাতায় ঢাকা।', 'হীরা মুক্তার গয়না।', 'অন্ন বস্ত্রের অভাব।', 'ফল ফুলের বাগান।', 'Please do a bow today.', 'She does a gesture daily.', 'They did a sign yesterday.', 'He is doing a bow now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পিতা মাতা এলেন।")
+                for s in i.suggestions]
+        assert "পিতামাতা" in sugs, sugs
+        # final big test: village home doc
+        doc = 'পিতা মাতাকে ডাকুন। লতা পাতায় ঘর ঢাকা। হীরা মুক্তার গয়না পরুন। অন্ন বস্ত্রের অভাব দূর করুন। ফল ফুলের বাগান দেখুন। Please do a bow today. She does a gesture daily. They did a sign yesterday. He is doing a bow now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'পিতামাতাকে ডাকুন। লতাপাতায় ঘর ঢাকা। হীরামুক্তার গয়না পরুন। অন্নবস্ত্রের অভাব দূর করুন। ফলফুলের বাগান দেখুন। Please make a bow today. She makes a gesture daily. They made a sign yesterday. He makes a bow daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('পিতা মাতার কথা।', 'লতা পাতার ছায়া।', 'হীরা মুক্তা দেখুন।', 'অন্ন বস্ত্রে চলুন।', 'ফল ফুলে ভরা।', 'I did a gesture yesterday.', 'He does a sign daily.'):
+            assert c.check(bad), bad
+        for good in ('পিতামাতা এলেন।', 'লতাপাতা দেখুন।', 'হীরামুক্তা দেখুন।', 'অন্নবস্ত্র জানুন।', 'ফলফুল দেখুন।', 'পিতা এলেন।', 'মাতা এলেন।', 'লতা বাড়ছে।', 'পাতা ঝরছে।', 'হীরা দামি।', 'মুক্তা দামি।', 'অন্ন খান।', 'বস্ত্র পরুন।', 'ফল খান।', 'ফুল দেখুন।', 'Please make a bow today.', 'She makes a gesture daily.', 'They made a sign yesterday.', 'The bow list is ready.', 'The gesture check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
