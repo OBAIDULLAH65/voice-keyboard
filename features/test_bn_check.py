@@ -42053,3 +42053,23 @@ def test_round57d_medical_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57e_small():
+    c = get_checker()
+    try:
+        for bad in ('সমুদ্র তীর আছে।', 'পুকুর পাড় আছে।', 'রাস্তা ঘাট আছে।', 'গ্রাম গঞ্জ আছে।', 'মণি মুক্তা আছে।', 'He does a racket daily.', 'She did a stir yesterday.', 'They are doing a racket now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সমুদ্র তীর আছে।")
+                for s in i.suggestions]
+        assert "সমুদ্রতীর" in sugs, sugs
+        doc = 'সমুদ্র তীরে হাওয়া বইছে। পুকুর পাড়ে গাছ আছে। রাস্তা ঘাটে মানুষ চলছে। গ্রাম গঞ্জে হাট বসেছে। মণি মুক্তার দাম বেশি। He does a racket daily. She did a stir yesterday. They are doing a racket now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সমুদ্রতীরে হাওয়া বইছে। পুকুরপাড়ে গাছ আছে। রাস্তাঘাটে মানুষ চলছে। গ্রামগঞ্জে হাট বসেছে। মণিমুক্তার দাম বেশি। He makes a racket daily. She made a stir yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সমুদ্র তীরে গেলাম।', 'পুকুর পাড়ে গেলাম।', 'রাস্তা ঘাটে গেলাম।', 'গ্রাম গঞ্জে গেলাম।', 'মণি মুক্তার কথা।', 'I did a racket yesterday.', 'He does a stir daily.'):
+            assert c.check(bad), bad
+        for good in ('সমুদ্রতীর আছে।', 'পুকুরপাড় আছে।', 'রাস্তাঘাট আছে।', 'গ্রামগঞ্জ আছে।', 'মণিমুক্তা আছে।', 'সমুদ্র আছে।', 'তীর আছে।', 'পুকুর আছে।', 'পাড় আছে।', 'রাস্তা আছে।', 'ঘাট আছে।', 'গ্রাম আছে।', 'গঞ্জ আছে।', 'মণি আছে।', 'মুক্তা আছে।', 'He makes a racket daily.', 'She made a stir yesterday.', 'The racket report is ready.', 'The stir notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

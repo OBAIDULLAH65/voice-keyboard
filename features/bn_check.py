@@ -65080,6 +65080,57 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v57d,
                          _v57d + " " + _nx57d[0] +
                          " " + _nx57d[1] + " হয়।")
+    # --- round 57e small.
+    # bn split joins সমুদ্রতীর, পুকুরপাড়,
+    # রাস্তাঘাট, গ্রামগঞ্জ, মণিমুক্তা
+    # (+inflected, joined forms bn_extra;
+    # অংশগুলো আলাদা ঠিক).
+    # en do a racket/stir->make.
+    _join57e = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সমুদ্র", "তীর", "সমুদ্রতীর"),
+        ("সমুদ্র", "তীরে", "সমুদ্রতীরে"),
+        ("পুকুর", "পাড়", "পুকুরপাড়"),
+        ("পুকুর", "পাড়ে", "পুকুরপাড়ে"),
+        ("রাস্তা", "ঘাট", "রাস্তাঘাট"),
+        ("রাস্তা", "ঘাটে", "রাস্তাঘাটে"),
+        ("গ্রাম", "গঞ্জ", "গ্রামগঞ্জ"),
+        ("গ্রাম", "গঞ্জে", "গ্রামগঞ্জে"),
+        ("মণি", "মুক্তা", "মণিমুক্তা"),
+        ("মণি", "মুক্তার", "মণিমুক্তার"),
+        )}
+    _verb57e = {
+        "racket": {"do": "make",
+                 "does": "makes", "did": "made",
+                 "doing": "making"},
+        "stir": {"do": "make",
+                 "does": "makes", "did": "made",
+                 "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57e = _join57e.get((_bnw[i-1], _bnw[i]))
+            if _j57e:
+                _st57e = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57e]
+                _flag46t(i-1, _j57e,
+                         _j57e + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57e + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57e = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57e) >= 2 and \
+                    _nx57e[0] in ("a", "an") and \
+                    _nx57e[1] in _verb57e and (
+                    len(_nx57e) <= 2 or
+                    _nx57e[2] in _keep55c):
+                _v57e = _verb57e[_nx57e[1]][_lw[i]]
+                _flag46t(i, _v57e,
+                         _v57e + " " + _nx57e[0] +
+                         " " + _nx57e[1] + " হয়।")
 
 
     return issues
