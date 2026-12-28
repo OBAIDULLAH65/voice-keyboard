@@ -42137,3 +42137,23 @@ def test_round57h_religious_cycle24():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57i_small():
+    c = get_checker()
+    try:
+        for bad in ('নদী বন্দর আছে।', 'সমুদ্র সৈকত আছে।', 'পর্বত শৃঙ্গ আছে।', 'সূর্য উদয় আছে।', 'চন্দ্র উদয় আছে।', 'He does a trek daily.', 'She did a hike yesterday.', 'They are doing a trek now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("নদী বন্দর আছে।")
+                for s in i.suggestions]
+        assert "নদীবন্দর" in sugs, sugs
+        doc = 'ভ্রমণ নোট: নদী বন্দরে নৌকা ছাড়বে। সমুদ্র সৈকতে সূর্য উদয়ে সবাই যাবে। পর্বত শৃঙ্গে ওঠা কঠিন। চন্দ্র উদয়ে আকাশ সুন্দর লাগে। He does a trek daily. She did a hike yesterday. They are doing a trek now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ভ্রমণ নোট: নদীবন্দরে নৌকা ছাড়বে। সমুদ্রসৈকতে সূর্যোদয়ে সবাই যাবে। পর্বতশৃঙ্গে ওঠা কঠিন। চন্দ্রোদয়ে আকাশ সুন্দর লাগে। He takes a trek daily. She took a hike yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('নদী বন্দরে গেলাম।', 'সমুদ্র সৈকতে গেলাম।', 'পর্বত শৃঙ্গে গেলাম।', 'সূর্য উদয়ে গেলাম।', 'চন্দ্র উদয়ে গেলাম।', 'I did a trek yesterday.', 'He does a hike daily.'):
+            assert c.check(bad), bad
+        for good in ('নদীবন্দর আছে।', 'সমুদ্রসৈকত আছে।', 'পর্বতশৃঙ্গ আছে।', 'সূর্যোদয় আছে।', 'চন্দ্রোদয় আছে।', 'নদী আছে।', 'বন্দর আছে।', 'সমুদ্র আছে।', 'সৈকত আছে।', 'পর্বত আছে।', 'শৃঙ্গ আছে।', 'সূর্য আছে।', 'চন্দ্র আছে।', 'উদয় আছে।', 'He takes a trek daily.', 'She took a hike yesterday.', 'The trek report is ready.', 'The hike notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
