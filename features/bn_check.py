@@ -64280,6 +64280,64 @@ def _teaching_23z_issues(text, tokens):
                          _v56o + " " + _nx56o[0] +
                          " " + _nx56o[1] + " হয়।")
 
+    # --- round 56p office/govt cycle24 big-writing.
+    # bn split joins দলিলদস্তাবেজ, কর্মপরিকল্পনা,
+    # বিধিবিধান, নীতিমালা, ফাইলপত্র
+    # (+inflected, joined forms bn_extra;
+    # দলিল/দস্তাবেজ/কর্ম/পরিকল্পনা/বিধি/বিধান/
+    # নীতি/মালা/ফাইল/পত্র আলাদা ঠিক).
+    # en do a submission/registration/filing->make.
+    _join56p = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দলিল", "দস্তাবেজ", "দলিলদস্তাবেজ"),
+        ("দলিল", "দস্তাবেজের", "দলিলদস্তাবেজের"),
+        ("দলিল", "দস্তাবেজে", "দলিলদস্তাবেজে"),
+        ("কর্ম", "পরিকল্পনা", "কর্মপরিকল্পনা"),
+        ("কর্ম", "পরিকল্পনার", "কর্মপরিকল্পনার"),
+        ("কর্ম", "পরিকল্পনায়", "কর্মপরিকল্পনায়"),
+        ("বিধি", "বিধান", "বিধিবিধান"),
+        ("বিধি", "বিধানের", "বিধিবিধানের"),
+        ("বিধি", "বিধানে", "বিধিবিধানে"),
+        ("নীতি", "মালা", "নীতিমালা"),
+        ("নীতি", "মালার", "নীতিমালার"),
+        ("নীতি", "মালায়", "নীতিমালায়"),
+        ("ফাইল", "পত্র", "ফাইলপত্র"),
+        ("ফাইল", "পত্রের", "ফাইলপত্রের"),
+        ("ফাইল", "পত্রে", "ফাইলপত্রে"),
+        )}
+    _verb56p = {
+        "submission": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "registration": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+        "filing": {"do": "make", "does": "makes",
+                 "did": "made", "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56p = _join56p.get((_bnw[i-1], _bnw[i]))
+            if _j56p:
+                _st56p = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56p]
+                _flag46t(i-1, _j56p,
+                         _j56p + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56p + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56p = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56p) >= 2 and \
+                    _nx56p[0] in ("a", "an") and \
+                    _nx56p[1] in _verb56p and (
+                    len(_nx56p) <= 2 or
+                    _nx56p[2] in _keep55c):
+                _v56p = _verb56p[_nx56p[1]][_lw[i]]
+                _flag46t(i, _v56p,
+                         _v56p + " " + _nx56p[0] +
+                         " " + _nx56p[1] + " হয়।")
+
     return issues
 
 
