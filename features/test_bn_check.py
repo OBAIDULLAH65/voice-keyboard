@@ -40474,3 +40474,89 @@ def test_round55s_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55t_religious_cycle22():
+    c = get_checker()
+    try:
+        for bad in (
+                "নামাজ রোজা পালন করি।",
+                "নামাজ রোজায় মন দাও।",
+                "পাপ পুণ্য বিচার হবে।",
+                "পাপ পুণ্যের হিসাব হবে।",
+                "গুনাহ খাতা মাফ চাই।",
+                "গুনাহ খাতার কথা ভাবি।",
+                "কোরআন হাদিস পড়ি।",
+                "কোরআন হাদিসের আলো চাই।",
+                "জিকির আজকার করি।",
+                "জিকির আজকারে মন দাও।",
+                "জান্নাত জাহান্নাম বিশ্বাস করি।",
+                "He did a sermon yesterday.",
+                "Please do a blessing for us.",
+                "She is doing a fast today.",
+                "He does a sermon daily."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "গুনাহ খাতা মাফ চাই।")
+            for s in i.suggestions]
+        assert "গুনাহখাতা" in sugs, sugs
+        # final big test: mosque notice / waz writing
+        doc = ("মসজিদের নোটিশ: আগামী শুক্রবার ওয়াজ মাহফিল "
+               "হবে। সবাই নামাজ রোজায় মন দিন। "
+               "কোরআন হাদিসের আলোয় জীবন গড়ুন, "
+               "পাপ পুণ্যের হিসাব ও গুনাহ খাতার কথা মনে রাখুন। শেষে "
+               "জিকির আজকারে শরিক হোন। "
+               "জান্নাত জাহান্নামের কথা স্মরণ করুন। "
+               "He did a sermon yesterday. "
+               "Please do a blessing for us. "
+               "She is doing a fast today.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("মসজিদের নোটিশ: আগামী শুক্রবার ওয়াজ মাহফিল "
+                    "হবে। সবাই নামাজরোজায় মন দিন। "
+                    "কোরআনহাদিসের আলোয় জীবন গড়ুন, "
+                    "পাপপুণ্যের হিসাব ও গুনাহখাতার কথা মনে রাখুন। শেষে "
+                    "জিকিরআজকারে শরিক হোন। "
+                    "জান্নাতজাহান্নামের কথা স্মরণ করুন। "
+                    "He gave a sermon yesterday. "
+                    "Please say a blessing for us. "
+                    "She keeps a fast today.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "নামাজ রোজার গুরুত্ব বড়।",
+                "কোরআন হাদিস থেকে শিখি।",
+                "জিকির আজকার শেষ হলো।",
+                "I did a blessing yesterday.",
+                "He does a fast daily."):
+            assert c.check(bad), bad
+        for good in (
+                "নামাজরোজা পালন করি।",
+                "পাপপুণ্য বিচার হবে।",
+                "গুনাহখাতা মাফ চাই।",
+                "কোরআনহাদিস পড়ি।",
+                "জিকিরআজকার করি।",
+                "জান্নাতজাহান্নাম বিশ্বাস করি।",
+                "নামাজ পড়ি।",
+                "রোজা রাখি।",
+                "পাপ থেকে দূরে থাকো।",
+                "পুণ্য কাজ করো।",
+                "ওয়াজ শুনি।",
+                "ওয়াজ মাহফিল হবে।",
+                "দোয়া মোনাজাত করুন।",
+                "মাহফিল হবে।",
+                "কোরআন পড়ি।",
+                "হাদিস পড়ি।",
+                "দোয়া করি।",
+                "মোনাজাত করি।",
+                "গুনাহ মাফ চাই।",
+                "জিকির করি।",
+                "জান্নাত চাই।",
+                "Give a sermon today.",
+                "Say a blessing today.",
+                "Keep a fast today.",
+                "Do a sermon list today.",
+                "Do a fast list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
