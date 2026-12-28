@@ -41608,3 +41608,25 @@ def test_round56i_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56j_medical_cycle23():
+    c = get_checker()
+    try:
+        for bad in ('খাদ্য বিষক্রিয়া দেখুন।', 'খাদ্য বিষক্রিয়ায় দেখুন।', 'খাদ্য বিষক্রিয়ার দেখুন।', 'পানি বাহিত দেখুন।', 'পানি বাহিতের দেখুন।', 'বায়ু বাহিত দেখুন।', 'বায়ু বাহিতের দেখুন।', 'জন্ম নিয়ন্ত্রণ দেখুন।', 'জন্ম নিয়ন্ত্রণের দেখুন।', 'জন্ম নিয়ন্ত্রণে দেখুন।', 'গর্ভ ধারণ দেখুন।', 'গর্ভ ধারণের দেখুন।', 'গর্ভ ধারণে দেখুন।', 'Please make a checkup today.', 'She makes a vaccination daily.', 'They made an operation yesterday.', 'He is making a surgery now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("খাদ্য বিষক্রিয়া হয়েছে।")
+                for s in i.suggestions]
+        assert "খাদ্যবিষক্রিয়া" in sugs, sugs
+        # final big test: hospital notice doc
+        doc = 'খাদ্য বিষক্রিয়ায় অনেকে অসুস্থ। পানি বাহিত ও বায়ু বাহিত রোগ বাড়ছে। জন্ম নিয়ন্ত্রণে অবহেলা আছে। জন্ম নিয়ন্ত্রণের পরামর্শ নিন। গর্ভ ধারণের পর চেকআপ করুন। Please make a checkup today. She makes a vaccination daily. They made an operation yesterday.'
+        assert len(c.check(doc)) >= 12, c.check(doc)
+        good_doc = 'খাদ্যবিষক্রিয়ায় অনেকে অসুস্থ। পানিবাহিত ও বায়ুবাহিত রোগ বাড়ছে। জন্মনিয়ন্ত্রণে অবহেলা আছে। জন্মনিয়ন্ত্রণের পরামর্শ নিন। গর্ভধারণের পর চেকআপ করুন। Please have a checkup today. She has a vaccination daily. They had an operation yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('খাদ্য বিষক্রিয়া বেড়েছে।', 'পানি বাহিত রোগ ছড়াচ্ছে।', 'বায়ু বাহিত রোগ বাড়ছে।', 'জন্ম নিয়ন্ত্রণ পদ্ধতি জানুন।', 'I made a checkup yesterday.', 'He makes a surgery plan.'):
+            assert c.check(bad), bad
+        for good in ('খাদ্যবিষক্রিয়া দেখুন।', 'খাদ্যবিষক্রিয়ায় দেখুন।', 'খাদ্যবিষক্রিয়ার দেখুন।', 'পানিবাহিত দেখুন।', 'পানিবাহিতের দেখুন।', 'বায়ুবাহিত দেখুন।', 'বায়ুবাহিতের দেখুন।', 'স্বাস্থ্যসচেতনতা দেখুন।', 'স্বাস্থ্যসচেতনতার দেখুন।', 'স্বাস্থ্যসচেতনতায় দেখুন।', 'জন্মনিয়ন্ত্রণ দেখুন।', 'জন্মনিয়ন্ত্রণের দেখুন।', 'জন্মনিয়ন্ত্রণে দেখুন।', 'গর্ভধারণ দেখুন।', 'গর্ভধারণের দেখুন।', 'গর্ভধারণে দেখুন।', 'খাদ্য খান।', 'পানি পান করুন।', 'বায়ু বইছে।', 'স্বাস্থ্য ভালো আছে।', 'স্বাস্থ্য সচেতনতা: হাত ধুয়ে খান।', 'সচেতনতা দরকার।', 'নিয়ন্ত্রণ করুন।', 'Please have a checkup today.', 'She has a vaccination daily.', 'They had an operation yesterday.', 'The checkup list is ready.', 'The surgery check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
