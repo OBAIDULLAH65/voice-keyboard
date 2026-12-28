@@ -40635,3 +40635,83 @@ def test_round55u_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55v_office_govt_cycle23():
+    c = get_checker()
+    try:
+        for bad in (
+                "পদত্যাগ পত্র জমা দিন।",
+                "পদত্যাগ পত্রে স্বাক্ষর করুন।",
+                "নথি ভুক্ত করুন।",
+                "নথি ভুক্তের তালিকা দেখুন।",
+                "তালিকা ভুক্ত নাম দেখুন।",
+                "তালিকা ভুক্তদের ডাকুন।",
+                "জন প্রশাসন মন্ত্রণালয়।",
+                "জন প্রশাসনের কাজ চলছে।",
+                "জন নিরাপত্তা জরুরি।",
+                "জন নিরাপত্তার জন্য ব্যবস্থা নিন।",
+                "জন কল্যাণ কাজ করুন।",
+                "জন কল্যাণের কাজ করুন।",
+                "Please do a memo today.",
+                "He did a circular yesterday.",
+                "She does a notice daily.",
+                "They are doing a memo now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "জন প্রশাসন মন্ত্রণালয়।")
+            for s in i.suggestions]
+        assert "জনপ্রশাসন" in sugs, sugs
+        # final big test: office order / govt notice
+        doc = ("বিষয়: দাপ্তরিক নির্দেশনা। "
+               "জন প্রশাসন মন্ত্রণালয়ের নির্দেশে "
+               "জন নিরাপত্তার জন্য ব্যবস্থা নিন। "
+               "তালিকা ভুক্তদের নাম নথি ভুক্ত করুন। "
+               "জন কল্যাণের কাজ এগিয়ে নিন। "
+               "পদত্যাগ পত্রে স্বাক্ষর করে জমা দিন। "
+               "Please do a memo today. "
+               "He did a circular yesterday. "
+               "She does a notice daily.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("বিষয়: দাপ্তরিক নির্দেশনা। "
+                    "জনপ্রশাসন মন্ত্রণালয়ের নির্দেশে "
+                    "জননিরাপত্তার জন্য ব্যবস্থা নিন। "
+                    "তালিকাভুক্তদের নাম নথিভুক্ত করুন। "
+                    "জনকল্যাণের কাজ এগিয়ে নিন। "
+                    "পদত্যাগপত্রে স্বাক্ষর করে জমা দিন। "
+                    "Please write a memo today. "
+                    "He issued a circular yesterday. "
+                    "She issues a notice daily.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "পদত্যাগ পত্র পাঠানো হয়েছে।",
+                "নথি ভুক্ত নাম খুঁজুন।",
+                "জন কল্যাণ তহবিল গঠন করুন।",
+                "I did a memo yesterday.",
+                "He does a circular daily."):
+            assert c.check(bad), bad
+        for good in (
+                "পদত্যাগপত্র জমা দিন।",
+                "নথিভুক্ত করুন।",
+                "তালিকাভুক্ত নাম দেখুন।",
+                "জনপ্রশাসন মন্ত্রণালয়।",
+                "জননিরাপত্তা জরুরি।",
+                "জনকল্যাণ কাজ করুন।",
+                "পদত্যাগ করেছেন।",
+                "পত্র পাঠান।",
+                "নথি রাখুন।",
+                "তালিকা দেখুন।",
+                "প্রশাসন চলছে।",
+                "নিরাপত্তা জরুরি।",
+                "কল্যাণ হোক।",
+                "Write a memo today.",
+                "Issue a circular today.",
+                "Issue a notice today.",
+                "Do a memo list today.",
+                "Do a circular check today.",
+                "Do a notice list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])

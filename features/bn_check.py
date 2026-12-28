@@ -63164,6 +63164,63 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v55u,
                          _v55u + " " + _nx55u[0] +
                          " " + _nx55u[1] + " হয়।")
+    # --- round 55v office/govt cycle23 big-writing.
+    # bn split joins পদত্যাগপত্র, নথিভুক্ত,
+    # তালিকাভুক্ত, জনপ্রশাসন, জননিরাপত্তা,
+    # জনকল্যাণ (+inflected; পদত্যাগ করেছেন,
+    # পত্র পাঠান, নথি রাখুন, তালিকা দেখুন,
+    # প্রশাসন চলছে, নিরাপত্তা জরুরি, কল্যাণ হোক
+    # আলাদা ঠিক).
+    # en do a memo->write, do a circular->issue,
+    # do a notice->issue (memo list, circular
+    # check ঠিক).
+    _join55v = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পদত্যাগ", "পত্র", "পদত্যাগপত্র"),
+        ("পদত্যাগ", "পত্রে", "পদত্যাগপত্রে"),
+        ("নথি", "ভুক্ত", "নথিভুক্ত"),
+        ("নথি", "ভুক্তের", "নথিভুক্তের"),
+        ("তালিকা", "ভুক্ত", "তালিকাভুক্ত"),
+        ("তালিকা", "ভুক্তদের", "তালিকাভুক্তদের"),
+        ("জন", "প্রশাসন", "জনপ্রশাসন"),
+        ("জন", "প্রশাসনের", "জনপ্রশাসনের"),
+        ("জন", "নিরাপত্তা", "জননিরাপত্তা"),
+        ("জন", "নিরাপত্তার", "জননিরাপত্তার"),
+        ("জন", "কল্যাণ", "জনকল্যাণ"),
+        ("জন", "কল্যাণের", "জনকল্যাণের"),
+        )}
+    _verb55v = {
+        "memo": {"do": "write", "does": "writes",
+                 "did": "wrote", "doing": "writing"},
+        "circular": {"do": "issue", "does": "issues",
+                     "did": "issued", "doing": "issuing"},
+        "notice": {"do": "issue", "does": "issues",
+                   "did": "issued", "doing": "issuing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j55v = _join55v.get((_bnw[i-1], _bnw[i]))
+            if _j55v:
+                _st55v = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st55v]
+                _flag46t(i-1, _j55v,
+                         _j55v + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j55v + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx55v = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx55v) >= 2 and \
+                    _nx55v[0] in ("a", "an") and \
+                    _nx55v[1] in _verb55v and (
+                    len(_nx55v) <= 2 or
+                    _nx55v[2] in _keep55c):
+                _v55v = _verb55v[_nx55v[1]][_lw[i]]
+                _flag46t(i, _v55v,
+                         _v55v + " " + _nx55v[0] +
+                         " " + _nx55v[1] + " হয়।")
 
     return issues
 
