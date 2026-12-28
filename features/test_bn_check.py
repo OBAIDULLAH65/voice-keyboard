@@ -41023,3 +41023,83 @@ def test_round55z_business_cycle23():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56a_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "পথ ঘাট চেনা।",
+                "পথ ঘাটে হাঁটুন।",
+                "পথ ঘাটের খবর নিন।",
+                "খাল বিল শুকনো।",
+                "খাল বিলে মাছ আছে।",
+                "খাল বিলের পানি কম।",
+                "বন জঙ্গল ঘন।",
+                "বন জঙ্গলে পাখি ডাকে।",
+                "বন জঙ্গলের গাছ বড়।",
+                "পাহাড় পর্বত উঁচু।",
+                "পাহাড় পর্বতে উঠুন।",
+                "পাহাড় পর্বতের চূড়া দেখুন।",
+                "পূজা পার্বণ এলো।",
+                "পূজা পার্বণে ছুটি পাবেন।",
+                "পূজা পার্বণের আয়োজন চলছে।",
+                "Please do a seat today.",
+                "She does a chance daily.",
+                "They did a seat yesterday.",
+                "They are doing a chance now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পথ ঘাট চেনা।")
+                for s in i.suggestions]
+        assert "পথঘাট" in sugs, sugs
+        # final big test: village nature / festival doc
+        doc = ("গ্রামের পথ ঘাটের খবর নিন। "
+               "খাল বিলের পানি কমেছে এবং বন "
+               "জঙ্গলের গাছ বড় হয়েছে। পাহাড় "
+               "পর্বতের চূড়া দেখা যায়। পূজা "
+               "পার্বণের আয়োজন চলছে। "
+               "Please do a seat today. "
+               "She does a chance daily. "
+               "They did a seat yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("গ্রামের পথঘাটের খবর নিন। "
+                    "খালবিলের পানি কমেছে এবং "
+                    "বনজঙ্গলের গাছ বড় হয়েছে। "
+                    "পাহাড়পর্বতের চূড়া দেখা যায়। "
+                    "পূজাপার্বণের আয়োজন চলছে। "
+                    "Please take a seat today. "
+                    "She takes a chance daily. "
+                    "They took a seat yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "পথ ঘাট ভাঙা।",
+                "খাল বিল ভরা।",
+                "বন জঙ্গল সবুজ।",
+                "I did a chance yesterday.",
+                "He does a seat daily."):
+            assert c.check(bad), bad
+        for good in (
+                "পথঘাট চেনা।",
+                "খালবিল শুকনো।",
+                "বনজঙ্গল ঘন।",
+                "পাহাড়পর্বত উঁচু।",
+                "পূজাপার্বণ এলো।",
+                "পথ ভালো।",
+                "ঘাট আছে।",
+                "খাল বড়।",
+                "বিল শুকনো।",
+                "বন সবুজ।",
+                "জঙ্গল ঘন।",
+                "পাহাড় উঁচু।",
+                "পর্বত বড়।",
+                "পূজা হচ্ছে।",
+                "পার্বণ এলো।",
+                "Take a seat today.",
+                "Take a chance today.",
+                "Do a seat check today.",
+                "Do a chance list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
