@@ -63736,6 +63736,66 @@ def _teaching_23z_issues(text, tokens):
                          _v56e + " " + _nx56e[0] +
                          " " + _nx56e[1] + " হয়।")
 
+
+    # --- round 56f book/literature cycle23 big-writing.
+    # bn split joins কবিতাগ্রন্থ, নাট্যগ্রন্থ,
+    # শিশুগ্রন্থ, ইতিহাসগ্রন্থ, ছড়াগ্রন্থ
+    # (+inflected; কবিতা পড়ুন, নাট্য দেখুন,
+    # শিশু খেলে, ইতিহাস পড়ুন, ছড়া পড়ুন,
+    # গ্রন্থ পড়ুন আলাদা ঠিক).
+    # en do a novel/poem/chapter->write
+    # (novel list, poem check ঠিক).
+    _join56f = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("কবিতা", "গ্রন্থ", "কবিতাগ্রন্থ"),
+        ("কবিতা", "গ্রন্থের", "কবিতাগ্রন্থের"),
+        ("কবিতা", "গ্রন্থকে", "কবিতাগ্রন্থকে"),
+        ("নাট্য", "গ্রন্থ", "নাট্যগ্রন্থ"),
+        ("নাট্য", "গ্রন্থের", "নাট্যগ্রন্থের"),
+        ("নাট্য", "গ্রন্থকে", "নাট্যগ্রন্থকে"),
+        ("শিশু", "গ্রন্থ", "শিশুগ্রন্থ"),
+        ("শিশু", "গ্রন্থের", "শিশুগ্রন্থের"),
+        ("শিশু", "গ্রন্থকে", "শিশুগ্রন্থকে"),
+        ("ইতিহাস", "গ্রন্থ", "ইতিহাসগ্রন্থ"),
+        ("ইতিহাস", "গ্রন্থের", "ইতিহাসগ্রন্থের"),
+        ("ইতিহাস", "গ্রন্থকে", "ইতিহাসগ্রন্থকে"),
+        ("ছড়া", "গ্রন্থ", "ছড়াগ্রন্থ"),
+        ("ছড়া", "গ্রন্থের", "ছড়াগ্রন্থের"),
+        ("ছড়া", "গ্রন্থকে", "ছড়াগ্রন্থকে"),
+        )}
+    _verb56f = {
+        "novel": {"do": "write", "does": "writes",
+                  "did": "wrote", "doing": "writing"},
+        "poem": {"do": "write", "does": "writes",
+                 "did": "wrote", "doing": "writing"},
+        "chapter": {"do": "write", "does": "writes",
+                    "did": "wrote", "doing": "writing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56f = _join56f.get((_bnw[i-1], _bnw[i]))
+            if _j56f:
+                _st56f = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56f]
+                _flag46t(i-1, _j56f,
+                         _j56f + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56f + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56f = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56f) >= 2 and \
+                    _nx56f[0] in ("a", "an") and \
+                    _nx56f[1] in _verb56f and (
+                    len(_nx56f) <= 2 or
+                    _nx56f[2] in _keep55c):
+                _v56f = _verb56f[_nx56f[1]][_lw[i]]
+                _flag46t(i, _v56f,
+                         _v56f + " " + _nx56f[0] +
+                         " " + _nx56f[1] + " হয়।")
+
     return issues
 
 
