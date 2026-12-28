@@ -64771,6 +64771,57 @@ def _teaching_23z_issues(text, tokens):
                          _v56x + " " + _nx56x[0] +
                          " " + _nx56x[1] + " হয়।")
 
+    # --- round 56y small.
+    # bn split joins ভাঁড়ারঘর, ঠাকুরঘর,
+    # বনফুল, মাছরাঙা, কাঠঠোকরা
+    # (+inflected, joined forms bn_extra;
+    # অংশগুলো আলাদা ঠিক).
+    # en do a keynote/address->give.
+    _join56y = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ভাঁড়ার", "ঘর", "ভাঁড়ারঘর"),
+        ("ভাঁড়ার", "ঘরের", "ভাঁড়ারঘরের"),
+        ("ঠাকুর", "ঘর", "ঠাকুরঘর"),
+        ("ঠাকুর", "ঘরের", "ঠাকুরঘরের"),
+        ("বন", "ফুল", "বনফুল"),
+        ("বন", "ফুলের", "বনফুলের"),
+        ("মাছ", "রাঙা", "মাছরাঙা"),
+        ("মাছ", "রাঙার", "মাছরাঙার"),
+        ("কাঠ", "ঠোকরা", "কাঠঠোকরা"),
+        ("কাঠ", "ঠোকরার", "কাঠঠোকরার"),
+        )}
+    _verb56y = {
+        "keynote": {"do": "give", "does": "gives",
+                 "did": "gave", "doing": "giving"},
+        "address": {"do": "give",
+                 "does": "gives", "did": "gave",
+                 "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56y = _join56y.get((_bnw[i-1], _bnw[i]))
+            if _j56y:
+                _st56y = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56y]
+                _flag46t(i-1, _j56y,
+                         _j56y + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56y + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56y = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56y) >= 2 and \
+                    _nx56y[0] in ("a", "an") and \
+                    _nx56y[1] in _verb56y and (
+                    len(_nx56y) <= 2 or
+                    _nx56y[2] in _keep55c):
+                _v56y = _verb56y[_nx56y[1]][_lw[i]]
+                _flag46t(i, _v56y,
+                         _v56y + " " + _nx56y[0] +
+                         " " + _nx56y[1] + " হয়।")
+
     return issues
 
 
