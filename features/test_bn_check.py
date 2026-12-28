@@ -40135,3 +40135,54 @@ def test_round55n_legal_cycle22():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round55o_small():
+    c = get_checker()
+    try:
+        for bad in (
+                "ভোজন আলয় বড়।",
+                "ভোজন আলয়ে খেলাম।",
+                "ভোজন আলয়ের দরজা খোলা।",
+                "পান্থ শালা বড়।",
+                "পান্থ শালায় থাকলাম।",
+                "পান্থ শালার দরজা খোলা।",
+                "চিকিৎসা আলয় বড়।",
+                "চিকিৎসা আলয়ে গেলাম।",
+                "চিকিৎসা আলয়ের দরজা খোলা।",
+                "সচিব আলয় বড়।",
+                "সচিব আলয়ে গেলাম।",
+                "সচিব আলয়ের দরজা খোলা।",
+                "মন্ত্রণা আলয় বড়।",
+                "মন্ত্রণা আলয়ে গেলাম।",
+                "মন্ত্রণা আলয়ের দরজা খোলা।",
+                "She did a cake yesterday.",
+                "He did a tea for us.",
+                "They did a coffee for guests.",
+                "She does a cake every week.",
+                "He is doing a tea now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check(
+            "সচিব আলয়ে গেলাম।")
+            for s in i.suggestions]
+        assert "সচিবালয়ে" in sugs, sugs
+        for good in (
+                "ভোজনালয় বড়।",
+                "ভোজনালয়ে খেলাম।",
+                "পান্থশালায় থাকলাম।",
+                "চিকিৎসালয়ে গেলাম।",
+                "সচিবালয়ে গেলাম।",
+                "মন্ত্রণালয়ের দরজা খোলা।",
+                "ভোজন শেষ।",
+                "চিকিৎসা চলছে।",
+                "সচিব এলেন।",
+                "মন্ত্রণা চলছে।",
+                "She made a cake yesterday.",
+                "He made a tea for us.",
+                "They made a coffee for guests.",
+                "She did a cake check today.",
+                "He did a tea list today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
