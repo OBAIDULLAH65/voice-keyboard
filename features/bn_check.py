@@ -64066,6 +64066,51 @@ def _teaching_23z_issues(text, tokens):
                          _v56k + " " + _nx56k[0] +
                          " " + _nx56k[1] + " হয়।")
 
+    # --- round 56l personal cycle23 big-writing.
+    # bn split join প্রেমপত্র (+inflected,
+    # joined forms bn_extra — প্রেমপত্র FP
+    # fix; হাসি মুখে/জন্ম তারিখ আলাদা ঠিক
+    # বলে join বাদ — 53l/52o FP). en do a celebration/
+    # party->have, do a greeting->send.
+    _join56l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("প্রেম", "পত্র", "প্রেমপত্র"),
+        ("প্রেম", "পত্রে", "প্রেমপত্রে"),
+        ("প্রেম", "পত্রের", "প্রেমপত্রের"),
+        )}
+    _verb56l = {}
+    for _w56l in ("celebration", "party"):
+        _verb56l[_w56l] = {"do": "have",
+            "does": "has", "did": "had",
+            "doing": "having"}
+    _verb56l["greeting"] = {"do": "send",
+        "does": "sends", "did": "sent",
+        "doing": "sending"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56l = _join56l.get((_bnw[i-1], _bnw[i]))
+            if _j56l:
+                _st56l = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56l]
+                _flag46t(i-1, _j56l,
+                         _j56l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56l + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56l = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56l) >= 2 and \
+                    _nx56l[0] in ("a", "an") and \
+                    _nx56l[1] in _verb56l and (
+                    len(_nx56l) <= 2 or
+                    _nx56l[2] in _keep55c):
+                _v56l = _verb56l[_nx56l[1]][_lw[i]]
+                _flag46t(i, _v56l,
+                         _v56l + " " + _nx56l[0] +
+                         " " + _nx56l[1] + " হয়।")
+
     return issues
 
 
