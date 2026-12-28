@@ -63620,6 +63620,62 @@ def _teaching_23z_issues(text, tokens):
                          _v56c + " " + _nx56c[0] +
                          " " + _nx56c[1] + " হয়।")
 
+    # --- round 56d newspaper/media cycle23.
+    # bn split joins পত্রপত্রিকা, প্রচারপত্র,
+    # দর্শকশ্রোতা, বার্তাবাহক
+    # (+inflected; পত্র পাঠান, পত্রিকা পড়ি,
+    # প্রচার চলছে, দর্শক এলেন, শ্রোতা এলেন,
+    # বার্তা পাঠান, বাহক এলেন আলাদা ঠিক).
+    # en do an article/a headline/a column
+    # ->write (article list, headline check ঠিক).
+    _join56d = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পত্র", "পত্রিকা", "পত্রপত্রিকা"),
+        ("পত্র", "পত্রিকার", "পত্রপত্রিকার"),
+        ("পত্র", "পত্রিকাকে", "পত্রপত্রিকাকে"),
+        ("প্রচার", "পত্র", "প্রচারপত্র"),
+        ("প্রচার", "পত্রের", "প্রচারপত্রের"),
+        ("প্রচার", "পত্রকে", "প্রচারপত্রকে"),
+        ("দর্শক", "শ্রোতা", "দর্শকশ্রোতা"),
+        ("দর্শক", "শ্রোতার", "দর্শকশ্রোতার"),
+        ("দর্শক", "শ্রোতাকে", "দর্শকশ্রোতাকে"),
+        ("বার্তা", "বাহক", "বার্তাবাহক"),
+        ("বার্তা", "বাহকের", "বার্তাবাহকের"),
+        ("বার্তা", "বাহককে", "বার্তাবাহককে"),
+        )}
+    _verb56d = {
+        "article": {"do": "write", "does": "writes",
+                    "did": "wrote", "doing": "writing"},
+        "headline": {"do": "write", "does": "writes",
+                     "did": "wrote", "doing": "writing"},
+        "column": {"do": "write", "does": "writes",
+                   "did": "wrote", "doing": "writing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56d = _join56d.get((_bnw[i-1], _bnw[i]))
+            if _j56d:
+                _st56d = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56d]
+                _flag46t(i-1, _j56d,
+                         _j56d + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56d + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56d = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56d) >= 2 and \
+                    _nx56d[0] in ("a", "an") and \
+                    _nx56d[1] in _verb56d and (
+                    len(_nx56d) <= 2 or
+                    _nx56d[2] in _keep55c):
+                _v56d = _verb56d[_nx56d[1]][_lw[i]]
+                _flag46t(i, _v56d,
+                         _v56d + " " + _nx56d[0] +
+                         " " + _nx56d[1] + " হয়।")
+
     return issues
 
 

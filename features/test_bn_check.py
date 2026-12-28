@@ -41263,3 +41263,75 @@ def test_round56c_small():
                 (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56d_newspaper_cycle23():
+    c = get_checker()
+    try:
+        for bad in (
+                "পত্র পত্রিকা পড়ি।",
+                "পত্র পত্রিকার খবর পড়ি।",
+                "পত্র পত্রিকাকে ডাকুন।",
+                "প্রচার পত্র বিলি করুন।",
+                "প্রচার পত্রের লেখা পড়ুন।",
+                "প্রচার পত্রকে দেখুন।",
+                "দর্শক শ্রোতা এলেন।",
+                "দর্শক শ্রোতার আসন আছে।",
+                "দর্শক শ্রোতাকে ডাকুন।",
+                "বার্তা বাহক এলেন।",
+                "বার্তা বাহকের কথা শুনুন।",
+                "বার্তা বাহককে ডাকুন।",
+                "Please do an article today.",
+                "She does a headline daily.",
+                "They did a column yesterday.",
+                "They are doing an article now."):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পত্র পত্রিকা পড়ি।")
+                for s in i.suggestions]
+        assert "পত্রপত্রিকা" in sugs, sugs
+        # final big test: newspaper/media report doc
+        doc = ("আজ পত্র পত্রিকার খবর পড়ুন। "
+               "প্রচার পত্রের লেখা দেখুন। "
+               "দর্শক শ্রোতার আসন ঠিক রাখুন। "
+               "বার্তা বাহকের কথা শুনুন। "
+               "Please do an article today. "
+               "She does a headline daily. "
+               "They did a column yesterday.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("আজ পত্রপত্রিকার খবর পড়ুন। "
+                    "প্রচারপত্রের লেখা দেখুন। "
+                    "দর্শকশ্রোতার আসন ঠিক রাখুন। "
+                    "বার্তাবাহকের কথা শুনুন। "
+                    "Please write an article today. "
+                    "She writes a headline daily. "
+                    "They wrote a column yesterday.")
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout: unseen contexts, same classes
+        for bad in (
+                "পত্র পত্রিকা কিনুন।",
+                "প্রচার পত্র ছাপুন।",
+                "দর্শক শ্রোতা বসুন।",
+                "I did a headline yesterday.",
+                "He does a column daily."):
+            assert c.check(bad), bad
+        for good in (
+                "পত্রপত্রিকা পড়ি।",
+                "প্রচারপত্র বিলি করুন।",
+                "দর্শকশ্রোতা এলেন।",
+                "দর্শকশ্রোতাকে ডাকুন।",
+                "বার্তাবাহক এলেন।",
+                "পত্র পাঠান।",
+                "পত্রিকা পড়ি।",
+                "প্রচার চলছে।",
+                "দর্শক এলেন।",
+                "শ্রোতা এলেন।",
+                "বার্তা পাঠান।",
+                "বাহক এলেন।",
+                "Write an article today.",
+                "Do homework today.",
+                "Do an article list today.",
+                "Do a headline check today."):
+            assert not c.check(good), \
+                (good, c.check(good))
+    finally:
+        c.set_languages([])
