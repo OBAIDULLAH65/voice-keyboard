@@ -41674,3 +41674,25 @@ def test_round56l_personal_cycle23():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round56m_small():
+    c = get_checker()
+    try:
+        for bad in ('ধন দৌলত দেখুন।', 'পাড়া মহল্লায় দেখুন।', 'শহর বন্দরে দেখুন।', 'মাঠ ময়দানে দেখুন।', 'লোক জনকে দেখুন।', 'Please do a swim today.', 'She does a game daily.', 'They did a swim yesterday.', 'He is doing a game now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধন দৌলত দেখুন।")
+                for s in i.suggestions]
+        assert "ধনদৌলত" in sugs, sugs
+        # final big test: town/fair doc
+        doc = 'শহর বন্দরে মেলা বসেছে। পাড়া মহল্লায় লোক জন এসেছে। মাঠ ময়দানে খেলা হচ্ছে। ধন দৌলতের কথা বললেন। লোক জনকে ডাকুন। Please do a swim today. She does a game daily. They did a swim yesterday. He is doing a game now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'শহরবন্দরে মেলা বসেছে। পাড়ামহল্লায় লোকজন এসেছে। মাঠময়দানে খেলা হচ্ছে। ধনদৌলতের কথা বললেন। লোকজনকে ডাকুন। Please have a swim today. She plays a game daily. They had a swim yesterday. He plays a game now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        # fresh holdout
+        for bad in ('ধন দৌলতের দেখুন।', 'পাড়া মহল্লার দেখুন।', 'শহর বন্দরের দেখুন।', 'মাঠ ময়দানের দেখুন।', 'লোক জনের দেখুন।', 'I did a game yesterday.', 'He does a swim daily.'):
+            assert c.check(bad), bad
+        for good in ('ধনদৌলত দেখুন।', 'পাড়ামহল্লা দেখুন।', 'শহরবন্দর দেখুন।', 'মাঠময়দান দেখুন।', 'লোকজন দেখুন।', 'ধন আছে।', 'দৌলত আছে।', 'পাড়া বড়।', 'মহল্লা বড়।', 'শহর বড়।', 'বন্দর বড়।', 'মাঠ বড়।', 'ময়দান বড়।', 'লোক এলেন।', 'Please have a swim today.', 'She plays a game daily.', 'They had a swim yesterday.', 'The swim list is ready.', 'The game check is done.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
