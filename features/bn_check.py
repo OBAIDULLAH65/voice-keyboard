@@ -63795,6 +63795,63 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v56f,
                          _v56f + " " + _nx56f[0] +
                          " " + _nx56f[1] + " হয়।")
+    # --- round 56g small.
+    # bn split joins দেবদেবী, পুত্রকন্যা,
+    # নাতিনাতনি, শ্বশুরশাশুড়ি, খালাখালু
+    # (+inflected; দেব/দেবী/পুত্র/কন্যা/নাতি/
+    # নাতনি/শ্বশুর/শাশুড়ি/খালা/খালু আলাদা ঠিক).
+    # en do a goal->score, a trophy/victory->win
+    # (goal list, trophy check ঠিক).
+    _join56g = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("দেব", "দেবী", "দেবদেবী"),
+        ("দেব", "দেবীর", "দেবদেবীর"),
+        ("দেব", "দেবীকে", "দেবদেবীকে"),
+        ("পুত্র", "কন্যা", "পুত্রকন্যা"),
+        ("পুত্র", "কন্যার", "পুত্রকন্যার"),
+        ("পুত্র", "কন্যাকে", "পুত্রকন্যাকে"),
+        ("নাতি", "নাতনি", "নাতিনাতনি"),
+        ("নাতি", "নাতনির", "নাতিনাতনির"),
+        ("নাতি", "নাতনিকে", "নাতিনাতনিকে"),
+        ("শ্বশুর", "শাশুড়ি", "শ্বশুরশাশুড়ি"),
+        ("শ্বশুর", "শাশুড়ির", "শ্বশুরশাশুড়ির"),
+        ("শ্বশুর", "শাশুড়িকে", "শ্বশুরশাশুড়িকে"),
+        ("খালা", "খালু", "খালাখালু"),
+        ("খালা", "খালুর", "খালাখালুর"),
+        ("খালা", "খালুকে", "খালাখালুকে"),
+        )}
+    _verb56g = {
+        "goal": {"do": "score", "does": "scores",
+                  "did": "scored", "doing": "scoring"},
+        "trophy": {"do": "win", "does": "wins",
+                    "did": "won", "doing": "winning"},
+        "victory": {"do": "win", "does": "wins",
+                     "did": "won", "doing": "winning"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j56g = _join56g.get((_bnw[i-1], _bnw[i]))
+            if _j56g:
+                _st56g = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st56g]
+                _flag46t(i-1, _j56g,
+                         _j56g + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j56g + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx56g = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx56g) >= 2 and \
+                    _nx56g[0] in ("a", "an") and \
+                    _nx56g[1] in _verb56g and (
+                    len(_nx56g) <= 2 or
+                    _nx56g[2] in _keep55c):
+                _v56g = _verb56g[_nx56g[1]][_lw[i]]
+                _flag46t(i, _v56g,
+                         _v56g + " " + _nx56g[0] +
+                         " " + _nx56g[1] + " হয়।")
 
     return issues
 
