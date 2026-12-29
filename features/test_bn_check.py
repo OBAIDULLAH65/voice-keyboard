@@ -42529,3 +42529,23 @@ def test_round58a_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58b_religious_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('হজ যাত্রা শুরু হবে।', 'নামাজ ঘর আছে।', 'হজ যাত্রায় গেলেন।', 'হজ যাত্রার প্রস্তুতি চলছে।', 'He did a hymn yesterday.', 'She did a psalm yesterday.', 'He did an offering yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হজ যাত্রা শুরু হবে।")
+                for s in i.suggestions]
+        assert "হজযাত্রা" in sugs, sugs
+        doc = 'মসজিদ কমিটির নোটিশ: হজ যাত্রা শুরু হবে, হজ যাত্রায় যারা যাবেন সবাই নামাজ ঘর থেকে ফরম নেবেন, হজ যাত্রার প্রস্তুতি চলছে। ধর্ম সভা হবে, ধর্ম প্রচার চলছে, পূজা মণ্ডপ সাজানো হয়েছে, কবর স্থান পরিষ্কার করা হবে। He did a hymn yesterday. She did a psalm yesterday. He did an offering yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মসজিদ কমিটির নোটিশ: হজযাত্রা শুরু হবে, হজযাত্রায় যারা যাবেন সবাই নামাজঘর থেকে ফরম নেবেন, হজযাত্রার প্রস্তুতি চলছে। ধর্মসভা হবে, ধর্মপ্রচার চলছে, পূজামণ্ডপ সাজানো হয়েছে, কবরস্থান পরিষ্কার করা হবে। ঈদউৎসব পালিত হবে। He sang a hymn yesterday. She sang a psalm yesterday. He made an offering yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ধর্ম সভা হবে।', 'I did a hymn yesterday.', 'They are doing a psalm now.', 'She does an offering daily.', 'He did a prayer yesterday.'):
+            assert c.check(bad), bad
+        for good in ('হজযাত্রা শুরু হবে।', 'নামাজঘর আছে।', 'হজযাত্রায় গেলেন।', 'হজযাত্রার প্রস্তুতি চলছে।', 'ঈদউৎসব পালিত হবে।', 'হজ আছে।', 'যাত্রা আছে।', 'নামাজ আছে।', 'ঘর আছে।', 'ধর্ম পালন করেন।', 'ওয়াজ মাহফিল হবে।', 'কোরআন তেলাওয়াত হবে।', 'ঈদ উৎসব পালিত হবে।', 'নামাজ ঘরে পড়লাম।', 'He sang a hymn yesterday.', 'She sang a psalm yesterday.', 'He made an offering yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
