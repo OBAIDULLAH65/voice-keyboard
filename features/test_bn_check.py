@@ -42609,3 +42609,23 @@ def test_round58e_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58f_factory_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('পোশাক শ্রমিক এসেছে।', 'পোশাক শ্রমিকরা এসেছে।', 'পোশাক শ্রমিককে ডাকো।', 'পোশাক শ্রমিকদের বেতন হয়েছে।', 'পোশাক শ্রমিকের হাজিরা আছে।', 'He did a training yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পোশাক শ্রমিক এসেছে।")
+                for s in i.suggestions]
+        assert "পোশাকশ্রমিক" in sugs, sugs
+        doc = 'নোটিশ: পোশাক শ্রমিক এসেছে, পোশাক শ্রমিকরা হাজিরা দিয়েছে, পোশাক শ্রমিককে ডাকা হয়েছে, পোশাক শ্রমিকদের বেতন হয়েছে, পোশাক শ্রমিকের হাজিরা আছে। He did a training yesterday. He did a shipment yesterday. He did an inspection yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'নোটিশ: পোশাকশ্রমিক এসেছে, পোশাকশ্রমিকরা হাজিরা দিয়েছে, পোশাকশ্রমিককে ডাকা হয়েছে, পোশাকশ্রমিকদের বেতন হয়েছে, পোশাকশ্রমিকের হাজিরা আছে, হাজিরাবই আছে, সুতাকলে কাজ হয়, কাপড়কলে কাজ হয়, সেলাই মেশিন আছে, তৈরি পোশাক আছে। He conducted a training yesterday. He made a shipment yesterday. He conducted an inspection yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a training yesterday.', 'They are doing a training now.', 'She does a training daily.', 'He did a meeting yesterday.'):
+            assert c.check(bad), bad
+        for good in ('পোশাকশ্রমিক এসেছে।', 'পোশাকশ্রমিকরা এসেছে।', 'পোশাকশ্রমিককে ডাকো।', 'পোশাকশ্রমিকদের বেতন হয়েছে।', 'হাজিরাবই আছে।', 'হাজিরাবইয়ে নাম আছে।', 'সুতাকল আছে।', 'সুতাকলে কাজ হয়।', 'সুতাকলের শ্রমিক।', 'কাপড়কল আছে।', 'কাপড়কলে কাজ হয়।', 'কাপড়কলের শ্রমিক।', 'পোশাক আছে।', 'শ্রমিক আছে।', 'সেলাই মেশিন আছে।', 'শ্রম আইন আছে।', 'তৈরি পোশাক আছে।', 'He conducted a training yesterday.', 'He made a shipment yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
