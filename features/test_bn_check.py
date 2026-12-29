@@ -42669,3 +42669,23 @@ def test_round58h_business_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58i_small():
+    c = get_checker()
+    try:
+        for bad in ('জল চক্র আছে।', 'খাদ্য চক্র আছে।', 'জীবন চক্র আছে।', 'ঋতু চক্র আছে।', 'পানি চক্র আছে।', 'He did a ride yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জল চক্র আছে।")
+                for s in i.suggestions]
+        assert "জলচক্র" in sugs, sugs
+        doc = 'প্রকৃতিতে জল চক্র আছে, খাদ্য চক্র আছে, জীবন চক্র আছে, ঋতু চক্র আছে, পানি চক্র আছে, জল চক্রের কথা বললাম, জীবন চক্রের কথা বললাম। He did a ride yesterday. He did a cruise yesterday. He did a flight yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রকৃতিতে জলচক্র আছে, খাদ্যচক্র আছে, জীবনচক্র আছে, ঋতুচক্র আছে, পানিচক্র আছে, জলচক্রের কথা বললাম, জীবনচক্রের কথা বললাম, জল আছে, চক্র আছে, খাদ্য আছে। He took a ride yesterday. He took a cruise yesterday. He took a flight yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a stroll yesterday.', 'They are doing a cruise now.', 'She does a flight daily.', 'He did a ride yesterday.'):
+            assert c.check(bad), bad
+        for good in ('জলচক্র আছে।', 'খাদ্যচক্র আছে।', 'জীবনচক্র আছে।', 'ঋতুচক্র আছে।', 'পানিচক্র আছে।', 'জলচক্রের কথা বললাম।', 'জীবনচক্রের কথা বললাম।', 'জল আছে।', 'চক্র আছে।', 'খাদ্য আছে।', 'জীবন আছে।', 'ঋতু আছে।', 'পানি আছে।', 'He took a ride yesterday.', 'He took a cruise yesterday.', 'He took a flight yesterday.', 'He took a stroll yesterday.', 'He took a walk yesterday.', 'He took a tour yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
