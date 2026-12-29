@@ -66773,6 +66773,78 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v58g,
                          _v58g + " " + _nx58g[0] +
                          " " + _nx58g[1] + " হয়।")
+
+    # --- round 58h business cycle26
+    # bn split joins পাওনাদার, দেনাদার,
+    # অংশীদার, রপ্তানিকারক, উৎপাদনকারী
+    # (+inflected; অংশগুলো আলাদা ঠিক
+    # যেখানে শুদ্ধ, joined আগেই clean।
+    # লাভক্ষতি/ক্রয়বিক্রয়/হিসাবনিকাশ/
+    # চালানপত্র/লেনদেন/মূলধন join ও
+    # en do a deal/profit/refund/discount/
+    # negotiation/contract/survey/
+    # presentation আগেই taught;
+    # আমদানি রপ্তানি/ব্যাংক হিসাব আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি।)
+    # en do a transaction/investment->make,
+    # campaign->run, partnership->form
+    _join58h = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পাওনা", "দার", "পাওনাদার"),
+        ("পাওনা", "দারকে", "পাওনাদারকে"),
+        ("পাওনা", "দারের", "পাওনাদারের"),
+        ("দেনা", "দার", "দেনাদার"),
+        ("দেনা", "দারকে", "দেনাদারকে"),
+        ("দেনা", "দারের", "দেনাদারের"),
+        ("অংশী", "দার", "অংশীদার"),
+        ("অংশী", "দারকে", "অংশীদারকে"),
+        ("অংশী", "দারের", "অংশীদারের"),
+        ("রপ্তানি", "কারক", "রপ্তানিকারক"),
+        ("রপ্তানি", "কারকের", "রপ্তানিকারকের"),
+        ("উৎপাদন", "কারী", "উৎপাদনকারী"),
+        ("উৎপাদন", "কারীর", "উৎপাদনকারীর"),
+        )}
+    _verb58h = {
+        "transaction": {"do": "make",
+                        "does": "makes",
+                        "did": "made",
+                        "doing": "making"},
+        "investment": {"do": "make",
+                       "does": "makes",
+                       "did": "made",
+                       "doing": "making"},
+        "campaign": {"do": "run", "does": "runs",
+                     "did": "ran",
+                     "doing": "running"},
+        "partnership": {"do": "form",
+                        "does": "forms",
+                        "did": "formed",
+                        "doing": "forming"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58h = _join58h.get((_bnw[i-1], _bnw[i]))
+            if _j58h:
+                _st58h = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58h]
+                _flag46t(i-1, _j58h,
+                         _j58h + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58h + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58h = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58h) >= 2 and \
+                    _nx58h[0] in ("a", "an") and \
+                    _nx58h[1] in _verb58h and (
+                    len(_nx58h) <= 2 or
+                    _nx58h[2] in _keep55c):
+                _v58h = _verb58h[_nx58h[1]][_lw[i]]
+                _flag46t(i, _v58h,
+                         _v58h + " " + _nx58h[0] +
+                         " " + _nx58h[1] + " হয়।")
     return issues
 
 
