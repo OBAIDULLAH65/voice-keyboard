@@ -42589,3 +42589,23 @@ def test_round58d_office_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58e_small():
+    c = get_checker()
+    try:
+        for bad in ('ঠেলা গাড়ি চলছে।', 'ঠেলা গাড়িতে মাল আছে।', 'ঠেলা গাড়ির চাকা ভেঙেছে।', 'মাথা মোটা ছেলে।', 'হাত কড়া পরানো হয়েছে।', 'He did a withdrawal yesterday.', 'He did a statement yesterday.', 'He did a remark yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ঠেলা গাড়ি চলছে।")
+                for s in i.suggestions]
+        assert "ঠেলাগাড়ি" in sugs, sugs
+        doc = 'ঠেলা গাড়ি চলছে, ঠেলা গাড়িতে মাল আছে, ঠেলা গাড়ির চাকা ভেঙেছে, মাথা মোটা ছেলে হাসছে, হাত কড়া পরানো হয়েছে। He did a withdrawal yesterday. He did a statement yesterday. He did a remark yesterday. He did a payment yesterday. He did a decision yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ঠেলাগাড়ি চলছে, ঠেলাগাড়িতে মাল আছে, ঠেলাগাড়ির চাকা ভেঙেছে, মাথামোটা ছেলে হাসছে, হাতকড়া পরানো হয়েছে, পোশাক পরানো হয়েছে। He made a withdrawal yesterday. He made a statement yesterday. He made a remark yesterday. He made a payment yesterday. He made a decision yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a withdrawal yesterday.', 'They are doing a statement now.', 'She does a remark daily.', 'He did a payment yesterday.'):
+            assert c.check(bad), bad
+        for good in ('ঠেলাগাড়ি চলছে।', 'ঠেলাগাড়িতে মাল আছে।', 'মাথামোটা ছেলে।', 'হাতকড়া আছে।', 'পোশাক পরানো হয়েছে।', 'জামা পরানো হলো।', 'ঠেলা আছে।', 'গাড়ি আছে।', 'মাথা আছে।', 'মোটা আছে।', 'হাত আছে।', 'কড়া আছে।', 'রেলগাড়ি চলছে।', 'মোটরগাড়ি চলছে।', 'He made a withdrawal yesterday.', 'He made a statement yesterday.', 'He made a remark yesterday.', 'He made a payment yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

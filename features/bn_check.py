@@ -66567,6 +66567,68 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v58d,
                          _v58d + " " + _nx58d[0] +
                          " " + _nx58d[1] + " হয়।")
+
+    # --- round 58e small
+    # bn split joins ঠেলাগাড়ি,
+    # মাথামোটা, হাতকড়া
+    # (+ঠেলাগাড়িতে/ঠেলাগাড়ির;
+    # অংশগুলো আলাদা ঠিক, joined
+    # আগেই clean। রেলগাড়ি/
+    # মোটরগাড়ি join আগেই taught।
+    # পরানো correct word ভুল flag
+    # হতো (suggestion পরাণো) বলে
+    # bn_extra FP fix।)
+    # en do a withdrawal/statement/
+    # remark->make (do a payment/
+    # donation/deposit/purchase/
+    # decision/choice/request/
+    # booking আগেই caught।)
+    _join58e = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ঠেলা", "গাড়ি", "ঠেলাগাড়ি"),
+        ("ঠেলা", "গাড়িতে", "ঠেলাগাড়িতে"),
+        ("ঠেলা", "গাড়ির", "ঠেলাগাড়ির"),
+        ("মাথা", "মোটা", "মাথামোটা"),
+        ("হাত", "কড়া", "হাতকড়া"),
+        )}
+    _verb58e = {
+        "withdrawal": {"do": "make",
+                       "does": "makes",
+                       "did": "made",
+                       "doing": "making"},
+        "statement": {"do": "make",
+                      "does": "makes",
+                      "did": "made",
+                      "doing": "making"},
+        "remark": {"do": "make",
+                   "does": "makes",
+                   "did": "made",
+                   "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58e = _join58e.get((_bnw[i-1], _bnw[i]))
+            if _j58e:
+                _st58e = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58e]
+                _flag46t(i-1, _j58e,
+                         _j58e + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58e + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58e = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58e) >= 2 and \
+                    _nx58e[0] in ("a", "an") and \
+                    _nx58e[1] in _verb58e and (
+                    len(_nx58e) <= 2 or
+                    _nx58e[2] in _keep55c):
+                _v58e = _verb58e[_nx58e[1]][_lw[i]]
+                _flag46t(i, _v58e,
+                         _v58e + " " + _nx58e[0] +
+                         " " + _nx58e[1] + " হয়।")
     return issues
 
 
