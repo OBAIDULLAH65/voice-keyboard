@@ -66350,6 +66350,74 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v58a,
                          _v58a + " " + _nx58a[0] +
                          " " + _nx58a[1] + " হয়।")
+
+    # --- round 58b religious cycle25
+    # big-writing (closes cycle 25).
+    # bn split joins হজযাত্রা, নামাজঘর
+    # (+inflected হজযাত্রায়/হজযাত্রার;
+    # অংশগুলো আলাদা ঠিক; joined
+    # হজযাত্রা/হজযাত্রায়/হজযাত্রার ও
+    # ঈদউৎসব correct ভুল flag হতো বলে
+    # bn_extra fix। ধর্মসভা/ধর্মপ্রচার/
+    # ধর্মশিক্ষা/ধর্মগ্রন্থ/ধর্মকর্ম/
+    # ধর্মবিশ্বাস/ধর্মযাজক/ধর্মগুরু/
+    # ধর্মচর্চা/হজযাত্রী/পূজামণ্ডপ/
+    # কবরস্থান/শ্মশানঘাট/মিলাদমাহফিল/
+    # দোয়ামাহফিল join ও en do a
+    # prayer/sermon/pilgrimage/blessing/
+    # ritual/confession/sacrifice/vow
+    # আগেই taught; ধর্ম পালন/ধর্ম ত্যাগ/
+    # ধর্ম সংস্কার/ইসলাম ধর্ম/হিন্দু ধর্ম/
+    # ওয়াজ মাহফিল/কোরআন তেলাওয়াত/
+    # ঈদ উৎসব/নামাজ ঘরে আলাদাও শুদ্ধ
+    # বলে join শেখানো হয়নি।)
+    # en do a hymn/psalm->sing,
+    # offering->make.
+    _join58b = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হজ", "যাত্রা", "হজযাত্রা"),
+        ("হজ", "যাত্রায়", "হজযাত্রায়"),
+        ("হজ", "যাত্রার", "হজযাত্রার"),
+        ("নামাজ", "ঘর", "নামাজঘর"),
+        )}
+    _verb58b = {
+        "hymn": {"do": "sing",
+                 "does": "sings",
+                 "did": "sang",
+                 "doing": "singing"},
+        "psalm": {"do": "sing",
+                  "does": "sings",
+                  "did": "sang",
+                  "doing": "singing"},
+        "offering": {"do": "make",
+                     "does": "makes",
+                     "did": "made",
+                     "doing": "making"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58b = _join58b.get((_bnw[i-1], _bnw[i]))
+            if _j58b:
+                _st58b = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58b]
+                _flag46t(i-1, _j58b,
+                         _j58b + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58b + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58b = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58b) >= 2 and \
+                    _nx58b[0] in ("a", "an") and \
+                    _nx58b[1] in _verb58b and (
+                    len(_nx58b) <= 2 or
+                    _nx58b[2] in _keep55c):
+                _v58b = _verb58b[_nx58b[1]][_lw[i]]
+                _flag46t(i, _v58b,
+                         _v58b + " " + _nx58b[0] +
+                         " " + _nx58b[1] + " হয়।")
     return issues
 
 
