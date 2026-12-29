@@ -65652,6 +65652,68 @@ def _teaching_23z_issues(text, tokens):
                          " " + _nx57o[1] + " হয়।")
 
 
+    # --- round 57p education cycle25 big-writing.
+    # bn split joins শিক্ষাবোর্ড, বিজ্ঞানাগার,
+    # গবেষণাগার, পরীক্ষাগার, স্কুলব্যাগ
+    # (+inflected, joined forms bn_extra;
+    # অংশগুলো আলাদা ঠিক; গার/গারে/ব্যাগ ভুল
+    # flag হতো, এখন ঠিক; ছাত্রছাত্রী/শিক্ষাপ্রতিষ্ঠান/
+    # পাঠ্যবই/পাঠ্যক্রম/শিক্ষাবর্ষ/মহাবিদ্যালয়/
+    # পরীক্ষাকেন্দ্র/শিক্ষামন্ত্রণালয়/পাঠদান/পাঠশালা/
+    # ছাত্রাবাস/শ্রেণিকক্ষ/পাঠাগার/শিক্ষাসফর/ছাত্রীনিবাস/
+    # গ্রন্থাগার/শিক্ষকশিক্ষিকা/বইখাতা/পাঠকক্ষ/
+    # অধ্যয়নকক্ষ/খাতাকলম/কলমদানি ও en do a
+    # presentation/workshop/tutorial আগেই caught;
+    # মেধা তালিকা আলাদাও শুদ্ধ (আগের test) বলে বাদ,
+    # do a course/degree/diploma/exam/test শুদ্ধ
+    # বলে বাদ).
+    # en do a lesson/speech->give.
+    _join57p = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শিক্ষা", "বোর্ড", "শিক্ষাবোর্ড"),
+        ("শিক্ষা", "বোর্ডে", "শিক্ষাবোর্ডে"),
+        ("বিজ্ঞান", "আগার", "বিজ্ঞানাগার"),
+        ("বিজ্ঞান", "আগারে", "বিজ্ঞানাগারে"),
+        ("গবেষণা", "গার", "গবেষণাগার"),
+        ("গবেষণা", "গারে", "গবেষণাগারে"),
+        ("পরীক্ষা", "গার", "পরীক্ষাগার"),
+        ("পরীক্ষা", "গারে", "পরীক্ষাগারে"),
+        ("স্কুল", "ব্যাগ", "স্কুলব্যাগ"),
+        )}
+    _verb57p = {
+        "lesson": {"do": "give",
+                   "does": "gives", "did": "gave",
+                   "doing": "giving"},
+        "speech": {"do": "give",
+                   "does": "gives", "did": "gave",
+                   "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57p = _join57p.get((_bnw[i-1], _bnw[i]))
+            if _j57p:
+                _st57p = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57p]
+                _flag46t(i-1, _j57p,
+                         _j57p + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57p + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57p = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57p) >= 2 and \
+                    _nx57p[0] in ("a", "an") and \
+                    _nx57p[1] in _verb57p and (
+                    len(_nx57p) <= 2 or
+                    _nx57p[2] in _keep55c):
+                _v57p = _verb57p[_nx57p[1]][_lw[i]]
+                _flag46t(i, _v57p,
+                         _v57p + " " + _nx57p[0] +
+                         " " + _nx57p[1] + " হয়।")
+
+
     return issues
 
 
