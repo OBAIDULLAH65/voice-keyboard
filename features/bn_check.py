@@ -65542,6 +65542,61 @@ def _teaching_23z_issues(text, tokens):
                          _v57m + " " + _nx57m[0] +
                          " " + _nx57m[1] + " হয়।")
 
+    # --- round 57n business cycle25 big-writing.
+    # bn split joins পণ্যমূল্য, বাজারমূল্য,
+    # নগদমূল্য, ব্যবসাকেন্দ্র, বাণিজ্যকেন্দ্র
+    # (+inflected, joined forms bn_extra;
+    # অংশগুলো আলাদা ঠিক; ব্যবসাপ্রতিষ্ঠান/
+    # বাণিজ্যমেলা/ক্রয়বিক্রয় ও en do a deal/
+    # profit/discount/refund আগেই caught,
+    # মুনাফালাভ joined শুদ্ধ নয় বলে বাদ).
+    # en do a sale->make, do a bid->place.
+    _join57n = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পণ্য", "মূল্য", "পণ্যমূল্য"),
+        ("পণ্য", "মূল্যের", "পণ্যমূল্যের"),
+        ("বাজার", "মূল্য", "বাজারমূল্য"),
+        ("বাজার", "মূল্যের", "বাজারমূল্যের"),
+        ("নগদ", "মূল্য", "নগদমূল্য"),
+        ("নগদ", "মূল্যে", "নগদমূল্যে"),
+        ("ব্যবসা", "কেন্দ্র", "ব্যবসাকেন্দ্র"),
+        ("ব্যবসা", "কেন্দ্রে", "ব্যবসাকেন্দ্রে"),
+        ("বাণিজ্য", "কেন্দ্র", "বাণিজ্যকেন্দ্র"),
+        ("বাণিজ্য", "কেন্দ্রে", "বাণিজ্যকেন্দ্রে"),
+        )}
+    _verb57n = {
+        "sale": {"do": "make",
+                 "does": "makes", "did": "made",
+                 "doing": "making"},
+        "bid": {"do": "place",
+                "does": "places", "did": "placed",
+                "doing": "placing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57n = _join57n.get((_bnw[i-1], _bnw[i]))
+            if _j57n:
+                _st57n = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57n]
+                _flag46t(i-1, _j57n,
+                         _j57n + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57n + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57n = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57n) >= 2 and \
+                    _nx57n[0] in ("a", "an") and \
+                    _nx57n[1] in _verb57n and (
+                    len(_nx57n) <= 2 or
+                    _nx57n[2] in _keep55c):
+                _v57n = _verb57n[_nx57n[1]][_lw[i]]
+                _flag46t(i, _v57n,
+                         _v57n + " " + _nx57n[0] +
+                         " " + _nx57n[1] + " হয়।")
+
 
     return issues
 

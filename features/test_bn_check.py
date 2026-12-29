@@ -42238,3 +42238,25 @@ def test_round57m_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+
+def test_round57n_business_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('পণ্য মূল্য আছে।', 'বাজার মূল্য আছে।', 'নগদ মূল্য আছে।', 'ব্যবসা কেন্দ্র আছে।', 'বাণিজ্য কেন্দ্র আছে।', 'He does a sale daily.', 'She did a bid yesterday.', 'They are doing a sale now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পণ্য মূল্য আছে।")
+                for s in i.suggestions]
+        assert "পণ্যমূল্য" in sugs, sugs
+        doc = 'পণ্য মূল্যের তালিকা বাজার মূল্যের সঙ্গে মিলিয়ে দেখুন। নগদ মূল্যে কিনলে ছাড় পাবেন। ব্যবসা কেন্দ্রে ও বাণিজ্য কেন্দ্রে পণ্য মূল্য জানা যাবে। বাজার মূল্য বেশি হলে নগদ মূল্য বদলাবে। He does a sale daily. She did a bid yesterday. They are doing a sale now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'পণ্যমূল্যের তালিকা বাজারমূল্যের সঙ্গে মিলিয়ে দেখুন। নগদমূল্যে কিনলে ছাড় পাবেন। ব্যবসাকেন্দ্রে ও বাণিজ্যকেন্দ্রে পণ্যমূল্য জানা যাবে। বাজারমূল্য বেশি হলে নগদমূল্য বদলাবে। He makes a sale daily. She placed a bid yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পণ্য মূল্যের তালিকা আছে।', 'বাজার মূল্যের হিসাব আছে।', 'নগদ মূল্যে কিনুন।', 'ব্যবসা কেন্দ্রে যান।', 'বাণিজ্য কেন্দ্রে যান।', 'I did a sale yesterday.', 'He does a bid daily.'):
+            assert c.check(bad), bad
+        for good in ('পণ্যমূল্য আছে।', 'বাজারমূল্য আছে।', 'নগদমূল্য আছে।', 'ব্যবসাকেন্দ্র আছে।', 'বাণিজ্যকেন্দ্র আছে।', 'পণ্য আছে।', 'মূল্য আছে।', 'বাজার আছে।', 'নগদ আছে।', 'ব্যবসা আছে।', 'বাণিজ্য আছে।', 'কেন্দ্র আছে।', 'কেন্দ্রে যান।', 'মূল্যের তালিকা আছে।', 'He makes a sale daily.', 'She placed a bid yesterday.', 'The sale is ready.', 'The bid is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
