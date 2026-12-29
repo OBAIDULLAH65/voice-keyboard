@@ -41992,3 +41992,480 @@ def test_round57a_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57b_legal_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('কারা বন্দি আছে।', 'কারা রক্ষী আছে।', 'বিচার বিভাগ আছে।', 'সমন জারি আছে।', 'নোটিশ জারি আছে।', 'She does a pleading daily.', 'They did an affidavit yesterday.', 'He is doing a pleading now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কারা বন্দি আছে।")
+                for s in i.suggestions]
+        assert "কারাবন্দি" in sugs, sugs
+        doc = 'কারা বন্দি আছে। কারা রক্ষী আছে। বিচার বিভাগ আছে। সমন জারি আছে। নোটিশ জারি আছে। She does a pleading daily. They did an affidavit yesterday. He is doing a pleading now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'কারাবন্দি আছে। কারারক্ষী আছে। বিচারবিভাগ আছে। সমনজারি আছে। নোটিশজারি আছে। She files a pleading daily. They swore an affidavit yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কারা বন্দির কথা।', 'কারা রক্ষীর কথা।', 'বিচার বিভাগের কথা।', 'সমন জারির কথা।', 'নোটিশ জারির কথা।', 'I did a pleading yesterday.', 'He does an affidavit daily.'):
+            assert c.check(bad), bad
+        for good in ('কারাবন্দি আছে।', 'কারারক্ষী আছে।', 'বিচারবিভাগ আছে।', 'সমনজারি আছে।', 'নোটিশজারি আছে।', 'কারা আছে।', 'বন্দি আছে।', 'রক্ষী আছে।', 'বিচার আছে।', 'বিভাগ আছে।', 'সমন আছে।', 'জারি আছে।', 'নোটিশ আছে।', 'She files a pleading daily.', 'They swore an affidavit yesterday.', 'The pleading report is ready.', 'The affidavit notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_round57c_small():
+    c = get_checker()
+    try:
+        for bad in ('রাত্রি বেলা এসো।', 'চাঁদ রাত এসেছে।', 'ভোর রাত হয়েছে।', 'নিশি রাত গভীর।', 'শেষ রাত এসেছে।', 'He does a scene daily.', 'She did a commotion yesterday.', 'They are doing a scene now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চাঁদ রাত এসেছে।")
+                for s in i.suggestions]
+        assert "চাঁদরাত" in sugs, sugs
+        doc = 'রাত্রি বেলা এসো। চাঁদ রাত এসেছে। ভোর রাত হয়েছে। নিশি রাত গভীর। শেষ রাত এসেছে। He does a scene daily. She did a commotion yesterday. They are doing a scene now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রাত্রিবেলা এসো। চাঁদরাত এসেছে। ভোররাত হয়েছে। নিশিরাত গভীর। শেষরাত এসেছে। He makes a scene daily. She made a commotion yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রাত্রি বেলার কথা।', 'চাঁদ রাতের কথা।', 'ভোর রাতের কথা।', 'নিশি রাতের কথা।', 'শেষ রাতের কথা।', 'I did a scene yesterday.', 'He does a commotion daily.'):
+            assert c.check(bad), bad
+        for good in ('রাত্রিবেলা এসো।', 'চাঁদরাত এসেছে।', 'ভোররাত হয়েছে।', 'নিশিরাত গভীর।', 'শেষরাত এসেছে।', 'রাত্রি গভীর।', 'চাঁদ উঠেছে।', 'ভোর হয়েছে।', 'শেষ হয়েছে।', 'রাত গভীর।', 'বেলা শেষ।', 'He makes a scene daily.', 'She made a commotion yesterday.', 'The scene report is ready.', 'The commotion notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57d_medical_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('স্নায়ু রোগ আছে।', 'মূত্র নালি আছে।', 'অস্থি মজ্জা আছে।', 'মেরু দণ্ড আছে।', 'কণ্ঠ নালি আছে।', 'He does a recovery daily.', 'She did a prognosis yesterday.', 'They are doing a recovery now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("স্নায়ু রোগ আছে।")
+                for s in i.suggestions]
+        assert "স্নায়ুরোগ" in sugs, sugs
+        doc = 'হাসপাতাল নোটিশ: স্নায়ু রোগের চিকিৎসা চলছে। মূত্র নালির পরীক্ষা হবে। অস্থি মজ্জার রিপোর্ট এসেছে। মেরু দণ্ডের ব্যথা আছে। কণ্ঠ নালির সমস্যা আছে। He does a recovery daily. She did a prognosis yesterday. They are doing a recovery now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাসপাতাল নোটিশ: স্নায়ুরোগের চিকিৎসা চলছে। মূত্রনালির পরীক্ষা হবে। অস্থিমজ্জার রিপোর্ট এসেছে। মেরুদণ্ডের ব্যথা আছে। কণ্ঠনালির সমস্যা আছে। He makes a recovery daily. She made a prognosis yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('স্নায়ু রোগের কথা।', 'মূত্র নালির কথা।', 'অস্থি মজ্জার কথা।', 'মেরু দণ্ডের কথা।', 'কণ্ঠ নালির কথা।', 'I did a recovery yesterday.', 'He does a prognosis daily.'):
+            assert c.check(bad), bad
+        for good in ('স্নায়ুরোগ আছে।', 'মূত্রনালি আছে।', 'অস্থিমজ্জা আছে।', 'মেরুদণ্ড আছে।', 'কণ্ঠনালি আছে।', 'স্নায়ু আছে।', 'মূত্র আছে।', 'অস্থি আছে।', 'মেরু আছে।', 'কণ্ঠ আছে।', 'রোগ আছে।', 'নালি আছে।', 'মজ্জা আছে।', 'দণ্ড আছে।', 'He makes a recovery daily.', 'She made a prognosis yesterday.', 'The recovery report is ready.', 'The prognosis notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57e_small():
+    c = get_checker()
+    try:
+        for bad in ('সমুদ্র তীর আছে।', 'পুকুর পাড় আছে।', 'রাস্তা ঘাট আছে।', 'গ্রাম গঞ্জ আছে।', 'মণি মুক্তা আছে।', 'He does a racket daily.', 'She did a stir yesterday.', 'They are doing a racket now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সমুদ্র তীর আছে।")
+                for s in i.suggestions]
+        assert "সমুদ্রতীর" in sugs, sugs
+        doc = 'সমুদ্র তীরে হাওয়া বইছে। পুকুর পাড়ে গাছ আছে। রাস্তা ঘাটে মানুষ চলছে। গ্রাম গঞ্জে হাট বসেছে। মণি মুক্তার দাম বেশি। He does a racket daily. She did a stir yesterday. They are doing a racket now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সমুদ্রতীরে হাওয়া বইছে। পুকুরপাড়ে গাছ আছে। রাস্তাঘাটে মানুষ চলছে। গ্রামগঞ্জে হাট বসেছে। মণিমুক্তার দাম বেশি। He makes a racket daily. She made a stir yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সমুদ্র তীরে গেলাম।', 'পুকুর পাড়ে গেলাম।', 'রাস্তা ঘাটে গেলাম।', 'গ্রাম গঞ্জে গেলাম।', 'মণি মুক্তার কথা।', 'I did a racket yesterday.', 'He does a stir daily.'):
+            assert c.check(bad), bad
+        for good in ('সমুদ্রতীর আছে।', 'পুকুরপাড় আছে।', 'রাস্তাঘাট আছে।', 'গ্রামগঞ্জ আছে।', 'মণিমুক্তা আছে।', 'সমুদ্র আছে।', 'তীর আছে।', 'পুকুর আছে।', 'পাড় আছে।', 'রাস্তা আছে।', 'ঘাট আছে।', 'গ্রাম আছে।', 'গঞ্জ আছে।', 'মণি আছে।', 'মুক্তা আছে।', 'He makes a racket daily.', 'She made a stir yesterday.', 'The racket report is ready.', 'The stir notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57f_personal_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('জন্ম উৎসব আছে।', 'বিবাহ উৎসব আছে।', 'অন্ন প্রাশন আছে।', 'সাধ ভক্ষণ আছে।', 'ডাক পিয়ন এল।', 'He does a toast daily.', 'She did a vow yesterday.', 'They are doing a toast now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জন্ম উৎসব আছে।")
+                for s in i.suggestions]
+        assert "জন্মোৎসব" in sugs, sugs
+        doc = 'প্রিয় বন্ধু, জন্ম উৎসবে তোমাকে ডাকছি। বিবাহ উৎসবে সবাই আসবে। অন্ন প্রাশনে শিশুটি বসবে। সাধ ভক্ষণের মা খুশি হলেন। ডাক পিয়নকে চিঠিটা দিলাম। He does a toast daily. She did a vow yesterday. They are doing a toast now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রিয় বন্ধু, জন্মোৎসবে তোমাকে ডাকছি। বিবাহোৎসবে সবাই আসবে। অন্নপ্রাশনে শিশুটি বসবে। সাধভক্ষণের মা খুশি হলেন। ডাকপিয়নকে চিঠিটা দিলাম। He makes a toast daily. She made a vow yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জন্ম উৎসবে গেলাম।', 'বিবাহ উৎসবে গেলাম।', 'অন্ন প্রাশনে গেলাম।', 'সাধ ভক্ষণের গেলাম।', 'ডাক পিয়নকে ডাকলাম।', 'I did a toast yesterday.', 'He does a vow daily.'):
+            assert c.check(bad), bad
+        for good in ('জন্মোৎসব আছে।', 'বিবাহোৎসব আছে।', 'অন্নপ্রাশন আছে।', 'সাধভক্ষণ আছে।', 'ডাকপিয়ন এল।', 'জন্ম আছে।', 'উৎসব আছে।', 'বিবাহ আছে।', 'অন্ন আছে।', 'সাধ আছে।', 'ডাক আছে।', 'পিয়ন আছে।', 'He makes a toast daily.', 'She made a vow yesterday.', 'The toast report is ready.', 'The vow notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_round57g_small():
+    c = get_checker()
+    try:
+        for bad in ('সূর্য গ্রহণ আছে।', 'চন্দ্র গ্রহণ আছে।', 'পাহাড় চূড়া আছে।', 'মেঘ মালা আছে।', 'আম বাগান আছে।', 'She did a pledge yesterday.', 'He does a commitment daily.', 'They are doing a pledge now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সূর্য গ্রহণ আছে।")
+                for s in i.suggestions]
+        assert "সূর্যগ্রহণ" in sugs, sugs
+        sugs = [s for i in c.check("সাধ ভক্ষণের কথা।")
+                for s in i.suggestions]
+        assert "সাধভক্ষণের" in sugs, sugs
+        doc = 'আজ সূর্য গ্রহণে সবাই তাকাল। কাল চন্দ্র গ্রহণে চাঁদ ঢাকবে। পাহাড় চূড়ায় বরফ জমেছে। মেঘ মালার ছায়া পড়ল। আম বাগানে আম পেকেছে। She did a pledge yesterday. He does a commitment daily. They are doing a pledge now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আজ সূর্যগ্রহণে সবাই তাকাল। কাল চন্দ্রগ্রহণে চাঁদ ঢাকবে। পাহাড়চূড়ায় বরফ জমেছে। মেঘমালার ছায়া পড়ল। আমবাগানে আম পেকেছে। She made a pledge yesterday. He makes a commitment daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সূর্য গ্রহণে তাকালাম।', 'চন্দ্র গ্রহণে তাকালাম।', 'পাহাড় চূড়ায় উঠলাম।', 'মেঘ মালার ছায়া।', 'আম বাগানে গেলাম।', 'I did a commitment yesterday.', 'He does a pledge daily.'):
+            assert c.check(bad), bad
+        for good in ('সূর্যগ্রহণ আছে।', 'চন্দ্রগ্রহণ আছে।', 'পাহাড়চূড়া আছে।', 'মেঘমালা আছে।', 'আমবাগান আছে।', 'সূর্য আছে।', 'গ্রহণ আছে।', 'চন্দ্র আছে।', 'পাহাড় আছে।', 'চূড়া আছে।', 'মেঘ আছে।', 'মালা আছে।', 'আম আছে।', 'বাগান আছে।', 'She made a pledge yesterday.', 'He makes a commitment daily.', 'The pledge report is ready.', 'The commitment notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57h_religious_cycle24():
+    c = get_checker()
+    try:
+        for bad in ('ধর্ম উপদেশ আছে।', 'ধর্ম অনুষ্ঠান আছে।', 'প্রার্থনা সভা আছে।', 'আত্ম শুদ্ধি আছে।', 'মানব সেবা আছে।', 'He does a confession daily.', 'She did a ritual yesterday.', 'They are doing a confession now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধর্ম উপদেশ আছে।")
+                for s in i.suggestions]
+        assert "ধর্মোপদেশ" in sugs, sugs
+        doc = 'মসজিদের নোটিশ: শুক্রবার ধর্ম উপদেশে সবাই আসুন। ধর্ম অনুষ্ঠানে এলাকার মানুষ জড়ো হবেন। প্রার্থনা সভায় অসুস্থদের জন্য দোয়া হবে। আত্ম শুদ্ধির কথা বলা হবে। মানব সেবায় সবাই এগিয়ে আসুন। He does a confession daily. She did a ritual yesterday. They are doing a confession now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মসজিদের নোটিশ: শুক্রবার ধর্মোপদেশে সবাই আসুন। ধর্মানুষ্ঠানে এলাকার মানুষ জড়ো হবেন। প্রার্থনাসভায় অসুস্থদের জন্য দোয়া হবে। আত্মশুদ্ধির কথা বলা হবে। মানবসেবায় সবাই এগিয়ে আসুন। He makes a confession daily. She performed a ritual yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ধর্ম উপদেশে গেলাম।', 'ধর্ম অনুষ্ঠানে গেলাম।', 'প্রার্থনা সভায় গেলাম।', 'আত্ম শুদ্ধির কথা।', 'মানব সেবায় গেলাম।', 'I did a confession yesterday.', 'He does a ritual daily.'):
+            assert c.check(bad), bad
+        for good in ('ধর্মোপদেশ আছে।', 'ধর্মানুষ্ঠান আছে।', 'প্রার্থনাসভা আছে।', 'আত্মশুদ্ধি আছে।', 'মানবসেবা আছে।', 'ধর্ম আছে।', 'উপদেশ আছে।', 'অনুষ্ঠান আছে।', 'প্রার্থনা আছে।', 'সভা আছে।', 'আত্ম আছে।', 'শুদ্ধি আছে।', 'মানব আছে।', 'সেবা আছে।', 'He makes a confession daily.', 'She performed a ritual yesterday.', 'The confession report is ready.', 'The ritual notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57i_small():
+    c = get_checker()
+    try:
+        for bad in ('নদী বন্দর আছে।', 'সমুদ্র সৈকত আছে।', 'পর্বত শৃঙ্গ আছে।', 'সূর্য উদয় আছে।', 'চন্দ্র উদয় আছে।', 'He does a trek daily.', 'She did a hike yesterday.', 'They are doing a trek now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("নদী বন্দর আছে।")
+                for s in i.suggestions]
+        assert "নদীবন্দর" in sugs, sugs
+        doc = 'ভ্রমণ নোট: নদী বন্দরে নৌকা ছাড়বে। সমুদ্র সৈকতে সূর্য উদয়ে সবাই যাবে। পর্বত শৃঙ্গে ওঠা কঠিন। চন্দ্র উদয়ে আকাশ সুন্দর লাগে। He does a trek daily. She did a hike yesterday. They are doing a trek now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ভ্রমণ নোট: নদীবন্দরে নৌকা ছাড়বে। সমুদ্রসৈকতে সূর্যোদয়ে সবাই যাবে। পর্বতশৃঙ্গে ওঠা কঠিন। চন্দ্রোদয়ে আকাশ সুন্দর লাগে। He takes a trek daily. She took a hike yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('নদী বন্দরে গেলাম।', 'সমুদ্র সৈকতে গেলাম।', 'পর্বত শৃঙ্গে গেলাম।', 'সূর্য উদয়ে গেলাম।', 'চন্দ্র উদয়ে গেলাম।', 'I did a trek yesterday.', 'He does a hike daily.'):
+            assert c.check(bad), bad
+        for good in ('নদীবন্দর আছে।', 'সমুদ্রসৈকত আছে।', 'পর্বতশৃঙ্গ আছে।', 'সূর্যোদয় আছে।', 'চন্দ্রোদয় আছে।', 'নদী আছে।', 'বন্দর আছে।', 'সমুদ্র আছে।', 'সৈকত আছে।', 'পর্বত আছে।', 'শৃঙ্গ আছে।', 'সূর্য আছে।', 'চন্দ্র আছে।', 'উদয় আছে।', 'He takes a trek daily.', 'She took a hike yesterday.', 'The trek report is ready.', 'The hike notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57j_office_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('কর্ম কর্তা আছে।', 'পদ উন্নতি আছে।', 'পরি পত্র আছে।', 'ছুটি পত্র আছে।', 'বদলি পত্র আছে।', 'He does a transfer daily.', 'She did a tenure yesterday.', 'They are doing a transfer now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কর্ম কর্তা আছে।")
+                for s in i.suggestions]
+        assert "কর্মকর্তা" in sugs, sugs
+        doc = 'অফিস আদেশ: কর্ম কর্তার পদ উন্নতির পরি পত্রে ছুটি পত্র ও বদলি পত্রের কথা আছে। কর্ম কর্তা পরি পত্রে সই করবেন। He does a transfer daily. She did a tenure yesterday. They are doing a transfer now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'অফিস আদেশ: কর্মকর্তার পদোন্নতির পরিপত্রে ছুটিপত্র ও বদলিপত্রের কথা আছে। কর্মকর্তা পরিপত্রে সই করবেন। He makes a transfer daily. She served a tenure yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কর্ম কর্তার গেলাম।', 'পদ উন্নতির গেলাম।', 'পরি পত্রে গেলাম।', 'ছুটি পত্রে গেলাম।', 'বদলি পত্রে গেলাম।', 'I did a transfer yesterday.', 'He does a tenure daily.'):
+            assert c.check(bad), bad
+        for good in ('কর্মকর্তা আছে।', 'পদোন্নতি আছে।', 'পরিপত্র আছে।', 'ছুটিপত্র আছে।', 'বদলিপত্র আছে।', 'কর্ম আছে।', 'কর্তা আছে।', 'পদ আছে।', 'উন্নতি আছে।', 'পরি আছে।', 'পত্র আছে।', 'ছুটি আছে।', 'বদলি আছে।', 'He makes a transfer daily.', 'She served a tenure yesterday.', 'The transfer report is ready.', 'The tenure notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57k_small():
+    c = get_checker()
+    try:
+        for bad in ('মাছ বাজার আছে।', 'সবজি বাজার আছে।', 'ধান ক্ষেত আছে।', 'গম ক্ষেত আছে।', 'পাট ক্ষেত আছে।', 'He does a dive daily.', 'She did a lap yesterday.', 'They are doing a dive now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মাছ বাজার আছে।")
+                for s in i.suggestions]
+        assert "মাছবাজার" in sugs, sugs
+        doc = 'সকালে মাছ বাজারে ও সবজি বাজারে ভিড় ছিল। ধান ক্ষেতে, গম ক্ষেতে ও পাট ক্ষেতে কাজ চলছে। মাছ বাজার থেকে সবজি বাজার কাছে। He does a dive daily. She did a lap yesterday. They are doing a dive now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সকালে মাছবাজারে ও সবজিবাজারে ভিড় ছিল। ধানক্ষেতে, গমক্ষেতে ও পাটক্ষেতে কাজ চলছে। মাছবাজার থেকে সবজিবাজার কাছে। He takes a dive daily. She swam a lap yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মাছ বাজারে গেলাম।', 'সবজি বাজারে গেলাম।', 'ধান ক্ষেতে গেলাম।', 'গম ক্ষেতে গেলাম।', 'পাট ক্ষেতে গেলাম।', 'I did a dive yesterday.', 'He does a lap daily.'):
+            assert c.check(bad), bad
+        for good in ('মাছবাজার আছে।', 'সবজিবাজার আছে।', 'ধানক্ষেত আছে।', 'গমক্ষেত আছে।', 'পাটক্ষেত আছে।', 'মাছ আছে।', 'বাজার আছে।', 'সবজি আছে।', 'ধান আছে।', 'ক্ষেত আছে।', 'গম আছে।', 'পাট আছে।', 'He takes a dive daily.', 'She swam a lap yesterday.', 'The dive report is ready.', 'The lap notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57l_factory_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('শ্রমিক নেতা আছে।', 'কারখানা মালিক আছে।', 'শ্রমিক সংগঠন আছে।', 'নিরাপত্তা পোশাক আছে।', 'ওভারটাইম ভাতা আছে।', 'He does a rally monthly.', 'Workers did a walkout yesterday.', 'They are doing a rally now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রমিক নেতা আছে।")
+                for s in i.suggestions]
+        assert "শ্রমিকনেতা" in sugs, sugs
+        doc = 'কারখানার নোটিশ: শ্রমিক নেতার সঙ্গে কারখানা মালিকদের সভা হবে। শ্রমিক সংগঠনে নিরাপত্তা পোশাকে কাজের নির্দেশ দেওয়া হয়েছে। ওভারটাইম ভাতার হিসাব শ্রমিক নেতা যাচাই করবেন। কারখানা মালিক ও শ্রমিক সংগঠন একমত হয়েছে। He does a rally monthly. Workers did a walkout yesterday. They are doing a rally now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'কারখানার নোটিশ: শ্রমিকনেতার সঙ্গে কারখানামালিকদের সভা হবে। শ্রমিকসংগঠনে নিরাপত্তাপোশাকে কাজের নির্দেশ দেওয়া হয়েছে। ওভারটাইমভাতার হিসাব শ্রমিকনেতা যাচাই করবেন। কারখানামালিক ও শ্রমিকসংগঠন একমত হয়েছে। He holds a rally monthly. Workers staged a walkout yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শ্রমিক নেতার কথা শুনুন।', 'কারখানা মালিকদের সভা আছে।', 'শ্রমিক সংগঠনে যোগ দিন।', 'নিরাপত্তা পোশাকে কাজ করুন।', 'ওভারটাইম ভাতার হিসাব দিন।', 'I did a rally yesterday.', 'He does a walkout monthly.'):
+            assert c.check(bad), bad
+        for good in ('শ্রমিকনেতা আছে।', 'কারখানামালিক আছে।', 'শ্রমিকসংগঠন আছে।', 'নিরাপত্তাপোশাক আছে।', 'ওভারটাইমভাতা আছে।', 'শ্রমিক আছে।', 'নেতা আছে।', 'কারখানা আছে।', 'মালিক আছে।', 'সংগঠন আছে।', 'নিরাপত্তা আছে।', 'পোশাক আছে।', 'ভাতা আছে।', 'He holds a rally monthly.', 'Workers staged a walkout yesterday.', 'The rally notice is ready.', 'The walkout notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_round57m_small():
+    c = get_checker()
+    try:
+        for bad in ('কাঠ বিড়ালি আছে।', 'জল হস্তী আছে।', 'সিংহ আসন আছে।', 'গণ ভবন আছে।', 'বঙ্গ ভবন আছে।', 'He does a yawn daily.', 'She did a cough yesterday.', 'They are doing a yawn now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কাঠ বিড়ালি আছে।")
+                for s in i.suggestions]
+        assert "কাঠবিড়ালি" in sugs, sugs
+        doc = 'বাগানে কাঠ বিড়ালির লেজ দেখা গেল। নদীতে জল হস্তীর মুখ ভেসে উঠল। রাজা সিংহ আসনে বসলেন। গণ ভবনে ও বঙ্গ ভবনে সভা হবে। কাঠ বিড়ালি ও জল হস্তী দেখতে ভিড় হলো। He does a yawn daily. She did a cough yesterday. They are doing a yawn now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বাগানে কাঠবিড়ালির লেজ দেখা গেল। নদীতে জলহস্তীর মুখ ভেসে উঠল। রাজা সিংহাসনে বসলেন। গণভবনে ও বঙ্গভবনে সভা হবে। কাঠবিড়ালি ও জলহস্তী দেখতে ভিড় হলো। He gives a yawn daily. She gave a cough yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কাঠ বিড়ালির লেজ লম্বা।', 'জল হস্তীর মুখ বড়।', 'সিংহ আসনে বসুন।', 'গণ ভবনে যান।', 'বঙ্গ ভবনে যান।', 'I did a yawn yesterday.', 'He does a cough monthly.'):
+            assert c.check(bad), bad
+        for good in ('কাঠবিড়ালি আছে।', 'জলহস্তী আছে।', 'সিংহাসন আছে।', 'গণভবন আছে।', 'বঙ্গভবন আছে।', 'কাঠ আছে।', 'বিড়ালি আছে।', 'জল আছে।', 'হস্তী আছে।', 'সিংহ আছে।', 'আসন আছে।', 'ভবন আছে।', 'গণ আছে।', 'বঙ্গ আছে।', 'সংসদ ভবন আছে।', 'He gives a yawn daily.', 'She gave a cough yesterday.', 'The yawn notice is ready.', 'The cough notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+
+def test_round57n_business_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('পণ্য মূল্য আছে।', 'বাজার মূল্য আছে।', 'নগদ মূল্য আছে।', 'ব্যবসা কেন্দ্র আছে।', 'বাণিজ্য কেন্দ্র আছে।', 'He does a sale daily.', 'She did a bid yesterday.', 'They are doing a sale now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পণ্য মূল্য আছে।")
+                for s in i.suggestions]
+        assert "পণ্যমূল্য" in sugs, sugs
+        doc = 'পণ্য মূল্যের তালিকা বাজার মূল্যের সঙ্গে মিলিয়ে দেখুন। নগদ মূল্যে কিনলে ছাড় পাবেন। ব্যবসা কেন্দ্রে ও বাণিজ্য কেন্দ্রে পণ্য মূল্য জানা যাবে। বাজার মূল্য বেশি হলে নগদ মূল্য বদলাবে। He does a sale daily. She did a bid yesterday. They are doing a sale now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'পণ্যমূল্যের তালিকা বাজারমূল্যের সঙ্গে মিলিয়ে দেখুন। নগদমূল্যে কিনলে ছাড় পাবেন। ব্যবসাকেন্দ্রে ও বাণিজ্যকেন্দ্রে পণ্যমূল্য জানা যাবে। বাজারমূল্য বেশি হলে নগদমূল্য বদলাবে। He makes a sale daily. She placed a bid yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পণ্য মূল্যের তালিকা আছে।', 'বাজার মূল্যের হিসাব আছে।', 'নগদ মূল্যে কিনুন।', 'ব্যবসা কেন্দ্রে যান।', 'বাণিজ্য কেন্দ্রে যান।', 'I did a sale yesterday.', 'He does a bid daily.'):
+            assert c.check(bad), bad
+        for good in ('পণ্যমূল্য আছে।', 'বাজারমূল্য আছে।', 'নগদমূল্য আছে।', 'ব্যবসাকেন্দ্র আছে।', 'বাণিজ্যকেন্দ্র আছে।', 'পণ্য আছে।', 'মূল্য আছে।', 'বাজার আছে।', 'নগদ আছে।', 'ব্যবসা আছে।', 'বাণিজ্য আছে।', 'কেন্দ্র আছে।', 'কেন্দ্রে যান।', 'মূল্যের তালিকা আছে।', 'He makes a sale daily.', 'She placed a bid yesterday.', 'The sale is ready.', 'The bid is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+
+def test_round57o_small():
+    c = get_checker()
+    try:
+        for bad in ('হাত পাখা আছে।', 'খেলা ঘর আছে।', 'চাঁদ মামা আছে।', 'তারা ভরা আকাশ।', 'ফুল ঝুরি আছে।', 'He does a snooze daily.', 'She did a breather yesterday.', 'They are doing a snooze now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হাত পাখা আছে।")
+                for s in i.suggestions]
+        assert "হাতপাখা" in sugs, sugs
+        doc = 'হাত পাখাটা খেলা ঘরে রাখুন। চাঁদ মামার গল্প তারা ভরা আকাশের নিচে শুনুন। ফুল ঝুরির আলো হাত পাখার পাশে জ্বলছে। খেলা ঘর থেকে চাঁদ মামা দেখা যায়। He does a snooze daily. She did a breather yesterday. They are doing a snooze now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাতপাখাটা খেলাঘরে রাখুন। চাঁদমামার গল্প তারাভরা আকাশের নিচে শুনুন। ফুলঝুরির আলো হাতপাখার পাশে জ্বলছে। খেলাঘর থেকে চাঁদমামা দেখা যায়। He takes a snooze daily. She took a breather yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হাত পাখাটা আছে।', 'খেলা ঘরে যান।', 'চাঁদ মামার গল্প।', 'ফুল ঝুরির আলো।', 'I did a snooze yesterday.', 'He does a breather daily.', 'They are doing a breather now.'):
+            assert c.check(bad), bad
+        for good in ('হাতপাখা আছে।', 'খেলাঘর আছে।', 'চাঁদমামা আছে।', 'তারাভরা আকাশ।', 'ফুলঝুরি আছে।', 'হাত আছে।', 'পাখা আছে।', 'খেলা আছে।', 'ঘর আছে।', 'চাঁদ আছে।', 'মামা আছে।', 'তারা আছে।', 'ভরা আছে।', 'ফুল আছে।', 'ঝুরি আছে।', 'He takes a snooze daily.', 'She took a breather yesterday.', 'The snooze is ready.', 'The breather is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+
+def test_round57p_education_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('শিক্ষা বোর্ড আছে।', 'বিজ্ঞান আগার আছে।', 'গবেষণা গার আছে।', 'পরীক্ষা গার আছে।', 'স্কুল ব্যাগ আছে।', 'He does a lesson daily.', 'She did a speech yesterday.', 'They are doing a lesson now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শিক্ষা বোর্ড আছে।")
+                for s in i.suggestions]
+        assert "শিক্ষাবোর্ড" in sugs, sugs
+        doc = 'বিজ্ঞপ্তি: শিক্ষা বোর্ডে নাম থাকা ছাত্রছাত্রী বিজ্ঞান আগারে যাবে। গবেষণা গারে ও পরীক্ষা গারে স্কুল ব্যাগ রাখা যাবে না। শিক্ষা বোর্ড অফিসে টাঙানো হয়েছে। He does a lesson daily. She did a speech yesterday. They are doing a lesson now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বিজ্ঞপ্তি: শিক্ষাবোর্ডে নাম থাকা ছাত্রছাত্রী বিজ্ঞানাগারে যাবে। গবেষণাগারে ও পরীক্ষাগারে স্কুলব্যাগ রাখা যাবে না। শিক্ষাবোর্ড অফিসে টাঙানো হয়েছে। He gives a lesson daily. She gave a speech yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শিক্ষা বোর্ডে নাম।', 'বিজ্ঞান আগারে যান।', 'গবেষণা গারে যান।', 'পরীক্ষা গারে যান।', 'I did a lesson yesterday.', 'He does a speech daily.', 'They are doing a speech now.'):
+            assert c.check(bad), bad
+        for good in ('শিক্ষাবোর্ড আছে।', 'বিজ্ঞানাগার আছে।', 'গবেষণাগার আছে।', 'পরীক্ষাগার আছে।', 'স্কুলব্যাগ আছে।', 'শিক্ষা আছে।', 'বোর্ড আছে।', 'মেধা তালিকা আছে।', 'বিজ্ঞান আছে।', 'আগার আছে।', 'গবেষণা আছে।', 'পরীক্ষা আছে।', 'স্কুল আছে।', 'He gives a lesson daily.', 'She gave a speech yesterday.', 'The lesson is ready.', 'The speech is ready.', 'He does a course daily.', 'She did a degree yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_round57q_small():
+    c = get_checker()
+    try:
+        for bad in ('পূজা ঘর আছে।', 'মাল ঘর আছে।', 'টিন ঘর আছে।', 'মাটি ঘর আছে।', 'গোয়াল ঘর আছে।', 'He does a salute daily.', 'She did a nod yesterday.', 'They are doing a salute now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পূজা ঘর আছে।")
+                for s in i.suggestions]
+        assert "পূজাঘর" in sugs, sugs
+        doc = 'গ্রামে পূজা ঘর ও মাল ঘর আছে। টিন ঘরে ও মাটি ঘরে মানুষ থাকে, গোয়াল ঘরে গরু থাকে। পূজা ঘরে ফুল রাখা হয়। He does a salute daily. She did a nod yesterday. They are doing a salute now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গ্রামে পূজাঘর ও মালঘর আছে। টিনঘরে ও মাটিঘরে মানুষ থাকে, গোয়ালঘরে গরু থাকে। পূজাঘরে ফুল রাখা হয়। He gives a salute daily. She gave a nod yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পূজা ঘরে যান।', 'মাল ঘরে রাখুন।', 'টিন ঘরে থাকেন।', 'মাটি ঘরে থাকেন।', 'I did a salute yesterday.', 'He does a nod daily.', 'They are doing a nod now.'):
+            assert c.check(bad), bad
+        for good in ('পূজাঘর আছে।', 'মালঘর আছে।', 'টিনঘর আছে।', 'মাটিঘর আছে।', 'গোয়ালঘর আছে।', 'পূজা আছে।', 'মাল আছে।', 'টিন আছে।', 'মাটি আছে।', 'গোয়াল আছে।', 'ঘর আছে।', 'নৌকা ঘাট আছে।', 'লঞ্চ ঘাট আছে।', 'He gives a salute daily.', 'She gave a nod yesterday.', 'The salute is ready.', 'The nod is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_round57r_newspaper_media_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('He does a poll daily.', 'She did a poll yesterday.', 'They are doing a poll now.', 'He does an editorial daily.', 'She did an editorial yesterday.', 'They are doing an editorial now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("He does a poll daily.")
+                for s in i.suggestions]
+        assert "conducts" in sugs, sugs
+        doc = 'সংবাদ পত্রে খবর ছাপা হয়েছে। গণ মাধ্যমে প্রচার মাধ্যমের ভূমিকা বড়। সংবাদ সংস্থা ও ছাপা খানা থেকে সংবাদ দাতা খবর পাঠান। He does a poll daily. She did an editorial yesterday. They are doing a poll now. He does an editorial daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সংবাদপত্রে খবর ছাপা হয়েছে। গণমাধ্যমে প্রচারমাধ্যমের ভূমিকা বড়। সংবাদসংস্থা ও ছাপাখানা থেকে সংবাদদাতা খবর পাঠান। সংবাদপাঠকের কণ্ঠ স্পষ্ট। ধারাবিবরণীতে খেলা শুনুন। He conducts a poll daily. She wrote an editorial yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a poll yesterday.', 'He does a poll weekly.', 'I did an editorial yesterday.', 'She does an editorial weekly.'):
+            assert c.check(bad), bad
+        for good in ('সংবাদপাঠকের কণ্ঠ।', 'সংবাদপাঠককে দেখুন।', 'ধারাবিবরণীতে শুনুন।', 'সংবাদভাষ্যের অংশ।', 'বার্তাসম্পাদককে বলুন।', 'বার্তা সম্পাদক আছেন।', 'মুদ্রণ শিল্প আছে।', 'প্রামাণ্য চিত্র আছে।', 'সংবাদ ভাষ্য আছে।', 'সংবাদপত্র আছে।', 'গণমাধ্যম আছে।', 'He conducts a poll daily.', 'She wrote an editorial yesterday.', 'The poll is ready.', 'The editorial is ready.', 'He does an interview daily.', 'She did a review yesterday.', 'He does a podcast daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+
+def test_round57s_small():
+    c = get_checker()
+    try:
+        for bad in ('মৌ চাক আছে।', 'নাক ফুল আছে।', 'কান ফুল আছে।', 'হাত বালা আছে।', 'He does a shrug daily.', 'She did a wink yesterday.', 'They are doing a shrug now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মৌ চাক আছে।")
+                for s in i.suggestions]
+        assert "মৌচাক" in sugs, sugs
+        doc = 'গাছে মৌ চাক আছে, মৌ চাকে মধু জমেছে। মেয়েটির নাক ফুল ও কান ফুল ঝলমল করে, হাতে হাত বালা পরেছে। অতিথি ঘর পরিষ্কার রাখুন। He does a shrug daily. She did a wink yesterday. They are doing a wink now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গাছে মৌচাক আছে, মৌচাকে মধু জমেছে। মেয়েটির নাকফুল ও কানফুল ঝলমল করে, হাতে হাতবালা পরেছে। অতিথিঘরে অতিথি আছেন। He gives a shrug daily. She gave a wink yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মৌ চাকে মধু আছে।', 'I did a shrug yesterday.', 'He does a wink daily.', 'They are doing a wink now.'):
+            assert c.check(bad), bad
+        for good in ('মৌচাক আছে।', 'মৌচাকে মধু আছে।', 'নাকফুল আছে।', 'কানফুল আছে।', 'হাতবালা আছে।', 'অতিথিঘর আছে।', 'অতিথিঘরে যান।', 'অতিথি ঘরে যান।', 'মৌ আছে।', 'চাক আছে।', 'নাক আছে।', 'কান আছে।', 'ফুল আছে।', 'হাত আছে।', 'বালা আছে।', 'নাক ফুলে উঠেছে।', 'কান ফুলে উঠেছে।', 'রান্নাঘর আছে।', 'He gives a shrug daily.', 'She gave a wink yesterday.', 'The shrug is ready.', 'The wink is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+
+def test_round57t_book_literature_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('He does a preface today.', 'She did a foreword yesterday.', 'They are doing a prologue now.', 'He does an epilogue today.', 'She did a memoir yesterday.', 'They are doing a dialogue now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("He does a preface today.")
+                for s in i.suggestions]
+        assert "writes" in sugs, sugs
+        doc = 'গ্রন্থসমালোচনায় বইটির প্রশংসা হয়েছে, সাহিত্যসমালোচনায় লেখকের শৈলী আলোচিত। ভ্রমণকাহিনিতে পাহাড়ের বর্ণনা আছে, রম্যরচনাতে হাসি ফুটেছে, স্মৃতিকথাতে শৈশব ফিরে এসেছে, গোয়েন্দাগল্পতে রহস্য জমেছে। He does a preface today. She did a foreword yesterday. They are doing a prologue now. He does an epilogue today. She did a memoir yesterday.'
+        assert len(c.check(doc)) >= 5, c.check(doc)
+        good_doc = 'গ্রন্থসমালোচনায় বইটির প্রশংসা হয়েছে, সাহিত্যসমালোচনায় লেখকের শৈলী আলোচিত। ভ্রমণকাহিনিতে পাহাড়ের বর্ণনা আছে, রম্যরচনাতে হাসি ফুটেছে, স্মৃতিকথাতে শৈশব ফিরে এসেছে, গোয়েন্দাগল্পতে রহস্য জমেছে। He writes a preface today. She wrote a foreword yesterday. They write a prologue now. He writes an epilogue today. She wrote a memoir yesterday. They write a dialogue now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a dialogue yesterday.', 'He does a memoir daily.', 'They are doing an epilogue now.', 'She did a prologue yesterday.'):
+            assert c.check(bad), bad
+        for good in ('গ্রন্থসমালোচনায় কথা বলা হয়েছে।', 'সাহিত্যসমালোচনায় কথা বলা হয়েছে।', 'ভ্রমণকাহিনিতে কথা বলা হয়েছে।', 'রম্যরচনাতে কথা বলা হয়েছে।', 'স্মৃতিকথাতে কথা বলা হয়েছে।', 'গোয়েন্দাগল্পতে কথা বলা হয়েছে।', 'গ্রন্থ সমালোচনা আছে।', 'স্মৃতি কথা আছে।', 'ভ্রমণ কাহিনি আছে।', 'কবি কণ্ঠ ছেড়ে গান গাইলেন।', 'He writes a preface today.', 'She wrote a memoir yesterday.', 'The preface is ready.', 'The epilogue is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57u_small():
+    c = get_checker()
+    try:
+        for bad in ('জল ছবি আঁকলাম।', 'জল রঙ কিনলাম।', 'জল খাবার খেলাম।', 'মুখ পাত্র বললেন।', 'He does a glance daily.', 'She did a peek yesterday.', 'They are doing a sigh now.', 'He does a gasp daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জল ছবি আঁকলাম।")
+                for s in i.suggestions]
+        assert "জলছবি" in sugs, sugs
+        doc = 'জল ছবি আঁকলাম, জল ছবিতে নদী আছে। জল রঙ কিনলাম, জল রঙে ছবি রাঙালাম। জল খাবার খেলাম, জল খাবারে মুড়ি ছিল। মুখ পাত্র বললেন, মুখ পাত্রের বক্তব্য শুনলাম। He does a glance daily. She did a peek yesterday. They are doing a sigh now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'জলছবি আঁকলাম, জলছবিতে নদী আছে। জলরঙ কিনলাম, জলরঙে ছবি রাঙালাম। জলখাবার খেলাম, জলখাবারে মুড়ি ছিল। মুখপাত্র বললেন, মুখপাত্রের বক্তব্য শুনলাম। He takes a glance daily. She took a peek yesterday. They give a sigh now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জল ছবির রং দেখলাম।', 'মুখ পাত্রকে ডাকলাম।', 'I did a glance yesterday.', 'He does a peek daily.', 'They are doing a gasp now.'):
+            assert c.check(bad), bad
+        for good in ('জলছবি আছে।', 'জলছবিতে নদী আছে।', 'জলরঙ আছে।', 'জলরঙে ছবি আঁকা।', 'জলরং আছে।', 'জলখাবার আছে।', 'জলখাবারে মুড়ি ছিল।', 'মুখপাত্র বললেন।', 'মুখপাত্রকে ডাকলাম।', 'জল আছে।', 'ছবি আঁকলাম।', 'রঙ কিনলাম।', 'খাবার খেলাম।', 'পাত্র রাখলাম।', 'জল পাই না।', 'He takes a glance daily.', 'She took a peek yesterday.', 'The glance is ready.', 'The sigh is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57v_legal_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('আদালত কক্ষ ভরা।', 'আদালত কক্ষে শুনানি হলো।', 'আদালত কক্ষের দরজা বন্ধ।', 'She did a plea yesterday.', 'They are doing a testimony now.', 'He does a hearing daily.', 'She did a trial yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আদালত কক্ষ ভরা।")
+                for s in i.suggestions]
+        assert "আদালতকক্ষ" in sugs, sugs
+        doc = 'আইনি নোটিশ পাঠানো হলো। আদালত কক্ষ ভরা ছিল, আদালত কক্ষে শুনানি হলো, আদালত কক্ষের দরজা বন্ধ ছিল। মামলাকারীকে ডাকা হলো, আইনজীবী এলেন, বিচারপতি রায় দিলেন। She did a plea yesterday. They are doing a testimony now. He does a hearing daily. She did a trial yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আইনি নোটিশ পাঠানো হলো। আদালতকক্ষ ভরা ছিল, আদালতকক্ষে শুনানি হলো, আদালতকক্ষের দরজা বন্ধ ছিল। মামলাকারীকে ডাকা হলো, আইনজীবী এলেন, বিচারপতি রায় দিলেন। She entered a plea yesterday. They give a testimony now. He holds a hearing daily. She faced a trial yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('আইন জীবী এলেন।', 'হলফ নামা দিলাম।', 'I did a plea yesterday.', 'He does a testimony daily.', 'They are doing a trial now.'):
+            assert c.check(bad), bad
+        for good in ('আদালতকক্ষ ভরা।', 'আদালতকক্ষে শুনানি হলো।', 'আদালতকক্ষের দরজা বন্ধ।', 'মামলাকারীকে ডাকলাম।', 'মামলাকারীর নাম আছে।', 'আইনজীবী এলেন।', 'বিচারপতি রায় দিলেন।', 'হলফনামা দিলাম।', 'আইনি নোটিশ পাঠালাম।', 'গ্রেফতারি পরোয়ানা জারি হলো।', 'আদালত আছে।', 'কক্ষ ভরা।', 'She entered a plea yesterday.', 'They give a testimony now.', 'He holds a hearing daily.', 'She faced a trial yesterday.', 'The plea is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57w_small():
+    c = get_checker()
+    try:
+        for bad in ('টেবিল ঘড়ি রাখলাম।', 'অ্যালার্ম ঘড়ি বাজল।', 'বালু ঘড়ি রাখলাম।', 'সৌর ঘড়ি রাখলাম।', 'টেবিল ঘড়িতে সময় দেখলাম।', 'She did a shiver yesterday.', 'He does a shudder daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("টেবিল ঘড়ি রাখলাম।")
+                for s in i.suggestions]
+        assert "টেবিলঘড়ি" in sugs, sugs
+        doc = 'টেবিল ঘড়ি রাখলাম, অ্যালার্ম ঘড়ি বাজল, বালু ঘড়ি উল্টালাম, সৌর ঘড়ি দেখলাম। টেবিল ঘড়িতে সময়, অ্যালার্ম ঘড়ির শব্দ, বালু ঘড়িতে বালু, সৌর ঘড়ির ছায়া। She did a shiver yesterday. He does a shudder daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'টেবিলঘড়ি রাখলাম, অ্যালার্মঘড়ি বাজল, বালুঘড়ি উল্টালাম, সৌরঘড়ি দেখলাম। টেবিলঘড়িতে সময়, অ্যালার্মঘড়ির শব্দ, বালুঘড়িতে বালু, সৌরঘড়ির ছায়া। She gave a shiver yesterday. He gives a shudder daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হাত ঘড়ি পরলাম।', 'দেয়াল ঘড়ি টাঙালাম।', 'I did a shiver yesterday.', 'They are doing a shudder now.'):
+            assert c.check(bad), bad
+        for good in ('টেবিলঘড়ি রাখলাম।', 'অ্যালার্মঘড়ি বাজল।', 'বালুঘড়ি রাখলাম।', 'সৌরঘড়ি রাখলাম।', 'টেবিলঘড়িতে সময়।', 'অ্যালার্মঘড়ির শব্দ।', 'বালুঘড়িতে বালু।', 'সৌরঘড়ির ছায়া।', 'হাতঘড়ি পরলাম।', 'দেয়ালঘড়ি টাঙালাম।', 'পকেটঘড়ি রাখলাম।', 'টেবিল আছে।', 'অ্যালার্ম বাজল।', 'বালু আছে।', 'ঘড়ি বাজছে।', 'She gave a shiver yesterday.', 'He gives a shudder daily.', 'The shiver is gone.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round57x_medical_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('স্বাস্থ্য কর্মী এলেন।', 'প্রসূতি সেবা পেলেন।', 'চক্ষু চিকিৎসা নিলাম।', 'জীবাণু মুক্ত করলাম।', 'স্বাস্থ্য কর্মীদের ডাকলাম।', 'He did a checkup yesterday.', 'They did a vaccination yesterday.', 'The doctor did a biopsy yesterday.', 'She did an injection yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("স্বাস্থ্য কর্মী এলেন।")
+                for s in i.suggestions]
+        assert "স্বাস্থ্যকর্মী" in sugs, sugs
+        doc = 'হাসপাতাল নোটিশ: স্বাস্থ্য কর্মী এলেন, প্রসূতি সেবা চালু, চক্ষু চিকিৎসা চালু, ওয়ার্ড জীবাণু মুক্ত রাখুন। স্বাস্থ্য কর্মীদের সভা, প্রসূতি সেবায় অংশ নিন, চক্ষু চিকিৎসার সেবা নিন। He did a checkup yesterday. They did a vaccination yesterday. The doctor did a biopsy yesterday. She did an injection yesterday. He did a transfusion yesterday. They did a dressing yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাসপাতাল নোটিশ: স্বাস্থ্যকর্মী এলেন, প্রসূতিসেবা চালু, চক্ষুচিকিৎসা চালু, ওয়ার্ড জীবাণুমুক্ত রাখুন। স্বাস্থ্যকর্মীদের সভা, প্রসূতিসেবায় অংশ নিন, চক্ষুচিকিৎসার সেবা নিন। হৃদস্পন্দন স্বাভাবিক, মানসিকরোগে সেবা নিন। He had a checkup yesterday. They gave a vaccination yesterday. The doctor performed a biopsy yesterday. She gave an injection yesterday. He gave a transfusion yesterday. They applied a dressing yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রক্ত চাপ মাপলাম।', 'টিকা দান চলছে।', 'I did a checkup yesterday.', 'They are doing a biopsy now.', 'She does a dressing daily.'):
+            assert c.check(bad), bad
+        for good in ('স্বাস্থ্যকর্মী এলেন।', 'প্রসূতিসেবা পেলেন।', 'চক্ষুচিকিৎসা নিলাম।', 'জীবাণুমুক্ত করলাম।', 'স্বাস্থ্যকর্মীরা এলেন।', 'প্রসূতিসেবার মান ভালো।', 'স্বাস্থ্য পরীক্ষা করা হয়েছে।', 'চক্ষুচিকিৎসায় গেলাম।', 'হৃদস্পন্দন মাপলাম।', 'হৃদস্পন্দনের হার স্বাভাবিক।', 'মানসিকরোগ আছে।', 'মানসিক রোগ আছে।', 'স্বাস্থ্য ভালো।', 'কর্মী এলেন।', 'পরীক্ষা হলো।', 'চক্ষু ভালো।', 'জীবাণু আছে।', 'মুক্ত হলাম।', 'He had a checkup yesterday.', 'They gave a vaccination yesterday.', 'The doctor performed a biopsy yesterday.', 'She gave an injection yesterday.', 'He gave a transfusion yesterday.', 'They applied a dressing yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
