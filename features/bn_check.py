@@ -66845,6 +66845,64 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v58h,
                          _v58h + " " + _nx58h[0] +
                          " " + _nx58h[1] + " হয়।")
+    # --- round 58i small
+    # bn split joins জলচক্র, খাদ্যচক্র,
+    # জীবনচক্র, ঋতুচক্র, পানিচক্র
+    # (+inflected; অংশগুলো আলাদা ঠিক,
+    # খাদ্যচক্র/জীবনচক্র/ঋতুচক্র/পানিচক্র
+    # joined আগেই clean; জলচক্র joined
+    # FP fix bn_extra। en do a walk/trip/
+    # shower/bath/tour আগেই taught।)
+    # en do a ride/cruise/flight/stroll->take
+    _join58i = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("জল", "চক্র", "জলচক্র"),
+        ("জল", "চক্রের", "জলচক্রের"),
+        ("জল", "চক্রে", "জলচক্রে"),
+        ("খাদ্য", "চক্র", "খাদ্যচক্র"),
+        ("খাদ্য", "চক্রের", "খাদ্যচক্রের"),
+        ("জীবন", "চক্র", "জীবনচক্র"),
+        ("জীবন", "চক্রের", "জীবনচক্রের"),
+        ("ঋতু", "চক্র", "ঋতুচক্র"),
+        ("ঋতু", "চক্রের", "ঋতুচক্রের"),
+        ("পানি", "চক্র", "পানিচক্র"),
+        ("পানি", "চক্রের", "পানিচক্রের"),
+        )}
+    _verb58i = {
+        "ride": {"do": "take", "does": "takes",
+                 "did": "took", "doing": "taking"},
+        "cruise": {"do": "take", "does": "takes",
+                   "did": "took", "doing": "taking"},
+        "flight": {"do": "take", "does": "takes",
+                   "did": "took", "doing": "taking"},
+        "stroll": {"do": "take", "does": "takes",
+                   "did": "took", "doing": "taking"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58i = _join58i.get((_bnw[i-1], _bnw[i]))
+            if _j58i:
+                _st58i = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58i]
+                _flag46t(i-1, _j58i,
+                         _j58i + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58i + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58i = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58i) >= 2 and \
+                    _nx58i[0] in ("a", "an") and \
+                    _nx58i[1] in _verb58i and (
+                    len(_nx58i) <= 2 or
+                    _nx58i[2] in _keep55c):
+                _v58i = _verb58i[_nx58i[1]][_lw[i]]
+                _flag46t(i, _v58i,
+                         _v58i + " " + _nx58i[0] +
+                         " " + _nx58i[1] + " হয়।")
+
     return issues
 
 
