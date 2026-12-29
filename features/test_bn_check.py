@@ -42569,3 +42569,23 @@ def test_round58c_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58d_office_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('যুগ্ম সচিব এসেছেন।', 'মুখ্য সচিব এসেছেন।', 'হিসাব রক্ষক এসেছেন।', 'হিসাব রক্ষণ চলছে।', 'কর্ম দক্ষতা বেড়েছে।', 'মহা পরিদর্শক এসেছেন।', 'উপ বিভাগীয় প্রকৌশলী এসেছেন।', 'যুগ্ম সচিবের নাম জানি।', 'হিসাব রক্ষকের নাম জানি।', 'He did a roster yesterday.', 'He did a requisition yesterday.', 'He did an inventory yesterday.', 'He did an appraisal yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("যুগ্ম সচিব এসেছেন।")
+                for s in i.suggestions]
+        assert "যুগ্মসচিব" in sugs, sugs
+        doc = 'অফিস আদেশ: যুগ্ম সচিব ও মুখ্য সচিব উপস্থিত থাকবেন, হিসাব রক্ষক হিসাব রক্ষণ শেষ করবেন, কর্ম দক্ষতা বাড়াতে হবে, মহা পরিদর্শক আসবেন, উপ বিভাগীয় প্রকৌশলী রিপোর্ট দেবেন, যুগ্ম সচিবের অনুমোদন লাগবে, হিসাব রক্ষকের স্বাক্ষর লাগবে। He did a roster yesterday. He did a requisition yesterday. He did an inventory yesterday. He did an appraisal yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'অফিস আদেশ: যুগ্মসচিব ও মুখ্যসচিব উপস্থিত থাকবেন, হিসাবরক্ষক হিসাবরক্ষণ শেষ করবেন, কর্মদক্ষতা বাড়াতে হবে, মহাপরিদর্শক আসবেন, উপবিভাগীয় প্রকৌশলী রিপোর্ট দেবেন, যুগ্মসচিবের অনুমোদন লাগবে, হিসাবরক্ষকের স্বাক্ষর লাগবে। He prepared a roster yesterday. He submitted a requisition yesterday. He took an inventory yesterday. He conducted an appraisal yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a roster yesterday.', 'They are doing an appraisal now.', 'She does a requisition daily.', 'He did a memo yesterday.'):
+            assert c.check(bad), bad
+        for good in ('যুগ্মসচিব এসেছেন।', 'মুখ্যসচিব এসেছেন।', 'হিসাবরক্ষক এসেছেন।', 'হিসাবরক্ষণ চলছে।', 'কর্মদক্ষতা বেড়েছে।', 'মহাপরিদর্শক এসেছেন।', 'উপবিভাগীয় প্রকৌশলী এসেছেন।', 'যুগ্ম আছে।', 'মুখ্য আছে।', 'হিসাব আছে।', 'রক্ষক আছে।', 'কর্ম আছে।', 'দক্ষতা আছে।', 'পরিদর্শক আছে।', 'সরকারি কর্মচারী এসেছেন।', 'অফিস আদেশ জারি হয়েছে।', 'জেলা প্রশাসক এসেছেন।', 'তদন্ত কমিটি গঠন হয়েছে।', 'সরকারি ছুটি আছে।', 'He prepared a roster yesterday.', 'He submitted a requisition yesterday.', 'He took an inventory yesterday.', 'He conducted an appraisal yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

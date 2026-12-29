@@ -66488,6 +66488,85 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v58c,
                          _v58c + " " + _nx58c[0] +
                          " " + _nx58c[1] + " হয়।")
+
+    # --- round 58d office/govt cycle26
+    # bn split joins যুগ্মসচিব,
+    # মুখ্যসচিব, হিসাবরক্ষক,
+    # হিসাবরক্ষণ, কর্মদক্ষতা,
+    # মহাপরিদর্শক, উপবিভাগীয়
+    # (+inflected যুগ্মসচিবের/
+    # মুখ্যসচিবের/হিসাবরক্ষকের/
+    # কর্মদক্ষতার/মহাপরিদর্শকের;
+    # অংশগুলো আলাদা ঠিক, joined
+    # আগেই clean শুধু উপবিভাগীয়
+    # correct-joined FP ছিল বলে
+    # bn_extra fix। সরকারি কর্মচারী/
+    # অফিস আদেশ/জেলা প্রশাসক/তদন্ত
+    # কমিটি/সরকারি ছুটি আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি।)
+    # en do a roster->prepare,
+    # requisition->submit,
+    # inventory->take,
+    # appraisal->conduct
+    # (do a memo/circular/notice/
+    # transfer আগেই caught।)
+    _join58d = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("যুগ্ম", "সচিব", "যুগ্মসচিব"),
+        ("যুগ্ম", "সচিবের", "যুগ্মসচিবের"),
+        ("মুখ্য", "সচিব", "মুখ্যসচিব"),
+        ("মুখ্য", "সচিবের", "মুখ্যসচিবের"),
+        ("হিসাব", "রক্ষক", "হিসাবরক্ষক"),
+        ("হিসাব", "রক্ষকের", "হিসাবরক্ষকের"),
+        ("হিসাব", "রক্ষণ", "হিসাবরক্ষণ"),
+        ("কর্ম", "দক্ষতা", "কর্মদক্ষতা"),
+        ("কর্ম", "দক্ষতার", "কর্মদক্ষতার"),
+        ("মহা", "পরিদর্শক", "মহাপরিদর্শক"),
+        ("মহা", "পরিদর্শকের", "মহাপরিদর্শকের"),
+        ("উপ", "বিভাগীয়", "উপবিভাগীয়"),
+        )}
+    _verb58d = {
+        "roster": {"do": "prepare",
+                   "does": "prepares",
+                   "did": "prepared",
+                   "doing": "preparing"},
+        "requisition": {"do": "submit",
+                        "does": "submits",
+                        "did": "submitted",
+                        "doing": "submitting"},
+        "inventory": {"do": "take",
+                      "does": "takes",
+                      "did": "took",
+                      "doing": "taking"},
+        "appraisal": {"do": "conduct",
+                      "does": "conducts",
+                      "did": "conducted",
+                      "doing": "conducting"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58d = _join58d.get((_bnw[i-1], _bnw[i]))
+            if _j58d:
+                _st58d = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58d]
+                _flag46t(i-1, _j58d,
+                         _j58d + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58d + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58d = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58d) >= 2 and \
+                    _nx58d[0] in ("a", "an") and \
+                    _nx58d[1] in _verb58d and (
+                    len(_nx58d) <= 2 or
+                    _nx58d[2] in _keep55c):
+                _v58d = _verb58d[_nx58d[1]][_lw[i]]
+                _flag46t(i, _v58d,
+                         _v58d + " " + _nx58d[0] +
+                         " " + _nx58d[1] + " হয়।")
     return issues
 
 
