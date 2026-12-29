@@ -42346,3 +42346,25 @@ def test_round57r_newspaper_media_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+
+def test_round57s_small():
+    c = get_checker()
+    try:
+        for bad in ('মৌ চাক আছে।', 'নাক ফুল আছে।', 'কান ফুল আছে।', 'হাত বালা আছে।', 'He does a shrug daily.', 'She did a wink yesterday.', 'They are doing a shrug now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মৌ চাক আছে।")
+                for s in i.suggestions]
+        assert "মৌচাক" in sugs, sugs
+        doc = 'গাছে মৌ চাক আছে, মৌ চাকে মধু জমেছে। মেয়েটির নাক ফুল ও কান ফুল ঝলমল করে, হাতে হাত বালা পরেছে। অতিথি ঘর পরিষ্কার রাখুন। He does a shrug daily. She did a wink yesterday. They are doing a wink now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গাছে মৌচাক আছে, মৌচাকে মধু জমেছে। মেয়েটির নাকফুল ও কানফুল ঝলমল করে, হাতে হাতবালা পরেছে। অতিথিঘরে অতিথি আছেন। He gives a shrug daily. She gave a wink yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মৌ চাকে মধু আছে।', 'I did a shrug yesterday.', 'He does a wink daily.', 'They are doing a wink now.'):
+            assert c.check(bad), bad
+        for good in ('মৌচাক আছে।', 'মৌচাকে মধু আছে।', 'নাকফুল আছে।', 'কানফুল আছে।', 'হাতবালা আছে।', 'অতিথিঘর আছে।', 'অতিথিঘরে যান।', 'অতিথি ঘরে যান।', 'মৌ আছে।', 'চাক আছে।', 'নাক আছে।', 'কান আছে।', 'ফুল আছে।', 'হাত আছে।', 'বালা আছে।', 'নাক ফুলে উঠেছে।', 'কান ফুলে উঠেছে।', 'রান্নাঘর আছে।', 'He gives a shrug daily.', 'She gave a wink yesterday.', 'The shrug is ready.', 'The wink is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

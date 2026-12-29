@@ -65815,6 +65815,59 @@ def _teaching_23z_issues(text, tokens):
                          " " + _nx57r[1] + " হয়।")
 
 
+    # --- round 57s small.
+    # bn split joins মৌচাক, নাকফুল, কানফুল,
+    # হাতবালা (+inflected, joined forms
+    # bn_extra; অংশগুলো আলাদা ঠিক; নাক/কান
+    # ফুলে উঠেছে শুদ্ধ বলে ফুলে pair শেখানো
+    # হয়নি; রান্নাঘর/শোবারঘর/বসারঘর/খাবারঘর/
+    # স্নানঘর/গুদামঘর আগেই caught). Correct
+    # অতিথিঘর/অতিথিঘরে ভুল flag হতো —
+    # bn_extra-তে যোগ করে ঠিক (অতিথি ঘরে
+    # আলাদাও শুদ্ধ বলে join শেখানো হয়নি).
+    # en do a shrug/wink->give.
+    _join57s = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মৌ", "চাক", "মৌচাক"),
+        ("মৌ", "চাকে", "মৌচাকে"),
+        ("নাক", "ফুল", "নাকফুল"),
+        ("কান", "ফুল", "কানফুল"),
+        ("হাত", "বালা", "হাতবালা"),
+        )}
+    _verb57s = {
+        "shrug": {"do": "give",
+                  "does": "gives", "did": "gave",
+                  "doing": "giving"},
+        "wink": {"do": "give",
+                 "does": "gives", "did": "gave",
+                 "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57s = _join57s.get((_bnw[i-1], _bnw[i]))
+            if _j57s:
+                _st57s = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57s]
+                _flag46t(i-1, _j57s,
+                         _j57s + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57s + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57s = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57s) >= 2 and \
+                    _nx57s[0] in ("a", "an") and \
+                    _nx57s[1] in _verb57s and (
+                    len(_nx57s) <= 2 or
+                    _nx57s[2] in _keep55c):
+                _v57s = _verb57s[_nx57s[1]][_lw[i]]
+                _flag46t(i, _v57s,
+                         _v57s + " " + _nx57s[0] +
+                         " " + _nx57s[1] + " হয়।")
+
+
     return issues
 
 
