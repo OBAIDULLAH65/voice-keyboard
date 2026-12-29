@@ -42217,3 +42217,24 @@ def test_round57l_factory_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round57m_small():
+    c = get_checker()
+    try:
+        for bad in ('কাঠ বিড়ালি আছে।', 'জল হস্তী আছে।', 'সিংহ আসন আছে।', 'গণ ভবন আছে।', 'বঙ্গ ভবন আছে।', 'He does a yawn daily.', 'She did a cough yesterday.', 'They are doing a yawn now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কাঠ বিড়ালি আছে।")
+                for s in i.suggestions]
+        assert "কাঠবিড়ালি" in sugs, sugs
+        doc = 'বাগানে কাঠ বিড়ালির লেজ দেখা গেল। নদীতে জল হস্তীর মুখ ভেসে উঠল। রাজা সিংহ আসনে বসলেন। গণ ভবনে ও বঙ্গ ভবনে সভা হবে। কাঠ বিড়ালি ও জল হস্তী দেখতে ভিড় হলো। He does a yawn daily. She did a cough yesterday. They are doing a yawn now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বাগানে কাঠবিড়ালির লেজ দেখা গেল। নদীতে জলহস্তীর মুখ ভেসে উঠল। রাজা সিংহাসনে বসলেন। গণভবনে ও বঙ্গভবনে সভা হবে। কাঠবিড়ালি ও জলহস্তী দেখতে ভিড় হলো। He gives a yawn daily. She gave a cough yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কাঠ বিড়ালির লেজ লম্বা।', 'জল হস্তীর মুখ বড়।', 'সিংহ আসনে বসুন।', 'গণ ভবনে যান।', 'বঙ্গ ভবনে যান।', 'I did a yawn yesterday.', 'He does a cough monthly.'):
+            assert c.check(bad), bad
+        for good in ('কাঠবিড়ালি আছে।', 'জলহস্তী আছে।', 'সিংহাসন আছে।', 'গণভবন আছে।', 'বঙ্গভবন আছে।', 'কাঠ আছে।', 'বিড়ালি আছে।', 'জল আছে।', 'হস্তী আছে।', 'সিংহ আছে।', 'আসন আছে।', 'ভবন আছে।', 'গণ আছে।', 'বঙ্গ আছে।', 'সংসদ ভবন আছে।', 'He gives a yawn daily.', 'She gave a cough yesterday.', 'The yawn notice is ready.', 'The cough notice is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
