@@ -42489,3 +42489,23 @@ def test_round57y_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57z_personal_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('জন্ম বার্ষিকী আজ।', 'মৃত্যু বার্ষিকী আজ।', 'নব বর্ষ এলো।', 'নব বর্ষে শুভেচ্ছা।', 'নব বর্ষের শুভেচ্ছা।', 'জন্ম বার্ষিকীতে গেলাম।', 'মৃত্যু বার্ষিকীতে গেলাম।', 'নিমন্ত্রণ পত্রে লিখলাম।', 'She did a surprise yesterday.', 'He did a gift yesterday.', 'She did a chat yesterday.', 'He did a selfie yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জন্ম বার্ষিকী আজ।")
+                for s in i.suggestions]
+        assert "জন্মবার্ষিকী" in sugs, sugs
+        doc = 'প্রিয় বন্ধু, জন্ম বার্ষিকী আজ, মৃত্যু বার্ষিকী কাল, নব বর্ষ এলো। নব বর্ষে শুভেচ্ছা জানাই, নব বর্ষের শুভেচ্ছা রইল। জন্ম বার্ষিকীতে গেলাম, মৃত্যু বার্ষিকীতে গেলাম, নিমন্ত্রণ পত্রে লিখলাম। She did a surprise yesterday. He did a gift yesterday. She did a chat yesterday. He did a selfie yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রিয় বন্ধু, জন্মবার্ষিকী আজ, মৃত্যুবার্ষিকী কাল, নববর্ষ এলো। নববর্ষে শুভেচ্ছা জানাই, নববর্ষের শুভেচ্ছা রইল। জন্মবার্ষিকীতে গেলাম, মৃত্যুবার্ষিকীতে গেলাম, নিমন্ত্রণপত্রে লিখলাম। She gave a surprise yesterday. He gave a gift yesterday. She had a chat yesterday. He took a selfie yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('দাওয়াত পত্র পাঠালাম।', 'জন্ম দিন আজ।', 'I did a surprise yesterday.', 'They are doing a selfie now.', 'She does a chat daily.'):
+            assert c.check(bad), bad
+        for good in ('জন্মবার্ষিকী আজ।', 'মৃত্যুবার্ষিকী আজ।', 'নববর্ষ এলো।', 'নববর্ষে শুভেচ্ছা।', 'নববর্ষের শুভেচ্ছা।', 'জন্মবার্ষিকীতে গেলাম।', 'মৃত্যুবার্ষিকীতে গেলাম।', 'নিমন্ত্রণপত্রে লিখলাম।', 'শুভেচ্ছাপত্রে লিখলাম।', 'শুভ জন্মদিন তোমাকে।', 'ঈদ মোবারক তোমাকে।', 'দাওয়াতপত্র পাঠালাম।', 'জন্মদিন আজ।', 'জন্ম আছে।', 'বার্ষিকী আছে।', 'মৃত্যু আছে।', 'নব দিগন্ত।', 'She gave a surprise yesterday.', 'He gave a gift yesterday.', 'She had a chat yesterday.', 'He took a selfie yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

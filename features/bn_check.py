@@ -66225,6 +66225,73 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v57y,
                          _v57y + " " + _nx57y[0] +
                          " " + _nx57y[1] + " হয়।")
+
+    # --- round 57z personal cycle25 big-writing.
+    # bn split joins জন্মবার্ষিকী,
+    # মৃত্যুবার্ষিকী, নববর্ষ (+inflected;
+    # অংশগুলো আলাদা ঠিক) + নিমন্ত্রণ পত্রে
+    # missed join; শুভেচ্ছাপত্রে/নিমন্ত্রণপত্রে
+    # correct joined ভুল flag হতো বলে
+    # bn_extra fix। দাওয়াতপত্র/শুভেচ্ছাপত্র/
+    # নিমন্ত্রণপত্র/জন্মদিন/বিবাহবার্ষিকী/
+    # চিঠিপত্র/প্রিয়জন/আপনজন join ও en
+    # do a hug/kiss/toast/photo/wish/
+    # greeting আগেই taught; শুভ জন্মদিন/
+    # ঈদ মোবারক আলাদাই শুদ্ধ।
+    # en do a surprise/gift->give,
+    # chat->have, selfie->take.
+    _join57z = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("জন্ম", "বার্ষিকী", "জন্মবার্ষিকী"),
+        ("জন্ম", "বার্ষিকীতে", "জন্মবার্ষিকীতে"),
+        ("মৃত্যু", "বার্ষিকী", "মৃত্যুবার্ষিকী"),
+        ("মৃত্যু", "বার্ষিকীতে", "মৃত্যুবার্ষিকীতে"),
+        ("নব", "বর্ষ", "নববর্ষ"),
+        ("নব", "বর্ষে", "নববর্ষে"),
+        ("নব", "বর্ষের", "নববর্ষের"),
+        ("নিমন্ত্রণ", "পত্রে", "নিমন্ত্রণপত্রে"),
+        )}
+    _verb57z = {
+        "surprise": {"do": "give",
+                     "does": "gives",
+                     "did": "gave",
+                     "doing": "giving"},
+        "gift": {"do": "give",
+                 "does": "gives",
+                 "did": "gave",
+                 "doing": "giving"},
+        "chat": {"do": "have",
+                 "does": "has", "did": "had",
+                 "doing": "having"},
+        "selfie": {"do": "take",
+                   "does": "takes",
+                   "did": "took",
+                   "doing": "taking"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57z = _join57z.get((_bnw[i-1], _bnw[i]))
+            if _j57z:
+                _st57z = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57z]
+                _flag46t(i-1, _j57z,
+                         _j57z + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57z + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57z = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57z) >= 2 and \
+                    _nx57z[0] in ("a", "an") and \
+                    _nx57z[1] in _verb57z and (
+                    len(_nx57z) <= 2 or
+                    _nx57z[2] in _keep55c):
+                _v57z = _verb57z[_nx57z[1]][_lw[i]]
+                _flag46t(i, _v57z,
+                         _v57z + " " + _nx57z[0] +
+                         " " + _nx57z[1] + " হয়।")
     return issues
 
 
