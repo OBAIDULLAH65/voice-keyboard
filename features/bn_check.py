@@ -66023,6 +66023,62 @@ def _teaching_23z_issues(text, tokens):
                          " " + _nx57v[1] + " হয়।")
 
 
+    # --- round 57w small.
+    # bn split joins টেবিলঘড়ি, অ্যালার্মঘড়ি,
+    # বালুঘড়ি, সৌরঘড়ি (+ঘড়িতে/ঘড়ির;
+    # অংশগুলো আলাদা ঠিক; joined base আগে
+    # ভুল flag হতো বলে bn_extra fix)।
+    # আগরবাতি/ধূপকাঠি/মোমবাতি/ফুলদানি/
+    # হাতঘড়ি/দেয়ালঘড়ি/পকেটঘড়ি join ও
+    # en do a bow/gasp আগেই taught।
+    # en do a shiver/shudder->give.
+    _join57w = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("টেবিল", "ঘড়ি", "টেবিলঘড়ি"),
+        ("টেবিল", "ঘড়িতে", "টেবিলঘড়িতে"),
+        ("টেবিল", "ঘড়ির", "টেবিলঘড়ির"),
+        ("অ্যালার্ম", "ঘড়ি", "অ্যালার্মঘড়ি"),
+        ("অ্যালার্ম", "ঘড়িতে", "অ্যালার্মঘড়িতে"),
+        ("অ্যালার্ম", "ঘড়ির", "অ্যালার্মঘড়ির"),
+        ("বালু", "ঘড়ি", "বালুঘড়ি"),
+        ("বালু", "ঘড়িতে", "বালুঘড়িতে"),
+        ("বালু", "ঘড়ির", "বালুঘড়ির"),
+        ("সৌর", "ঘড়ি", "সৌরঘড়ি"),
+        ("সৌর", "ঘড়িতে", "সৌরঘড়িতে"),
+        ("সৌর", "ঘড়ির", "সৌরঘড়ির"),
+        )}
+    _verb57w = {
+        "shiver": {"do": "give",
+                   "does": "gives", "did": "gave",
+                   "doing": "giving"},
+        "shudder": {"do": "give",
+                    "does": "gives", "did": "gave",
+                    "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57w = _join57w.get((_bnw[i-1], _bnw[i]))
+            if _j57w:
+                _st57w = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57w]
+                _flag46t(i-1, _j57w,
+                         _j57w + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57w + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57w = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57w) >= 2 and \
+                    _nx57w[0] in ("a", "an") and \
+                    _nx57w[1] in _verb57w and (
+                    len(_nx57w) <= 2 or
+                    _nx57w[2] in _keep55c):
+                _v57w = _verb57w[_nx57w[1]][_lw[i]]
+                _flag46t(i, _v57w,
+                         _v57w + " " + _nx57w[0] +
+                         " " + _nx57w[1] + " হয়।")
     return issues
 
 
@@ -66224,6 +66280,7 @@ def _teaching_24e_issues(text, tokens):
                 severity="warning",
                 explanation="শত শত-এর পরে একবচন বসে "
                             "(শত শত কর্মী)।"))
+
     return issues
 
 def _load_extra(name: str) -> set[str]:

@@ -42429,3 +42429,23 @@ def test_round57v_legal_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57w_small():
+    c = get_checker()
+    try:
+        for bad in ('টেবিল ঘড়ি রাখলাম।', 'অ্যালার্ম ঘড়ি বাজল।', 'বালু ঘড়ি রাখলাম।', 'সৌর ঘড়ি রাখলাম।', 'টেবিল ঘড়িতে সময় দেখলাম।', 'She did a shiver yesterday.', 'He does a shudder daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("টেবিল ঘড়ি রাখলাম।")
+                for s in i.suggestions]
+        assert "টেবিলঘড়ি" in sugs, sugs
+        doc = 'টেবিল ঘড়ি রাখলাম, অ্যালার্ম ঘড়ি বাজল, বালু ঘড়ি উল্টালাম, সৌর ঘড়ি দেখলাম। টেবিল ঘড়িতে সময়, অ্যালার্ম ঘড়ির শব্দ, বালু ঘড়িতে বালু, সৌর ঘড়ির ছায়া। She did a shiver yesterday. He does a shudder daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'টেবিলঘড়ি রাখলাম, অ্যালার্মঘড়ি বাজল, বালুঘড়ি উল্টালাম, সৌরঘড়ি দেখলাম। টেবিলঘড়িতে সময়, অ্যালার্মঘড়ির শব্দ, বালুঘড়িতে বালু, সৌরঘড়ির ছায়া। She gave a shiver yesterday. He gives a shudder daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হাত ঘড়ি পরলাম।', 'দেয়াল ঘড়ি টাঙালাম।', 'I did a shiver yesterday.', 'They are doing a shudder now.'):
+            assert c.check(bad), bad
+        for good in ('টেবিলঘড়ি রাখলাম।', 'অ্যালার্মঘড়ি বাজল।', 'বালুঘড়ি রাখলাম।', 'সৌরঘড়ি রাখলাম।', 'টেবিলঘড়িতে সময়।', 'অ্যালার্মঘড়ির শব্দ।', 'বালুঘড়িতে বালু।', 'সৌরঘড়ির ছায়া।', 'হাতঘড়ি পরলাম।', 'দেয়ালঘড়ি টাঙালাম।', 'পকেটঘড়ি রাখলাম।', 'টেবিল আছে।', 'অ্যালার্ম বাজল।', 'বালু আছে।', 'ঘড়ি বাজছে।', 'She gave a shiver yesterday.', 'He gives a shudder daily.', 'The shiver is gone.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
