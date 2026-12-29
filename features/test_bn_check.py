@@ -42368,3 +42368,24 @@ def test_round57s_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round57t_book_literature_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('He does a preface today.', 'She did a foreword yesterday.', 'They are doing a prologue now.', 'He does an epilogue today.', 'She did a memoir yesterday.', 'They are doing a dialogue now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("He does a preface today.")
+                for s in i.suggestions]
+        assert "writes" in sugs, sugs
+        doc = 'গ্রন্থসমালোচনায় বইটির প্রশংসা হয়েছে, সাহিত্যসমালোচনায় লেখকের শৈলী আলোচিত। ভ্রমণকাহিনিতে পাহাড়ের বর্ণনা আছে, রম্যরচনাতে হাসি ফুটেছে, স্মৃতিকথাতে শৈশব ফিরে এসেছে, গোয়েন্দাগল্পতে রহস্য জমেছে। He does a preface today. She did a foreword yesterday. They are doing a prologue now. He does an epilogue today. She did a memoir yesterday.'
+        assert len(c.check(doc)) >= 5, c.check(doc)
+        good_doc = 'গ্রন্থসমালোচনায় বইটির প্রশংসা হয়েছে, সাহিত্যসমালোচনায় লেখকের শৈলী আলোচিত। ভ্রমণকাহিনিতে পাহাড়ের বর্ণনা আছে, রম্যরচনাতে হাসি ফুটেছে, স্মৃতিকথাতে শৈশব ফিরে এসেছে, গোয়েন্দাগল্পতে রহস্য জমেছে। He writes a preface today. She wrote a foreword yesterday. They write a prologue now. He writes an epilogue today. She wrote a memoir yesterday. They write a dialogue now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a dialogue yesterday.', 'He does a memoir daily.', 'They are doing an epilogue now.', 'She did a prologue yesterday.'):
+            assert c.check(bad), bad
+        for good in ('গ্রন্থসমালোচনায় কথা বলা হয়েছে।', 'সাহিত্যসমালোচনায় কথা বলা হয়েছে।', 'ভ্রমণকাহিনিতে কথা বলা হয়েছে।', 'রম্যরচনাতে কথা বলা হয়েছে।', 'স্মৃতিকথাতে কথা বলা হয়েছে।', 'গোয়েন্দাগল্পতে কথা বলা হয়েছে।', 'গ্রন্থ সমালোচনা আছে।', 'স্মৃতি কথা আছে।', 'ভ্রমণ কাহিনি আছে।', 'কবি কণ্ঠ ছেড়ে গান গাইলেন।', 'He writes a preface today.', 'She wrote a memoir yesterday.', 'The preface is ready.', 'The epilogue is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

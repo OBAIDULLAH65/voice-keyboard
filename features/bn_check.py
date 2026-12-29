@@ -65868,6 +65868,41 @@ def _teaching_23z_issues(text, tokens):
                          " " + _nx57s[1] + " হয়।")
 
 
+    # --- round 57t book/literature cycle25.
+    # bn correct inflected forms
+    # গ্রন্থসমালোচনায়, সাহিত্যসমালোচনায়,
+    # ভ্রমণকাহিনিতে, রম্যরচনাতে, স্মৃতিকথাতে,
+    # গোয়েন্দাগল্পতে ভুল flag হতো — bn_extra-তে
+    # যোগ করে ঠিক (সাহিত্য join অনেক আগেই
+    # taught; গ্রন্থ সমালোচনা/স্মৃতি কথা/ভ্রমণ
+    # কাহিনি আলাদাও শুদ্ধ বলে join শেখানো
+    # হয়নি; কবি কণ্ঠ ছেড়ে শুদ্ধ বলে কবিকণ্ঠ
+    # join-ও নয়). en do a
+    # preface/foreword/prologue/epilogue/
+    # memoir/dialogue->write.
+    _verb57t = {
+        w: {"do": "write", "does": "writes",
+            "did": "wrote", "doing": "writing"}
+        for w in ("preface", "foreword",
+                  "prologue", "epilogue",
+                  "memoir", "dialogue")
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57t = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57t) >= 2 and \
+                    _nx57t[0] in ("a", "an") and \
+                    _nx57t[1] in _verb57t and (
+                    len(_nx57t) <= 2 or
+                    _nx57t[2] in _keep55c):
+                _v57t = _verb57t[_nx57t[1]][_lw[i]]
+                _flag46t(i, _v57t,
+                         _v57t + " " + _nx57t[0] +
+                         " " + _nx57t[1] + " হয়।")
+
+
     return issues
 
 
