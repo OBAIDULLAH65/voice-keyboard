@@ -42629,3 +42629,23 @@ def test_round58f_factory_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58g_small():
+    c = get_checker()
+    try:
+        for bad in ('রজনী গন্ধা আছে।', 'হাসনা হেনা আছে।', 'রাধা চূড়া আছে।', 'কৃষ্ণ চূড়া আছে।', 'সূর্য মুখী আছে।', 'He did a duty yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রজনী গন্ধা আছে।")
+                for s in i.suggestions]
+        assert "রজনীগন্ধা" in sugs, sugs
+        doc = 'বাগানে রজনী গন্ধা আছে, হাসনা হেনা আছে, রাধা চূড়া আছে, কৃষ্ণ চূড়া আছে, সূর্য মুখী আছে, রজনী গন্ধায় গন্ধ আছে, কৃষ্ণ চূড়ার ফুল লাল। He did a duty yesterday. He did a threat yesterday. He did a guess yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বাগানে রজনীগন্ধা আছে, হাসনাহেনা আছে, রাধাচূড়া আছে, কৃষ্ণচূড়া আছে, সূর্যমুখী আছে, রজনীগন্ধায় গন্ধ আছে, কৃষ্ণচূড়ার ফুল লাল, ঝুমকোলতা আছে, গাঁদাফুল আছে, গোলাপ ফুল আছে, কাঁচা মরিচ আছে। He performed a duty yesterday. He made a threat yesterday. He made a guess yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a claim yesterday.', 'They are doing a proposal now.', 'She does a recommendation daily.', 'He did a measurement yesterday.'):
+            assert c.check(bad), bad
+        for good in ('রজনীগন্ধা আছে।', 'হাসনাহেনা আছে।', 'রাধাচূড়া আছে।', 'কৃষ্ণচূড়া আছে।', 'সূর্যমুখী আছে।', 'সূর্যমুখীর ফুল বড়।', 'ঝুমকোলতা আছে।', 'গাঁদাফুল আছে।', 'রজনী আছে।', 'কৃষ্ণ আছে।', 'চূড়া আছে।', 'সূর্য আছে।', 'গোলাপ ফুল আছে।', 'জবা ফুল আছে।', 'কাঁচা মরিচ আছে।', 'কাঁঠাল গাছ আছে।', 'He performed a duty yesterday.', 'He made a claim yesterday.', 'He took a measurement yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

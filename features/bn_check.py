@@ -66685,6 +66685,94 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v58f,
                          _v58f + " " + _nx58f[0] +
                          " " + _nx58f[1] + " হয়।")
+
+    # --- round 58g small
+    # bn split joins রজনীগন্ধা,
+    # হাসনাহেনা, রাধাচূড়া, কৃষ্ণচূড়া,
+    # সূর্যমুখী (+inflected; অংশগুলো
+    # আলাদা ঠিক যেখানে শুদ্ধ, joined
+    # আগেই clean। গোলাপ ফুল/জবা ফুল/
+    # কাঁচা মরিচ/কাঁঠাল গাছ আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি;
+    # ঝুমকোলতা/গাঁদাফুল correct joined
+    # word ভুল flag হতো বলে bn_extra
+    # FP fix।)
+    # en do a duty->perform,
+    # threat/claim/demand/proposal/
+    # recommendation/guess->make,
+    # measurement->take
+    _join58g = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("রজনী", "গন্ধা", "রজনীগন্ধা"),
+        ("রজনী", "গন্ধায়", "রজনীগন্ধায়"),
+        ("রজনী", "গন্ধার", "রজনীগন্ধার"),
+        ("হাসনা", "হেনা", "হাসনাহেনা"),
+        ("হাসনা", "হেনায়", "হাসনাহেনায়"),
+        ("হাসনা", "হেনার", "হাসনাহেনার"),
+        ("রাধা", "চূড়া", "রাধাচূড়া"),
+        ("রাধা", "চূড়ায়", "রাধাচূড়ায়"),
+        ("রাধা", "চূড়ার", "রাধাচূড়ার"),
+        ("কৃষ্ণ", "চূড়া", "কৃষ্ণচূড়া"),
+        ("কৃষ্ণ", "চূড়ায়", "কৃষ্ণচূড়ায়"),
+        ("কৃষ্ণ", "চূড়ার", "কৃষ্ণচূড়ার"),
+        ("সূর্য", "মুখী", "সূর্যমুখী"),
+        ("সূর্য", "মুখীতে", "সূর্যমুখীতে"),
+        ("সূর্য", "মুখীর", "সূর্যমুখীর"),
+        )}
+    _verb58g = {
+        "duty": {"do": "perform",
+                 "does": "performs",
+                 "did": "performed",
+                 "doing": "performing"},
+        "threat": {"do": "make", "does": "makes",
+                   "did": "made",
+                   "doing": "making"},
+        "claim": {"do": "make", "does": "makes",
+                  "did": "made",
+                  "doing": "making"},
+        "demand": {"do": "make", "does": "makes",
+                   "did": "made",
+                   "doing": "making"},
+        "proposal": {"do": "make",
+                     "does": "makes",
+                     "did": "made",
+                     "doing": "making"},
+        "recommendation": {"do": "make",
+                           "does": "makes",
+                           "did": "made",
+                           "doing": "making"},
+        "guess": {"do": "make", "does": "makes",
+                  "did": "made",
+                  "doing": "making"},
+        "measurement": {"do": "take",
+                        "does": "takes",
+                        "did": "took",
+                        "doing": "taking"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58g = _join58g.get((_bnw[i-1], _bnw[i]))
+            if _j58g:
+                _st58g = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58g]
+                _flag46t(i-1, _j58g,
+                         _j58g + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58g + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58g = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58g) >= 2 and \
+                    _nx58g[0] in ("a", "an") and \
+                    _nx58g[1] in _verb58g and (
+                    len(_nx58g) <= 2 or
+                    _nx58g[2] in _keep55c):
+                _v58g = _verb58g[_nx58g[1]][_lw[i]]
+                _flag46t(i, _v58g,
+                         _v58g + " " + _nx58g[0] +
+                         " " + _nx58g[1] + " হয়।")
     return issues
 
 
