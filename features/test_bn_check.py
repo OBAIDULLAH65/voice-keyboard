@@ -42509,3 +42509,23 @@ def test_round57z_personal_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58a_small():
+    c = get_checker()
+    try:
+        for bad in ('গরুর গাড়ি চলছে।', 'ঘোড়া গাড়ি চলছে।', 'বাঁশ বাগান আছে।', 'খেজুর গাছ আছে।', 'পানি সম্পদ আছে।', 'গরুর গাড়িতে উঠলাম।', 'ঘোড়া গাড়িতে উঠলাম।', 'বাঁশ বাগানে গেলাম।', 'খেজুর গাছে উঠলাম।', 'পানি সম্পদের কথা।', 'He did a sin yesterday.', 'She did a murder yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("গরুর গাড়ি চলছে।")
+                for s in i.suggestions]
+        assert "গরুরগাড়ি" in sugs, sugs
+        doc = 'গরুর গাড়ি চলছে, ঘোড়া গাড়ি চলছে, বাঁশ বাগান আছে, খেজুর গাছ আছে, পানি সম্পদ আছে। গরুর গাড়িতে উঠলাম, ঘোড়া গাড়িতে উঠলাম, বাঁশ বাগানে গেলাম, খেজুর গাছে উঠলাম, পানি সম্পদের কথা বললাম। He did a sin yesterday. She did a murder yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গরুরগাড়ি চলছে, ঘোড়াগাড়ি চলছে, বাঁশবাগান আছে, খেজুরগাছ আছে, পানিসম্পদ আছে। গরুরগাড়িতে উঠলাম, ঘোড়াগাড়িতে উঠলাম, বাঁশবাগানে গেলাম, খেজুরগাছে উঠলাম, পানিসম্পদের কথা বললাম। He committed a sin yesterday. She committed a murder yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('আম গাছ আছে।', 'I did a sin yesterday.', 'They are doing a murder now.', 'She does a sin daily.', 'He did a crime yesterday.'):
+            assert c.check(bad), bad
+        for good in ('গরুরগাড়ি চলছে।', 'ঘোড়াগাড়ি চলছে।', 'বাঁশবাগান আছে।', 'খেজুরগাছ আছে।', 'পানিসম্পদ আছে।', 'গরুরগাড়িতে উঠলাম।', 'ঘোড়াগাড়িতে উঠলাম।', 'বাঁশবাগানে গেলাম।', 'খেজুরগাছে উঠলাম।', 'পানিসম্পদের কথা।', 'গরু আছে।', 'গাড়ি আছে।', 'ঘোড়া আছে।', 'বাঁশ আছে।', 'বাগান আছে।', 'খেজুর আছে।', 'গাছ আছে।', 'পানি আছে।', 'সম্পদ আছে।', 'He committed a sin yesterday.', 'She committed a murder yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
