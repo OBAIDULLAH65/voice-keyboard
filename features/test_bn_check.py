@@ -42649,3 +42649,23 @@ def test_round58g_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58h_business_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('পাওনা দার আছে।', 'দেনা দার আছে।', 'অংশী দার আছে।', 'রপ্তানি কারক আছে।', 'উৎপাদন কারী আছে।', 'He did a transaction yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পাওনা দার আছে।")
+                for s in i.suggestions]
+        assert "পাওনাদার" in sugs, sugs
+        doc = 'ব্যবসায় পাওনা দার আছে, দেনা দার আছে, অংশী দার আছে, রপ্তানি কারক আছে, উৎপাদন কারী আছে, পাওনা দারকে টাকা দিলাম, অংশী দারের টাকা আছে। He did a transaction yesterday. He did an investment yesterday. He did a campaign yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ব্যবসায় পাওনাদার আছে, দেনাদার আছে, অংশীদার আছে, রপ্তানিকারক আছে, উৎপাদনকারী আছে, পাওনাদারকে টাকা দিলাম, অংশীদারের টাকা আছে, লাভক্ষতি আছে, লেনদেন হয়, মূলধন আছে, আমদানি রপ্তানি হয়, ব্যাংক হিসাব আছে। He made a transaction yesterday. He made an investment yesterday. He ran a campaign yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a partnership yesterday.', 'They are doing a campaign now.', 'She does an investment daily.', 'He did a transaction yesterday.'):
+            assert c.check(bad), bad
+        for good in ('পাওনাদার আছে।', 'দেনাদার আছে।', 'অংশীদার আছে।', 'রপ্তানিকারক আছে।', 'উৎপাদনকারী আছে।', 'পাওনাদারকে টাকা দিলাম।', 'অংশীদারের টাকা আছে।', 'পাওনা আছে।', 'দেনা আছে।', 'রপ্তানি হয়।', 'উৎপাদন হয়।', 'লাভক্ষতি আছে।', 'লেনদেন হয়।', 'আমদানি রপ্তানি হয়।', 'ব্যাংক হিসাব আছে।', 'He made a transaction yesterday.', 'He ran a campaign yesterday.', 'He formed a partnership yesterday.', 'He made an investment yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
