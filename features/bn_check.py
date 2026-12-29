@@ -66079,6 +66079,86 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v57w,
                          _v57w + " " + _nx57w[0] +
                          " " + _nx57w[1] + " হয়।")
+
+    # --- round 57x medical cycle25.
+    # bn split joins স্বাস্থ্যকর্মী,
+    # প্রসূতিসেবা, চক্ষুচিকিৎসা,
+    # জীবাণুমুক্ত (+inflected; অংশগুলো
+    # আলাদা ঠিক) + হৃদস্পন্দন/মানসিকরোগ
+    # correct-FP fixes (bn_extra; হৃদ
+    # আলাদা ঠিক নয় ও মানসিক রোগ/স্বাস্থ্য
+    # পরীক্ষা আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি)।
+    # রক্তচাপ/হৃদরোগ/রোগনির্ণয়/জীবাণুনাশক/
+    # টিকাদান/স্বাস্থ্যসেবা/দন্তচিকিৎসা/
+    # অস্ত্রোপচার/স্বাস্থ্যকেন্দ্র/ওষুধপত্র
+    # join ও en do a diagnosis/prescription
+    # আগেই taught।
+    # en do a checkup->have, vaccination/
+    # injection/transfusion->give,
+    # biopsy->perform, dressing->apply.
+    _join57x = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("স্বাস্থ্য", "কর্মী", "স্বাস্থ্যকর্মী"),
+        ("স্বাস্থ্য", "কর্মীরা", "স্বাস্থ্যকর্মীরা"),
+        ("স্বাস্থ্য", "কর্মীদের", "স্বাস্থ্যকর্মীদের"),
+        ("প্রসূতি", "সেবা", "প্রসূতিসেবা"),
+        ("প্রসূতি", "সেবায়", "প্রসূতিসেবায়"),
+        ("প্রসূতি", "সেবার", "প্রসূতিসেবার"),
+        ("চক্ষু", "চিকিৎসা", "চক্ষুচিকিৎসা"),
+        ("চক্ষু", "চিকিৎসায়", "চক্ষুচিকিৎসায়"),
+        ("চক্ষু", "চিকিৎসার", "চক্ষুচিকিৎসার"),
+        ("জীবাণু", "মুক্ত", "জীবাণুমুক্ত"),
+        )}
+    _verb57x = {
+        "checkup": {"do": "have",
+                    "does": "has", "did": "had",
+                    "doing": "having"},
+        "vaccination": {"do": "give",
+                        "does": "gives",
+                        "did": "gave",
+                        "doing": "giving"},
+        "biopsy": {"do": "perform",
+                   "does": "performs",
+                   "did": "performed",
+                   "doing": "performing"},
+        "injection": {"do": "give",
+                      "does": "gives",
+                      "did": "gave",
+                      "doing": "giving"},
+        "transfusion": {"do": "give",
+                        "does": "gives",
+                        "did": "gave",
+                        "doing": "giving"},
+        "dressing": {"do": "apply",
+                     "does": "applies",
+                     "did": "applied",
+                     "doing": "applying"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57x = _join57x.get((_bnw[i-1], _bnw[i]))
+            if _j57x:
+                _st57x = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57x]
+                _flag46t(i-1, _j57x,
+                         _j57x + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57x + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57x = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57x) >= 2 and \
+                    _nx57x[0] in ("a", "an") and \
+                    _nx57x[1] in _verb57x and (
+                    len(_nx57x) <= 2 or
+                    _nx57x[2] in _keep55c):
+                _v57x = _verb57x[_nx57x[1]][_lw[i]]
+                _flag46t(i, _v57x,
+                         _v57x + " " + _nx57x[0] +
+                         " " + _nx57x[1] + " হয়।")
     return issues
 
 

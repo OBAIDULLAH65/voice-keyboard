@@ -42449,3 +42449,23 @@ def test_round57w_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57x_medical_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('স্বাস্থ্য কর্মী এলেন।', 'প্রসূতি সেবা পেলেন।', 'চক্ষু চিকিৎসা নিলাম।', 'জীবাণু মুক্ত করলাম।', 'স্বাস্থ্য কর্মীদের ডাকলাম।', 'He did a checkup yesterday.', 'They did a vaccination yesterday.', 'The doctor did a biopsy yesterday.', 'She did an injection yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("স্বাস্থ্য কর্মী এলেন।")
+                for s in i.suggestions]
+        assert "স্বাস্থ্যকর্মী" in sugs, sugs
+        doc = 'হাসপাতাল নোটিশ: স্বাস্থ্য কর্মী এলেন, প্রসূতি সেবা চালু, চক্ষু চিকিৎসা চালু, ওয়ার্ড জীবাণু মুক্ত রাখুন। স্বাস্থ্য কর্মীদের সভা, প্রসূতি সেবায় অংশ নিন, চক্ষু চিকিৎসার সেবা নিন। He did a checkup yesterday. They did a vaccination yesterday. The doctor did a biopsy yesterday. She did an injection yesterday. He did a transfusion yesterday. They did a dressing yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাসপাতাল নোটিশ: স্বাস্থ্যকর্মী এলেন, প্রসূতিসেবা চালু, চক্ষুচিকিৎসা চালু, ওয়ার্ড জীবাণুমুক্ত রাখুন। স্বাস্থ্যকর্মীদের সভা, প্রসূতিসেবায় অংশ নিন, চক্ষুচিকিৎসার সেবা নিন। হৃদস্পন্দন স্বাভাবিক, মানসিকরোগে সেবা নিন। He had a checkup yesterday. They gave a vaccination yesterday. The doctor performed a biopsy yesterday. She gave an injection yesterday. He gave a transfusion yesterday. They applied a dressing yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রক্ত চাপ মাপলাম।', 'টিকা দান চলছে।', 'I did a checkup yesterday.', 'They are doing a biopsy now.', 'She does a dressing daily.'):
+            assert c.check(bad), bad
+        for good in ('স্বাস্থ্যকর্মী এলেন।', 'প্রসূতিসেবা পেলেন।', 'চক্ষুচিকিৎসা নিলাম।', 'জীবাণুমুক্ত করলাম।', 'স্বাস্থ্যকর্মীরা এলেন।', 'প্রসূতিসেবার মান ভালো।', 'স্বাস্থ্য পরীক্ষা করা হয়েছে।', 'চক্ষুচিকিৎসায় গেলাম।', 'হৃদস্পন্দন মাপলাম।', 'হৃদস্পন্দনের হার স্বাভাবিক।', 'মানসিকরোগ আছে।', 'মানসিক রোগ আছে।', 'স্বাস্থ্য ভালো।', 'কর্মী এলেন।', 'পরীক্ষা হলো।', 'চক্ষু ভালো।', 'জীবাণু আছে।', 'মুক্ত হলাম।', 'He had a checkup yesterday.', 'They gave a vaccination yesterday.', 'The doctor performed a biopsy yesterday.', 'She gave an injection yesterday.', 'He gave a transfusion yesterday.', 'They applied a dressing yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
