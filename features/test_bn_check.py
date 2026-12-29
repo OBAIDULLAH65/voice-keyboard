@@ -42549,3 +42549,23 @@ def test_round58b_religious_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58c_small():
+    c = get_checker()
+    try:
+        for bad in ('রিকশা চালক এসেছেন।', 'ভ্যান চালক এসেছেন।', 'বাস চালক এসেছেন।', 'মন মরা হয়ে বসে আছে।', 'মুখ রোচক খাবার।', 'রিকশা চালকের নাম জানি।', 'রিকশা চালককে ডাকুন।', 'ভ্যান চালকের নাম জানি।', 'He did a recording yesterday.', 'He did a backup yesterday.', 'He did a snapshot yesterday.', 'He did a screenshot yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রিকশা চালক এসেছেন।")
+                for s in i.suggestions]
+        assert "রিকশাচালক" in sugs, sugs
+        doc = 'রিকশা চালক এসেছেন, ভ্যান চালক এসেছেন, বাস চালক এসেছেন, রিকশা চালকের নাম জানি, রিকশা চালককে ডাকুন, ভ্যান চালকের নাম জানি। মন মরা হয়ে বসে আছে, মুখ রোচক খাবার খেল। He did a recording yesterday. He did a backup yesterday. He did a snapshot yesterday. He did a screenshot yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রিকশাচালক এসেছেন, ভ্যানচালক এসেছেন, বাসচালক এসেছেন, রিকশাচালকের নাম জানি, রিকশাচালককে ডাকুন, ভ্যানচালকের নাম জানি। মনমরা হয়ে বসে আছে, মুখরোচক খাবার খেল। He made a recording yesterday. He made a backup yesterday. He took a snapshot yesterday. He took a screenshot yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a recording yesterday.', 'They are doing a screenshot now.', 'She does a backup daily.', 'He did a copy yesterday.'):
+            assert c.check(bad), bad
+        for good in ('রিকশাচালক এসেছেন।', 'ভ্যানচালক এসেছেন।', 'বাসচালক এসেছেন।', 'মনমরা হয়ে বসে আছে।', 'মুখরোচক খাবার।', 'রিকশা আছে।', 'ভ্যান আছে।', 'বাস আছে।', 'চালক আছে।', 'মন আছে।', 'মুখ আছে।', 'ট্রাক চালক এসেছেন।', 'দেশ বাসী এসেছেন।', 'নদী তীর আছে।', 'রেল স্টেশন আছে।', 'He made a recording yesterday.', 'He made a backup yesterday.', 'He took a snapshot yesterday.', 'He took a screenshot yesterday.', 'He did a scan yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
