@@ -66292,6 +66292,64 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v57z,
                          _v57z + " " + _nx57z[0] +
                          " " + _nx57z[1] + " হয়।")
+
+    # --- round 58a small.
+    # bn split joins গরুরগাড়ি, ঘোড়াগাড়ি,
+    # বাঁশবাগান, খেজুরগাছ, পানিসম্পদ
+    # (+inflected; অংশগুলো আলাদা ঠিক;
+    # গরুরগাড়ি/গরুরগাড়িতে correct joined
+    # ভুল flag হতো বলে bn_extra fix।
+    # আমগাছ/নারকেলগাছ/চাঁদরাত join ও en
+    # do a mistake/error/crime আগেই
+    # taught।)
+    # en do a sin/murder->commit.
+    _join58a = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("গরুর", "গাড়ি", "গরুরগাড়ি"),
+        ("গরুর", "গাড়িতে", "গরুরগাড়িতে"),
+        ("ঘোড়া", "গাড়ি", "ঘোড়াগাড়ি"),
+        ("ঘোড়া", "গাড়িতে", "ঘোড়াগাড়িতে"),
+        ("বাঁশ", "বাগান", "বাঁশবাগান"),
+        ("বাঁশ", "বাগানে", "বাঁশবাগানে"),
+        ("খেজুর", "গাছ", "খেজুরগাছ"),
+        ("খেজুর", "গাছে", "খেজুরগাছে"),
+        ("পানি", "সম্পদ", "পানিসম্পদ"),
+        ("পানি", "সম্পদের", "পানিসম্পদের"),
+        )}
+    _verb58a = {
+        "sin": {"do": "commit",
+                "does": "commits",
+                "did": "committed",
+                "doing": "committing"},
+        "murder": {"do": "commit",
+                   "does": "commits",
+                   "did": "committed",
+                   "doing": "committing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58a = _join58a.get((_bnw[i-1], _bnw[i]))
+            if _j58a:
+                _st58a = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58a]
+                _flag46t(i-1, _j58a,
+                         _j58a + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58a + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58a = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58a) >= 2 and \
+                    _nx58a[0] in ("a", "an") and \
+                    _nx58a[1] in _verb58a and (
+                    len(_nx58a) <= 2 or
+                    _nx58a[2] in _keep55c):
+                _v58a = _verb58a[_nx58a[1]][_lw[i]]
+                _flag46t(i, _v58a,
+                         _v58a + " " + _nx58a[0] +
+                         " " + _nx58a[1] + " হয়।")
     return issues
 
 
