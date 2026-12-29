@@ -42469,3 +42469,23 @@ def test_round57x_medical_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57y_small():
+    c = get_checker()
+    try:
+        for bad in ('নাক মুখ ঢেকে রাখো।', 'ছোট খাটো কাজ।', 'বড় সড় বাড়ি।', 'আস্তে ধীরে চলো।', 'নাক মুখে মাস্ক পরো।', 'He did a hiccup yesterday.', 'She did a burp yesterday.', 'He did a sneeze yesterday.', 'She did a wave yesterday.', 'He did a cry yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("নাক মুখ ঢেকে রাখো।")
+                for s in i.suggestions]
+        assert "নাকমুখ" in sugs, sugs
+        doc = 'নাক মুখ ঢেকে রাখো, ছোট খাটো কাজ সারো, বড় সড় বাড়ি দেখো, আস্তে ধীরে চলো। নাক মুখে মাস্ক পরো। He did a hiccup yesterday. She did a burp yesterday. He did a sneeze yesterday. She did a wave yesterday. He did a cry yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'নাকমুখ ঢেকে রাখো, ছোটখাটো কাজ সারো, বড়সড় বাড়ি দেখো, আস্তেধীরে চলো। নাকমুখে মাস্ক পরো। He gave a hiccup yesterday. She gave a burp yesterday. He gave a sneeze yesterday. She gave a wave yesterday. He had a cry yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মাথা ব্যথা করছে।', 'হাত পা ধুয়ে নাও।', 'I did a hiccup yesterday.', 'They are doing a sneeze now.', 'She does a cry daily.'):
+            assert c.check(bad), bad
+        for good in ('নাকমুখ ঢেকে রাখো।', 'ছোটখাটো কাজ।', 'বড়সড় বাড়ি।', 'আস্তেধীরে চলো।', 'নাকমুখে মাস্ক পরো।', 'মাথাব্যথা করছে।', 'হাতপা ধুয়ে নাও।', 'নাক আছে।', 'মুখ আছে।', 'ছোট কাজ।', 'খাটো লোক।', 'বড় বাড়ি।', 'আস্তে চলো।', 'ধীরে চলো।', 'He gave a hiccup yesterday.', 'She gave a burp yesterday.', 'He gave a sneeze yesterday.', 'She gave a wave yesterday.', 'He had a cry yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
