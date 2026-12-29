@@ -42260,3 +42260,25 @@ def test_round57n_business_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+
+def test_round57o_small():
+    c = get_checker()
+    try:
+        for bad in ('হাত পাখা আছে।', 'খেলা ঘর আছে।', 'চাঁদ মামা আছে।', 'তারা ভরা আকাশ।', 'ফুল ঝুরি আছে।', 'He does a snooze daily.', 'She did a breather yesterday.', 'They are doing a snooze now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হাত পাখা আছে।")
+                for s in i.suggestions]
+        assert "হাতপাখা" in sugs, sugs
+        doc = 'হাত পাখাটা খেলা ঘরে রাখুন। চাঁদ মামার গল্প তারা ভরা আকাশের নিচে শুনুন। ফুল ঝুরির আলো হাত পাখার পাশে জ্বলছে। খেলা ঘর থেকে চাঁদ মামা দেখা যায়। He does a snooze daily. She did a breather yesterday. They are doing a snooze now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাতপাখাটা খেলাঘরে রাখুন। চাঁদমামার গল্প তারাভরা আকাশের নিচে শুনুন। ফুলঝুরির আলো হাতপাখার পাশে জ্বলছে। খেলাঘর থেকে চাঁদমামা দেখা যায়। He takes a snooze daily. She took a breather yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হাত পাখাটা আছে।', 'খেলা ঘরে যান।', 'চাঁদ মামার গল্প।', 'ফুল ঝুরির আলো।', 'I did a snooze yesterday.', 'He does a breather daily.', 'They are doing a breather now.'):
+            assert c.check(bad), bad
+        for good in ('হাতপাখা আছে।', 'খেলাঘর আছে।', 'চাঁদমামা আছে।', 'তারাভরা আকাশ।', 'ফুলঝুরি আছে।', 'হাত আছে।', 'পাখা আছে।', 'খেলা আছে।', 'ঘর আছে।', 'চাঁদ আছে।', 'মামা আছে।', 'তারা আছে।', 'ভরা আছে।', 'ফুল আছে।', 'ঝুরি আছে।', 'He takes a snooze daily.', 'She took a breather yesterday.', 'The snooze is ready.', 'The breather is ready.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
