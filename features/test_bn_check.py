@@ -42389,3 +42389,23 @@ def test_round57t_book_literature_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57u_small():
+    c = get_checker()
+    try:
+        for bad in ('জল ছবি আঁকলাম।', 'জল রঙ কিনলাম।', 'জল খাবার খেলাম।', 'মুখ পাত্র বললেন।', 'He does a glance daily.', 'She did a peek yesterday.', 'They are doing a sigh now.', 'He does a gasp daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জল ছবি আঁকলাম।")
+                for s in i.suggestions]
+        assert "জলছবি" in sugs, sugs
+        doc = 'জল ছবি আঁকলাম, জল ছবিতে নদী আছে। জল রঙ কিনলাম, জল রঙে ছবি রাঙালাম। জল খাবার খেলাম, জল খাবারে মুড়ি ছিল। মুখ পাত্র বললেন, মুখ পাত্রের বক্তব্য শুনলাম। He does a glance daily. She did a peek yesterday. They are doing a sigh now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'জলছবি আঁকলাম, জলছবিতে নদী আছে। জলরঙ কিনলাম, জলরঙে ছবি রাঙালাম। জলখাবার খেলাম, জলখাবারে মুড়ি ছিল। মুখপাত্র বললেন, মুখপাত্রের বক্তব্য শুনলাম। He takes a glance daily. She took a peek yesterday. They give a sigh now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জল ছবির রং দেখলাম।', 'মুখ পাত্রকে ডাকলাম।', 'I did a glance yesterday.', 'He does a peek daily.', 'They are doing a gasp now.'):
+            assert c.check(bad), bad
+        for good in ('জলছবি আছে।', 'জলছবিতে নদী আছে।', 'জলরঙ আছে।', 'জলরঙে ছবি আঁকা।', 'জলরং আছে।', 'জলখাবার আছে।', 'জলখাবারে মুড়ি ছিল।', 'মুখপাত্র বললেন।', 'মুখপাত্রকে ডাকলাম।', 'জল আছে।', 'ছবি আঁকলাম।', 'রঙ কিনলাম।', 'খাবার খেলাম।', 'পাত্র রাখলাম।', 'জল পাই না।', 'He takes a glance daily.', 'She took a peek yesterday.', 'The glance is ready.', 'The sigh is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
