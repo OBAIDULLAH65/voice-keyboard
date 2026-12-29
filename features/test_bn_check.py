@@ -42304,3 +42304,24 @@ def test_round57p_education_cycle25():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round57q_small():
+    c = get_checker()
+    try:
+        for bad in ('পূজা ঘর আছে।', 'মাল ঘর আছে।', 'টিন ঘর আছে।', 'মাটি ঘর আছে।', 'গোয়াল ঘর আছে।', 'He does a salute daily.', 'She did a nod yesterday.', 'They are doing a salute now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পূজা ঘর আছে।")
+                for s in i.suggestions]
+        assert "পূজাঘর" in sugs, sugs
+        doc = 'গ্রামে পূজা ঘর ও মাল ঘর আছে। টিন ঘরে ও মাটি ঘরে মানুষ থাকে, গোয়াল ঘরে গরু থাকে। পূজা ঘরে ফুল রাখা হয়। He does a salute daily. She did a nod yesterday. They are doing a salute now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গ্রামে পূজাঘর ও মালঘর আছে। টিনঘরে ও মাটিঘরে মানুষ থাকে, গোয়ালঘরে গরু থাকে। পূজাঘরে ফুল রাখা হয়। He gives a salute daily. She gave a nod yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পূজা ঘরে যান।', 'মাল ঘরে রাখুন।', 'টিন ঘরে থাকেন।', 'মাটি ঘরে থাকেন।', 'I did a salute yesterday.', 'He does a nod daily.', 'They are doing a nod now.'):
+            assert c.check(bad), bad
+        for good in ('পূজাঘর আছে।', 'মালঘর আছে।', 'টিনঘর আছে।', 'মাটিঘর আছে।', 'গোয়ালঘর আছে।', 'পূজা আছে।', 'মাল আছে।', 'টিন আছে।', 'মাটি আছে।', 'গোয়াল আছে।', 'ঘর আছে।', 'নৌকা ঘাট আছে।', 'লঞ্চ ঘাট আছে।', 'He gives a salute daily.', 'She gave a nod yesterday.', 'The salute is ready.', 'The nod is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
