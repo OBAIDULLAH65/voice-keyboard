@@ -65773,6 +65773,48 @@ def _teaching_23z_issues(text, tokens):
                          " " + _nx57q[1] + " হয়।")
 
 
+    # --- round 57r newspaper/media cycle25.
+    # bn media joins (সংবাদপত্র, গণমাধ্যম,
+    # প্রচারমাধ্যম, সংবাদসংস্থা, ছাপাখানা,
+    # আলোকচিত্রী, চিত্রসাংবাদিক, সংবাদপাঠক,
+    # উপশিরোনাম, প্রচারপত্র, বিজ্ঞাপনদাতা,
+    # সংবাদকর্মী, গণযোগাযোগ, তথ্যচিত্র) আগেই
+    # taught; বার্তা সম্পাদক/মুদ্রণ শিল্প/
+    # প্রামাণ্য চিত্র/সংবাদ ভাষ্য আলাদাও শুদ্ধ
+    # বলে join শেখানো হয়নি. Correct inflected
+    # সংবাদপাঠকের/সংবাদপাঠককে/ধারাবিবরণীতে/
+    # সংবাদভাষ্যের/বার্তাসম্পাদককে ভুল flag হতো
+    # (ধারাবিবরণীতে-তে ভুল ধারাবিবরণিতে
+    # suggestion) — bn_extra-তে যোগ করে ঠিক.
+    # en do a poll->conduct, do an
+    # editorial->write (do an interview/
+    # review/podcast শুদ্ধ বলে বাদ).
+    _verb57r = {
+        "poll": {"do": "conduct",
+                 "does": "conducts",
+                 "did": "conducted",
+                 "doing": "conducting"},
+        "editorial": {"do": "write",
+                      "does": "writes",
+                      "did": "wrote",
+                      "doing": "writing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57r = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57r) >= 2 and \
+                    _nx57r[0] in ("a", "an") and \
+                    _nx57r[1] in _verb57r and (
+                    len(_nx57r) <= 2 or
+                    _nx57r[2] in _keep55c):
+                _v57r = _verb57r[_nx57r[1]][_lw[i]]
+                _flag46t(i, _v57r,
+                         _v57r + " " + _nx57r[0] +
+                         " " + _nx57r[1] + " হয়।")
+
+
     return issues
 
 

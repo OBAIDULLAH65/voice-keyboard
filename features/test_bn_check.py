@@ -42325,3 +42325,24 @@ def test_round57q_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round57r_newspaper_media_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('He does a poll daily.', 'She did a poll yesterday.', 'They are doing a poll now.', 'He does an editorial daily.', 'She did an editorial yesterday.', 'They are doing an editorial now.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("He does a poll daily.")
+                for s in i.suggestions]
+        assert "conducts" in sugs, sugs
+        doc = 'সংবাদ পত্রে খবর ছাপা হয়েছে। গণ মাধ্যমে প্রচার মাধ্যমের ভূমিকা বড়। সংবাদ সংস্থা ও ছাপা খানা থেকে সংবাদ দাতা খবর পাঠান। He does a poll daily. She did an editorial yesterday. They are doing a poll now. He does an editorial daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সংবাদপত্রে খবর ছাপা হয়েছে। গণমাধ্যমে প্রচারমাধ্যমের ভূমিকা বড়। সংবাদসংস্থা ও ছাপাখানা থেকে সংবাদদাতা খবর পাঠান। সংবাদপাঠকের কণ্ঠ স্পষ্ট। ধারাবিবরণীতে খেলা শুনুন। He conducts a poll daily. She wrote an editorial yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('I did a poll yesterday.', 'He does a poll weekly.', 'I did an editorial yesterday.', 'She does an editorial weekly.'):
+            assert c.check(bad), bad
+        for good in ('সংবাদপাঠকের কণ্ঠ।', 'সংবাদপাঠককে দেখুন।', 'ধারাবিবরণীতে শুনুন।', 'সংবাদভাষ্যের অংশ।', 'বার্তাসম্পাদককে বলুন।', 'বার্তা সম্পাদক আছেন।', 'মুদ্রণ শিল্প আছে।', 'প্রামাণ্য চিত্র আছে।', 'সংবাদ ভাষ্য আছে।', 'সংবাদপত্র আছে।', 'গণমাধ্যম আছে।', 'He conducts a poll daily.', 'She wrote an editorial yesterday.', 'The poll is ready.', 'The editorial is ready.', 'He does an interview daily.', 'She did a review yesterday.', 'He does a podcast daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
