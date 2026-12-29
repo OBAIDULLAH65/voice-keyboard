@@ -42409,3 +42409,23 @@ def test_round57u_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round57v_legal_cycle25():
+    c = get_checker()
+    try:
+        for bad in ('আদালত কক্ষ ভরা।', 'আদালত কক্ষে শুনানি হলো।', 'আদালত কক্ষের দরজা বন্ধ।', 'She did a plea yesterday.', 'They are doing a testimony now.', 'He does a hearing daily.', 'She did a trial yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আদালত কক্ষ ভরা।")
+                for s in i.suggestions]
+        assert "আদালতকক্ষ" in sugs, sugs
+        doc = 'আইনি নোটিশ পাঠানো হলো। আদালত কক্ষ ভরা ছিল, আদালত কক্ষে শুনানি হলো, আদালত কক্ষের দরজা বন্ধ ছিল। মামলাকারীকে ডাকা হলো, আইনজীবী এলেন, বিচারপতি রায় দিলেন। She did a plea yesterday. They are doing a testimony now. He does a hearing daily. She did a trial yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আইনি নোটিশ পাঠানো হলো। আদালতকক্ষ ভরা ছিল, আদালতকক্ষে শুনানি হলো, আদালতকক্ষের দরজা বন্ধ ছিল। মামলাকারীকে ডাকা হলো, আইনজীবী এলেন, বিচারপতি রায় দিলেন। She entered a plea yesterday. They give a testimony now. He holds a hearing daily. She faced a trial yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('আইন জীবী এলেন।', 'হলফ নামা দিলাম।', 'I did a plea yesterday.', 'He does a testimony daily.', 'They are doing a trial now.'):
+            assert c.check(bad), bad
+        for good in ('আদালতকক্ষ ভরা।', 'আদালতকক্ষে শুনানি হলো।', 'আদালতকক্ষের দরজা বন্ধ।', 'মামলাকারীকে ডাকলাম।', 'মামলাকারীর নাম আছে।', 'আইনজীবী এলেন।', 'বিচারপতি রায় দিলেন।', 'হলফনামা দিলাম।', 'আইনি নোটিশ পাঠালাম।', 'গ্রেফতারি পরোয়ানা জারি হলো।', 'আদালত আছে।', 'কক্ষ ভরা।', 'She entered a plea yesterday.', 'They give a testimony now.', 'He holds a hearing daily.', 'She faced a trial yesterday.', 'The plea is ready.', 'He does a favour daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

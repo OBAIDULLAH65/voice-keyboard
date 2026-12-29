@@ -65964,6 +65964,64 @@ def _teaching_23z_issues(text, tokens):
                          _v57u + " " + _nx57u[0] +
                          " " + _nx57u[1] + " হয়।")
 
+    # --- round 57v legal cycle25 big-writing.
+    # bn split join আদালতকক্ষ (+কক্ষে/কক্ষের;
+    # অংশগুলো আলাদা ঠিক) + মামলাকারীকে
+    # correct-FP fix (bn_extra). আইনজীবী/
+    # বিচারপতি/মামলাকারী/সাক্ষ্যপ্রমাণ/
+    # জামিননামা/হলফনামা/ওকালতনামা/
+    # দলিলপত্র/চুক্তিপত্র/ক্ষতিপূরণ/
+    # অভিযোগপত্র join ও en do a lawsuit/
+    # affidavit/verdict/appeal আগেই taught;
+    # আইনি নোটিশ/গ্রেফতারি পরোয়ানা আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি।
+    # en do a plea->enter, do a testimony->give,
+    # do a hearing->hold, do a trial->face.
+    _join57v = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("আদালত", "কক্ষ", "আদালতকক্ষ"),
+        ("আদালত", "কক্ষে", "আদালতকক্ষে"),
+        ("আদালত", "কক্ষের", "আদালতকক্ষের"),
+        )}
+    _verb57v = {
+        "plea": {"do": "enter",
+                 "does": "enters", "did": "entered",
+                 "doing": "entering"},
+        "testimony": {"do": "give",
+                      "does": "gives", "did": "gave",
+                      "doing": "giving"},
+        "hearing": {"do": "hold",
+                    "does": "holds", "did": "held",
+                    "doing": "holding"},
+        "trial": {"do": "face",
+                  "does": "faces", "did": "faced",
+                  "doing": "facing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j57v = _join57v.get((_bnw[i-1], _bnw[i]))
+            if _j57v:
+                _st57v = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st57v]
+                _flag46t(i-1, _j57v,
+                         _j57v + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j57v + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx57v = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx57v) >= 2 and \
+                    _nx57v[0] in ("a", "an") and \
+                    _nx57v[1] in _verb57v and (
+                    len(_nx57v) <= 2 or
+                    _nx57v[2] in _keep55c):
+                _v57v = _verb57v[_nx57v[1]][_lw[i]]
+                _flag46t(i, _v57v,
+                         _v57v + " " + _nx57v[0] +
+                         " " + _nx57v[1] + " হয়।")
+
 
     return issues
 
