@@ -42869,3 +42869,23 @@ def test_round58r_medical_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58s_small():
+    c = get_checker()
+    try:
+        for bad in ('পানি দূষণ আছে।', 'শব্দ দূষণ আছে।', 'সৌর শক্তি আছে।', 'She did a delay yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পানি দূষণ আছে।")
+                for s in i.suggestions]
+        assert "পানিদূষণ" in sugs, sugs
+        doc = 'পানি দূষণের কথা লিখুন, শব্দ দূষণে সমস্যা আছে, সৌর শক্তির ব্যবহার বাড়ান, নদী ভাঙনের ঝুঁকি জানান, ভূমি ক্ষয়ে ফসল নষ্ট হয়, পানি দূষণে শ্বাসকষ্ট বাড়ে। She did a delay yesterday. He did a disruption yesterday. She did a disturbance yesterday. He did an inconvenience yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'পানিদূষণের কথা লিখুন। শব্দদূষণে সমস্যা আছে। সৌরশক্তির ব্যবহার বাড়ান। নদীভাঙনের ঝুঁকি জানান। ভূমিক্ষয়ে ফসল নষ্ট হয়। পানিদূষণে শ্বাসকষ্ট বাড়ে। She caused a delay yesterday. He caused a disruption yesterday. She caused a disturbance yesterday. He caused an inconvenience yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('নদী ভাঙন আছে।', 'ভূমি ক্ষয় আছে।', 'She does a disruption daily.', 'He did an inconvenience yesterday.'):
+            assert c.check(bad), bad
+        for good in ('পানিদূষণ আছে।', 'শব্দদূষণ আছে।', 'সৌরশক্তি আছে।', 'নদীভাঙন আছে।', 'ভূমিক্ষয় আছে।', 'ভূমিক্ষয়ের আছে।', 'ভূমিক্ষয়ে আছে।', 'পানি আছে।', 'দূষণ আছে।', 'শব্দ আছে।', 'সৌর আছে।', 'শক্তি আছে।', 'নদী আছে।', 'ভাঙন আছে।', 'ভূমি আছে।', 'ক্ষয় আছে।', 'She caused a delay yesterday.', 'He causes a disruption daily.', 'She caused a disturbance yesterday.', 'He caused an inconvenience yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
