@@ -68120,6 +68120,69 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59c,
                          _v59c + " " + _nx59c[0] +
                          " " + _nx59c[1] + " হয়।")
+
+    # --- round 59d education cycle27 big-writing
+    # bn split joins অধ্যাপকমণ্ডলী, শিক্ষকমণ্ডলী,
+    # বিদ্যাপীঠ, গবেষণাগার (+inflected;
+    # অধ্যাপকমণ্ডলীতে/শিক্ষকমণ্ডলীতে
+    # correct-joined FP fix bn_extra;
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean;
+    # পাঠ্যপুস্তক/পাঠ্যক্রম/শিক্ষাবর্ষ/
+    # শিক্ষাপ্রতিষ্ঠান/ছাত্রছাত্রী/উত্তরপত্র/
+    # প্রশ্নপত্র/বিশ্ববিদ্যালয়/শ্রেণিকক্ষ/
+    # মাতৃভাষা/সনদপত্র/বইমেলা split আগেই
+    # flagged, প্রাথমিক শিক্ষা/মাধ্যমিক শিক্ষা/
+    # শিক্ষা কেন্দ্র/প্রশিক্ষণ কেন্দ্র আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি।)
+    # en do a fellowship->win, grant->get,
+    # bursary->get. (do an exam/course/test/
+    # degree/quiz/placement শুদ্ধ বলে বাদ।)
+    _join59d = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("অধ্যাপক", "মণ্ডলী", "অধ্যাপকমণ্ডলী"),
+        ("অধ্যাপক", "মণ্ডলীতে", "অধ্যাপকমণ্ডলীতে"),
+        ("অধ্যাপক", "মণ্ডলীর", "অধ্যাপকমণ্ডলীর"),
+        ("শিক্ষক", "মণ্ডলী", "শিক্ষকমণ্ডলী"),
+        ("শিক্ষক", "মণ্ডলীতে", "শিক্ষকমণ্ডলীতে"),
+        ("শিক্ষক", "মণ্ডলীর", "শিক্ষকমণ্ডলীর"),
+        ("বিদ্যা", "পীঠ", "বিদ্যাপীঠ"),
+        ("বিদ্যা", "পীঠে", "বিদ্যাপীঠে"),
+        ("বিদ্যা", "পীঠের", "বিদ্যাপীঠের"),
+        ("গবেষণা", "আগার", "গবেষণাগার"),
+        ("গবেষণা", "আগারে", "গবেষণাগারে"),
+        ("গবেষণা", "আগারের", "গবেষণাগারের"),
+        )}
+    _verb59d = {
+        "fellowship": {"do": "win", "does": "wins",
+                       "did": "won", "doing": "winning"},
+        "grant": {"do": "get", "does": "gets",
+                  "did": "got", "doing": "getting"},
+        "bursary": {"do": "get", "does": "gets",
+                    "did": "got", "doing": "getting"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59d = _join59d.get((_bnw[i-1], _bnw[i]))
+            if _j59d:
+                _st59d = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59d]
+                _flag46t(i-1, _j59d,
+                         _j59d + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59d + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx59d = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59d) >= 2 and \
+                    _nx59d[0] in ("a", "an") and \
+                    _nx59d[1] in _verb59d and (
+                    len(_nx59d) <= 2 or
+                    _nx59d[2] in _keep55c):
+                _v59d = _verb59d[_nx59d[1]][_lw[i]]
+                _flag46t(i, _v59d,
+                         _v59d + " " + _nx59d[0] +
+                         " " + _nx59d[1] + " হয়।")
     return issues
 
 

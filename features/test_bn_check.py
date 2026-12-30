@@ -43090,3 +43090,23 @@ def test_round59c_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59d_education_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('অধ্যাপক মণ্ডলী আছে।', 'শিক্ষক মণ্ডলী আছে।', 'বিদ্যা পীঠ আছে।', 'গবেষণা আগার আছে।', 'He did a fellowship yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("গবেষণা আগার আছে।")
+                for s in i.suggestions]
+        assert "গবেষণাগার" in sugs, sugs
+        doc = 'বিজ্ঞপ্তি: অধ্যাপক মণ্ডলীর সভা আগামীকাল, শিক্ষক মণ্ডলীতে সিদ্ধান্ত হয়েছে, বিদ্যা পীঠে অনুষ্ঠান হবে, গবেষণা আগারে নতুন যন্ত্র এসেছে, অধ্যাপক মণ্ডলীতে চিঠি পাঠানো হয়েছে, শিক্ষক মণ্ডলীর মতামত নেওয়া হয়েছে। He did a fellowship yesterday. She does a grant daily. He did a bursary yesterday. She does a fellowship daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বিজ্ঞপ্তি: অধ্যাপকমণ্ডলীর সভা আগামীকাল। শিক্ষকমণ্ডলীতে সিদ্ধান্ত হয়েছে। বিদ্যাপীঠে অনুষ্ঠান হবে। গবেষণাগারে নতুন যন্ত্র এসেছে। অধ্যাপকমণ্ডলীতে চিঠি পাঠানো হয়েছে। শিক্ষকমণ্ডলীর মতামত নেওয়া হয়েছে। He won a fellowship yesterday. She gets a grant daily. He got a bursary yesterday. She wins a fellowship daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('বিদ্যা পীঠে আছে।', 'গবেষণা আগারের আছে।', 'She does a grant daily.', 'He did a bursary yesterday.'):
+            assert c.check(bad), bad
+        for good in ('অধ্যাপকমণ্ডলী আছে।', 'শিক্ষকমণ্ডলী আছে।', 'বিদ্যাপীঠ আছে।', 'গবেষণাগার আছে।', 'অধ্যাপকমণ্ডলীতে আছে।', 'শিক্ষকমণ্ডলীতে আছে।', 'গবেষণাগারের আছে।', 'প্রাথমিক শিক্ষা আছে।', 'শিক্ষা কেন্দ্র আছে।', 'অধ্যাপক আছে।', 'শিক্ষক আছে।', 'মণ্ডলী আছে।', 'বিদ্যা আছে।', 'পীঠ আছে।', 'গবেষণা আছে।', 'আগার আছে।', 'He won a fellowship yesterday.', 'She gets a grant daily.', 'He got a bursary yesterday.', 'He did an exam yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
