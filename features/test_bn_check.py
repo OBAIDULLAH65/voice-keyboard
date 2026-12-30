@@ -42969,3 +42969,23 @@ def test_round58w_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58x_office_govt_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('কর্ম নিষ্ঠা আছে।', 'নিয়োগ বিধি আছে।', 'পদ মর্যাদা আছে।', 'He did a briefing yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কর্ম নিষ্ঠা আছে।")
+                for s in i.suggestions]
+        assert "কর্মনিষ্ঠা" in sugs, sugs
+        doc = 'অফিস আদেশ: কর্ম নিষ্ঠায় সবার দৃষ্টি দিতে হবে, নিয়োগ বিধিতে বয়সসীমা বলা আছে, পদ মর্যাদায় তিনি সবার ওপরে, বেতন ক্রমে ভাতা যোগ হবে, কর্ম নিষ্ঠার মূল্যায়ন হবে, নিয়োগ বিধির ধারা মানতে হবে। He did a briefing yesterday. She does an agenda daily. He did a directive yesterday. She did a promotion yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'অফিস আদেশ: কর্মনিষ্ঠায় সবার দৃষ্টি দিতে হবে। নিয়োগবিধিতে বয়সসীমা বলা আছে। পদমর্যাদায় তিনি সবার ওপরে। বেতনক্রমে ভাতা যোগ হবে। কর্মনিষ্ঠার মূল্যায়ন হবে। নিয়োগবিধির ধারা মানতে হবে। He gave a briefing yesterday. She prepares an agenda daily. He issued a directive yesterday. She gave a promotion yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('বেতন ক্রম আছে।', 'পদ মর্যাদার আছে।', 'She does an agenda daily.', 'He did a directive yesterday.'):
+            assert c.check(bad), bad
+        for good in ('কর্মনিষ্ঠা আছে।', 'নিয়োগবিধি আছে।', 'পদমর্যাদা আছে।', 'বেতনক্রম আছে।', 'কর্মনিষ্ঠায় আছে।', 'বেতনক্রমে আছে।', 'কর্ম আছে।', 'নিষ্ঠা আছে।', 'নিয়োগ আছে।', 'বিধি আছে।', 'পদ আছে।', 'মর্যাদা আছে।', 'বেতন আছে।', 'ক্রম আছে।', 'সরকারি আদেশ আছে।', 'He gave a briefing yesterday.', 'She prepares an agenda daily.', 'He issued a directive yesterday.', 'She gave a promotion yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

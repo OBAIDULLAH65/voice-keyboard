@@ -67765,6 +67765,72 @@ def _teaching_23z_issues(text, tokens):
                          _v58w + " " + _nx58w[0] +
                          " " + _nx58w[1] + " হয়।")
 
+    # --- round 58x office/govt cycle27 big-writing
+    # bn split joins কর্মনিষ্ঠা, নিয়োগবিধি,
+    # পদমর্যাদা, বেতনক্রম (+inflected; অংশগুলো
+    # আলাদা ঠিক, joined আগেই clean; কার্যদিবস/
+    # কর্মঘণ্টা/কার্যবিবরণী/কর্মদিবস/কর্মক্ষেত্র/
+    # কর্মস্থল/কর্মসূচি join ও en do a memo/
+    # circular/appointment/transfer/roster/notice
+    # আগেই taught, সরকারি আদেশ আলাদাও শুদ্ধ বলে
+    # join শেখানো হয়নি।)
+    # en do a briefing/promotion->give,
+    # agenda->prepare, directive->issue
+    _join58x = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("কর্ম", "নিষ্ঠা", "কর্মনিষ্ঠা"),
+        ("কর্ম", "নিষ্ঠায়", "কর্মনিষ্ঠায়"),
+        ("কর্ম", "নিষ্ঠার", "কর্মনিষ্ঠার"),
+        ("নিয়োগ", "বিধি", "নিয়োগবিধি"),
+        ("নিয়োগ", "বিধিতে", "নিয়োগবিধিতে"),
+        ("নিয়োগ", "বিধির", "নিয়োগবিধির"),
+        ("পদ", "মর্যাদা", "পদমর্যাদা"),
+        ("পদ", "মর্যাদায়", "পদমর্যাদায়"),
+        ("পদ", "মর্যাদার", "পদমর্যাদার"),
+        ("বেতন", "ক্রম", "বেতনক্রম"),
+        ("বেতন", "ক্রমে", "বেতনক্রমে"),
+        ("বেতন", "ক্রমের", "বেতনক্রমের"),
+        )}
+    _verb58x = {
+        "briefing": {"do": "give", "does": "gives",
+                     "did": "gave", "doing": "giving"},
+        "agenda": {"do": "prepare",
+                   "does": "prepares",
+                   "did": "prepared",
+                   "doing": "preparing"},
+        "directive": {"do": "issue",
+                      "does": "issues",
+                      "did": "issued",
+                      "doing": "issuing"},
+        "promotion": {"do": "give", "does": "gives",
+                      "did": "gave",
+                      "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58x = _join58x.get((_bnw[i-1], _bnw[i]))
+            if _j58x:
+                _st58x = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58x]
+                _flag46t(i-1, _j58x,
+                         _j58x + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58x + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58x = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58x) >= 2 and \
+                    _nx58x[0] in ("a", "an") and \
+                    _nx58x[1] in _verb58x and (
+                    len(_nx58x) <= 2 or
+                    _nx58x[2] in _keep55c):
+                _v58x = _verb58x[_nx58x[1]][_lw[i]]
+                _flag46t(i, _v58x,
+                         _v58x + " " + _nx58x[0] +
+                         " " + _nx58x[1] + " হয়।")
+
     return issues
 
 
