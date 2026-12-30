@@ -67018,6 +67018,69 @@ def _teaching_23z_issues(text, tokens):
                          _v58k + " " + _nx58k[0] +
                          " " + _nx58k[1] + " হয়।")
 
+    # --- round 58l newspaper/media cycle26
+    # bn split joins উপসম্পাদক,
+    # ধারাভাষ্যকার, সম্প্রচারকেন্দ্র (+inflected;
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean
+    # ধারাভাষ্যকার/সম্প্রচারকেন্দ্র;
+    # উপসম্পাদক correct-joined FP fix bn_extra;
+    # সংবাদপত্র/সংবাদমাধ্যম/গণমাধ্যম/প্রেসবিজ্ঞপ্তি/
+    # প্রচারমাধ্যম/মুদ্রণমাধ্যম/সংবাদকর্মী/সংবাদপাঠক/
+    # শিরোনাম/সংবাদসংস্থা/বার্তাসংস্থা/সংবাদদাতা/
+    # পত্রপত্রিকা/বিজ্ঞাপনদাতা/প্রচারপত্র/সম্পাদকমণ্ডলী/
+    # আলোকচিত্র/সংবাদশিরোনাম/ধারাভাষ্য/ফটোসাংবাদিক/
+    # সংবাদকক্ষ/বার্তাকক্ষ join ও en do a headline/
+    # editorial/column/broadcast/article আগেই taught,
+    # সংবাদ সম্মেলন/খবরের কাগজ/দৈনিক পত্রিকা/
+    # সংবাদ প্রতিবেদন/সাংবাদিক সম্মেলন/মতামত কলাম/
+    # প্রধান সম্পাদক/বার্তা সম্পাদক আলাদাও শুদ্ধ বলে
+    # join শেখানো হয়নি।)
+    # en do a coverage->provide, feature->write
+    _join58l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("উপ", "সম্পাদক", "উপসম্পাদক"),
+        ("উপ", "সম্পাদকের", "উপসম্পাদকের"),
+        ("উপ", "সম্পাদককে", "উপসম্পাদককে"),
+        ("ধারা", "ভাষ্যকার", "ধারাভাষ্যকার"),
+        ("ধারা", "ভাষ্যকারের", "ধারাভাষ্যকারের"),
+        ("ধারা", "ভাষ্যকারকে", "ধারাভাষ্যকারকে"),
+        ("সম্প্রচার", "কেন্দ্র", "সম্প্রচারকেন্দ্র"),
+        ("সম্প্রচার", "কেন্দ্রে", "সম্প্রচারকেন্দ্রে"),
+        ("সম্প্রচার", "কেন্দ্রের", "সম্প্রচারকেন্দ্রের"),
+        )}
+    _verb58l = {
+        "coverage": {"do": "provide",
+                     "does": "provides",
+                     "did": "provided",
+                     "doing": "providing"},
+        "feature": {"do": "write", "does": "writes",
+                    "did": "wrote", "doing": "writing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58l = _join58l.get((_bnw[i-1], _bnw[i]))
+            if _j58l:
+                _st58l = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58l]
+                _flag46t(i-1, _j58l,
+                         _j58l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58l + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58l = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58l) >= 2 and \
+                    _nx58l[0] in ("a", "an") and \
+                    _nx58l[1] in _verb58l and (
+                    len(_nx58l) <= 2 or
+                    _nx58l[2] in _keep55c):
+                _v58l = _verb58l[_nx58l[1]][_lw[i]]
+                _flag46t(i, _v58l,
+                         _v58l + " " + _nx58l[0] +
+                         " " + _nx58l[1] + " হয়।")
+
     return issues
 
 
