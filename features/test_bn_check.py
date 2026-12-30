@@ -42949,3 +42949,23 @@ def test_round58v_religious_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58w_small():
+    c = get_checker()
+    try:
+        for bad in ('জল প্রবাহ আছে।', 'বায়ু প্রবাহ আছে।', 'চন্দ্র কিরণ আছে।', 'He did a pat yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জল প্রবাহ আছে।")
+                for s in i.suggestions]
+        assert "জলপ্রবাহ" in sugs, sugs
+        doc = 'নদীর জল প্রবাহে নৌকা ভাসল, বায়ু প্রবাহে পাতা নড়ল, চন্দ্র কিরণে উঠান ভরল, সূর্য কিরণে শিশির শুকাল, জল প্রবাহের শব্দ শোনা গেল, বায়ু প্রবাহের জোর বাড়ল। He did a pat yesterday. She did a tap yesterday. He did a squeeze yesterday. She did a cuddle yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'নদীর জলপ্রবাহে নৌকা ভাসল। বায়ুপ্রবাহে পাতা নড়ল। চন্দ্রকিরণে উঠান ভরল। সূর্যকিরণে শিশির শুকাল। জলপ্রবাহের শব্দ শোনা গেল। বায়ুপ্রবাহের জোর বাড়ল। He gave a pat yesterday. She gave a tap yesterday. He gave a squeeze yesterday. She gave a cuddle yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সূর্য কিরণ আছে।', 'বায়ু প্রবাহে আছে।', 'She does a tap daily.', 'He did a cuddle yesterday.'):
+            assert c.check(bad), bad
+        for good in ('জলপ্রবাহ আছে।', 'বায়ুপ্রবাহ আছে।', 'চন্দ্রকিরণ আছে।', 'সূর্যকিরণ আছে।', 'জলপ্রবাহে আছে।', 'সূর্যকিরণে আছে।', 'জল আছে।', 'প্রবাহ আছে।', 'বায়ু আছে।', 'চন্দ্র আছে।', 'কিরণ আছে।', 'সূর্য আছে।', 'পুণ্য কর্ম আছে।', 'He gave a pat yesterday.', 'She gives a tap daily.', 'He gave a squeeze yesterday.', 'She gave a cuddle yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
