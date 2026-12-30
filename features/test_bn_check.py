@@ -42789,3 +42789,23 @@ def test_round58n_book_literature_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58o_small():
+    c = get_checker()
+    try:
+        for bad in ('গৃহ কর্মী আছে।', 'পথ শিশু আছে।', 'নদী মাতৃক দেশ।', 'He did an offence yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("গৃহ কর্মী আছে।")
+                for s in i.suggestions]
+        assert "গৃহকর্মী" in sugs, sugs
+        doc = 'গৃহ কর্মী এসেছেন, পথ শিশু খেলছে, নদী মাতৃক দেশ, জন শক্তি বাড়ছে, চাবি কাঠি হারিয়েছে, গৃহ কর্মীর বেতন, পথ শিশুরা হাসছে। He did an offence yesterday. She did a misdeed yesterday. They are doing an offense now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গৃহকর্মী এসেছেন। পথশিশু খেলছে। নদীমাতৃক দেশ। জনশক্তি বাড়ছে। চাবিকাঠি হারিয়েছে। গৃহকর্মীর বেতন। পথশিশুরা হাসছে। দিনমজুর আছেন। হাতঘড়ি আছে। He committed an offence yesterday. She committed a misdeed yesterday. He committed an offense yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জন শক্তির ব্যবহার।', 'চাবি কাঠিকে খুঁজুন।', 'He does an offence daily.', 'She did a misdeed yesterday.'):
+            assert c.check(bad), bad
+        for good in ('গৃহকর্মী আছে।', 'পথশিশু আছে।', 'নদীমাতৃক দেশ।', 'জনশক্তির ব্যবহার।', 'চাবিকাঠিকে খুঁজুন।', 'গৃহ আছে।', 'কর্মী আছেন।', 'পথ আছে।', 'শিশু আছে।', 'নদী আছে।', 'জন আছে।', 'শক্তি আছে।', 'চাবি আছে।', 'কাঠি আছে।', 'কৃষি পণ্য আছে।', 'আলু ভর্তা আছে।', 'He committed an offence yesterday.', 'She committed a misdeed yesterday.', 'He commits an offence daily.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

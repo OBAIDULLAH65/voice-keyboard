@@ -67197,6 +67197,65 @@ def _teaching_23z_issues(text, tokens):
                          _v58n + " " + _nx58n[0] +
                          " " + _nx58n[1] + " হয়।")
 
+    # --- round 58o small
+    # bn split joins গৃহকর্মী, পথশিশু, নদীমাতৃক,
+    # জনশক্তি, চাবিকাঠি (+inflected; অংশগুলো আলাদা
+    # ঠিক, joined আগেই clean; দিনমজুর/হাতঘড়ি/
+    # খাদ্যশস্য/কর্মসংস্থান/মাছবাজার/রাতদিন/
+    # সকালসন্ধ্যা/চাবাগান/ধানক্ষেত join ও en do a
+    # mistake/crime/sin/murder/blunder আগেই taught,
+    # কৃষি পণ্য/শিল্প পণ্য/আলু ভর্তা/ডাল ভাত/
+    # ঘুড়ি উৎসব আলাদাও শুদ্ধ বলে join শেখানো
+    # হয়নি।)
+    # en do an offence/offense/misdeed->commit
+    _join58o = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("গৃহ", "কর্মী", "গৃহকর্মী"),
+        ("গৃহ", "কর্মীর", "গৃহকর্মীর"),
+        ("গৃহ", "কর্মীকে", "গৃহকর্মীকে"),
+        ("গৃহ", "কর্মীরা", "গৃহকর্মীরা"),
+        ("পথ", "শিশু", "পথশিশু"),
+        ("পথ", "শিশুর", "পথশিশুর"),
+        ("পথ", "শিশুকে", "পথশিশুকে"),
+        ("পথ", "শিশুরা", "পথশিশুরা"),
+        ("নদী", "মাতৃক", "নদীমাতৃক"),
+        ("জন", "শক্তি", "জনশক্তি"),
+        ("জন", "শক্তির", "জনশক্তির"),
+        ("জন", "শক্তিকে", "জনশক্তিকে"),
+        ("চাবি", "কাঠি", "চাবিকাঠি"),
+        ("চাবি", "কাঠির", "চাবিকাঠির"),
+        ("চাবি", "কাঠিকে", "চাবিকাঠিকে"),
+        )}
+    _verb58o = {
+        w: {"do": "commit", "does": "commits",
+            "did": "committed", "doing": "committing"}
+        for w in ("offence", "offense", "misdeed")
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58o = _join58o.get((_bnw[i-1], _bnw[i]))
+            if _j58o:
+                _st58o = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58o]
+                _flag46t(i-1, _j58o,
+                         _j58o + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58o + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58o = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58o) >= 2 and \
+                    _nx58o[0] in ("a", "an") and \
+                    _nx58o[1] in _verb58o and (
+                    len(_nx58o) <= 2 or
+                    _nx58o[2] in _keep55c):
+                _v58o = _verb58o[_nx58o[1]][_lw[i]]
+                _flag46t(i, _v58o,
+                         _v58o + " " + _nx58o[0] +
+                         " " + _nx58o[1] + " হয়।")
+
     return issues
 
 
