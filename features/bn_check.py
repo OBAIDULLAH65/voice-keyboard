@@ -67886,6 +67886,64 @@ def _teaching_23z_issues(text, tokens):
                          _v58y + " " + _nx58y[0] +
                          " " + _nx58y[1] + " হয়।")
 
+
+    # --- round 58z factory/textile cycle27 big-writing
+    # bn split joins শ্রমিককল্যাণ, উৎপাদনক্ষমতা,
+    # শ্রমিকআন্দোলন, নিরাপত্তাব্যবস্থা (+inflected; অংশগুলো
+    # আলাদা ঠিক, joined আগেই clean; পোশাকশিল্প/
+    # বস্ত্রশিল্প/বেতনভাতা/মজুরিবৃদ্ধি join ও en do a
+    # strike/protest/negotiation/walkout আগেই taught,
+    # বৈদেশিক মুদ্রা আলাদাও শুদ্ধ বলে join শেখানো হয়নি।)
+    # en do a boycott->stage, lockout->declare,
+    # shutdown->order.
+    _join58z = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শ্রমিক", "কল্যাণ", "শ্রমিককল্যাণ"),
+        ("শ্রমিক", "কল্যাণে", "শ্রমিককল্যাণে"),
+        ("শ্রমিক", "কল্যাণের", "শ্রমিককল্যাণের"),
+        ("উৎপাদন", "ক্ষমতা", "উৎপাদনক্ষমতা"),
+        ("উৎপাদন", "ক্ষমতায়", "উৎপাদনক্ষমতায়"),
+        ("উৎপাদন", "ক্ষমতার", "উৎপাদনক্ষমতার"),
+        ("শ্রমিক", "আন্দোলন", "শ্রমিকআন্দোলন"),
+        ("শ্রমিক", "আন্দোলনে", "শ্রমিকআন্দোলনে"),
+        ("শ্রমিক", "আন্দোলনের", "শ্রমিকআন্দোলনের"),
+        ("নিরাপত্তা", "ব্যবস্থা", "নিরাপত্তাব্যবস্থা"),
+        ("নিরাপত্তা", "ব্যবস্থায়", "নিরাপত্তাব্যবস্থায়"),
+        ("নিরাপত্তা", "ব্যবস্থার", "নিরাপত্তাব্যবস্থার"),
+        )}
+    _verb58z = {
+        "boycott": {"do": "stage", "does": "stages",
+                    "did": "staged", "doing": "staging"},
+        "lockout": {"do": "declare", "does": "declares",
+                    "did": "declared",
+                    "doing": "declaring"},
+        "shutdown": {"do": "order", "does": "orders",
+                     "did": "ordered",
+                     "doing": "ordering"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58z = _join58z.get((_bnw[i-1], _bnw[i]))
+            if _j58z:
+                _st58z = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58z]
+                _flag46t(i-1, _j58z,
+                         _j58z + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58z + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58z = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58z) >= 2 and \
+                    _nx58z[0] in ("a", "an") and \
+                    _nx58z[1] in _verb58z and (
+                    len(_nx58z) <= 2 or
+                    _nx58z[2] in _keep55c):
+                _v58z = _verb58z[_nx58z[1]][_lw[i]]
+                _flag46t(i, _v58z,
+                         _v58z + " " + _nx58z[0] +
+                         " " + _nx58z[1] + " হয়।")
     return issues
 
 
