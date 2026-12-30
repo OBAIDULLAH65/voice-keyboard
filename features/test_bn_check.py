@@ -42749,3 +42749,23 @@ def test_round58l_newspaper_media_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58m_small():
+    c = get_checker()
+    try:
+        for bad in ('তুষার পাত আছে।', 'কাল বৈশাখী আছে।', 'বন্যা কবলিত এলাকা।', 'He did a stare yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("তুষার পাত আছে।")
+                for s in i.suggestions]
+        assert "তুষারপাত" in sugs, sugs
+        doc = 'আজ তুষার পাত হবে, কাল বৈশাখী আসবে, বন্যা কবলিত এলাকায় সাহায্য যাবে, তুষার পাতে রাস্তা বন্ধ, কাল বৈশাখীতে গাছ পড়ল, বন্যা কবলিতদের খাবার দিলাম, গোসল খানায় গেলাম, জেল খানায় গেলাম। He did a stare yesterday. She did a grin yesterday. They are doing a blink now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আজ তুষারপাত হবে। কালবৈশাখী আসবে। বন্যাকবলিত এলাকায় সাহায্য যাবে। তুষারপাতে রাস্তা বন্ধ। কালবৈশাখীতে গাছ পড়ল। বন্যাকবলিতদের খাবার দিলাম। গোসলখানায় গেলাম। জেলখানায় গেলাম। খরাপীড়িত এলাকায় পানি দিলাম। He gave a stare yesterday. She gave a grin yesterday. He gave a blink yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('তুষার পাতের খবর।', 'কাল বৈশাখীর ঝড়।', 'He does a frown daily.', 'She did a smirk yesterday.'):
+            assert c.check(bad), bad
+        for good in ('তুষারপাত আছে।', 'কালবৈশাখী আছে।', 'বন্যাকবলিত এলাকা।', 'খরাপীড়িত এলাকা।', 'তুষারপাতে রাস্তা বন্ধ।', 'কালবৈশাখীর ঝড়।', 'বন্যাকবলিতদের সাহায্য।', 'গোসলখানায় গেলাম।', 'পায়খানায় গেলাম।', 'তুষার আছে।', 'পাত আছে।', 'কাল আছে।', 'বৈশাখী আছে।', 'বন্যা আছে।', 'কবলিত আছে।', 'কাঁচা বাজার আছে।', 'কৃষি মেলা আছে।', 'He gave a stare yesterday.', 'She gave a grin yesterday.', 'He gives a frown daily.', 'He gave a blink yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
