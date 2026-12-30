@@ -42342,7 +42342,7 @@ def test_round57r_newspaper_media_cycle25():
         assert not c.check(good_doc), c.check(good_doc)
         for bad in ('I did a poll yesterday.', 'He does a poll weekly.', 'I did an editorial yesterday.', 'She does an editorial weekly.'):
             assert c.check(bad), bad
-        for good in ('সংবাদপাঠকের কণ্ঠ।', 'সংবাদপাঠককে দেখুন।', 'ধারাবিবরণীতে শুনুন।', 'সংবাদভাষ্যের অংশ।', 'বার্তাসম্পাদককে বলুন।', 'বার্তা সম্পাদক আছেন।', 'মুদ্রণ শিল্প আছে।', 'প্রামাণ্য চিত্র আছে।', 'সংবাদ ভাষ্য আছে।', 'সংবাদপত্র আছে।', 'গণমাধ্যম আছে।', 'He conducts a poll daily.', 'She wrote an editorial yesterday.', 'The poll is ready.', 'The editorial is ready.', 'He does an interview daily.', 'She did a review yesterday.', 'He does a podcast daily.'):
+        for good in ('সংবাদপাঠকের কণ্ঠ।', 'সংবাদপাঠককে দেখুন।', 'ধারাবিবরণীতে শুনুন।', 'সংবাদভাষ্যের অংশ।', 'বার্তাসম্পাদককে বলুন।', 'বার্তা সম্পাদক আছেন।', 'মুদ্রণ শিল্প আছে।', 'প্রামাণ্য চিত্র আছে।', 'সংবাদ ভাষ্য আছে।', 'সংবাদপত্র আছে।', 'গণমাধ্যম আছে।', 'He conducts a poll daily.', 'She wrote an editorial yesterday.', 'The poll is ready.', 'The editorial is ready.', 'He does an interview daily.', 'She did a quiz yesterday.', 'He does a podcast daily.'):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
@@ -42766,6 +42766,26 @@ def test_round58m_small():
         for bad in ('তুষার পাতের খবর।', 'কাল বৈশাখীর ঝড়।', 'He does a frown daily.', 'She did a smirk yesterday.'):
             assert c.check(bad), bad
         for good in ('তুষারপাত আছে।', 'কালবৈশাখী আছে।', 'বন্যাকবলিত এলাকা।', 'খরাপীড়িত এলাকা।', 'তুষারপাতে রাস্তা বন্ধ।', 'কালবৈশাখীর ঝড়।', 'বন্যাকবলিতদের সাহায্য।', 'গোসলখানায় গেলাম।', 'পায়খানায় গেলাম।', 'তুষার আছে।', 'পাত আছে।', 'কাল আছে।', 'বৈশাখী আছে।', 'বন্যা আছে।', 'কবলিত আছে।', 'কাঁচা বাজার আছে।', 'কৃষি মেলা আছে।', 'He gave a stare yesterday.', 'She gave a grin yesterday.', 'He gives a frown daily.', 'He gave a blink yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round58n_book_literature_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('নাট্য সাহিত্য আছে।', 'ভ্রমণ সাহিত্য আছে।', 'কথা সাহিত্য আছে।', 'He did a review yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("নাট্য সাহিত্য আছে।")
+                for s in i.suggestions]
+        assert "নাট্যসাহিত্য" in sugs, sugs
+        doc = 'আজ নাট্য সাহিত্য পড়ব, ভ্রমণ সাহিত্য কিনব, কথা সাহিত্য ভালো লাগে, নাট্য সাহিত্যের বই, ভ্রমণ সাহিত্যে আগ্রহ, কথা সাহিত্যের লেখক, ভ্রমণ সাহিত্যের পাঠক। He did a review yesterday. She did a summary yesterday. They are doing a biography now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আজ নাট্যসাহিত্য পড়ব। ভ্রমণসাহিত্য কিনব। কথাসাহিত্য ভালো লাগে। নাট্যসাহিত্যের বই। ভ্রমণসাহিত্যে আগ্রহ। কথাসাহিত্যের লেখক। ভ্রমণসাহিত্যের পাঠক। গল্পকার আছেন। ছোটগল্প আছে। He wrote a review yesterday. She wrote a summary yesterday. He wrote a biography yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('নাট্য সাহিত্যে আগ্রহ।', 'কথা সাহিত্যে আগ্রহ।', 'He does a summary daily.', 'She did a biography yesterday.'):
+            assert c.check(bad), bad
+        for good in ('নাট্যসাহিত্য আছে।', 'ভ্রমণসাহিত্য আছে।', 'কথাসাহিত্য আছে।', 'নাট্যসাহিত্যের বই।', 'ভ্রমণসাহিত্যে আগ্রহ।', 'কথাসাহিত্যের লেখক।', 'নাট্য আছে।', 'ভ্রমণ আছে।', 'কথা আছে।', 'সাহিত্য আছে।', 'গল্পকার আছেন।', 'নাট্যকার আছেন।', 'শিশুসাহিত্য আছে।', 'ছোটগল্প আছে।', 'রূপকথা আছে।', 'বইমেলা হবে।', 'He wrote a review yesterday.', 'She wrote a summary yesterday.', 'He writes a review daily.', 'He wrote a biography yesterday.', 'He did a quiz yesterday.'):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
