@@ -43130,3 +43130,23 @@ def test_round59e_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59f_newspaper_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('শ্রোতা মণ্ডলী আছে।', 'দর্শক মণ্ডলী আছে।', 'পাঠক গোষ্ঠী আছে।', 'পাঠক মহল আছে।', 'He made a broadcast yesterday.', 'She made a headline yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রোতা মণ্ডলী আছে।")
+                for s in i.suggestions]
+        assert "শ্রোতামণ্ডলী" in sugs, sugs
+        doc = 'শ্রোতা মণ্ডলীতে ঘোষণা দেওয়া হয়েছে, দর্শক মণ্ডলীর কাছে অনুষ্ঠান পৌঁছেছে, পাঠক গোষ্ঠীতে আলোচনা চলছে, পাঠক মহলে সাড়া পড়েছে, শ্রোতা মণ্ডলীর মতামত নেওয়া হয়েছে, পাঠক গোষ্ঠীর সভা হয়েছে। He made a broadcast yesterday. She makes a headline daily. He made an editorial yesterday. She makes a column weekly.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'শ্রোতামণ্ডলীতে ঘোষণা দেওয়া হয়েছে। দর্শকমণ্ডলীর কাছে অনুষ্ঠান পৌঁছেছে। পাঠকগোষ্ঠীতে আলোচনা চলছে। পাঠকমহলে সাড়া পড়েছে। শ্রোতামণ্ডলীর মতামত নেওয়া হয়েছে। পাঠকগোষ্ঠীর সভা হয়েছে। He gave a broadcast yesterday. She writes a headline daily. He wrote an editorial yesterday. She writes a column weekly.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('দর্শক মণ্ডলীতে আছে।', 'পাঠক মহলের আছে।', 'He made an editorial yesterday.', 'She makes a column weekly.'):
+            assert c.check(bad), bad
+        for good in ('শ্রোতামণ্ডলী আছে।', 'দর্শকমণ্ডলী আছে।', 'পাঠকগোষ্ঠী আছে।', 'পাঠকমহল আছে।', 'শ্রোতামণ্ডলীতে আছে।', 'পাঠকমহলে আছে।', 'দর্শকমণ্ডলীর আছে।', 'পাঠকগোষ্ঠীর আছে।', 'শ্রোতা আছে।', 'দর্শক আছে।', 'পাঠক আছে।', 'মণ্ডলী আছে।', 'গোষ্ঠী আছে।', 'মহল আছে।', 'He gave a broadcast yesterday.', 'She writes a headline daily.', 'He wrote an editorial yesterday.', 'She did an interview yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

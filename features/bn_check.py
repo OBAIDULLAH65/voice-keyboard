@@ -68251,6 +68251,79 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59e,
                          _v59e + " " + _nx59e[0] +
                          " " + _nx59e[1] + " হয়।")
+
+    # --- round 59f newspaper/media cycle27
+    # bn split joins শ্রোতামণ্ডলী, দর্শকমণ্ডলী,
+    # পাঠকগোষ্ঠী, পাঠকমহল (+inflected;
+    # শ্রোতামণ্ডলীতে/পাঠকমহল correct-joined
+    # FP fix bn_extra; অংশগুলো আলাদা ঠিক,
+    # joined আগেই clean; সংবাদমাধ্যম/
+    # গণমাধ্যম/সম্পাদকমণ্ডলী/সংবাদসংস্থা/
+    # সংবাদদাতা/সংবাদপত্র/প্রচারমাধ্যম/
+    # বিজ্ঞাপনদাতা/দর্শকশ্রোতা/প্রেসবিজ্ঞপ্তি
+    # split আগেই flagged, বার্তা সম্পাদক/
+    # তথ্য অধিকার/মত প্রকাশ/সংবাদ সম্মেলন/
+    # সংবাদ বিজ্ঞপ্তি/তথ্য প্রযুক্তি আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি।)
+    # en make a broadcast->give,
+    # headline/editorial/column->write.
+    # (do a broadcast/headline/editorial/
+    # column/report/story/feature/review
+    # আগেই flagged, do an interview/podcast/
+    # newsletter/documentary শুদ্ধ বলে বাদ।)
+    _join59f = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শ্রোতা", "মণ্ডলী", "শ্রোতামণ্ডলী"),
+        ("শ্রোতা", "মণ্ডলীতে", "শ্রোতামণ্ডলীতে"),
+        ("শ্রোতা", "মণ্ডলীর", "শ্রোতামণ্ডলীর"),
+        ("দর্শক", "মণ্ডলী", "দর্শকমণ্ডলী"),
+        ("দর্শক", "মণ্ডলীতে", "দর্শকমণ্ডলীতে"),
+        ("দর্শক", "মণ্ডলীর", "দর্শকমণ্ডলীর"),
+        ("পাঠক", "গোষ্ঠী", "পাঠকগোষ্ঠী"),
+        ("পাঠক", "গোষ্ঠীতে", "পাঠকগোষ্ঠীতে"),
+        ("পাঠক", "গোষ্ঠীর", "পাঠকগোষ্ঠীর"),
+        ("পাঠক", "মহল", "পাঠকমহল"),
+        ("পাঠক", "মহলে", "পাঠকমহলে"),
+        ("পাঠক", "মহলের", "পাঠকমহলের"),
+        )}
+    _verb59f = {
+        "broadcast": {"make": "give", "makes": "gives",
+                      "made": "gave",
+                      "making": "giving"},
+        "headline": {"make": "write", "makes": "writes",
+                     "made": "wrote",
+                     "making": "writing"},
+        "editorial": {"make": "write",
+                      "makes": "writes",
+                      "made": "wrote",
+                      "making": "writing"},
+        "column": {"make": "write", "makes": "writes",
+                   "made": "wrote",
+                   "making": "writing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59f = _join59f.get((_bnw[i-1], _bnw[i]))
+            if _j59f:
+                _st59f = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59f]
+                _flag46t(i-1, _j59f,
+                         _j59f + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59f + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx59f = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59f) >= 2 and \
+                    _nx59f[0] in ("a", "an") and \
+                    _nx59f[1] in _verb59f and (
+                    len(_nx59f) <= 2 or
+                    _nx59f[2] in _keep55c):
+                _v59f = _verb59f[_nx59f[1]][_lw[i]]
+                _flag46t(i, _v59f,
+                         _v59f + " " + _nx59f[0] +
+                         " " + _nx59f[1] + " হয়।")
     return issues
 
 
