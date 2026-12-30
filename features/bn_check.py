@@ -67327,6 +67327,68 @@ def _teaching_23z_issues(text, tokens):
                          _v58p + " " + _nx58p[0] +
                          " " + _nx58p[1] + " হয়।")
 
+    # --- round 58q small
+    # bn split joins বিছানাপত্র, গয়নাগাটি, কানপাশা,
+    # বাজুবন্ধ, শাঁখাসিঁদুর (+inflected; অংশগুলো আলাদা
+    # ঠিক, joined আগেই clean; কানপাশায় correct-joined
+    # FP fix bn_extra; কাপড়চোপড়/থালাবাসন/হাঁড়িপাতিল/
+    # আসবাবপত্র join ও en do a cough/sneeze/wave/bow/
+    # dance/song আগেই taught, মাছ মাংস/শাড়ি ব্লাউজ/
+    # জুতা মোজা আলাদাও শুদ্ধ বলে join শেখানো হয়নি।)
+    # en do a cheer/clap/shout/whistle->give
+    _join58q = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("বিছানা", "পত্র", "বিছানাপত্র"),
+        ("বিছানা", "পত্রের", "বিছানাপত্রের"),
+        ("বিছানা", "পত্রে", "বিছানাপত্রে"),
+        ("গয়না", "গাটি", "গয়নাগাটি"),
+        ("গয়না", "গাটির", "গয়নাগাটির"),
+        ("গয়না", "গাটিতে", "গয়নাগাটিতে"),
+        ("কান", "পাশা", "কানপাশা"),
+        ("কান", "পাশার", "কানপাশার"),
+        ("কান", "পাশায়", "কানপাশায়"),
+        ("বাজু", "বন্ধ", "বাজুবন্ধ"),
+        ("বাজু", "বন্ধের", "বাজুবন্ধের"),
+        ("বাজু", "বন্ধে", "বাজুবন্ধে"),
+        ("শাঁখা", "সিঁদুর", "শাঁখাসিঁদুর"),
+        ("শাঁখা", "সিঁদুরের", "শাঁখাসিঁদুরের"),
+        ("শাঁখা", "সিঁদুরে", "শাঁখাসিঁদুরে"),
+        )}
+    _verb58q = {
+        "cheer": {"do": "give", "does": "gives",
+                  "did": "gave", "doing": "giving"},
+        "clap": {"do": "give", "does": "gives",
+                 "did": "gave", "doing": "giving"},
+        "shout": {"do": "give", "does": "gives",
+                  "did": "gave", "doing": "giving"},
+        "whistle": {"do": "give", "does": "gives",
+                    "did": "gave", "doing": "giving"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58q = _join58q.get((_bnw[i-1], _bnw[i]))
+            if _j58q:
+                _st58q = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58q]
+                _flag46t(i-1, _j58q,
+                         _j58q + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58q + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58q = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58q) >= 2 and \
+                    _nx58q[0] in ("a", "an") and \
+                    _nx58q[1] in _verb58q and (
+                    len(_nx58q) <= 2 or
+                    _nx58q[2] in _keep55c):
+                _v58q = _verb58q[_nx58q[1]][_lw[i]]
+                _flag46t(i, _v58q,
+                         _v58q + " " + _nx58q[0] +
+                         " " + _nx58q[1] + " হয়।")
+
     return issues
 
 
