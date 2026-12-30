@@ -43030,3 +43030,23 @@ def test_round58z_factory_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59a_small():
+    c = get_checker()
+    try:
+        for bad in ('রক্ত সঞ্চালন আছে।', 'শ্বাস প্রশ্বাস আছে।', 'দৃষ্টি ভঙ্গি আছে।', 'He did an announcement yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রক্ত সঞ্চালন আছে।")
+                for s in i.suggestions]
+        assert "রক্তসঞ্চালন" in sugs, sugs
+        doc = 'স্বাস্থ্য লেখা: রক্ত সঞ্চালনে সমস্যা আছে, শ্বাস প্রশ্বাসে কষ্ট হয়, দৃষ্টি ভঙ্গিতে পরিবর্তন এসেছে, রক্ত সঞ্চালনের গতি কম, শ্বাস প্রশ্বাসের হার বেশি, দৃষ্টি ভঙ্গির পার্থক্য আছে। He did an announcement yesterday. She does an arrangement daily. He did an observation yesterday. She did an admission yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'স্বাস্থ্য লেখা: রক্তসঞ্চালনে সমস্যা আছে। শ্বাসপ্রশ্বাসে কষ্ট হয়। দৃষ্টিভঙ্গিতে পরিবর্তন এসেছে। রক্তসঞ্চালনের গতি কম। শ্বাসপ্রশ্বাসের হার বেশি। দৃষ্টিভঙ্গির পার্থক্য আছে। He made an announcement yesterday. She makes an arrangement daily. He made an observation yesterday. She made an admission yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রক্ত সঞ্চালনের আছে।', 'দৃষ্টি ভঙ্গির আছে।', 'She does an arrangement daily.', 'He did an observation yesterday.'):
+            assert c.check(bad), bad
+        for good in ('রক্তসঞ্চালন আছে।', 'শ্বাসপ্রশ্বাস আছে।', 'দৃষ্টিভঙ্গি আছে।', 'রক্তসঞ্চালনে আছে।', 'দৃষ্টিভঙ্গির আছে।', 'রক্ত আছে।', 'সঞ্চালন আছে।', 'শ্বাস আছে।', 'প্রশ্বাস আছে।', 'দৃষ্টি আছে।', 'ভঙ্গি আছে।', 'He made an announcement yesterday.', 'She makes an arrangement daily.', 'He made an observation yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
