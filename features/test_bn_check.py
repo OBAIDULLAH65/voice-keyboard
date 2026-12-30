@@ -42889,3 +42889,23 @@ def test_round58s_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58t_personal_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('ধন্যবাদ পত্র আছে।', 'স্মৃতি চারণ আছে।', 'মঙ্গল কামনা আছে।', 'She did an apology yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধন্যবাদ পত্র আছে।")
+                for s in i.suggestions]
+        assert "ধন্যবাদপত্র" in sugs, sugs
+        doc = 'প্রিয় বন্ধু, তোমার ধন্যবাদ পত্রে মন ভরে গেল, স্মৃতি চারণে পুরোনো দিনের কথা উঠল, মঙ্গল কামনায় মন ভরে গেল, শোক বার্তায় সবাই কষ্ট পেল, সমবেদনা পত্রের ভাষা ছিল আন্তরিক, ধন্যবাদ পত্রের শেষে নাম লেখা ছিল। She did an apology yesterday. He did an invitation yesterday. She did a welcome yesterday. He did a kindness yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রিয় বন্ধু, তোমার ধন্যবাদপত্রে মন ভরে গেল। স্মৃতিচারণে পুরোনো দিনের কথা উঠল। মঙ্গলকামনায় মন ভরে গেল। শোকবার্তায় সবাই কষ্ট পেল। সমবেদনাপত্রের ভাষা ছিল আন্তরিক। ধন্যবাদপত্রের শেষে নাম লেখা ছিল। She made an apology yesterday. He sent an invitation yesterday. She gave a welcome yesterday. He showed a kindness yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শোক বার্তা আছে।', 'সমবেদনা পত্র আছে।', 'She does an invitation daily.', 'He did a kindness yesterday.'):
+            assert c.check(bad), bad
+        for good in ('ধন্যবাদপত্র আছে।', 'স্মৃতিচারণ আছে।', 'মঙ্গলকামনা আছে।', 'শোকবার্তা আছে।', 'সমবেদনাপত্র আছে।', 'ধন্যবাদপত্রে আছে।', 'সমবেদনাপত্রে আছে।', 'ধন্যবাদ আছে।', 'পত্র আছে।', 'স্মৃতি আছে।', 'চারণ আছে।', 'মঙ্গল আছে।', 'কামনা আছে।', 'শোক আছে।', 'বার্তা আছে।', 'সমবেদনা আছে।', 'She made an apology yesterday.', 'He sends an invitation daily.', 'She gave a welcome yesterday.', 'He showed a kindness yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

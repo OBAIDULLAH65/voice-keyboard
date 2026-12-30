@@ -67519,6 +67519,74 @@ def _teaching_23z_issues(text, tokens):
                          _v58s + " " + _nx58s[0] +
                          " " + _nx58s[1] + " হয়।")
 
+    # --- round 58t personal cycle26 big-writing
+    # bn split joins ধন্যবাদপত্র, স্মৃতিচারণ,
+    # মঙ্গলকামনা, শোকবার্তা, সমবেদনাপত্র (+inflected;
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean;
+    # ধন্যবাদপত্রে/সমবেদনাপত্রে correct-joined FP
+    # fix bn_extra; দাওয়াতপত্র/নিমন্ত্রণপত্র/
+    # অভিনন্দনপত্র/জীবনবৃত্তান্ত/বিবাহবার্ষিকী/
+    # আত্মপরিচয়/শুভেচ্ছাবার্তা/প্রিয়জন/আত্মীয়স্বজন
+    # join ও en do a greeting/visit/letter আগেই
+    # taught, ব্যক্তিগত চিঠি/শুভ জন্মদিন/স্মৃতি কথা
+    # আলাদাও শুদ্ধ বলে (57t) join শেখানো হয়নি।)
+    # en do an apology->make, invitation->send,
+    # welcome->give, kindness->show
+    _join58t = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ধন্যবাদ", "পত্র", "ধন্যবাদপত্র"),
+        ("ধন্যবাদ", "পত্রে", "ধন্যবাদপত্রে"),
+        ("ধন্যবাদ", "পত্রের", "ধন্যবাদপত্রের"),
+        ("স্মৃতি", "চারণ", "স্মৃতিচারণ"),
+        ("স্মৃতি", "চারণে", "স্মৃতিচারণে"),
+        ("স্মৃতি", "চারণের", "স্মৃতিচারণের"),
+        ("মঙ্গল", "কামনা", "মঙ্গলকামনা"),
+        ("মঙ্গল", "কামনায়", "মঙ্গলকামনায়"),
+        ("মঙ্গল", "কামনার", "মঙ্গলকামনার"),
+        ("শোক", "বার্তা", "শোকবার্তা"),
+        ("শোক", "বার্তায়", "শোকবার্তায়"),
+        ("শোক", "বার্তার", "শোকবার্তার"),
+        ("সমবেদনা", "পত্র", "সমবেদনাপত্র"),
+        ("সমবেদনা", "পত্রে", "সমবেদনাপত্রে"),
+        ("সমবেদনা", "পত্রের", "সমবেদনাপত্রের"),
+        )}
+    _verb58t = {
+        "apology": {"do": "make", "does": "makes",
+                    "did": "made", "doing": "making"},
+        "invitation": {"do": "send", "does": "sends",
+                       "did": "sent",
+                       "doing": "sending"},
+        "welcome": {"do": "give", "does": "gives",
+                    "did": "gave", "doing": "giving"},
+        "kindness": {"do": "show", "does": "shows",
+                     "did": "showed",
+                     "doing": "showing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58t = _join58t.get((_bnw[i-1], _bnw[i]))
+            if _j58t:
+                _st58t = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58t]
+                _flag46t(i-1, _j58t,
+                         _j58t + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58t + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58t = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58t) >= 2 and \
+                    _nx58t[0] in ("a", "an") and \
+                    _nx58t[1] in _verb58t and (
+                    len(_nx58t) <= 2 or
+                    _nx58t[2] in _keep55c):
+                _v58t = _verb58t[_nx58t[1]][_lw[i]]
+                _flag46t(i, _v58t,
+                         _v58t + " " + _nx58t[0] +
+                         " " + _nx58t[1] + " হয়।")
+
     return issues
 
 
