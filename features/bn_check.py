@@ -67999,6 +67999,68 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59a,
                          _v59a + " " + _nx59a[0] +
                          " " + _nx59a[1] + " হয়।")
+
+    # --- round 59b business cycle27 big-writing
+    # bn split joins মূল্যস্ফীতি, মুদ্রাস্ফীতি,
+    # আমদানিশুল্ক, বাজারজাতকরণ (+inflected;
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean;
+    # গ্রাহক সেবা আলাদাও শুদ্ধ বলে join ফিরিয়ে নেওয়া,
+    # গ্রাহকসেবাতে correct-joined FP fix bn_extra;
+    # বাণিজ্যমেলা/লাভজনক/ক্ষতিগ্রস্ত/বাজারমূল্য/
+    # আমদানিকারক/পণ্যমূল্য split আগেই flagged,
+    # en do a bid/offer/purchase/payment/deposit/
+    # withdrawal/quotation/invoice/booking/sale
+    # আগেই taught।)
+    # en do a merger->complete, takeover->launch,
+    # order->place, business->run.
+    _join59b = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মূল্য", "স্ফীতি", "মূল্যস্ফীতি"),
+        ("মূল্য", "স্ফীতিতে", "মূল্যস্ফীতিতে"),
+        ("মূল্য", "স্ফীতির", "মূল্যস্ফীতির"),
+        ("মুদ্রা", "স্ফীতি", "মুদ্রাস্ফীতি"),
+        ("মুদ্রা", "স্ফীতিতে", "মুদ্রাস্ফীতিতে"),
+        ("মুদ্রা", "স্ফীতির", "মুদ্রাস্ফীতির"),
+        ("আমদানি", "শুল্ক", "আমদানিশুল্ক"),
+        ("আমদানি", "শুল্কে", "আমদানিশুল্কে"),
+        ("আমদানি", "শুল্কের", "আমদানিশুল্কের"),
+        ("বাজারজাত", "করণ", "বাজারজাতকরণ"),
+        ("বাজারজাত", "করণে", "বাজারজাতকরণে"),
+        ("বাজারজাত", "করণের", "বাজারজাতকরণের"),
+        )}
+    _verb59b = {
+        "merger": {"do": "complete", "does": "completes",
+                    "did": "completed", "doing": "completing"},
+        "takeover": {"do": "launch", "does": "launches",
+                    "did": "launched", "doing": "launching"},
+        "order": {"do": "place", "does": "places",
+                    "did": "placed", "doing": "placing"},
+        "business": {"do": "run", "does": "runs",
+                    "did": "ran", "doing": "running"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59b = _join59b.get((_bnw[i-1], _bnw[i]))
+            if _j59b:
+                _st59b = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59b]
+                _flag46t(i-1, _j59b,
+                         _j59b + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59b + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx59b = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59b) >= 2 and \
+                    _nx59b[0] in ("a", "an") and \
+                    _nx59b[1] in _verb59b and (
+                    len(_nx59b) <= 2 or
+                    _nx59b[2] in _keep55c):
+                _v59b = _verb59b[_nx59b[1]][_lw[i]]
+                _flag46t(i, _v59b,
+                         _v59b + " " + _nx59b[0] +
+                         " " + _nx59b[1] + " হয়।")
     return issues
 
 
