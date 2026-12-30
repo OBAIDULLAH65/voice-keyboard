@@ -68183,6 +68183,74 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59d,
                          _v59d + " " + _nx59d[0] +
                          " " + _nx59d[1] + " হয়।")
+
+    # --- round 59e small
+    # bn split joins আকাশবাণী, দূরদর্শন,
+    # মহাকাশ, সৌরজগৎ, আগ্নেয়গিরি
+    # (+inflected; আকাশবাণীতে correct-joined
+    # FP fix bn_extra; অংশগুলো আলাদা ঠিক,
+    # joined আগেই clean; চন্দ্রগ্রহণ/
+    # সূর্যগ্রহণ/ভূমিকম্প/জলপ্রপাত/হিমবাহ
+    # split আগেই flagged।)
+    # en do a fault->commit, damage->cause,
+    # harm->cause, suicide->commit.
+    # (do a crime/mistake/violence/murder
+    # আগেই flagged, do a job/favour শুদ্ধ
+    # বলে বাদ; make a fault আগেই flagged
+    # বলে fault->commit।)
+    _join59e = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("আকাশ", "বাণী", "আকাশবাণী"),
+        ("আকাশ", "বাণীতে", "আকাশবাণীতে"),
+        ("আকাশ", "বাণীর", "আকাশবাণীর"),
+        ("দূর", "দর্শন", "দূরদর্শন"),
+        ("দূর", "দর্শনে", "দূরদর্শনে"),
+        ("দূর", "দর্শনের", "দূরদর্শনের"),
+        ("মহা", "কাশ", "মহাকাশ"),
+        ("মহা", "কাশে", "মহাকাশে"),
+        ("মহা", "কাশের", "মহাকাশের"),
+        ("সৌর", "জগৎ", "সৌরজগৎ"),
+        ("সৌর", "জগতে", "সৌরজগতে"),
+        ("সৌর", "জগতের", "সৌরজগতের"),
+        ("আগ্নেয়", "গিরি", "আগ্নেয়গিরি"),
+        ("আগ্নেয়", "গিরিতে", "আগ্নেয়গিরিতে"),
+        ("আগ্নেয়", "গিরির", "আগ্নেয়গিরির"),
+        )}
+    _verb59e = {
+        "fault": {"do": "commit", "does": "commits",
+                  "did": "committed",
+                  "doing": "committing"},
+        "damage": {"do": "cause", "does": "causes",
+                   "did": "caused", "doing": "causing"},
+        "harm": {"do": "cause", "does": "causes",
+                 "did": "caused", "doing": "causing"},
+        "suicide": {"do": "commit", "does": "commits",
+                    "did": "committed",
+                    "doing": "committing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59e = _join59e.get((_bnw[i-1], _bnw[i]))
+            if _j59e:
+                _st59e = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59e]
+                _flag46t(i-1, _j59e,
+                         _j59e + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59e + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx59e = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59e) >= 2 and \
+                    _nx59e[0] in ("a", "an") and \
+                    _nx59e[1] in _verb59e and (
+                    len(_nx59e) <= 2 or
+                    _nx59e[2] in _keep55c):
+                _v59e = _verb59e[_nx59e[1]][_lw[i]]
+                _flag46t(i, _v59e,
+                         _v59e + " " + _nx59e[0] +
+                         " " + _nx59e[1] + " হয়।")
     return issues
 
 

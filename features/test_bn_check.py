@@ -43110,3 +43110,23 @@ def test_round59d_education_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59e_small():
+    c = get_checker()
+    try:
+        for bad in ('আকাশ বাণী আছে।', 'দূর দর্শন আছে।', 'মহা কাশ আছে।', 'সৌর জগৎ আছে।', 'আগ্নেয় গিরি আছে।', 'He did a fault yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মহা কাশ আছে।")
+                for s in i.suggestions]
+        assert "মহাকাশ" in sugs, sugs
+        doc = 'আকাশ বাণীতে খবর প্রচারিত হয়েছে, দূর দর্শনে অনুষ্ঠান চলছে, মহা কাশে উপগ্রহ পাঠানো হয়েছে, সৌর জগতের গ্রহগুলো নিয়ে আলোচনা হয়েছে, আগ্নেয় গিরিতে ধোঁয়া উঠছে, আকাশ বাণীর অনুষ্ঠান শুনেছি। He did a fault yesterday. She does a damage daily. He did a harm yesterday. She does a suicide daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আকাশবাণীতে খবর প্রচারিত হয়েছে। দূরদর্শনে অনুষ্ঠান চলছে। মহাকাশে উপগ্রহ পাঠানো হয়েছে। সৌরজগতের গ্রহগুলো নিয়ে আলোচনা হয়েছে। আগ্নেয়গিরিতে ধোঁয়া উঠছে। আকাশবাণীর অনুষ্ঠান শুনেছি। He committed a fault yesterday. She causes a damage daily. He caused a harm yesterday. She commits a suicide daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('দূর দর্শনে আছে।', 'সৌর জগতে আছে।', 'She does a damage daily.', 'He did a harm yesterday.'):
+            assert c.check(bad), bad
+        for good in ('আকাশবাণী আছে।', 'দূরদর্শন আছে।', 'মহাকাশ আছে।', 'সৌরজগৎ আছে।', 'আগ্নেয়গিরি আছে।', 'আকাশবাণীতে আছে।', 'মহাকাশে আছে।', 'সৌরজগতে আছে।', 'আগ্নেয়গিরির আছে।', 'আকাশ আছে।', 'বাণী আছে।', 'দূর আছে।', 'দর্শন আছে।', 'মহা আছে।', 'সৌর আছে।', 'জগৎ আছে।', 'গিরি আছে।', 'He committed a fault yesterday.', 'She causes a damage daily.', 'He caused a harm yesterday.', 'He did a job yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
