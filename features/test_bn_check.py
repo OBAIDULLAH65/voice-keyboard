@@ -43070,3 +43070,23 @@ def test_round59b_business_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59c_small():
+    c = get_checker()
+    try:
+        for bad in ('অগ্নি কাণ্ড আছে।', 'সমুদ্র পৃষ্ঠ আছে।', 'গণ পরিবহন আছে।', 'যান বাহন আছে।', 'He did a talk yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("অগ্নি কাণ্ড আছে।")
+                for s in i.suggestions]
+        assert "অগ্নিকাণ্ড" in sugs, sugs
+        doc = 'প্রতিবেদন: অগ্নি কাণ্ডে ক্ষতি হয়েছে, সমুদ্র পৃষ্ঠের উচ্চতা বেড়েছে, গণ পরিবহনে ভিড় বেশি, যান বাহনের সংখ্যা বেড়েছে, অগ্নি কাণ্ডের কারণ জানা যায়নি, সমুদ্র পৃষ্ঠে ঢেউ উঠেছে। He did a talk yesterday. She does a conversation daily. He did an argument yesterday. She does a talk daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রতিবেদন: অগ্নিকাণ্ডে ক্ষতি হয়েছে। সমুদ্রপৃষ্ঠের উচ্চতা বেড়েছে। গণপরিবহনে ভিড় বেশি। যানবাহনের সংখ্যা বেড়েছে। অগ্নিকাণ্ডের কারণ জানা যায়নি। সমুদ্রপৃষ্ঠে ঢেউ উঠেছে। He gave a talk yesterday. She has a conversation daily. He had an argument yesterday. She gives a talk daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সমুদ্র পৃষ্ঠে আছে।', 'যান বাহনের আছে।', 'She does a conversation daily.', 'He did an argument yesterday.'):
+            assert c.check(bad), bad
+        for good in ('অগ্নিকাণ্ড আছে।', 'সমুদ্রপৃষ্ঠ আছে।', 'বায়ু দূষণে বাধা দিন।', 'গণপরিবহন আছে।', 'যানবাহন আছে।', 'জলবায়ু পরিবর্তন আছে।', 'যানবাহনের আছে।', 'অগ্নি আছে।', 'কাণ্ড আছে।', 'সমুদ্র আছে।', 'পৃষ্ঠ আছে।', 'গণ আছে।', 'পরিবহন আছে।', 'যান আছে।', 'বাহন আছে।', 'He gave a talk yesterday.', 'She has a conversation daily.', 'He had an argument yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
