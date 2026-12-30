@@ -43009,3 +43009,24 @@ def test_round58y_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+
+def test_round58z_factory_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('শ্রমিক কল্যাণ আছে।', 'উৎপাদন ক্ষমতা আছে।', 'শ্রমিক আন্দোলন আছে।', 'He did a boycott yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রমিক কল্যাণ আছে।")
+                for s in i.suggestions]
+        assert "শ্রমিককল্যাণ" in sugs, sugs
+        doc = 'কারখানা নোটিশ: শ্রমিক কল্যাণে সবাই এগিয়ে আসুন, উৎপাদন ক্ষমতায় ঘাটতি আছে, শ্রমিক আন্দোলনে সিদ্ধান্ত হবে, নিরাপত্তা ব্যবস্থায় জোর দিন, শ্রমিক কল্যাণের তহবিল আছে, উৎপাদন ক্ষমতার হিসাব দিন। He did a boycott yesterday. She does a lockout daily. He did a shutdown yesterday. She did a boycott yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'কারখানা নোটিশ: শ্রমিককল্যাণে সবাই এগিয়ে আসুন। উৎপাদনক্ষমতায় ঘাটতি আছে। শ্রমিকআন্দোলনে সিদ্ধান্ত হবে। নিরাপত্তাব্যবস্থায় জোর দিন। শ্রমিককল্যাণের তহবিল আছে। উৎপাদনক্ষমতার হিসাব দিন। He staged a boycott yesterday. She declares a lockout daily. He ordered a shutdown yesterday. She staged a boycott yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('নিরাপত্তা ব্যবস্থা আছে।', 'শ্রমিক আন্দোলনের আছে।', 'She does a lockout daily.', 'He did a shutdown yesterday.'):
+            assert c.check(bad), bad
+        for good in ('শ্রমিককল্যাণ আছে।', 'উৎপাদনক্ষমতা আছে।', 'শ্রমিকআন্দোলন আছে।', 'নিরাপত্তাব্যবস্থা আছে।', 'শ্রমিককল্যাণে আছে।', 'শ্রমিকআন্দোলনের আছে।', 'শ্রমিক আছে।', 'কল্যাণ আছে।', 'উৎপাদন আছে।', 'ক্ষমতা আছে।', 'মজুরি আছে।', 'আন্দোলন আছে।', 'নিরাপত্তা আছে।', 'ব্যবস্থা আছে।', 'বৈদেশিক মুদ্রা আছে।', 'He staged a boycott yesterday.', 'She declares a lockout daily.', 'He ordered a shutdown yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
