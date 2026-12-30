@@ -42929,3 +42929,23 @@ def test_round58u_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58v_religious_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('ধর্ম নিরপেক্ষ আছে।', 'তীর্থ যাত্রা আছে।', 'তীর্থ যাত্রী আছে।', 'She did a chant yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("তীর্থ যাত্রা আছে।")
+                for s in i.suggestions]
+        assert "তীর্থযাত্রা" in sugs, sugs
+        doc = 'ধর্ম নিরপেক্ষ রাষ্ট্রে তীর্থ যাত্রায় তীর্থ যাত্রীরা তীর্থ স্থানে গেল, পীঠ স্থানের কথা বইয়ে আছে, ধর্ম নিরপেক্ষতার কথা সবাই জানে, তীর্থ যাত্রার পরে তীর্থ যাত্রীদের কথা হলো, পীঠ স্থানে সবাই গেল। She did a chant yesterday. He did a rosary yesterday. She did a novena yesterday. He did an ablution yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ধর্মনিরপেক্ষ রাষ্ট্রে তীর্থযাত্রায় তীর্থযাত্রীরা তীর্থস্থানে গেল। পীঠস্থানের কথা বইয়ে আছে। ধর্মনিরপেক্ষতার কথা সবাই জানে। তীর্থযাত্রার পরে তীর্থযাত্রীদের কথা হলো। পীঠস্থানে সবাই গেল। She sang a chant yesterday. He said a rosary yesterday. She made a novena yesterday. He performed an ablution yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('তীর্থ স্থান আছে।', 'পীঠ স্থানে আছে।', 'He does a rosary daily.', 'She did a novena yesterday.'):
+            assert c.check(bad), bad
+        for good in ('ধর্মনিরপেক্ষ আছে।', 'তীর্থযাত্রা আছে।', 'তীর্থযাত্রী আছে।', 'তীর্থস্থান আছে।', 'পীঠস্থান আছে।', 'তীর্থযাত্রায় আছে।', 'পীঠস্থানে আছে।', 'ধর্ম আছে।', 'নিরপেক্ষ আছে।', 'তীর্থ আছে।', 'যাত্রা আছে।', 'যাত্রী আছে।', 'স্থান আছে।', 'পীঠ আছে।', 'পুণ্য কর্ম আছে।', 'মসজিদ প্রাঙ্গণ আছে।', 'She sang a chant yesterday.', 'He says a rosary daily.', 'She made a novena yesterday.', 'He performed an ablution yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
