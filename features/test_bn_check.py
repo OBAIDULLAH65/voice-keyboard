@@ -42849,3 +42849,23 @@ def test_round58q_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58r_medical_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('রক্ত স্বল্পতা আছে।', 'দৃষ্টি শক্তি আছে।', 'শ্রবণ শক্তি আছে।', 'She did a referral yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রক্ত স্বল্পতা আছে।")
+                for s in i.suggestions]
+        assert "রক্তস্বল্পতা" in sugs, sugs
+        doc = 'রোগীর রক্ত স্বল্পতার কথা লিখুন, দৃষ্টি শক্তির পরীক্ষা করুন, শ্রবণ শক্তিতে সমস্যা আছে, গর্ভ পাতের ঝুঁকি জানান, প্রসব বেদনায় হাসপাতালে যান, রক্ত স্বল্পতায় ওষুধ দিন। She did a referral yesterday. He did a cure yesterday. She did a remedy yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রোগীর রক্তস্বল্পতার কথা লিখুন। দৃষ্টিশক্তির পরীক্ষা করুন। শ্রবণশক্তিতে সমস্যা আছে। গর্ভপাতের ঝুঁকি জানান। প্রসববেদনায় হাসপাতালে যান। রক্তস্বল্পতায় ওষুধ দিন। She made a referral yesterday. He found a cure yesterday. She found a remedy yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('গর্ভ পাত আছে।', 'প্রসব বেদনা আছে।', 'She does a cure daily.', 'He did a remedy yesterday.'):
+            assert c.check(bad), bad
+        for good in ('রক্তস্বল্পতা আছে।', 'দৃষ্টিশক্তি আছে।', 'শ্রবণশক্তি আছে।', 'গর্ভপাত আছে।', 'প্রসববেদনা আছে।', 'রক্ত আছে।', 'স্বল্পতা আছে।', 'দৃষ্টি আছে।', 'শক্তি আছে।', 'শ্রবণ আছে।', 'গর্ভ আছে।', 'পাত আছে।', 'প্রসব আছে।', 'বেদনা আছে।', 'চক্ষু পরীক্ষা আছে।', 'জরুরি বিভাগ আছে।', 'মানসিক স্বাস্থ্য আছে।', 'She made a referral yesterday.', 'He finds a cure daily.', 'She found a remedy yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

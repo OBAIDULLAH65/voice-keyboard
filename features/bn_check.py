@@ -67389,6 +67389,68 @@ def _teaching_23z_issues(text, tokens):
                          _v58q + " " + _nx58q[0] +
                          " " + _nx58q[1] + " হয়।")
 
+    # --- round 58r medical cycle26 big-writing
+    # bn split joins রক্তস্বল্পতা, দৃষ্টিশক্তি,
+    # শ্রবণশক্তি, গর্ভপাত, প্রসববেদনা (+inflected;
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean;
+    # রক্তচাপ/ব্যবস্থাপত্র/অস্ত্রোপচার/টিকাদান/রক্তদান/
+    # স্বাস্থ্যসেবা/রোগনির্ণয়/হৃদরোগ join ও en do a
+    # surgery/operation/treatment/diagnosis/
+    # prescription/vaccination/injection/recovery
+    # আগেই taught, চক্ষু পরীক্ষা/জরুরি বিভাগ/মানসিক
+    # স্বাস্থ্য আলাদাও শুদ্ধ বলে join শেখানো হয়নি।)
+    # en do a referral->make, cure/remedy->find
+    _join58r = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("রক্ত", "স্বল্পতা", "রক্তস্বল্পতা"),
+        ("রক্ত", "স্বল্পতার", "রক্তস্বল্পতার"),
+        ("রক্ত", "স্বল্পতায়", "রক্তস্বল্পতায়"),
+        ("দৃষ্টি", "শক্তি", "দৃষ্টিশক্তি"),
+        ("দৃষ্টি", "শক্তির", "দৃষ্টিশক্তির"),
+        ("দৃষ্টি", "শক্তিতে", "দৃষ্টিশক্তিতে"),
+        ("শ্রবণ", "শক্তি", "শ্রবণশক্তি"),
+        ("শ্রবণ", "শক্তির", "শ্রবণশক্তির"),
+        ("শ্রবণ", "শক্তিতে", "শ্রবণশক্তিতে"),
+        ("গর্ভ", "পাত", "গর্ভপাত"),
+        ("গর্ভ", "পাতের", "গর্ভপাতের"),
+        ("গর্ভ", "পাতে", "গর্ভপাতে"),
+        ("প্রসব", "বেদনা", "প্রসববেদনা"),
+        ("প্রসব", "বেদনার", "প্রসববেদনার"),
+        ("প্রসব", "বেদনায়", "প্রসববেদনায়"),
+        )}
+    _verb58r = {
+        "referral": {"do": "make", "does": "makes",
+                     "did": "made", "doing": "making"},
+        "cure": {"do": "find", "does": "finds",
+                 "did": "found", "doing": "finding"},
+        "remedy": {"do": "find", "does": "finds",
+                   "did": "found", "doing": "finding"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58r = _join58r.get((_bnw[i-1], _bnw[i]))
+            if _j58r:
+                _st58r = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58r]
+                _flag46t(i-1, _j58r,
+                         _j58r + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58r + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58r = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58r) >= 2 and \
+                    _nx58r[0] in ("a", "an") and \
+                    _nx58r[1] in _verb58r and (
+                    len(_nx58r) <= 2 or
+                    _nx58r[2] in _keep55c):
+                _v58r = _verb58r[_nx58r[1]][_lw[i]]
+                _flag46t(i, _v58r,
+                         _v58r + " " + _nx58r[0] +
+                         " " + _nx58r[1] + " হয়।")
+
     return issues
 
 
