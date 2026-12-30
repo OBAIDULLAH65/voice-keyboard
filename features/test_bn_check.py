@@ -42909,3 +42909,23 @@ def test_round58t_personal_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58u_small():
+    c = get_checker()
+    try:
+        for bad in ('জীব বৈচিত্র্য আছে।', 'তুষার ঝড় আছে।', 'ধূলি ঝড় আছে।', 'He did a shock yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জীব বৈচিত্র্য আছে।")
+                for s in i.suggestions]
+        assert "জীববৈচিত্র্য" in sugs, sugs
+        doc = 'বনের জীব বৈচিত্র্যে সবাই মুগ্ধ, তুষার ঝড়ে পথ বন্ধ হলো, ধূলি ঝড়ের ধুলোয় চোখ জ্বলল, গিরি পথে যাত্রী উঠল, জীব বৈচিত্র্যের কথা বইয়ে আছে, তুষার ঝড়ের পরে রোদ উঠল। He did a shock yesterday. She did a scare yesterday. He did a fright yesterday. She did a push yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বনের জীববৈচিত্র্যে সবাই মুগ্ধ। তুষারঝড়ে পথ বন্ধ হলো। ধূলিঝড়ের ধুলোয় চোখ জ্বলল। গিরিপথে যাত্রী উঠল। জীববৈচিত্র্যের কথা বইয়ে আছে। তুষারঝড়ের পরে রোদ উঠল। He gave a shock yesterday. She gave a scare yesterday. He gave a fright yesterday. She gave a push yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('গিরি পথ আছে।', 'ধূলি ঝড়ে আছে।', 'She does a scare daily.', 'He did a push yesterday.'):
+            assert c.check(bad), bad
+        for good in ('জীববৈচিত্র্য আছে।', 'তুষারঝড় আছে।', 'ধূলিঝড় আছে।', 'গিরিপথ আছে।', 'জীববৈচিত্র্যে আছে।', 'গিরিপথে আছে।', 'জীব আছে।', 'বৈচিত্র্য আছে।', 'তুষার আছে।', 'ঝড় আছে।', 'ধূলি আছে।', 'গিরি আছে।', 'পথ আছে।', 'নদী তীর আছে।', 'He gave a shock yesterday.', 'She gives a scare daily.', 'He gave a fright yesterday.', 'She gave a push yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
