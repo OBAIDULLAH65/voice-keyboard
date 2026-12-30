@@ -42989,3 +42989,23 @@ def test_round58x_office_govt_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58y_small():
+    c = get_checker()
+    try:
+        for bad in ('শ্রম শক্তি আছে।', 'কর্ম শক্তি আছে।', 'চিন্তা শক্তি আছে।', 'He did a robbery yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রম শক্তি আছে।")
+                for s in i.suggestions]
+        assert "শ্রমশক্তি" in sugs, sugs
+        doc = 'শ্রম শক্তিতে দেশ এগিয়ে যায়, কর্ম শক্তির মূল্য অনেক, চিন্তা শক্তিতে সিদ্ধান্ত হয়, স্মৃতি শক্তির পরীক্ষা হবে, শ্রম শক্তির হিসাব আছে, কর্ম শক্তিতে ভরসা রাখো। He did a robbery yesterday. She does a theft daily. He did a burglary yesterday. She did a kidnapping yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'শ্রমশক্তিতে দেশ এগিয়ে যায়। কর্মশক্তির মূল্য অনেক। চিন্তাশক্তিতে সিদ্ধান্ত হয়। স্মৃতিশক্তির পরীক্ষা হবে। শ্রমশক্তির হিসাব আছে। কর্মশক্তিতে ভরসা রাখো। He committed a robbery yesterday. She commits a theft daily. He committed a burglary yesterday. She committed a kidnapping yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('স্মৃতি শক্তি আছে।', 'চিন্তা শক্তির আছে।', 'She does a theft daily.', 'He did a burglary yesterday.'):
+            assert c.check(bad), bad
+        for good in ('শ্রমশক্তি আছে।', 'কর্মশক্তি আছে।', 'চিন্তাশক্তি আছে।', 'স্মৃতিশক্তি আছে।', 'শ্রমশক্তিতে আছে।', 'স্মৃতিশক্তির আছে।', 'শ্রম আছে।', 'শক্তি আছে।', 'কর্ম আছে।', 'চিন্তা আছে।', 'স্মৃতি আছে।', 'He committed a robbery yesterday.', 'She commits a theft daily.', 'He committed a burglary yesterday.', 'She committed a kidnapping yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
