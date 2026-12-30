@@ -42729,3 +42729,23 @@ def test_round58k_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58l_newspaper_media_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('উপ সম্পাদক এলেন।', 'ধারা ভাষ্যকার এলেন।', 'সম্প্রচার কেন্দ্র আছে।', 'He did a coverage yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("উপ সম্পাদক এলেন।")
+                for s in i.suggestions]
+        assert "উপসম্পাদক" in sugs, sugs
+        doc = 'আজ উপ সম্পাদক আসবেন, ধারা ভাষ্যকার বলবেন, সম্প্রচার কেন্দ্র থেকে খবর যাবে, উপ সম্পাদকের কথা শুনলাম, ধারা ভাষ্যকারকে ডাকলাম, সম্প্রচার কেন্দ্রে গেলাম, উপ সম্পাদককে বললাম। He did a coverage yesterday. She did a feature yesterday. They are doing a coverage now.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আজ সংবাদ সম্মেলন হবে, উপসম্পাদক আসবেন, ধারাভাষ্যকার বলবেন, সম্প্রচারকেন্দ্র থেকে খবর যাবে, সংবাদ সম্মেলনে প্রশ্ন হবে, উপসম্পাদকের কথা শুনলাম, ধারাভাষ্যকারকে ডাকলাম, সংবাদ আছে, সম্মেলন আছে, সম্পাদক আছেন, কেন্দ্র আছে। He provided coverage yesterday. She wrote a feature yesterday. They are providing coverage now.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সম্প্রচার কেন্দ্রে গেলাম।', 'ধারা ভাষ্যকারের কথা।', 'He does a feature daily.', 'She did a feature yesterday.'):
+            assert c.check(bad), bad
+        for good in ('সংবাদ সম্মেলন আছে।', 'সংবাদসম্মেলন আছে।', 'উপসম্পাদক এলেন।', 'ধারাভাষ্যকার এলেন।', 'সম্প্রচারকেন্দ্র আছে।', 'সংবাদসম্মেলনের কথা।', 'উপসম্পাদককে বললাম।', 'সম্প্রচারকেন্দ্রে গেলাম।', 'সংবাদ আছে।', 'সম্মেলন আছে।', 'সম্পাদক আছেন।', 'ধারা আছে।', 'কেন্দ্র আছে।', 'সংবাদপত্র আছে।', 'গণমাধ্যম আছে।', 'He provided coverage yesterday.', 'She wrote a feature yesterday.', 'He writes a feature daily.', 'They are providing coverage now.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
