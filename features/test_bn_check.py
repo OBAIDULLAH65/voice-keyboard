@@ -42829,3 +42829,23 @@ def test_round58p_legal_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58q_small():
+    c = get_checker()
+    try:
+        for bad in ('বিছানা পত্র আছে।', 'গয়না গাটি আছে।', 'কান পাশা আছে।', 'He did a cheer yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("বিছানা পত্র আছে।")
+                for s in i.suggestions]
+        assert "বিছানাপত্র" in sugs, sugs
+        doc = 'বিছানা পত্র কিনুন, গয়না গাটির দাম জানুন, কান পাশায় পাথর আছে, বাজু বন্ধের নকশা দেখুন, শাঁখা সিঁদুরে রং আছে, বিছানা পত্রে ঘুম হয়। He did a cheer yesterday. She did a clap yesterday. He did a shout yesterday. She did a whistle yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বিছানাপত্র কিনুন। গয়নাগাটির দাম জানুন। কানপাশায় পাথর আছে। বাজুবন্ধের নকশা দেখুন। শাঁখাসিঁদুরে রং আছে। বিছানাপত্রে ঘুম হয়। He gave a cheer yesterday. She gave a clap yesterday. He gave a shout yesterday. She gave a whistle yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('বাজু বন্ধ আছে।', 'শাঁখা সিঁদুর আছে।', 'She does a shout daily.', 'He did a whistle yesterday.'):
+            assert c.check(bad), bad
+        for good in ('বিছানাপত্র আছে।', 'গয়নাগাটি আছে।', 'কানপাশা আছে।', 'বাজুবন্ধ আছে।', 'শাঁখাসিঁদুর আছে।', 'বিছানা আছে।', 'পত্র আছে।', 'গয়না আছে।', 'গাটি আছে।', 'কান আছে।', 'পাশা আছে।', 'বাজু আছে।', 'বন্ধ আছে।', 'শাঁখা আছে।', 'সিঁদুর আছে।', 'মাছ মাংস আছে।', 'He gave a cheer yesterday.', 'She gives a clap daily.', 'He gave a shout yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
