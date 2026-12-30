@@ -43050,3 +43050,23 @@ def test_round59a_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59b_business_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('মূল্য স্ফীতি আছে।', 'মুদ্রা স্ফীতি আছে।', 'আমদানি শুল্ক আছে।', 'বাজারজাত করণ আছে।', 'He did a merger yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মূল্য স্ফীতি আছে।")
+                for s in i.suggestions]
+        assert "মূল্যস্ফীতি" in sugs, sugs
+        doc = 'ব্যবসায়িক প্রতিবেদন: মূল্য স্ফীতিতে ক্রেতা চাপে আছে, মুদ্রা স্ফীতির হার বেড়েছে, আমদানি শুল্কে ছাড় দরকার, বাজারজাত করণে খরচ কমেছে, মূল্য স্ফীতির প্রভাব পড়েছে, আমদানি শুল্কের হার কম। He did a merger yesterday. She does a takeover daily. He did an order yesterday. She does a business daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ব্যবসায়িক প্রতিবেদন: মূল্যস্ফীতিতে ক্রেতা চাপে আছে। মুদ্রাস্ফীতির হার বেড়েছে। আমদানিশুল্কে ছাড় দরকার। বাজারজাতকরণে খরচ কমেছে। মূল্যস্ফীতির প্রভাব পড়েছে। আমদানিশুল্কের হার কম। He completed a merger yesterday. She launches a takeover daily. He placed an order yesterday. She runs a business daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মুদ্রা স্ফীতিতে আছে।', 'আমদানি শুল্কের আছে।', 'She does a takeover daily.', 'He did an order yesterday.'):
+            assert c.check(bad), bad
+        for good in ('মূল্যস্ফীতি আছে।', 'মুদ্রাস্ফীতি আছে।', 'আমদানিশুল্ক আছে।', 'বাজারজাতকরণ আছে।', 'গ্রাহকসেবাতে আছে।', 'গ্রাহক সেবা ভালো।', 'বাজারজাতকরণের আছে।', 'মূল্য আছে।', 'স্ফীতি আছে।', 'মুদ্রা আছে।', 'আমদানি আছে।', 'শুল্ক আছে।', 'করণ আছে।', 'He completed a merger yesterday.', 'She launches a takeover daily.', 'He placed an order yesterday.', 'She runs a business daily.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
