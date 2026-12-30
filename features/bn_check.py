@@ -68061,6 +68061,65 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59b,
                          _v59b + " " + _nx59b[0] +
                          " " + _nx59b[1] + " হয়।")
+
+    # --- round 59c small
+    # bn split joins অগ্নিকাণ্ড, সমুদ্রপৃষ্ঠ,
+    # গণপরিবহন, যানবাহন (+inflected;
+    # বায়ু দূষণ আলাদাও শুদ্ধ (39n correct set)
+    # বলে join ফিরিয়ে নেওয়া,
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean;
+    # ভূমিধস/বজ্রপাত/তাপপ্রবাহ/শৈত্যপ্রবাহ/
+    # জনস্বাস্থ্য/যানজট split আগেই flagged,
+    # জলবায়ু পরিবর্তন আলাদাও শুদ্ধ বলে
+    # join শেখানো হয়নি।)
+    # en do a talk->give, conversation->have,
+    # argument->have.
+    _join59c = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("অগ্নি", "কাণ্ড", "অগ্নিকাণ্ড"),
+        ("অগ্নি", "কাণ্ডে", "অগ্নিকাণ্ডে"),
+        ("অগ্নি", "কাণ্ডের", "অগ্নিকাণ্ডের"),
+        ("সমুদ্র", "পৃষ্ঠ", "সমুদ্রপৃষ্ঠ"),
+        ("সমুদ্র", "পৃষ্ঠে", "সমুদ্রপৃষ্ঠে"),
+        ("সমুদ্র", "পৃষ্ঠের", "সমুদ্রপৃষ্ঠের"),
+        ("গণ", "পরিবহন", "গণপরিবহন"),
+        ("গণ", "পরিবহনে", "গণপরিবহনে"),
+        ("গণ", "পরিবহনের", "গণপরিবহনের"),
+        ("যান", "বাহন", "যানবাহন"),
+        ("যান", "বাহনে", "যানবাহনে"),
+        ("যান", "বাহনের", "যানবাহনের"),
+        )}
+    _verb59c = {
+        "talk": {"do": "give", "does": "gives",
+                 "did": "gave", "doing": "giving"},
+        "conversation": {"do": "have", "does": "has",
+                         "did": "had", "doing": "having"},
+        "argument": {"do": "have", "does": "has",
+                     "did": "had", "doing": "having"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59c = _join59c.get((_bnw[i-1], _bnw[i]))
+            if _j59c:
+                _st59c = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59c]
+                _flag46t(i-1, _j59c,
+                         _j59c + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59c + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx59c = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59c) >= 2 and \
+                    _nx59c[0] in ("a", "an") and \
+                    _nx59c[1] in _verb59c and (
+                    len(_nx59c) <= 2 or
+                    _nx59c[2] in _keep55c):
+                _v59c = _verb59c[_nx59c[1]][_lw[i]]
+                _flag46t(i, _v59c,
+                         _v59c + " " + _nx59c[0] +
+                         " " + _nx59c[1] + " হয়।")
     return issues
 
 
