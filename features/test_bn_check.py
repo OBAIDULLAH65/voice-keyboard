@@ -42709,3 +42709,23 @@ def test_round58j_education_cycle26():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58k_small():
+    c = get_checker()
+    try:
+        for bad in ('সমুদ্র বন্দর আছে।', 'তৃণ ভূমি আছে।', 'মাতৃ ভূমি আছে।', 'কৃষি ভূমি আছে।', 'He did a step yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সমুদ্র বন্দর আছে।")
+                for s in i.suggestions]
+        assert "সমুদ্রবন্দর" in sugs, sugs
+        doc = 'দেশে সমুদ্র বন্দর আছে, তৃণ ভূমি আছে, মাতৃ ভূমি আছে, কৃষি ভূমি আছে, সমুদ্র বন্দরে জাহাজ আছে, তৃণ ভূমিতে ঘাস আছে, মাতৃ ভূমির কথা বললাম। He did a step yesterday. He did a pause yesterday. He did a detour yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'দেশে সমুদ্রবন্দর আছে, তৃণভূমি আছে, মাতৃভূমি আছে, কৃষিভূমি আছে, সমুদ্রবন্দরে জাহাজ আছে, তৃণভূমিতে ঘাস আছে, মাতৃভূমির কথা বললাম, সমুদ্র আছে, বন্দর আছে, ভূমি আছে, কৃষি আছে। He took a step yesterday. He took a pause yesterday. He took a detour yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('She did a leap yesterday.', 'They are doing a detour now.', 'He does a pause daily.', 'He did a step yesterday.'):
+            assert c.check(bad), bad
+        for good in ('সমুদ্রবন্দর আছে।', 'তৃণভূমি আছে।', 'মাতৃভূমি আছে।', 'কৃষিভূমি আছে।', 'সমুদ্রবন্দরের কথা।', 'তৃণভূমির কথা।', 'কৃষিভূমিতে আছে।', 'সমুদ্র আছে।', 'বন্দর আছে।', 'তৃণ আছে।', 'ভূমি আছে।', 'কৃষি আছে।', 'নদীবন্দর আছে।', 'মরুভূমি আছে।', 'He took a step yesterday.', 'He took a pause yesterday.', 'He took a detour yesterday.', 'He took a leap yesterday.', 'He took a nap yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
