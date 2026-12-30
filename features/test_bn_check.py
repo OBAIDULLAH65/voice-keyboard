@@ -42809,3 +42809,23 @@ def test_round58o_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round58p_legal_cycle26():
+    c = get_checker()
+    try:
+        for bad in ('প্রমাণ পত্র আছে।', 'বায়না নামা আছে।', 'দান পত্র আছে।', 'He did a settlement yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("প্রমাণ পত্র আছে।")
+                for s in i.suggestions]
+        assert "প্রমাণপত্র" in sugs, sugs
+        doc = 'আইনি নোটিশ: প্রমাণ পত্র জমা দিন, বায়না নামার কপি আনুন, দান পত্রের বিবরণ দিন, অর্থ দণ্ড দেওয়া হলো, আপস নামায় স্বাক্ষর করুন, প্রমাণ পত্রে তারিখ আছে। He did a settlement yesterday. The judge did a warrant yesterday. She did a petition yesterday. The judge did a judgment yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আইনি নোটিশ: প্রমাণপত্র জমা দিন। বায়নানামার কপি আনুন। দানপত্রের বিবরণ দিন। অর্থদণ্ড দেওয়া হলো। আপসনামায় স্বাক্ষর করুন। প্রমাণপত্রে তারিখ আছে। বায়নানামায় শর্ত আছে। He reached a settlement yesterday. The judge issued a warrant yesterday. She filed a petition yesterday. The judge delivered a judgment yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('অর্থ দণ্ডের পরিমাণ।', 'আপস নামার শর্ত।', 'He does a charge daily.', 'The judge did a sentence yesterday.'):
+            assert c.check(bad), bad
+        for good in ('প্রমাণপত্র আছে।', 'বায়নানামা আছে।', 'দানপত্র আছে।', 'অর্থদণ্ডের পরিমাণ।', 'আপসনামার শর্ত।', 'প্রমাণ আছে।', 'পত্র আছে।', 'বায়না আছে।', 'নামা আছে।', 'দান আছে।', 'অর্থ আছে।', 'দণ্ড আছে।', 'আপস আছে।', 'গ্রেপ্তারি পরোয়ানা আছে।', 'He reached a settlement yesterday.', 'The judge issued a warrant yesterday.', 'She filed a charge yesterday.', 'The judge passed a sentence yesterday.', 'He did a quiz yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

@@ -67255,6 +67255,77 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v58o,
                          _v58o + " " + _nx58o[0] +
                          " " + _nx58o[1] + " হয়।")
+    # --- round 58p legal cycle26 big-writing
+    # bn split joins প্রমাণপত্র, বায়নানামা, দানপত্র,
+    # অর্থদণ্ড, আপসনামা (+inflected; অংশগুলো আলাদা
+    # ঠিক, joined আগেই clean; বায়নানামায়/আপসনামায়
+    # correct-joined FP fix bn_extra; আইনজীবী/
+    # সাক্ষ্যপ্রমাণ/দলিলপত্র/জামিননামা/হলফনামা/
+    # অভিযোগপত্র/বাদীপক্ষ/আসামিপক্ষ join আগেই
+    # taught, গ্রেপ্তারি পরোয়ানা আলাদাও শুদ্ধ বলে
+    # join শেখানো হয়নি।)
+    # en do a settlement->reach, warrant->issue,
+    # petition/charge->file, judgment->deliver,
+    # sentence->pass
+    _join58p = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("প্রমাণ", "পত্র", "প্রমাণপত্র"),
+        ("প্রমাণ", "পত্রের", "প্রমাণপত্রের"),
+        ("প্রমাণ", "পত্রে", "প্রমাণপত্রে"),
+        ("বায়না", "নামা", "বায়নানামা"),
+        ("বায়না", "নামার", "বায়নানামার"),
+        ("বায়না", "নামায়", "বায়নানামায়"),
+        ("দান", "পত্র", "দানপত্র"),
+        ("দান", "পত্রের", "দানপত্রের"),
+        ("দান", "পত্রে", "দানপত্রে"),
+        ("অর্থ", "দণ্ড", "অর্থদণ্ড"),
+        ("অর্থ", "দণ্ডের", "অর্থদণ্ডের"),
+        ("অর্থ", "দণ্ডে", "অর্থদণ্ডে"),
+        ("আপস", "নামা", "আপসনামা"),
+        ("আপস", "নামার", "আপসনামার"),
+        ("আপস", "নামায়", "আপসনামায়"),
+        )}
+    _verb58p = {
+        "settlement": {"do": "reach", "does": "reaches",
+                       "did": "reached",
+                       "doing": "reaching"},
+        "warrant": {"do": "issue", "does": "issues",
+                    "did": "issued", "doing": "issuing"},
+        "petition": {"do": "file", "does": "files",
+                     "did": "filed", "doing": "filing"},
+        "charge": {"do": "file", "does": "files",
+                   "did": "filed", "doing": "filing"},
+        "judgment": {"do": "deliver",
+                     "does": "delivers",
+                     "did": "delivered",
+                     "doing": "delivering"},
+        "sentence": {"do": "pass", "does": "passes",
+                     "did": "passed", "doing": "passing"},
+    }
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j58p = _join58p.get((_bnw[i-1], _bnw[i]))
+            if _j58p:
+                _st58p = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st58p]
+                _flag46t(i-1, _j58p,
+                         _j58p + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j58p + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx58p = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx58p) >= 2 and \
+                    _nx58p[0] in ("a", "an") and \
+                    _nx58p[1] in _verb58p and (
+                    len(_nx58p) <= 2 or
+                    _nx58p[2] in _keep55c):
+                _v58p = _verb58p[_nx58p[1]][_lw[i]]
+                _flag46t(i, _v58p,
+                         _v58p + " " + _nx58p[0] +
+                         " " + _nx58p[1] + " হয়।")
 
     return issues
 
