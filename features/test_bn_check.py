@@ -20263,7 +20263,7 @@ def test_round41b_small_silent_letters():
                 (bad, iss)
         for good in ("চাঁদে চাঁদের আলো। হাঁটুর ব্যথা, "
                      "হাঁটুতে ব্যান্ডেজ। কাটা ঘুড়ি, বাধা "
-                     "নেই, কাদা মাটি, হাসি মুখ, শাখা "
+                     "নেই, কাদা মাটি, হাসিমুখ, শাখা "
                      "প্রশাখা।",
                      "Please design and assign the work, "
                      "listen carefully. A benign foreign "
@@ -43387,6 +43387,26 @@ def test_round59r_office_govt_cycle28():
         for bad in ('অর্থ বছরের আছে।', 'লোক বলের আছে।', 'He is doing a schedule yesterday.'):
             assert c.check(bad), bad
         for good in ('অর্থবছর আছে।', 'লোকবল আছে।', 'আচরণবিধি আছে।', 'শৃঙ্খলাবিধি আছে।', 'অর্থবছরে আছে।', 'লোকবলের আছে।', 'আচরণবিধিতে আছে।', 'শৃঙ্খলাবিধির আছে।', 'অর্থ আছে।', 'বছর আছে।', 'লোক আছে।', 'বল আছে।', 'আচরণ আছে।', 'বিধি আছে।', 'শৃঙ্খলা আছে।', 'লোক বলে যে কাজ হবে।', 'He made a schedule yesterday.', 'He imposed a sanction yesterday.', 'He made a report yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round59s_small():
+    c = get_checker()
+    try:
+        for bad in ('গগন চুম্বী আছে।', 'হৃদয় বিদারক আছে।', 'শ্রুতি মধুর আছে।', 'হৃদয় গ্রাহী আছে।', 'He made a damage yesterday.', 'He did a killing yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হৃদয় গ্রাহী আছে।")
+                for s in i.suggestions]
+        assert "হৃদয়গ্রাহী" in sugs, sugs
+        doc = 'শহরের গগন চুম্বী ভবনের পাশে হৃদয় বিদারক ঘটনা ঘটল, শ্রুতি মধুর সুর থেমে গেল, তবু হৃদয় গ্রাহী কথায় তিনি সবাইকে সান্ত্বনা দিলেন। গগন চুম্বীর ছায়ায় হৃদয় বিদারকের গল্প, শ্রুতি মধুরের আবেশ, হৃদয় গ্রাহীর ছোঁয়া, হৃদয় বিদারকে সবাই কাঁদল, আবার গগন চুম্বী টাওয়ার, হৃদয় গ্রাহী সুর ফিরে এল। He made a damage yesterday. She made a harm yesterday. They did a killing yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'শহরের গগনচুম্বী ভবনের পাশে হৃদয়বিদারক ঘটনা ঘটল, শ্রুতিমধুর সুর থেমে গেল, তবু হৃদয়গ্রাহী কথায় তিনি সবাইকে সান্ত্বনা দিলেন। গগনচুম্বীর ছায়ায় হৃদয়বিদারকের গল্প, শ্রুতিমধুরের আবেশ, হৃদয়গ্রাহীর ছোঁয়া, হৃদয়বিদারকে সবাই কাঁদল, আবার গগনচুম্বী টাওয়ার, হৃদয়গ্রাহী সুর ফিরে এল। He caused a damage yesterday. She caused a harm yesterday. They made a killing yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হৃদয় গ্রাহীর আছে।', 'গগন চুম্বীর আছে।', 'He is making a harm yesterday.'):
+            assert c.check(bad), bad
+        for good in ('গগনচুম্বী আছে।', 'হৃদয়বিদারক আছে।', 'শ্রুতিমধুর আছে।', 'হৃদয়গ্রাহী আছে।', 'হৃদয়গ্রাহীর আছে।', 'হাসি মুখে এলো।', 'গগন আছে।', 'চুম্বী আছে।', 'হৃদয় আছে।', 'বিদারক আছে।', 'শ্রুতি আছে।', 'মধুর আছে।', 'হাসি আছে।', 'মুখ আছে।', 'মুখে আছে।', 'He caused a damage yesterday.', 'He caused a harm yesterday.', 'He made a killing yesterday.'):
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
