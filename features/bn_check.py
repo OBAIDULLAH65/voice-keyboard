@@ -68813,6 +68813,60 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59n,
                          _v59n + " " + _nx59n[0] +
                          " " + _nx59n[1] + " হয়।")
+    # --- round 59o small
+    # bn split joins মেঘগর্জন, বিদ্যুৎচমক,
+    # ধূম্রজাল, শিশিরবিন্দু (+inflected;
+    # বিদ্যুৎচমক correct-joined FP fix
+    # bn_extra; অংশগুলো আলাদা ঠিক, joined
+    # আগেই clean; ঝড়বৃষ্টি/বজ্রপাত split
+    # আগেই flagged।)
+    # en make a duty -> perform. (perform a duty,
+    # make an effort শুদ্ধ বলে বাদ; make a
+    # favour, do an effort আগেই flagged।)
+    _join59o = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মেঘ", "গর্জন", "মেঘগর্জন"),
+        ("মেঘ", "গর্জনে", "মেঘগর্জনে"),
+        ("মেঘ", "গর্জনের", "মেঘগর্জনের"),
+        ("বিদ্যুৎ", "চমক", "বিদ্যুৎচমক"),
+        ("বিদ্যুৎ", "চমকে", "বিদ্যুৎচমকে"),
+        ("বিদ্যুৎ", "চমকের", "বিদ্যুৎচমকের"),
+        ("ধূম্র", "জাল", "ধূম্রজাল"),
+        ("ধূম্র", "জালে", "ধূম্রজালে"),
+        ("ধূম্র", "জালের", "ধূম্রজালের"),
+        ("শিশির", "বিন্দু", "শিশিরবিন্দু"),
+        ("শিশির", "বিন্দুতে", "শিশিরবিন্দুতে"),
+        ("শিশির", "বিন্দুর", "শিশিরবিন্দুর"),
+        )}
+    _verb59o = {
+        "duty": {"make": "perform",
+                 "makes": "performs",
+                 "made": "performed",
+                 "making": "performing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59o = _join59o.get((_bnw[i-1], _bnw[i]))
+            if _j59o:
+                _st59o = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59o]
+                _flag46t(i-1, _j59o,
+                         _j59o + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59o + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx59o = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59o) >= 2 and \
+                    _nx59o[0] in ("a", "an") and \
+                    _nx59o[1] in _verb59o and (
+                    len(_nx59o) <= 2 or
+                    _nx59o[2] in _keep55c):
+                _v59o = _verb59o[_nx59o[1]][_lw[i]]
+                _flag46t(i, _v59o,
+                         _v59o + " " + _nx59o[0] +
+                         " " + _nx59o[1] + " হয়।")
     return issues
 
 
