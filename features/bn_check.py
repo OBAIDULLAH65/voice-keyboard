@@ -69488,6 +69488,61 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59y,
                          _v59y + " " + _nx59y[0] +
                          " " + _nx59y[1] + " হয়।")
+    # --- round 59z newspaper/media cycle28
+    # bn split joins নির্বাহীসম্পাদক,
+    # সংবাদবিজ্ঞপ্তি (+inflected) এবং
+    # inflected gap সংবাদপাঠকের,
+    # বার্তাকক্ষের (মূল split আগেই flagged;
+    # অংশগুলো আলাদা ঠিক, joined আগেই
+    # clean; প্রধান সম্পাদক/বার্তা সম্পাদক
+    # আলাদাও শুদ্ধ বলে join শেখানো হয়নি —
+    # পুরনো good উদাহরণে ধরা পড়েছিল।)
+    # en make an article/feature -> write.
+    # (write an article/feature শুদ্ধ।)
+    _join59z = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("নির্বাহী", "সম্পাদক", "নির্বাহীসম্পাদক"),
+        ("নির্বাহী", "সম্পাদকের", "নির্বাহীসম্পাদকের"),
+        ("সংবাদ", "বিজ্ঞপ্তি", "সংবাদবিজ্ঞপ্তি"),
+        ("সংবাদ", "বিজ্ঞপ্তিতে", "সংবাদবিজ্ঞপ্তিতে"),
+        ("সংবাদ", "বিজ্ঞপ্তির", "সংবাদবিজ্ঞপ্তির"),
+        ("সংবাদ", "পাঠকের", "সংবাদপাঠকের"),
+        ("বার্তা", "কক্ষের", "বার্তাকক্ষের"),
+        )}
+    _verb59z = {
+        "article": {"make": "write",
+                    "makes": "writes",
+                    "made": "wrote",
+                    "making": "writing"},
+        "feature": {"make": "write",
+                    "makes": "writes",
+                    "made": "wrote",
+                    "making": "writing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59z = _join59z.get((_bnw[i-1], _bnw[i]))
+            if _j59z:
+                _st59z = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59z]
+                _flag46t(i-1, _j59z,
+                         _j59z + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59z + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx59z = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59z) >= 2 and \
+                    _nx59z[0] in ("a", "an") and \
+                    _nx59z[1] in _verb59z and \
+                    _lw[i] in _verb59z[_nx59z[1]] and (
+                    len(_nx59z) <= 2 or
+                    _nx59z[2] in _keep55c):
+                _v59z = _verb59z[_nx59z[1]][_lw[i]]
+                _flag46t(i, _v59z,
+                         _v59z + " " + _nx59z[0] +
+                         " " + _nx59z[1] + " হয়।")
     return issues
 
 
