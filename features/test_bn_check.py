@@ -43210,3 +43210,23 @@ def test_round59i_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59j_legal_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('মুক্তি পত্র আছে।', 'ক্ষমা পত্র আছে।', 'দাবি নামা আছে।', 'শর্ত নামা আছে।', 'He did a bail yesterday.', 'She does a summons daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মুক্তি পত্র আছে।")
+                for s in i.suggestions]
+        assert "মুক্তিপত্র" in sugs, sugs
+        doc = 'আদালত মুক্তি পত্র দিয়েছেন, মুক্তি পত্রে শর্ত ছিল, ক্ষমা পত্র জারি হয়েছে, ক্ষমা পত্রের কপি দেওয়া হয়েছে, দাবি নামা পাঠানো হয়েছে, দাবি নামায় টাকার কথা ছিল, শর্ত নামা করা হয়েছে, শর্ত নামায় সবাই সই করেছেন। He did a bail yesterday. She does a summons daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আদালত মুক্তিপত্র দিয়েছেন। মুক্তিপত্রে শর্ত ছিল। ক্ষমাপত্র জারি হয়েছে। ক্ষমাপত্রের কপি দেওয়া হয়েছে। দাবিনামা পাঠানো হয়েছে। দাবিনামায় টাকার কথা ছিল। শর্তনামা করা হয়েছে। শর্তনামায় সবাই সই করেছেন। He got bail yesterday. She issues a summons daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মুক্তি পত্রের আছে।', 'ক্ষমা পত্রে আছে।', 'দাবি নামার আছে।', 'He did a summons yesterday.'):
+            assert c.check(bad), bad
+        for good in ('মুক্তিপত্র আছে।', 'ক্ষমাপত্র আছে।', 'দাবিনামা আছে।', 'শর্তনামা আছে।', 'মুক্তিপত্রে আছে।', 'ক্ষমাপত্রে আছে।', 'দাবিনামায় আছে।', 'শর্তনামায় আছে।', 'মুক্তি আছে।', 'পত্র আছে।', 'নামা আছে।', 'শর্ত আছে।', 'He got bail yesterday.', 'She issues a summons daily.', 'He posted bail yesterday.', 'She served a summons daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
