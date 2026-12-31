@@ -43410,3 +43410,23 @@ def test_round59s_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59t_factory_textile_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('নিরাপত্তা বিধি আছে।', 'শ্রম নীতি আছে।', 'মজুরি নীতি আছে।', 'উৎপাদন শীল আছে।', 'He made a strike yesterday.', 'He made an inspection yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রম নীতি আছে।")
+                for s in i.suggestions]
+        assert "শ্রমনীতি" in sugs, sugs
+        doc = 'কারখানার নিরাপত্তা বিধি মেনে চলুন, শ্রম নীতি অনুযায়ী মজুরি নীতি ঠিক হবে, উৎপাদন শীল শ্রমিক পুরস্কার পাবেন। নিরাপত্তা বিধির কপি, শ্রম নীতির বই, মজুরি নীতির খসড়া অফিসে আছে, আবার নিরাপত্তা বিধি ও শ্রম নীতি পড়ুন। He made a strike yesterday. She made an inspection yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'কারখানার নিরাপত্তাবিধি মেনে চলুন, শ্রমনীতি অনুযায়ী মজুরিনীতি ঠিক হবে, উৎপাদনশীল শ্রমিক পুরস্কার পাবেন। নিরাপত্তাবিধির কপি, শ্রমনীতির বই, মজুরিনীতির খসড়া অফিসে আছে, আবার নিরাপত্তাবিধি ও শ্রমনীতি পড়ুন। He called a strike yesterday. She conducted an inspection yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মজুরি নীতির আছে।', 'নিরাপত্তা বিধির আছে।', 'He is making a strike yesterday.'):
+            assert c.check(bad), bad
+        for good in ('নিরাপত্তাবিধি আছে।', 'শ্রমনীতি আছে।', 'মজুরিনীতি আছে।', 'উৎপাদনশীল আছে।', 'শ্রমনীতির আছে।', 'বেতন বৃদ্ধি পেয়েছে।', 'নিরাপত্তা আছে।', 'বিধি আছে।', 'শ্রম আছে।', 'নীতি আছে।', 'মজুরি আছে।', 'উৎপাদন আছে।', 'শীল আছে।', 'He called a strike yesterday.', 'He conducted an inspection yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
