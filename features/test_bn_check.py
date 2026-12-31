@@ -43370,3 +43370,23 @@ def test_round59q_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59r_office_govt_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('অর্থ বছর আছে।', 'লোক বল আছে।', 'আচরণ বিধি আছে।', 'শৃঙ্খলা বিধি আছে।', 'He did a schedule yesterday.', 'He made a sanction yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("অর্থ বছর আছে।")
+                for s in i.suggestions]
+        assert "অর্থবছর" in sugs, sugs
+        doc = 'অফিস আদেশ: চলতি অর্থ বছরে লোক বল নিয়োগে আচরণ বিধি এবং শৃঙ্খলা বিধি মানতে হবে। অর্থ বছরের বাজেটে লোক বলের ঘাটতি আছে, আচরণ বিধিতে শাস্তির কথা আছে, শৃঙ্খলা বিধির ধারা প্রযোজ্য, আচরণ বিধির অনুলিপি সব শাখায় যাবে, অর্থ বছরে ব্যয় বাড়বে, লোক বল বাড়ানো হবে। He did a schedule yesterday. She does a schedule daily. They made a sanction yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'অফিস আদেশ: চলতি অর্থবছরে লোকবল নিয়োগে আচরণবিধি এবং শৃঙ্খলাবিধি মানতে হবে। অর্থবছরের বাজেটে লোকবলের ঘাটতি আছে, আচরণবিধিতে শাস্তির কথা আছে, শৃঙ্খলাবিধির ধারা প্রযোজ্য, আচরণবিধির অনুলিপি সব শাখায় যাবে, অর্থবছরে ব্যয় বাড়বে, লোকবল বাড়ানো হবে। He made a schedule yesterday. She makes a schedule daily. They imposed a sanction yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('অর্থ বছরের আছে।', 'লোক বলের আছে।', 'He is doing a schedule yesterday.'):
+            assert c.check(bad), bad
+        for good in ('অর্থবছর আছে।', 'লোকবল আছে।', 'আচরণবিধি আছে।', 'শৃঙ্খলাবিধি আছে।', 'অর্থবছরে আছে।', 'লোকবলের আছে।', 'আচরণবিধিতে আছে।', 'শৃঙ্খলাবিধির আছে।', 'অর্থ আছে।', 'বছর আছে।', 'লোক আছে।', 'বল আছে।', 'আচরণ আছে।', 'বিধি আছে।', 'শৃঙ্খলা আছে।', 'লোক বলে যে কাজ হবে।', 'He made a schedule yesterday.', 'He imposed a sanction yesterday.', 'He made a report yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
