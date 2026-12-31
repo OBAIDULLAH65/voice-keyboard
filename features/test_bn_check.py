@@ -43290,3 +43290,23 @@ def test_round59m_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59n_personal_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('আলাপ চারিতা আছে।', 'পরিবার বর্গ আছে।', 'জীবন কাহিনি আছে।', 'বিদায় সম্ভাষণ আছে।', 'He made a letter yesterday.', 'She makes a message daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আলাপ চারিতা আছে।")
+                for s in i.suggestions]
+        assert "আলাপচারিতা" in sugs, sugs
+        doc = 'প্রিয় বন্ধু, তোমার সঙ্গে আলাপ চারিতা ভালো লাগল, আলাপ চারিতায় পুরনো দিনের কথা উঠল, আলাপ চারিতার শেষে পরিবার বর্গ মনে পড়ল, পরিবার বর্গয় শৈশবের ছবি আছে, পরিবার বর্গর পাতায় জীবন কাহিনি লেখা, জীবন কাহিনিতে অনেক ঘটনা আছে, জীবন কাহিনির শেষ অধ্যায় বাকি, বিদায় সম্ভাষণ জানাই, বিদায় সম্ভাষণে আন্তরিকতা ছিল, বিদায় সম্ভাষণের পর চিঠি শেষ হলো। He made a letter yesterday. She makes a message daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রিয় বন্ধু, তোমার সঙ্গে আলাপচারিতা ভালো লাগল। আলাপচারিতায় পুরনো দিনের কথা উঠল। আলাপচারিতার শেষে পরিবারবর্গ মনে পড়ল। পরিবারবর্গে সবাই ছিল। পরিবারবর্গের পাশে জীবনকাহিনি লেখা। জীবনকাহিনিতে অনেক ঘটনা আছে। জীবনকাহিনির শেষ অধ্যায় বাকি। বিদায়সম্ভাষণ জানাই। বিদায়সম্ভাষণে আন্তরিকতা ছিল। বিদায়সম্ভাষণের পর চিঠি শেষ হলো। He wrote a letter yesterday. She sends a message daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জীবন কাহিনির আছে।', 'বিদায় সম্ভাষণের আছে।', 'He is making a letter yesterday.'):
+            assert c.check(bad), bad
+        for good in ('আলাপচারিতা আছে।', 'পরিবারবর্গ আছে।', 'জীবনকাহিনি আছে।', 'বিদায়সম্ভাষণ আছে।', 'আলাপচারিতায় আছে।', 'পরিবারবর্গে আছে।', 'জীবনকাহিনিতে আছে।', 'বিদায়সম্ভাষণে আছে।', 'আলাপ আছে।', 'পরিবার আছে।', 'জীবন আছে।', 'বিদায় আছে।', 'কথা আছে।', 'কাহিনি আছে।', 'He wrote a letter yesterday.', 'She sends a message daily.', 'He made a wish yesterday.', 'She made a promise yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
