@@ -69301,6 +69301,72 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59v,
                          _v59v + " " + _nx59v[0] +
                          " " + _nx59v[1] + " হয়।")
+    # --- round 59w small
+    # bn split joins রবিকিরণ,
+    # স্বপ্নলোক, মালপত্র, শব্দতরঙ্গ
+    # (+inflected; অংশগুলো আলাদা ঠিক,
+    # joined আগেই clean; রবিকিরণে/
+    # রবিকিরণের correct-joined FP fix
+    # bn_extra; চন্দ্রকিরণ/সূর্যকিরণ/
+    # আসবাবপত্র/জিনিসপত্র/খাতাপত্র/
+    # বইখাতা/হাঁড়িপাতিল split আগেই
+    # flagged, মায়ালোক joined flagged
+    # বলে বাদ।)
+    # en make a goal -> score,
+    # make a victory -> achieve.
+    # (score a goal, achieve a victory
+    # শুদ্ধ; do a goal আগেই flagged;
+    # make a purchase/deal/contract/
+    # profit শুদ্ধ বলে বাদ।)
+    _join59w = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("রবি", "কিরণ", "রবিকিরণ"),
+        ("রবি", "কিরণে", "রবিকিরণে"),
+        ("রবি", "কিরণের", "রবিকিরণের"),
+        ("স্বপ্ন", "লোক", "স্বপ্নলোক"),
+        ("স্বপ্ন", "লোকে", "স্বপ্নলোকে"),
+        ("স্বপ্ন", "লোকের", "স্বপ্নলোকের"),
+        ("মাল", "পত্র", "মালপত্র"),
+        ("মাল", "পত্রে", "মালপত্রে"),
+        ("মাল", "পত্রের", "মালপত্রের"),
+        ("শব্দ", "তরঙ্গ", "শব্দতরঙ্গ"),
+        ("শব্দ", "তরঙ্গে", "শব্দতরঙ্গে"),
+        ("শব্দ", "তরঙ্গের", "শব্দতরঙ্গের"),
+        )}
+    _verb59w = {
+        "goal": {"make": "score",
+                 "makes": "scores",
+                 "made": "scored",
+                 "making": "scoring"},
+        "victory": {"make": "achieve",
+                    "makes": "achieves",
+                    "made": "achieved",
+                    "making": "achieving"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59w = _join59w.get((_bnw[i-1], _bnw[i]))
+            if _j59w:
+                _st59w = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59w]
+                _flag46t(i-1, _j59w,
+                         _j59w + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59w + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx59w = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59w) >= 2 and \
+                    _nx59w[0] in ("a", "an") and \
+                    _nx59w[1] in _verb59w and \
+                    _lw[i] in _verb59w[_nx59w[1]] and (
+                    len(_nx59w) <= 2 or
+                    _nx59w[2] in _keep55c):
+                _v59w = _verb59w[_nx59w[1]][_lw[i]]
+                _flag46t(i, _v59w,
+                         _v59w + " " + _nx59w[0] +
+                         " " + _nx59w[1] + " হয়।")
     return issues
 
 

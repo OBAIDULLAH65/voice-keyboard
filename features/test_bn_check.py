@@ -43470,3 +43470,23 @@ def test_round59v_business_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59w_small():
+    c = get_checker()
+    try:
+        for bad in ('রবি কিরণ আছে।', 'স্বপ্ন লোক আছে।', 'মাল পত্র আছে।', 'শব্দ তরঙ্গ আছে।', 'He made a goal yesterday.', 'He made a victory yesterday.', 'He makes a goal daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রবি কিরণ আছে।")
+                for s in i.suggestions]
+        assert "রবিকিরণ" in sugs, sugs
+        doc = 'ভোরে রবি কিরণ এসেছে, স্বপ্ন লোক সাজানো, মাল পত্র গোছানো, শব্দ তরঙ্গ ছড়াচ্ছে। রবি কিরণে আলো, স্বপ্ন লোকে ভ্রমণ, মাল পত্রে তালিকা, শব্দ তরঙ্গে কম্পন। He made a goal yesterday. She made a victory yesterday. They made a goal yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ভোরে রবিকিরণ এসেছে, স্বপ্নলোক সাজানো, মালপত্র গোছানো, শব্দতরঙ্গ ছড়াচ্ছে। রবিকিরণে আলো, স্বপ্নলোকে ভ্রমণ, মালপত্রে তালিকা, শব্দতরঙ্গে কম্পন। He scored a goal yesterday. She achieved a victory yesterday. They scored a goal yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রবি কিরণের আছে।', 'স্বপ্ন লোকের আছে।', 'মাল পত্রের আছে।', 'শব্দ তরঙ্গের আছে।', 'He is making a goal yesterday.'):
+            assert c.check(bad), bad
+        for good in ('রবিকিরণ আছে।', 'স্বপ্নলোক আছে।', 'মালপত্র আছে।', 'শব্দতরঙ্গ আছে।', 'রবিকিরণে আছে।', 'রবিকিরণের আছে।', 'স্বপ্নলোকে আছে।', 'মালপত্রে আছে।', 'শব্দতরঙ্গে আছে।', 'রবি আছে।', 'কিরণ আছে।', 'স্বপ্ন আছে।', 'লোক আছে।', 'মাল আছে।', 'পত্র আছে।', 'শব্দ আছে।', 'তরঙ্গ আছে।', 'He scored a goal yesterday.', 'He achieved a victory yesterday.', 'He scores a goal daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
