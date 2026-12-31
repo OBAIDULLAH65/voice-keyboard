@@ -43510,3 +43510,23 @@ def test_round59x_education_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59y_small():
+    c = get_checker()
+    try:
+        for bad in ('সন্ধ্যা তারা আছে।', 'ধ্রুব তারা আছে।', 'প্রভাত ফেরি আছে।', 'বন বাদাড় আছে।', 'He made a medal yesterday.', 'He made a trophy yesterday.', 'He makes a medal daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সন্ধ্যা তারা আছে।")
+                for s in i.suggestions]
+        assert "সন্ধ্যাতারা" in sugs, sugs
+        doc = 'সন্ধ্যা তারা উঠেছে, ধ্রুব তারা জ্বলছে, প্রভাত ফেরি বেরিয়েছে, বন বাদাড় ঘন। সন্ধ্যা তারায় আলো, ধ্রুব তারায় দিক, প্রভাত ফেরিতে গান, বন বাদাড়ে পথ। He made a medal yesterday. She made a trophy yesterday. They made a medal yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সন্ধ্যাতারা উঠেছে, ধ্রুবতারা জ্বলছে, প্রভাতফেরি বেরিয়েছে, বনবাদাড় ঘন। সন্ধ্যাতারায় আলো, ধ্রুবতারায় দিক, প্রভাতফেরিতে গান, বনবাদাড়ে পথ। He won a medal yesterday. She won a trophy yesterday. They won a medal yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('সন্ধ্যা তারার আছে।', 'ধ্রুব তারার আছে।', 'প্রভাত ফেরির আছে।', 'বন বাদাড়ের আছে।', 'He is making a trophy today.'):
+            assert c.check(bad), bad
+        for good in ('সন্ধ্যাতারা আছে।', 'ধ্রুবতারা আছে।', 'প্রভাতফেরি আছে।', 'বনবাদাড় আছে।', 'সন্ধ্যাতারায় আছে।', 'ধ্রুবতারায় আছে।', 'প্রভাতফেরিতে আছে।', 'বনবাদাড়ে আছে।', 'সন্ধ্যা আছে।', 'তারা আছে।', 'ধ্রুব আছে।', 'প্রভাত আছে।', 'ফেরি আছে।', 'বন আছে।', 'বাদাড় আছে।', 'ফুল বাগানে ফুল ফুটেছে।', 'He won a medal yesterday.', 'He won a trophy yesterday.', 'He wins a medal daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
