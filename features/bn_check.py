@@ -68510,6 +68510,67 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59i,
                          _v59i + " " + _nx59i[0] +
                          " " + _nx59i[1] + " হয়।")
+    # --- round 59j legal cycle27 big-writing
+    # bn split joins মুক্তিপত্র, ক্ষমাপত্র,
+    # দাবিনামা, শর্তনামা (+inflected;
+    # ক্ষমাপত্রে/শর্তনামায় correct-joined FP fix
+    # bn_extra; অংশগুলো আলাদা ঠিক, joined
+    # আগেই clean; আইনজীবী/বিচারকার্য/
+    # সাক্ষ্যপ্রমাণ/দলিলপত্র/হলফনামা/
+    # জামিননামা/অভিযোগপত্র/কারাদণ্ড/
+    # মৃত্যুদণ্ড/জবানবন্দি/দানপত্র split
+    # আগেই flagged; আইন প্রণয়ন/শাস্তি বিধান
+    # আলাদাও শুদ্ধ বলে join শেখানো হয়নি।)
+    # en do a bail -> get, do a summons
+    # -> issue. (do a lawsuit/appeal/
+    # petition/verdict/warrant, make a
+    # complaint আগেই flagged।)
+    _join59j = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("মুক্তি", "পত্র", "মুক্তিপত্র"),
+        ("মুক্তি", "পত্রে", "মুক্তিপত্রে"),
+        ("মুক্তি", "পত্রের", "মুক্তিপত্রের"),
+        ("ক্ষমা", "পত্র", "ক্ষমাপত্র"),
+        ("ক্ষমা", "পত্রে", "ক্ষমাপত্রে"),
+        ("ক্ষমা", "পত্রের", "ক্ষমাপত্রের"),
+        ("দাবি", "নামা", "দাবিনামা"),
+        ("দাবি", "নামায়", "দাবিনামায়"),
+        ("দাবি", "নামার", "দাবিনামার"),
+        ("শর্ত", "নামা", "শর্তনামা"),
+        ("শর্ত", "নামায়", "শর্তনামায়"),
+        ("শর্ত", "নামার", "শর্তনামার"),
+        )}
+    _verb59j = {
+        "bail": {"do": "get", "does": "gets",
+                 "did": "got", "doing": "getting"},
+        "summons": {"do": "issue",
+                    "does": "issues",
+                    "did": "issued",
+                    "doing": "issuing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59j = _join59j.get((_bnw[i-1], _bnw[i]))
+            if _j59j:
+                _st59j = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59j]
+                _flag46t(i-1, _j59j,
+                         _j59j + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59j + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx59j = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59j) >= 2 and \
+                    _nx59j[0] in ("a", "an") and \
+                    _nx59j[1] in _verb59j and (
+                    len(_nx59j) <= 2 or
+                    _nx59j[2] in _keep55c):
+                _v59j = _verb59j[_nx59j[1]][_lw[i]]
+                _flag46t(i, _v59j,
+                         _v59j + " " + _nx59j[0] +
+                         " " + _nx59j[1] + " হয়।")
     return issues
 
 
