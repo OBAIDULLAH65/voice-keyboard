@@ -43310,3 +43310,23 @@ def test_round59n_personal_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59o_small():
+    c = get_checker()
+    try:
+        for bad in ('মেঘ গর্জন আছে।', 'বিদ্যুৎ চমক আছে।', 'ধূম্র জাল আছে।', 'শিশির বিন্দু আছে।', 'She made a duty yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মেঘ গর্জন আছে।")
+                for s in i.suggestions]
+        assert "মেঘগর্জন" in sugs, sugs
+        doc = 'রাতে মেঘ গর্জন শোনা গেল, মেঘ গর্জনে ঘুম ভাঙল, মেঘ গর্জনের শব্দে বিদ্যুৎ চমক দেখা গেল, বিদ্যুৎ চমকে আকাশ ঝলসে উঠল, বিদ্যুৎ চমকের আলোয় ধূম্র জাল দেখা গেল, ধূম্র জালে সব ঢাকা, ধূম্র জালের ভেতর শিশির বিন্দু ঝলমল করে, শিশির বিন্দুতে আলো পড়ে, শিশির বিন্দুর সৌন্দর্য অপূর্ব। She made a duty yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রাতে মেঘগর্জন শোনা গেল। মেঘগর্জনে ঘুম ভাঙল। মেঘগর্জনের শব্দে বিদ্যুৎচমক দেখা গেল। বিদ্যুৎচমকে আকাশ ঝলসে উঠল। বিদ্যুৎচমকের আলোয় ধূম্রজাল দেখা গেল। ধূম্রজালে সব ঢাকা। ধূম্রজালের ভেতর শিশিরবিন্দু ঝলমল করে। শিশিরবিন্দুতে আলো পড়ে। শিশিরবিন্দুর সৌন্দর্য অপূর্ব। She performed a duty yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শিশির বিন্দুর আছে।', 'ধূম্র জালের আছে।', 'He is making a duty yesterday.'):
+            assert c.check(bad), bad
+        for good in ('মেঘগর্জন আছে।', 'বিদ্যুৎচমক আছে।', 'ধূম্রজাল আছে।', 'শিশিরবিন্দু আছে।', 'মেঘগর্জনে আছে।', 'বিদ্যুৎচমকে আছে।', 'ধূম্রজালে আছে।', 'শিশিরবিন্দুতে আছে।', 'মেঘ আছে।', 'বিদ্যুৎ আছে।', 'শিশির আছে।', 'গর্জন আছে।', 'চমক আছে।', 'জাল আছে।', 'বিন্দু আছে।', 'She performed a duty yesterday.', 'He made an effort yesterday.', 'He did a favour yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
