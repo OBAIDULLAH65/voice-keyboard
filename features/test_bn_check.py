@@ -43490,3 +43490,23 @@ def test_round59w_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59x_education_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('ছাত্র সমাজ আছে।', 'শিক্ষা অঙ্গন আছে।', 'গবেষণা পত্র আছে।', 'পাঠ্য বিষয় আছে।', 'He made a grade yesterday.', 'He made a diploma yesterday.', 'He makes a grade daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ছাত্র সমাজ আছে।")
+                for s in i.suggestions]
+        assert "ছাত্রসমাজ" in sugs, sugs
+        doc = 'ছাত্র সমাজ সক্রিয়, শিক্ষা অঙ্গন শান্ত, গবেষণা পত্র প্রকাশিত, পাঠ্য বিষয় নির্ধারিত। ছাত্র সমাজে আলোচনা, শিক্ষা অঙ্গনে উৎসব, গবেষণা পত্রে তথ্য, পাঠ্য বিষয়ে প্রশ্ন। He made a grade yesterday. She made a diploma yesterday. They made a grade yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ছাত্রসমাজ সক্রিয়, শিক্ষাঙ্গন শান্ত, গবেষণাপত্র প্রকাশিত, পাঠ্যবিষয় নির্ধারিত। ছাত্রসমাজে আলোচনা, শিক্ষাঙ্গনে উৎসব, গবেষণাপত্রে তথ্য, পাঠ্যবিষয়ে প্রশ্ন। He got a grade yesterday. She earned a diploma yesterday. They got a grade yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ছাত্র সমাজের আছে।', 'শিক্ষা অঙ্গনের আছে।', 'গবেষণা পত্রের আছে।', 'পাঠ্য বিষয়ের আছে।', 'He is making a diploma today.'):
+            assert c.check(bad), bad
+        for good in ('ছাত্রসমাজ আছে।', 'শিক্ষাঙ্গন আছে।', 'গবেষণাপত্র আছে।', 'পাঠ্যবিষয় আছে।', 'ছাত্রসমাজে আছে।', 'শিক্ষাঙ্গনে আছে।', 'গবেষণাপত্রে আছে।', 'পাঠ্যবিষয়ে আছে।', 'ছাত্র আছে।', 'সমাজ আছে।', 'শিক্ষা আছে।', 'অঙ্গন আছে।', 'গবেষণা আছে।', 'পত্র আছে।', 'পাঠ্য আছে।', 'বিষয় আছে।', 'মেধা তালিকা প্রকাশিত হয়েছে।', 'He got a grade yesterday.', 'He earned a diploma yesterday.', 'He gets a grade daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
