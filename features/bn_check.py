@@ -68631,6 +68631,126 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59k,
                          _v59k + " " + _nx59k[0] +
                          " " + _nx59k[1] + " হয়।")
+    # --- round 59l medical cycle27 big-writing
+    # bn split joins স্নায়ুতন্ত্র, কঙ্কালতন্ত্র,
+    # পরিপাকতন্ত্র, শ্বসনতন্ত্র (+inflected;
+    # স্নায়ুতন্ত্রে/স্নায়ুতন্ত্রের/কঙ্কালতন্ত্রে/
+    # কঙ্কালতন্ত্রের/পরিপাকতন্ত্রে/পরিপাকতন্ত্রের/
+    # শ্বসনতন্ত্রে/শ্বসনতন্ত্রের correct-joined
+    # FP fix bn_extra; অংশগুলো আলাদা ঠিক,
+    # joined আগেই clean; শ্বাসকষ্ট/রক্তচাপ/
+    # অস্থিমজ্জা/জীবাণুনাশক/রোগজীবাণু/মাথাব্যথা/
+    # পেটব্যথা/ওষুধপত্র/রক্তপরীক্ষা/স্বাস্থ্যকেন্দ্র
+    # split আগেই flagged, জরুরি বিভাগ আলাদাও
+    # শুদ্ধ বলে join শেখানো হয়নি।)
+    # en make a prescription -> write, make a
+    # therapy -> give. (make a diagnosis/recovery,
+    # do a treatment/therapy শুদ্ধ বলে বাদ;
+    # make a surgery/operation/checkup আগেই
+    # flagged।)
+    _join59l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("স্নায়ু", "তন্ত্র", "স্নায়ুতন্ত্র"),
+        ("স্নায়ু", "তন্ত্রে", "স্নায়ুতন্ত্রে"),
+        ("স্নায়ু", "তন্ত্রের", "স্নায়ুতন্ত্রের"),
+        ("কঙ্কাল", "তন্ত্র", "কঙ্কালতন্ত্র"),
+        ("কঙ্কাল", "তন্ত্রে", "কঙ্কালতন্ত্রে"),
+        ("কঙ্কাল", "তন্ত্রের", "কঙ্কালতন্ত্রের"),
+        ("পরিপাক", "তন্ত্র", "পরিপাকতন্ত্র"),
+        ("পরিপাক", "তন্ত্রে", "পরিপাকতন্ত্রে"),
+        ("পরিপাক", "তন্ত্রের", "পরিপাকতন্ত্রের"),
+        ("শ্বসন", "তন্ত্র", "শ্বসনতন্ত্র"),
+        ("শ্বসন", "তন্ত্রে", "শ্বসনতন্ত্রে"),
+        ("শ্বসন", "তন্ত্রের", "শ্বসনতন্ত্রের"),
+        )}
+    _verb59l = {
+        "prescription": {"make": "write",
+                         "makes": "writes",
+                         "made": "wrote",
+                         "making": "writing"},
+        "therapy": {"make": "give",
+                    "makes": "gives",
+                    "made": "gave",
+                    "making": "giving"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59l = _join59l.get((_bnw[i-1], _bnw[i]))
+            if _j59l:
+                _st59l = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59l]
+                _flag46t(i-1, _j59l,
+                         _j59l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59l + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx59l = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59l) >= 2 and \
+                    _nx59l[0] in ("a", "an") and \
+                    _nx59l[1] in _verb59l and (
+                    len(_nx59l) <= 2 or
+                    _nx59l[2] in _keep55c):
+                _v59l = _verb59l[_nx59l[1]][_lw[i]]
+                _flag46t(i, _v59l,
+                         _v59l + " " + _nx59l[0] +
+                         " " + _nx59l[1] + " হয়।")
+    # --- round 59m small
+    # bn split joins চন্দ্রকলা, সূর্যরশ্মি,
+    # জলরাশি, নদীবক্ষ (+inflected; অংশগুলো
+    # আলাদা ঠিক, joined আগেই clean;
+    # বায়ুপ্রবাহ/তারামণ্ডল/গ্রহমণ্ডল/পর্বতশৃঙ্গ
+    # split আগেই flagged, মেঘপুঞ্জ/সৌরমণ্ডল
+    # joined flagged বলে বাদ।)
+    # en do a discovery -> make, do an
+    # invention -> make. (make a discovery/an
+    # invention/a breakthrough শুদ্ধ বলে বাদ;
+    # make a favour, do a remark/comment/attempt
+    # আগেই flagged।)
+    _join59m = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("চন্দ্র", "কলা", "চন্দ্রকলা"),
+        ("চন্দ্র", "কলায়", "চন্দ্রকলায়"),
+        ("চন্দ্র", "কলার", "চন্দ্রকলার"),
+        ("সূর্য", "রশ্মি", "সূর্যরশ্মি"),
+        ("সূর্য", "রশ্মিতে", "সূর্যরশ্মিতে"),
+        ("সূর্য", "রশ্মির", "সূর্যরশ্মির"),
+        ("জল", "রাশি", "জলরাশি"),
+        ("জল", "রাশিতে", "জলরাশিতে"),
+        ("জল", "রাশির", "জলরাশির"),
+        ("নদী", "বক্ষ", "নদীবক্ষ"),
+        ("নদী", "বক্ষে", "নদীবক্ষে"),
+        ("নদী", "বক্ষের", "নদীবক্ষের"),
+        )}
+    _verb59m = {
+        w: {"do": "make", "does": "makes",
+            "did": "made", "doing": "making"}
+        for w in ("discovery", "invention")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59m = _join59m.get((_bnw[i-1], _bnw[i]))
+            if _j59m:
+                _st59m = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59m]
+                _flag46t(i-1, _j59m,
+                         _j59m + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59m + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing"):
+            _nx59m = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59m) >= 2 and \
+                    _nx59m[0] in ("a", "an") and \
+                    _nx59m[1] in _verb59m and (
+                    len(_nx59m) <= 2 or
+                    _nx59m[2] in _keep55c):
+                _v59m = _verb59m[_nx59m[1]][_lw[i]]
+                _flag46t(i, _v59m,
+                         _v59m + " " + _nx59m[0] +
+                         " " + _nx59m[1] + " হয়।")
     return issues
 
 

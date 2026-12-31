@@ -43250,3 +43250,43 @@ def test_round59k_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59l_medical_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('স্নায়ু তন্ত্র আছে।', 'কঙ্কাল তন্ত্র আছে।', 'পরিপাক তন্ত্র আছে।', 'শ্বসন তন্ত্র আছে।', 'He made a prescription yesterday.', 'She makes a therapy daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("স্নায়ু তন্ত্র আছে।")
+                for s in i.suggestions]
+        assert "স্নায়ুতন্ত্র" in sugs, sugs
+        doc = 'রোগীর স্নায়ু তন্ত্র পরীক্ষা করা হয়েছে, স্নায়ু তন্ত্রে সমস্যা আছে, স্নায়ু তন্ত্রের রিপোর্ট এসেছে, কঙ্কাল তন্ত্র দেখা হয়েছে, কঙ্কাল তন্ত্রে ব্যথা আছে, পরিপাক তন্ত্র পরীক্ষা করা হয়েছে, পরিপাক তন্ত্রে সমস্যা আছে, শ্বসন তন্ত্র দেখা হয়েছে, শ্বসন তন্ত্রে সমস্যা আছে। He made a prescription yesterday. She makes a therapy daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রোগীর স্নায়ুতন্ত্র পরীক্ষা করা হয়েছে। স্নায়ুতন্ত্রে সমস্যা আছে। স্নায়ুতন্ত্রের রিপোর্ট এসেছে। কঙ্কালতন্ত্র দেখা হয়েছে। কঙ্কালতন্ত্রে ব্যথা আছে। পরিপাকতন্ত্র পরীক্ষা করা হয়েছে। পরিপাকতন্ত্রে সমস্যা আছে। শ্বসনতন্ত্র দেখা হয়েছে। শ্বসনতন্ত্রে সমস্যা আছে। He wrote a prescription yesterday. She gives a therapy daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কঙ্কাল তন্ত্রের আছে।', 'পরিপাক তন্ত্রের আছে।', 'শ্বসন তন্ত্রের আছে।', 'He is making a prescription yesterday.'):
+            assert c.check(bad), bad
+        for good in ('স্নায়ুতন্ত্র আছে।', 'কঙ্কালতন্ত্র আছে।', 'পরিপাকতন্ত্র আছে।', 'শ্বসনতন্ত্র আছে।', 'স্নায়ুতন্ত্রে আছে।', 'কঙ্কালতন্ত্রে আছে।', 'পরিপাকতন্ত্রে আছে।', 'শ্বসনতন্ত্রে আছে।', 'স্নায়ু আছে।', 'কঙ্কাল আছে।', 'পরিপাক আছে।', 'শ্বসন আছে।', 'তন্ত্র আছে।', 'He wrote a prescription yesterday.', 'She gives a therapy daily.', 'He made a diagnosis yesterday.', 'She does a therapy daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
+
+def test_round59m_small():
+    c = get_checker()
+    try:
+        for bad in ('চন্দ্র কলা আছে।', 'সূর্য রশ্মি আছে।', 'জল রাশি আছে।', 'নদী বক্ষ আছে।', 'He did a discovery yesterday.', 'She does an invention daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চন্দ্র কলা আছে।")
+                for s in i.suggestions]
+        assert "চন্দ্রকলা" in sugs, sugs
+        doc = 'আকাশে চন্দ্র কলা দেখা যায়, চন্দ্র কলায় আলো আছে, চন্দ্র কলার রূপ সুন্দর, সূর্য রশ্মি পড়েছে, সূর্য রশ্মিতে তাপ আছে, সূর্য রশ্মির আলো এসেছে, জল রাশি বেড়েছে, জল রাশিতে মাছ আছে, নদী বক্ষে নৌকা চলে। He did a discovery yesterday. She does an invention daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আকাশে চন্দ্রকলা দেখা যায়। চন্দ্রকলায় আলো আছে। চন্দ্রকলার রূপ সুন্দর। সূর্যরশ্মি পড়েছে। সূর্যরশ্মিতে তাপ আছে। সূর্যরশ্মির আলো এসেছে। জলরাশি বেড়েছে। জলরাশিতে মাছ আছে। নদীবক্ষে নৌকা চলে। He made a discovery yesterday. She makes an invention daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জল রাশির আছে।', 'নদী বক্ষের আছে।', 'He is doing a discovery yesterday.'):
+            assert c.check(bad), bad
+        for good in ('চন্দ্রকলা আছে।', 'সূর্যরশ্মি আছে।', 'জলরাশি আছে।', 'নদীবক্ষ আছে।', 'চন্দ্রকলায় আছে।', 'সূর্যরশ্মিতে আছে।', 'জলরাশিতে আছে।', 'নদীবক্ষে আছে।', 'চন্দ্র আছে।', 'সূর্য আছে।', 'জল আছে।', 'নদী আছে।', 'কলা আছে।', 'রশ্মি আছে।', 'He made a discovery yesterday.', 'She makes an invention daily.', 'He made a breakthrough yesterday.', 'She did a favour yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
