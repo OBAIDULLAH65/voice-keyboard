@@ -43350,3 +43350,23 @@ def test_round59p_religious_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59q_small():
+    c = get_checker()
+    try:
+        for bad in ('রোদ ছায়া আছে।', 'আলো ছায়া আছে।', 'দেখা দেখি আছে।', 'বলা বলি আছে।', 'He made a try yesterday.', 'He made a search yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রোদ ছায়া আছে।")
+                for s in i.suggestions]
+        assert "রোদছায়া" in sugs, sugs
+        doc = 'রোদ ছায়া মিলে উঠান ভরেছে, রোদ ছায়ায় বসে আলো ছায়া দেখছি, আলো ছায়ায় পাতা নড়ে, আলো ছায়ার খেলায় রোদ ছায়ার রং বদলায়, দেখা দেখি হলো দুজনের, দেখা দেখিতে মন ভরল, দেখা দেখির পর বলা বলি শুরু, বলা বলিতে কথা বাড়ল, বলা বলির শেষে সবাই হাসল। He made a try yesterday. She makes a search daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রোদছায়া মিলে উঠান ভরেছে। রোদছায়ায় বসে আলোছায়া দেখছি। আলোছায়ায় পাতা নড়ে। আলোছায়ার খেলায় রোদছায়ার রং বদলায়। দেখাদেখি হলো দুজনের। দেখাদেখিতে মন ভরল। দেখাদেখির পর বলাবলি শুরু। বলাবলিতে কথা বাড়ল। বলাবলির শেষে সবাই হাসল। He had a try yesterday. She does a search daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('আলো ছায়ার আছে।', 'বলা বলির আছে।', 'He is making a try yesterday.'):
+            assert c.check(bad), bad
+        for good in ('রোদছায়া আছে।', 'আলোছায়া আছে।', 'দেখাদেখি আছে।', 'বলাবলি আছে।', 'রোদছায়ায় আছে।', 'আলোছায়ায় আছে।', 'দেখাদেখিতে আছে।', 'বলাবলিতে আছে।', 'রোদ আছে।', 'ছায়া আছে।', 'আলো আছে।', 'দেখা আছে।', 'বলা আছে।', 'বলি আছে।', 'He had a try yesterday.', 'He did a search yesterday.', 'He made a speech yesterday.', 'He made a wish yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
