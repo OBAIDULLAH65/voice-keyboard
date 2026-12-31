@@ -68389,6 +68389,70 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59g,
                          _v59g + " " + _nx59g[0] +
                          " " + _nx59g[1] + " হয়।")
+
+    # --- round 59h book/literature cycle27
+    # bn split joins সাহিত্যকর্ম, সাহিত্যসৃষ্টি,
+    # সাহিত্যধারা, কাব্যধারা (+inflected;
+    # সাহিত্যসৃষ্টিতে/সাহিত্যধারায়/কাব্যধারায়
+    # correct-joined FP fix bn_extra;
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean;
+    # সাহিত্যচর্চা/নাট্যসাহিত্য/শিশুসাহিত্য/
+    # লোকসাহিত্য/সাহিত্যসভা/কাব্যগ্রন্থ/
+    # গদ্যসাহিত্য/পদ্যসাহিত্য/গল্পগ্রন্থ/
+    # কবিতাগ্রন্থ/লোককথা/বইমেলা/গ্রন্থমেলা/
+    # পাঠকসমাজ split আগেই flagged,
+    # উপন্যাস সাহিত্য/বিশ্ব সাহিত্য/সাহিত্য
+    # সম্মেলন/সাহিত্য পত্রিকা/আধুনিক সাহিত্য
+    # আলাদাও শুদ্ধ বলে join শেখানো হয়নি।)
+    # en make a chapter/verse/biography/
+    # memoir -> write.
+    # (make/do a novel/poem/story, do a
+    # chapter/biography/memoir আগেই flagged,
+    # make a book শুদ্ধ বলে বাদ।)
+    _join59h = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সাহিত্য", "কর্ম", "সাহিত্যকর্ম"),
+        ("সাহিত্য", "কর্মে", "সাহিত্যকর্মে"),
+        ("সাহিত্য", "কর্মের", "সাহিত্যকর্মের"),
+        ("সাহিত্য", "সৃষ্টি", "সাহিত্যসৃষ্টি"),
+        ("সাহিত্য", "সৃষ্টিতে", "সাহিত্যসৃষ্টিতে"),
+        ("সাহিত্য", "সৃষ্টির", "সাহিত্যসৃষ্টির"),
+        ("সাহিত্য", "ধারা", "সাহিত্যধারা"),
+        ("সাহিত্য", "ধারায়", "সাহিত্যধারায়"),
+        ("সাহিত্য", "ধারার", "সাহিত্যধারার"),
+        ("কাব্য", "ধারা", "কাব্যধারা"),
+        ("কাব্য", "ধারায়", "কাব্যধারায়"),
+        ("কাব্য", "ধারার", "কাব্যধারার"),
+        )}
+    _verb59h = {
+        w: {"make": "write", "makes": "writes",
+            "made": "wrote", "making": "writing"}
+        for w in ("chapter", "verse",
+                  "biography", "memoir")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59h = _join59h.get((_bnw[i-1], _bnw[i]))
+            if _j59h:
+                _st59h = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59h]
+                _flag46t(i-1, _j59h,
+                         _j59h + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59h + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx59h = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59h) >= 2 and \
+                    _nx59h[0] in ("a", "an") and \
+                    _nx59h[1] in _verb59h and (
+                    len(_nx59h) <= 2 or
+                    _nx59h[2] in _keep55c):
+                _v59h = _verb59h[_nx59h[1]][_lw[i]]
+                _flag46t(i, _v59h,
+                         _v59h + " " + _nx59h[0] +
+                         " " + _nx59h[1] + " হয়।")
     return issues
 
 
