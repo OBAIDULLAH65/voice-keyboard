@@ -43230,3 +43230,23 @@ def test_round59j_legal_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59k_small():
+    c = get_checker()
+    try:
+        for bad in ('ছায়া পথ আছে।', 'উল্কা পাত আছে।', 'নক্ষত্র পুঞ্জ আছে।', 'আকাশ গঙ্গা আছে।', 'He made a study yesterday.', 'She makes an analysis daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ছায়া পথ আছে।")
+                for s in i.suggestions]
+        assert "ছায়াপথ" in sugs, sugs
+        doc = 'আকাশে ছায়া পথ দেখা যায়, ছায়া পথে নক্ষত্র আছে, ছায়া পথের ছবি তোলা হয়েছে, উল্কা পাত ঘটেছে, উল্কা পাতে আলো ছড়িয়েছে, নক্ষত্র পুঞ্জ দেখা গেছে, নক্ষত্র পুঞ্জে তারা আছে, আকাশ গঙ্গা দেখা যায়, আকাশ গঙ্গায় নক্ষত্র আছে। He made a study yesterday. She makes an analysis daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আকাশে ছায়াপথ দেখা যায়। ছায়াপথে নক্ষত্র আছে। ছায়াপথের ছবি তোলা হয়েছে। উল্কাপাত ঘটেছে। উল্কাপাতে আলো ছড়িয়েছে। নক্ষত্রপুঞ্জ দেখা গেছে। নক্ষত্রপুঞ্জে তারা আছে। আকাশগঙ্গা দেখা যায়। আকাশগঙ্গায় নক্ষত্র আছে। He conducted a study yesterday. She conducts an analysis daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('উল্কা পাতের আছে।', 'নক্ষত্র পুঞ্জের আছে।', 'আকাশ গঙ্গার আছে।', 'He is making a study yesterday.'):
+            assert c.check(bad), bad
+        for good in ('ছায়াপথ আছে।', 'উল্কাপাত আছে।', 'নক্ষত্রপুঞ্জ আছে।', 'আকাশগঙ্গা আছে।', 'ছায়াপথে আছে।', 'উল্কাপাতে আছে।', 'নক্ষত্রপুঞ্জে আছে।', 'আকাশগঙ্গায় আছে।', 'ছায়া আছে।', 'পথ আছে।', 'উল্কা আছে।', 'নক্ষত্র আছে।', 'আকাশ আছে।', 'গঙ্গা আছে।', 'He conducted a study yesterday.', 'She conducts an analysis daily.', 'He did a study yesterday.', 'She does an analysis daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
