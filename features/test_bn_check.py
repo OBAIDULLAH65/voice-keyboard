@@ -43270,3 +43270,23 @@ def test_round59l_medical_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59m_small():
+    c = get_checker()
+    try:
+        for bad in ('চন্দ্র কলা আছে।', 'সূর্য রশ্মি আছে।', 'জল রাশি আছে।', 'নদী বক্ষ আছে।', 'He did a discovery yesterday.', 'She does an invention daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চন্দ্র কলা আছে।")
+                for s in i.suggestions]
+        assert "চন্দ্রকলা" in sugs, sugs
+        doc = 'আকাশে চন্দ্র কলা দেখা যায়, চন্দ্র কলায় আলো আছে, চন্দ্র কলার রূপ সুন্দর, সূর্য রশ্মি পড়েছে, সূর্য রশ্মিতে তাপ আছে, সূর্য রশ্মির আলো এসেছে, জল রাশি বেড়েছে, জল রাশিতে মাছ আছে, নদী বক্ষে নৌকা চলে। He did a discovery yesterday. She does an invention daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আকাশে চন্দ্রকলা দেখা যায়। চন্দ্রকলায় আলো আছে। চন্দ্রকলার রূপ সুন্দর। সূর্যরশ্মি পড়েছে। সূর্যরশ্মিতে তাপ আছে। সূর্যরশ্মির আলো এসেছে। জলরাশি বেড়েছে। জলরাশিতে মাছ আছে। নদীবক্ষে নৌকা চলে। He made a discovery yesterday. She makes an invention daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জল রাশির আছে।', 'নদী বক্ষের আছে।', 'He is doing a discovery yesterday.'):
+            assert c.check(bad), bad
+        for good in ('চন্দ্রকলা আছে।', 'সূর্যরশ্মি আছে।', 'জলরাশি আছে।', 'নদীবক্ষ আছে।', 'চন্দ্রকলায় আছে।', 'সূর্যরশ্মিতে আছে।', 'জলরাশিতে আছে।', 'নদীবক্ষে আছে।', 'চন্দ্র আছে।', 'সূর্য আছে।', 'জল আছে।', 'নদী আছে।', 'কলা আছে।', 'রশ্মি আছে।', 'He made a discovery yesterday.', 'She makes an invention daily.', 'He made a breakthrough yesterday.', 'She did a favour yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
