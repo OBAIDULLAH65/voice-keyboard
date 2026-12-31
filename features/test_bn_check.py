@@ -43530,3 +43530,23 @@ def test_round59y_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59z_newspaper_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('নির্বাহী সম্পাদক আছে।', 'সংবাদ বিজ্ঞপ্তি আছে।', 'সংবাদ পাঠকের আছে।', 'বার্তা কক্ষের আছে।', 'He made an article yesterday.', 'He made a feature yesterday.', 'He makes an article daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("নির্বাহী সম্পাদক আছে।")
+                for s in i.suggestions]
+        assert "নির্বাহীসম্পাদক" in sugs, sugs
+        doc = 'নির্বাহী সম্পাদক দেখেছেন, সংবাদ বিজ্ঞপ্তি এসেছে, সংবাদ পাঠকের কণ্ঠ, বার্তা কক্ষের দরজা। নির্বাহী সম্পাদকের সই, সংবাদ বিজ্ঞপ্তিতে তথ্য, সংবাদ পাঠকের নাম, বার্তা কক্ষের ফোন। He made an article yesterday. She made a feature yesterday. They made an article yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'নির্বাহীসম্পাদক দেখেছেন, সংবাদবিজ্ঞপ্তি এসেছে, সংবাদপাঠকের কণ্ঠ, বার্তাকক্ষের দরজা। নির্বাহীসম্পাদকের সই, সংবাদবিজ্ঞপ্তিতে তথ্য, সংবাদপাঠকের নাম, বার্তাকক্ষের ফোন। He wrote an article yesterday. She wrote a feature yesterday. They wrote an article yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('নির্বাহী সম্পাদকের আছে।', 'সংবাদ বিজ্ঞপ্তির আছে।', 'সংবাদ বিজ্ঞপ্তিতে আছে।', 'He is making a feature today.'):
+            assert c.check(bad), bad
+        for good in ('নির্বাহীসম্পাদক আছে।', 'সংবাদবিজ্ঞপ্তি আছে।', 'সংবাদপাঠকের আছে।', 'বার্তাকক্ষের আছে।', 'নির্বাহীসম্পাদকের আছে।', 'সংবাদবিজ্ঞপ্তিতে আছে।', 'নির্বাহী আছে।', 'সম্পাদক আছে।', 'সংবাদ আছে।', 'বিজ্ঞপ্তি আছে।', 'পাঠক আছে।', 'বার্তা আছে।', 'কক্ষ আছে।', 'প্রধান সম্পাদক লিখেছেন।', 'বার্তা সম্পাদক আছেন।', 'দৈনিক পত্রিকা পড়ি।', 'He wrote an article yesterday.', 'He wrote a feature yesterday.', 'He writes an article daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
