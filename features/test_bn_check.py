@@ -43430,3 +43430,23 @@ def test_round59t_factory_textile_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59u_small():
+    c = get_checker()
+    try:
+        for bad in ('বিশ্ব বিখ্যাত আছে।', 'সর্বজন বিদিত আছে।', 'চির স্মরণীয় আছে।', 'নক্ষত্র খচিত আছে।', 'He made a theft yesterday.', 'He made a robbery yesterday.', 'He made a lie yesterday.', 'He did a lie yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চির স্মরণীয় আছে।")
+                for s in i.suggestions]
+        assert "চিরস্মরণীয়" in sugs, sugs
+        doc = 'তিনি বিশ্ব বিখ্যাত শিল্পী, সর্বজন বিদিত তাঁর নাম, চির স্মরণীয় তাঁর কাজ, নক্ষত্র খচিত আকাশের নিচে তিনি গান গাইলেন। বিশ্ব বিখ্যাতের গল্প, চির স্মরণীয়ের কথা, বিশ্ব বিখ্যাতে সবাই মুগ্ধ, আবার সর্বজন বিদিত সত্য, নক্ষত্র খচিত রাত ফিরে এল। He made a theft yesterday. She made a robbery yesterday. They made a lie yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'তিনি বিশ্ববিখ্যাত শিল্পী, সর্বজনবিদিত তাঁর নাম, চিরস্মরণীয় তাঁর কাজ, নক্ষত্রখচিত আকাশের নিচে তিনি গান গাইলেন। বিশ্ববিখ্যাতের গল্প, চিরস্মরণীয়ের কথা, বিশ্ববিখ্যাতে সবাই মুগ্ধ, আবার সর্বজনবিদিত সত্য, নক্ষত্রখচিত রাত ফিরে এল। He committed a theft yesterday. She committed a robbery yesterday. They told a lie yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('বিশ্ব বিখ্যাতের আছে।', 'চির স্মরণীয়ের আছে।', 'He is making a theft yesterday.'):
+            assert c.check(bad), bad
+        for good in ('বিশ্ববিখ্যাত আছে।', 'সর্বজনবিদিত আছে।', 'চিরস্মরণীয় আছে।', 'নক্ষত্রখচিত আছে।', 'বিশ্ববিখ্যাতের আছে।', 'চিরস্মরণীয়ের আছে।', 'বিশ্ব আছে।', 'বিখ্যাত আছে।', 'সর্বজন আছে।', 'বিদিত আছে।', 'চির আছে।', 'স্মরণীয় আছে।', 'নক্ষত্র আছে।', 'খচিত আছে।', 'He committed a theft yesterday.', 'He committed a robbery yesterday.', 'He told a lie yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
