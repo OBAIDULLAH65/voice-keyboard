@@ -43190,3 +43190,23 @@ def test_round59h_book_literature_cycle27():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59i_small():
+    c = get_checker()
+    try:
+        for bad in ('অভিনন্দন বার্তা আছে।', 'স্মরণ সভা আছে।', 'শোক সভা আছে।', 'ভাব বিনিময় আছে।', 'He did a holiday yesterday.', 'She does a vacation daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("অভিনন্দন বার্তা আছে।")
+                for s in i.suggestions]
+        assert "অভিনন্দনবার্তা" in sugs, sugs
+        doc = 'তাকে অভিনন্দন বার্তা পাঠানো হয়েছে, অভিনন্দন বার্তায় শুভকামনা ছিল, স্মরণ সভা অনুষ্ঠিত হবে, স্মরণ সভায় সবাই উপস্থিত ছিলেন, শোক সভা ডাকা হয়েছে, শোক সভার খবর জানানো হয়েছে, দুজনের ভাব বিনিময় হয়েছে, ভাব বিনিময়ে মন হালকা হলো। He did a holiday yesterday. She does a vacation daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'তাকে অভিনন্দনবার্তা পাঠানো হয়েছে। অভিনন্দনবার্তায় শুভকামনা ছিল। স্মরণসভা অনুষ্ঠিত হবে। স্মরণসভায় সবাই উপস্থিত ছিলেন। শোকসভা ডাকা হয়েছে। শোকসভার খবর জানানো হয়েছে। দুজনের ভাববিনিময় হয়েছে। ভাববিনিময়ে মন হালকা হলো। He took a holiday yesterday. She takes a vacation daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('স্মরণ সভার আছে।', 'শোক সভায় আছে।', 'ভাব বিনিময়ের আছে।', 'He did a vacation yesterday.'):
+            assert c.check(bad), bad
+        for good in ('অভিনন্দনবার্তা আছে।', 'স্মরণসভা আছে।', 'শোকসভা আছে।', 'ভাববিনিময় আছে।', 'অভিনন্দনবার্তায় আছে।', 'স্মরণসভায় আছে।', 'শোকসভায় আছে।', 'ভাববিনিময়ে আছে।', 'অভিনন্দন আছে।', 'বার্তা আছে।', 'সভা আছে।', 'ভাব আছে।', 'He took a holiday yesterday.', 'She takes a vacation daily.', 'He went on holiday yesterday.', 'She does a run daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
