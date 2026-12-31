@@ -43330,3 +43330,23 @@ def test_round59o_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59p_religious_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('সৃষ্টি কর্তা আছে।', 'পাপ মোচন আছে।', 'ঈশ্বর ভক্তি আছে।', 'শান্তি বাণী আছে।', 'He made a sermon yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সৃষ্টি কর্তা আছে।")
+                for s in i.suggestions]
+        assert "সৃষ্টিকর্তা" in sugs, sugs
+        doc = 'সৃষ্টি কর্তার নামে সভা শুরু, সৃষ্টি কর্তাকে স্মরণ করে পাপ মোচন চাওয়া হলো, পাপ মোচনে মন শান্ত হয়, পাপ মোচনের পথ ঈশ্বর ভক্তি, ঈশ্বর ভক্তিতে শান্তি মেলে, ঈশ্বর ভক্তির কথা শান্তি বাণীতে আছে, শান্তি বাণীর কথায় মন ভরে, শান্তি বাণী সবাই শুনল। He made a sermon yesterday. She makes a sermon daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সৃষ্টিকর্তার নামে সভা শুরু। সৃষ্টিকর্তাকে স্মরণ করে পাপমোচন চাওয়া হলো। পাপমোচনে মন শান্ত হয়। পাপমোচনের পথ ঈশ্বরভক্তি। ঈশ্বরভক্তিতে শান্তি মেলে। ঈশ্বরভক্তির কথা শান্তিবাণীতে আছে। শান্তিবাণীর কথায় মন ভরে। শান্তিবাণী সবাই শুনল। He delivered a sermon yesterday. She gives a sermon daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শান্তি বাণীর আছে।', 'পাপ মোচনের আছে।', 'He is making a sermon yesterday.'):
+            assert c.check(bad), bad
+        for good in ('সৃষ্টিকর্তা আছে।', 'পাপমোচন আছে।', 'ঈশ্বরভক্তি আছে।', 'শান্তিবাণী আছে।', 'সৃষ্টিকর্তার আছে।', 'পাপমোচনে আছে।', 'ঈশ্বরভক্তিতে আছে।', 'শান্তিবাণীতে আছে।', 'সৃষ্টি আছে।', 'পাপ আছে।', 'ঈশ্বর আছে।', 'শান্তি আছে।', 'কর্তা আছে।', 'মোচন আছে।', 'ভক্তি আছে।', 'বাণী আছে।', 'He delivered a sermon yesterday.', 'He gave a sermon yesterday.', 'He made a speech yesterday.', 'He made a wish yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
