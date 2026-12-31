@@ -43170,3 +43170,23 @@ def test_round59g_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59h_book_literature_cycle27():
+    c = get_checker()
+    try:
+        for bad in ('সাহিত্য কর্ম আছে।', 'সাহিত্য সৃষ্টি আছে।', 'সাহিত্য ধারা আছে।', 'কাব্য ধারা আছে।', 'He made a chapter yesterday.', 'She makes a verse daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("সাহিত্য কর্ম আছে।")
+                for s in i.suggestions]
+        assert "সাহিত্যকর্ম" in sugs, sugs
+        doc = 'এই সাহিত্য কর্মে গ্রামের জীবন ফুটে উঠেছে, তার সাহিত্য সৃষ্টিতে নতুন সুর আছে, সাহিত্য ধারায় তিনি আলাদা জায়গা করে নিয়েছেন, কাব্য ধারার ইতিহাস দীর্ঘ, সাহিত্য কর্মের আলোচনা চলছে, সাহিত্য সৃষ্টির প্রেরণা ছিল মাটি। He made a chapter yesterday. She makes a verse daily. He made a biography yesterday. She makes a memoir daily.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'এই সাহিত্যকর্মে গ্রামের জীবন ফুটে উঠেছে। তার সাহিত্যসৃষ্টিতে নতুন সুর আছে। সাহিত্যধারায় তিনি আলাদা জায়গা করে নিয়েছেন। কাব্যধারার ইতিহাস দীর্ঘ। সাহিত্যকর্মের আলোচনা চলছে। সাহিত্যসৃষ্টির প্রেরণা ছিল মাটি। He wrote a chapter yesterday. She writes a verse daily. He wrote a biography yesterday. She writes a memoir daily.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কাব্য ধারায় আছে।', 'সাহিত্য ধারার আছে।', 'He made a biography yesterday.', 'She makes a memoir daily.'):
+            assert c.check(bad), bad
+        for good in ('সাহিত্যকর্ম আছে।', 'সাহিত্যসৃষ্টি আছে।', 'সাহিত্যধারা আছে।', 'কাব্যধারা আছে।', 'সাহিত্যকর্মে আছে।', 'সাহিত্যসৃষ্টিতে আছে।', 'সাহিত্যধারায় আছে।', 'কাব্যধারায় আছে।', 'সাহিত্য আছে।', 'কাব্য আছে।', 'কর্ম আছে।', 'সৃষ্টি আছে।', 'ধারা আছে।', 'He wrote a chapter yesterday.', 'She writes a verse daily.', 'He wrote a biography yesterday.', 'She writes a memoir daily.', 'He made a book yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
