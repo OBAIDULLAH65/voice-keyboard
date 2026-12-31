@@ -68983,6 +68983,72 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59q,
                          _v59q + " " + _nx59q[0] +
                          " " + _nx59q[1] + " হয়।")
+    # --- round 59r office/govt cycle28
+    # bn split joins অর্থবছর, লোকবল,
+    # আচরণবিধি, শৃঙ্খলাবিধি (+inflected;
+    # লোক বলে শুদ্ধ বলে বলে form বাদ;
+    # অংশগুলো আলাদা ঠিক, joined আগেই
+    # clean; নথিপত্র/চিঠিপত্র/কাগজপত্র/
+    # হিসাবনিকাশ/বেতনভাতা/কার্যবিবরণী/
+    # কর্মসূচি/সময়সীমা/অনুমতিপত্র/
+    # পরিচয়পত্র/স্মারকলিপি/জনশক্তি/
+    # পদমর্যাদা/যোগদানপত্র/ভারপ্রাপ্ত/
+    # আদেশক্রমে split আগেই flagged।)
+    # en do a schedule -> make, do/make a
+    # sanction -> impose. (make a schedule,
+    # impose a sanction শুদ্ধ।)
+    _join59r = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("অর্থ", "বছর", "অর্থবছর"),
+        ("অর্থ", "বছরে", "অর্থবছরে"),
+        ("অর্থ", "বছরের", "অর্থবছরের"),
+        ("লোক", "বল", "লোকবল"),
+        ("লোক", "বলের", "লোকবলের"),
+        ("আচরণ", "বিধি", "আচরণবিধি"),
+        ("আচরণ", "বিধিতে", "আচরণবিধিতে"),
+        ("আচরণ", "বিধির", "আচরণবিধির"),
+        ("শৃঙ্খলা", "বিধি", "শৃঙ্খলাবিধি"),
+        ("শৃঙ্খলা", "বিধির", "শৃঙ্খলাবিধির"),
+        )}
+    _verb59r = {
+        "schedule": {"do": "make",
+                     "does": "makes",
+                     "did": "made",
+                     "doing": "making"},
+        "sanction": {"do": "impose",
+                     "does": "imposes",
+                     "did": "imposed",
+                     "doing": "imposing",
+                     "make": "impose",
+                     "makes": "imposes",
+                     "made": "imposed",
+                     "making": "imposing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59r = _join59r.get((_bnw[i-1], _bnw[i]))
+            if _j59r:
+                _st59r = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59r]
+                _flag46t(i-1, _j59r,
+                         _j59r + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59r + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "do", "does", "did", "doing",
+                "make", "makes", "made", "making"):
+            _nx59r = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59r) >= 2 and \
+                    _nx59r[0] in ("a", "an") and \
+                    _nx59r[1] in _verb59r and \
+                    _lw[i] in _verb59r[_nx59r[1]] and (
+                    len(_nx59r) <= 2 or
+                    _nx59r[2] in _keep55c):
+                _v59r = _verb59r[_nx59r[1]][_lw[i]]
+                _flag46t(i, _v59r,
+                         _v59r + " " + _nx59r[0] +
+                         " " + _nx59r[1] + " হয়।")
     return issues
 
 
