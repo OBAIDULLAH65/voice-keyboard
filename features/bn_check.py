@@ -69231,6 +69231,76 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v59u,
                          _v59u + " " + _nx59u[0] +
                          " " + _nx59u[1] + " হয়।")
+    # --- round 59v business cycle28
+    # bn split joins পণ্যসম্ভার,
+    # বাণিজ্যনীতি, মূলধনবিনিয়োগ,
+    # ক্রেতাসাধারণ (+inflected; অংশগুলো
+    # আলাদা ঠিক, joined আগেই clean;
+    # পণ্যসম্ভারে/পণ্যসম্ভারের/
+    # বাণিজ্যনীতিতে/ক্রেতাসাধারণে
+    # correct-joined FP fix bn_extra;
+    # বাজারদর/মূল্যতালিকা/ক্রয়মূল্য/
+    # বিক্রয়মূল্য/বাণিজ্যমেলা/লাভক্ষতি/
+    # শেয়ারবাজার/ব্যবসাপ্রতিষ্ঠান/
+    # বিক্রয়কেন্দ্র split আগেই flagged,
+    # বাণিজ্যিক ব্যাংক/খুচরা বিক্রেতা/
+    # মুনাফা অর্জন আলাদাও শুদ্ধ বলে
+    # join শেখানো হয়নি।)
+    # en make a quotation -> send,
+    # make an invoice -> issue. (send a
+    # quotation, issue an invoice শুদ্ধ;
+    # do a quotation/invoice আগেই
+    # flagged; make a shipment শুদ্ধ
+    # বলে বাদ।)
+    _join59v = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("পণ্য", "সম্ভার", "পণ্যসম্ভার"),
+        ("পণ্য", "সম্ভারে", "পণ্যসম্ভারে"),
+        ("পণ্য", "সম্ভারের", "পণ্যসম্ভারের"),
+        ("বাণিজ্য", "নীতি", "বাণিজ্যনীতি"),
+        ("বাণিজ্য", "নীতিতে", "বাণিজ্যনীতিতে"),
+        ("বাণিজ্য", "নীতির", "বাণিজ্যনীতির"),
+        ("মূলধন", "বিনিয়োগ", "মূলধনবিনিয়োগ"),
+        ("মূলধন", "বিনিয়োগে", "মূলধনবিনিয়োগে"),
+        ("মূলধন", "বিনিয়োগের", "মূলধনবিনিয়োগের"),
+        ("ক্রেতা", "সাধারণ", "ক্রেতাসাধারণ"),
+        ("ক্রেতা", "সাধারণে", "ক্রেতাসাধারণে"),
+        ("ক্রেতা", "সাধারণের", "ক্রেতাসাধারণের"),
+        )}
+    _verb59v = {
+        "quotation": {"make": "send",
+                      "makes": "sends",
+                      "made": "sent",
+                      "making": "sending"},
+        "invoice": {"make": "issue",
+                    "makes": "issues",
+                    "made": "issued",
+                    "making": "issuing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j59v = _join59v.get((_bnw[i-1], _bnw[i]))
+            if _j59v:
+                _st59v = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st59v]
+                _flag46t(i-1, _j59v,
+                         _j59v + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j59v + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx59v = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx59v) >= 2 and \
+                    _nx59v[0] in ("a", "an") and \
+                    _nx59v[1] in _verb59v and \
+                    _lw[i] in _verb59v[_nx59v[1]] and (
+                    len(_nx59v) <= 2 or
+                    _nx59v[2] in _keep55c):
+                _v59v = _verb59v[_nx59v[1]][_lw[i]]
+                _flag46t(i, _v59v,
+                         _v59v + " " + _nx59v[0] +
+                         " " + _nx59v[1] + " হয়।")
     return issues
 
 

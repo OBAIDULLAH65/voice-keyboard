@@ -43450,3 +43450,23 @@ def test_round59u_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round59v_business_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('পণ্য সম্ভার আছে।', 'বাণিজ্য নীতি আছে।', 'মূলধন বিনিয়োগ আছে।', 'ক্রেতা সাধারণ আছে।', 'He made a quotation yesterday.', 'He made an invoice yesterday.', 'He makes a quotation daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পণ্য সম্ভার আছে।")
+                for s in i.suggestions]
+        assert "পণ্যসম্ভার" in sugs, sugs
+        doc = 'আমাদের পণ্য সম্ভার বড়, বাণিজ্য নীতি ঘোষণা হয়েছে, মূলধন বিনিয়োগ দরকার, ক্রেতা সাধারণ সন্তুষ্ট। পণ্য সম্ভারে নতুন পণ্য এসেছে, বাণিজ্য নীতিতে পরিবর্তন এসেছে, মূলধন বিনিয়োগে আগ্রহ বাড়ছে, ক্রেতা সাধারণের আস্থা আছে। He made a quotation yesterday. She made an invoice yesterday. They made an invoice yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আমাদের পণ্যসম্ভার বড়, বাণিজ্যনীতি ঘোষণা হয়েছে, মূলধনবিনিয়োগ দরকার, ক্রেতাসাধারণ সন্তুষ্ট। পণ্যসম্ভারে নতুন পণ্য এসেছে, বাণিজ্যনীতিতে পরিবর্তন এসেছে, মূলধনবিনিয়োগে আগ্রহ বাড়ছে, ক্রেতাসাধারণের আস্থা আছে। He sent a quotation yesterday. She issued an invoice yesterday. They issued an invoice yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পণ্য সম্ভারের আছে।', 'বাণিজ্য নীতির আছে।', 'মূলধন বিনিয়োগের আছে।', 'ক্রেতা সাধারণে আছে।', 'He is making a quotation yesterday.'):
+            assert c.check(bad), bad
+        for good in ('পণ্যসম্ভার আছে।', 'বাণিজ্যনীতি আছে।', 'মূলধনবিনিয়োগ আছে।', 'ক্রেতাসাধারণ আছে।', 'পণ্যসম্ভারে আছে।', 'পণ্যসম্ভারের আছে।', 'বাণিজ্যনীতিতে আছে।', 'ক্রেতাসাধারণে আছে।', 'পণ্য আছে।', 'সম্ভার আছে।', 'বাণিজ্য আছে।', 'নীতি আছে।', 'মূলধন আছে।', 'বিনিয়োগ আছে।', 'ক্রেতা আছে।', 'সাধারণ আছে।', 'He sent a quotation yesterday.', 'He issued an invoice yesterday.', 'He sends a quotation daily.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
