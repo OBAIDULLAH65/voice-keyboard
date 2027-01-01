@@ -43570,3 +43570,23 @@ def test_round60a_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60b_book_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('রচনা শৈলী আছে।', 'ঘটনা প্রবাহ আছে।', 'পট ভূমি আছে।', 'যাত্রা পালা আছে।', 'He made a foreword yesterday.', 'He made a preface yesterday.', 'He makes a preface daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রচনা শৈলী আছে।")
+                for s in i.suggestions]
+        assert "রচনাশৈলী" in sugs, sugs
+        doc = 'রচনা শৈলী সুন্দর, ঘটনা প্রবাহ দ্রুত, পট ভূমি গ্রাম, যাত্রা পালা শুরু। রচনা শৈলীতে মাধুর্য, ঘটনা প্রবাহে টান, পট ভূমিতে চরিত্র, যাত্রা পালায় গান। He made a foreword yesterday. She made a preface yesterday. They made a foreword yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রচনাশৈলী সুন্দর, ঘটনাপ্রবাহ দ্রুত, পটভূমি গ্রাম, যাত্রাপালা শুরু। রচনাশৈলীতে মাধুর্য, ঘটনাপ্রবাহে টান, পটভূমিতে চরিত্র, যাত্রাপালায় গান। He wrote a foreword yesterday. She wrote a preface yesterday. They wrote a foreword yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রচনা শৈলীর আছে।', 'ঘটনা প্রবাহের আছে।', 'পট ভূমির আছে।', 'যাত্রা পালার আছে।', 'He is making a preface today.'):
+            assert c.check(bad), bad
+        for good in ('রচনাশৈলী আছে।', 'ঘটনাপ্রবাহ আছে।', 'পটভূমি আছে।', 'যাত্রাপালা আছে।', 'রচনাশৈলীতে আছে।', 'ঘটনাপ্রবাহে আছে।', 'পটভূমিতে আছে।', 'যাত্রাপালায় আছে।', 'রচনা আছে।', 'শৈলী আছে।', 'ঘটনা আছে।', 'প্রবাহ আছে।', 'পট আছে।', 'ভূমি আছে।', 'যাত্রা আছে।', 'পালা আছে।', 'He wrote a foreword yesterday.', 'He wrote a preface yesterday.', 'He writes a preface daily.', 'He made a book yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
