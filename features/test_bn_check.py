@@ -43610,3 +43610,23 @@ def test_round60c_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60d_legal_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('বিচার ব্যবস্থা আছে।', 'শপথ নামা আছে।', 'দণ্ড আদেশ আছে।', 'বিচারক মণ্ডলী আছে।', 'He made a verdict yesterday.', 'He made a testimony yesterday.', 'He made a lawsuit yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("বিচার ব্যবস্থা আছে।")
+                for s in i.suggestions]
+        assert "বিচারব্যবস্থা" in sugs, sugs
+        doc = 'বিচার ব্যবস্থা দুর্বল, শপথ নামা জমা হলো, দণ্ড আদেশ জারি হলো, বিচারক মণ্ডলী বসল। বিচার ব্যবস্থার সংস্কার, শপথ নামার কপি, দণ্ড আদেশে সই, বিচারক মণ্ডলীর সভা। He made a verdict yesterday. She made a testimony yesterday. They made a lawsuit yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বিচারব্যবস্থা দুর্বল, শপথনামা জমা হলো, দণ্ডাদেশ জারি হলো, বিচারকমণ্ডলী বসল। বিচারব্যবস্থার সংস্কার, শপথনামার কপি, দণ্ডাদেশে সই, বিচারকমণ্ডলীর সভা। He reached a verdict yesterday. She gave a testimony yesterday. They filed a lawsuit yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('বিচার ব্যবস্থার আছে।', 'শপথ নামাতে আছে।', 'দণ্ড আদেশের আছে।', 'বিচারক মণ্ডলীর আছে।', 'He is making a lawsuit today.'):
+            assert c.check(bad), bad
+        for good in ('বিচারব্যবস্থা আছে।', 'শপথনামা আছে।', 'দণ্ডাদেশ আছে।', 'বিচারকমণ্ডলী আছে।', 'বিচারব্যবস্থায় আছে।', 'শপথনামাতে আছে।', 'দণ্ডাদেশের আছে।', 'বিচারকমণ্ডলীর আছে।', 'বিচার আছে।', 'ব্যবস্থা আছে।', 'শপথ আছে।', 'নামা আছে।', 'দণ্ড আছে।', 'আদেশ আছে।', 'বিচারক আছে।', 'মণ্ডলী আছে।', 'হত্যা মামলা আছে।', 'He reached a verdict yesterday.', 'He gave a testimony yesterday.', 'He filed a lawsuit yesterday.', 'He made a plea yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
