@@ -43590,3 +43590,23 @@ def test_round60b_book_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60c_small():
+    c = get_checker()
+    try:
+        for bad in ('নব দম্পতি আছে।', 'নব বধূ আছে।', 'রাত দুপুর আছে।', 'দিন দুপুর আছে।', 'He did a comeback yesterday.', 'He did a debut yesterday.', 'He does a debut daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("নব দম্পতি আছে।")
+                for s in i.suggestions]
+        assert "নবদম্পতি" in sugs, sugs
+        doc = 'নব দম্পতি এল, নব বধূ হাসল, রাত দুপুর হলো, দিন দুপুর হলো। নব দম্পতির ঘর, নব বধূর শাড়ি, রাত দুপুরে ঘুম, দিন দুপুরে রোদ। He did a comeback yesterday. She did a debut yesterday. They did a comeback yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'নবদম্পতি এল, নববধূ হাসল, রাতদুপুর হলো, দিনদুপুর হলো। নবদম্পতির ঘর, নববধূর শাড়ি, রাতদুপুরে ঘুম, দিনদুপুরে রোদ। He made a comeback yesterday. She made a debut yesterday. They made a comeback yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('নব দম্পতির আছে।', 'নব বধূর আছে।', 'রাত দুপুরে আছে।', 'দিন দুপুরে আছে।', 'He is doing a debut today.'):
+            assert c.check(bad), bad
+        for good in ('নবদম্পতি আছে।', 'নববধূ আছে।', 'রাতদুপুর আছে।', 'দিনদুপুর আছে।', 'নবদম্পতির আছে।', 'নববধূর আছে।', 'রাতদুপুরে আছে।', 'দিনদুপুরে আছে।', 'নব আছে।', 'দম্পতি আছে।', 'বধূ আছে।', 'রাত আছে।', 'দুপুর আছে।', 'দিন আছে।', 'He made a comeback yesterday.', 'He made a debut yesterday.', 'He makes a debut daily.', 'He made a book yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
