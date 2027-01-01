@@ -43985,3 +43985,22 @@ def test_round60v_book_literature_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60w_small():
+    c = get_checker()
+    try:
+        for bad in ('বায়ু পথ আছে।', 'চিলে কোঠা আছে।', 'ছাদ বাগান আছে।', 'খেয়া ঘাট আছে।', 'He made a drawing yesterday.', 'He made a sketch yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("বায়ু পথ আছে।")
+                for s in i.suggestions]
+        assert "বায়ুপথ" in sugs, sugs
+        doc = 'বায়ু পথ আছে আর বায়ু পথের কথা আছে। চিলে কোঠা আছে আর চিলে কোঠায় বই আছে। ছাদ বাগান আছে আর ছাদ বাগানে ফুল আছে। খেয়া ঘাট আছে আর খেয়া ঘাটে নৌকা আছে। He made a drawing yesterday. She made a sketch yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বায়ুপথ আছে আর বায়ুপথের কথা আছে। চিলেকোঠা আছে আর চিলেকোঠায় বই আছে। ছাদবাগান আছে আর ছাদবাগানে ফুল আছে। খেয়াঘাট আছে আর খেয়াঘাটে নৌকা আছে। He drew a drawing yesterday. She drew a sketch yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('বায়ু পথে আছে।', 'খেয়া ঘাটগুলো আছে।', 'He is making a sketch today.'):
+            assert c.check(bad), bad
+        for good in ('বায়ুপথ আছে।', 'চিলেকোঠা আছে।', 'ছাদবাগান আছে।', 'খেয়াঘাট আছে।', 'বায়ুপথের আছে।', 'চিলেকোঠার আছে।', 'ছাদবাগানের আছে।', 'খেয়াঘাটের আছে।', 'বায়ু আছে।', 'পথ আছে।', 'চিলে আছে।', 'কোঠা আছে।', 'ছাদ আছে।', 'বাগান আছে।', 'খেয়া আছে।', 'ঘাট আছে।', 'He drew a drawing yesterday.', 'She drew a sketch yesterday.', 'He made a legend yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
