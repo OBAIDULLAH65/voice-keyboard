@@ -43771,3 +43771,23 @@ def test_round60k_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60l_office_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('প্রবেশ পত্র আছে।', 'সনদ পত্রগুলো আছে।', 'নিয়োগ পত্রগুলো আছে।', 'আবেদন পত্রগুলো আছে।', 'He made a roster yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("প্রবেশ পত্র আছে।")
+                for s in i.suggestions]
+        assert "প্রবেশপত্র" in sugs, sugs
+        doc = 'বিষয়: প্রবেশ পত্র বিতরণ। সকল কর্মকর্তাকে জানানো যাচ্ছে যে প্রবেশ পত্রে নাম ও পদবি থাকবে, প্রবেশ পত্রের অনুলিপি শাখায় জমা দিতে হবে এবং প্রবেশ পত্রগুলো আগামী সপ্তাহে দেওয়া হবে। সনদ পত্রের যাচাই শেষে সনদ পত্রগুলো ফেরত দেওয়া হবে। নিয়োগ পত্রগুলো ও আবেদন পত্রগুলো নথিতে রাখা হয়েছে, প্রত্যয়ন পত্রগুলো যাচাই বাকি। He made a roster for leave yesterday. She makes a roster today.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বিষয়: প্রবেশপত্র বিতরণ। সকল কর্মকর্তাকে জানানো যাচ্ছে যে প্রবেশপত্রে নাম ও পদবি থাকবে, প্রবেশপত্রের অনুলিপি শাখায় জমা দিতে হবে এবং প্রবেশপত্রগুলো আগামী সপ্তাহে দেওয়া হবে। সনদপত্রের যাচাই শেষে সনদপত্রগুলো ফেরত দেওয়া হবে। নিয়োগপত্রগুলো ও আবেদনপত্রগুলো নথিতে রাখা হয়েছে, প্রত্যয়নপত্রগুলো যাচাই বাকি। He prepared a roster for leave yesterday. She prepares a roster today.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('প্রবেশ পত্রের আছে।', 'সনদ পত্রের আছে।', 'He is making a roster today.'):
+            assert c.check(bad), bad
+        for good in ('প্রবেশপত্র আছে।', 'সনদপত্রগুলো আছে।', 'নিয়োগপত্রগুলো আছে।', 'আবেদনপত্রগুলো আছে।', 'প্রত্যয়নপত্রগুলো আছে।', 'প্রবেশপত্রে আছে।', 'সনদপত্রের আছে।', 'প্রবেশ আছে।', 'সনদ আছে।', 'নিয়োগ আছে।', 'He prepared a roster yesterday.', 'She prepares a roster today.', 'He made an application for leave yesterday.', 'He made a request yesterday.', 'She made a complaint yesterday.', 'He made a noise yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
