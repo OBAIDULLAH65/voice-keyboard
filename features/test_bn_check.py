@@ -43928,3 +43928,22 @@ def test_round60s_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60t_newspaper_media_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('ধারা বিবরণী আছে।', 'গণ সংযোগ আছে।', 'বাক স্বাধীনতা আছে।', 'বিজ্ঞাপন চিত্র আছে।', 'He made a caption yesterday.', 'He made a commentary yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধারা বিবরণী আছে।")
+                for s in i.suggestions]
+        assert "ধারাবিবরণী" in sugs, sugs
+        doc = 'মাঠে ধারা বিবরণী আছে, ধারা বিবরণীর অংশ বড় আর ধারা বিবরণীতে কথা আছে। অফিসে গণ সংযোগ আছে, গণ সংযোগের কাজ বড় আর গণ সংযোগে লোক আছে। দেশে বাক স্বাধীনতা আছে, বাক স্বাধীনতার কথা বড় আর বাক স্বাধীনতায় বিশ্বাস আছে। পত্রিকায় বিজ্ঞাপন চিত্র আছে, বিজ্ঞাপন চিত্রের রং বড় আর বিজ্ঞাপন চিত্রে ছবি আছে। He made a caption yesterday. She made a commentary yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মাঠে ধারাবিবরণী আছে, ধারাবিবরণীর অংশ বড় আর ধারাবিবরণীতে কথা আছে। অফিসে গণসংযোগ আছে, গণসংযোগের কাজ বড় আর গণসংযোগে লোক আছে। দেশে বাকস্বাধীনতা আছে, বাকস্বাধীনতার কথা বড় আর বাকস্বাধীনতায় বিশ্বাস আছে। পত্রিকায় বিজ্ঞাপনচিত্র আছে, বিজ্ঞাপনচিত্রের রং বড় আর বিজ্ঞাপনচিত্রে ছবি আছে। He wrote a caption yesterday. She gave a commentary yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ধারা বিবরণীতে আছে।', 'বিজ্ঞাপন চিত্রের আছে।', 'He is making a caption today.'):
+            assert c.check(bad), bad
+        for good in ('ধারাবিবরণী আছে।', 'গণসংযোগ আছে।', 'বাকস্বাধীনতা আছে।', 'বিজ্ঞাপনচিত্র আছে।', 'ধারাবিবরণীতে আছে।', 'গণসংযোগে আছে।', 'বাকস্বাধীনতার আছে।', 'বিজ্ঞাপনচিত্রের আছে।', 'ধারা আছে।', 'বিবরণী আছে।', 'গণ আছে।', 'সংযোগ আছে।', 'বাক আছে।', 'স্বাধীনতা আছে।', 'বিজ্ঞাপন আছে।', 'চিত্র আছে।', 'সংবাদ ভাষ্য আছে।', 'He wrote a caption yesterday.', 'She gave a commentary yesterday.', 'He made a report yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
