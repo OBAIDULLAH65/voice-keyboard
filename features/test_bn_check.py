@@ -43890,3 +43890,22 @@ def test_round60q_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60r_education_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('পদার্থ বিজ্ঞান আছে।', 'জীব বিজ্ঞান আছে।', 'উদ্ভিদ বিজ্ঞান আছে।', 'রাষ্ট্র বিজ্ঞান আছে।', 'He made a degree yesterday.', 'He made a scholarship yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পদার্থ বিজ্ঞান আছে।")
+                for s in i.suggestions]
+        assert "পদার্থবিজ্ঞান" in sugs, sugs
+        doc = 'কলেজে পদার্থ বিজ্ঞান পড়ানো হয়, পদার্থ বিজ্ঞানের বই নতুন আর পদার্থ বিজ্ঞানে ভালো নম্বর পেয়েছে। জীব বিজ্ঞান পড়ে সে, জীব বিজ্ঞানের ক্লাস সকালে আর জীব বিজ্ঞানে আগ্রহ বেশি। উদ্ভিদ বিজ্ঞান বেছে নিয়েছে, উদ্ভিদ বিজ্ঞানের পরীক্ষা কাল আর উদ্ভিদ বিজ্ঞানে গবেষণা চলছে। রাষ্ট্র বিজ্ঞান পড়ায় তিনি, রাষ্ট্র বিজ্ঞানের বিভাগ বড় আর রাষ্ট্র বিজ্ঞানে ভর্তি হয়েছে। He made a degree yesterday. She made a scholarship yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'কলেজে পদার্থবিজ্ঞান পড়ানো হয়, পদার্থবিজ্ঞানের বই নতুন আর পদার্থবিজ্ঞানে ভালো নম্বর পেয়েছে। জীববিজ্ঞান পড়ে সে, জীববিজ্ঞানের ক্লাস সকালে আর জীববিজ্ঞানে আগ্রহ বেশি। উদ্ভিদবিজ্ঞান বেছে নিয়েছে, উদ্ভিদবিজ্ঞানের পরীক্ষা কাল আর উদ্ভিদবিজ্ঞানে গবেষণা চলছে। রাষ্ট্রবিজ্ঞান পড়ায় তিনি, রাষ্ট্রবিজ্ঞানের বিভাগ বড় আর রাষ্ট্রবিজ্ঞানে ভর্তি হয়েছে। He earned a degree yesterday. She won a scholarship yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পদার্থ বিজ্ঞানে আছে।', 'রাষ্ট্র বিজ্ঞানের আছে।', 'He is making a degree today.'):
+            assert c.check(bad), bad
+        for good in ('পদার্থবিজ্ঞান আছে।', 'জীববিজ্ঞান আছে।', 'উদ্ভিদবিজ্ঞান আছে।', 'রাষ্ট্রবিজ্ঞান আছে।', 'পদার্থবিজ্ঞানের আছে।', 'জীববিজ্ঞানে আছে।', 'উদ্ভিদবিজ্ঞানের আছে।', 'রাষ্ট্রবিজ্ঞানে আছে।', 'পদার্থ আছে।', 'বিজ্ঞান আছে।', 'জীব আছে।', 'উদ্ভিদ আছে।', 'রাষ্ট্র আছে।', 'প্রাথমিক শিক্ষা আছে।', 'মাধ্যমিক শিক্ষা আছে।', 'He earned a degree yesterday.', 'She won a scholarship yesterday.', 'He made an assignment yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
