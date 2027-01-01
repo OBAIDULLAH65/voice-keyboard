@@ -43550,3 +43550,23 @@ def test_round59z_newspaper_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60a_small():
+    c = get_checker()
+    try:
+        for bad in ('আলোক বর্ষ আছে।', 'শব্দ ভাণ্ডার আছে।', 'চিত্র শালা আছে।', 'রঙ্গ মঞ্চ আছে।', 'He made a recital yesterday.', 'He made an encore yesterday.', 'He makes a recital daily.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আলোক বর্ষ আছে।")
+                for s in i.suggestions]
+        assert "আলোকবর্ষ" in sugs, sugs
+        doc = 'আলোক বর্ষ দূরে, শব্দ ভাণ্ডার বড়, চিত্র শালা খোলা, রঙ্গ মঞ্চ ভরা। আলোক বর্ষের হিসাব, শব্দ ভাণ্ডারে শব্দ, চিত্র শালায় ছবি, রঙ্গ মঞ্চে নাটক। He made a recital yesterday. She made an encore yesterday. They made a recital yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আলোকবর্ষ দূরে, শব্দভাণ্ডার বড়, চিত্রশালা খোলা, রঙ্গমঞ্চ ভরা। আলোকবর্ষের হিসাব, শব্দভাণ্ডারে শব্দ, চিত্রশালায় ছবি, রঙ্গমঞ্চে নাটক। He gave a recital yesterday. She gave an encore yesterday. They gave a recital yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('আলোক বর্ষে আছে।', 'শব্দ ভাণ্ডারের আছে।', 'চিত্র শালায় আছে।', 'রঙ্গ মঞ্চের আছে।', 'He is making an encore today.'):
+            assert c.check(bad), bad
+        for good in ('আলোকবর্ষ আছে।', 'শব্দভাণ্ডার আছে।', 'চিত্রশালা আছে।', 'রঙ্গমঞ্চ আছে।', 'আলোকবর্ষে আছে।', 'শব্দভাণ্ডারে আছে।', 'চিত্রশালায় আছে।', 'রঙ্গমঞ্চে আছে।', 'আলোক আছে।', 'বর্ষ আছে।', 'শব্দ আছে।', 'ভাণ্ডার আছে।', 'চিত্র আছে।', 'শালা আছে।', 'রঙ্গ আছে।', 'মঞ্চ আছে।', 'He gave a recital yesterday.', 'He gave an encore yesterday.', 'He gives a recital daily.', 'He made a speech yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
