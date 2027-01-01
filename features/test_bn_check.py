@@ -43650,3 +43650,23 @@ def test_round60e_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60f_medical_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('চিকিৎসা কেন্দ্র আছে।', 'চিকিৎসা শাস্ত্র আছে।', 'দেহ তত্ত্ব আছে।', 'অঙ্গ প্রত্যঙ্গ আছে।', 'He made a fever yesterday.', 'He made an injection yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("চিকিৎসা কেন্দ্র আছে।")
+                for s in i.suggestions]
+        assert "চিকিৎসাকেন্দ্র" in sugs, sugs
+        doc = 'হাসপাতালের চিকিৎসা কেন্দ্র খোলা আছে, চিকিৎসা কেন্দ্রে রোগী ভর্তি হলেন, চিকিৎসা কেন্দ্রের সেবা ভালো। চিকিৎসা শাস্ত্র পড়ে তিনি চিকিৎসা শাস্ত্রে দক্ষ হলেন, চিকিৎসা শাস্ত্রের জ্ঞান দরকার। দেহ তত্ত্ব বইয়ে দেহ তত্ত্বে বিস্তারিত আছে, দেহ তত্ত্বের আলোচনা হলো। অঙ্গ প্রত্যঙ্গ পরীক্ষা করে অঙ্গ প্রত্যঙ্গে আঘাত দেখা গেল, অঙ্গ প্রত্যঙ্গের যত্ন নিন। He made a fever yesterday. She made an injection yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'হাসপাতালের চিকিৎসাকেন্দ্র খোলা আছে, চিকিৎসাকেন্দ্রে রোগী ভর্তি হলেন, চিকিৎসাকেন্দ্রের সেবা ভালো। চিকিৎসাশাস্ত্র পড়ে তিনি চিকিৎসাশাস্ত্রে দক্ষ হলেন, চিকিৎসাশাস্ত্রের জ্ঞান দরকার। দেহতত্ত্ব বইয়ে দেহতত্ত্বে বিস্তারিত আছে, দেহতত্ত্বের আলোচনা হলো। অঙ্গপ্রত্যঙ্গ পরীক্ষা করে অঙ্গপ্রত্যঙ্গে আঘাত দেখা গেল, অঙ্গপ্রত্যঙ্গের যত্ন নিন। He had a fever yesterday. She gave an injection yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('চিকিৎসা কেন্দ্রে আছে।', 'দেহ তত্ত্বের আছে।', 'He is making a fever today.'):
+            assert c.check(bad), bad
+        for good in ('চিকিৎসাকেন্দ্র আছে।', 'চিকিৎসাশাস্ত্র আছে।', 'দেহতত্ত্ব আছে।', 'অঙ্গপ্রত্যঙ্গ আছে।', 'চিকিৎসাকেন্দ্রে আছে।', 'অঙ্গপ্রত্যঙ্গের আছে।', 'চিকিৎসা আছে।', 'কেন্দ্র আছে।', 'শাস্ত্র আছে।', 'দেহ আছে।', 'অঙ্গ আছে।', 'প্রাথমিক চিকিৎসা আছে।', 'He had a fever yesterday.', 'He gave an injection yesterday.', 'He made a diagnosis yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
