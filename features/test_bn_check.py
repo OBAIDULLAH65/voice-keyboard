@@ -44004,3 +44004,22 @@ def test_round60w_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60x_legal_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('সাক্ষী গণ আছে।', 'জেরা কার্য আছে।', 'জেল হাজত আছে।', 'হত্যা কাণ্ড আছে।', 'He made an appeal yesterday.', 'He made an objection yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হত্যা কাণ্ড আছে।")
+                for s in i.suggestions]
+        assert "হত্যাকাণ্ড" in sugs, sugs
+        doc = 'সাক্ষী গণ আছে আর সাক্ষী গণ এসেছে। জেরা কার্য আছে আর জেরা কার্য চলছে। জেল হাজত আছে আর জেল হাজতে লোক আছে। হত্যা কাণ্ড আছে আর হত্যা কাণ্ডের কথা আছে। He made an appeal yesterday. She made an objection yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'সাক্ষীগণ আছে আর সাক্ষীগণ এসেছে। জেরাকার্য আছে আর জেরাকার্য চলছে। জেলহাজত আছে আর জেলহাজতে লোক আছে। হত্যাকাণ্ড আছে আর হত্যাকাণ্ডের কথা আছে। He filed an appeal yesterday. She raised an objection yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হত্যা কাণ্ডে আছে।', 'জেল হাজতে আছে।', 'He is making an objection today.'):
+            assert c.check(bad), bad
+        for good in ('সাক্ষীগণ আছে।', 'জেরাকার্য আছে।', 'জেলহাজত আছে।', 'হত্যাকাণ্ড আছে।', 'হত্যাকাণ্ডের আছে।', 'হত্যাকাণ্ডে আছে।', 'জেলহাজতে আছে।', 'সাক্ষী আছে।', 'জেরা আছে।', 'জেল আছে।', 'হাজত আছে।', 'হত্যা আছে।', 'কাণ্ড আছে।', 'He filed an appeal yesterday.', 'She raised an objection yesterday.', 'He made an arrest yesterday.', 'He made a plea yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
