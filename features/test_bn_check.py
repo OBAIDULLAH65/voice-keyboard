@@ -43871,3 +43871,22 @@ def test_round60p_business_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60q_small():
+    c = get_checker()
+    try:
+        for bad in ('শীত বস্ত্র আছে।', 'কাঠ কয়লা আছে।', 'পাথর কয়লা আছে।', 'খনি শ্রমিক আছে।', 'He made a rehearsal yesterday.', 'He made a training yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শীত বস্ত্র আছে।")
+                for s in i.suggestions]
+        assert "শীতবস্ত্র" in sugs, sugs
+        doc = 'শীতে শীত বস্ত্র বিতরণ হয়েছে, শীত বস্ত্রের তালিকা তৈরি আর শীত বস্ত্রে গরম থাকে, শীত বস্ত্রগুলো প্যাক হয়েছে। চুলায় কাঠ কয়লা জ্বলে, কাঠ কয়লার দাম বেড়েছে আর কাঠ কয়লাগুলো রাখা হয়েছে। খনিতে পাথর কয়লা ওঠে, পাথর কয়লার মজুত আছে। খনি শ্রমিক কাজ করেন, খনি শ্রমিকের বেতন বেড়েছে, খনি শ্রমিকরা জড়ো হয়েছে আর খনি শ্রমিকদের দাবি মানা হয়েছে। He made a rehearsal yesterday. She made a training yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'শীতে শীতবস্ত্র বিতরণ হয়েছে, শীতবস্ত্রের তালিকা তৈরি আর শীতবস্ত্রে গরম থাকে, শীতবস্ত্রগুলো প্যাক হয়েছে। চুলায় কাঠকয়লা জ্বলে, কাঠকয়লার দাম বেড়েছে আর কাঠকয়লাগুলো রাখা হয়েছে। খনিতে পাথরকয়লা ওঠে, পাথরকয়লার মজুত আছে। খনিশ্রমিক কাজ করেন, খনিশ্রমিকের বেতন বেড়েছে, খনিশ্রমিকরা জড়ো হয়েছে আর খনিশ্রমিকদের দাবি মানা হয়েছে। He held a rehearsal yesterday. She held a training yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('শীত বস্ত্রগুলো আছে।', 'খনি শ্রমিকরা আছে।', 'He is making a rehearsal today.'):
+            assert c.check(bad), bad
+        for good in ('শীতবস্ত্র আছে।', 'কাঠকয়লা আছে।', 'পাথরকয়লা আছে।', 'খনিশ্রমিক আছে।', 'শীতবস্ত্রের আছে।', 'কাঠকয়লার আছে।', 'পাথরকয়লার আছে।', 'খনিশ্রমিকরা আছে।', 'শীত আছে।', 'বস্ত্র আছে।', 'কাঠ আছে।', 'কয়লা আছে।', 'পাথর আছে।', 'খনি আছে।', 'শ্রমিক আছে।', 'He held a rehearsal yesterday.', 'She held a training yesterday.', 'He made a complaint yesterday.', 'He made a request yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
