@@ -43630,3 +43630,23 @@ def test_round60d_legal_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60e_small():
+    c = get_checker()
+    try:
+        for bad in ('রাত ভর আছে।', 'দিন ভর আছে।', 'হাব ভাব আছে।', 'কম বেশি আছে।', 'He made a birthday yesterday.', 'He made a wedding yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রাত ভর আছে।")
+                for s in i.suggestions]
+        assert "রাতভর" in sugs, sugs
+        doc = 'রাত ভর বৃষ্টি হলো, দিন ভর কাজ চলল, হাব ভাব বদলে গেল, কম বেশি সবাই এল। হাব ভাবে বোঝা গেল, হাব ভাবের পরিবর্তন দেখা গেল। He made a birthday yesterday. She made a wedding yesterday. They are making a wedding today. He makes a birthday every year.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রাতভর বৃষ্টি হলো, দিনভর কাজ চলল, হাবভাব বদলে গেল, কমবেশি সবাই এল। হাবভাবে বোঝা গেল, হাবভাবের পরিবর্তন দেখা গেল। He celebrated a birthday yesterday. She held a wedding yesterday. They are holding a wedding today. He celebrates a birthday every year.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('হাব ভাবে আছে।', 'হাব ভাবের আছে।', 'He is making a birthday today.'):
+            assert c.check(bad), bad
+        for good in ('রাতভর আছে।', 'দিনভর আছে।', 'হাবভাব আছে।', 'কমবেশি আছে।', 'হাবভাবে আছে।', 'হাবভাবের আছে।', 'রাত আছে।', 'দিন আছে।', 'ভাব আছে।', 'কম আছে।', 'বেশি আছে।', 'He celebrated a birthday yesterday.', 'He held a wedding yesterday.', 'He made a wish yesterday.', 'He made a toast yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
