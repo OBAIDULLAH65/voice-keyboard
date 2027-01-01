@@ -43851,3 +43851,23 @@ def test_round60o_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60p_business_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('মূল্য বৃদ্ধি আছে।', 'বাণিজ্য ঘাটতি আছে।', 'আয় কর আছে।', 'রপ্তানি শুল্ক আছে।', 'He made a refund yesterday.', 'He made a discount yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("মূল্য বৃদ্ধি আছে।")
+                for s in i.suggestions]
+        assert "মূল্যবৃদ্ধি" in sugs, sugs
+        doc = 'বাজারে মূল্য বৃদ্ধি হয়েছে, মূল্য বৃদ্ধির কারণ জানা গেছে আর মূল্য বৃদ্ধিতে ক্রেতা ক্ষুব্ধ। দেশে বাণিজ্য ঘাটতি বেড়েছে, বাণিজ্য ঘাটতির হিসাব প্রকাশিত হয়েছে। তিনি আয় কর দেন, আয় করের হার জানা আছে আর আয় করগুলো জমা হয়েছে। পণ্যে রপ্তানি শুল্ক বসেছে। He made a refund yesterday. She made a discount yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বাজারে মূল্যবৃদ্ধি হয়েছে, মূল্যবৃদ্ধির কারণ জানা গেছে আর মূল্যবৃদ্ধিতে ক্রেতা ক্ষুব্ধ। দেশে বাণিজ্যঘাটতি বেড়েছে, বাণিজ্যঘাটতির হিসাব প্রকাশিত হয়েছে। তিনি আয়কর দেন, আয়করের হার জানা আছে আর আয়করগুলো জমা হয়েছে। পণ্যে রপ্তানিশুল্ক বসেছে। He gave a refund yesterday. She gave a discount yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মূল্য বৃদ্ধিগুলো আছে।', 'আয় করগুলো আছে।', 'He is making a refund today.'):
+            assert c.check(bad), bad
+        for good in ('মূল্যবৃদ্ধি আছে।', 'বাণিজ্যঘাটতি আছে।', 'আয়কর আছে।', 'রপ্তানিশুল্ক আছে।', 'মূল্যবৃদ্ধির আছে।', 'বাণিজ্যঘাটতির আছে।', 'আয়করের আছে।', 'আয়করগুলো আছে।', 'মূল্য আছে।', 'বৃদ্ধি আছে।', 'বাণিজ্য আছে।', 'ঘাটতি আছে।', 'আয় আছে।', 'কর আছে।', 'রপ্তানি আছে।', 'শুল্ক আছে।', 'He gave a refund yesterday.', 'She gave a discount yesterday.', 'He made a booking yesterday.', 'He made a payment yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
