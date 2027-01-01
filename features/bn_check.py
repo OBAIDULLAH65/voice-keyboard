@@ -70140,6 +70140,56 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v60k,
                          _v60k + " " + _nx60k[0] +
                          " " + _nx60k[1] + " হয়।")
+    # --- round 60l office/govt cycle29 big-writing
+    # bn split joins প্রবেশপত্র (+inflected) আর
+    # আগের পত্র-যৌগের বাদ পড়া রূপ: সনদ পত্রের/
+    # পত্রগুলো, নিয়োগ/আবেদন/প্রত্যয়ন পত্রগুলো
+    # (joined আগেই clean; প্রত্যয়ন পত্রগুলোতে
+    # ভুল suggestion আসত)। en make a
+    # roster->prepare (make an application
+    # 55b-তে শুদ্ধ ধরা, তাই বাদ)।
+    _join60l = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("প্রবেশ", "পত্র", "প্রবেশপত্র"),
+        ("প্রবেশ", "পত্রে", "প্রবেশপত্রে"),
+        ("প্রবেশ", "পত্রের", "প্রবেশপত্রের"),
+        ("প্রবেশ", "পত্রগুলো", "প্রবেশপত্রগুলো"),
+        ("সনদ", "পত্রের", "সনদপত্রের"),
+        ("সনদ", "পত্রগুলো", "সনদপত্রগুলো"),
+        ("নিয়োগ", "পত্রগুলো", "নিয়োগপত্রগুলো"),
+        ("আবেদন", "পত্রগুলো", "আবেদনপত্রগুলো"),
+        ("প্রত্যয়ন", "পত্রগুলো", "প্রত্যয়নপত্রগুলো"),
+        )}
+    _verb60l = {
+        "roster": {"make": "prepare",
+                   "makes": "prepares",
+                   "made": "prepared",
+                   "making": "preparing"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j60l = _join60l.get((_bnw[i-1], _bnw[i]))
+            if _j60l:
+                _st60l = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st60l]
+                _flag46t(i-1, _j60l,
+                         _j60l + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j60l + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx60l = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx60l) >= 2 and \
+                    _nx60l[0] in ("a", "an") and \
+                    _nx60l[1] in _verb60l and \
+                    _lw[i] in _verb60l[_nx60l[1]] and (
+                    len(_nx60l) <= 2 or
+                    _nx60l[2] in _keep55c):
+                _v60l = _verb60l[_nx60l[1]][_lw[i]]
+                _flag46t(i, _v60l,
+                         _v60l + " " + _nx60l[0] +
+                         " " + _nx60l[1] + " হয়।")
     return issues
 
 
