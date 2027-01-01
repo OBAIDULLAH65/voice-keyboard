@@ -43947,3 +43947,22 @@ def test_round60t_newspaper_media_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60u_small():
+    c = get_checker()
+    try:
+        for bad in ('দরজা জানালা আছে।', 'রোদ বৃষ্টি আছে।', 'পুতুল নাচ আছে।', 'দুধ ভাত আছে।', 'He made a sin yesterday.', 'He made a friendship yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("দরজা জানালা আছে।")
+                for s in i.suggestions]
+        assert "দরজাজানালা" in sugs, sugs
+        doc = 'ঘরে দরজা জানালা আছে। বাইরে রোদ বৃষ্টি আছে, রোদ বৃষ্টির দিন আলাদা আর রোদ বৃষ্টিতে লোক আছে। মেলায় পুতুল নাচ আছে আর পুতুল নাচগুলো ভালো। থালায় দুধ ভাত আছে আর দুধ ভাতগুলো গরম। He made a sin yesterday. She made a friendship yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ঘরে দরজাজানালা আছে। বাইরে রোদবৃষ্টি আছে, রোদবৃষ্টির দিন আলাদা আর রোদবৃষ্টিতে লোক আছে। মেলায় পুতুলনাচ আছে আর পুতুলনাচগুলো ভালো। থালায় দুধভাত আছে আর দুধভাতগুলো গরম। He committed a sin yesterday. She formed a friendship yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রোদ বৃষ্টিতে আছে।', 'দুধ ভাতগুলো আছে।', 'He is making a sin today.'):
+            assert c.check(bad), bad
+        for good in ('দরজাজানালা আছে।', 'রোদবৃষ্টি আছে।', 'পুতুলনাচ আছে।', 'দুধভাত আছে।', 'দরজাজানালার আছে।', 'রোদবৃষ্টিতে আছে।', 'পুতুলনাচগুলো আছে।', 'দুধভাতগুলো আছে।', 'দরজা আছে।', 'জানালা আছে।', 'রোদ আছে।', 'বৃষ্টি আছে।', 'পুতুল আছে।', 'নাচ আছে।', 'দুধ আছে।', 'ভাত আছে।', 'কাঁচা মরিচ আছে।', 'He committed a sin yesterday.', 'She formed a friendship yesterday.', 'He made a group yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
