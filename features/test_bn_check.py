@@ -43966,3 +43966,22 @@ def test_round60u_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60v_book_literature_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('কাহিনি বিন্যাস আছে।', 'উপন্যাস সাহিত্য আছে।', 'প্রবন্ধ সাহিত্য আছে।', 'অনুবাদ সাহিত্য আছে।', 'He made a rhyme yesterday.', 'He made a fable yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কাহিনি বিন্যাস আছে।")
+                for s in i.suggestions]
+        assert "কাহিনিবিন্যাস" in sugs, sugs
+        doc = 'বইয়ে কাহিনি বিন্যাস আছে। উপন্যাস সাহিত্য ভালো আর উপন্যাস সাহিত্যের ধারা আলাদা। প্রবন্ধ সাহিত্য আছে আর প্রবন্ধ সাহিত্যের বই আছে। অনুবাদ সাহিত্য আছে আর অনুবাদ সাহিত্যের পাঠক আছে। He made a rhyme yesterday. She made a fable yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বইয়ে কাহিনিবিন্যাস আছে। উপন্যাসসাহিত্য ভালো আর উপন্যাসসাহিত্যের ধারা আলাদা। প্রবন্ধসাহিত্য আছে আর প্রবন্ধসাহিত্যের বই আছে। অনুবাদসাহিত্য আছে আর অনুবাদসাহিত্যের পাঠক আছে। He composed a rhyme yesterday. She wrote a fable yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('উপন্যাস সাহিত্যের আছে।', 'অনুবাদ সাহিত্যের আছে।', 'He is making a rhyme today.'):
+            assert c.check(bad), bad
+        for good in ('কাহিনিবিন্যাস আছে।', 'উপন্যাসসাহিত্য আছে।', 'প্রবন্ধসাহিত্য আছে।', 'অনুবাদসাহিত্য আছে।', 'উপন্যাসসাহিত্যের আছে।', 'প্রবন্ধসাহিত্যের আছে।', 'অনুবাদসাহিত্যের আছে।', 'কাহিনি আছে।', 'বিন্যাস আছে।', 'উপন্যাস আছে।', 'সাহিত্য আছে।', 'প্রবন্ধ আছে।', 'অনুবাদ আছে।', 'আধুনিক সাহিত্য আছে।', 'বিশ্ব সাহিত্য আছে।', 'He composed a rhyme yesterday.', 'She wrote a fable yesterday.', 'He made a legend yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
