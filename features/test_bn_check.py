@@ -43711,3 +43711,23 @@ def test_round60h_personal_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60i_small():
+    c = get_checker()
+    try:
+        for bad in ('গাছ তলা আছে।', 'রাত বেলা আছে।', 'এক দিন আছে।', 'হাত তালি আছে।', 'He made a nod yesterday.', 'He made a wink yesterday.', 'He made a shrug yesterday.', 'She made a sigh yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("গাছ তলা আছে।")
+                for s in i.suggestions]
+        assert "গাছতলা" in sugs, sugs
+        doc = 'গাছ তলায় বসলাম, গাছ তলার ছায়া ভালো লাগল। রাত বেলায় ঘুমালাম, রাত বেলার নীরবতা টের পেলাম। এক দিন এলাম, এক দিনের কাজ শেষ করলাম। হাত তালিতে শব্দ হলো, হাত তালির আওয়াজ শুনলাম। He made a nod yesterday. She made a wink yesterday. He made a shrug yesterday. She made a sigh yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গাছতলায় বসলাম, গাছতলার ছায়া ভালো লাগল। রাতবেলায় ঘুমালাম, রাতবেলার নীরবতা টের পেলাম। একদিন এলাম, একদিনের কাজ শেষ করলাম। হাততালিতে শব্দ হলো, হাততালির আওয়াজ শুনলাম। He gave a nod yesterday. She gave a wink yesterday. He gave a shrug yesterday. She gave a sigh yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('গাছ তলায় আছে।', 'রাত বেলার আছে।', 'He is making a nod today.'):
+            assert c.check(bad), bad
+        for good in ('গাছতলা আছে।', 'রাতবেলা আছে।', 'একদিন আছে।', 'হাততালি আছে।', 'গাছতলায় আছে।', 'রাতবেলার আছে।', 'একদিনের আছে।', 'হাততালিতে আছে।', 'গাছ আছে।', 'রাত আছে।', 'এক আছে।', 'হাত আছে।', 'মাঝ পথে থামলাম।', 'শীত কাল থেকে বাড়বে।', 'He gave a nod yesterday.', 'He gave a wink yesterday.', 'He made a bow yesterday.', 'He made a gift yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
