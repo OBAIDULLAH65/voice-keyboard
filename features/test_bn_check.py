@@ -43691,3 +43691,23 @@ def test_round60g_small():
     finally:
         c.set_languages([])
 
+
+
+def test_round60h_personal_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('শিক্ষা গত যোগ্যতা আছে।', 'পেশা গত অভিজ্ঞতা আছে।', 'ফুফু বাড়ি আছে।', 'খালা বাড়ি আছে।', 'চাচা বাড়ি আছে।', 'He made a hug yesterday.', 'He made a kiss yesterday.', 'He made a smile yesterday.', 'She made a wave yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শিক্ষা গত যোগ্যতা আছে।")
+                for s in i.suggestions]
+        assert "শিক্ষাগত" in sugs, sugs
+        doc = 'আমার শিক্ষা গত যোগ্যতা ও পেশা গত অভিজ্ঞতা জীবনবৃত্তান্তে লিখলাম, শিক্ষা গত সনদ আর পেশা গত দক্ষতার কাগজ জমা দিলাম। ফুফু বাড়িতে থাকলাম, ফুফু বাড়ির খবর নিলাম। খালা বাড়িতে থাকলাম, খালা বাড়ির খবর নিলাম। চাচা বাড়িতে থাকলাম, চাচা বাড়ির খবর নিলাম। He made a hug yesterday. She made a kiss yesterday. He made a smile yesterday. She made a wave yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আমার শিক্ষাগত যোগ্যতা ও পেশাগত অভিজ্ঞতা জীবনবৃত্তান্তে লিখলাম, শিক্ষাগত সনদ আর পেশাগত দক্ষতার কাগজ জমা দিলাম। ফুফুবাড়িতে থাকলাম, ফুফুবাড়ির খবর নিলাম। খালাবাড়িতে থাকলাম, খালাবাড়ির খবর নিলাম। চাচাবাড়িতে থাকলাম, চাচাবাড়ির খবর নিলাম। He gave a hug yesterday. She gave a kiss yesterday. He gave a smile yesterday. She gave a wave yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ফুফু বাড়ির আছে।', 'খালা বাড়িতে আছে।', 'He is making a hug today.'):
+            assert c.check(bad), bad
+        for good in ('শিক্ষাগত আছে।', 'পেশাগত আছে।', 'ফুফুবাড়ি আছে।', 'খালাবাড়ি আছে।', 'চাচাবাড়ি আছে।', 'ফুফুবাড়ির আছে।', 'খালাবাড়িতে আছে।', 'শিক্ষা আছে।', 'পেশা আছে।', 'ফুফু আছে।', 'খালা আছে।', 'চাচা আছে।', 'মায়া মমতা আছে।', 'He gave a hug yesterday.', 'He gave a kiss yesterday.', 'He made a gift yesterday.', 'He made a call yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

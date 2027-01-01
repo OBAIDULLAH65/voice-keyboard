@@ -69924,6 +69924,58 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v60g,
                          _v60g + " " + _nx60g[0] +
                          " " + _nx60g[1] + " হয়।")
+    # --- round 60h personal cycle28
+    # bn split joins শিক্ষাগত, পেশাগত, ফুফুবাড়ি,
+    # খালাবাড়ি, চাচাবাড়ি (+inflected; অংশগুলো আলাদা
+    # ঠিক, joined আগেই clean; প্রিয়জন/আপনজন/
+    # চিঠিপত্র/জন্মদিন/দাওয়াতপত্র split আগেই
+    # flagged, মায়া মমতা/প্রাণ পণ আলাদাও শুদ্ধ
+    # বলে join শেখানো হয়নি।)
+    # en make a hug/kiss/smile/wave->give (make a
+    # gift/present/call শুদ্ধ বলে বাদ)।
+    _join60h = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শিক্ষা", "গত", "শিক্ষাগত"),
+        ("পেশা", "গত", "পেশাগত"),
+        ("ফুফু", "বাড়ি", "ফুফুবাড়ি"),
+        ("ফুফু", "বাড়িতে", "ফুফুবাড়িতে"),
+        ("ফুফু", "বাড়ির", "ফুফুবাড়ির"),
+        ("খালা", "বাড়ি", "খালাবাড়ি"),
+        ("খালা", "বাড়িতে", "খালাবাড়িতে"),
+        ("খালা", "বাড়ির", "খালাবাড়ির"),
+        ("চাচা", "বাড়ি", "চাচাবাড়ি"),
+        ("চাচা", "বাড়িতে", "চাচাবাড়িতে"),
+        ("চাচা", "বাড়ির", "চাচাবাড়ির"),
+        )}
+    _verb60h = {
+        w: {"make": "give", "makes": "gives",
+            "made": "gave", "making": "giving"}
+        for w in ("hug", "kiss", "smile", "wave")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j60h = _join60h.get((_bnw[i-1], _bnw[i]))
+            if _j60h:
+                _st60h = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st60h]
+                _flag46t(i-1, _j60h,
+                         _j60h + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j60h + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx60h = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx60h) >= 2 and \
+                    _nx60h[0] in ("a", "an") and \
+                    _nx60h[1] in _verb60h and \
+                    _lw[i] in _verb60h[_nx60h[1]] and (
+                    len(_nx60h) <= 2 or
+                    _nx60h[2] in _keep55c):
+                _v60h = _verb60h[_nx60h[1]][_lw[i]]
+                _flag46t(i, _v60h,
+                         _v60h + " " + _nx60h[0] +
+                         " " + _nx60h[1] + " হয়।")
     return issues
 
 
