@@ -43791,3 +43791,23 @@ def test_round60l_office_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60m_small():
+    c = get_checker()
+    try:
+        for bad in ('বট গাছ আছে।', 'তাল গাছ আছে।', 'পেয়ারা গাছ আছে।', 'লিচু গাছ আছে।', 'He made a survey yesterday.', 'He made an experiment yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("বট গাছ আছে।")
+                for s in i.suggestions]
+        assert "বটগাছ" in sugs, sugs
+        doc = 'গ্রামের মাঠে বট গাছ আছে, বট গাছের ছায়ায় লোক বসে আর বট গাছে পাখি ডাকে। পুকুরপাড়ে তাল গাছ, তাল গাছের ফল পাকে আর তাল গাছগুলো সারি বেঁধে দাঁড়িয়ে। বাগানে পেয়ারা গাছ ও লিচু গাছ আছে, পেয়ারা গাছের ফল বড়, লিচু গাছের ফল মিষ্টি, পেয়ারা গাছগুলো ও লিচু গাছগুলো যত্নে রাখা। He made a survey yesterday. She makes an experiment today.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'গ্রামের মাঠে বটগাছ আছে, বটগাছের ছায়ায় লোক বসে আর বটগাছে পাখি ডাকে। পুকুরপাড়ে তালগাছ, তালগাছের ফল পাকে আর তালগাছগুলো সারি বেঁধে দাঁড়িয়ে। বাগানে পেয়ারাগাছ ও লিচুগাছ আছে, পেয়ারাগাছের ফল বড়, লিচুগাছের ফল মিষ্টি, পেয়ারাগাছগুলো ও লিচুগাছগুলো যত্নে রাখা। He conducted a survey yesterday. She conducts an experiment today.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('তাল গাছে আছে।', 'লিচু গাছগুলো আছে।', 'He is making a survey today.'):
+            assert c.check(bad), bad
+        for good in ('বটগাছ আছে।', 'তালগাছ আছে।', 'পেয়ারাগাছ আছে।', 'লিচুগাছ আছে।', 'বটগাছের আছে।', 'তালগাছগুলো আছে।', 'পেয়ারাগাছে আছে।', 'লিচুগাছগুলো আছে।', 'বট আছে।', 'তাল আছে।', 'গাছ আছে।', 'He conducted a survey yesterday.', 'She conducts an experiment today.', 'He made a noise yesterday.', 'He made a request yesterday.', 'She made a complaint yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
