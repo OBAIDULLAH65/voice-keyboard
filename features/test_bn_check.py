@@ -43731,3 +43731,23 @@ def test_round60i_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60j_religious_cycle28():
+    c = get_checker()
+    try:
+        for bad in ('ধর্ম প্রাণ আছে।', 'ধর্ম ভীরু আছে।', 'রোজা দার আছে।', 'পুণ্য কর্ম আছে।', 'He made a blessing yesterday.', 'She made a fast yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ধর্ম প্রাণ আছে।")
+                for s in i.suggestions]
+        assert "ধর্মপ্রাণ" in sugs, sugs
+        doc = 'ধর্ম প্রাণ মানুষটি ধর্ম প্রাণে বিশ্বাসী, ধর্ম প্রাণের কথা শুনলাম, ধর্ম প্রাণরা এলেন। ধর্ম ভীরু লোকটি এলেন, ধর্ম ভীরুরা বসলেন। রোজা দার এলেন, রোজা দারের কথা, রোজা দাররা বসলেন। পুণ্য কর্ম করলাম, পুণ্য কর্মে মন দিলাম, পুণ্য কর্মের ফল পেলাম। He made a blessing yesterday. She made a fast yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'ধর্মপ্রাণ মানুষটি ধর্মপ্রাণে বিশ্বাসী, ধর্মপ্রাণের কথা শুনলাম, ধর্মপ্রাণরা এলেন। ধর্মভীরু লোকটি এলেন, ধর্মভীরুরা বসলেন। রোজাদার এলেন, রোজাদারের কথা, রোজাদাররা বসলেন। পুণ্যকর্ম করলাম, পুণ্যকর্মে মন দিলাম, পুণ্যকর্মের ফল পেলাম। He gave a blessing yesterday. She kept a fast yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('ধর্ম প্রাণের আছে।', 'পুণ্য কর্মে আছে।', 'He is making a blessing today.'):
+            assert c.check(bad), bad
+        for good in ('ধর্মপ্রাণ আছে।', 'ধর্মভীরু আছে।', 'রোজাদার আছে।', 'পুণ্যকর্ম আছে।', 'ধর্মপ্রাণের আছে।', 'পুণ্যকর্মে আছে।', 'রোজাদারের আছে।', 'ধর্ম আছে।', 'রোজা আছে।', 'পুণ্য আছে।', 'ওয়াজ মাহফিল আছে।', 'He gave a blessing yesterday.', 'She kept a fast yesterday.', 'He made a pilgrimage yesterday.', 'He made a confession yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
