@@ -70252,6 +70252,72 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v60m,
                          _v60m + " " + _nx60m[0] +
                          " " + _nx60m[1] + " হয়।")
+    # --- round 60n factory/textile cycle29
+    # bn split joins শ্রমঘণ্টা, কাপড়কল,
+    # চিনিকল, কুটিরশিল্প (+inflected; অংশগুলো
+    # আলাদা ঠিক, joined আগেই clean; কর্মঘণ্টা/
+    # তাঁতশিল্প/হস্তশিল্প/কর্মক্ষেত্র/দিনমজুর split
+    # আগেই flagged, পাটকল/বস্ত্রকল joined flagged
+    # বলে বাদ, দিন মজুর/হস্ত শিল্প/কর্ম ক্ষেত্র
+    # পুরনো good উদাহরণে থাকায় ওগুলো ছোঁয়া হয়নি,
+    # তৈরি পোশাক/প্রশিক্ষণ কেন্দ্র আলাদাও শুদ্ধ
+    # বলে join শেখানো হয়নি)। en make an
+    # audit->conduct, make a resignation->submit
+    # (do an audit আগেই flagged, make a
+    # shipment/delivery/order শুদ্ধ বলে বাদ)।
+    _join60n = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("শ্রম", "ঘণ্টা", "শ্রমঘণ্টা"),
+        ("শ্রম", "ঘণ্টার", "শ্রমঘণ্টার"),
+        ("শ্রম", "ঘণ্টায়", "শ্রমঘণ্টায়"),
+        ("শ্রম", "ঘণ্টাগুলো", "শ্রমঘণ্টাগুলো"),
+        ("কাপড়", "কল", "কাপড়কল"),
+        ("কাপড়", "কলের", "কাপড়কলের"),
+        ("কাপড়", "কলে", "কাপড়কলে"),
+        ("কাপড়", "কলগুলো", "কাপড়কলগুলো"),
+        ("চিনি", "কল", "চিনিকল"),
+        ("চিনি", "কলের", "চিনিকলের"),
+        ("চিনি", "কলে", "চিনিকলে"),
+        ("চিনি", "কলগুলো", "চিনিকলগুলো"),
+        ("কুটির", "শিল্প", "কুটিরশিল্প"),
+        ("কুটির", "শিল্পের", "কুটিরশিল্পের"),
+        ("কুটির", "শিল্পে", "কুটিরশিল্পে"),
+        ("কুটির", "শিল্পগুলো", "কুটিরশিল্পগুলো"),
+        )}
+    _verb60n = {
+        "audit": {"make": "conduct",
+                  "makes": "conducts",
+                  "made": "conducted",
+                  "making": "conducting"},
+        "resignation": {"make": "submit",
+                        "makes": "submits",
+                        "made": "submitted",
+                        "making": "submitting"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j60n = _join60n.get((_bnw[i-1], _bnw[i]))
+            if _j60n:
+                _st60n = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st60n]
+                _flag46t(i-1, _j60n,
+                         _j60n + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j60n + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx60n = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx60n) >= 2 and \
+                    _nx60n[0] in ("a", "an") and \
+                    _nx60n[1] in _verb60n and \
+                    _lw[i] in _verb60n[_nx60n[1]] and (
+                    len(_nx60n) <= 2 or
+                    _nx60n[2] in _keep55c):
+                _v60n = _verb60n[_nx60n[1]][_lw[i]]
+                _flag46t(i, _v60n,
+                         _v60n + " " + _nx60n[0] +
+                         " " + _nx60n[1] + " হয়।")
     return issues
 
 
