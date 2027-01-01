@@ -43751,3 +43751,23 @@ def test_round60j_religious_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60k_small():
+    c = get_checker()
+    try:
+        for bad in ('বাঁশ ঝাড় আছে।', 'কলা বাগান আছে।', 'খাল পাড় আছে।', 'লিচু বাগান আছে।', 'He made a pause yesterday.', 'She made a breath yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("বাঁশ ঝাড় আছে।")
+                for s in i.suggestions]
+        assert "বাঁশঝাড়" in sugs, sugs
+        doc = 'বাঁশ ঝাড় দেখলাম, বাঁশ ঝাড়ে পাখি বসে, বাঁশ ঝাড়ের ছায়া, বাঁশ ঝাড়গুলো সবুজ। কলা বাগান দেখলাম, কলা বাগানে গেলাম, কলা বাগানের ফল, কলা বাগানগুলো সবুজ। খাল পাড় দেখলাম, খাল পাড়ে বসলাম, খাল পাড়ের গাছ, খাল পাড়গুলো সবুজ। লিচু বাগান দেখলাম, লিচু বাগানে গেলাম, লিচু বাগানের ফল। He made a pause yesterday. She made a breath yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বাঁশঝাড় দেখলাম, বাঁশঝাড়ে পাখি বসে, বাঁশঝাড়ের ছায়া, বাঁশঝাড়গুলো সবুজ। কলাবাগান দেখলাম, কলাবাগানে গেলাম, কলাবাগানের ফল, কলাবাগানগুলো সবুজ। খালপাড় দেখলাম, খালপাড়ে বসলাম, খালপাড়ের গাছ, খালপাড়গুলো সবুজ। লিচুবাগান দেখলাম, লিচুবাগানে গেলাম, লিচুবাগানের ফল। He took a pause yesterday. She took a breath yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('বাঁশ ঝাড়ের আছে।', 'লিচু বাগানে আছে।', 'He is making a pause today.'):
+            assert c.check(bad), bad
+        for good in ('বাঁশঝাড় আছে।', 'কলাবাগান আছে।', 'খালপাড় আছে।', 'লিচুবাগান আছে।', 'বাঁশঝাড়ের আছে।', 'লিচুবাগানে আছে।', 'খালপাড়ের আছে।', 'বাঁশ আছে।', 'কলা আছে।', 'খাল আছে।', 'He took a pause yesterday.', 'She took a breath yesterday.', 'He made a noise yesterday.', 'He made a sound yesterday.', 'She made a step yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
