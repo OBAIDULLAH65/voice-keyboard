@@ -43909,3 +43909,22 @@ def test_round60r_education_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60s_small():
+    c = get_checker()
+    try:
+        for bad in ('পলি মাটি আছে।', 'বালু চর আছে।', 'জলা ভূমি আছে।', 'সমুদ্র তট আছে।', 'He made a stroll yesterday.', 'He made a drive yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("পলি মাটি আছে।")
+                for s in i.suggestions]
+        assert "পলিমাটি" in sugs, sugs
+        doc = 'নদীর ধারে পলি মাটি জমেছে, পলি মাটির স্তর পুরু আর পলি মাটিতে ফসল ভালো হয়। মাঝনদীতে বালু চর উঠেছে, বালু চরের পাশে নৌকা ভিড়েছে আর বালু চরে পাখি বসে। গ্রামের পাশে জলা ভূমি আছে, জলা ভূমির পানি কমেছে আর জলা ভূমিতে মাছ ধরে। দূরে সমুদ্র তট দেখা যায়, সমুদ্র তটের বালু সাদা আর সমুদ্র তটে ঢেউ আছড়ে পড়ে। He made a stroll yesterday. She made a drive yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'নদীর ধারে পলিমাটি জমেছে, পলিমাটির স্তর পুরু আর পলিমাটিতে ফসল ভালো হয়। মাঝনদীতে বালুচর উঠেছে, বালুচরের পাশে নৌকা ভিড়েছে আর বালুচরে পাখি বসে। গ্রামের পাশে জলাভূমি আছে, জলাভূমির পানি কমেছে আর জলাভূমিতে মাছ ধরে। দূরে সমুদ্রতট দেখা যায়, সমুদ্রতটের বালু সাদা আর সমুদ্রতটে ঢেউ আছড়ে পড়ে। He took a stroll yesterday. She took a drive yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('পলি মাটিতে আছে।', 'সমুদ্র তটের আছে।', 'He is making a stroll today.'):
+            assert c.check(bad), bad
+        for good in ('পলিমাটি আছে।', 'বালুচর আছে।', 'জলাভূমি আছে।', 'সমুদ্রতট আছে।', 'পলিমাটির আছে।', 'বালুচরে আছে।', 'জলাভূমিতে আছে।', 'সমুদ্রতটের আছে।', 'পলি আছে।', 'মাটি আছে।', 'বালু আছে।', 'চর আছে।', 'ভূমি আছে।', 'সমুদ্র আছে।', 'তট আছে।', 'শীত কাল আছে।', 'He took a stroll yesterday.', 'She took a drive yesterday.', 'He made a promise yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
