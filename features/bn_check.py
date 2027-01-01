@@ -70609,6 +70609,67 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v60s,
                          _v60s + " " + _nx60s[0] +
                          " " + _nx60s[1] + " হয়।")
+    # --- round 60t newspaper/media cycle29
+    # bn split joins ধারাবিবরণী, গণসংযোগ,
+    # বাকস্বাধীনতা, বিজ্ঞাপনচিত্র (+inflected;
+    # অংশগুলো আলাদা ঠিক, joined আগেই clean;
+    # সংবাদপত্র/গণমাধ্যম/সংবাদদাতা split আগেই
+    # flagged, সংবাদ ভাষ্য আলাদাও শুদ্ধ বলে
+    # বাদ, সংবাদ সম্মেলন/বার্তা সম্পাদক আলাদা
+    # শুদ্ধ বলে বাদ)।
+    # en make a caption->write, make a
+    # commentary->give (make a headline/
+    # interview/broadcast আগেই flagged, make
+    # a report/podcast শুদ্ধ বলে বাদ)।
+    _join60t = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("ধারা", "বিবরণী", "ধারাবিবরণী"),
+        ("ধারা", "বিবরণীর", "ধারাবিবরণীর"),
+        ("ধারা", "বিবরণীতে", "ধারাবিবরণীতে"),
+        ("গণ", "সংযোগ", "গণসংযোগ"),
+        ("গণ", "সংযোগের", "গণসংযোগের"),
+        ("গণ", "সংযোগে", "গণসংযোগে"),
+        ("বাক", "স্বাধীনতা", "বাকস্বাধীনতা"),
+        ("বাক", "স্বাধীনতার", "বাকস্বাধীনতার"),
+        ("বাক", "স্বাধীনতায়", "বাকস্বাধীনতায়"),
+        ("বিজ্ঞাপন", "চিত্র", "বিজ্ঞাপনচিত্র"),
+        ("বিজ্ঞাপন", "চিত্রের", "বিজ্ঞাপনচিত্রের"),
+        ("বিজ্ঞাপন", "চিত্রে", "বিজ্ঞাপনচিত্রে"),
+        )}
+    _verb60t = {
+        "caption": {"make": "write",
+                    "makes": "writes",
+                    "made": "wrote",
+                    "making": "writing"},
+        "commentary": {"make": "give",
+                       "makes": "gives",
+                       "made": "gave",
+                       "making": "giving"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j60t = _join60t.get((_bnw[i-1], _bnw[i]))
+            if _j60t:
+                _st60t = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st60t]
+                _flag46t(i-1, _j60t,
+                         _j60t + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j60t + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx60t = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx60t) >= 2 and \
+                    _nx60t[0] in ("a", "an") and \
+                    _nx60t[1] in _verb60t and \
+                    _lw[i] in _verb60t[_nx60t[1]] and (
+                    len(_nx60t) <= 2 or
+                    _nx60t[2] in _keep55c):
+                _v60t = _verb60t[_nx60t[1]][_lw[i]]
+                _flag46t(i, _v60t,
+                         _v60t + " " + _nx60t[0] +
+                         " " + _nx60t[1] + " হয়।")
     return issues
 
 
