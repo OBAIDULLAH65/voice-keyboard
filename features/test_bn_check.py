@@ -43811,3 +43811,23 @@ def test_round60m_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60n_factory_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('শ্রম ঘণ্টা আছে।', 'কাপড় কল আছে।', 'চিনি কল আছে।', 'কুটির শিল্প আছে।', 'He made an audit yesterday.', 'He made a resignation yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("শ্রম ঘণ্টা আছে।")
+                for s in i.suggestions]
+        assert "শ্রমঘণ্টা" in sugs, sugs
+        doc = 'নোটিশ: এই কারখানায় শ্রম ঘণ্টা আট, শ্রম ঘণ্টার হিসাব খাতায় থাকে আর শ্রম ঘণ্টায় মজুরি হয়। পাশে কাপড় কল আছে, কাপড় কলের শ্রমিক আসে আর কাপড় কলে কাজ চলে। দূরে চিনি কল, চিনি কলের মাল আসে, চিনি কলগুলো বড়। গ্রামে কুটির শিল্প আছে, কুটির শিল্পের পণ্য বিক্রি হয় আর কুটির শিল্পে লোক কাজ করে। He made an audit yesterday. She made a resignation yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'নোটিশ: এই কারখানায় শ্রমঘণ্টা আট, শ্রমঘণ্টার হিসাব খাতায় থাকে আর শ্রমঘণ্টায় মজুরি হয়। পাশে কাপড়কল আছে, কাপড়কলের শ্রমিক আসে আর কাপড়কলে কাজ চলে। দূরে চিনিকল, চিনিকলের মাল আসে, চিনিকলগুলো বড়। গ্রামে কুটিরশিল্প আছে, কুটিরশিল্পের পণ্য বিক্রি হয় আর কুটিরশিল্পে লোক কাজ করে। He conducted an audit yesterday. She submitted a resignation yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('চিনি কলে আছে।', 'কুটির শিল্পগুলো আছে।', 'He is making an audit today.'):
+            assert c.check(bad), bad
+        for good in ('শ্রমঘণ্টা আছে।', 'কাপড়কল আছে।', 'চিনিকল আছে।', 'কুটিরশিল্প আছে।', 'শ্রমঘণ্টার আছে।', 'কাপড়কলগুলো আছে।', 'চিনিকলে আছে।', 'কুটিরশিল্পগুলো আছে।', 'শ্রম আছে।', 'ঘণ্টা আছে।', 'কল আছে।', 'শিল্প আছে।', 'He conducted an audit yesterday.', 'She submitted a resignation yesterday.', 'He made a shipment yesterday.', 'He made a request yesterday.', 'She made a complaint yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
