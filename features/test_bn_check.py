@@ -43670,3 +43670,24 @@ def test_round60f_medical_cycle28():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60g_small():
+    c = get_checker()
+    try:
+        for bad in ('আকাশ কুসুম আছে।', 'নীল কণ্ঠ আছে।', 'চাঁদ মুখ আছে।', 'কান পাতলা আছে।', 'He made a dream yesterday.', 'He made a nightmare yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আকাশ কুসুম আছে।")
+                for s in i.suggestions]
+        assert "আকাশকুসুম" in sugs, sugs
+        doc = 'আকাশ কুসুম কল্পনা করে আকাশ কুসুমে ভাসল, আকাশ কুসুমের স্বপ্ন দেখল। নীল কণ্ঠ গান গেয়ে নীল কণ্ঠে সুর তুলল, নীল কণ্ঠের নাম শুনল। চাঁদ মুখ হেসে চাঁদ মুখে আলো পড়ল, চাঁদ মুখের হাসি সুন্দর। কান পাতলা লোকটি কান পাতলার জন্য ঠকল। He made a dream yesterday. She made a nightmare yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আকাশকুসুম কল্পনা করে আকাশকুসুমে ভাসল, আকাশকুসুমের স্বপ্ন দেখল। নীলকণ্ঠ গান গেয়ে নীলকণ্ঠে সুর তুলল, নীলকণ্ঠের নাম শুনল। চাঁদমুখ হেসে চাঁদমুখে আলো পড়ল, চাঁদমুখের হাসি সুন্দর। কানপাতলা লোকটি কানপাতলার জন্য ঠকল। He had a dream yesterday. She had a nightmare yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('আকাশ কুসুমের আছে।', 'চাঁদ মুখে আছে।', 'He is making a nightmare today.'):
+            assert c.check(bad), bad
+        for good in ('আকাশকুসুম আছে।', 'নীলকণ্ঠ আছে।', 'চাঁদমুখ আছে।', 'কানপাতলা আছে।', 'আকাশকুসুমের আছে।', 'চাঁদমুখে আছে।', 'আকাশ আছে।', 'কুসুম আছে।', 'নীল আছে।', 'কণ্ঠ আছে।', 'চাঁদ আছে।', 'মুখ আছে।', 'কান আছে।', 'পাতলা আছে।', 'He had a dream yesterday.', 'He had a nightmare yesterday.', 'He made a dream come true.', 'He made a noise yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
+
