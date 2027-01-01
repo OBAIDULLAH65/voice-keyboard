@@ -43831,3 +43831,23 @@ def test_round60n_factory_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+
+def test_round60o_small():
+    c = get_checker()
+    try:
+        for bad in ('ফুল কলি আছে।', 'মৌ মাছি আছে।', 'নৌকা বাইচ আছে।', 'ঝিঁঝি পোকা আছে।', 'He made a glance yesterday.', 'He made a peek yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("ফুল কলি আছে।")
+                for s in i.suggestions]
+        assert "ফুলকলি" in sugs, sugs
+        doc = 'বাগানে ফুল কলি ফুটেছে, ফুল কলির গন্ধ আসে আর ফুল কলিগুলো আছে। পাশে মৌ মাছি ওড়ে, মৌ মাছির গুঞ্জন শোনা যায় আর মৌ মাছিগুলো ফুলে বসে। নদীতে নৌকা বাইচ হয়, নৌকা বাইচগুলো দেখতে লোক আসে। রাতে ঝিঁঝি পোকা ডাকে, ঝিঁঝি পোকার ডাক শোনা যায়। He made a glance yesterday. She made a peek yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বাগানে ফুলকলি ফুটেছে, ফুলকলির গন্ধ আসে আর ফুলকলিগুলো আছে। পাশে মৌমাছি ওড়ে, মৌমাছির গুঞ্জন শোনা যায় আর মৌমাছিগুলো ফুলে বসে। নদীতে নৌকাবাইচ হয়, নৌকাবাইচগুলো দেখতে লোক আসে। রাতে ঝিঁঝিপোকা ডাকে, ঝিঁঝিপোকার ডাক শোনা যায়। He took a glance yesterday. She took a peek yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মৌ মাছিতে আছে।', 'ফুল কলিতে আছে।', 'He is making a glance today.'):
+            assert c.check(bad), bad
+        for good in ('ফুলকলি আছে।', 'মৌমাছি আছে।', 'নৌকাবাইচ আছে।', 'ঝিঁঝিপোকা আছে।', 'ফুলকলির আছে।', 'মৌমাছিগুলো আছে।', 'নৌকাবাইচগুলো আছে।', 'ঝিঁঝিপোকার আছে।', 'ফুল আছে।', 'কলি আছে।', 'মাছি আছে।', 'নৌকা আছে।', 'পোকা আছে।', 'He took a glance yesterday.', 'She took a peek yesterday.', 'He made a video yesterday.', 'He made a promise yesterday.', 'He made a start yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
