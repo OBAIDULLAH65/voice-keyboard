@@ -72100,6 +72100,71 @@ def _teaching_23z_issues(text, tokens):
         issues[:] = [x for x in issues
                      if _norm_bn(x.word) not in _verb62j
                      or not x.suggestions]
+    # --- round 62k religious cycle30 big-writing
+    # bn: religious noun + এ/কে/এর/দের/গণ split -> joined
+    # (মসজিদ এ -> মসজিদে, ইমাম কে -> ইমামকে, কুরআন এর ->
+    # কুরআনের, মুসল্লি দের -> মুসল্লিদের, আলেম গণ ->
+    # আলেমগণ; joined stays clean).
+    # en: switch of -> off; more <adj> then -> than.
+    _split62k = {}
+    for _a, _b in (
+            ("মসজিদ", "মসজিদে"), ("মাদ্রাসা", "মাদ্রাসায়"),
+            ("হাদিস", "হাদিসে"), ("রমজান", "রমজানে"),
+            ("মাহফিল", "মাহফিলে"), ("জানাজা", "জানাজায়"),
+            ("কবরস্থান", "কবরস্থানে"),
+            ("ঈদগাহ", "ঈদগাহে")):
+        _split62k[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("ইমাম", "ইমামকে"), ("খতিব", "খতিবকে"),
+            ("মুয়াজ্জিন", "মুয়াজ্জিনকে"),
+            ("আলেম", "আলেমকে"), ("হুজুর", "হুজুরকে"),
+            ("মুসল্লি", "মুসল্লিকে")):
+        _split62k[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("কুরআন", "কুরআনের"), ("দোয়া", "দোয়ার"),
+            ("ঈদ", "ঈদের"), ("মুয়াজ্জিন", "মুয়াজ্জিনের"),
+            ("ইমাম", "ইমামের"), ("মসজিদ", "মসজিদের"),
+            ("রমজান", "রমজানের"), ("নামাজ", "নামাজের"),
+            ("হাদিস", "হাদিসের")):
+        _split62k[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("মুসল্লি", "মুসল্লিদের"),
+            ("আলেম", "আলেমদের"),
+            ("হাফেজ", "হাফেজদের")):
+        _split62k[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for _a, _b in (
+            ("আলেম", "আলেমগণ"), ("মুসল্লি", "মুসল্লিগণ"),
+            ("হাফেজ", "হাফেজগণ")):
+        _split62k[(_norm_bn(_a), _norm_bn("গণ"))] = _b
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split62k:
+            _joined62k = _split62k[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st62k = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62k]
+            _flag46t(i - 1, _joined62k,
+                     _joined62k + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62k +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "switch" \
+                and i + 1 < len(tokens) \
+                and _lw[i + 1] == "of" and (
+                    not i or _lw[i - 1] in (
+                        "please", "to", "will", "must",
+                        "should", "can", "could", "and")):
+            _flag46t(i + 1, "off",
+                     "switch off হয়।")
+        elif lang == "en" and _lw[i] == "more" \
+                and i + 3 < len(tokens) \
+                and _lw[i + 2] == "then" \
+                and _lw[i + 3] in (
+                    "his", "her", "their", "my", "your",
+                    "our", "this", "that", "he", "she",
+                    "they", "we", "you", "i", "it"):
+            _flag46t(i + 2, "than",
+                     "more ... than হয়।")
     return issues
 
 
