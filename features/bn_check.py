@@ -10616,8 +10616,16 @@ def _rule_issues(text: str, tokens, strict: bool,
             elif nw in BN_PROMITO_FIXES and not any(
                     i.start == start for i in issues) and not (
                     nw == _norm_bn("কেনো") and prev is not None
-                    and _norm_bn(prev[0]) in (
-                        _norm_bn("কী"), _norm_bn("কি"))):
+                    and (_norm_bn(prev[0]) in (
+                        _norm_bn("কী"), _norm_bn("কি"))
+                        # তুমি বইটা কেনো = buy (imperative),
+                        # sentence-final after a টা/টি object
+                        or (_norm_bn(prev[0]).endswith(
+                            (_norm_bn("টা"),
+                             _norm_bn("টি")))
+                            and (nxt is None or any(
+                                p in text[end:nxt[1]]
+                                for p in "।.!?"))))):
                 issues.append(_issue(
                     start, end, w, "variant", "bn",
                     [BN_PROMITO_FIXES[nw]], severity="warning",
@@ -11793,7 +11801,12 @@ def _rule_issues(text: str, tokens, strict: bool,
             # subject or sentence-initially before a verb.
             if nw == _norm_bn("কেনো") and _pw not in {
                     _norm_bn(x) for x in (
-                        "কী", "কি", "তুমি", "তোমরা", "তুই")}:
+                        "কী", "কি", "তুমি", "তোমরা", "তুই")} \
+                    and not (_pw.endswith(
+                        (_norm_bn("টা"), _norm_bn("টি")))
+                        and (nxt is None or any(
+                            p in text[end:nxt[1]]
+                            for p in "।.!?"))):
                 _r18bn("কেন", "variant")
             # Split verb: গিয়ে ছিল -> গিয়েছিল
             if nw in BN_SPLIT_VERB_HEADS and nxt is not None \
@@ -16618,7 +16631,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                 explanation="গোনা যায় এমন জিনিসে fewer হয়।"))
         # Does he goes -> go (aux two tokens back, question);
         # Can he speaks? -> speak (modal two tokens back).
-        if low in EN_VERB_3SG and idx >= 2 and tokens[
+        if low in EN_VERB_3SG and low != "have" and \
+                idx >= 2 and tokens[
                 idx - 2][0].lower() in (
                     "does", "do", "did", "can", "could",
                     "may", "might", "must", "shall",
@@ -17375,7 +17389,10 @@ def _rule_issues(text: str, tokens, strict: bool,
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en", ["have"]))
         if low in ("he", "she", "it") and nlow == "have" \
-                and _plow not in ("do", "does", "did"):
+                and _plow not in ("do", "does", "did", "can",
+                                  "could", "will", "would",
+                                  "shall", "should", "may",
+                                  "might", "must"):
             issues.append(_issue(nxt[1], nxt[2], nxt[0],
                                  "subject-verb", "en", ["has"]))
         # --- Subject-verb harder cases ----------------------------
@@ -22359,7 +22376,15 @@ def _rule_issues(text: str, tokens, strict: bool,
                     and "since" not in _lows24 and not (
                         _i24 and _lows24[_i24 - 1] in (
                             "could", "would", "should", "might",
-                            "must")):
+                            "must")) and not (
+                        # modal question inversion: Could you
+                        # have helped yesterday? is correct.
+                        _i24 >= 2 and _lows24[_i24 - 2] in (
+                            "could", "would", "should", "might",
+                            "must", "will", "shall")
+                        and _lows24[_i24 - 1] in (
+                            "i", "you", "he", "she", "it",
+                            "we", "they")):
                 _part24 = _nl24
                 if _part24 in _PART24:
                     _r23span(_s24, _n24[2],
@@ -71359,6 +71384,148 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v61e,
                          _v61e + " " + _nx61e[0] +
                          " " + _nx61e[1] + " হয়।")
+    # --- voice context-correction 1 (owner 2027-01-02):
+    # dictation real-word/homophone errors fixed by
+    # context, bn+en. Warning only, accept-only.
+    # bn: জা-verb heard for যা-verb (জাবো/জায়/জাওয়া)
+    # in subject/locative context; নদীর পারে->পাড়ে
+    # (place-genitive + posture/motion, সে পারে clean);
+    # verb+কী+time->কি; দীনের বেলা->দিনের; clothing+
+    # পড়া->পরা; বসা/শোয়া/দাঁড়ানো+আছে->বসে/শুয়ে/
+    # দাঁড়িয়ে; আশা যাওয়া->আসাযাওয়া.
+    # en: want too go->to; come hear->here; gave a
+    # complement->compliment; dropped be-verb
+    # (I/He going->am/is going, noun -ing excluded).
+    _javerb_v1 = {_norm_bn(a): b for a, b in (
+        ("জাবো", "যাবো"), ("জাব", "যাব"),
+        ("জাবে", "যাবে"), ("জাবেন", "যাবেন"),
+        ("জায়", "যায়"), ("জাই", "যাই"),
+        ("জাওয়া", "যাওয়া"), ("জাওয়ার", "যাওয়ার"),
+        ("জাচ্ছেন", "যাচ্ছেন"), ("জাচ্ছো", "যাচ্ছো"))}
+    _subj_v1 = {_norm_bn(x) for x in (
+        "আমি", "তুমি", "সে", "তিনি", "তারা", "আপনি",
+        "আমরা", "তোমরা", "ছেলে", "মেয়ে", "লোকটা",
+        "মানুষটা", "বাবা", "মা", "ভাই", "বোন")}
+    _placegen_v1 = {_norm_bn(x) for x in (
+        "নদীর", "পুকুরের", "খালের", "রাস্তার",
+        "বিলের", "হাওরের", "সাগরের", "সমুদ্রের",
+        "ঝিলের", "ডোবার", "ঘাটের")}
+    _posture_v1 = {_norm_bn(x) for x in (
+        "হাঁটতে", "বসে", "দাঁড়িয়ে", "বসা", "দাঁড়ানো",
+        "খেলছে", "খেলতে", "মাছ", "নৌকা", "গাছ",
+        "বাড়ি", "ঘর", "গ্রাম", "হাঁটি", "বসি")}
+    _cloth_v1 = {_norm_bn(x) for x in (
+        "জামা", "শাড়ি", "প্যান্ট", "জুতা", "জুতো",
+        "মোজা", "টুপি", "পোশাক", "কাপড়", "লুঙ্গি",
+        "পাঞ্জাবি", "কামিজ", "ওড়না", "চাদর")}
+    _conj_v1 = {_norm_bn(a): b for a, b in (
+        ("বসা", "বসে"), ("শোয়া", "শুয়ে"),
+        ("দাঁড়ানো", "দাঁড়িয়ে"), ("ঘুমানো", "ঘুমিয়ে"))}
+    _aux_v1 = {_norm_bn(x) for x in (
+        "আছে", "আছি", "আছেন", "আছো", "ছিল",
+        "ছিলাম", "ছিলেন")}
+    _intrans_v1 = {_norm_bn(x) for x in (
+        "যাবে", "আসবে", "যাবেন", "আসবেন", "থাকবে",
+        "বসবে", "উঠবে", "ঘুমাবে", "যাচ্ছো", "আসছো",
+        "যাবো", "আসবো", "থাকবেন", "ফিরবে", "ফিরবেন")}
+    _time_v1 = {_norm_bn(x) for x in (
+        "কাল", "আজ", "এখন", "আগামীকাল", "সকালে",
+        "বিকেলে", "রাতে", "দুপুরে", "সন্ধ্যায়",
+        "নাকি", "তো")}
+    _be_v1 = {"i": "am", "he": "is", "she": "is",
+              "it": "is", "they": "are", "we": "are",
+              "you": "are"}
+    _ingnoun_v1 = {"morning", "evening", "meeting",
+                   "building", "king", "thing",
+                   "something", "nothing", "anything",
+                   "everything", "during", "string",
+                   "spring", "ceiling", "darling"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        _pv = _bnw[i-1] if i else ""
+        _nx = _bnw[i+1] if i + 1 < len(tokens) else ""
+        if lang == "bn":
+            if _bnw[i] in _javerb_v1 and (
+                    _pv in _subj_v1 or _pv.endswith(
+                        (_norm_bn("ে"), _norm_bn("য়"),
+                         _norm_bn("তে"))) or _nx in (
+                        _norm_bn("না"), _norm_bn("নাকি"),
+                        _norm_bn("কবে"), _norm_bn("কোথায়"))):
+                _s = _javerb_v1[_bnw[i]]
+                _flag46t(i, _s, _s + " হয়, " + w +
+                         " নয়।")
+            elif _bnw[i] == _norm_bn("পারে") and \
+                    _pv in _placegen_v1 and (
+                    not _nx or _nx in _posture_v1):
+                _flag46t(i, "পাড়ে",
+                         "নদীর পাড়ে হয়; পারে মানে "
+                         "সক্ষম।")
+            elif _bnw[i] == _norm_bn("কী") and \
+                    _pv in _intrans_v1 and (
+                    not _nx or _nx in _time_v1):
+                _flag46t(i, "কি",
+                         "হ্যাঁ-না প্রশ্নে কি হয়।")
+            elif _bnw[i] == _norm_bn("দীনের") and \
+                    _nx == _norm_bn("বেলা"):
+                _flag46t(i, "দিনের",
+                         "দিনের বেলা হয়; দীন মানে "
+                         "ধর্ম।")
+            elif _bnw[i] == _norm_bn("দীন") and _nx in (
+                    _norm_bn("রাত"), _norm_bn("ভর")):
+                _flag46t(i, "দিন", "দিন রাত হয়।")
+            elif _bnw[i] == _norm_bn("পড়া") and \
+                    _pv in _cloth_v1:
+                _flag46t(i, "পরা",
+                         "জামা পরা হয়; বই পড়া হয়।")
+            elif _bnw[i] in _conj_v1 and _nx in _aux_v1:
+                _s = _conj_v1[_bnw[i]]
+                _flag46t(i, _s, _s + " আছে হয়।")
+            elif _bnw[i] == _norm_bn("আশা") and _nx in (
+                    _norm_bn("যাওয়া"),
+                    _norm_bn("যাওয়ার")):
+                _flag46t(i, "আসাযাওয়া",
+                         "আসাযাওয়া হয়; আশা মানে "
+                         "প্রত্যাশা।")
+                if i + 1 < len(tokens):
+                    _flag46t(i + 1, "",
+                             "আসাযাওয়া একসঙ্গে হয়।")
+        elif lang == "en":
+            _pl = _lw[i-1] if i else ""
+            _nl = _lw[i+1] if i + 1 < len(tokens) else ""
+            if _lw[i] == "too" and _pl in (
+                    "want", "wants", "need", "needs",
+                    "like", "likes", "have", "has",
+                    "going", "try", "tried", "hope",
+                    "hopes", "wish", "plan", "plans") \
+                    and _nl.isalpha() and _nl not in (
+                    "much", "many", "late", "early",
+                    "big", "small", "far", "long"):
+                _flag46t(i, "to", "want to go হয়; "
+                         "too মানে অতিরিক্ত।")
+            elif _lw[i] == "hear" and _pl in (
+                    "come", "comes", "over", "right",
+                    "stay", "sit", "stand", "wait"):
+                _flag46t(i, "here", "come here হয়; "
+                         "hear মানে শোনা।")
+            elif _lw[i] == "complement" and (
+                    _pl in ("a", "nice", "good",
+                            "great", "big") and any(
+                        _lw[j] in ("gave", "give",
+                                   "gives", "given",
+                                   "received", "got",
+                                   "get", "gets")
+                        for j in range(
+                            max(0, i - 4), i))):
+                _flag46t(i, "compliment",
+                         "compliment মানে প্রশংসা।")
+            elif _pl in _be_v1 and (
+                    i < 2 or _lw[i-2] not in (
+                        "am", "is", "are", "was",
+                        "were")) and \
+                    _lw[i].endswith("ing") and \
+                    len(_lw[i]) > 4 and \
+                    _lw[i] not in _ingnoun_v1:
+                _s = _be_v1[_pl] + " " + _lw[i]
+                _flag46t(i, _s, _s + " হয়।")
     return issues
 
 
