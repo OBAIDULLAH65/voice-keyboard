@@ -44878,3 +44878,48 @@ def test_round63c_business_cycle31():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round63d_education_cycle31():
+    c = get_checker()
+    try:
+        bad = {
+            "শিক্ষার্থী দের পরীক্ষা আগামী সপ্তাহে হবে।":
+                "শিক্ষার্থীদের",
+            "বিশ্ববিদ্যালয় এ নতুন বিভাগ খোলা হয়েছে।":
+                "বিশ্ববিদ্যালয়ে",
+            "অধ্যক্ষ কে আবেদন পাঠানো হয়েছে।": "অধ্যক্ষকে",
+            "গ্রন্থাগার এ বই ফেরত দিন।": "গ্রন্থাগারে",
+            "শিক্ষক গণ সভায় উপস্থিত ছিলেন।": "শিক্ষকগণ",
+            "বৃত্তি এর টাকা দেওয়া হয়েছে।": "বৃত্তির",
+            # fresh holdout variants
+            "পরীক্ষার্থী দের আসন বিন্যাস প্রকাশিত হয়েছে।":
+                "পরীক্ষার্থীদের",
+            "পাঠাগার এ নীরবতা বজায় রাখুন।": "পাঠাগারে",
+            "উপাচার্য কে চিঠি পাঠানো হয়েছে।": "উপাচার্যকে",
+            "অধ্যাপক গণ ক্লাস নিচ্ছেন।": "অধ্যাপকগণ",
+            "সিলেবাস এর কপি দেওয়া হয়েছে।": "সিলেবাসের",
+            "He scored more marks then me.": "than",
+            "Fewer students then us attended.": "than",
+            "She read more books then him.": "than",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "শিক্ষার্থীদের পরীক্ষা আগামী সপ্তাহে হবে।",
+            "বিশ্ববিদ্যালয়ে নতুন বিভাগ খোলা হয়েছে।",
+            "অধ্যক্ষকে আবেদন পাঠানো হয়েছে।",
+            "গ্রন্থাগারে বই ফেরত দিন।",
+            "শিক্ষকগণ সভায় উপস্থিত ছিলেন।",
+            "বৃত্তির টাকা দেওয়া হয়েছে।",
+            "He scored more marks than me.",
+            "More people then arrived later.",
+            "Fewer students than us attended.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])

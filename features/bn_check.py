@@ -72341,6 +72341,64 @@ def _teaching_23z_issues(text, tokens):
                     "he", "she", "it"):
             _flag46t(i, _verb63c[_lw[i]],
                      "একবচন কর্তার পরে verb-এ s হয়।")
+    # --- round 63d education cycle31 big-writing
+    # bn: education noun + এ/কে/এর/দের/গণ split ->
+    # joined (শিক্ষার্থী দের -> শিক্ষার্থীদের,
+    # বিশ্ববিদ্যালয় এ -> বিশ্ববিদ্যালয়ে,
+    # অধ্যক্ষ কে -> অধ্যক্ষকে; joined stays clean).
+    # en: more/fewer/less + noun + then + pronoun
+    # -> than (more marks then me; more people then
+    # arrived stays clean).
+    _split63d = {}
+    for _a, _b in (
+            ("বিশ্ববিদ্যালয়", "বিশ্ববিদ্যালয়ে"),
+            ("গ্রন্থাগার", "গ্রন্থাগারে"),
+            ("পাঠাগার", "পাঠাগারে"),
+            ("ছাত্রাবাস", "ছাত্রাবাসে"),
+            ("শ্রেণিকক্ষ", "শ্রেণিকক্ষে"),
+            ("পরীক্ষাকেন্দ্র", "পরীক্ষাকেন্দ্রে")):
+        _split63d[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("অধ্যক্ষ", "অধ্যক্ষকে"),
+            ("উপাচার্য", "উপাচার্যকে"),
+            ("শিক্ষার্থী", "শিক্ষার্থীকে"),
+            ("পরীক্ষার্থী", "পরীক্ষার্থীকে")):
+        _split63d[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("বৃত্তি", "বৃত্তির"),
+            ("সিলেবাস", "সিলেবাসের"),
+            ("বিশ্ববিদ্যালয়", "বিশ্ববিদ্যালয়ের"),
+            ("পাঠ্যক্রম", "পাঠ্যক্রমের")):
+        _split63d[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("শিক্ষার্থী", "শিক্ষার্থীদের"),
+            ("পরীক্ষার্থী", "পরীক্ষার্থীদের")):
+        _split63d[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for _a, _b in (
+            ("শিক্ষক", "শিক্ষকগণ"),
+            ("অধ্যাপক", "অধ্যাপকগণ")):
+        _split63d[(_norm_bn(_a), _norm_bn("গণ"))] = _b
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split63d:
+            _joined63d = _split63d[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st63d = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st63d]
+            _flag46t(i - 1, _joined63d,
+                     _joined63d + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined63d +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "then" \
+                and i >= 2 and _lw[i - 2] in (
+                    "more", "fewer", "less") \
+                and i + 1 < len(tokens) \
+                and _lw[i + 1] in (
+                    "me", "him", "her", "us", "them",
+                    "you", "i"):
+            _flag46t(i, "than",
+                     "তুলনায় then নয়, than হয়।")
     return issues
 
 
