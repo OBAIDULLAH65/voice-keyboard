@@ -44923,3 +44923,56 @@ def test_round63d_education_cycle31():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round63e_newspaper_media_cycle31():
+    c = get_checker()
+    try:
+        bad = {
+            "সংবাদপত্র এ খবরটি প্রকাশিত হয়েছে।":
+                "সংবাদপত্রে",
+            "প্রতিবেদন এর কপি জমা দেওয়া হয়েছে।":
+                "প্রতিবেদনের",
+            "পত্রিকা এ বিজ্ঞাপন দেওয়া হয়েছে।": "পত্রিকায়",
+            "চ্যানেল এ অনুষ্ঠানটি প্রচারিত হবে।": "চ্যানেলে",
+            "দর্শক গণ অনুষ্ঠানটি দেখেছেন।": "দর্শকগণ",
+            "শিরোনাম এ ভুল ছিল।": "শিরোনামে",
+            # fresh holdout variants
+            "প্রচারমাধ্যম এ খবরটি এসেছে।": "প্রচারমাধ্যমে",
+            "পাঠক এর চিঠি প্রকাশিত হয়েছে।": "পাঠকের",
+            "শ্রোতা গণ অনুষ্ঠান শুনেছেন।": "শ্রোতাগণ",
+            "ক্যামেরা এ ছবি তোলা হয়েছে।": "ক্যামেরায়",
+            "The photograph shows the bridge who "
+            "collapsed.": "which",
+            "The article was written by a reporter "
+            "which lives nearby.": "who",
+            "The building who burned was old.": "which",
+            "A journalist which reported it won.": "who",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        # resumptive pronoun after which is dropped
+        iss = c.check("Readers complained about the "
+                      "headline which it was wrong.")
+        assert any(i.word == "it" for i in iss), iss
+        good = (
+            "সংবাদপত্রে খবরটি প্রকাশিত হয়েছে।",
+            "প্রতিবেদনের কপি জমা দেওয়া হয়েছে।",
+            "পত্রিকায় বিজ্ঞাপন দেওয়া হয়েছে।",
+            "চ্যানেলে অনুষ্ঠানটি প্রচারিত হবে।",
+            "দর্শকগণ অনুষ্ঠানটি দেখেছেন।",
+            "শিরোনামে ভুল ছিল।",
+            "প্রচারমাধ্যমে খবরটি এসেছে।",
+            "পাঠকের চিঠি প্রকাশিত হয়েছে।",
+            "The bridge which collapsed was old.",
+            "The reporter who lives nearby wrote it.",
+            "The headline which was wrong was fixed.",
+            "Tell me which reporter wrote the story.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])

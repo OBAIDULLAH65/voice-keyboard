@@ -72399,6 +72399,74 @@ def _teaching_23z_issues(text, tokens):
                     "you", "i"):
             _flag46t(i, "than",
                      "তুলনায় then নয়, than হয়।")
+    # --- round 63e newspaper/media cycle31 big-writing
+    # bn: media noun + এ/এর/গণ split -> joined
+    # (সংবাদপত্র এ -> সংবাদপত্রে, প্রতিবেদন এর ->
+    # প্রতিবেদনের, দর্শক গণ -> দর্শকগণ; joined clean).
+    # en: inanimate noun + who -> which (bridge who
+    # collapsed), person noun + which -> who (reporter
+    # which lives), which + it/he/she/they + be ->
+    # drop pronoun (headline which it was wrong).
+    _split63e = {}
+    for _a, _b in (
+            ("সংবাদপত্র", "সংবাদপত্রে"),
+            ("পত্রিকা", "পত্রিকায়"),
+            ("চ্যানেল", "চ্যানেলে"),
+            ("শিরোনাম", "শিরোনামে"),
+            ("প্রচারমাধ্যম", "প্রচারমাধ্যমে"),
+            ("ক্যামেরা", "ক্যামেরায়")):
+        _split63e[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("প্রতিবেদন", "প্রতিবেদনের"),
+            ("পাঠক", "পাঠকের"),
+            ("সংবাদপত্র", "সংবাদপত্রের")):
+        _split63e[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("দর্শক", "দর্শকগণ"),
+            ("শ্রোতা", "শ্রোতাগণ")):
+        _split63e[(_norm_bn(_a), _norm_bn("গণ"))] = _b
+    _thing63e = {
+        "bridge", "building", "road", "house", "book",
+        "article", "report", "photograph", "photo",
+        "film", "song", "river", "city", "village",
+        "headline", "newspaper", "channel", "camera"}
+    _person63e = {
+        "reporter", "journalist", "editor", "writer",
+        "teacher", "doctor", "man", "woman", "boy",
+        "girl", "minister", "officer", "worker",
+        "student", "author", "singer", "player",
+        "leader", "farmer", "driver", "lawyer",
+        "judge", "photographer", "presenter"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split63e:
+            _joined63e = _split63e[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st63e = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st63e]
+            _flag46t(i - 1, _joined63e,
+                     _joined63e + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined63e +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and i and \
+                _lw[i] == "who" and \
+                _lw[i - 1] in _thing63e:
+            _flag46t(i, "which",
+                     "জিনিসের জন্য who নয়, which হয়।")
+        elif lang == "en" and i and \
+                _lw[i] == "which" and \
+                _lw[i - 1] in _person63e:
+            _flag46t(i, "who",
+                     "মানুষের জন্য which নয়, who হয়।")
+        elif lang == "en" and _lw[i] in (
+                "it", "he", "she", "they") and i \
+                and _lw[i - 1] == "which" \
+                and i + 1 < len(tokens) \
+                and _lw[i + 1] in (
+                    "was", "is", "are", "were"):
+            _flag46t(i, "",
+                     "which-এর পরে আবার pronoun হয় না।")
     return issues
 
 
