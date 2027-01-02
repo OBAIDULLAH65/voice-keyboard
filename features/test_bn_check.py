@@ -44505,3 +44505,48 @@ def test_round62f_newspaper_cycle30():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round62g_book_literature_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "লেখক তাঁর উপন্যাস এ গ্রামের জীবন এঁকেছেন।":
+                "উপন্যাসে",
+            "কবি কে সবাই শ্রদ্ধা করেন।": "কবিকে",
+            "পাঠক গণ বইটি পড়ে মুগ্ধ হলেন।": "পাঠকগণ",
+            "গল্প এর শেষে নায়ক ফিরে আসে।": "গল্পের",
+            # fresh holdout variants
+            "কবিতা এ প্রকৃতির ছবি ফুটে উঠেছে।": "কবিতায়",
+            "লেখক কে পুরস্কার দেওয়া হলো।": "লেখককে",
+            "কবি গণ সভায় কবিতা পড়লেন।": "কবিগণ",
+            "নাটক এর সংলাপ শক্তিশালী।": "নাটকের",
+            "The story is set in a village in 1850s.":
+                "in the",
+            "The tale begins in 1920s London.":
+                "in the",
+            "He laid in bed all morning thinking.":
+                "lay",
+            "The dog laid on floor near the door.":
+                "lay",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "লেখক তাঁর উপন্যাসে গ্রামের জীবন এঁকেছেন।",
+            "কবিকে সবাই শ্রদ্ধা করেন।",
+            "পাঠকগণ বইটি পড়ে মুগ্ধ হলেন।",
+            "গল্পের শেষে নায়ক ফিরে আসে।",
+            "কে এই কবিতা লিখেছেন?",
+            "The story is set in the 1850s.",
+            "He lay in bed all morning thinking.",
+            "He laid the book on the table.",
+            "She laid her hand on his shoulder.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])
