@@ -44456,3 +44456,52 @@ def test_round62e_education_cycle30():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round62f_newspaper_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "পুলিশ জানায়, অভিযুক্ত কে গ্রেপ্তার করা হয়েছে।":
+                "অভিযুক্তকে",
+            "সংবাদ সম্মেলন এ সাংবাদিকরা উপস্থিত ছিলেন।":
+                "সম্মেলনে",
+            "এলাকার মানুষ দের দাবি বাস্তবায়ন করা হোক।":
+                "মানুষদের",
+            "সরকারি কর্মকর্তা গণ সভায় যোগ দেন।":
+                "কর্মকর্তাগণ",
+            # fresh holdout variants
+            "সম্পাদক কে চিঠি পাঠানো হয়েছে।": "সম্পাদককে",
+            "মাঠ এ খেলা শুরু হয়েছে।": "মাঠে",
+            "পাঠক দের মতামত জানানো হয়েছে।": "পাঠকদের",
+            "Police arrested the suspect whom fled.":
+                "who",
+            "The writer whom wrote the report spoke.":
+                "who",
+            "Residents demanded that the road is "
+            "repaired soon.": "be",
+            "Workers insisted that wages are paid "
+            "today.": "be",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "পুলিশ জানায়, অভিযুক্তকে গ্রেপ্তার করা হয়েছে।",
+            "সংবাদ সম্মেলনে সাংবাদিকরা উপস্থিত ছিলেন।",
+            "এলাকার মানুষদের দাবি বাস্তবায়ন করা হোক।",
+            "সরকারি কর্মকর্তাগণ সভায় যোগ দেন।",
+            "কে এসেছে আজ সকালে?",
+            "মাঠে খেলা শুরু হয়েছে।",
+            "The man whom I met yesterday spoke.",
+            "Residents demanded that the road be "
+            "repaired soon.",
+            "The road is repaired now.",
+            "Three people were injured yesterday.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])
