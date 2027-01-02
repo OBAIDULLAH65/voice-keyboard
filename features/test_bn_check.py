@@ -44270,3 +44270,52 @@ def test_round62a_modal_question_have():
         assert c.check("Can he speaks English?")
     finally:
         c.set_languages([])
+
+
+def test_round62b_office_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "আবেদনকারীকে স্বশরীরে উপস্থিত থাকতে হবে।":
+                "সশরীরে",
+            "আমি অসুস্থ্যতায় ভুগছি।": "অসুস্থতায়",
+            "দপ্তরের প্রধান কে অবহিত করা হয়েছে।":
+                "প্রধানকে",
+            "সভাপতি কে জানানো হয়েছে।": "সভাপতিকে",
+            "কর্মকর্তা কে নির্দেশ দেওয়া হলো।":
+                "কর্মকর্তাকে",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x) for x in sugs], (s, sugs)
+        # fresh holdout variants
+        for s, want in {
+                "তাঁকে স্বশরীরে হাজির হতে হবে।": "সশরীরে",
+                "সচিব কে অবহিত করা হয়েছে।": "সচিবকে",
+                "পরিচালক কে জানানো হয়েছে।":
+                    "পরিচালককে"}.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x) for x in sugs], (s, sugs)
+        good = (
+            "সশরীরে উপস্থিত থাকতে হবে।",
+            "অসুস্থতায় ভুগছি।",
+            "দপ্তরের প্রধানকে অবহিত করা হয়েছে।",
+            "দপ্তরের প্রধান কে? তিনি কোথায়?",
+            "This issues with the approval of the "
+            "competent authority.",
+            "These issues are serious.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+        # আমাকে object of মঞ্জুর করার জন্য: no আমাকে
+        # flag (করার style warning may remain).
+        iss = c.check(
+            "অতএব, আমাকে তিন দিনের ছুটি মঞ্জুর করার "
+            "জন্য অনুরোধ করছি।")
+        assert not [i for i in iss if i.word == "আমাকে"], iss
+        # pronoun-case error still flags
+        assert c.check("তাকে স্কুলে যায়।")
+    finally:
+        c.set_languages([])
