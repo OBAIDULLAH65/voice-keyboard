@@ -71207,6 +71207,67 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v61c,
                          _v61c + " " + _nx61c[0] +
                          " " + _nx61c[1] + " হয়।")
+    # --- round 61d religious cycle29
+    # bn split joins: তাফসিরমাহফিল,
+    # হাদিসশরীফ, আখিরাতজীবন,
+    # মক্কাশরীফ (+ের যেগুলো joined
+    # clean; তাফসিরমাহফিলের joined
+    # flagged বলে বাদ); অংশগুলো
+    # আলাদা ঠিক, joined আগেই
+    # clean; কুরআন তেলাওয়াত/জুমা
+    # নামাজ/কুরআন শরীফ/ওয়াজ নসিহত
+    # আলাদাও শুদ্ধ (আগের test-এ
+    # good) বলে join শেখানো হয়নি।
+    # en say a sermon->give,
+    # tell a prayer->say (make a
+    # prayer/sermon আগেই flagged,
+    # make a confession/pilgrimage
+    # শুদ্ধ বলে বাদ)।
+    _join61d = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("তাফসির", "মাহফিল", "তাফসিরমাহফিল"),
+        ("আখিরাত", "জীবন", "আখিরাতজীবন"),
+        ("আখিরাত", "জীবনের", "আখিরাতজীবনের"),
+        ("মক্কা", "শরীফ", "মক্কাশরীফ"),
+        ("মক্কা", "শরীফের", "মক্কাশরীফের"),
+        ("হাদিস", "শরীফ", "হাদিসশরীফ"),
+        ("হাদিস", "শরীফের", "হাদিসশরীফের"),
+        )}
+    _verb61d = {
+        "sermon": {"say": "give",
+                   "says": "gives",
+                   "said": "gave",
+                   "saying": "giving"},
+        "prayer": {"tell": "say",
+                   "tells": "says",
+                   "told": "said",
+                   "telling": "saying"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j61d = _join61d.get((_bnw[i-1], _bnw[i]))
+            if _j61d:
+                _st61d = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st61d]
+                _flag46t(i-1, _j61d,
+                         _j61d + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j61d + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "say", "says", "said", "saying",
+                "tell", "tells", "told", "telling"):
+            _nx61d = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx61d) >= 2 and \
+                    _nx61d[0] in ("a", "an") and \
+                    _nx61d[1] in _verb61d and \
+                    _lw[i] in _verb61d[_nx61d[1]] and (
+                    len(_nx61d) <= 2 or
+                    _nx61d[2] in _keep55c):
+                _v61d = _verb61d[_nx61d[1]][_lw[i]]
+                _flag46t(i, _v61d,
+                         _v61d + " " + _nx61d[0] +
+                         " " + _nx61d[1] + " হয়।")
     return issues
 
 
