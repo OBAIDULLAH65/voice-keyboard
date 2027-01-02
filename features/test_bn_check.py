@@ -44361,3 +44361,57 @@ def test_round62c_factory_cycle30():
         assert c.check("রহিম এবং ও করিম এসেছে।")
     finally:
         c.set_languages([])
+
+def test_round62d_business_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "Payment must be made within thirty day "
+            "of delivery.": "days",
+            "The invoice amount include delivery "
+            "charges.": "includes",
+            "Kindly confirm weather you accept "
+            "these terms.": "whether",
+            # fresh holdout variants
+            "Please pay after seven week.": "weeks",
+            "Delivery within two month.": "months",
+            "The total exclude tax.": "excludes",
+            "This package contain ten pieces.":
+                "contains",
+            "Please check weather the goods "
+            "arrived.": "whether",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert want in sugs, (s, sugs)
+        for s, want in {
+                "দাম এর মধ্যে ভ্যাট অন্তর্ভুক্ত আছে।":
+                    "দামের",
+                "হিসাব এর খাতা দেখুন।": "হিসাবের",
+                "চুক্তি এর শর্ত পড়ুন।": "চুক্তির"}.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "Within one day.",
+            "A thirty day notice was given.",
+            "The amounts include tax.",
+            "Check the weather today.",
+            "The weather is good today.",
+            "Confirm whether you accept.",
+            "The price covers delivery.",
+            "Payment within thirty days.",
+            "মুছে দেওয়া হবে।",
+            "পণ্যগুলো পৌঁছে দেওয়া হবে।",
+            "হিসাবের খাতা দেখুন।",
+            "চুক্তির শর্ত পড়ুন।",
+            "দামের মধ্যে ভ্যাট অন্তর্ভুক্ত আছে।",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+        # perfect + trailing verbal noun still flags
+        assert c.check("সে বই পড়েছে পড়া।")
+    finally:
+        c.set_languages([])
