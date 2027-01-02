@@ -44695,3 +44695,49 @@ def test_round62j_personal_cycle30():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round62k_religious_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "মসজিদ এ জুমার নামাজ হবে।": "মসজিদে",
+            "ইমাম কে জানানো হয়েছে।": "ইমামকে",
+            "মুসল্লি দের অনুরোধ করা হলো।": "মুসল্লিদের",
+            "আলেম গণ উপস্থিত ছিলেন।": "আলেমগণ",
+            "মাদ্রাসা এ ভর্তি চলছে।": "মাদ্রাসায়",
+            "কুরআন এর তাফসির হবে।": "কুরআনের",
+            "দোয়া এর জন্য হাত তুলুন।": "দোয়ার",
+            "ঈদ এর নামাজ সকালে হবে।": "ঈদের",
+            # fresh holdout variants
+            "খতিব কে দাওয়াত দেওয়া হয়েছে।": "খতিবকে",
+            "মাহফিল এ সবাইকে আমন্ত্রণ জানানো হলো।": "মাহফিলে",
+            "হাফেজ গণ তিলাওয়াত করবেন।": "হাফেজগণ",
+            "Please switch of your mobile phone.": "off",
+            "He is more pious then his brother.": "than",
+            "She is more sincere then her sister.": "than",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "মসজিদে জুমার নামাজ হবে।",
+            "ইমামকে জানানো হয়েছে।",
+            "মুসল্লিদের অনুরোধ করা হলো।",
+            "আলেমগণ উপস্থিত ছিলেন।",
+            "মাদ্রাসায় ভর্তি চলছে।",
+            "কুরআনের তাফসির হবে।",
+            "দোয়ার জন্য হাত তুলুন।",
+            "কে তোমাকে এই কথা বলেছে?",
+            "Please switch off your mobile phone.",
+            "He is more pious than his brother.",
+            "The switch of the light is broken.",
+            "More people then arrived at the mosque.",
+            "We will pray in the mosque on Friday.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])
