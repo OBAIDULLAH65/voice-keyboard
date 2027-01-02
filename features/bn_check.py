@@ -4643,6 +4643,13 @@ BN_KNOWN_MISSPELLINGS = {
     # সাক্ষর is a valid word (literate), never mapped.
     "মন্জুরী": "মঞ্জুরি", "মঞ্জুরী": "মঞ্জুরি",
     "মন্জুরীর": "মঞ্জুরির",
+    # Round 62b (office/govt cycle30): স্ব- for স-
+    # (সশরীরে), য-ফলা overuse in অসুস্থতা;
+    # both unflagged/no-suggestion pre.
+    "স্বশরীরে": "সশরীরে", "স্বশরীর": "সশরীর",
+    "অসুস্থ্যতা": "অসুস্থতা",
+    "অসুস্থ্যতায়": "অসুস্থতায়",
+    "অসুস্থ্যতার": "অসুস্থতার",
     "বদলী": "বদলি", "বদলীর": "বদলির",
     # Round 39t (small): র-ফলা dropped (প্র/ত্র/গ্র/ব্র/দ্র)
     # where the dropped form is nonsense, wrong top1
@@ -20314,7 +20321,22 @@ def _rule_issues(text: str, tokens, strict: bool,
                     "ধরিলে", "রাখিলে", "ডাকিলে", "কাটিলে",
                     "ছাড়িলে", "রাঁধিলে", "আঁকিলে")}
                     for x in _rest13)
-                if _cond13 or _w13[1] in {_norm_bn(x) for x in (
+                # 62b office: object + মঞ্জুর/প্রদান করার
+                # জন্য + অনুরোধ/আবেদন করছি — আমাকে is
+                # the object of মঞ্জুর করা, not subject.
+                _req62b = any(
+                    _rest13[_j] in {_norm_bn(x) for x in (
+                        "মঞ্জুর", "প্রদান", "গ্রহণ",
+                        "স্বীকার", "সম্পন্ন")}
+                    and _j + 2 < len(_rest13)
+                    and _rest13[_j + 1] == _norm_bn("করার")
+                    and _rest13[_j + 2] == _norm_bn("জন্য")
+                    for _j in range(len(_rest13))) and any(
+                    x in {_norm_bn(y) for y in (
+                        "অনুরোধ", "আবেদন")}
+                    for x in _rest13)
+                if _req62b or _cond13 or _w13[1] in {
+                        _norm_bn(x) for x in (
                         "ছাড়া", "বিনা", "নিয়ে", "দিয়ে", "কাছে",
                         "সাথে", "জন্য",
                         # Round 16: object + conjunctive stays
@@ -20644,6 +20666,8 @@ def _rule_issues(text: str, tokens, strict: bool,
                         "who", "that", "which") \
                     and _nl23 not in EN_UNCOUNTABLE_BASE \
                     and not _nl23.endswith("'s") \
+                    and not (_nl23 == "issues"
+                             and _n2l23 == "with") \
                     and _nl23 not in EN_VERB_3SG:
                 if _low23 in ("this", "that") \
                         and _nl23 not in _R23_BE \
@@ -71384,6 +71408,31 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v61e,
                          _v61e + " " + _nx61e[0] +
                          " " + _nx61e[1] + " হয়।")
+    # --- round 62b office/govt cycle30 big-writing
+    # bn split object-marker: office title + কে +
+    # passive participle (প্রধান কে অবহিত করা
+    # হয়েছে -> প্রধানকে); question প্রধান কে?
+    # has no participle, stays clean. Joined forms
+    # already clean pre.
+    _title62b = {_norm_bn(x) for x in (
+        "প্রধান", "সভাপতি", "কর্মকর্তা", "সচিব",
+        "পরিচালক", "ব্যবস্থাপক", "অধ্যক্ষ",
+        "মহাপরিচালক", "উপসচিব", "সহকারী")}
+    _part62b = {_norm_bn(x) for x in (
+        "অবহিত", "জানানো", "বলা", "নির্দেশ",
+        "অনুরোধ", "দায়িত্ব", "চিঠি", "নোটিশ")}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and i + 1 < len(tokens) \
+                and _bnw[i] == _norm_bn("কে") \
+                and _bnw[i - 1] in _title62b \
+                and _bnw[i + 1] in _part62b:
+            _joined62b = words[i - 1] + "কে"
+            _st62b = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62b]
+            _flag46t(i - 1, _joined62b,
+                     _joined62b + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62b + " একসঙ্গে হয়।")
     # --- voice context-correction 1 (owner 2027-01-02):
     # dictation real-word/homophone errors fixed by
     # context, bn+en. Warning only, accept-only.
