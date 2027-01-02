@@ -2,7 +2,7 @@
 
 Like a mobile screen-recorder bubble: very small, parked in one
 corner/side, smart looking, draggable, hideable. A round mic bubble
-shows ON/OFF by colour (green = listening, grey = off, red = error)
+shows ON/OFF by colour (blue = listening, grey = off, red = error)
 with a small timer underneath so the user can see it is working.
 Tap = ON/OFF. Drag = move (position remembered). Long-press or
 right-click = menu (Settings / Open Talkvia / Hide 10 minutes).
@@ -20,13 +20,17 @@ from PySide6.QtCore import QPoint, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-GREEN = QColor("#1e9e4a")
-GREEN_DARK = QColor("#137333")
-GREY = QColor("#5f6368")
-GREY_LIGHT = QColor("#e8eaed")
-RED = QColor("#d93025")
+from ui.theme import (ACCENT_BG, BORDER, ERROR, MUTED, PRIMARY,
+                      PRIMARY_DARK, TEXT)
+
+# Design 2 Clean Blue: listening bubble is blue (was green).
+GREEN = QColor(PRIMARY)
+GREEN_DARK = QColor(PRIMARY_DARK)
+GREY = QColor(MUTED)
+GREY_LIGHT = QColor(BORDER)
+RED = QColor(ERROR)
 WHITE = QColor("#ffffff")
-INK = QColor("#202124")
+INK = QColor(TEXT)
 
 
 class FloatingWidget(QWidget):
@@ -240,18 +244,19 @@ class FloatingWidget(QWidget):
             | Qt.WindowType.WindowDoesNotAcceptFocus)
         panel.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         panel.setStyleSheet(
-            "QWidget { background: #ffffff; border: 1px solid #dadce0;"
+            f"QWidget {{ background: #ffffff; border: 1px solid {BORDER};"
             " border-radius: 14px; }"
-            "QPushButton { background: #f1f3f4; color: #202124; border: none;"
+            f"QPushButton {{ background: {ACCENT_BG}; color: {TEXT}; border: none;"
             " border-radius: 9px; padding: 7px 12px; font-size: 13px;"
             " text-align: left; }"
-            "QPushButton:hover { background: #e8eaed; }")
+            f"QPushButton:hover {{ background: {BORDER}; }}")
         lay = QVBoxLayout(panel)
         lay.setContentsMargins(8, 8, 8, 8)
         lay.setSpacing(5)
         lang_names = {"auto": "Language: Auto", "bn": "ভাষা: বাংলা",
                       "en": "Language: English"}
-        fonts = [("unicode", "Unicode (default)"), ("nikosh", "Nikosh"),
+        fonts = [("auto", "Auto (cursor-এর font অনুযায়ী)"),
+                 ("unicode", "Unicode"), ("nikosh", "Nikosh"),
                  ("solaimanlipi", "SolaimanLipi"),
                  ("noto_sans_bengali", "Noto Sans Bengali"),
                  ("sonar_bangla", "Sonar Bangla"),

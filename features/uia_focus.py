@@ -46,6 +46,7 @@ from features.inplace import Rect, find_segment_alignment
 
 _UIA_CLSID = "{ff48dba4-60ef-4201-aa87-54103eef594e}"
 _TEXT_PATTERN_ID = 10014
+_FONT_NAME_ATTRIBUTE_ID = 40012  # UIA_FontNameAttributeId
 # TextPatternRangeEndpoint: Start=0, End=1
 _ENDPOINT_START, _ENDPOINT_END = 0, 1
 # TextUnit: Character=0, Format=1, Word=2, Line=3, Paragraph=4,
@@ -322,5 +323,52 @@ def read_selected_text() -> str | None:
         if pattern is None:
             return None
         return _selected_from_pattern(pattern)
+    except Exception:
+        return None
+
+
+def _font_name_from_pattern(pattern) -> str | None:
+    """Font name at the caret from a TextPattern (testable seam).
+
+    Reads UIA_FontNameAttributeId on the selection range. Some
+    providers return a mixed/unknown sentinel or raise; anything
+    that is not a plain non-empty string is None (caller falls
+    back to the manual/default font — never guesses).
+    """
+    sel = _first_selection(pattern)
+    if sel is None:
+        return None
+    try:
+        value = sel.GetAttributeValue(_FONT_NAME_ATTRIBUTE_ID)
+    except Exception:
+        return None
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return None
+
+
+def read_caret_font_name() -> str | None:
+    """Font already set at the cursor in the focused app, or None.
+
+    Owner 2027-01-02: writing in a Word file set to SutonnyMJ /
+    Sonar Bangla / a Unicode font should make dictated text come
+    up that way automatically. Windows UIA only; None elsewhere
+    or when the app does not expose the caret font.
+    """
+    if sys.platform != "win32":
+        return None
+    try:
+        import comtypes.client  # type: ignore
+    except ImportError:
+        return None
+    try:
+        uia = comtypes.client.CreateObject(_UIA_CLSID)
+        element = uia.GetFocusedElement()
+        if element is None:
+            return None
+        pattern = element.GetCurrentPattern(_TEXT_PATTERN_ID)
+        if pattern is None:
+            return None
+        return _font_name_from_pattern(pattern)
     except Exception:
         return None

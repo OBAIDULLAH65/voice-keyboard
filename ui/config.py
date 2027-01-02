@@ -122,7 +122,7 @@ DEFAULTS = {
     "bengali_engine": "qwen",
     "english_engine": "distil",
     "language": "auto",
-    "font_mode": "unicode",
+    "font_mode": "auto",
     "fonts": {},
     "output_encoding": "unicode",
     "engine": "offline",
@@ -247,19 +247,24 @@ class Config:
         from features.fonts import font_for as _font_for
         return _font_for(self.fonts, lang)
 
-    def bijoy_output(self) -> bool:
+    def bijoy_output(self, detected_font_name: str | None = None) -> bool:
         """True when inserted text should be Bijoy-encoded.
 
-        Explicit output_encoding wins; legacy font_mode values
-        sutonnymj/sonar_bangla keep working for old configs.
+        Manual choice wins (output_encoding / sutonnymj /
+        sonar_bangla / explicit unicode). In "auto" mode the font
+        detected at the cursor decides (owner 2027-01-02: Word in
+        SutonnyMJ -> Bijoy automatically); undetected -> Unicode.
         """
-        if self.output_encoding == "bijoy":
-            return True
-        return self.font_mode in ("sutonnymj", "sonar_bangla")
+        from features.fonts import insert_encoding
+        return insert_encoding(self.font_mode, self.output_encoding,
+                               detected_font_name) == "bijoy"
 
-    def effective_font_mode(self) -> str:
+    def effective_font_mode(
+            self, detected_font_name: str | None = None) -> str:
         """font_mode for the typing path (safe_type)."""
-        return "sutonnymj" if self.bijoy_output() else self.font_mode
+        if self.bijoy_output(detected_font_name):
+            return "sutonnymj"
+        return "unicode" if self.font_mode == "auto" else self.font_mode
 
     @property
     def engine(self) -> str:

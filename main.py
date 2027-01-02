@@ -131,7 +131,22 @@ def get_dictionary(cfg=None):
 # বানান পরীক্ষা (2026-12-21): last dictated segment, so the bubble
 # menu can spell-check it (Bengali + English) and, only on the
 # user's accept, replace it at the cursor.
-_last_typed = {"text": ""}
+_last_typed = {"text": "", "font_mode": "unicode"}
+
+
+def _detected_caret_font(cfg) -> str | None:
+    """Font at the cursor, only in auto font mode (owner 2027-01-02).
+
+    Manual font choice overrides detection, so other modes never
+    even query UIA. Any failure -> None -> Unicode fallback.
+    """
+    if getattr(cfg, "font_mode", "") != "auto":
+        return None
+    try:
+        from features.uia_focus import read_caret_font_name
+        return read_caret_font_name()
+    except Exception:
+        return None
 
 
 def _send_backspaces(count: int) -> bool:
@@ -265,7 +280,8 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
             # output mode the typed segment is the converted text,
             # whose length differs from the Unicode original.
             typed_len = len(text) + 1
-            if cfg.bijoy_output():
+            typed_font_mode = _last_typed.get("font_mode", "unicode")
+            if typed_font_mode == "sutonnymj":
                 from vk_typing.fonts import to_sutonny
                 typed_len = len(to_sutonny(text + " "))
             if not _send_backspaces(typed_len):
@@ -276,7 +292,7 @@ def open_bn_check(tray, only_if_issues: bool = False) -> None:
                 corrected.strip() + " ", password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
-                app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
+                app_profiles=cfg.app_profiles, font_mode=typed_font_mode)
             if result["status"] in ("typed", "pasted"):
                 _last_typed["text"] = corrected.strip()
                 tray.set_status("idle")
@@ -1046,6 +1062,7 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 log.error("safe_type unavailable: %s", exc)
                 return
             cfg = load_config()
+            font_mode = cfg.effective_font_mode(_detected_caret_font(cfg))
             result = safe_type(
                 edited, target=target,
                 expected_hwnd=(expected_hwnd
@@ -1053,10 +1070,11 @@ def on_transcript_ready(text: str, tray: TrayApp, target: str | None = None) -> 
                 password_guard=cfg.password_guard,
                 paste_long_text=cfg.paste_long_text,
                 long_text_threshold=cfg.long_text_threshold,
-                app_profiles=cfg.app_profiles, font_mode=cfg.effective_font_mode())
+                app_profiles=cfg.app_profiles, font_mode=font_mode)
             status = result["status"]
             if status in ("typed", "pasted"):
                 _last_typed["text"] = edited.strip()
+                _last_typed["font_mode"] = font_mode
                 tray.set_status("idle")
                 if cfg.bn_check_auto and cfg.bn_check_enabled:
                     QTimer.singleShot(
