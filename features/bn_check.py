@@ -72165,6 +72165,65 @@ def _teaching_23z_issues(text, tokens):
                     "they", "we", "you", "i", "it"):
             _flag46t(i + 2, "than",
                      "more ... than হয়।")
+    # --- round 63a office/govt cycle31 big-writing
+    # bn: office noun + এ/কে/এর/দের/তে split -> joined
+    # (দপ্তর এ -> দপ্তরে, কর্মকর্তা দের -> কর্মকর্তাদের,
+    # নথি তে -> নথিতে; joined stays clean).
+    # en: inanimate subject + is/are/was laying on/in/at
+    # -> lying (The file is laying on the table).
+    _split63a = {}
+    for _a, _b in (
+            ("দপ্তর", "দপ্তরে"), ("মন্ত্রণালয়", "মন্ত্রণালয়ে"),
+            ("অধিদপ্তর", "অধিদপ্তরে"), ("উপজেলা", "উপজেলায়"),
+            ("সচিবালয়", "সচিবালয়ে"), ("কার্যালয়", "কার্যালয়ে"),
+            ("বিভাগ", "বিভাগে"), ("শাখা", "শাখায়")):
+        _split63a[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("প্রশাসক", "প্রশাসককে"), ("পরিচালক", "পরিচালককে"),
+            ("কর্মকর্তা", "কর্মকর্তাকে"),
+            ("মহাপরিচালক", "মহাপরিচালককে")):
+        _split63a[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("বিভাগ", "বিভাগের"), ("দপ্তর", "দপ্তরের"),
+            ("মন্ত্রণালয়", "মন্ত্রণালয়ের"),
+            ("পরিদপ্তর", "পরিদপ্তরের"),
+            ("অধিদপ্তর", "অধিদপ্তরের"),
+            ("সচিবালয়", "সচিবালয়ের")):
+        _split63a[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("কর্মকর্তা", "কর্মকর্তাদের"),
+            ("কর্মচারী", "কর্মচারীদের"),
+            ("সচিব", "সচিবদের")):
+        _split63a[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for _a, _b in (
+            ("নথি", "নথিতে"), ("ফাইল", "ফাইলে"),
+            ("খাতা", "খাতায়")):
+        _split63a[(_norm_bn(_a), _norm_bn("তে"))] = _b
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split63a:
+            _joined63a = _split63a[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st63a = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st63a]
+            _flag46t(i - 1, _joined63a,
+                     _joined63a + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined63a +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "laying" \
+                and i >= 2 and _lw[i - 1] in (
+                    "is", "are", "was", "were") \
+                and _lw[i - 2] in (
+                    "file", "book", "letter", "report",
+                    "document", "paper", "key", "phone",
+                    "register", "notice", "application",
+                    "documents", "papers", "files",
+                    "books", "letters", "reports") \
+                and i + 1 < len(tokens) \
+                and _lw[i + 1] in ("on", "in", "at"):
+            _flag46t(i, "lying",
+                     "জড় বস্তুর ক্ষেত্রে lying হয়।")
     return issues
 
 

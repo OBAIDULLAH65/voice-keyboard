@@ -44741,3 +44741,46 @@ def test_round62k_religious_cycle30():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round63a_office_cycle31():
+    c = get_checker()
+    try:
+        bad = {
+            "দপ্তর এ সভা হবে।": "দপ্তরে",
+            "মন্ত্রণালয় এ চিঠি পাঠানো হয়েছে।": "মন্ত্রণালয়ে",
+            "কর্মকর্তা দের নির্দেশ দেওয়া হলো।": "কর্মকর্তাদের",
+            "নথি তে স্বাক্ষর করুন।": "নথিতে",
+            "বিভাগ এর প্রধান উপস্থিত ছিলেন।": "বিভাগের",
+            "অধিদপ্তর এ আবেদন জমা দিন।": "অধিদপ্তরে",
+            "জেলা প্রশাসক কে জানানো হয়েছে।": "প্রশাসককে",
+            "উপজেলা এ সভা অনুষ্ঠিত হবে।": "উপজেলায়",
+            # fresh holdout variants
+            "সচিবালয় এ বৈঠক হবে।": "সচিবালয়ে",
+            "পরিচালক কে অবহিত করুন।": "পরিচালককে",
+            "কর্মচারী দের বেতন দেওয়া হবে।": "কর্মচারীদের",
+            "The file is laying on the table.": "lying",
+            "The report was laying in the drawer.": "lying",
+            "The documents are laying on his desk.": "lying",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "দপ্তরে সভা হবে।",
+            "কর্মকর্তাদের নির্দেশ দেওয়া হলো।",
+            "নথিতে স্বাক্ষর করুন।",
+            "বিভাগের প্রধান উপস্থিত ছিলেন।",
+            "কে সভায় উপস্থিত ছিলেন?",
+            "এই নথি গুরুত্বপূর্ণ।",
+            "The file is lying on the table.",
+            "He is laying bricks in the yard.",
+            "She is laying the table for dinner.",
+            "Please submit the report by tomorrow morning.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])
