@@ -35389,6 +35389,8 @@ class BnEnChecker:
         # আমি ও সে যাব) is not pronoun ও/এ or an
         # object pronoun; drop those grammar flags.
         _conj62c = {_norm_bn("ও"), _norm_bn("এ")}
+        _dbl62c = {_norm_bn(x) for x in (
+            "এবং", "আর", "কিংবা", "অথবা", "তথা")}
         _bnw62c = [_norm_bn(t[0]) if t[3] == "bn"
                    else "" for t in tokens]
         _drop62c = set()
@@ -35398,11 +35400,13 @@ class BnEnChecker:
             if _bnw62c[_i62c] in _conj62c and _i62c \
                     and _i62c + 1 < len(tokens) \
                     and tokens[_i62c - 1][3] == "bn" \
+                    and _bnw62c[_i62c - 1] not in _dbl62c \
                     and tokens[_i62c + 1][3] == "bn":
                 _drop62c.add(_t62c[1])
             if _i62c >= 2 and \
                     _bnw62c[_i62c - 1] in _conj62c \
-                    and tokens[_i62c - 2][3] == "bn":
+                    and tokens[_i62c - 2][3] == "bn" \
+                    and _bnw62c[_i62c - 2] not in _dbl62c:
                 _drop62c.add(_t62c[1])
         if _drop62c:
             issues[:] = [x for x in issues

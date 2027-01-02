@@ -44357,5 +44357,7 @@ def test_round62c_factory_cycle30():
             assert not c.check(s), (s, c.check(s))
         # pronoun obligation error still flags
         assert c.check("আমি যেতে হবে।")
+        # double conjunction এবং ও still flags
+        assert c.check("রহিম এবং ও করিম এসেছে।")
     finally:
         c.set_languages([])
