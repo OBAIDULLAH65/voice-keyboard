@@ -44156,3 +44156,46 @@ def test_round61e_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_voice_context_correction_1():
+    c = get_checker()
+    try:
+        bad = {
+            'আমি কাল অফিসে জাবো না।': 'যাবো',
+            'সে স্কুলে জায় প্রতিদিন।': 'যায়',
+            'আমি নদীর পারে হাঁটতে যাই।': 'পাড়ে',
+            'তুমি যাবে কী কাল?': 'কি',
+            'দীনের বেলা ঘুমানো ঠিক না।': 'দিনের',
+            'সে জামা পড়া শেষ করেছে।': 'পরা',
+            'চেয়ারে বসা আছে সে।': 'বসে',
+            'আশা যাওয়া কষ্টকর এই রাস্তায়।': 'আসাযাওয়া',
+            'I want too go home now.': 'to',
+            'Please come hear quickly.': 'here',
+            'She gave me a complement yesterday.': 'compliment',
+            'I going to office now.': 'am going',
+            'He going to market now.': 'is going',
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert want in sugs, (s, sugs)
+        doc = ('আমি কাল অফিসে জাবো না। সে স্কুলে জায়। '
+               'নদীর পারে বসে আছি। তুমি যাবে কী কাল? '
+               'I want too go. Please come hear. '
+               'I going now.')
+        assert len(c.check(doc)) >= 7, c.check(doc)
+        good_doc = ('আমি কাল অফিসে যাবো না। ছেলেটা স্কুলে '
+                    'যায়। নদীর পাড়ে বসে আছি। সে '
+                    'কাজটা করতে পারে। তুমি যাবে কি '
+                    'কাল? তুমি কী খাবে? দিনের বেলা '
+                    'রোদ থাকে। লোকটা জামা পরা শেষ '
+                    'করেছে। বই পড়া ভালো। চেয়ারে '
+                    'বসে আছে লোকটা। তুমি বইটা কেনো। '
+                    'পারবো না বলবো না। মঞ্জুর করতে '
+                    'আজ্ঞা হয়। I want to go home. '
+                    'It is too late. Please come here. '
+                    'I can hear you. I am going now. '
+                    'The verb takes a complement.')
+        assert not c.check(good_doc), c.check(good_doc)
+    finally:
+        c.set_languages([])
