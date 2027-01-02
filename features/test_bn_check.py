@@ -44319,3 +44319,43 @@ def test_round62b_office_cycle30():
         assert c.check("তাকে স্কুলে যায়।")
     finally:
         c.set_languages([])
+
+def test_round62c_factory_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "Those who wants overtime must apply.": "want",
+            "Workers who needs leave should apply.": "need",
+            "Write there names here.": "their",
+            "Salary will be deduct.": "deducted",
+            "The gate will be close at night.": "closed",
+            "If any worker feel sick, go home.": "feels",
+            # fresh holdout variants
+            "Employees who likes overtime may stay.": "like",
+            "Keep there files on the desk.": "their",
+            "Leave will be approve tomorrow.": "approved",
+            "Every student need a card.": "needs",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert want in sugs, (s, sugs)
+        good = (
+            "মাস্ক ও গ্লাভস পরতে হবে।",
+            "আমি ও সে যাব।",
+            "সে ও আমি পড়ি।",
+            "বই ও খাতা আনো।",
+            "হাজিরাখাতায় স্বাক্ষর না করলে বেতন কাটা যাবে।",
+            "Those who want overtime must apply.",
+            "The worker who wants overtime may stay.",
+            "Their names are here.",
+            "There are names on the list.",
+            "Salary will be deducted.",
+            "If any worker feels sick, go home.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+        # pronoun obligation error still flags
+        assert c.check("আমি যেতে হবে।")
+    finally:
+        c.set_languages([])

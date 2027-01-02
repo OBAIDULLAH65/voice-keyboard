@@ -35384,6 +35384,31 @@ class BnEnChecker:
                       if x.start not in _join52l_starts
                       or _join52l_sug
                       & set(x.suggestions)]
+        # Round 62c: ও/এ as conjunction between bn
+        # nouns/pronouns (মাস্ক ও গ্লাভস পরতে হবে,
+        # আমি ও সে যাব) is not pronoun ও/এ or an
+        # object pronoun; drop those grammar flags.
+        _conj62c = {_norm_bn("ও"), _norm_bn("এ")}
+        _bnw62c = [_norm_bn(t[0]) if t[3] == "bn"
+                   else "" for t in tokens]
+        _drop62c = set()
+        for _i62c, _t62c in enumerate(tokens):
+            if _t62c[3] != "bn":
+                continue
+            if _bnw62c[_i62c] in _conj62c and _i62c \
+                    and _i62c + 1 < len(tokens) \
+                    and tokens[_i62c - 1][3] == "bn" \
+                    and tokens[_i62c + 1][3] == "bn":
+                _drop62c.add(_t62c[1])
+            if _i62c >= 2 and \
+                    _bnw62c[_i62c - 1] in _conj62c \
+                    and tokens[_i62c - 2][3] == "bn":
+                _drop62c.add(_t62c[1])
+        if _drop62c:
+            issues[:] = [x for x in issues
+                         if not (x.start in _drop62c
+                                 and x.kind ==
+                                 "grammar")]
         # De-duplicate identical spans (rules can overlap; a
         # spelling duplicate of a grammar issue is noise).
         # Kind priority keeps established labels (wordiness).
@@ -71575,6 +71600,74 @@ def _teaching_23z_issues(text, tokens):
                     _lw[i] not in _ingnoun_v1:
                 _s = _be_v1[_pl] + " " + _lw[i]
                 _flag46t(i, _s, _s + " হয়।")
+    # --- round 62c factory/textile cycle30 big-writing
+    # en: plural antecedent + who + verb-s -> base
+    # (workers who wants -> want; worker who wants
+    # stays clean); there + plural noun -> their
+    # (there names; there are names stays clean);
+    # will be + base verb -> participle (will be
+    # deduct -> deducted; will be closed clean);
+    # any + singular noun + base verb -> verb-s
+    # (any worker feel -> feels).
+    _plur62c = {"workers", "those", "people",
+                "students", "employees", "members",
+                "children", "men", "women", "staff"}
+    _whov62c = {"wants": "want", "needs": "need",
+                "likes": "like", "works": "work",
+                "goes": "go", "comes": "come",
+                "has": "have", "does": "do"}
+    _plnoun62c = {"names", "files", "books",
+                  "children", "parents", "houses",
+                  "cars", "hands", "duties",
+                  "belongings", "seats", "desks"}
+    _part62c = {"deduct": "deducted",
+                "reduce": "reduced",
+                "increase": "increased",
+                "cut": "cut", "pay": "paid",
+                "give": "given", "take": "taken",
+                "close": "closed", "open": "opened",
+                "cancel": "cancelled",
+                "postpone": "postponed",
+                "approve": "approved",
+                "reject": "rejected"}
+    _sing62c = {"worker", "employee", "student",
+                "member", "person", "child",
+                "man", "woman", "visitor"}
+    _base62c = {"feel": "feels", "need": "needs",
+                "want": "wants", "like": "likes",
+                "work": "works", "come": "comes",
+                "go": "goes", "have": "has"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang != "en":
+            continue
+        if _lw[i] in _whov62c and i >= 2 and \
+                _lw[i - 1] == "who" and \
+                _lw[i - 2] in _plur62c:
+            _s = _whov62c[_lw[i]]
+            _flag46t(i, _s, "who-এর আগে বহুবচন, "
+                     "তাই " + _s + " হয়।")
+        elif _lw[i] == "there" and \
+                i + 1 < len(tokens) and \
+                _lw[i + 1] in _plnoun62c:
+            _flag46t(i, "their",
+                     "their names হয়; there "
+                     "মানে সেখানে।")
+        elif _lw[i] in _part62c and i >= 2 and \
+                _lw[i - 1] == "be" and \
+                _lw[i - 2] in ("will", "shall",
+                               "would", "must",
+                               "should", "can"):
+            _s = _part62c[_lw[i]]
+            if _s != _lw[i]:
+                _flag46t(i, _s, "will be " + _s +
+                         " হয়।")
+        elif _lw[i] in _base62c and i >= 2 and \
+                _lw[i - 1] in _sing62c and \
+                _lw[i - 2] in ("any", "every",
+                               "each", "no"):
+            _s = _base62c[_lw[i]]
+            _flag46t(i, _s, "একবচন subject, তাই "
+                     + _s + " হয়।")
     return issues
 
 
