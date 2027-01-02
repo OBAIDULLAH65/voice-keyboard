@@ -44137,3 +44137,22 @@ def test_round61d_religious_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round61e_small():
+    c = get_checker()
+    try:
+        for bad in ('সূর্য ঘড়ি আছে।', 'তালা চাবি আছে।', 'রস গোল্লা আছে।', 'ঝাল মুড়ি আছে।', 'সূর্য ঘড়ির আছে।', 'She said a joke yesterday.', 'He said a secret yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রস গোল্লা আছে।")
+                for s in i.suggestions]
+        assert "রসগোল্লা" in sugs, sugs
+        doc = 'বাগানে সূর্য ঘড়ি আর দরজায় তালা চাবি আছে। প্লেটে রস গোল্লা আর বাটিতে ঝাল মুড়ি আছে। সূর্য ঘড়ির কথা আর তালা চাবির কথা আছে। রস গোল্লার কথা আর ঝাল মুড়ির কথা আছে। She said a joke yesterday. He said a secret yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বাগানে সূর্যঘড়ি আর দরজায় তালাচাবি আছে। প্লেটে রসগোল্লা আর বাটিতে ঝালমুড়ি আছে। সূর্যঘড়ির কথা আর তালাচাবির কথা আছে। রসগোল্লার কথা আর ঝালমুড়ির কথা আছে। She told a joke yesterday. He told a secret yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('রস গোল্লার আছে।', 'ঝাল মুড়ির আছে।', 'She is saying a joke today.'):
+            assert c.check(bad), bad
+        for good in ('সূর্যঘড়ি আছে।', 'তালাচাবি আছে।', 'রসগোল্লা আছে।', 'ঝালমুড়ি আছে।', 'সূর্যঘড়ির আছে।', 'রসগোল্লার আছে।', 'সূর্য আছে।', 'ঘড়ি আছে।', 'তালা আছে।', 'চাবি আছে।', 'রস আছে।', 'গোল্লা আছে।', 'ঝাল আছে।', 'মুড়ি আছে।', 'দুধ চা আছে।', 'আলু ভর্তা আছে।', 'She told a joke yesterday.', 'He told a secret yesterday.', 'He told a lie yesterday.', 'He told the truth yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

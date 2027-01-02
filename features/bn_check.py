@@ -71268,6 +71268,62 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v61d,
                          _v61d + " " + _nx61d[0] +
                          " " + _nx61d[1] + " হয়।")
+    # --- round 61e small
+    # bn split joins: সূর্যঘড়ি,
+    # তালাচাবি, রসগোল্লা, ঝালমুড়ি
+    # (+র; অংশগুলো আলাদা ঠিক,
+    # joined আগেই clean; হাত ঘড়ি/
+    # মাথা ব্যথা split আগেই flagged,
+    # দুধ চা/আলু ভর্তা আলাদাও শুদ্ধ
+    # বলে join শেখানো হয়নি)।
+    # en say a joke/secret->tell
+    # (told a lie/truth শুদ্ধ বলে
+    # বাদ)।
+    _join61e = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("সূর্য", "ঘড়ি", "সূর্যঘড়ি"),
+        ("সূর্য", "ঘড়ির", "সূর্যঘড়ির"),
+        ("তালা", "চাবি", "তালাচাবি"),
+        ("তালা", "চাবির", "তালাচাবির"),
+        ("রস", "গোল্লা", "রসগোল্লা"),
+        ("রস", "গোল্লার", "রসগোল্লার"),
+        ("ঝাল", "মুড়ি", "ঝালমুড়ি"),
+        ("ঝাল", "মুড়ির", "ঝালমুড়ির"),
+        )}
+    _verb61e = {
+        "joke": {"say": "tell",
+                 "says": "tells",
+                 "said": "told",
+                 "saying": "telling"},
+        "secret": {"say": "tell",
+                   "says": "tells",
+                   "said": "told",
+                   "saying": "telling"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j61e = _join61e.get((_bnw[i-1], _bnw[i]))
+            if _j61e:
+                _st61e = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st61e]
+                _flag46t(i-1, _j61e,
+                         _j61e + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j61e + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "say", "says", "said", "saying"):
+            _nx61e = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx61e) >= 2 and \
+                    _nx61e[0] in ("a", "an") and \
+                    _nx61e[1] in _verb61e and \
+                    _lw[i] in _verb61e[_nx61e[1]] and (
+                    len(_nx61e) <= 2 or
+                    _nx61e[2] in _keep55c):
+                _v61e = _verb61e[_nx61e[1]][_lw[i]]
+                _flag46t(i, _v61e,
+                         _v61e + " " + _nx61e[0] +
+                         " " + _nx61e[1] + " হয়।")
     return issues
 
 
