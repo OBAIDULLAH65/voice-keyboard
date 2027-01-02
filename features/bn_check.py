@@ -71781,6 +71781,64 @@ def _teaching_23z_issues(text, tokens):
                 _lw[i + 1] == "others":
             _flag46t(i, "than",
                      "তুলনায় than হয়, then নয়।")
+    # --- round 62f newspaper/media cycle30 big-writing
+    # bn: media noun + কে/এ/দের/গণ split -> joined
+    # (অভিযুক্ত কে -> অভিযুক্তকে, সম্মেলন এ ->
+    # সম্মেলনে, মানুষ দের -> মানুষদের, কর্মকর্তা গণ
+    # -> কর্মকর্তাগণ; joined stays clean, standalone
+    # কে pronoun untouched).
+    # en: whom + past verb -> who (suspect whom fled);
+    # demanded/insisted/requested that ... is/are ->
+    # be (demanded that the road is repaired).
+    _split62f = {}
+    for _a, _b in (
+            ("অভিযুক্ত", "অভিযুক্তকে"),
+            ("সাংবাদিক", "সাংবাদিককে"),
+            ("সম্পাদক", "সম্পাদককে"),
+            ("মন্ত্রী", "মন্ত্রীকে")):
+        _split62f[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("সম্মেলন", "সম্মেলনে"), ("সভা", "সভায়"),
+            ("অনুষ্ঠান", "অনুষ্ঠানে"), ("মাঠ", "মাঠে")):
+        _split62f[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("মানুষ", "মানুষদের"),
+            ("সাংবাদিক", "সাংবাদিকদের"),
+            ("পাঠক", "পাঠকদের"),
+            ("দর্শক", "দর্শকদের")):
+        _split62f[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for _a, _b in (
+            ("কর্মকর্তা", "কর্মকর্তাগণ"),
+            ("সাংবাদিক", "সাংবাদিকগণ")):
+        _split62f[(_norm_bn(_a), _norm_bn("গণ"))] = _b
+    _past62f = {"fled", "came", "won", "died", "spoke",
+                "wrote", "led", "said", "went", "took",
+                "gave", "made", "left", "stood", "sat"}
+    _demand62f = {"demanded", "insisted", "requested",
+                  "urged"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split62f:
+            _joined62f = _split62f[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st62f = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62f]
+            _flag46t(i - 1, _joined62f,
+                     _joined62f + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62f +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "whom" and \
+                i + 1 < len(tokens) and \
+                _lw[i + 1] in _past62f:
+            _flag46t(i, "who",
+                     "subject হলে who হয়, whom নয়।")
+        elif lang == "en" and _lw[i] in ("is", "are") \
+                and i >= 3 and "that" in _lw[max(0, i - 6):i] \
+                and any(x in _demand62f
+                        for x in _lw[max(0, i - 8):i]):
+            _flag46t(i, "be",
+                     "demanded that ... be হয়।")
     return issues
 
 
