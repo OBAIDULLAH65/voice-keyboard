@@ -44061,3 +44061,22 @@ def test_round60z_medical_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round61a_small():
+    c = get_checker()
+    try:
+        for bad in ('জল প্রপাতের আছে।', 'পর্বত শৃঙ্গের আছে।', 'দ্বীপ পুঞ্জের আছে।', 'হিম বাহের আছে।', 'সমুদ্র সৈকতের আছে।', 'He made a camp yesterday.', 'He made a tent yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("জল প্রপাতের আছে।")
+                for s in i.suggestions]
+        assert "জলপ্রপাতের" in sugs, sugs
+        doc = 'জল প্রপাতের আছে আর জল প্রপাতগুলো আছে। পর্বত শৃঙ্গের আছে আর পর্বত শৃঙ্গগুলো আছে। দ্বীপ পুঞ্জের আছে আর দ্বীপ পুঞ্জগুলো আছে। হিম বাহের আছে আর হিম বাহগুলো আছে। সমুদ্র সৈকতের আছে আর সমুদ্র সৈকতগুলো আছে। He made a camp yesterday. She made a tent yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'জলপ্রপাতের আছে আর জলপ্রপাতগুলো আছে। পর্বতশৃঙ্গের আছে আর পর্বতশৃঙ্গগুলো আছে। দ্বীপপুঞ্জের আছে আর দ্বীপপুঞ্জগুলো আছে। হিমবাহের আছে আর হিমবাহগুলো আছে। সমুদ্রসৈকতের আছে আর সমুদ্রসৈকতগুলো আছে। He pitched a camp yesterday. She pitched a tent yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('জল প্রপাতগুলোর আছে।', 'সমুদ্র সৈকতগুলোর আছে।', 'He is making a tent today.'):
+            assert c.check(bad), bad
+        for good in ('জলপ্রপাতের আছে।', 'পর্বতশৃঙ্গের আছে।', 'দ্বীপপুঞ্জের আছে।', 'হিমবাহের আছে।', 'সমুদ্রসৈকতের আছে।', 'জলপ্রপাতগুলোর আছে।', 'সমুদ্রসৈকতগুলোর আছে।', 'জল আছে।', 'প্রপাত আছে।', 'পর্বত আছে।', 'শৃঙ্গ আছে।', 'দ্বীপ আছে।', 'হিম আছে।', 'সমুদ্র আছে।', 'সৈকত আছে।', 'He pitched a camp yesterday.', 'She pitched a tent yesterday.', 'He made a fire yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
