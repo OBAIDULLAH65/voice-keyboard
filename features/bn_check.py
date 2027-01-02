@@ -72287,6 +72287,60 @@ def _teaching_23z_issues(text, tokens):
             _flag46t(i, "be " + _repair63b[_lw[i]],
                      "জড় বস্তুর ক্ষেত্রে to be + "
                      "participle হয়।")
+    # --- round 63c business cycle31 big-writing
+    # bn: business noun + এ/কে/এর/দের/তে split -> joined
+    # (দোকান এ -> দোকানে, ক্রেতা কে -> ক্রেতাকে,
+    # ব্যবসা এর -> ব্যবসার; joined stays clean).
+    # en: singular business subject + base verb
+    # deal/provide/offer/supply/manufacture -> -s form
+    # (company deal -> deals; They deal stays clean).
+    _split63c = {}
+    for _a, _b in (
+            ("দোকান", "দোকানে"), ("শোরুম", "শোরুমে"),
+            ("বাজার", "বাজারে"), ("গুদামঘর", "গুদামঘরে"),
+            ("অফিসঘর", "অফিসঘরে")):
+        _split63c[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("ক্রেতা", "ক্রেতাকে"),
+            ("বিক্রেতা", "বিক্রেতাকে"),
+            ("গ্রাহক", "গ্রাহককে"),
+            ("পাইকার", "পাইকারকে")):
+        _split63c[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("ব্যবসা", "ব্যবসার"), ("অর্ডার", "অর্ডারের"),
+            ("চালান", "চালানের"), ("দোকান", "দোকানের"),
+            ("পণ্য", "পণ্যের")):
+        _split63c[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("ক্রেতা", "ক্রেতাদের"),
+            ("গ্রাহক", "গ্রাহকদের"),
+            ("বিক্রেতা", "বিক্রেতাদের")):
+        _split63c[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for _a, _b in (
+            ("চুক্তি", "চুক্তিতে"),):
+        _split63c[(_norm_bn(_a), _norm_bn("তে"))] = _b
+    _verb63c = {"deal": "deals", "provide": "provides",
+                "offer": "offers", "supply": "supplies",
+                "manufacture": "manufactures"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split63c:
+            _joined63c = _split63c[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st63c = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st63c]
+            _flag46t(i - 1, _joined63c,
+                     _joined63c + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined63c +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in _verb63c \
+                and i and _lw[i - 1] in (
+                    "company", "firm", "store", "shop",
+                    "branch", "business", "factory",
+                    "he", "she", "it"):
+            _flag46t(i, _verb63c[_lw[i]],
+                     "একবচন কর্তার পরে verb-এ s হয়।")
     return issues
 
 
