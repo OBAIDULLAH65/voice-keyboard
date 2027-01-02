@@ -39133,7 +39133,10 @@ def _teaching_23z_issues(text, tokens):
         if w == "আর" and prev == "কখনো" and i >= 2 \
                 and words[i - 2] == "আর":
             _one44r("", "আর দুইবার হয় না।")
-        if w in _vn44r and prev.endswith(_perf44r):
+        if w in _vn44r and prev.endswith(_perf44r) \
+                and prev not in ("পৌঁছে", "মুছে"):
+            # পৌঁছে/মুছে দেওয়া হবে is correct: -এ
+            # conjunctive, not perfect -ছে (62d FP fix).
             _one44r("", "শেষে এই শব্দটি হয় না।")
         if i == len(tokens) - 1 and i >= 3 \
                 and w in words[:i - 1] \
@@ -71672,6 +71675,73 @@ def _teaching_23z_issues(text, tokens):
             _s = _base62c[_lw[i]]
             _flag46t(i, _s, "একবচন subject, তাই "
                      + _s + " হয়।")
+    # --- round 62d business cycle30 big-writing
+    # en: within/after + number-word(>1) + day/week/
+    # month/year/hour -> plural (within thirty day;
+    # within one day and a thirty day notice stay
+    # clean); singular business noun + base verb
+    # include/cover/contain/exclude -> verb-s (amount
+    # include; amounts include stays); inquiry verb
+    # + weather + pronoun/the -> whether (confirm
+    # weather you; check the weather stays).
+    # bn: business noun + এর split -> joined genitive
+    # (দাম এর -> দামের; joined already clean).
+    _num62d = {"two", "three", "four", "five", "six",
+               "seven", "eight", "nine", "ten",
+               "eleven", "twelve", "fifteen",
+               "twenty", "thirty", "forty", "fifty",
+               "sixty", "ninety"}
+    _unit62d = {"day": "days", "week": "weeks",
+                "month": "months", "year": "years",
+                "hour": "hours"}
+    _singnoun62d = {"amount", "price", "total",
+                    "cost", "rate", "quotation",
+                    "invoice", "offer", "package"}
+    _baseverb62d = {"include": "includes",
+                    "cover": "covers",
+                    "contain": "contains",
+                    "exclude": "excludes"}
+    _inquiry62d = {"confirm", "check", "ask", "know",
+                   "decide", "see", "tell", "verify"}
+    _gen62d = {_norm_bn(a): b for a, b in (
+        ("দাম", "দামের"), ("হিসাব", "হিসাবের"),
+        ("বাজার", "বাজারের"), ("পণ্য", "পণ্যের"),
+        ("মূল্য", "মূল্যের"), ("চুক্তি", "চুক্তির"))}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "en":
+            if _lw[i] in _unit62d and i >= 2 and \
+                    _lw[i - 1] in _num62d and \
+                    _lw[i - 2] in ("within", "after",
+                                   "before"):
+                _s = _unit62d[_lw[i]]
+                _flag46t(i, _s, "within thirty " + _s +
+                         " হয়।")
+            elif _lw[i] in _baseverb62d and i >= 1 and \
+                    _lw[i - 1] in _singnoun62d:
+                _s = _baseverb62d[_lw[i]]
+                _flag46t(i, _s, "একবচন subject, তাই " +
+                         _s + " হয়।")
+            elif _lw[i] == "weather" and i >= 1 and \
+                    _lw[i - 1] in _inquiry62d and \
+                    i + 1 < len(tokens) and \
+                    _lw[i + 1] in ("you", "we", "he",
+                                   "she", "they",
+                                   "it", "the",
+                                   "this"):
+                _flag46t(i, "whether",
+                         "whether মানে কিনা; weather "
+                         "মানে আবহাওয়া।")
+        elif lang == "bn" and i and \
+                _bnw[i] == _norm_bn("এর") and \
+                _bnw[i - 1] in _gen62d:
+            _joined62d = _gen62d[_bnw[i - 1]]
+            _st62d = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62d]
+            _flag46t(i - 1, _joined62d,
+                     _joined62d + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62d +
+                     " একসঙ্গে হয়।")
     return issues
 
 
