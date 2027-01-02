@@ -44042,3 +44042,22 @@ def test_round60y_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60z_medical_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('রোগ প্রতিরোধ আছে।', 'ঔষধ পত্র আছে।', 'প্রাণ শক্তি আছে।', 'রোগ মুক্তি আছে।', 'He made a treatment yesterday.', 'He made a cure yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("রোগ প্রতিরোধ আছে।")
+                for s in i.suggestions]
+        assert "রোগপ্রতিরোধ" in sugs, sugs
+        doc = 'রোগ প্রতিরোধ আছে আর রোগ প্রতিরোধের কথা আছে। ঔষধ পত্র আছে আর ঔষধ পত্রের কথা আছে। প্রাণ শক্তি আছে আর প্রাণ শক্তির কথা আছে। রোগ মুক্তি আছে আর রোগ মুক্তির কথা আছে। He made a treatment yesterday. She made a cure yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'রোগপ্রতিরোধ আছে আর রোগপ্রতিরোধের কথা আছে। ঔষধপত্র আছে আর ঔষধপত্রের কথা আছে। প্রাণশক্তি আছে আর প্রাণশক্তির কথা আছে। রোগমুক্তি আছে আর রোগমুক্তির কথা আছে। He gave a treatment yesterday. She found a cure yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('প্রাণ শক্তিগুলো আছে।', 'রোগ মুক্তিতে আছে।', 'He is making a cure today.'):
+            assert c.check(bad), bad
+        for good in ('রোগপ্রতিরোধ আছে।', 'ঔষধপত্র আছে।', 'প্রাণশক্তি আছে।', 'রোগমুক্তি আছে।', 'রোগপ্রতিরোধের আছে।', 'ঔষধপত্রের আছে।', 'প্রাণশক্তিতে আছে।', 'রোগমুক্তিগুলো আছে।', 'রোগ আছে।', 'প্রতিরোধ আছে।', 'ঔষধ আছে।', 'পত্র আছে।', 'প্রাণ আছে।', 'শক্তি আছে।', 'মুক্তি আছে।', 'He gave a treatment yesterday.', 'She found a cure yesterday.', 'He made a diagnosis yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])

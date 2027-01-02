@@ -70970,6 +70970,67 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v60y,
                          _v60y + " " + _nx60y[0] +
                          " " + _nx60y[1] + " হয়।")
+    # --- round 60z medical cycle29
+    # bn split joins রোগপ্রতিরোধ,
+    # ঔষধপত্র, প্রাণশক্তি, রোগমুক্তি
+    # (+inflected যেগুলো joined clean;
+    # অংশগুলো আলাদা ঠিক, joined আগেই
+    # clean; স্বাস্থ্যসেবা/রক্তচাপ/
+    # টিকাদান split আগেই flagged,
+    # মানসিক স্বাস্থ্য আলাদাও শুদ্ধ বলে
+    # join শেখানো হয়নি)।
+    # en make a treatment->give,
+    # make a cure->find (make a
+    # diagnosis শুদ্ধ বলে বাদ)।
+    _join60z = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("রোগ", "প্রতিরোধ", "রোগপ্রতিরোধ"),
+        ("রোগ", "প্রতিরোধের", "রোগপ্রতিরোধের"),
+        ("ঔষধ", "পত্র", "ঔষধপত্র"),
+        ("ঔষধ", "পত্রের", "ঔষধপত্রের"),
+        ("প্রাণ", "শক্তি", "প্রাণশক্তি"),
+        ("প্রাণ", "শক্তির", "প্রাণশক্তির"),
+        ("প্রাণ", "শক্তিতে", "প্রাণশক্তিতে"),
+        ("প্রাণ", "শক্তিগুলো", "প্রাণশক্তিগুলো"),
+        ("রোগ", "মুক্তি", "রোগমুক্তি"),
+        ("রোগ", "মুক্তির", "রোগমুক্তির"),
+        ("রোগ", "মুক্তিতে", "রোগমুক্তিতে"),
+        ("রোগ", "মুক্তিগুলো", "রোগমুক্তিগুলো"),
+        )}
+    _verb60z = {
+        "treatment": {"make": "give",
+                      "makes": "gives",
+                      "made": "gave",
+                      "making": "giving"},
+        "cure": {"make": "find",
+                 "makes": "finds",
+                 "made": "found",
+                 "making": "finding"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j60z = _join60z.get((_bnw[i-1], _bnw[i]))
+            if _j60z:
+                _st60z = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st60z]
+                _flag46t(i-1, _j60z,
+                         _j60z + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j60z + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx60z = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx60z) >= 2 and \
+                    _nx60z[0] in ("a", "an") and \
+                    _nx60z[1] in _verb60z and \
+                    _lw[i] in _verb60z[_nx60z[1]] and (
+                    len(_nx60z) <= 2 or
+                    _nx60z[2] in _keep55c):
+                _v60z = _verb60z[_nx60z[1]][_lw[i]]
+                _flag46t(i, _v60z,
+                         _v60z + " " + _nx60z[0] +
+                         " " + _nx60z[1] + " হয়।")
     return issues
 
 
