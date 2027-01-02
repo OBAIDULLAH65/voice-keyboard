@@ -44118,3 +44118,22 @@ def test_round61c_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round61d_religious_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('তাফসির মাহফিল আছে।', 'ওয়াজ নসিহত আছে।', 'কুরআন শরীফ আছে।', 'হাদিস শরীফ আছে।', 'ওয়াজ নসিহতের আছে।', 'She said a sermon yesterday.', 'He told a prayer yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("কুরআন শরীফ আছে।")
+                for s in i.suggestions]
+        assert "কুরআনশরীফ" in sugs, sugs
+        doc = 'মসজিদে তাফসির মাহফিল আর ওয়াজ নসিহত আছে। কুরআন শরীফ আর হাদিস শরীফ আছে। ওয়াজ নসিহতের কথা আর কুরআন শরীফের কথা আছে। হাদিস শরীফের কথা আছে। She said a sermon yesterday. He told a prayer yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'মসজিদে তাফসিরমাহফিল আর ওয়াজনসিহত আছে। কুরআনশরীফ আর হাদিসশরীফ আছে। ওয়াজনসিহতের কথা আর কুরআনশরীফের কথা আছে। হাদিসশরীফের কথা আছে। She gave a sermon yesterday. He said a prayer yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('কুরআন শরীফের আছে।', 'হাদিস শরীফের আছে।', 'She is saying a sermon today.'):
+            assert c.check(bad), bad
+        for good in ('তাফসিরমাহফিল আছে।', 'ওয়াজনসিহত আছে।', 'কুরআনশরীফ আছে।', 'হাদিসশরীফ আছে।', 'ওয়াজনসিহতের আছে।', 'কুরআনশরীফের আছে।', 'তাফসির আছে।', 'মাহফিল আছে।', 'ওয়াজ আছে।', 'নসিহত আছে।', 'কুরআন আছে।', 'শরীফ আছে।', 'হাদিস আছে।', 'কুরআন তেলাওয়াত আছে।', 'জুমা নামাজ আছে।', 'She gave a sermon yesterday.', 'He said a prayer yesterday.', 'He made a confession yesterday.', 'He made a pilgrimage yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
