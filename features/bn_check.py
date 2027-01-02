@@ -71742,6 +71742,45 @@ def _teaching_23z_issues(text, tokens):
                      _joined62d + " একসঙ্গে হয়।")
             _flag46t(i, "", _joined62d +
                      " একসঙ্গে হয়।")
+    # --- round 62e education cycle30 big-writing
+    # bn: education noun + এর/এ/দের split -> joined
+    # (শিক্ষক এর -> শিক্ষকের, স্কুল এ -> স্কুলে,
+    # ছাত্রী দের -> ছাত্রীদের; joined stays clean).
+    # en: then + others -> than (highest marks then
+    # others; first finish then submit stays).
+    _split62e = {}
+    for _a, _b in (
+            ("শিক্ষক", "শিক্ষকের"), ("মহোদয়", "মহোদয়ের"),
+            ("পরীক্ষা", "পরীক্ষার"), ("অধ্যক্ষ", "অধ্যক্ষের"),
+            ("বিদ্যালয়", "বিদ্যালয়ের"),
+            ("ছাত্র", "ছাত্রের")):
+        _split62e[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("স্কুল", "স্কুলে"), ("বিদ্যালয়", "বিদ্যালয়ে"),
+            ("কলেজ", "কলেজে"), ("ক্লাস", "ক্লাসে"),
+            ("পরীক্ষা", "পরীক্ষায়")):
+        _split62e[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("ছাত্রী", "ছাত্রীদের"), ("ছাত্র", "ছাত্রদের"),
+            ("শিক্ষক", "শিক্ষকদের")):
+        _split62e[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split62e:
+            _joined62e = _split62e[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st62e = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62e]
+            _flag46t(i - 1, _joined62e,
+                     _joined62e + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62e +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "then" and \
+                i + 1 < len(tokens) and \
+                _lw[i + 1] == "others":
+            _flag46t(i, "than",
+                     "তুলনায় than হয়, then নয়।")
     return issues
 
 
