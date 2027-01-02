@@ -23,10 +23,10 @@ from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 STATUS_COLORS = {
-    "idle": "#9aa0a6",
-    "listening": "#34a853",
-    "typing": "#4285f4",
-    "error": "#ea4335",
+    "idle": "#6b7280",
+    "listening": "#2563eb",
+    "typing": "#1e40af",
+    "error": "#dc2626",
 }
 STATUS_LABELS = {
     "idle": "Idle",
@@ -42,7 +42,7 @@ def _status_icon(status: str) -> QIcon:
     pix.fill(QColor("transparent"))
     painter = QPainter(pix)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setBrush(QColor(STATUS_COLORS.get(status, "#9aa0a6")))
+    painter.setBrush(QColor(STATUS_COLORS.get(status, "#6b7280")))
     painter.setPen(QColor("white"))
     painter.drawEllipse(6, 6, 52, 52)
     painter.end()

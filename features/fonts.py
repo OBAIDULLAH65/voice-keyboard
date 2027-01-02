@@ -197,3 +197,21 @@ def installed_font_families() -> list[str]:
         return sorted(QFontDatabase.families())
     except Exception:
         return []
+
+
+def insert_encoding(font_mode: str, output_encoding: str = "unicode",
+                    detected_font_name: str | None = None) -> str:
+    """Encoding for text inserted at the cursor: 'bijoy'|'unicode'.
+
+    Owner rule 2027-01-02: manual choice overrides; in "auto" mode
+    the font already set at the cursor decides (Word file in
+    SutonnyMJ/Sonar Bangla -> Bijoy codes, Unicode font -> Unicode).
+    Unknown/undetected font falls back to Unicode, never guesses
+    Bijoy. Internal text/check stay Unicode either way.
+    """
+    if output_encoding == "bijoy" or font_mode in ("sutonnymj",
+                                                   "sonar_bangla"):
+        return "bijoy"
+    if font_mode == "auto" and detected_font_name:
+        return encoding_for_font(detected_font_name)
+    return "unicode"
