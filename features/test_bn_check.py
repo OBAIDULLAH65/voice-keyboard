@@ -44650,3 +44650,48 @@ def test_round62i_medical_cycle30():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round62j_personal_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "বন্ধু কে চিঠি লিখেছি।": "বন্ধুকে",
+            "মা এর হাতের রান্না খুব ভালো।": "মায়ের",
+            "বাবা কে ফোন করেছি।": "বাবাকে",
+            "ভাই দের সঙ্গে দেখা হবে।": "ভাইদের",
+            "বোন এর বিয়ে আগামী মাসে।": "বোনের",
+            "বাড়ি তে সবাই ভালো আছে।": "বাড়িতে",
+            # fresh holdout variants
+            "দাদী কে সালাম জানিয়েছি।": "দাদীকে",
+            "চাচা এর বাড়িতে দাওয়াত আছে।": "চাচার",
+            "বন্ধু দের নিয়ে গ্রামে যাব।": "বন্ধুদের",
+            "I am writing to invite you at my "
+            "birthday party.": "to",
+            "She invited me at her wedding.": "to",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        # object join must not flag the verb person
+        assert not [i for i in c.check("বাবা কে ফোন করেছি।")
+                    if i.word == "করেছি"]
+        good = (
+            "বন্ধুকে চিঠি লিখেছি।",
+            "মায়ের হাতের রান্না খুব ভালো।",
+            "বাবাকে ফোন করেছি।",
+            "ভাইদের সঙ্গে দেখা হবে।",
+            "বাড়িতে সবাই ভালো আছে।",
+            "কে তোমাকে এই কথা বলেছে?",
+            "Dear friend, I hope you are well.",
+            "Please come to our house on Sunday evening.",
+            "I am looking forward to meeting you again.",
+            "Yours sincerely, Rahim.",
+            "I invite you to my birthday party.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])

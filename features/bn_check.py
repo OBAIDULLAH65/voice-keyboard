@@ -34727,6 +34727,25 @@ class BnEnChecker:
         issues += _teaching_24c_issues(text, tokens)
         issues += _teaching_24d_issues(text, tokens)
         issues += _teaching_24e_issues(text, tokens)
+        # Round 62j: personal noun + কে split makes the
+        # noun the object (বাবা কে ফোন করেছি), so a verb
+        # person flag treating it as subject is dropped.
+        _bn62j = [_norm_bn(t[0]) if t[3] == "bn" else ""
+                  for t in tokens]
+        _pers62j = {_norm_bn(x) for x in (
+            "বন্ধু", "মা", "বাবা", "ভাই", "বোন", "দাদা",
+            "দাদী", "নানা", "নানী", "চাচা", "মামা",
+            "খালা", "ফুফু", "ছেলে", "মেয়ে", "স্বামী",
+            "স্ত্রী", "প্রতিবেশী", "আত্মীয়")}
+        if any(_bn62j[i] in _pers62j and
+               _bn62j[i + 1] == _norm_bn("কে")
+               for i in range(len(tokens) - 1)):
+            _verb62j = {_norm_bn(x) for x in (
+                "করেছি", "করেছে", "করেছেন", "লিখেছি",
+                "দেখেছি", "বলেছি", "গিয়েছি", "এসেছি")}
+            issues[:] = [x for x in issues
+                         if _norm_bn(x.word or "")
+                         not in _verb62j]
         # Round 54x: কারও/কারো is already genitive;
         # never flag it as কারওের (তথ্য কারও সঙ্গে ঠিক).
         issues[:] = [x for x in issues
@@ -72004,6 +72023,83 @@ def _teaching_23z_issues(text, tokens):
                                "that", "each", "every"):
             _flag46t(i, "patient's",
                      "patient's হয়।")
+    # --- round 62j personal cycle30 big-writing
+    # bn: personal noun + কে/এর/দের/তে split -> joined
+    # (বন্ধু কে -> বন্ধুকে, মা এর -> মায়ের, ভাই দের ->
+    # ভাইদের, বাড়ি তে -> বাড়িতে; joined stays clean).
+    # A কে-join makes the noun the object, so a later
+    # verb-person flag treating it as subject is dropped
+    # (বাবা কে ফোন করেছি must not flag করেছি).
+    # en: invite <pronoun> at -> to (flag at, not invite).
+    _split62j = {}
+    for _a, _b in (
+            ("বন্ধু", "বন্ধুকে"), ("মা", "মাকে"),
+            ("বাবা", "বাবাকে"), ("ভাই", "ভাইকে"),
+            ("বোন", "বোনকে"), ("দাদা", "দাদাকে"),
+            ("দাদী", "দাদীকে"), ("নানা", "নানাকে"),
+            ("নানী", "নানীকে"), ("চাচা", "চাচাকে"),
+            ("মামা", "মামাকে"), ("খালা", "খালাকে"),
+            ("ফুফু", "ফুফুকে"), ("ছেলে", "ছেলেকে"),
+            ("মেয়ে", "মেয়েকে"), ("স্বামী", "স্বামীকে"),
+            ("স্ত্রী", "স্ত্রীকে"),
+            ("প্রতিবেশী", "প্রতিবেশীকে"),
+            ("আত্মীয়", "আত্মীয়কে")):
+        _split62j[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("মা", "মায়ের"), ("বাবা", "বাবার"),
+            ("বন্ধু", "বন্ধুর"), ("ভাই", "ভাইয়ের"),
+            ("বোন", "বোনের"), ("দাদা", "দাদার"),
+            ("দাদী", "দাদীর"), ("নানা", "নানার"),
+            ("নানী", "নানীর"), ("চাচা", "চাচার"),
+            ("মামা", "মামার"), ("খালা", "খালার"),
+            ("ফুফু", "ফুফুর"), ("ছেলে", "ছেলের"),
+            ("মেয়ে", "মেয়ের"), ("স্বামী", "স্বামীর"),
+            ("স্ত্রী", "স্ত্রীর"), ("বাড়ি", "বাড়ির"),
+            ("প্রতিবেশী", "প্রতিবেশীর")):
+        _split62j[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("ভাই", "ভাইদের"), ("বোন", "বোনদের"),
+            ("বন্ধু", "বন্ধুদের"), ("ছেলে", "ছেলেদের"),
+            ("মেয়ে", "মেয়েদের"),
+            ("আত্মীয়", "আত্মীয়দের")):
+        _split62j[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for _a, _b in (
+            ("বাড়ি", "বাড়িতে"), ("ঘর", "ঘরে")):
+        _split62j[(_norm_bn(_a),
+                   _norm_bn("তে" if _a == "বাড়ি"
+                            else "এ"))] = _b
+    _kejoin62j = False
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split62j:
+            _joined62j = _split62j[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st62j = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62j]
+            _flag46t(i - 1, _joined62j,
+                     _joined62j + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62j +
+                     " একসঙ্গে হয়।")
+            if _bnw[i] == _norm_bn("কে"):
+                _kejoin62j = True
+        elif lang == "en" and _lw[i] in (
+                "invite", "invites", "invited",
+                "inviting") and i + 2 < len(tokens) \
+                and _lw[i + 1] in (
+                    "you", "me", "him", "her", "us",
+                    "them") and _lw[i + 2] == "at":
+            issues[:] = [x for x in issues
+                         if x.start != tokens[i][1]]
+            _flag46t(i + 2, "to",
+                     "invite someone to হয়।")
+    if _kejoin62j:
+        _verb62j = {_norm_bn(x) for x in (
+            "করেছি", "করেছে", "করেছেন", "লিখেছি",
+            "দেখেছি", "বলেছি", "গিয়েছি", "এসেছি")}
+        issues[:] = [x for x in issues
+                     if _norm_bn(x.word) not in _verb62j
+                     or not x.suggestions]
     return issues
 
 
