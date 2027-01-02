@@ -44023,3 +44023,22 @@ def test_round60x_legal_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round60y_small():
+    c = get_checker()
+    try:
+        for bad in ('বন পথ আছে।', 'মেঠো পথ আছে।', 'জল স্রোত আছে।', 'জন স্রোত আছে।', 'He made a trap yesterday.', 'He made a bridge yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("বন পথ আছে।")
+                for s in i.suggestions]
+        assert "বনপথ" in sugs, sugs
+        doc = 'বন পথ আছে আর বন পথে লোক আছে। মেঠো পথ আছে আর মেঠো পথের কথা আছে। জল স্রোত আছে আর জল স্রোতে নৌকা আছে। জন স্রোত আছে আর জন স্রোতের কথা আছে। He made a trap yesterday. She made a bridge yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'বনপথ আছে আর বনপথে লোক আছে। মেঠোপথ আছে আর মেঠোপথের কথা আছে। জলস্রোত আছে আর জলস্রোতে নৌকা আছে। জনস্রোত আছে আর জনস্রোতের কথা আছে। He set a trap yesterday. She built a bridge yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মেঠো পথগুলো আছে।', 'জন স্রোতগুলো আছে।', 'He is making a bridge today.'):
+            assert c.check(bad), bad
+        for good in ('বনপথ আছে।', 'মেঠোপথ আছে।', 'জলস্রোত আছে।', 'জনস্রোত আছে।', 'বনপথে আছে।', 'মেঠোপথের আছে।', 'জলস্রোতে আছে।', 'জনস্রোতগুলো আছে।', 'বন আছে।', 'পথ আছে।', 'মেঠো আছে।', 'জল আছে।', 'স্রোত আছে।', 'জন আছে।', 'He set a trap yesterday.', 'She built a bridge yesterday.', 'He made a nest yesterday.', 'He made a web yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
