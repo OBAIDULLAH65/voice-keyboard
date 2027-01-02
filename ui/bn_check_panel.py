@@ -49,13 +49,23 @@ class BnCheckPanel(QDialog):
         self._ignore_once: list[tuple] = []  # signatures, one use each
         self._ignore_all: set[tuple] = set()  # session-only signatures
 
+        # Design 2 Clean Blue (owner 2027-01-02): white panel,
+        # blue score/tone strip. Panel is fallback only — writing
+        # and correction happen in place where the user writes.
+        from ui.theme import ACCENT_BG, BG, MUTED, PRIMARY, TEXT
+        self.setStyleSheet(
+            f"QDialog {{ background: {BG}; color: {TEXT}; }}")
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
             "ভুল শব্দ লাল দাগে, সতর্কতা হলুদে দেখাচ্ছে। ঠিকটা বেছে "
             "নিলেই কেবল বদলাবে — নিজে থেকে কিছু বদলায় না।"))
         self.stats_label = QLabel("", self)
+        self.stats_label.setStyleSheet(
+            f"background: {ACCENT_BG}; color: {PRIMARY};"
+            " font-weight: bold; border-radius: 8px; padding: 6px 10px;")
         layout.addWidget(self.stats_label)
         self.tone_label = QLabel("", self)
+        self.tone_label.setStyleSheet(f"color: {MUTED}; padding: 0 10px;")
         layout.addWidget(self.tone_label)
         # Writing tools (offline engines in features/writing_tools.py).
         # Each opens its own small dialog; nothing here rewrites the
@@ -161,8 +171,8 @@ class BnCheckPanel(QDialog):
         # Wavy underline: red = error, amber = warning.
         doc = self.editor.document()
         for issue in issues:
-            colour = "#e37400" if issue.severity == "warning" \
-                else "#d93025"
+            colour = "#d97706" if issue.severity == "warning" \
+                else "#dc2626"
             fmt = QTextCharFormat()
             fmt.setUnderlineStyle(
                 QTextCharFormat.UnderlineStyle.WaveUnderline)

@@ -14,7 +14,7 @@ the tray - it never quits the app (Quit is a button, like the tray
 menu). While listening, a live mic-level bar and an elapsed timer run.
 
 Design (owner's standing panel rules): fresh white background, dark
-clear text (floor #3d475c), bold only for the title and the main
+clear text (Design 2 Clean Blue, ui/theme.py), bold only for the title and the main
 button. No window is ever shown on screen by the self-test.
 
 Signals mirror the tray's so main.py connects the same slots:
@@ -42,12 +42,10 @@ STATUS_TEXT = {
     "typing": "Typing…",
     "error": "Error",
 }
-STATUS_COLORS = {
-    "idle": "#3d475c",
-    "listening": "#137333",
-    "typing": "#1a73e8",
-    "error": "#d93025",
-}
+from ui.theme import (BG, BORDER, ERROR, MUTED, OK,
+                      PRIMARY, STATUS_COLORS, SURFACE, TEXT,
+                      primary_button_qss, secondary_button_qss,
+                      stop_button_qss)
 
 
 class MainWindow(QWidget):
@@ -70,8 +68,8 @@ class MainWindow(QWidget):
         self.setWindowTitle("Talkvia — Voice Typing & Grammar Checker")
         self.setMinimumSize(360, 400)
         self.setStyleSheet(
-            "MainWindow { background-color: #ffffff; }"
-            "QLabel { color: #202124; }"
+            f"MainWindow {{ background-color: {BG}; }}"
+            f"QLabel {{ color: {TEXT}; }}"
             "QPushButton { border-radius: 8px; padding: 10px 16px; }"
         )
 
@@ -81,12 +79,12 @@ class MainWindow(QWidget):
 
         title = QLabel("Talkvia — Voice Typing & Grammar Checker")
         title.setStyleSheet(
-            "font-size: 24px; font-weight: bold; color: #202124;")
+            f"font-size: 24px; font-weight: bold; color: {PRIMARY};")
         layout.addWidget(title)
 
         self.status_label = QLabel("Ready")
         self.status_label.setStyleSheet(
-            "font-size: 16px; color: #3d475c;")
+            f"font-size: 16px; color: {MUTED};")
         layout.addWidget(self.status_label)
 
         # Live level + elapsed time: only while listening.
@@ -99,13 +97,13 @@ class MainWindow(QWidget):
         self.level_bar.setTextVisible(False)
         self.level_bar.setMinimumHeight(10)
         self.level_bar.setStyleSheet(
-            "QProgressBar { border: 1px solid #dadce0; border-radius: 5px;"
-            " background-color: #f1f3f4; }"
-            "QProgressBar::chunk { background-color: #34a853;"
+            f"QProgressBar {{ border: 1px solid {BORDER}; border-radius: 5px;"
+            f" background-color: {SURFACE}; }}"
+            f"QProgressBar::chunk {{ background-color: {PRIMARY};"
             " border-radius: 4px; }")
         self.elapsed_label = QLabel("00:00")
         self.elapsed_label.setStyleSheet(
-            "font-size: 14px; color: #3d475c;")
+            f"font-size: 14px; color: {MUTED};")
         level_layout.addWidget(self.level_bar, stretch=1)
         level_layout.addWidget(self.elapsed_label)
         layout.addWidget(self._level_row)
@@ -117,19 +115,16 @@ class MainWindow(QWidget):
 
         self.action_button = QPushButton("Start dictation")
         self.action_button.setMinimumHeight(56)
-        self.action_button.setStyleSheet(
-            "QPushButton { background-color: #34a853; color: #ffffff;"
-            " font-size: 17px; font-weight: bold; border: none; }"
-            "QPushButton:hover { background-color: #2e8b47; }")
+        self.action_button.setStyleSheet(primary_button_qss(17))
         self.action_button.clicked.connect(self._on_action_clicked)
         layout.addWidget(self.action_button)
 
         self.mic_label = QLabel("Microphone: checking…")
-        self.mic_label.setStyleSheet("font-size: 14px; color: #3d475c;")
+        self.mic_label.setStyleSheet(f"font-size: 14px; color: {MUTED};")
         layout.addWidget(self.mic_label)
 
         self.models_label = QLabel("Models: checking…")
-        self.models_label.setStyleSheet("font-size: 14px; color: #3d475c;")
+        self.models_label.setStyleSheet(f"font-size: 14px; color: {MUTED};")
         layout.addWidget(self.models_label)
 
         # Build-9 update / repair note: hidden until the background
@@ -143,12 +138,9 @@ class MainWindow(QWidget):
         update_layout.setContentsMargins(0, 0, 0, 0)
         self.update_label = QLabel("")
         self.update_label.setWordWrap(True)
-        self.update_label.setStyleSheet("font-size: 14px; color: #3d475c;")
+        self.update_label.setStyleSheet(f"font-size: 14px; color: {MUTED};")
         self.update_button = QPushButton("Update")
-        self.update_button.setStyleSheet(
-            "QPushButton { background-color: #f1f3f4; color: #202124;"
-            " font-size: 14px; border: 1px solid #dadce0; }"
-            "QPushButton:hover { background-color: #e8eaed; }")
+        self.update_button.setStyleSheet(secondary_button_qss())
         self.update_button.clicked.connect(self.update_requested.emit)
         update_layout.addWidget(self.update_label, stretch=1)
         update_layout.addWidget(self.update_button)
@@ -157,23 +149,17 @@ class MainWindow(QWidget):
 
         hotkey = getattr(config, "hotkey", "Ctrl+Alt+V") or "Ctrl+Alt+V"
         hint = QLabel(f"Hotkey: {hotkey}  —  or use the button above")
-        hint.setStyleSheet("font-size: 12px; color: #5f6368;")
+        hint.setStyleSheet(f"font-size: 12px; color: {MUTED};")
         layout.addWidget(hint)
 
         layout.addStretch(1)
 
         bottom = QHBoxLayout()
         settings_btn = QPushButton("Settings")
-        settings_btn.setStyleSheet(
-            "QPushButton { background-color: #f1f3f4; color: #202124;"
-            " font-size: 14px; border: 1px solid #dadce0; }"
-            "QPushButton:hover { background-color: #e8eaed; }")
+        settings_btn.setStyleSheet(secondary_button_qss())
         settings_btn.clicked.connect(self.settings_requested.emit)
         quit_btn = QPushButton("Quit")
-        quit_btn.setStyleSheet(
-            "QPushButton { background-color: #f1f3f4; color: #202124;"
-            " font-size: 14px; border: 1px solid #dadce0; }"
-            "QPushButton:hover { background-color: #fce8e6; }")
+        quit_btn.setStyleSheet(secondary_button_qss())
         quit_btn.clicked.connect(self.quit_requested.emit)
         bottom.addWidget(settings_btn, stretch=1)
         bottom.addWidget(quit_btn, stretch=1)
@@ -218,28 +204,22 @@ class MainWindow(QWidget):
         self._dictating = dictating
         if dictating:
             self.action_button.setText("Stop dictation")
-            self.action_button.setStyleSheet(
-                "QPushButton { background-color: #ea4335; color: #ffffff;"
-                " font-size: 17px; font-weight: bold; border: none; }"
-                "QPushButton:hover { background-color: #d33426; }")
+            self.action_button.setStyleSheet(stop_button_qss(17))
         else:
             self.action_button.setText("Start dictation")
-            self.action_button.setStyleSheet(
-                "QPushButton { background-color: #34a853; color: #ffffff;"
-                " font-size: 17px; font-weight: bold; border: none; }"
-                "QPushButton:hover { background-color: #2e8b47; }")
+            self.action_button.setStyleSheet(primary_button_qss(17))
 
     def set_mic_status(self, ok: bool, text: str) -> None:
         """Mic line: green check when found, red warning when not."""
         mark = "✓" if ok else "✗"
-        color = "#137333" if ok else "#d93025"
+        color = OK if ok else ERROR
         self.mic_label.setText(f"{mark} Microphone: {text}")
         self.mic_label.setStyleSheet(f"font-size: 14px; color: {color};")
 
     def set_models_status(self, ok: bool, text: str) -> None:
         """Models line: green check when ready, red warning when not."""
         mark = "✓" if ok else "✗"
-        color = "#137333" if ok else "#d93025"
+        color = OK if ok else ERROR
         self.models_label.setText(f"{mark} Models: {text}")
         self.models_label.setStyleSheet(f"font-size: 14px; color: {color};")
 
@@ -253,7 +233,7 @@ class MainWindow(QWidget):
             f"নতুন ভার্সন ({tag}) নিজে থেকে বসছে — একটু পর "
             "Talkvia আবার খুলবে, কিছু করতে হবে না")
         self.update_label.setStyleSheet(
-            "font-size: 14px; color: #137333;")
+            f"font-size: 14px; color: {OK};")
         self.update_button.setText("Update")
         self.update_button.show()
         self._update_row.show()
@@ -267,7 +247,7 @@ class MainWindow(QWidget):
         self.update_label.setText(
             f"✗ মডেল অসম্পূর্ণ: {reason} — Repair চাপলে ঠিক হবে")
         self.update_label.setStyleSheet(
-            "font-size: 14px; color: #d93025;")
+            f"font-size: 14px; color: {ERROR};")
         self.update_button.setText("Repair")
         self.update_button.show()
         self._update_row.show()

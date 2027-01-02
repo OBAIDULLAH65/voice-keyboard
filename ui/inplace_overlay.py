@@ -120,9 +120,8 @@ class SuggestionCard(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setMaximumWidth(self.MAX_W)
-        self.setStyleSheet(
-            "QDialog{background:#ffffff;border:1px solid #d0d0d0;"
-            "border-radius:10px} QLabel{color:#202124}")
+        from ui.theme import correction_card_qss
+        self.setStyleSheet(correction_card_qss())
         from features.bn_check import kind_label
         layout = QVBoxLayout(self)
         title = QLabel(f"“{issue.word.strip()}” — {kind_label(issue.kind)}")
@@ -142,16 +141,19 @@ class SuggestionCard(QDialog):
                 link = QLabel(
                     f'<a href="accept">✓ {html.escape(sug)}</a>', self)
                 link.setWordWrap(True)
+                from ui.theme import BORDER, PRIMARY
                 link.setStyleSheet(
-                    "border:1px solid #d0d0d0;border-radius:6px;"
-                    "padding:6px")
+                    f"border:1px solid {BORDER};border-radius:6px;"
+                    f"padding:6px;color:{PRIMARY};font-weight:bold;"
+                    "background:#ffffff")
                 link.linkActivated.connect(
                     lambda _href, s=sug: self._accept(s))
                 layout.addWidget(link)
                 continue
             btn = QPushButton(f"✓ {sug}", self)
             btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            btn.setStyleSheet("text-align:left")
+            from ui.theme import suggestion_button_qss
+            btn.setStyleSheet(suggestion_button_qss())
             btn.clicked.connect(
                 lambda _=False, s=sug: self._accept(s))
             layout.addWidget(btn)
