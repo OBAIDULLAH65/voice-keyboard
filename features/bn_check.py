@@ -71839,6 +71839,59 @@ def _teaching_23z_issues(text, tokens):
                         for x in _lw[max(0, i - 8):i]):
             _flag46t(i, "be",
                      "demanded that ... be হয়।")
+    # --- round 62g book/literature cycle30 big-writing
+    # bn: literature noun + এ/কে/গণ/এর split -> joined
+    # (উপন্যাস এ -> উপন্যাসে, কবি কে -> কবিকে,
+    # পাঠক গণ -> পাঠকগণ, গল্প এর -> গল্পের; joined
+    # stays clean, standalone কে pronoun untouched).
+    # en: in/at + decade without the (in 1850s ->
+    # in the 1850s); laid in/on bed etc -> lay
+    # (he laid in bed; transitive laid the book
+    # untouched).
+    _split62g = {}
+    for _a, _b in (
+            ("উপন্যাস", "উপন্যাসে"), ("গল্প", "গল্পে"),
+            ("কবিতা", "কবিতায়"), ("নাটক", "নাটকে")):
+        _split62g[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("কবি", "কবিকে"), ("লেখক", "লেখককে"),
+            ("নায়ক", "নায়ককে"), ("নায়িকা", "নায়িকাকে")):
+        _split62g[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("পাঠক", "পাঠকগণ"), ("লেখক", "লেখকগণ"),
+            ("কবি", "কবিগণ")):
+        _split62g[(_norm_bn(_a), _norm_bn("গণ"))] = _b
+    for _a, _b in (
+            ("গল্প", "গল্পের"), ("উপন্যাস", "উপন্যাসের"),
+            ("কবিতা", "কবিতার"), ("নাটক", "নাটকের")):
+        _split62g[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    _laid62g = {"bed", "ground", "floor", "grass",
+                "sofa", "couch"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split62g:
+            _joined62g = _split62g[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st62g = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62g]
+            _flag46t(i - 1, _joined62g,
+                     _joined62g + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62g +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and i and _lw[i] == "s" \
+                and _lw[i - 1] in ("in", "at") and \
+                text[tokens[i - 1][2]:st].strip(
+                ).isdigit() and len(
+                text[tokens[i - 1][2]:st].strip()) == 4:
+            _flag46t(i - 1, _lw[i - 1] + " the",
+                     "দশকের আগে the হয়।")
+        elif lang == "en" and _lw[i] == "laid" and \
+                i + 2 < len(tokens) and \
+                _lw[i + 1] in ("in", "on") and \
+                _lw[i + 2] in _laid62g:
+            _flag46t(i, "lay",
+                     "শুয়ে থাকা বোঝালে lay হয়।")
     return issues
 
 
