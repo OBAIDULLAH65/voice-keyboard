@@ -44593,3 +44593,60 @@ def test_round62h_legal_cycle30():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round62i_medical_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "রোগী কে হাসপাতালে ভর্তি করা হয়েছে।": "রোগীকে",
+            "রোগীকে হাসপাতাল এ ভর্তি করা হয়েছে।":
+                "হাসপাতালে",
+            "ডাক্তার এর পরামর্শ অনুযায়ী ঔষধ খেতে হবে।":
+                "ডাক্তারের",
+            "নার্স দের নির্দেশনা মেনে চলতে হবে।":
+                "নার্সদের",
+            "ওয়ার্ড এ রোগীর সেবা দেওয়া হয়।": "ওয়ার্ডে",
+            "রোগী গণ অপেক্ষা করছেন।": "রোগীগণ",
+            # fresh holdout variants
+            "চিকিৎসা এর জন্য তিনি ঢাকায় গেছেন।":
+                "চিকিৎসার",
+            "ক্লিনিক এ প্রতিদিন রোগী দেখা হয়।":
+                "ক্লিনিকে",
+            "ডাক্তার দের সভা আগামীকাল হবে।":
+                "ডাক্তারদের",
+            "She complained for a severe headache.":
+                "of",
+            "He complained for a bad cough.":
+                "of",
+            "The nurse checked the patient blood "
+            "pressure.": "patient's",
+            "The doctor recorded the patient pulse.":
+                "patient's",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "রোগীকে হাসপাতালে ভর্তি করা হয়েছে।",
+            "ডাক্তারের পরামর্শ অনুযায়ী ঔষধ খেতে হবে।",
+            "নার্সদের নির্দেশনা মেনে চলতে হবে।",
+            "ওয়ার্ডে রোগীর সেবা দেওয়া হয়।",
+            "কে এই ওয়ার্ডে দায়িত্বে আছেন?",
+            "The patient was admitted to the hospital "
+            "yesterday.",
+            "She has been suffering from fever since "
+            "Monday.",
+            "The medicine should be taken twice a day.",
+            "She complained of a severe headache.",
+            "The nurse checked the patient's blood "
+            "pressure.",
+            "He was discharged from the hospital last "
+            "Friday.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])
