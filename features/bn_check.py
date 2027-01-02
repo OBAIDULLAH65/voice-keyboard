@@ -71091,6 +71091,65 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v61a,
                          _v61a + " " + _nx61a[0] +
                          " " + _nx61a[1] + " হয়।")
+    # --- round 61b personal cycle29
+    # bn split joins: হৃদয়স্পর্শী,
+    # মর্মস্পর্শী, স্মৃতিবিজড়িত,
+    # চিরবিদায় (+এর/এ), আমন্ত্রণপত্রের/
+    # গুলো/এ (base আগেই flagged);
+    # অংশগুলো আলাদা ঠিক, joined
+    # আগেই clean; ভালো বাসা ও
+    # ব্যক্তি জীবন আলাদাও শুদ্ধ হতে
+    # পারে বলে join শেখানো হয়নি।
+    # en make a greeting->send,
+    # make a goodbye->say (make a
+    # wish/friend/gift/memory শুদ্ধ
+    # বলে বাদ)।
+    _join61b = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("হৃদয়", "স্পর্শী", "হৃদয়স্পর্শী"),
+        ("মর্ম", "স্পর্শী", "মর্মস্পর্শী"),
+        ("স্মৃতি", "বিজড়িত", "স্মৃতিবিজড়িত"),
+        ("চির", "বিদায়", "চিরবিদায়"),
+        ("চির", "বিদায়ের", "চিরবিদায়ের"),
+        ("চির", "বিদায়ে", "চিরবিদায়ে"),
+        ("আমন্ত্রণ", "পত্রের", "আমন্ত্রণপত্রের"),
+        ("আমন্ত্রণ", "পত্রগুলো", "আমন্ত্রণপত্রগুলো"),
+        ("আমন্ত্রণ", "পত্রে", "আমন্ত্রণপত্রে"),
+        )}
+    _verb61b = {
+        "greeting": {"make": "send",
+                     "makes": "sends",
+                     "made": "sent",
+                     "making": "sending"},
+        "goodbye": {"make": "say",
+                    "makes": "says",
+                    "made": "said",
+                    "making": "saying"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j61b = _join61b.get((_bnw[i-1], _bnw[i]))
+            if _j61b:
+                _st61b = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st61b]
+                _flag46t(i-1, _j61b,
+                         _j61b + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j61b + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx61b = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx61b) >= 2 and \
+                    _nx61b[0] in ("a", "an") and \
+                    _nx61b[1] in _verb61b and \
+                    _lw[i] in _verb61b[_nx61b[1]] and (
+                    len(_nx61b) <= 2 or
+                    _nx61b[2] in _keep55c):
+                _v61b = _verb61b[_nx61b[1]][_lw[i]]
+                _flag46t(i, _v61b,
+                         _v61b + " " + _nx61b[0] +
+                         " " + _nx61b[1] + " হয়।")
     return issues
 
 
