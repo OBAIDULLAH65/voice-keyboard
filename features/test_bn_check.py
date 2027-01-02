@@ -44099,3 +44099,22 @@ def test_round61b_personal_cycle29():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round61c_small():
+    c = get_checker()
+    try:
+        for bad in ('আকাশ ছোঁয়া আছে।', 'মন ভোলানো আছে।', 'প্রাণ জুড়ানো আছে।', 'রোদ ঝলমলে আছে।', 'আকাশ ছোঁয়ার আছে।', 'He said a story yesterday.', 'He told a speech yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("আকাশ ছোঁয়া আছে।")
+                for s in i.suggestions]
+        assert "আকাশছোঁয়া" in sugs, sugs
+        doc = 'আকাশ ছোঁয়া গাছ আর মন ভোলানো গান আছে। প্রাণ জুড়ানো হাওয়া আর রোদ ঝলমলে সকাল আছে। আকাশ ছোঁয়ার কথা আর মন ভোলানোর কথা আছে। প্রাণ জুড়ানোর কথা আর রোদ ঝলমলের কথা আছে। He said a story yesterday. She told a speech yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'আকাশছোঁয়া গাছ আর মনভোলানো গান আছে। প্রাণজুড়ানো হাওয়া আর রোদঝলমলে সকাল আছে। আকাশছোঁয়ার কথা আর মনভোলানোর কথা আছে। প্রাণজুড়ানোর কথা আর রোদঝলমলের কথা আছে। He told a story yesterday. She gave a speech yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('মন ভোলানোর আছে।', 'রোদ ঝলমলের আছে।', 'She is saying a story today.'):
+            assert c.check(bad), bad
+        for good in ('আকাশছোঁয়া আছে।', 'মনভোলানো আছে।', 'প্রাণজুড়ানো আছে।', 'রোদঝলমলে আছে।', 'আকাশছোঁয়ার আছে।', 'মনভোলানোর আছে।', 'আকাশ আছে।', 'ছোঁয়া আছে।', 'মন আছে।', 'ভোলানো আছে।', 'প্রাণ আছে।', 'জুড়ানো আছে।', 'রোদ আছে।', 'ঝলমলে আছে।', 'He told a story yesterday.', 'She gave a speech yesterday.', 'He told a lie yesterday.', 'He said hello yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
