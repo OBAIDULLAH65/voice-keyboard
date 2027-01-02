@@ -44415,3 +44415,44 @@ def test_round62d_business_cycle30():
         assert c.check("সে বই পড়েছে পড়া।")
     finally:
         c.set_languages([])
+
+
+def test_round62e_education_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "প্রধান শিক্ষক এর অনুমতি নিয়ে এসেছি।":
+                "শিক্ষকের",
+            "অধ্যক্ষ মহোদয় এর নিকট আবেদন।": "মহোদয়ের",
+            "পরীক্ষা এর সময়সূচি প্রকাশিত হয়েছে।":
+                "পরীক্ষার",
+            "বিদ্যালয় এ আগামীকাল ছুটি থাকবে।":
+                "বিদ্যালয়ে",
+            "ছাত্রী দের খাতা জমা দাও।": "ছাত্রীদের",
+            # fresh holdout variants
+            "কলেজ এ ভর্তি চলছে।": "কলেজে",
+            "শিক্ষক দের সভা আগামীকাল।": "শিক্ষকদের",
+            "অধ্যক্ষ এর কার্যালয় কোথায়?": "অধ্যক্ষের",
+            "He scored the highest marks then "
+            "others.": "than",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "প্রধান শিক্ষকের অনুমতি নিয়ে এসেছি।",
+            "পরীক্ষার সময়সূচি প্রকাশিত হয়েছে।",
+            "আমি স্কুলে যাই প্রতিদিন।",
+            "বিদ্যালয়ে আগামীকাল ছুটি থাকবে।",
+            "ছাত্রীদের খাতা জমা দাও।",
+            "কলেজে ভর্তি চলছে।",
+            "First finish, then submit.",
+            "Then he went to school.",
+            "He is taller than his brother.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])
