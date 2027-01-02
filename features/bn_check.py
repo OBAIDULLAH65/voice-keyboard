@@ -71940,6 +71940,70 @@ def _teaching_23z_issues(text, tokens):
                      "courtroom একসঙ্গে হয়।")
             _flag46t(i + 1, "",
                      "courtroom একসঙ্গে হয়।")
+    # --- round 62i medical cycle30 big-writing
+    # bn: medical noun + কে/এ/এর/দের/গণ split -> joined
+    # (রোগী কে -> রোগীকে, হাসপাতাল এ -> হাসপাতালে,
+    # ডাক্তার এর -> ডাক্তারের, নার্স দের -> নার্সদের,
+    # রোগী গণ -> রোগীগণ; joined stays clean).
+    # en: complained for -> complained of (ailment);
+    # patient blood pressure -> patient's blood
+    # pressure (possessive before body measure).
+    _split62i = {}
+    for _a, _b in (
+            ("রোগী", "রোগীকে"), ("ডাক্তার", "ডাক্তারকে"),
+            ("নার্স", "নার্সকে")):
+        _split62i[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("হাসপাতাল", "হাসপাতালে"),
+            ("ওয়ার্ড", "ওয়ার্ডে"), ("ক্লিনিক", "ক্লিনিকে"),
+            ("চেম্বার", "চেম্বারে")):
+        _split62i[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("ডাক্তার", "ডাক্তারের"),
+            ("চিকিৎসা", "চিকিৎসার"),
+            ("রোগী", "রোগীর"), ("হাসপাতাল", "হাসপাতালের")):
+        _split62i[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("নার্স", "নার্সদের"), ("রোগী", "রোগীদের"),
+            ("ডাক্তার", "ডাক্তারদের")):
+        _split62i[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for _a, _b in (
+            ("রোগী", "রোগীগণ"), ("নার্স", "নার্সগণ")):
+        _split62i[(_norm_bn(_a), _norm_bn("গণ"))] = _b
+    _ail62i = {"headache", "fever", "pain", "cough",
+               "weakness", "dizziness", "vomiting",
+               "breathlessness", "swelling", "bleeding"}
+    _measure62i = {"blood", "pulse", "temperature",
+                   "weight", "height", "condition"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split62i:
+            _joined62i = _split62i[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st62i = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62i]
+            _flag46t(i - 1, _joined62i,
+                     _joined62i + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62i +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "complained", "complains",
+                "complaining") and i + 3 < len(tokens) \
+                and _lw[i + 1] == "for" and \
+                _lw[i + 2] in ("a", "an", "the") and \
+                any(_lw[j] in _ail62i for j in
+                    range(i + 3, min(i + 6,
+                                     len(tokens)))):
+            _flag46t(i + 1, "of",
+                     "complained of হয়।")
+        elif lang == "en" and _lw[i] == "patient" \
+                and i + 1 < len(tokens) and \
+                _lw[i + 1] in _measure62i and i and \
+                _lw[i - 1] in ("the", "a", "this",
+                               "that", "each", "every"):
+            _flag46t(i, "patient's",
+                     "patient's হয়।")
     return issues
 
 
