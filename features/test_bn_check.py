@@ -44080,3 +44080,22 @@ def test_round61a_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round61b_personal_cycle29():
+    c = get_checker()
+    try:
+        for bad in ('হৃদয় স্পর্শী আছে।', 'মর্ম স্পর্শী আছে।', 'স্মৃতি বিজড়িত আছে।', 'চির বিদায় আছে।', 'আমন্ত্রণ পত্রের আছে।', 'He made a greeting yesterday.', 'He made a goodbye yesterday.'):
+            assert c.check(bad), bad
+        sugs = [s for i in c.check("হৃদয় স্পর্শী আছে।")
+                for s in i.suggestions]
+        assert "হৃদয়স্পর্শী" in sugs, sugs
+        doc = 'প্রিয় বন্ধু, তোমার চিঠি পেয়ে মন ভরে গেল। হৃদয় স্পর্শী লেখা আর মর্ম স্পর্শী কথা আছে। স্মৃতি বিজড়িত দিন আর চির বিদায়ের কথা আছে। আমন্ত্রণ পত্রের কথা আর আমন্ত্রণ পত্রগুলো আছে। চির বিদায়ে কষ্ট আর আমন্ত্রণ পত্রে নাম আছে। He made a greeting yesterday. She made a goodbye yesterday.'
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = 'প্রিয় বন্ধু, তোমার চিঠি পেয়ে মন ভরে গেল। হৃদয়স্পর্শী লেখা আর মর্মস্পর্শী কথা আছে। স্মৃতিবিজড়িত দিন আর চিরবিদায়ের কথা আছে। আমন্ত্রণপত্রের কথা আর আমন্ত্রণপত্রগুলো আছে। চিরবিদায়ে কষ্ট আর আমন্ত্রণপত্রে নাম আছে। He sent a greeting yesterday. She said a goodbye yesterday.'
+        assert not c.check(good_doc), c.check(good_doc)
+        for bad in ('চির বিদায়ের আছে।', 'আমন্ত্রণ পত্রগুলো আছে।', 'She is making a greeting today.'):
+            assert c.check(bad), bad
+        for good in ('হৃদয়স্পর্শী আছে।', 'মর্মস্পর্শী আছে।', 'স্মৃতিবিজড়িত আছে।', 'চিরবিদায় আছে।', 'চিরবিদায়ের আছে।', 'আমন্ত্রণপত্রের আছে।', 'আমন্ত্রণপত্রগুলো আছে।', 'হৃদয় আছে।', 'স্পর্শী আছে।', 'মর্ম আছে।', 'স্মৃতি আছে।', 'বিজড়িত আছে।', 'চির আছে।', 'বিদায় আছে।', 'আমন্ত্রণ আছে।', 'পত্র আছে।', 'He sent a greeting yesterday.', 'She said a goodbye yesterday.', 'He made a wish yesterday.', 'He made a friend yesterday.'):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
