@@ -71031,6 +71031,66 @@ def _teaching_23z_issues(text, tokens):
                 _flag46t(i, _v60z,
                          _v60z + " " + _nx60z[0] +
                          " " + _nx60z[1] + " হয়।")
+    # --- round 61a small
+    # bn inflected split joins (base+এ
+    # আগেই flagged, এর/গুলো/গুলোর বাদ
+    # পড়েছিল): জলপ্রপাত, পর্বতশৃঙ্গ,
+    # দ্বীপপুঞ্জ, হিমবাহ, সমুদ্রসৈকত;
+    # joined রূপগুলো আগেই clean।
+    # en make a camp/tent->pitch
+    # (make a fire শুদ্ধ বলে বাদ)।
+    _join61a = {(_norm_bn(a), _norm_bn(b)): c
+                for a, b, c in (
+        ("জল", "প্রপাতের", "জলপ্রপাতের"),
+        ("জল", "প্রপাতগুলো", "জলপ্রপাতগুলো"),
+        ("জল", "প্রপাতগুলোর", "জলপ্রপাতগুলোর"),
+        ("পর্বত", "শৃঙ্গের", "পর্বতশৃঙ্গের"),
+        ("পর্বত", "শৃঙ্গগুলো", "পর্বতশৃঙ্গগুলো"),
+        ("পর্বত", "শৃঙ্গগুলোর", "পর্বতশৃঙ্গগুলোর"),
+        ("দ্বীপ", "পুঞ্জের", "দ্বীপপুঞ্জের"),
+        ("দ্বীপ", "পুঞ্জগুলো", "দ্বীপপুঞ্জগুলো"),
+        ("দ্বীপ", "পুঞ্জগুলোর", "দ্বীপপুঞ্জগুলোর"),
+        ("হিম", "বাহের", "হিমবাহের"),
+        ("হিম", "বাহগুলো", "হিমবাহগুলো"),
+        ("হিম", "বাহগুলোর", "হিমবাহগুলোর"),
+        ("সমুদ্র", "সৈকতের", "সমুদ্রসৈকতের"),
+        ("সমুদ্র", "সৈকতগুলো", "সমুদ্রসৈকতগুলো"),
+        ("সমুদ্র", "সৈকতগুলোর", "সমুদ্রসৈকতগুলোর"),
+        )}
+    _verb61a = {
+        "camp": {"make": "pitch",
+                 "makes": "pitches",
+                 "made": "pitched",
+                 "making": "pitching"},
+        "tent": {"make": "pitch",
+                 "makes": "pitches",
+                 "made": "pitched",
+                 "making": "pitching"}}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i:
+            _j61a = _join61a.get((_bnw[i-1], _bnw[i]))
+            if _j61a:
+                _st61a = {tokens[i-1][1], tokens[i][1]}
+                issues[:] = [x for x in issues
+                             if x.start not in _st61a]
+                _flag46t(i-1, _j61a,
+                         _j61a + " একসঙ্গে হয়।")
+                _flag46t(i, "",
+                         _j61a + " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] in (
+                "make", "makes", "made", "making"):
+            _nx61a = [_lw[j] for j in range(
+                i + 1, min(i + 6, len(tokens)))]
+            if len(_nx61a) >= 2 and \
+                    _nx61a[0] in ("a", "an") and \
+                    _nx61a[1] in _verb61a and \
+                    _lw[i] in _verb61a[_nx61a[1]] and (
+                    len(_nx61a) <= 2 or
+                    _nx61a[2] in _keep55c):
+                _v61a = _verb61a[_nx61a[1]][_lw[i]]
+                _flag46t(i, _v61a,
+                         _v61a + " " + _nx61a[0] +
+                         " " + _nx61a[1] + " হয়।")
     return issues
 
 
