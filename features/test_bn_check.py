@@ -44833,3 +44833,48 @@ def test_round63b_factory_cycle31():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round63c_business_cycle31():
+    c = get_checker()
+    try:
+        bad = {
+            "ক্রেতা কে চালান পাঠানো হয়েছে।": "ক্রেতাকে",
+            "দোকান এ পণ্য পৌঁছেছে।": "দোকানে",
+            "ব্যবসা এর লাভ বেড়েছে।": "ব্যবসার",
+            "ক্রেতা দের ধন্যবাদ জানাই।": "ক্রেতাদের",
+            "অর্ডার এর নম্বর লিখুন।": "অর্ডারের",
+            "শোরুম এ নতুন মডেল এসেছে।": "শোরুমে",
+            "বিক্রেতা কে টাকা দিন।": "বিক্রেতাকে",
+            "চুক্তি তে স্বাক্ষর করুন।": "চুক্তিতে",
+            # fresh holdout variants
+            "বাজার এ দাম বেড়েছে।": "বাজারে",
+            "গ্রাহক দের সেবা দিন।": "গ্রাহকদের",
+            "চালান এর কপি রাখুন।": "চালানের",
+            "পাইকার কে ফোন করুন।": "পাইকারকে",
+            "Our company deal in electronics.": "deals",
+            "The company provide quality products.":
+                "provides",
+            "This store offer free delivery.": "offers",
+            "He deal in rice.": "deals",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "ক্রেতাকে চালান পাঠানো হয়েছে।",
+            "দোকানে পণ্য পৌঁছেছে।",
+            "ব্যবসার লাভ বেড়েছে।",
+            "চুক্তিতে স্বাক্ষর করুন।",
+            "কে দোকানে গিয়েছিলেন?",
+            "Our company deals in electronics.",
+            "They deal in rice.",
+            "We offer free delivery.",
+            "The store offers free delivery.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])
