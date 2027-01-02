@@ -2628,7 +2628,14 @@ class SpellChecker:
                 if _kb_adjacent(c):
                     s -= 0.15
                 if c == low + "e":
-                    s -= 0.15
+                    # Round 61f: dropped final -e is a top
+                    # English typo class (caf->cafe must beat
+                    # can/car on frequency alone).
+                    s -= 0.40
+                if c.endswith("ying") and low == c[:-4] + "ing":
+                    # Round 61f: dropped -y before -ing
+                    # (studing->studying must beat studding).
+                    s -= 2.00
                 # Suffix inventions (providless, olympus's for
                 # providess/olympuss) must not outrank the plain
                 # inflected form.
@@ -2637,6 +2644,14 @@ class SpellChecker:
                     s += 0.45
                 if c.endswith("'s") and "'" not in low:
                     s += 0.35
+                # Round 61f: triple-letter inventions
+                # (highnesss) must not beat the real word
+                # (highness) for a typo without triple letters.
+                if any(c[i] == c[i + 1] == c[i + 2]
+                       for i in range(len(c) - 2)) and not any(
+                        low[i] == low[i + 1] == low[i + 2]
+                        for i in range(len(low) - 2)):
+                    s += 1.00
                 if c not in self.words and c not in common \
                         and c not in self.extra \
                         and self.freq_rank.get(c, 10 ** 9) >= 30000 \
@@ -2728,7 +2743,11 @@ class SpellChecker:
             elif len(c) < len(low):
                 # editions/buildings, কাজয->কাজে: the shorter
                 # root/singular must not beat the same-length
-                # inflected/plural form (round 3).
+                # inflected/plural form (round 3). Round 61f
+                # tried softening this for internal extra-
+                # consonant typos (servicng->serving): fresh
+                # probes improved but benchmark en top-1 fell
+                # 96.3->96.0, so it was reverted same round.
                 s += 0.55 if self.lang == "en" else 0.40
             return s
 
@@ -28278,7 +28297,23 @@ def _bn_en_extra_issues(text, tokens):
             if _low == "of" and _pl in ("could", "would",
                                         "should", "might",
                                         "must") and (
-                    _nl.endswith("ed") or _nl in (
+                    (_nl in ("you", "we", "they", "he", "she",
+                             "it", "i")
+                     and (_nxt2_w.lower().endswith("ed")
+                          or _nxt2_w.lower() in (
+                              "been", "gone", "done", "seen",
+                              "taken", "given", "written",
+                              "known", "thought", "brought",
+                              "told", "said", "made", "come",
+                              "become", "won", "lost", "left",
+                              "kept", "held", "met", "paid",
+                              "sent", "built", "spent",
+                              "taught", "caught", "bought",
+                              "sold", "found", "heard",
+                              "read", "put", "chosen",
+                              "spoken", "broken",
+                              "forgotten")))
+                    or _nl.endswith("ed") or _nl in (
                         "been", "gone", "done", "seen",
                         "taken", "given", "written", "known",
                         "thought", "brought", "told", "said",

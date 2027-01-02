@@ -44156,3 +44156,57 @@ def test_round61e_small():
             assert not c.check(good), (good, c.check(good))
     finally:
         c.set_languages([])
+
+def test_round61f_en_ranking():
+    # English ranking round (owner order 2027-01-02): extra-letter
+    # typos, dropped final -e and triple-letter inventions must
+    # rank the real word first. General rules only.
+    c = get_checker()
+    try:
+        for typo, want in (("hous", "house"),
+                           ("pleas", "please"),
+                           ("writting", "writing"),
+                           ("highnsess", "highness"),
+                           ("adress", "address"),
+                           ("libary", "library"),
+                           ("tomorow", "tomorrow"),
+                           ("recieve", "receive"),
+                           ("seperate", "separate"),
+                           ("definately", "definitely"),
+                           ("goverment", "government"),
+                           ("studing", "studying"),
+                           ("carring", "carrying")):
+            sug = c.en.suggest(typo, 5)
+            assert sug and sug[0] == want, (typo, sug)
+        doc = ("She is writting a seperate letter. We will "
+               "recieve the goverment report tomorow. The "
+               "adress is definately wrong. He went to the "
+               "libary yesterday. They are servicng lunch now. "
+               "The enviroment report is neccessary.")
+        assert len(c.check(doc)) >= 10, c.check(doc)
+        good_doc = ("She writes a separate letter. We will "
+                    "receive the government report tomorrow. The "
+                    "address is definitely right. He went to the "
+                    "library yesterday. They serve lunch "
+                    "now. The environment report is necessary. "
+                    "The committee will receive the report. "
+                    "It is necessary to address the office.")
+        assert not c.check(good_doc), c.check(good_doc)
+        for typo, want in (("enviroment", "environment"),
+                           ("occured", "occurred"),
+                           ("neccessary", "necessary"),
+                           ("independant", "independent"),
+                           ("knowlege", "knowledge")):
+            sug = c.en.suggest(typo, 5)
+            assert sug and sug[0] == want, (typo, sug)
+        iss = c.check("Could of you helped me yesterday?")
+        assert iss and iss[0].suggestions[0] == "could have", iss
+        assert not c.check("You could have helped me yesterday.")
+        for good in ("The environment report is ready.",
+                     "It occurred yesterday.",
+                     "Knowledge is power.",
+                     "She is an independent writer.",
+                     "Serving lunch is his job."):
+            assert not c.check(good), (good, c.check(good))
+    finally:
+        c.set_languages([])
