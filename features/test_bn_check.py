@@ -44550,3 +44550,46 @@ def test_round62g_book_literature_cycle30():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round62h_legal_cycle30():
+    c = get_checker()
+    try:
+        bad = {
+            "আদালত এ মামলাটি দায়ের করা হয়েছে।": "আদালতে",
+            "বাদী কে নোটিশ পাঠানো হয়েছে।": "বাদীকে",
+            "আইনজীবী তার মক্কেল এর পক্ষে যুক্তি দিলেন।":
+                "মক্কেলের",
+            "হলফনামা এ তিনি সত্য ঘোষণা করেছেন।":
+                "হলফনামায়",
+            "সাক্ষী দের বক্তব্য রেকর্ড করা হয়েছে।":
+                "সাক্ষীদের",
+            # fresh holdout variants
+            "বিবাদী কে হাজির হতে বলা হয়েছে।": "বিবাদীকে",
+            "মামলা এর শুনানি আগামী সপ্তাহে হবে।": "মামলার",
+            "আসামি কে জামিন দেওয়া হয়েছে।": "আসামিকে",
+            "The police arrested him in suspicion of theft.":
+                "on",
+            "The hearing was held in the court room.":
+                "courtroom",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "আদালতে মামলাটি দায়ের করা হয়েছে।",
+            "বাদীকে নোটিশ পাঠানো হয়েছে।",
+            "সাক্ষীগণ আদালতে উপস্থিত ছিলেন।",
+            "চুক্তির শর্ত অনুযায়ী অর্থ পরিশোধ করতে হবে।",
+            "কে এই মামলা দায়ের করেছেন?",
+            "The court has issued a notice to the defendant.",
+            "He was arrested on suspicion of theft.",
+            "The hearing was held in the courtroom.",
+            "The accused was released on bail.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])

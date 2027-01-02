@@ -71892,6 +71892,54 @@ def _teaching_23z_issues(text, tokens):
                 _lw[i + 2] in _laid62g:
             _flag46t(i, "lay",
                      "শুয়ে থাকা বোঝালে lay হয়।")
+    # --- round 62h legal cycle30 big-writing
+    # bn: legal noun + এ/কে/এর/দের split -> joined
+    # (আদালত এ -> আদালতে, বাদী কে -> বাদীকে,
+    # মক্কেল এর -> মক্কেলের, সাক্ষী দের -> সাক্ষীদের;
+    # joined stays clean, standalone কে untouched).
+    # en: in suspicion of -> on suspicion of;
+    # court room -> courtroom.
+    _split62h = {}
+    for _a, _b in (
+            ("আদালত", "আদালতে"), ("হলফনামা", "হলফনামায়"),
+            ("অফিস", "অফিসে"), ("থানা", "থানায়")):
+        _split62h[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("বাদী", "বাদীকে"), ("বিবাদী", "বিবাদীকে"),
+            ("আসামি", "আসামিকে"), ("সাক্ষী", "সাক্ষীকে")):
+        _split62h[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("মক্কেল", "মক্কেলের"), ("মামলা", "মামলার"),
+            ("আদালত", "আদালতের"), ("বাদী", "বাদীর")):
+        _split62h[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("সাক্ষী", "সাক্ষীদের"), ("আসামি", "আসামিদের")):
+        _split62h[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split62h:
+            _joined62h = _split62h[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st62h = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st62h]
+            _flag46t(i - 1, _joined62h,
+                     _joined62h + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined62h +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "in" and \
+                i + 2 < len(tokens) and \
+                _lw[i + 1] == "suspicion" and \
+                _lw[i + 2] == "of":
+            _flag46t(i, "on",
+                     "on suspicion of হয়।")
+        elif lang == "en" and _lw[i] == "court" and \
+                i + 1 < len(tokens) and \
+                _lw[i + 1] == "room":
+            _flag46t(i, "courtroom",
+                     "courtroom একসঙ্গে হয়।")
+            _flag46t(i + 1, "",
+                     "courtroom একসঙ্গে হয়।")
     return issues
 
 
