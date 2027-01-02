@@ -44784,3 +44784,52 @@ def test_round63a_office_cycle31():
             assert not c.check(s), (s, c.check(s))
     finally:
         c.set_languages([])
+
+
+def test_round63b_factory_cycle31():
+    c = get_checker()
+    try:
+        bad = {
+            "কারখানা এ শ্রমিকরা কাজ করেন।": "কারখানায়",
+            "মালিক কে চিঠি দেওয়া হয়েছে।": "মালিককে",
+            "শ্রমিক দের মজুরি দেওয়া হবে।": "শ্রমিকদের",
+            "বেতন এর হিসাব দেখুন।": "বেতনের",
+            "মেশিন এ তেল দিন।": "মেশিনে",
+            "সুপারভাইজার কে জানান।": "সুপারভাইজারকে",
+            "ওভারটাইম এর টাকা পাবেন।": "ওভারটাইমের",
+            "গুদাম এ মাল রাখা আছে।": "গুদামে",
+            # fresh holdout variants
+            "মিল এ কাজ চলছে।": "মিলে",
+            "কর্মী দের বেতন দেওয়া হবে।": "কর্মীদের",
+            "হাজিরা এর খাতা দেখুন।": "হাজিরার",
+            "ম্যানেজার কে রিপোর্ট দিন।": "ম্যানেজারকে",
+            "We will discuss regarding the shipment.":
+                "",
+            "They discussed regarding the bonus.": "",
+            "The machine needs to repair immediately.":
+                "be repaired",
+            "The generator wants to service this week.":
+                "be serviced",
+        }
+        for s, want in bad.items():
+            sugs = [i.suggestions[0] for i in c.check(s)
+                    if i.suggestions]
+            assert _norm_bn(want) in [_norm_bn(x)
+                                      for x in sugs], (s, sugs)
+        good = (
+            "কারখানায় শ্রমিকরা কাজ করেন।",
+            "শ্রমিকদের মজুরি দেওয়া হবে।",
+            "বেতনের হিসাব দেখুন।",
+            "মিলে কাজ চলছে।",
+            "কে কারখানায় গিয়েছিলেন?",
+            "এই মেশিন নতুন।",
+            "Regarding the shipment, we will discuss "
+            "it tomorrow.",
+            "He needs to repair the machine.",
+            "The machine needs to be repaired.",
+            "Discuss the shipment today.",
+        )
+        for s in good:
+            assert not c.check(s), (s, c.check(s))
+    finally:
+        c.set_languages([])

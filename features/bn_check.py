@@ -72224,6 +72224,69 @@ def _teaching_23z_issues(text, tokens):
                 and _lw[i + 1] in ("on", "in", "at"):
             _flag46t(i, "lying",
                      "জড় বস্তুর ক্ষেত্রে lying হয়।")
+    # --- round 63b factory/textile cycle31 big-writing
+    # bn: factory noun + এ/কে/এর/দের split -> joined
+    # (কারখানা এ -> কারখানায়, শ্রমিক দের -> শ্রমিকদের,
+    # বেতন এর -> বেতনের; joined stays clean).
+    # en: discuss regarding -> discuss (drop regarding);
+    # inanimate subject + needs/wants to + repair-class
+    # verb -> to be + participle (The machine needs to
+    # repair -> to be repaired; He needs to repair stays).
+    _split63b = {}
+    for _a, _b in (
+            ("কারখানা", "কারখানায়"), ("মেশিন", "মেশিনে"),
+            ("গুদাম", "গুদামে"), ("ওয়ার্কশপ", "ওয়ার্কশপে"),
+            ("মিল", "মিলে"), ("সেকশন", "সেকশনে")):
+        _split63b[(_norm_bn(_a), _norm_bn("এ"))] = _b
+    for _a, _b in (
+            ("মালিক", "মালিককে"),
+            ("সুপারভাইজার", "সুপারভাইজারকে"),
+            ("ম্যানেজার", "ম্যানেজারকে"),
+            ("শ্রমিক", "শ্রমিককে")):
+        _split63b[(_norm_bn(_a), _norm_bn("কে"))] = _b
+    for _a, _b in (
+            ("বেতন", "বেতনের"), ("ওভারটাইম", "ওভারটাইমের"),
+            ("মজুরি", "মজুরির"), ("কারখানা", "কারখানার"),
+            ("হাজিরা", "হাজিরার")):
+        _split63b[(_norm_bn(_a), _norm_bn("এর"))] = _b
+    for _a, _b in (
+            ("শ্রমিক", "শ্রমিকদের"), ("মালিক", "মালিকদের"),
+            ("কর্মী", "কর্মীদের")):
+        _split63b[(_norm_bn(_a), _norm_bn("দের"))] = _b
+    _repair63b = {"repair": "repaired", "fix": "fixed",
+                  "service": "serviced",
+                  "replace": "replaced",
+                  "clean": "cleaned",
+                  "paint": "painted"}
+    for i, (w, st, en, lang) in enumerate(tokens):
+        if lang == "bn" and i and \
+                (_bnw[i - 1], _bnw[i]) in _split63b:
+            _joined63b = _split63b[(_bnw[i - 1],
+                                    _bnw[i])]
+            _st63b = {tokens[i - 1][1], tokens[i][1]}
+            issues[:] = [x for x in issues
+                         if x.start not in _st63b]
+            _flag46t(i - 1, _joined63b,
+                     _joined63b + " একসঙ্গে হয়।")
+            _flag46t(i, "", _joined63b +
+                     " একসঙ্গে হয়।")
+        elif lang == "en" and _lw[i] == "regarding" \
+                and i and _lw[i - 1] in (
+                    "discuss", "discussed",
+                    "discussing", "discusses"):
+            _flag46t(i, "",
+                     "discuss-এর পরে regarding হয় না।")
+        elif lang == "en" and _lw[i] in _repair63b \
+                and i >= 3 and _lw[i - 1] == "to" \
+                and _lw[i - 2] in ("needs", "wants") \
+                and _lw[i - 3] in (
+                    "machine", "machines", "equipment",
+                    "vehicle", "building", "roof",
+                    "gate", "generator", "boiler",
+                    "it", "this"):
+            _flag46t(i, "be " + _repair63b[_lw[i]],
+                     "জড় বস্তুর ক্ষেত্রে to be + "
+                     "participle হয়।")
     return issues
 
 
